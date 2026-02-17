@@ -1,0 +1,50 @@
+<div class="flex items-center justify-between pb-3">
+  <div class="flex items-center">
+    <button
+      matButton="outlined"
+      (click)="calendarApi()?.today()"
+    >
+      Today
+    </button>
+    <div class="flex items-center mx-2">
+      <button
+        matIconButton
+        matTooltip="Previous week"
+        aria-label="Previous week"
+        (click)="calendarApi()?.prev()"
+      >
+        <mat-icon class="material-symbols-outlined">chevron_left</mat-icon>
+      </button>
+      <button
+        matIconButton
+        matTooltip="Next week"
+        aria-label="Next week"
+        (click)="calendarApi()?.next()"
+      >
+        <mat-icon class="material-symbols-outlined">chevron_right</mat-icon>
+      </button>
+    </div>
+    <h2 style="font: var(--mat-sys-title-medium)">{{ calendarDate() | date:'MMMM y' }}</h2>
+  </div>
+
+  <div class="flex items-center">
+    <mat-button-toggle-group 
+      hideSingleSelectionIndicator
+      name="calendarView" 
+      aria-label="Calendar view"
+    >
+      <mat-button-toggle 
+        value="week"
+        matTooltip="Week view"
+      >
+        <mat-icon class="material-symbols-outlined">calendar_view_week</mat-icon>
+      </mat-button-toggle>
+      <mat-button-toggle 
+        value="day"
+        matTooltip="Day view"
+      >
+        <mat-icon class="material-symbols-outlined">view_day</mat-icon>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+</div>

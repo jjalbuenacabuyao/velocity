@@ -1,0 +1,20 @@
+import { InjectionToken } from '@angular/core';
+import { EventInput } from '@fullcalendar/core/index.js';
+import { EventImpl } from '@fullcalendar/core/internal';
+
+export type WorklogPopoverCloseResult = { action: 'save' } | { action: 'cancel' };
+export type WorklogDraftPatch = {
+  id: string;
+  title?: string;
+  start?: string; // ISO
+  end?: string; // ISO
+};
+
+export const WORKLOG_POPOVER_DATA = new InjectionToken<EventImpl>('WORKLOG_POPOVER_DATA');
+export const WORKLOG_FORM_DATA = new InjectionToken<EventInput>('WORLOG_FORM_DATA');
+export const WORKLOG_FORM_UPDATE = new InjectionToken<(patch: WorklogDraftPatch) => void>(
+  'WORKLOG_FORM_UPDATE',
+);
+export const WORKLOG_POPOVER_CLOSE = new InjectionToken<(result?: WorklogPopoverCloseResult) => void>(
+  'WORKLOG_POPOVER_CLOSE',
+);

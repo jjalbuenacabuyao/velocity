@@ -1,0 +1,95 @@
+<form class="shadow-(--mat-sys-level2) rounded-(--mat-sys-corner-extra-large) p-6 flex flex-col gap-4 bg-white min-w-lg max-w-lg">
+  <div class="flex justify-between items-center">
+    <h2 style="font: var(--mat-sys-title-medium)">Create Worklog</h2>
+    <button matIconButton (click)="cancel()">
+      <mat-icon class="material-symbols-outlined">close</mat-icon>
+    </button>
+  </div>
+  <div class="flex flex-col gap-1">
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="material-symbols-outlined thin">title</mat-icon>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>What are you working on?</mat-label>
+        <input matInput class="text-sm!" [formField]="workLogForm.title" />
+        @if (workLogForm.title().touched() && workLogForm.title().invalid()) {
+          <mat-error>Title is required</mat-error>
+        }
+      </mat-form-field>
+    </div>
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4 gap-y-0">
+      <div>
+        <mat-icon class="material-symbols-outlined thin">schedule</mat-icon>
+      </div>
+      <div class="grid grid-cols-[2fr_1fr_auto_1fr] items-center gap-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Date</mat-label>
+          <input 
+            matInput 
+            readonly 
+            class="text-sm! leading-6" 
+            [matDatepicker]="picker" 
+            [formField]="workLogForm.startDate" 
+            (click)="picker.open()"
+          />
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>From</mat-label>
+          <input 
+            matInput 
+            class="text-sm! leading-6" 
+            [matTimepicker]="timePickerStart" 
+            [formField]="workLogForm.startDate"
+            [matTimepickerMax]="startMax()"
+            (focus)="lastEdited.set('start')"
+          />
+          <mat-timepicker 
+            #timePickerStart 
+            panelClass="w-auto!"
+            interval="15m"
+          />
+        </mat-form-field>
+        <span class="pb-4 text-base">-</span>
+        <mat-form-field appearance="outline">
+          <mat-label>To</mat-label>
+          <input 
+            matInput 
+            class="text-sm! leading-6" 
+            [matTimepicker]="timePickerEnd" 
+            [formField]="workLogForm.endDate"
+            [matTimepickerMin]="endMin()"
+            (focus)="lastEdited.set('end')"
+          />
+          <mat-timepicker 
+            #timePickerEnd 
+            panelClass="w-auto!"
+            interval="15m"
+          />
+        </mat-form-field>
+      </div>
+      <div class="col-start-2">
+        @if (workLogForm.endDate().touched() && workLogForm.endDate().invalid()) {
+          @for (e of workLogForm.endDate().errors(); track e.kind) {
+            <mat-error>{{ e.message }}</mat-error>
+          }
+        }
+        @if (workLogForm.startDate().touched() && workLogForm.startDate().invalid()) {
+          @for (e of workLogForm.startDate().errors(); track e.kind) {
+            <mat-error>{{ e.message }}</mat-error>
+          }
+        }
+      </div>
+    </div>
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="material-symbols-outlined thin">sort</mat-icon>
+      <mat-form-field appearance="outline" class="w-full">
+        <mat-label>Details</mat-label>
+        <textarea matInput class="text-sm!"></textarea>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="flex items-center gap-2 justify-end">
+    <button matButton (click)="cancel()">Cancel</button>
+    <button matButton="filled" [disabled]="workLogForm().invalid() || !workLogForm().touched()">Save</button>
+  </div>
+</form>

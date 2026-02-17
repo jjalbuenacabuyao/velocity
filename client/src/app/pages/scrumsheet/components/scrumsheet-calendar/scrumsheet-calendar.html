@@ -1,0 +1,36 @@
+<div class="flex flex-col h-full">
+  <vel-calendar-header-toolbar
+    class="shrink"
+    [calendarApi]="calendarApi()"
+    [calendarDate]="calendarDate()"
+  />
+  
+  <div class="grow min-h-0">
+    <full-calendar
+      #calendar
+      class="h-full"
+      [options]="calendarOptions()"
+    >
+      <ng-template #allDayContent let-arg>
+        <span class="text-xs font-medium text-(--mat-sys-on-surface-variant)">
+          All Day
+        </span>
+      </ng-template>
+      <ng-template #slotLabelContent let-arg>
+        <span class="text-xs font-medium text-(--mat-sys-on-surface-variant)">
+          {{ arg.date | date:'h a' }}
+        </span>
+      </ng-template>
+      <ng-template #dayHeaderContent let-arg>
+        <div class="flex flex-col items-center gap-1 py-1">
+          <span class="uppercase text-xs font-medium text-mat-sys-secondary">{{ arg.date | date:'EEE' }}</span>
+          <span
+            class="mat-font-headline-sm font-medium rounded-full h-12 w-12 flex items-center justify-center"
+            [class.bg-blue-500]="arg.isToday"
+            [class.text-white]="arg.isToday"
+          >{{ arg.date | date:'d' }}</span>
+        </div>
+      </ng-template>
+    </full-calendar>
+  </div>
+</div>
