@@ -84,7 +84,10 @@ export class ScrumsheetCalendar {
       start: w.startDate,
       end: w.endDate,
       allDay: false,
-      extendedProps: { id: w.id },
+      extendedProps: {
+        id: w.id,
+        description: w.description,
+      },
     }));
 
     return [...fromServer, ...this.draftWorkLogs()];
@@ -97,9 +100,7 @@ export class ScrumsheetCalendar {
     weekends: true,
     nowIndicator: true,
     events: this.workLogs(),
-
     datesSet: (arg) => this.calendarDate.set(arg.view.calendar.getDate()),
-
     dateClick: (arg) => {
       const start = arg.date;
       const end = new Date(start.getTime() + 60 * 60 * 1000);
@@ -110,11 +111,11 @@ export class ScrumsheetCalendar {
         start: start.toISOString(),
         end: end.toISOString(),
         allDay: false,
+        extendedProps: {
+          description: '',
+        },
       };
-
       this.draftWorkLogs.update((prev) => [...prev, newWorklog]);
-
-      // Open form anchored to the clicked day cell
       this.openWorkLogFormPopover(newWorklog, arg.dayEl);
     },
 

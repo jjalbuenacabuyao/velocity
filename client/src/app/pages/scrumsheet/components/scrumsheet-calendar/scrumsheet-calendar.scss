@@ -12,6 +12,12 @@
   border-right: 0 !important;
 }
 
+/*Border color*/
+:host ::ng-deep .fc-theme-standard td, 
+:host ::ng-deep .fc-theme-standard th {
+  border-color: var(--mat-sys-outline-variant) !important;
+}
+
 /* Remove vertical scrollbar from header */
 :host ::ng-deep .fc .fc-scrollgrid-section-header .fc-scroller {
   overflow: hidden !important;

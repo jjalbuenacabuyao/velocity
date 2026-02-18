@@ -6,6 +6,8 @@
 // custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
 
+$filled-form-field-bottom-radius: var(--mat-sys-corner-extra-small);
+
 :root {
   @include mat.form-field-density(-3);
 
@@ -19,13 +21,25 @@
   ));
 
   @include mat.form-field-overrides((
-    outlined-label-text-size: var(--mat-sys-body-small-size),
     container-text-line-height: var(--mat-sys-body-small-line-height),
-    subscript-text-size: var(--text-xs)
+    outlined-label-text-size: var(--mat-sys-body-small-size),
+    filled-active-indicator-height: 0px,
+    filled-container-shape: $filled-form-field-bottom-radius,
+    subscript-text-size: var(--text-xs),
   ));
 
   @include mat.option-overrides((
     label-text-size: var(--mat-sys-body-small-size),
+  ));
+
+  @include mat.datepicker-overrides((
+    calendar-text-size: var(--text-xs),
+    calendar-body-label-text-size: var(--text-xs),
+    calendar-header-text-size: var(--text-xs),
+    calendar-period-button-text-size: var(--text-xs),
+    calendar-container-shape: var(--mat-sys-corner-small),
+    calendar-container-background-color: var(--mat-sys-surface-container-lowest),
+    calendar-container-elevation-shadow: var(--mat-sys-level1),
   ));
 
   @include mat.timepicker-overrides((
@@ -66,4 +80,18 @@ body {
 // Manual overrides
 .mat-mdc-option {
   min-height: 2.5rem !important;
+}
+
+.mdc-text-field--filled {
+  border-bottom-right-radius: $filled-form-field-bottom-radius !important;
+  border-bottom-left-radius: $filled-form-field-bottom-radius !important;
+}
+
+.mat-calendar-table-header,
+.mat-calendar-body-label {
+  display: none !important;
+}
+
+.mat-datepicker-content .mat-calendar {
+  height: auto !important;
 }

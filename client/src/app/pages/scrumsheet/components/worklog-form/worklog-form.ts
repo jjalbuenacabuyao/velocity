@@ -63,6 +63,7 @@ export class WorklogForm {
     title: this.event.title ?? '',
     startDate: new Date(this.event.start as any),
     endDate: new Date(this.event.end as any),
+    description: this.event.extendedProps?.['description'] ?? "",
   });
 
   readonly workLogForm = form(this.workLogModel, (schemaPath) => {
