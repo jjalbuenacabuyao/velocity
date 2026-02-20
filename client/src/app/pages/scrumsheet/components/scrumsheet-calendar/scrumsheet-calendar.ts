@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Overlay, OverlayRef, ConnectedPosition } from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import { Component, Injector, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, Injector, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { CalendarApi, CalendarOptions, EventInput } from '@fullcalendar/core';
 import { EventImpl } from '@fullcalendar/core/internal';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
@@ -20,6 +20,7 @@ import {
 import { CalendarHeaderToolbar } from '../calendar-header-toolbar/calendar-header-toolbar';
 import { WorklogForm } from '../worklog-form/worklog-form';
 import { WorklogPopover } from '../worklog-popover/worklog-popover';
+import { QueryKeys } from '../../store/query-keys';
 
 const POPOVER_POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: 8 },
@@ -41,6 +42,7 @@ type ProviderSpec = { provide: unknown; useValue: unknown };
 })
 export class ScrumsheetCalendar {
   private readonly workLogRepo = inject(WorkLogRepo);
+  private readonly queryKeyStore = inject(QueryKeys);
 
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
@@ -65,11 +67,15 @@ export class ScrumsheetCalendar {
 
     return { start: start.toISOString(), end: end.toISOString() };
   });
-
   private readonly draftWorkLogs = signal<EventInput[]>([]);
+  private pendingOpenFormForEventId = signal<string | null>(null);
 
+  private readonly workLogsQueryKey = computed(() => {
+    const { start, end } = this.startAndEndDateofWeek();
+    return ['worklogs', start, end];
+  });
   readonly workLogsQuery = injectQuery(() => ({
-    queryKey: [`worklogs-${1}-${this.startAndEndDateofWeek().start}`],
+    queryKey: this.workLogsQueryKey(),
     queryFn: () => {
       const { start, end } = this.startAndEndDateofWeek();
       return this.workLogRepo.getMyWorkLogs(1, start, end);
@@ -104,9 +110,10 @@ export class ScrumsheetCalendar {
     dateClick: (arg) => {
       const start = arg.date;
       const end = new Date(start.getTime() + 60 * 60 * 1000);
+      const id = `tmp-${crypto.randomUUID()}`;
 
       const newWorklog: EventInput = {
-        id: `tmp-${crypto.randomUUID()}`,
+        id: id,
         title: '',
         start: start.toISOString(),
         end: end.toISOString(),
@@ -115,12 +122,26 @@ export class ScrumsheetCalendar {
           description: '',
         },
       };
+      this.pendingOpenFormForEventId.set(id); 
       this.draftWorkLogs.update((prev) => [...prev, newWorklog]);
-      this.openWorkLogFormPopover(newWorklog, arg.dayEl);
     },
-
     eventClick: (arg) => this.openWorkLogDetailsPopover(arg.event, arg.el),
+    eventDidMount: (info) => {
+      if (!this.pendingOpenFormForEventId()) return;
+      if (String(info.event.id) !== this.pendingOpenFormForEventId()) return;
+
+      this.pendingOpenFormForEventId.set(null);
+
+      const draft = this.draftWorkLogs().find((e) => String(e.id) === String(info.event.id));
+      if (!draft) return;
+
+      this.openWorkLogFormPopover(draft, info.el as HTMLElement);
+    }
   }));
+
+  private synchQueryKeyValue = effect(() => {
+    this.queryKeyStore.setWorkLogQueryKey(this.workLogsQueryKey());
+  });
 
   ngAfterViewInit() {
     const api = this.calendar()?.getApi();
@@ -153,7 +174,6 @@ export class ScrumsheetCalendar {
         }),
       );
 
-      // Optional: update the rendered instance immediately (nice UX)
       const api = this.calendarApi();
       if (!api) return;
       const live = api.getEventById(patch.id);
@@ -168,9 +188,9 @@ export class ScrumsheetCalendar {
       }
     };
 
-    const isDraft = id.startsWith('tmp-');
-    const closeWithCleanup = (result?: { action: 'save' | 'cancel' }) => {
-      if (isDraft && result?.action !== 'save') {
+    const isDraft = !workLog.extendedProps?.['id'];
+    const closeWithCleanup = (result?: WorklogPopoverCloseResult) => {
+      if (isDraft) {
         this.draftWorkLogs.update((prev) => prev.filter((e) => String(e.id) !== id));
       }
       this.closePopover();
@@ -213,10 +233,10 @@ export class ScrumsheetCalendar {
 
     this.overlayRef = overlayRef;
 
-    const closeFn: (result?: WorklogPopoverCloseResult) => void =
-      closeOverride ?? (() => this.closePopover());
+    const closeFn = closeOverride ?? (() => this.closePopover());
 
     overlayRef.backdropClick().subscribe(() => closeFn({ action: 'cancel' }));
+
     overlayRef.keydownEvents().subscribe((e) => {
       if (e.key === 'Escape') closeFn({ action: 'cancel' });
     });
@@ -227,6 +247,8 @@ export class ScrumsheetCalendar {
     });
 
     overlayRef.attach(new ComponentPortal(component, null, portalInjector));
+
+    queueMicrotask(() => overlayRef.updatePosition());
   }
 
   private closePopover() {

@@ -14,6 +14,8 @@
       aria-label="Delete work log" 
       matTooltip="Delete"
       matTooltipShowDelay="500"
+      [disabled]="mutation.isPending()"
+      (click)="deleteWorkLog()"
     >
       <mat-icon class="material-symbols-outlined">delete</mat-icon>
     </button>

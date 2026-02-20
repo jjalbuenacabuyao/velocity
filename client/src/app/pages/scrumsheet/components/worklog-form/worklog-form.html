@@ -1,4 +1,9 @@
-<form class="shadow-(--mat-sys-level2) rounded-(--mat-sys-corner-extra-large) p-6 flex flex-col gap-4 bg-white min-w-lg max-w-lg">
+<form 
+  cdkTrapFocus
+  cdkTrapFocusAutoCapture
+  class="shadow-(--mat-sys-level2) rounded-(--mat-sys-corner-extra-large) p-6 flex flex-col gap-4 bg-white min-w-lg max-w-lg"
+  (submit)="save($event)"
+>
   <div class="flex justify-between items-center">
     <h2 style="font: var(--mat-sys-title-medium)">Create Worklog</h2>
     <button matIconButton (click)="cancel()">
@@ -10,7 +15,13 @@
       <mat-icon class="material-symbols-outlined thin">title</mat-icon>
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>What are you working on?</mat-label>
-        <input matInput class="text-sm! leading-6" [formField]="workLogForm.title" />
+        <input 
+          matInput 
+          cdkFocusInitial 
+          class="text-sm! leading-6" 
+          autocomplete="off" 
+          [formField]="workLogForm.title" 
+        />
         @if (workLogForm.title().touched() && workLogForm.title().invalid()) {
           <mat-error>Title is required</mat-error>
         }
@@ -77,7 +88,13 @@
     </div>
   </div>
   <div class="flex items-center gap-2 justify-end">
-    <button matButton (click)="cancel()">Cancel</button>
-    <button matButton="filled" [disabled]="workLogForm().invalid() || !workLogForm().touched()">Save</button>
+    <button type="button" matButton (click)="cancel()">Cancel</button>
+    <button 
+      type="submit" 
+      matButton="filled" 
+      [disabled]="workLogForm().invalid() || !workLogForm().dirty() || mutation.isPending()"
+    >
+      Save
+    </button>
   </div>
 </form>

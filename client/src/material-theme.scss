@@ -9,7 +9,7 @@
 $filled-form-field-bottom-radius: var(--mat-sys-corner-extra-small);
 
 :root {
-  @include mat.form-field-density(-3);
+  @include mat.form-field-density(-5);
 
   @include mat.button-overrides((
     outlined-container-height: 2.375rem,

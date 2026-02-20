@@ -20,4 +20,16 @@ export class WorkLogRepo {
       })
     )
   }
+
+  createWorkLog(workLog: Partial<WorkLog>) {
+    return lastValueFrom(
+      this.http.post<WorkLog>("/api/worklogs", workLog)
+    )
+  }
+
+  deleteWorkLog(workLogId: number) {
+    return lastValueFrom(
+      this.http.delete("/api/worklogs/" + workLogId)
+    )
+  }
 }
