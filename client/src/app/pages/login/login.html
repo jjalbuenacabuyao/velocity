@@ -1,0 +1,51 @@
+<div class="h-dvh w-dvw grid justify-center">
+  <form
+   class="md:max-w-sm w-full md:w-sm pt-56"
+   (submit)="login($event)"
+  >
+    <h1 style="font: var(--mat-sys-display-small);" class="pb-3">
+      Sign in
+    </h1>
+    <p style="font: var(--mat-sys-body-medium);" class="pb-8">Welcome back! Please sign in to continue.</p>
+    <div class="flex flex-col gap-3">
+      <div class="w-full">
+        <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Email</mat-label>
+          <input
+            matInput
+            type="email"
+            class="leading-6!"
+            [formField]="loginForm.email"
+          />
+        </mat-form-field>
+        @if (loginForm.email().touched() && loginForm.email().invalid()) {
+          @for (error of loginForm.email().errors(); track error) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </div>
+      <div class="w-full">
+        <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Password</mat-label>
+          <input
+            matInput
+            type="password"
+            class="leading-6!"
+            [formField]="loginForm.password"
+          >
+        </mat-form-field>
+        @if (loginForm.password().touched() && loginForm.password().invalid()) {
+          @for (error of loginForm.password().errors(); track error) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </div>
+    </div>
+    <button matButton="filled" class="w-full mt-6">Login</button>
+    <p class="text-center pt-4">Don't have an account? 
+      <a routerLink="/signup" class="text-(--mat-sys-primary) font-medium">
+        Sign up
+      </a>
+    </p>
+  </form>
+</div>

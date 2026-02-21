@@ -10,8 +10,16 @@ export class UserRepo {
   private http = inject(HttpClient);
 
   getMe() {
+    return lastValueFrom(this.http.get<User>('/api/users/me'));
+  }
+
+  createUser(email: string, firstName: string, lastName: string) {
     return lastValueFrom(
-      this.http.get<User>("/api/users/me")
-    )
+      this.http.post<User>('/api/users', {
+        email,
+        firstName,
+        lastName,
+      }),
+    );
   }
 }
