@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Models;
 
@@ -14,6 +15,7 @@ namespace Velocity.Server.Features.WorkLogs
     }
 
     [HttpGet]
+    [Authorize]
     public async Task<ActionResult<IEnumerable<WorkLogResponseDto>>> GetWorkLogs(
       [FromQuery] int userId,
       [FromQuery] DateTime startDate,
@@ -28,6 +30,7 @@ namespace Velocity.Server.Features.WorkLogs
     }
 
     [HttpGet("{id:int}")]
+    [Authorize]
     public async Task<ActionResult<WorkLogResponseDto>> GetById(int id)
     {
       var workLog = await _repo.GetWorkLogById(id);
@@ -37,6 +40,7 @@ namespace Velocity.Server.Features.WorkLogs
     }
 
     [HttpPost]
+    [Authorize]
     public async Task<ActionResult<WorkLogResponseDto>> Create(CreateWorkLogDto dto)
     {
       var entity = new WorkLog
@@ -56,6 +60,7 @@ namespace Velocity.Server.Features.WorkLogs
     }
 
     [HttpPut("{id:int}")]
+    [Authorize]
     public async Task<ActionResult<WorkLogResponseDto>> Update(int id, UpdateWorkLogDto dto)
     {
       var entity = new WorkLog
@@ -74,6 +79,7 @@ namespace Velocity.Server.Features.WorkLogs
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize]
     public async Task<IActionResult> Delete(int id)
     {
       var deleted = await _repo.DeleteWorkLog(id);

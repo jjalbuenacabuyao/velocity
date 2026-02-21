@@ -1,5 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Velocity.Server.Features.WorkLogs;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using Velocity.Server.Features.Users;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,14 +18,45 @@ builder.Services.AddCors(options =>
             .AllowAnyMethod());
 });
 
+var supabaseSection = builder.Configuration.GetSection("Supabase");
+var issuer = supabaseSection["Issuer"];
+var audience = supabaseSection["Audience"];
+if (string.IsNullOrWhiteSpace(issuer))
+  throw new InvalidOperationException("Missing configuration: Supabase:Issuer");
+builder.Services
+    .AddAuthentication(options =>
+    {
+      options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+      options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    })
+    .AddJwtBearer(options =>
+    {
+      options.Authority = issuer;
+
+      options.TokenValidationParameters = new TokenValidationParameters
+      {
+        ValidateIssuer = true,
+        ValidIssuer = issuer,
+
+        ValidateAudience = true,
+        ValidAudience = audience,
+
+        ValidateLifetime = true
+      };
+    });
+builder.Services.AddAuthorization();
+
 builder.Services.AddScoped<IWorkLogRepository, WorkLogRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 builder.Services.AddControllers();
 
 var app = builder.Build();
 
 app.UseCors("dev");
-
+app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
