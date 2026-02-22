@@ -83,7 +83,11 @@
       <mat-icon class="material-symbols-outlined thin">sort</mat-icon>
       <mat-form-field appearance="outline" class="w-full">
         <mat-label>Details</mat-label>
-        <textarea matInput class="text-sm!" [formField]="workLogForm.description"></textarea>
+        <textarea 
+          matInput 
+          class="text-sm! field-sizing-content! max-h-[5lh]" 
+          [formField]="workLogForm.description"
+        ></textarea>
       </mat-form-field>
     </div>
   </div>

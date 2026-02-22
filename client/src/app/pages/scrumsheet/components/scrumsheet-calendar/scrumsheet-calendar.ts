@@ -78,7 +78,7 @@ export class ScrumsheetCalendar {
     queryKey: this.workLogsQueryKey(),
     queryFn: () => {
       const { start, end } = this.startAndEndDateofWeek();
-      return this.workLogRepo.getMyWorkLogs(1, start, end);
+      return this.workLogRepo.getMyWorkLogs(start, end);
     },
   }));
 

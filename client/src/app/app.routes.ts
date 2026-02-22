@@ -18,4 +18,9 @@ export const routes: Routes = [
     canActivate: [authGuardGuard],
     loadComponent: () => import('./pages/scrumsheet/scrumsheet').then((m) => m.Scrumsheet),
   },
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'scrumsheet',
+  }
 ];

@@ -1,4 +1,4 @@
-<div class="shadow-(--mat-sys-level2) rounded-(--mat-sys-corner-extra-large) bg-white p-6 flex flex-col gap-1 min-w-[64ch]">
+<div class="shadow-(--mat-sys-level2) rounded-(--mat-sys-corner-extra-large) bg-white p-6 flex flex-col gap-1 min-w-[64ch] max-w-prose">
   <div class="flex flex-row-reverse items-center justify-start gap-1">
     <button 
       matIconButton 
@@ -34,4 +34,5 @@
     <span>⋅</span>
     <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
   </div>
+  <p class="text-sm pt-4 text-pretty">{{ event.extendedProps["description"] }}</p>
 </div>

@@ -151,7 +151,6 @@ export class WorklogForm {
       startDate: model.startDate.toISOString(),
       endDate: model.endDate.toISOString(),
       description: model.description,
-      userId: 1, // TODO: get from auth context
     });
   }
 }

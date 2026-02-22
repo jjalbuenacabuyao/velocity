@@ -9,11 +9,10 @@ import { WorkLog } from '../../../core/types';
 export class WorkLogRepo {
   private http = inject(HttpClient)
 
-  getMyWorkLogs(userId:number, startDate: string, endDate: string) {
+  getMyWorkLogs(startDate: string, endDate: string) {
     return lastValueFrom(
       this.http.get<WorkLog[]>("/api/worklogs", {
         params: {
-          userId,
           startDate,
           endDate
         }

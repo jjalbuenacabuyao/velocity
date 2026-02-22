@@ -4,6 +4,10 @@
   @include mat.list-overrides((
     list-item-one-line-container-height: 2rem,
   ));
+
+  @include mat.sidenav-overrides((
+    container-shape: 0px,
+  ));
 }
 
 .mat-toolbar.mat-primary {
