@@ -19,7 +19,7 @@ namespace Velocity.Server.Features.Users
     [Authorize]
     public async Task<ActionResult<UserResponseDto>> GetMe()
     {
-      var email = User.FindFirst("email")?.Value;
+      var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
       if (email == null) return Unauthorized();
 
       var user = await _repo.GetMe(email);
@@ -39,7 +39,7 @@ namespace Velocity.Server.Features.Users
 
       var created = await _repo.CreateUser(entity);
 
-      return Created();
+      return CreatedAtAction(nameof(GetMe), new { id = created.Id }, created);
     }
   }
 }
