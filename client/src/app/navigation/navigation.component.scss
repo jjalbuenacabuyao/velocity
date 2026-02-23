@@ -2,7 +2,7 @@
 
 :host {
   @include mat.list-overrides((
-    list-item-one-line-container-height: 2rem,
+    // list-item-one-line-container-height: 2rem,
   ));
 
   @include mat.sidenav-overrides((

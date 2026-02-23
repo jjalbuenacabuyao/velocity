@@ -9,6 +9,10 @@ import { User } from '../types';
 export class UserRepo {
   private http = inject(HttpClient);
 
+  getAllUsers() {
+    return lastValueFrom(this.http.get<User[]>('/api/users'));
+  }
+
   getMe() {
     return lastValueFrom(this.http.get<User>('/api/users/me'));
   }

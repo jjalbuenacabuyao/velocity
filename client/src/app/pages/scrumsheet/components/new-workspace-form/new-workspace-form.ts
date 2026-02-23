@@ -1,0 +1,88 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { UserRepo, WorkspaceRepo } from '../../../../core/services';
+import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { type MatChipInputEvent, MatChipsModule } from '@angular/material/chips';
+import { form, FormField, required } from '@angular/forms/signals';
+
+@Component({
+  selector: 'vel-new-workspace-form',
+  imports: [
+    MatDialogModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatAutocompleteModule,
+    MatChipsModule,
+    FormField,
+  ],
+  templateUrl: './new-workspace-form.html',
+  styleUrl: './new-workspace-form.css',
+})
+export class NewWorkspaceForm {
+  private readonly userRepo = inject(UserRepo);
+  private readonly workspaceRepo = inject(WorkspaceRepo);
+
+  workspaceModel = signal({
+    name: '',
+    description: '',
+    members: [] as number[],
+  });
+
+  workspaceForm = form(this.workspaceModel, (schemaPath) => {
+    required(schemaPath.name, { message: "Workspace name is required" })
+  })
+
+  usersQuery = injectQuery(() => ({
+    queryKey: ['all-users'],
+    queryFn: () => this.userRepo.getAllUsers(),
+  }));
+
+  selectedUsers = computed(() => {
+    const users = this.usersQuery.data() ?? [];
+    const selectedUserIds = this.workspaceModel().members;
+
+    return users.filter(user => selectedUserIds.includes(user.id));
+  })
+
+  filteredOptions = computed(() => {
+    const users = this.usersQuery.data() ?? [];
+    const selectedUserIds = this.workspaceModel().members;
+
+    return users.filter(user => !selectedUserIds.includes(user.id));
+  })
+
+  mutation = injectMutation(() => ({
+    mutationFn: () => this.workspaceRepo.createWorkspace(
+      this.workspaceModel().name,
+      this.workspaceModel().description,
+      this.workspaceModel().members
+    )
+  }))
+
+  addUserToSelectedList(event: MatAutocompleteSelectedEvent) {
+    this.workspaceModel.update(prev => ({
+      ...prev,
+      members: [...prev.members, Number(event.option.value)]
+    }));
+  }
+
+  removeUserFromSelectedList(userId: number) {
+    this.workspaceModel.update(prev => ({
+      ...prev,
+      members: prev.members.filter(m => m != userId)
+    }))
+  }
+
+  submit(event: SubmitEvent) {
+    event.preventDefault();
+
+    this.mutation.mutate();
+  }
+}

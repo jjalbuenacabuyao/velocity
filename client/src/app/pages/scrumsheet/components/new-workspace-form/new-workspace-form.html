@@ -1,0 +1,81 @@
+<h2 mat-dialog-title>New Workspace</h2>
+<mat-dialog-content>
+  <form id="new-workspace-form" class="w-md pt-1" (submit)="submit($event)">
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="material-symbols-outlined">sort</mat-icon>
+      <div class="flex flex-col">
+        <mat-form-field
+          appearance="outline"
+          class="w-full"
+          subscriptSizing="dynamic"
+        >
+          <mat-label>Workspace Name</mat-label>
+          <input
+            matInput
+            type="text"
+            [formField]="workspaceForm.name"
+          />
+        </mat-form-field>
+        <mat-form-field
+          appearance="outline"
+          class="w-full"
+        >
+          <mat-label>Description</mat-label>
+          <textarea
+            matInput
+            class="field-sizing-content"
+            [formField]="workspaceForm.description"
+          ></textarea>
+          <mat-hint>Make it short and simple.</mat-hint>
+        </mat-form-field>
+      </div>
+    </div>
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4 pt-4">
+      <mat-icon class="material-symbols-outlined">group</mat-icon>
+      <mat-form-field
+          appearance="outline"
+          class="w-full"
+        >
+          <mat-label>Members</mat-label>
+          <mat-chip-grid #usersChipGrid aria-label="Members selection">
+            @for (user of selectedUsers(); track user.id) {
+              <mat-chip-row (removed)="removeUserFromSelectedList(user.id)">
+                <span>{{user.firstName}} {{user.lastName}}</span>
+                <button matChipRemove>
+                  <mat-icon class="material-symbols-outlined">cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+          </mat-chip-grid>
+
+          <input
+            matInput
+            type="text"
+            [matChipInputFor]="usersChipGrid"
+            [matAutocomplete]="membersAutocomplete"
+          />
+          <mat-autocomplete 
+            autoActiveFirstOption 
+            #membersAutocomplete="matAutocomplete"
+            (optionSelected)="addUserToSelectedList($event)"
+          >
+            @for (option of filteredOptions(); track option) {
+              <mat-option [value]="option.id">{{option.firstName}} {{option.lastName}}</mat-option>
+            }
+          </mat-autocomplete>
+          <mat-hint>Members can be added later.</mat-hint>
+        </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button matButton mat-dialog-close>Cancel</button>
+  <button 
+    type="submit" 
+    form="new-workspace-form" 
+    matButton="filled" 
+    [mat-dialog-close]="true" 
+    [disabled]="workspaceForm().invalid() || mutation.isPending()"
+  >Create</button>
+</mat-dialog-actions>

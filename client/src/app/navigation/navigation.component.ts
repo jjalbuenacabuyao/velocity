@@ -9,6 +9,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { MatDialog } from '@angular/material/dialog';
+import { NewWorkspaceForm } from '../pages/scrumsheet/components/new-workspace-form/new-workspace-form';
+import { WorkspaceRepo } from '../core/services';
+import { injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-navigation',
@@ -22,15 +26,25 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     MatIconModule,
     AsyncPipe,
     RouterLink,
-    RouterLinkActive
-]
+    RouterLinkActive,
+  ],
 })
 export class NavigationComponent {
-  private breakpointObserver = inject(BreakpointObserver);
+  private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly dialog = inject(MatDialog);
+  private readonly workspaceRepo = inject(WorkspaceRepo);
 
-  isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset)
-    .pipe(
-      map(result => result.matches),
-      shareReplay()
-    );
+  workspaceQuery = injectQuery(() => ({
+    queryKey: ['my-workspaces'],
+    queryFn: () => this.workspaceRepo.getMyWorkspaces()
+  }))
+
+  isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset).pipe(
+    map((result) => result.matches),
+    shareReplay(),
+  );
+
+  openDialog() {
+    const dialogRef = this.dialog.open(NewWorkspaceForm);
+  }
 }
