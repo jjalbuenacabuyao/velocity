@@ -21,21 +21,6 @@ namespace Velocity.Server.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("TeamUser", b =>
-                {
-                    b.Property<int>("TeamsId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UsersId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("TeamsId", "UsersId");
-
-                    b.HasIndex("UsersId");
-
-                    b.ToTable("TeamUser");
-                });
-
             modelBuilder.Entity("Velocity.Server.Models.Team", b =>
                 {
                     b.Property<int>("Id")
@@ -48,7 +33,12 @@ namespace Velocity.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("WorkspaceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("WorkspaceId");
 
                     b.ToTable("Teams");
                 });
@@ -73,7 +63,17 @@ namespace Velocity.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WorkspaceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("WorkspaceId");
 
                     b.ToTable("Users");
                 });
@@ -110,19 +110,43 @@ namespace Velocity.Server.Migrations
                     b.ToTable("WorkLogs");
                 });
 
-            modelBuilder.Entity("TeamUser", b =>
+            modelBuilder.Entity("Velocity.Server.Models.Workspace", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Workspaces");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Team", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Workspace", null)
+                        .WithMany("Teams")
+                        .HasForeignKey("WorkspaceId");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.User", b =>
                 {
                     b.HasOne("Velocity.Server.Models.Team", null)
-                        .WithMany()
-                        .HasForeignKey("TeamsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .WithMany("Users")
+                        .HasForeignKey("TeamId");
 
-                    b.HasOne("Velocity.Server.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UsersId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("Velocity.Server.Models.Workspace", null)
+                        .WithMany("Members")
+                        .HasForeignKey("WorkspaceId");
                 });
 
             modelBuilder.Entity("Velocity.Server.Models.WorkLog", b =>
@@ -136,9 +160,21 @@ namespace Velocity.Server.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Velocity.Server.Models.Team", b =>
+                {
+                    b.Navigation("Users");
+                });
+
             modelBuilder.Entity("Velocity.Server.Models.User", b =>
                 {
                     b.Navigation("WorkLogs");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Workspace", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("Teams");
                 });
 #pragma warning restore 612, 618
         }

@@ -12,6 +12,18 @@ namespace Velocity.Server.Features.Users
       return await _context.Set<User>().Where(u => u.Email == email).FirstOrDefaultAsync();
     }
 
+    public async Task<IEnumerable<User>> GetUsersByIds(IEnumerable<int> ids)
+    {
+      return await _context.Set<User>()
+        .Where(u => ids.Contains(u.Id))
+        .ToListAsync();
+    }
+
+    public async Task<IEnumerable<User>> GetAll()
+    {
+      return await _context.Set<User>().ToListAsync();
+    }
+
     public async Task<User> CreateUser(User user)
     {
       _context.Set<User>().Add(user);

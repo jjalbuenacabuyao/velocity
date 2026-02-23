@@ -6,4 +6,5 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
   public DbSet<User> Users => Set<User>();
   public DbSet<Team> Teams => Set<Team>();
   public DbSet<WorkLog> WorkLogs => Set<WorkLog>();
+  public DbSet<Workspace> Workspaces => Set<Workspace>();
 }

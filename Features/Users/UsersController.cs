@@ -15,6 +15,14 @@ namespace Velocity.Server.Features.Users
       _repo = repository;
     }
 
+    [HttpGet]
+    [Authorize]
+    public async Task<ActionResult<IEnumerable<UserResponseDto>>> GetAll()
+    {
+      var users = await _repo.GetAll();
+      return Ok(users.ToResponseDto());
+    }
+
     [HttpGet("me")]
     [Authorize]
     public async Task<ActionResult<UserResponseDto>> GetMe()

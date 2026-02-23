@@ -7,6 +7,5 @@ namespace Velocity.Server.Models
     public required string FirstName { get; set; }
     public required string LastName { get; set; }
     public ICollection<WorkLog> WorkLogs { get; set; } = [];
-    public ICollection<Team> Teams { get; set; } = [];
   }
 }
