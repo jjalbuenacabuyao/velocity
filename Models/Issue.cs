@@ -1,0 +1,29 @@
+namespace Velocity.Server.Models
+{
+  public class Issue
+  {
+    public int Id { get; set; }
+    public required string Title { get; set; }
+    public string Description { get; set; } = string.Empty;
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+
+    public int? ProjectId { get; set; }
+    public required Project Project { get; set; }
+
+    public int? ParentIssueId { get; set; }
+    public Issue? ParentIssue { get; set; }
+
+    public int? SprintId { get; set; }
+    public Sprint? Sprint { get; set; }
+
+    public int? StatusId { get; set; }
+    public Status? Status { get; set; }
+
+    public int? PriorityLevelId { get; set; }
+    public PriorityLevel? PriorityLevel { get; set; }
+    
+    public ICollection<User> Assignees { get; set; } = [];
+    public ICollection<Tag> Tags { get; set; } = [];
+  }
+}

@@ -21,6 +21,217 @@ namespace Velocity.Server.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("IssueTag", b =>
+                {
+                    b.Property<int>("IssuesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TagsId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("IssuesId", "TagsId");
+
+                    b.HasIndex("TagsId");
+
+                    b.ToTable("IssueTag");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Issue", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("ParentIssueId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("PriorityLevelId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("SprintId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("StatusId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentIssueId");
+
+                    b.HasIndex("PriorityLevelId");
+
+                    b.HasIndex("ProjectId");
+
+                    b.HasIndex("SprintId");
+
+                    b.HasIndex("StatusId");
+
+                    b.ToTable("Issues");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.PriorityLevel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("PriorityLevels");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Project", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsPublic")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProjectCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int?>("ProjectLeadId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WorkspaceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectLeadId");
+
+                    b.HasIndex("WorkspaceId");
+
+                    b.ToTable("Projects");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Sprint", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("Sprints");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Status", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("Statuses");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Tag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("ProjectId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProjectId");
+
+                    b.ToTable("Tags");
+                });
+
             modelBuilder.Entity("Velocity.Server.Models.Team", b =>
                 {
                     b.Property<int>("Id")
@@ -59,9 +270,15 @@ namespace Velocity.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("IssueId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int?>("ProjectId")
+                        .HasColumnType("integer");
 
                     b.Property<int?>("TeamId")
                         .HasColumnType("integer");
@@ -70,6 +287,10 @@ namespace Velocity.Server.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IssueId");
+
+                    b.HasIndex("ProjectId");
 
                     b.HasIndex("TeamId");
 
@@ -131,6 +352,113 @@ namespace Velocity.Server.Migrations
                     b.ToTable("Workspaces");
                 });
 
+            modelBuilder.Entity("IssueTag", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Issue", null)
+                        .WithMany()
+                        .HasForeignKey("IssuesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Velocity.Server.Models.Tag", null)
+                        .WithMany()
+                        .HasForeignKey("TagsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Issue", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Issue", "ParentIssue")
+                        .WithMany()
+                        .HasForeignKey("ParentIssueId");
+
+                    b.HasOne("Velocity.Server.Models.PriorityLevel", "PriorityLevel")
+                        .WithMany("Issues")
+                        .HasForeignKey("PriorityLevelId");
+
+                    b.HasOne("Velocity.Server.Models.Project", "Project")
+                        .WithMany("Issues")
+                        .HasForeignKey("ProjectId");
+
+                    b.HasOne("Velocity.Server.Models.Sprint", "Sprint")
+                        .WithMany("Issues")
+                        .HasForeignKey("SprintId");
+
+                    b.HasOne("Velocity.Server.Models.Status", "Status")
+                        .WithMany("Issues")
+                        .HasForeignKey("StatusId");
+
+                    b.Navigation("ParentIssue");
+
+                    b.Navigation("PriorityLevel");
+
+                    b.Navigation("Project");
+
+                    b.Navigation("Sprint");
+
+                    b.Navigation("Status");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.PriorityLevel", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Project", "Project")
+                        .WithMany("PriorityLevels")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Project", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.User", "ProjectLead")
+                        .WithMany()
+                        .HasForeignKey("ProjectLeadId");
+
+                    b.HasOne("Velocity.Server.Models.Workspace", "Workspace")
+                        .WithMany("Projects")
+                        .HasForeignKey("WorkspaceId");
+
+                    b.Navigation("ProjectLead");
+
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Sprint", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Project", "Project")
+                        .WithMany("Sprints")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Status", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Project", "Project")
+                        .WithMany("Statuses")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Tag", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Project", "Project")
+                        .WithMany("Tags")
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
             modelBuilder.Entity("Velocity.Server.Models.Team", b =>
                 {
                     b.HasOne("Velocity.Server.Models.Workspace", null)
@@ -140,6 +468,14 @@ namespace Velocity.Server.Migrations
 
             modelBuilder.Entity("Velocity.Server.Models.User", b =>
                 {
+                    b.HasOne("Velocity.Server.Models.Issue", null)
+                        .WithMany("Assignees")
+                        .HasForeignKey("IssueId");
+
+                    b.HasOne("Velocity.Server.Models.Project", null)
+                        .WithMany("Members")
+                        .HasForeignKey("ProjectId");
+
                     b.HasOne("Velocity.Server.Models.Team", null)
                         .WithMany("Users")
                         .HasForeignKey("TeamId");
@@ -160,6 +496,41 @@ namespace Velocity.Server.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Velocity.Server.Models.Issue", b =>
+                {
+                    b.Navigation("Assignees");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.PriorityLevel", b =>
+                {
+                    b.Navigation("Issues");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Project", b =>
+                {
+                    b.Navigation("Issues");
+
+                    b.Navigation("Members");
+
+                    b.Navigation("PriorityLevels");
+
+                    b.Navigation("Sprints");
+
+                    b.Navigation("Statuses");
+
+                    b.Navigation("Tags");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Sprint", b =>
+                {
+                    b.Navigation("Issues");
+                });
+
+            modelBuilder.Entity("Velocity.Server.Models.Status", b =>
+                {
+                    b.Navigation("Issues");
+                });
+
             modelBuilder.Entity("Velocity.Server.Models.Team", b =>
                 {
                     b.Navigation("Users");
@@ -173,6 +544,8 @@ namespace Velocity.Server.Migrations
             modelBuilder.Entity("Velocity.Server.Models.Workspace", b =>
                 {
                     b.Navigation("Members");
+
+                    b.Navigation("Projects");
 
                     b.Navigation("Teams");
                 });
