@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>Create project</h2>
+<mat-dialog-content>
+  <form class="min-w-md pt-1">
+    <div class="grid grid-cols-[3fr_1fr] gap-2">
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>Project name</mat-label>
+        <input
+          matInput
+          class="leading-6!"
+          [formField]="newProjectForm.name"
+        />
+      </mat-form-field>
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>Code</mat-label>
+        <input
+          matInput
+          class="leading-6!"
+          [formField]="newProjectForm.code"
+        />
+      </mat-form-field>
+    </div>
+    <mat-form-field class="w-full" appearance="outline">
+        <mat-label>Description</mat-label>
+        <textarea
+          matInput
+          class="leading-6! field-sizing-content min-h-[3lh]"
+          [formField]="newProjectForm.description"
+        ></textarea>
+      </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button matButton mat-dialog-close>Cancel</button>
+  <button 
+    matButton="filled" 
+    [disabled]="newProjectForm().invalid() || !newProjectForm().dirty()"
+  >Create</button>
+</mat-dialog-actions>

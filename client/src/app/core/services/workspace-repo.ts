@@ -15,6 +15,14 @@ export class WorkspaceRepo {
     )
   }
 
+  getWorkspaceById(id: number, isMinimal = false) {
+    return lastValueFrom(this.http.get<Workspace | MinimalWorkspace>(`/api/workspaces/${id}`, {
+      params: {
+        isMinimal
+      }
+    }));
+  }
+
   createWorkspace(name: string, description: string, members: number[]) {
     return lastValueFrom(
       this.http.post<Workspace>('/api/workspaces', {

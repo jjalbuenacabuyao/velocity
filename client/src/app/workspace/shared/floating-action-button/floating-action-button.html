@@ -1,0 +1,15 @@
+<button 
+  matFab 
+  extended 
+  class="bg-(--mat-sys-primary)! text-(--mat-sys-on-primary)!"
+  [matMenuTriggerFor]="menu"
+>
+  <mat-icon class="material-symbols-outlined">add</mat-icon>
+  Create
+</button>
+
+<mat-menu #menu="matMenu">
+  <button mat-menu-item>Issue</button>
+  <button mat-menu-item>Sprint</button>
+  <button mat-menu-item (click)="openNewProjectDialog()">Project</button>
+</mat-menu>

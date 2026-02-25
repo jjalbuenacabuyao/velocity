@@ -45,6 +45,10 @@ $filled-form-field-bottom-radius: var(--mat-sys-corner-extra-small);
   @include mat.timepicker-overrides((
     container-background-color: var(--mat-sys-surface-container-lowest),
   ));
+
+  @include mat.menu-overrides((
+    item-label-text-size: var(--mat-sys-body-small-size)
+  ));
 }
 
 html {
@@ -78,7 +82,8 @@ body {
 }
 
 // Manual overrides
-.mat-mdc-option {
+.mat-mdc-option,
+.mat-mdc-menu-item {
   min-height: 2.5rem !important;
 }
 

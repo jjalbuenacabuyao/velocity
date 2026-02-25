@@ -1,0 +1,20 @@
+@use '@angular/material' as mat;
+
+:host {
+  @include mat.expansion-overrides((
+    container-elevation-shadow: none,
+    container-shape: 0,
+    container-background-color: transparent,
+    header-focus-state-layer-color: transparent,
+    header-hover-state-layer-color: transparent,
+    header-expanded-state-height: auto,
+  ));
+}
+
+:host ::ng-deep .mat-content.mat-content-hide-toggle {
+  margin: 0 !important;
+}
+
+:host ::ng-deep .mat-expansion-panel-body{
+  padding: 0 0 0 1rem !important;
+}
