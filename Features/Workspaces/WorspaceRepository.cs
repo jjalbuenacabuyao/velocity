@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Velocity.Server.Features.Projects;
 using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.Workspaces
@@ -7,15 +8,47 @@ namespace Velocity.Server.Features.Workspaces
   {
     private DataContext _context = context;
 
-    public async Task<Workspace?> GetWorkspaceById(int id)
+    public async Task<WorkspaceResponseDto?> GetWorkspaceById(int id)
     {
-      return await _context.Set<Workspace>().FindAsync(id);
+      return await _context.Set<Workspace>()
+        .Where(w => w.Id == id)
+        .Select(w => new WorkspaceResponseDto
+        {
+          Id = w.Id,
+          Name = w.Name,
+          Description = w.Description,
+          Projects = w.Projects.Select(p => new MinimalProjectResponseDto
+          {
+            Id = p.Id,
+            Name = p.Name,
+            Description = p.Description,
+            ProjectCode = p.ProjectCode,
+            IsPublic = p.IsPublic,
+            ProjectLeadId = p.ProjectLeadId
+          }).ToList()
+        })
+        .FirstOrDefaultAsync();
     }
 
-    public async Task<IEnumerable<Workspace>> GetWorkspaceByUserId(int userId)
+    public async Task<IEnumerable<WorkspaceResponseDto>> GetWorkspaceByUserId(int userId)
     {
       return await _context.Set<Workspace>()
         .Where(w => w.Members.Any(m => m.Id == userId))
+        .Select(w => new WorkspaceResponseDto
+        {
+          Id = w.Id,
+          Name = w.Name,
+          Description = w.Description,
+          Projects = w.Projects.Select(p => new MinimalProjectResponseDto
+          {
+            Id = p.Id,
+            Name = p.Name,
+            Description = p.Description,
+            ProjectCode = p.ProjectCode,
+            IsPublic = p.IsPublic,
+            ProjectLeadId = p.ProjectLeadId
+          }).ToList()
+        })
         .ToListAsync();
     }
 

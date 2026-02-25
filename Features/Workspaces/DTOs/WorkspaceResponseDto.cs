@@ -1,4 +1,4 @@
-using Velocity.Server.Models;
+using Velocity.Server.Features.Projects;
 
 namespace Velocity.Server.Features.Workspaces
 {
@@ -7,7 +7,6 @@ namespace Velocity.Server.Features.Workspaces
     public int Id { get; set; }
     public required string Name { get; set; }
     public required string Description { get; set; }
-    public ICollection<Team> Teams { get; set; } = [];
-    public ICollection<User> Members { get; set; } = [];
+    public ICollection<MinimalProjectResponseDto> Projects { get; set; } = [];
   }
 }

@@ -34,12 +34,20 @@ namespace Velocity.Server.Features.Workspaces
 
     [HttpGet("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<WorkspaceResponseDto?>> GetWorkspaceById(int id)
+    public async Task<ActionResult<WorkspaceResponseDto?>> GetWorkspaceById(
+      int id,
+      [FromQuery] bool isMinimal
+    )
     {
       var workspace = await _repo.GetWorkspaceById(id);
       if (workspace == null) return NotFound();
 
-      return Ok(workspace.ToResponseDto());
+      if (isMinimal)
+      {
+        return Ok(workspace.ToMinimalResponseDto());
+      }
+
+      return Ok(workspace);
     }
 
     [HttpPost]

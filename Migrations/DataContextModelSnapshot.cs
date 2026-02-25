@@ -244,7 +244,7 @@ namespace Velocity.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("WorkspaceId")
+                    b.Property<int>("WorkspaceId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -461,9 +461,13 @@ namespace Velocity.Server.Migrations
 
             modelBuilder.Entity("Velocity.Server.Models.Team", b =>
                 {
-                    b.HasOne("Velocity.Server.Models.Workspace", null)
+                    b.HasOne("Velocity.Server.Models.Workspace", "Workspace")
                         .WithMany("Teams")
-                        .HasForeignKey("WorkspaceId");
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workspace");
                 });
 
             modelBuilder.Entity("Velocity.Server.Models.User", b =>

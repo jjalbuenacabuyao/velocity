@@ -4,8 +4,8 @@ namespace Velocity.Server.Features.Workspaces
 {
   public interface IWorkspaceRepository
   {
-    Task<Workspace?> GetWorkspaceById(int id);
-    Task<IEnumerable<Workspace>> GetWorkspaceByUserId(int userId);
+    Task<WorkspaceResponseDto?> GetWorkspaceById(int id);
+    Task<IEnumerable<WorkspaceResponseDto>> GetWorkspaceByUserId(int userId);
     Task<Workspace> CreateWorkspace(Workspace workspace);
   }
 }
