@@ -19,7 +19,7 @@ namespace Velocity.Server.Features.WorkLogs
 
     [HttpGet]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<WorkLogResponseDto>>> GetWorkLogs(
+    public async Task<ActionResult<IEnumerable<WorkLogResponse>>> GetWorkLogs(
       [FromQuery] DateTime startDate,
       [FromQuery] DateTime endDate
     )
@@ -34,22 +34,22 @@ namespace Velocity.Server.Features.WorkLogs
       if (user == null) return Unauthorized();
 
       var workLogs = await _repo.GetWorkLogs(user.Id, startDate, endDate);
-      return Ok(workLogs.ToResponseDto());
+      return Ok(workLogs);
     }
 
     [HttpGet("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<WorkLogResponseDto>> GetById(int id)
+    public async Task<ActionResult<WorkLogResponse>> GetById(int id)
     {
       var workLog = await _repo.GetWorkLogById(id);
       if (workLog == null) return NotFound();
 
-      return Ok(workLog.ToResponseDto());
+      return Ok(workLog);
     }
 
     [HttpPost]
     [Authorize]
-    public async Task<ActionResult<WorkLogResponseDto>> Create(CreateWorkLogDto dto)
+    public async Task<ActionResult<WorkLogResponse>> Create(CreateWorkLogRequest request)
     {
       var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
       if (userEmail == null) return Unauthorized();
@@ -57,31 +57,22 @@ namespace Velocity.Server.Features.WorkLogs
       var user = await _userRepo.GetMe(userEmail);
       if (user == null) return Unauthorized();
 
-      if(dto.Title == "" || dto.Description == "")
-        return BadRequest("Title and Description cannot be empty.");
+      request.UserId = user.Id;
+
+      if(request.Title == "")
+        return BadRequest("Title cannot be empty.");
       
-      if (dto.StartDate > dto.EndDate)
+      if (request.StartDate > request.EndDate)
         return BadRequest("StartDate cannot be greater than EndDate.");
 
-      var entity = new WorkLog
-      {
-        Title = dto.Title,
-        StartDate = dto.StartDate,
-        EndDate = dto.EndDate,
-        Description = dto.Description,
-        UserId = user.Id
-      };
+      var created = await _repo.AddWorkLog(request);
 
-      var created = await _repo.AddWorkLog(entity);
-
-      var response = created.ToResponseDto();
-
-      return CreatedAtAction(nameof(GetById), new { id = response.Id }, response);
+      return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
 
     [HttpPut("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<WorkLogResponseDto>> Update(int id, UpdateWorkLogDto dto)
+    public async Task<ActionResult<WorkLogResponse>> Update(int id, UpdateWorkLogRequest request)
     {
       var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
       if (userEmail == null) return Unauthorized();
@@ -93,19 +84,10 @@ namespace Velocity.Server.Features.WorkLogs
       if (existingWorkLog == null) return NotFound();
       if (existingWorkLog.UserId != user.Id) return Unauthorized();
 
-      var entity = new WorkLog
-      {
-        Id = id,
-        Title = dto.Title,
-        StartDate = dto.StartDate,
-        Description = dto.Description,
-        EndDate = dto.EndDate,
-      };
-
-      var updated = await _repo.UpdateWorkLog(entity);
+      var updated = await _repo.UpdateWorkLog(request, user.Id);
       if (updated == null) return NotFound();
 
-      return Ok(updated.ToResponseDto());
+      return Ok(updated);
     }
 
     [HttpDelete("{id:int}")]

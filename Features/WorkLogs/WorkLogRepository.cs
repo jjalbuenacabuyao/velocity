@@ -1,3 +1,4 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using Velocity.Server.Models;
 
@@ -5,39 +6,41 @@ namespace Velocity.Server.Features.WorkLogs
 {
   public class WorkLogRepository(DataContext context) : IWorkLogRepository
   {
-    private readonly DataContext _context = context;
 
-    public async Task<WorkLog?> GetWorkLogById(int id)
+    public async Task<WorkLogResponse?> GetWorkLogById(int id)
     {
-      return await _context.Set<WorkLog>().FindAsync(id);
+      return await context.WorkLogs
+        .Where(wl => wl.Id == id)
+        .ProjectToType<WorkLogResponse>()
+        .FirstOrDefaultAsync();
     }
 
-    public async Task<WorkLog> AddWorkLog(WorkLog workLog)
+    public async Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest request)
     {
-      _context.Set<WorkLog>().Add(workLog);
-      await _context.SaveChangesAsync();
-      return workLog;
+      context.WorkLogs.Add(request.Adapt<WorkLog>());
+      await context.SaveChangesAsync();
+      return request.Adapt<WorkLogResponse>();
     }
 
-    public async Task<IEnumerable<WorkLog>> GetWorkLogs(
+    public async Task<IEnumerable<WorkLogResponse>> GetWorkLogs(
       int userId,
       DateTime startDate,
       DateTime endDate
     )
     {
-      return await _context.Set<WorkLog>()
+      return await context.WorkLogs
           .Where(w =>
               w.UserId == userId &&
               w.StartDate <= endDate &&
               w.EndDate >= startDate)
+          .ProjectToType<WorkLogResponse>()
           .OrderBy(w => w.StartDate)
           .ToListAsync();
     }
 
-    public async Task<WorkLog?> UpdateWorkLog(WorkLog workLog)
+    public async Task<WorkLogResponse?> UpdateWorkLog(UpdateWorkLogRequest workLog, int userId)
     {
-      var existing = await _context.Set<WorkLog>()
-                                         .FirstOrDefaultAsync(w => w.Id == workLog.Id);
+      var existing = await context.WorkLogs.FirstOrDefaultAsync(w => w.Id == workLog.Id);
 
       if (existing == null)
         return null;
@@ -46,19 +49,19 @@ namespace Velocity.Server.Features.WorkLogs
       existing.StartDate = workLog.StartDate;
       existing.EndDate = workLog.EndDate;
       existing.Description = workLog.Description;
-      existing.UserId = workLog.UserId;
+      existing.UserId = userId;
 
-      await _context.SaveChangesAsync();
-      return existing;
+      await context.SaveChangesAsync();
+      return existing.Adapt<WorkLogResponse>();
     }
 
     public async Task<bool> DeleteWorkLog(int id)
     {
-      var entity = await _context.Set<WorkLog>().FindAsync(id);
+      var entity = await context.WorkLogs.FindAsync(id);
       if (entity == null) return false;
 
-      _context.Set<WorkLog>().Remove(entity);
-      await _context.SaveChangesAsync();
+      context.WorkLogs.Remove(entity);
+      await context.SaveChangesAsync();
       return true;
     }
   }

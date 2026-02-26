@@ -4,8 +4,8 @@ namespace Velocity.Server.Features.Projects
 {
   public interface IProjectRepository
   {
-    Task<Project?> GetProjectById(int id);
-    Task<IEnumerable<Project>> GetProjectsByUserId(int userId);
-    Task<Project> CreateProject(Project project);
+    Task<MinimalProjectResponse?> GetProjectById(int id);
+    Task<IEnumerable<MinimalProjectResponse>> GetProjectsByUserId(int userId);
+    Task<MinimalProjectResponse> CreateProject(CreateProjectRequest project);
   }
 }

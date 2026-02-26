@@ -20,7 +20,7 @@ namespace Velocity.Server.Features.Projects
 
     [HttpGet]
     [Authorize]
-    public async Task<ActionResult<IEnumerable<MinimalProjectResponseDto>>> GetUserProjects()
+    public async Task<ActionResult<IEnumerable<MinimalProjectResponse>>> GetUserProjects()
     {
       var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
       if (userEmail == null) return Unauthorized();
@@ -29,34 +29,26 @@ namespace Velocity.Server.Features.Projects
       if (user == null) return Unauthorized();
 
       var projects = await _repo.GetProjectsByUserId(user.Id);
-      return Ok(projects.ToMinimalResponseDto());
+      return Ok(projects);
     }
 
     [HttpGet("{id:int}")]
     [Authorize]
-    public async Task<ActionResult<MinimalProjectResponseDto?>> GetProjectById(int id)
+    public async Task<ActionResult<MinimalProjectResponse?>> GetProjectById(int id)
     {
       var project = await _repo.GetProjectById(id);
       if (project == null) return NotFound();
-      return Ok(project.ToMinimalResponseDto());
+      return Ok(project);
     }
 
     [HttpPost]
     [Authorize]
-    public async Task<ActionResult<MinimalProjectResponseDto>> CreateProject(CreateProjectDto dto)
+    public async Task<ActionResult<MinimalProjectResponse>> CreateProject(CreateProjectRequest request)
     {
-      if (dto.Name == "" || dto.ProjectCode == "")
+      if (request.Name == "" || request.ProjectCode == "")
         return BadRequest("Project name or project code cannot be empty");
 
-      var project = new Project
-      {
-        Name = dto.Name,
-        Description = dto.Description,
-        ProjectCode = dto.ProjectCode,
-        IsPublic = dto.IsPublic
-      };
-
-      var response = await _repo.CreateProject(project);
+      var response = await _repo.CreateProject(request);
       return CreatedAtAction(nameof(GetProjectById), new { id = response.Id }, response);
     }
   }

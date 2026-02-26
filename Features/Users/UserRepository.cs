@@ -1,34 +1,40 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
+using Velocity.Server.Features.Users.DTOs;
 using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.Users
 {
   public class UserRepository(DataContext context) : IUserRepository
   {
-    private readonly DataContext _context = context;
-
-    public async Task<User?> GetMe(string email)
+    public async Task<UserResponse?> GetMe(string email)
     {
-      return await _context.Set<User>().Where(u => u.Email == email).FirstOrDefaultAsync();
+      return await context.Users
+        .Where(u => u.Email == email)
+        .ProjectToType<UserResponse>()
+        .FirstOrDefaultAsync();
     }
 
-    public async Task<IEnumerable<User>> GetUsersByIds(IEnumerable<int> ids)
+    public async Task<IEnumerable<UserResponse>> GetUsersByIds(IEnumerable<int> ids)
     {
-      return await _context.Set<User>()
+      return await context.Users
         .Where(u => ids.Contains(u.Id))
+        .ProjectToType<UserResponse>()
         .ToListAsync();
     }
 
-    public async Task<IEnumerable<User>> GetAll()
+    public async Task<IEnumerable<UserResponse>> GetAll()
     {
-      return await _context.Set<User>().ToListAsync();
+      return await context.Users
+        .ProjectToType<UserResponse>()
+        .ToListAsync();
     }
 
-    public async Task<User> CreateUser(User user)
+    public async Task<UserResponse> CreateUser(CreateUserRequest user)
     {
-      _context.Set<User>().Add(user);
-      await _context.SaveChangesAsync();
-      return user;
+      context.Users.Add(user.Adapt<User>());
+      await context.SaveChangesAsync();
+      return user.Adapt<UserResponse>();
     }
   }
 }

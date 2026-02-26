@@ -1,6 +1,6 @@
 namespace Velocity.Server.Features.Projects
 {
-  public class MinimalProjectResponseDto
+  public class MinimalProjectResponse
   {
     public required int Id { get; set; }
     public required string Name { get; set; }

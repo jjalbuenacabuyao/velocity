@@ -1,3 +1,4 @@
+using Mapster;
 using Microsoft.EntityFrameworkCore;
 using Velocity.Server.Models;
 
@@ -5,28 +6,31 @@ namespace Velocity.Server.Features.Projects
 {
   public class ProjectRepository(DataContext context) : IProjectRepository
   {
-    private DataContext _context = context;
 
-    public async Task<Project?> GetProjectById(int id)
+    public async Task<MinimalProjectResponse?> GetProjectById(int id)
     {
-      return await _context.Set<Project>().FindAsync(id);
+      return await context.Projects
+        .Where(p => p.Id == id)
+        .ProjectToType<MinimalProjectResponse>()
+        .FirstOrDefaultAsync();
     }
 
-    public async Task<IEnumerable<Project>> GetProjectsByUserId(int userId)
+    public async Task<IEnumerable<MinimalProjectResponse>> GetProjectsByUserId(int userId)
     {
-      return await _context.Set<Project>()
+      return await context.Projects
         .Where(p =>
           p.ProjectLeadId == userId ||
           p.Members.Any(m => m.Id == userId)
         )
+        .ProjectToType<MinimalProjectResponse>()
         .ToListAsync();
     }
 
-    public async Task<Project> CreateProject(Project project)
+    public async Task<MinimalProjectResponse> CreateProject(CreateProjectRequest project)
     {
-      _context.Set<Project>().Add(project);
-      await _context.SaveChangesAsync();
-      return project;
+      context.Projects.Add(project.Adapt<Project>());
+      await context.SaveChangesAsync();
+      return project.Adapt<MinimalProjectResponse>();
     }
   }
 }

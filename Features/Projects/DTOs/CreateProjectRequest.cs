@@ -1,6 +1,6 @@
 namespace Velocity.Server.Features.Projects
 {
-  public class CreateProjectDto
+  public class CreateProjectRequest
   {
     public required string Name { get; set; }
     public string Description { get; set; } = string.Empty;

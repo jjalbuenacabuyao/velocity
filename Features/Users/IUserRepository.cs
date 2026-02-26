@@ -5,9 +5,9 @@ namespace Velocity.Server.Features.Users
 {
   public interface IUserRepository
   {
-    Task<User?> GetMe(string email);
-    Task<IEnumerable<User>> GetUsersByIds(IEnumerable<int> ids);
-    Task<IEnumerable<User>> GetAll();
-    Task<User> CreateUser(User dto);
+    Task<UserResponse?> GetMe(string email);
+    Task<IEnumerable<UserResponse>> GetUsersByIds(IEnumerable<int> ids);
+    Task<IEnumerable<UserResponse>> GetAll();
+    Task<UserResponse> CreateUser(CreateUserRequest dto);
   }
 }

@@ -1,6 +1,6 @@
 namespace Velocity.Server.Features.WorkLogs
 {
-  public class CreateWorkLogDto
+  public class CreateWorkLogRequest
   {
     public required string Title { get; set; }
     public DateTime StartDate { get; set; }

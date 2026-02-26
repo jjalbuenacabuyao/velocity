@@ -1,9 +1,12 @@
+using Velocity.Server.Features.Projects;
+
 namespace Velocity.Server.Features.Workspaces
 {
-  public class MinimalWorkspaceResponseDto
+  public class WorkspaceResponse
   {
     public int Id { get; set; }
     public required string Name { get; set; }
     public required string Description { get; set; }
+    public ICollection<MinimalProjectResponse> Projects { get; set; } = [];
   }
 }

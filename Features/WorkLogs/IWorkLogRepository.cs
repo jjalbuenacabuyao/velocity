@@ -4,10 +4,10 @@ namespace Velocity.Server.Features.WorkLogs
 {
   public interface IWorkLogRepository
   {
-    Task<WorkLog?> GetWorkLogById(int id);
-    Task<IEnumerable<WorkLog>> GetWorkLogs(int userId, DateTime startDate, DateTime endDate);
-    Task<WorkLog> AddWorkLog(WorkLog task);
-    Task<WorkLog?> UpdateWorkLog(WorkLog task);
+    Task<WorkLogResponse?> GetWorkLogById(int id);
+    Task<IEnumerable<WorkLogResponse>> GetWorkLogs(int userId, DateTime startDate, DateTime endDate);
+    Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest task);
+    Task<WorkLogResponse?> UpdateWorkLog(UpdateWorkLogRequest task, int userId);
     Task<bool> DeleteWorkLog(int id);
   }
 }
