@@ -38,11 +38,13 @@
         <span class="text-sm">Scrumsheet</span>
       </a>
 
-      <h3 matSubheader class="mt-5! mb-2!">Workspaces</h3>
-      @for (workspace of workspaceQuery.data(); track workspace.id) {
-        <a mat-list-item [routerLink]="['/workspace', workspace.id]">
-          <span class="text-sm!">{{workspace.name}}</span>
-        </a>
+      @if (workspaceQuery.data() && workspaceQuery.data()!.length > 0) {
+        <h3 matSubheader class="mt-5! mb-2!">Workspaces</h3>
+        @for (workspace of workspaceQuery.data(); track workspace.id) {
+          <a mat-list-item [routerLink]="['/workspace', workspace.id]">
+            <span class="text-sm!">{{workspace.name}}</span>
+          </a>
+        }
       }
     </mat-nav-list>
   </mat-sidenav>

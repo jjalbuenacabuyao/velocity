@@ -32,7 +32,7 @@
         <span class="text-sm!">Settings</span>
       </a>
 
-      @if (workspace() && workspace()!.projects.length >= 0) {
+      @if (workspace() && workspace()!.projects.length > 0) {
         <h3 matSubheader class="mt-5! mb-2!">Projects</h3>
         @for (project of workspace()!.projects; track project.id) {
           <mat-accordion>
