@@ -6,15 +6,10 @@ namespace Velocity.Server.Features.WorkLogs
 {
   [ApiController]
   [Route("api/[controller]")]
-  public class WorkLogsController : ControllerBase
+  public class WorkLogsController(IWorkLogRepository repository, IUserRepository userRepository) : ControllerBase
   {
-    private readonly IWorkLogRepository _repo;
-    private readonly IUserRepository _userRepo;
-    public WorkLogsController(IWorkLogRepository repository, IUserRepository userRepository)
-    {
-      _repo = repository;
-      _userRepo = userRepository;
-    }
+    private readonly IWorkLogRepository _repo = repository;
+    private readonly IUserRepository _userRepo = userRepository;
 
     [HttpGet]
     [Authorize]

@@ -6,16 +6,10 @@ namespace Velocity.Server.Features.Workspaces
 {
   [ApiController]
   [Route("api/[controller]")]
-  public class WorkspacesController : ControllerBase
+  public class WorkspacesController(IWorkspaceRepository repository, IUserRepository userRepository) : ControllerBase
   {
-    private readonly IWorkspaceRepository _repo;
-    private readonly IUserRepository _userRepo;
-
-    public WorkspacesController(IWorkspaceRepository repository, IUserRepository userRepository)
-    {
-      _repo = repository;
-      _userRepo = userRepository;
-    }
+    private readonly IWorkspaceRepository _repo = repository;
+    private readonly IUserRepository _userRepo = userRepository;
 
     [HttpGet]
     [Authorize]

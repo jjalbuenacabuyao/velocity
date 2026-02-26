@@ -7,13 +7,9 @@ namespace Velocity.Server.Features.Users
 {
   [ApiController]
   [Route("api/[controller]")]
-  public class UsersController : ControllerBase
+  public class UsersController(IUserRepository repository) : ControllerBase
   {
-    private readonly IUserRepository _repo;
-    public UsersController(IUserRepository repository)
-    {
-      _repo = repository;
-    }
+    private readonly IUserRepository _repo = repository;
 
     [HttpGet]
     [Authorize]

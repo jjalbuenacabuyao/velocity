@@ -6,16 +6,10 @@ namespace Velocity.Server.Features.Projects
 {
   [ApiController]
   [Route("api/[controller]")]
-  public class ProjectsController : ControllerBase
+  public class ProjectsController(IProjectRepository repository, IUserRepository userRepository) : ControllerBase
   {
-    private readonly IProjectRepository _repo;
-    private readonly IUserRepository _userRepo;
-
-    public ProjectsController(IProjectRepository repository, IUserRepository userRepository)
-    {
-      _repo = repository;
-      _userRepo = userRepository;
-    }
+    private readonly IProjectRepository _repo = repository;
+    private readonly IUserRepository _userRepo = userRepository;
 
     [HttpGet]
     [Authorize]
