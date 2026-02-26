@@ -1,4 +1,3 @@
-using Mapster;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Users;
@@ -60,6 +59,9 @@ namespace Velocity.Server.Features.Workspaces
       
       if (request.Name == "")
         return BadRequest("Name is required");
+
+      if (!request.MemberIds.Contains(user.Id))
+        request.MemberIds.Add(user.Id);
 
       var response = await _repo.CreateWorkspace(request);
       return CreatedAtAction(nameof(GetWorkspaceById), new { id = response.Id }, response);
