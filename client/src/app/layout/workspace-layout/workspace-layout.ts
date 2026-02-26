@@ -12,6 +12,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Workspace } from '../../core/types';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { FloatingActionButton } from '../../workspace/shared/floating-action-button/floating-action-button';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { WorkspaceRepo } from '../../core/services';
 
 @Component({
   selector: 'vel-workspace-layout',
@@ -26,7 +28,7 @@ import { FloatingActionButton } from '../../workspace/shared/floating-action-but
     RouterLinkActive,
     RouterOutlet,
     MatExpansionModule,
-    FloatingActionButton
+    FloatingActionButton,
   ],
   templateUrl: './workspace-layout.html',
   styleUrl: './workspace-layout.scss',
@@ -34,9 +36,16 @@ import { FloatingActionButton } from '../../workspace/shared/floating-action-but
 export class WorkspaceLayout {
   private readonly route = inject(ActivatedRoute);
   private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly workspaceRepo = inject(WorkspaceRepo);
 
-  private workspaceData = toSignal(this.route.data);
-  workspace = computed(() => this.workspaceData()!['workspace'] as Workspace)
+  private readonly workspaceId = Number(this.route.snapshot.paramMap.get('id'));
+
+  private workspaceQuery = injectQuery(() => ({
+    queryKey: ['workspace', this.workspaceId],
+    queryFn: () => this.workspaceRepo.getWorkspaceById(this.workspaceId),
+  }));
+
+  workspace = this.workspaceQuery.data;
 
   isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset).pipe(
     map((result) => result.matches),

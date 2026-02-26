@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { NewProjectDialog } from '../new-project-dialog/new-project-dialog';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'vel-floating-action-button',
@@ -12,9 +13,13 @@ import { NewProjectDialog } from '../new-project-dialog/new-project-dialog';
   styleUrl: './floating-action-button.scss',
 })
 export class FloatingActionButton {
+  private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
 
   openNewProjectDialog() {
-    const dialogRef = this.dialog.open(NewProjectDialog);
+    const workspaceId = Number(this.route.snapshot.paramMap.get('id'));
+    const dialogRef = this.dialog.open(NewProjectDialog, {
+      data: { workspaceId }
+    });
   }
 }

@@ -4,5 +4,9 @@ export type Project = {
   description: string;
   projectCode: string;
   isPublic: boolean;
-  projectLeadId: number;
+  projectLeadId?: number;
+}
+
+export type CreateProjectRequest = Omit<Project, 'id'> & {
+  workspaceId: number
 }

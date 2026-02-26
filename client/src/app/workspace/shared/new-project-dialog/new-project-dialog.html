@@ -1,6 +1,6 @@
 <h2 mat-dialog-title>Create project</h2>
 <mat-dialog-content>
-  <form class="min-w-md pt-1">
+  <form id="project-form" class="min-w-md pt-1" (submit)="save($event)">
     <div class="grid grid-cols-[3fr_1fr] gap-2">
       <mat-form-field class="w-full" appearance="outline">
         <mat-label>Project name</mat-label>
@@ -30,9 +30,15 @@
   </form>
 </mat-dialog-content>
 <mat-dialog-actions>
-  <button matButton mat-dialog-close>Cancel</button>
+  <button 
+    matButton 
+    mat-dialog-close
+    [disabled]="mutation.isPending()"
+  >Cancel</button>
   <button 
     matButton="filled" 
-    [disabled]="newProjectForm().invalid() || !newProjectForm().dirty()"
+    type="submit"
+    form="project-form"
+    [disabled]="newProjectForm().invalid() || !newProjectForm().dirty() || mutation.isPending()"
   >Create</button>
 </mat-dialog-actions>

@@ -1,9 +1,12 @@
-import { Component, effect, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { form, FormField, readonly, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { injectMutation } from '@tanstack/angular-query-experimental';
+import { ProjectRepo } from '../../data/project-repo';
+import { CreateProjectRequest, Workspace } from '../../../core/types';
 
 @Component({
   selector: 'vel-new-project-dialog',
@@ -12,6 +15,10 @@ import { MatInputModule } from '@angular/material/input';
   styleUrl: './new-project-dialog.css',
 })
 export class NewProjectDialog {
+  private readonly projectRepo = inject(ProjectRepo);
+  private readonly dialogRef = inject(MatDialogRef<NewProjectDialog>);
+  private readonly data = inject<{ workspaceId: number }>(MAT_DIALOG_DATA);
+
   private projectModel = signal({
     name: '',
     code: '',
@@ -22,6 +29,21 @@ export class NewProjectDialog {
     required(schemaPath.name);
     readonly(schemaPath.code);
   });
+
+  readonly mutation = injectMutation(() => ({
+    mutationFn: (request: CreateProjectRequest) => this.projectRepo.createProject(request),
+    onSuccess: (data, variables, onMutateResult, context) => {
+      const queryKey = ['workspace', this.data.workspaceId];
+
+      const previousWorkspace = context.client.getQueryData(queryKey);
+      context.client.setQueryData(queryKey, (old: Workspace) => ({
+        ...old,
+        projects: [...old.projects, data],
+      }));
+      return { previousWorkspace };
+    },
+    onSettled: () => this.dialogRef.close()
+  }));
 
   private syncCodeValue = effect(() => {
     const projectName = this.projectModel().name ?? '';
@@ -34,4 +56,17 @@ export class NewProjectDialog {
       }));
     }
   });
+
+  save(event: SubmitEvent) {
+    event.preventDefault();
+
+    const model = this.projectModel();
+    this.mutation.mutate({
+      name: model.name,
+      projectCode: model.code,
+      description: model.description,
+      isPublic: true,
+      workspaceId: this.data.workspaceId,
+    });
+  }
 }
