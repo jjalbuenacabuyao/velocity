@@ -52,7 +52,7 @@ namespace Velocity.Server.Features.Workspaces
 
       if (memberIds.Length != members.Count)
       {
-        throw new ArgumentException($"Some MemberIds do not exist");
+        throw new ArgumentException("Some MemberIds do not exist");
       }
 
       var workspace = new Workspace

@@ -17,9 +17,12 @@ namespace Velocity.Server.Features.WorkLogs
 
     public async Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest request)
     {
-      context.WorkLogs.Add(request.Adapt<WorkLog>());
+      var workLog = request.Adapt<WorkLog>();
+
+      context.WorkLogs.Add(workLog);
       await context.SaveChangesAsync();
-      return request.Adapt<WorkLogResponse>();
+
+      return workLog.Adapt<WorkLogResponse>();
     }
 
     public async Task<IEnumerable<WorkLogResponse>> GetWorkLogs(

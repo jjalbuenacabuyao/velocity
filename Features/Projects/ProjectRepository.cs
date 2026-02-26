@@ -26,11 +26,18 @@ namespace Velocity.Server.Features.Projects
         .ToListAsync();
     }
 
-    public async Task<MinimalProjectResponse> CreateProject(CreateProjectRequest project)
+    public async Task<MinimalProjectResponse> CreateProject(CreateProjectRequest request, int userId)
     {
-      context.Projects.Add(project.Adapt<Project>());
+      var currentUser = await context.Users.FindAsync(userId);
+      if (currentUser == null)
+        throw new ArgumentException("User does not exist");
+
+      var newProject = request.Adapt<Project>();
+      newProject.Members.Add(currentUser);
+
+      context.Projects.Add(newProject);
       await context.SaveChangesAsync();
-      return project.Adapt<MinimalProjectResponse>();
+      return newProject.Adapt<MinimalProjectResponse>();
     }
   }
 }

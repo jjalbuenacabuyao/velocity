@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Users;
-using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.WorkLogs
 {

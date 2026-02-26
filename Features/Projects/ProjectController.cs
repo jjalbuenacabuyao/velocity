@@ -1,18 +1,17 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Users;
-using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.Projects
 {
   [ApiController]
   [Route("api/[controller]")]
-  public class ProjectController : ControllerBase
+  public class ProjectsController : ControllerBase
   {
     private readonly IProjectRepository _repo;
     private readonly IUserRepository _userRepo;
 
-    public ProjectController(IProjectRepository repository, IUserRepository userRepository)
+    public ProjectsController(IProjectRepository repository, IUserRepository userRepository)
     {
       _repo = repository;
       _userRepo = userRepository;
@@ -45,10 +44,16 @@ namespace Velocity.Server.Features.Projects
     [Authorize]
     public async Task<ActionResult<MinimalProjectResponse>> CreateProject(CreateProjectRequest request)
     {
-      if (request.Name == "" || request.ProjectCode == "")
-        return BadRequest("Project name or project code cannot be empty");
+      var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+      if (userEmail == null) return Unauthorized();
 
-      var response = await _repo.CreateProject(request);
+      var user = await _userRepo.GetMe(userEmail);
+      if (user == null) return Unauthorized();
+
+      if (request.Name == "" || request.ProjectCode == "" || request.WorkspaceId == 0)
+        return BadRequest("Project name, project code, or workspace id cannot be empty");
+
+      var response = await _repo.CreateProject(request, user.Id);
       return CreatedAtAction(nameof(GetProjectById), new { id = response.Id }, response);
     }
   }

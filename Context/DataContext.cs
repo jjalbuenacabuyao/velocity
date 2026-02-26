@@ -13,4 +13,36 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
   public DbSet<Tag> Tags => Set<Tag>();
   public DbSet<PriorityLevel> PriorityLevels => Set<PriorityLevel>();
   public DbSet<Status> Statuses => Set<Status>();
+
+  protected override void OnModelCreating(ModelBuilder modelBuilder)
+  {
+    base.OnModelCreating(modelBuilder);
+
+    // ProjectLead: User (1) -> Projects (many) but WITHOUT an inverse nav on User
+    modelBuilder.Entity<Project>()
+        .HasOne(p => p.ProjectLead)
+        .WithMany() // no navigation like User.LeadProjects
+        .HasForeignKey(p => p.ProjectLeadId)
+        .OnDelete(DeleteBehavior.SetNull);
+
+    // Members: Project <-> User many-to-many using join table
+    modelBuilder.Entity<Project>()
+        .HasMany(p => p.Members)
+        .WithMany(u => u.Projects)
+        .UsingEntity<Dictionary<string, object>>(
+            "ProjectMember",
+            j => j.HasOne<User>()
+                  .WithMany()
+                  .HasForeignKey("UserId")
+                  .OnDelete(DeleteBehavior.Cascade),
+            j => j.HasOne<Project>()
+                  .WithMany()
+                  .HasForeignKey("ProjectId")
+                  .OnDelete(DeleteBehavior.Cascade),
+            j =>
+            {
+              j.HasKey("ProjectId", "UserId");
+              j.ToTable("ProjectMembers");
+            });
+  }
 }

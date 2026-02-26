@@ -30,10 +30,13 @@ namespace Velocity.Server.Features.Users
         .ToListAsync();
     }
 
-    public async Task<UserResponse> CreateUser(CreateUserRequest user)
+    public async Task<UserResponse> CreateUser(CreateUserRequest request)
     {
-      context.Users.Add(user.Adapt<User>());
+      var user = request.Adapt<User>();
+
+      context.Users.Add(user);
       await context.SaveChangesAsync();
+
       return user.Adapt<UserResponse>();
     }
   }

@@ -6,5 +6,6 @@ namespace Velocity.Server.Features.Projects
     public string Description { get; set; } = string.Empty;
     public required string ProjectCode { get; set; }
     public required bool IsPublic { get; set; }
+    public int WorkspaceId { get; set; }
   }
 }

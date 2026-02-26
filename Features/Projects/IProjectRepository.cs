@@ -1,3 +1,4 @@
+using Velocity.Server.Features.Users.DTOs;
 using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.Projects
@@ -6,6 +7,6 @@ namespace Velocity.Server.Features.Projects
   {
     Task<MinimalProjectResponse?> GetProjectById(int id);
     Task<IEnumerable<MinimalProjectResponse>> GetProjectsByUserId(int userId);
-    Task<MinimalProjectResponse> CreateProject(CreateProjectRequest project);
+    Task<MinimalProjectResponse> CreateProject(CreateProjectRequest request, int userId);
   }
 }

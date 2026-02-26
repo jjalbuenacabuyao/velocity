@@ -9,7 +9,7 @@ namespace Velocity.Server.Models
     public bool IsPublic { get; set; } = false;
     public int? ProjectLeadId { get; set; }
     public User? ProjectLead { get; set; }
-    public int? WorkspaceId { get; set; }
+    public int WorkspaceId { get; set; }
     public Workspace? Workspace { get; set; }
     public ICollection<User> Members { get; set; } = [];
     public ICollection<Issue> Issues { get; set; } = [];
