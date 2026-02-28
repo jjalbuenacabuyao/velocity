@@ -8,7 +8,7 @@ namespace Velocity.Server.Models
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
 
-    public int? ProjectId { get; set; }
+    public int ProjectId { get; set; }
     public required Project Project { get; set; }
 
     public int? ParentIssueId { get; set; }
@@ -17,11 +17,11 @@ namespace Velocity.Server.Models
     public int? SprintId { get; set; }
     public Sprint? Sprint { get; set; }
 
-    public int? StatusId { get; set; }
-    public Status? Status { get; set; }
+    public int StatusId { get; set; }
+    public required Status Status { get; set; }
 
-    public int? PriorityLevelId { get; set; }
-    public PriorityLevel? PriorityLevel { get; set; }
+    public int PriorityLevelId { get; set; }
+    public required PriorityLevel PriorityLevel { get; set; }
     
     public ICollection<User> Assignees { get; set; } = [];
     public ICollection<Tag> Tags { get; set; } = [];

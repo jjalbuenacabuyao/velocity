@@ -5,6 +5,10 @@ using Microsoft.IdentityModel.Tokens;
 using Velocity.Server.Features.Users;
 using Velocity.Server.Features.Workspaces;
 using Velocity.Server.Features.Projects;
+using Velocity.Server.Authorization.Requirements;
+using Microsoft.AspNetCore.Authorization;
+using Velocity.Server.Authorization.Handlers;
+using Velocity.Server.Features.Issues;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -46,12 +50,19 @@ builder.Services
         ValidateLifetime = true
       };
     });
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorizationBuilder()
+  .AddPolicy("ProjectMember", policy =>
+  {
+    policy.RequireAuthenticatedUser();
+    policy.AddRequirements(new ProjectMemberRequirement());
+  });
 
+builder.Services.AddScoped<IAuthorizationHandler, ProjectMemberHandler>();
 builder.Services.AddScoped<IWorkLogRepository, WorkLogRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
+builder.Services.AddScoped<IIssueRepository, IssueRepository>();
 
 builder.Services.AddControllers();
 

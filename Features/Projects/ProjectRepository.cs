@@ -39,5 +39,12 @@ namespace Velocity.Server.Features.Projects
       await context.SaveChangesAsync();
       return newProject.Adapt<MinimalProjectResponse>();
     }
+
+    public Task<bool> IsUserProjectMember(int projectId, int userId)
+    {
+      return context.Projects
+          .Where(p => p.Id == projectId)
+          .AnyAsync(p => p.Members.Any(u => u.Id == userId));
+    }
   }
 }

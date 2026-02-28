@@ -1,0 +1,63 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Velocity.Server.Features.Projects;
+
+namespace Velocity.Server.Features.Issues
+{
+  [ApiController]
+  [Route("api/[controller]")]
+  public class IssuesController(
+    IIssueRepository issueRepository, 
+    IProjectRepository projectRepository
+  ) : ControllerBase
+  {
+
+    [Authorize(Policy = "ProjectMember")]
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<MinimalIssueResponse>>> GetIssuesByProjectId(
+      [FromQuery] int projectId
+    )
+    {
+      var issues = await issueRepository.GetIssuesByProjectId(projectId);
+      return Ok(issues);
+    }
+
+    [Authorize(Policy = "ProjectMember")]
+    [HttpGet("id")]
+    public async Task<ActionResult<IssueResponse>> GetIssueByIdAndProjectId(
+      int id,
+      [FromQuery] int projectId
+    )
+    {
+      var issue = await issueRepository.GetIssueByIdAndProjectId(id, projectId);
+      if (issue == null) return NotFound();
+
+      return Ok(issue);
+    }
+
+    [Authorize(Policy = "ProjectMember")]
+    [HttpPost]
+    public async Task<ActionResult<MinimalIssueResponse>> CreateIssue(CreateIssueRequest request)
+    {
+      if (request.ProjectId == 0) return BadRequest("Project is required");
+      var project = await projectRepository.GetProjectById(request.ProjectId);
+      if (project == null) return BadRequest("Project does not exist");
+
+      if (request.Title == "") return BadRequest("Title is required");
+      if (request.Description == "") return BadRequest("Description is required");
+      if (request.StartDate > request.EndDate) return BadRequest("Invalid start date");
+      // if (request.StatusId == 0) return BadRequest("Status is required");
+      // if (request.PriorityLevelId == 0) return BadRequest("Priority Level is required");
+
+      try
+      {
+        var issue = await issueRepository.CreateIssue(request);
+        return CreatedAtAction(nameof(GetIssueByIdAndProjectId), new { issue.Id }, issue);
+      } 
+      catch
+      {
+        return StatusCode(StatusCodes.Status500InternalServerError);
+      }
+    }
+  }
+}

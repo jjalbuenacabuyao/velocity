@@ -84,10 +84,10 @@ namespace Velocity.Server.Migrations
                     b.Property<int?>("ParentIssueId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("PriorityLevelId")
+                    b.Property<int>("PriorityLevelId")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("ProjectId")
+                    b.Property<int>("ProjectId")
                         .HasColumnType("integer");
 
                     b.Property<int?>("SprintId")
@@ -96,7 +96,7 @@ namespace Velocity.Server.Migrations
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int?>("StatusId")
+                    b.Property<int>("StatusId")
                         .HasColumnType("integer");
 
                     b.Property<string>("Title")
@@ -425,11 +425,15 @@ namespace Velocity.Server.Migrations
 
                     b.HasOne("Velocity.Server.Models.PriorityLevel", "PriorityLevel")
                         .WithMany("Issues")
-                        .HasForeignKey("PriorityLevelId");
+                        .HasForeignKey("PriorityLevelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Velocity.Server.Models.Project", "Project")
                         .WithMany("Issues")
-                        .HasForeignKey("ProjectId");
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Velocity.Server.Models.Sprint", "Sprint")
                         .WithMany("Issues")
@@ -437,7 +441,9 @@ namespace Velocity.Server.Migrations
 
                     b.HasOne("Velocity.Server.Models.Status", "Status")
                         .WithMany("Issues")
-                        .HasForeignKey("StatusId");
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("ParentIssue");
 
