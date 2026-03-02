@@ -19,13 +19,22 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/scrumsheet/scrumsheet').then((m) => m.Scrumsheet),
   },
   {
-    path: 'workspace/:id',
+    path: 'workspaces/:workspaceId',
     canActivate: [authGuardGuard],
-    loadComponent: () => import('./layout/workspace-layout/workspace-layout').then(m => m.WorkspaceLayout),
+    loadComponent: () =>
+      import('./layout/workspaces-layout/workspaces-layout').then((m) => m.WorkspacesLayout),
+    children: [
+      {
+        path: 'projects/:projectId/issues',
+        canActivate: [authGuardGuard],
+        loadComponent: () =>
+          import('./layout/issues-layout/issues-layout').then((m) => m.IssuesLayout),
+      },
+    ],
   },
   {
     path: '',
     pathMatch: 'full',
     redirectTo: 'scrumsheet',
-  }
+  },
 ];

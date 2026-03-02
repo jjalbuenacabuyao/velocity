@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { ProjectRepo } from '../../data/project-repo';
+import { ProjectRepo } from '../../../core/services';
 import { CreateProjectRequest, Workspace } from '../../../core/types';
 
 @Component({
@@ -42,7 +42,7 @@ export class NewProjectDialog {
       }));
       return { previousWorkspace };
     },
-    onSettled: () => this.dialogRef.close()
+    onSettled: () => this.dialogRef.close(),
   }));
 
   private syncCodeValue = effect(() => {

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WorkspaceLayout } from './workspace-layout';
+import { IssuesLayout } from './issues-layout';
 
-describe('WorkspaceLayout', () => {
-  let component: WorkspaceLayout;
-  let fixture: ComponentFixture<WorkspaceLayout>;
+describe('IssuesLayout', () => {
+  let component: IssuesLayout;
+  let fixture: ComponentFixture<IssuesLayout>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WorkspaceLayout]
+      imports: [IssuesLayout]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(WorkspaceLayout);
+    fixture = TestBed.createComponent(IssuesLayout);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

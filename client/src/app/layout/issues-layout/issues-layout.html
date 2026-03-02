@@ -1,0 +1,37 @@
+<div class="flex flex-col w-full h-full">
+  <mat-toolbar class="flex gap-2 items-center">
+    <h2 class="text-(--mat-sys-on-surface-variant)">{{project()?.name}}</h2>
+    <mat-icon class="material-symbols-outlined text-(--mat-sys-on-surface-variant)!">chevron_forward</mat-icon>
+    <div class="flex items-center gap-2">
+      <mat-icon
+        class="material-symbols-outlined fill"
+      >stack</mat-icon>
+      <h2>Issues</h2>
+    </div>
+  </mat-toolbar>
+  <div class="px-4">
+    <div class="flex items-center justify-between">
+      <h3 style="font: var(--mat-sys-title-medium);">All Issues</h3>
+      <button type="button" matButton="tonal">
+        <mat-icon class="material-symbols-outlined">add</mat-icon>
+        New
+      </button>
+    </div>
+    @if (issues() && project()) {
+      <div class="py-1">
+        @for (issue of issues(); track issue.id) {
+          <div class="flex items-center gap-4 justify-between py-0.5 min-w-0 max-w-full">
+            <div class="flex items-center gap-4">
+              <p class="text-(--mat-sys-on-surface-variant) font-medium">{{project()?.projectCode}}</p>
+              <p class="truncate max-w-[44ch]">{{issue.title}}</p>
+            </div>
+            <div class="flex items-center">
+              <vel-status-menu [statusId]="issue.statusId" />
+              <vel-priority-level-menu [priorityLevelId]="issue.priorityLevelId" />
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,18 @@
+<button 
+  matButton="text" 
+  matTooltip="Status"
+  matTooltipPosition="above"
+  [matMenuTriggerFor]="statusMenu"
+>
+  <mat-icon
+    class="material-symbols-outlined"
+  >circle</mat-icon>
+  <span class="text-(--mat-sys-on-surface)">{{status()?.title}}</span>
+</button>
+<mat-menu #statusMenu="matMenu">
+  @for (status of statusOptions(); track status.id) {
+    <button mat-menu-item >
+      {{status.title}}
+    </button>
+  }
+</mat-menu>

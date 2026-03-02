@@ -1,12 +1,12 @@
-export type Project = {
+export type MinimalProject = {
   id: number;
   name: string;
   description: string;
   projectCode: string;
   isPublic: boolean;
   projectLeadId?: number;
-}
+};
 
-export type CreateProjectRequest = Omit<Project, 'id'> & {
-  workspaceId: number
-}
+export type CreateProjectRequest = Omit<MinimalProject, 'id'> & {
+  workspaceId: number;
+};

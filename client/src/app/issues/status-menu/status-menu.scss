@@ -1,0 +1,7 @@
+@use '@angular/material' as mat;
+
+:host {
+  @include mat.button-overrides((
+    text-container-height: 2rem,
+  ));
+}

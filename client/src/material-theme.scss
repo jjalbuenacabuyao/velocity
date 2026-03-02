@@ -47,7 +47,12 @@ $filled-form-field-bottom-radius: var(--mat-sys-corner-extra-small);
   ));
 
   @include mat.menu-overrides((
-    item-label-text-size: var(--mat-sys-body-small-size)
+    item-label-text-size: var(--mat-sys-body-small-size),
+    container-shape: 1rem,
+  ));
+
+  @include mat.toolbar-overrides((
+    container-background-color: transparent,
   ));
 }
 
@@ -74,7 +79,7 @@ body {
   // variables at https://material.angular.dev/guide/system-variables
   background-color: var(--mat-sys-surface);
   color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-small);
+  font: var(--mat-sys-body-medium);
 
   // Reset the user agent margin.
   margin: 0;
@@ -99,4 +104,12 @@ body {
 
 .mat-datepicker-content .mat-calendar {
   height: auto !important;
+}
+
+.mat-mdc-menu-content {
+  padding: 2px !important;
+}
+
+.mat-mdc-menu-item {
+  border-radius: 0.75rem !important;
 }

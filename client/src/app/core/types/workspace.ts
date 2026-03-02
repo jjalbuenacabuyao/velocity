@@ -1,10 +1,10 @@
-import { Project } from "./project";
+import { MinimalProject } from './project';
 
 export type Workspace = {
   id: number;
   name: string;
   description: string;
-  projects: Project[]
-}
+  projects: MinimalProject[];
+};
 
 export type MinimalWorkspace = Omit<Workspace, 'projects'>;

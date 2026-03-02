@@ -1,17 +1,21 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { CreateProjectRequest, Project } from '../../core/types';
 import { lastValueFrom } from 'rxjs';
+import { PriorityLevel } from '../types';
 
 @Injectable({
   providedIn: 'root',
 })
-export class ProjectRepo {
+export class PriorityLevelRepo {
   private readonly http = inject(HttpClient);
 
-  createProject(request: CreateProjectRequest) {
+  getPriorityLevelsByProjectId(projectId: number) {
     return lastValueFrom(
-      this.http.post<Project>('/api/projects', request)
+      this.http.get<PriorityLevel[]>("/api/prioritylevels", {
+        params: {
+          projectId
+        }
+      })
     )
   }
 }

@@ -41,7 +41,7 @@
       @if (workspaceQuery.data() && workspaceQuery.data()!.length > 0) {
         <h3 matSubheader class="mt-5! mb-2!">Workspaces</h3>
         @for (workspace of workspaceQuery.data(); track workspace.id) {
-          <a mat-list-item [routerLink]="['/workspace', workspace.id]">
+          <a mat-list-item [routerLink]="['/workspaces', workspace.id]">
             <span class="text-sm!">{{workspace.name}}</span>
           </a>
         }
