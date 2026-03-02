@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Velocity.Server.Authorization.Handlers;
 using Velocity.Server.Features.Issues;
 using Velocity.Server.Features.Statuses;
+using Velocity.Server.Features.PriorityLevels;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,6 +66,7 @@ builder.Services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IIssueRepository, IssueRepository>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
+builder.Services.AddScoped<IPriorityLevelRepository, PriorityLevelRepository>();
 
 builder.Services.AddControllers();
 
