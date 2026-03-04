@@ -78,7 +78,7 @@ namespace Velocity.Server.Features.WorkLogs
       if (existingWorkLog == null) return NotFound();
       if (existingWorkLog.UserId != user.Id) return Unauthorized();
 
-      var updated = await _repo.UpdateWorkLog(request, user.Id);
+      var updated = await _repo.UpdateWorkLog(id, request, user.Id);
       if (updated == null) return NotFound();
 
       return Ok(updated);

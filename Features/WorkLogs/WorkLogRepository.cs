@@ -41,9 +41,9 @@ namespace Velocity.Server.Features.WorkLogs
           .ToListAsync();
     }
 
-    public async Task<WorkLogResponse?> UpdateWorkLog(UpdateWorkLogRequest workLog, int userId)
+    public async Task<WorkLogResponse?> UpdateWorkLog(int id, UpdateWorkLogRequest workLog, int userId)
     {
-      var existing = await context.WorkLogs.FirstOrDefaultAsync(w => w.Id == workLog.Id);
+      var existing = await context.WorkLogs.FirstOrDefaultAsync(w => w.Id == id);
 
       if (existing == null)
         return null;

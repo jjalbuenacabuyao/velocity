@@ -7,7 +7,7 @@ namespace Velocity.Server.Features.WorkLogs
     Task<WorkLogResponse?> GetWorkLogById(int id);
     Task<IEnumerable<WorkLogResponse>> GetWorkLogs(int userId, DateTime startDate, DateTime endDate);
     Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest task);
-    Task<WorkLogResponse?> UpdateWorkLog(UpdateWorkLogRequest task, int userId);
+    Task<WorkLogResponse?> UpdateWorkLog(int id, UpdateWorkLogRequest task, int userId);
     Task<bool> DeleteWorkLog(int id);
   }
 }
