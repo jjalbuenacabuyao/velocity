@@ -107,8 +107,9 @@ export class WorklogForm {
 
   readonly endMin = computed(() => toHHmm(this.workLogModel().startDate));
   readonly startMax = computed(() => toHHmm(this.workLogModel().endDate));
+  private readonly prevStart = signal(new Date(this.workLogModel().startDate));
 
-  mutation = injectMutation(() => ({
+  addWorklogMutation = injectMutation(() => ({
     mutationFn: (workLog: Partial<WorkLog>) => this.workLogRepo.createWorkLog(workLog),
     onSuccess: (data, variables, onMutateResult, context) => {
       const prevWorkLogs = this.queryClient.getQueryData(this.queryKeyStore.workLogQueryKey());
@@ -124,7 +125,55 @@ export class WorklogForm {
     },
   }));
 
-  readonly _syncToCalendar = effect(() => {
+  updateWorklogMutation = injectMutation(() => ({
+    mutationFn: ({ id, ...patch }: { id: number } & Partial<WorkLog>) =>
+      this.workLogRepo.updateWorkLog(Number(id), patch),
+    onSuccess: (data, variables, onMutateResult, context) => {
+      const prevWorkLogs = this.queryClient.getQueryData(this.queryKeyStore.workLogQueryKey());
+      context.client.setQueryData(this.queryKeyStore.workLogQueryKey(), (old: any) =>
+        old.map((wl: WorkLog) => (wl.id === data.id ? data : wl)),
+      );
+      this.close({ action: 'save' });
+      return { prevWorkLogs };
+    },
+    onSettled: (data, error, variables, onMutateResult, context) => {
+      context.client.invalidateQueries({ queryKey: this.queryKeyStore.workLogQueryKey() });
+    },
+  }));
+
+  private readonly normalizeOnStartDayChange = effect(() => {
+    const m = this.workLogModel();
+
+    const prevStart = this.prevStart();
+    const prevStartDay = this.dayKey(prevStart);
+    const currStartDay = this.dayKey(m.startDate);
+
+    let nextStart = m.startDate;
+    let nextEnd = m.endDate;
+
+    if (currStartDay !== prevStartDay) {
+      nextStart = this.withDateKeepingTime(prevStart, m.startDate);
+      nextEnd = this.withDateKeepingTime(m.endDate, nextStart);
+    }
+
+    const startChanged = nextStart.getTime() !== m.startDate.getTime();
+    const endChanged = nextEnd.getTime() !== m.endDate.getTime();
+
+    if (startChanged || endChanged) {
+      this.workLogModel.update((x) => ({
+        ...x,
+        startDate: nextStart,
+        endDate: nextEnd,
+      }));
+    }
+
+    const snapshot = startChanged ? nextStart : m.startDate;
+    if (snapshot.getTime() !== prevStart.getTime()) {
+      this.prevStart.set(new Date(snapshot));
+    }
+  });
+
+  private readonly _syncToCalendar = effect(() => {
     const m = this.workLogModel();
     this.update({
       id: this.event.id!,
@@ -145,12 +194,34 @@ export class WorklogForm {
       return;
     }
 
+    const id = this.event.extendedProps?.['id'];
+    if (id) {
+      this.updateWorklogMutation.mutate({
+        id: id,
+        title: this.workLogModel().title,
+        startDate: this.workLogModel().startDate.toISOString(),
+        endDate: this.workLogModel().endDate.toISOString(),
+        description: this.workLogModel().description,
+      });
+      return;
+    }
+
     const model = this.workLogModel();
-    this.mutation.mutate({
+    this.addWorklogMutation.mutate({
       title: model.title,
       startDate: model.startDate.toISOString(),
       endDate: model.endDate.toISOString(),
       description: model.description,
     });
+  }
+
+  private dayKey(d: Date): string {
+    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  }
+
+  private withDateKeepingTime(target: Date, source: Date): Date {
+    const next = new Date(target);
+    next.setFullYear(source.getFullYear(), source.getMonth(), source.getDate());
+    return next;
   }
 }

@@ -15,12 +15,16 @@ import {
   WORKLOG_FORM_UPDATE,
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
+  WORKLOG_POPOVER_EDIT,
   WorklogPopoverCloseResult,
 } from '../../injection-tokens';
 import { CalendarHeaderToolbar } from '../calendar-header-toolbar/calendar-header-toolbar';
 import { WorklogForm } from '../worklog-form/worklog-form';
 import { WorklogPopover } from '../worklog-popover/worklog-popover';
 import { QueryKeys } from '../../store/query-keys';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 
 const POPOVER_POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: 8 },
@@ -43,6 +47,7 @@ type ProviderSpec = { provide: unknown; useValue: unknown };
 export class ScrumsheetCalendar {
   private readonly workLogRepo = inject(WorkLogRepo);
   private readonly queryKeyStore = inject(QueryKeys);
+  private readonly breakpointObserver = inject(BreakpointObserver);
 
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
@@ -99,11 +104,16 @@ export class ScrumsheetCalendar {
     return [...fromServer, ...this.draftWorkLogs()];
   });
 
+  private readonly isMobile = toSignal(
+    this.breakpointObserver.observe(Breakpoints.Handset).pipe(map((result) => result.matches)),
+    { initialValue: false },
+  );
+
   readonly calendarOptions = computed<CalendarOptions>(() => ({
     initialView: 'timeGridWeek',
     plugins: [timeGridPlugin, interactionPlugin],
     headerToolbar: false,
-    weekends: true,
+    weekends: false,
     nowIndicator: true,
     events: this.workLogs(),
     datesSet: (arg) => this.calendarDate.set(arg.view.calendar.getDate()),
@@ -122,7 +132,7 @@ export class ScrumsheetCalendar {
           description: '',
         },
       };
-      this.pendingOpenFormForEventId.set(id); 
+      this.pendingOpenFormForEventId.set(id);
       this.draftWorkLogs.update((prev) => [...prev, newWorklog]);
     },
     eventClick: (arg) => this.openWorkLogDetailsPopover(arg.event, arg.el),
@@ -136,11 +146,21 @@ export class ScrumsheetCalendar {
       if (!draft) return;
 
       this.openWorkLogFormPopover(draft, info.el as HTMLElement);
-    }
+    },
   }));
 
-  private synchQueryKeyValue = effect(() => {
+  private readonly synchQueryKeyValue = effect(() => {
     this.queryKeyStore.setWorkLogQueryKey(this.workLogsQueryKey());
+  });
+
+  private readonly _syncViewToBreakpoint = effect(() => {
+    const api = this.calendarApi();
+    if (!api) return;
+
+    const nextView = this.isMobile() ? 'timeGridDay' : 'timeGridWeek';
+    if (api.view.type !== nextView) {
+      api.changeView(nextView);
+    }
   });
 
   ngAfterViewInit() {
@@ -152,8 +172,22 @@ export class ScrumsheetCalendar {
   }
 
   openWorkLogDetailsPopover(event: EventImpl, sourceElement: HTMLElement) {
+    const editWorklog = () => {
+      const workLogInput: EventInput = {
+        id: event.id,
+        title: event.title,
+        start: event.startStr || event.start?.toISOString(),
+        end: event.endStr || event.end?.toISOString(),
+        extendedProps: { ...event.extendedProps },
+      };
+
+      this.closePopover();
+      this.openWorkLogFormPopover(workLogInput, sourceElement);
+    };
+
     this.openPopover(sourceElement, WorklogPopover, [
       { provide: WORKLOG_POPOVER_DATA, useValue: event },
+      { provide: WORKLOG_POPOVER_EDIT, useValue: editWorklog },
     ]);
   }
 
@@ -176,6 +210,9 @@ export class ScrumsheetCalendar {
 
       const api = this.calendarApi();
       if (!api) return;
+
+      api.gotoDate(patch.start ?? api.getDate());
+
       const live = api.getEventById(patch.id);
       if (!live) return;
 

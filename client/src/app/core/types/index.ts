@@ -1,5 +1,5 @@
 import { User } from './user';
-import { WorkLog } from './workLog';
+import { UpdateWorklogRequest, WorkLog } from './workLog';
 import { Workspace, MinimalWorkspace } from './workspace';
 import { MinimalProject, CreateProjectRequest } from './project';
 import { MinimalIssue, CreateIssueRequest } from './issue';
@@ -17,4 +17,5 @@ export type {
   CreateIssueRequest,
   Status,
   PriorityLevel,
+  UpdateWorklogRequest,
 };

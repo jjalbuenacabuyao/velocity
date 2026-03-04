@@ -24,12 +24,13 @@
       aria-label="Edit work log" 
       matTooltip="Edit"
       matTooltipShowDelay="500"
+      (click)="editWorklog()"
     >
       <mat-icon class="material-symbols-outlined">edit</mat-icon>
     </button>
   </div>
   <h2 style="font: var(--mat-sys-headline-small)">{{ event.title }}</h2>
-  <div class="flex items-center gap-2">
+  <div class="flex items-center gap-2 text-(--mat-sys-on-surface-variant)">
     <p>{{ event.start?.toISOString() | date:'EEEE, MMMM d' }}</p>
     <span>⋅</span>
     <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>

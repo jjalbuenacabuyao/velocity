@@ -39,7 +39,7 @@ export class NavigationComponent {
     queryFn: () => this.workspaceRepo.getMyWorkspaces()
   }))
 
-  isHandset$: Observable<boolean> = this.breakpointObserver.observe(Breakpoints.Handset).pipe(
+  isHandsetOrTablet: Observable<boolean> = this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.Tablet]).pipe(
     map((result) => result.matches),
     shareReplay(),
   );

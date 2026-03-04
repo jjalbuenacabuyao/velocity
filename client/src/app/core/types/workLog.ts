@@ -5,4 +5,6 @@ export type WorkLog = {
   endDate: string;
   description: string;
   userId: number;
-}
+};
+
+export type UpdateWorklogRequest = Partial<Omit<WorkLog, 'id' | 'userId'>>;

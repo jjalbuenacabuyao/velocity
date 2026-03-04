@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { WORKLOG_POPOVER_CLOSE, WORKLOG_POPOVER_DATA } from '../../injection-tokens';
+import { WORKLOG_POPOVER_CLOSE, WORKLOG_POPOVER_DATA, WORKLOG_POPOVER_EDIT } from '../../injection-tokens';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { DatePipe } from '@angular/common';
@@ -18,6 +18,7 @@ import { WorkLog } from '../../../../core/types';
 export class WorklogPopover {
   readonly event = inject(WORKLOG_POPOVER_DATA);
   readonly close = inject(WORKLOG_POPOVER_CLOSE);
+  readonly editWorklog = inject(WORKLOG_POPOVER_EDIT);
   private readonly queryClient = inject(QueryClient);
   private readonly workLogRepo = inject(WorkLogRepo);
   private readonly queryKeyStore = inject(QueryKeys);

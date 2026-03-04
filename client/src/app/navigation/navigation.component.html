@@ -1,8 +1,8 @@
 <mat-sidenav-container class="h-full">
   <mat-sidenav #drawer class="w-3xs!" fixedInViewport
-      [attr.role]="(isHandset$ | async) ? 'dialog' : 'navigation'"
-      [mode]="(isHandset$ | async) ? 'over' : 'side'"
-      [opened]="(isHandset$ | async) === false">
+      [attr.role]="(isHandsetOrTablet | async) ? 'dialog' : 'navigation'"
+      [mode]="(isHandsetOrTablet | async) ? 'over' : 'side'"
+      [opened]="(isHandsetOrTablet | async) === false">
     <mat-toolbar class="px-5!">Velocity</mat-toolbar>
     <div class="px-5 pb-8 pt-3">
       <button 
@@ -51,7 +51,7 @@
   <mat-sidenav-content class="flex! flex-col! bg-(--mat-sys-surface-container-lowest) px-4 h-dvh! max-h-dvh! overflow-hidden!">
     <div class="shrink">
       <mat-toolbar class="p-0! bg-(--mat-sys-surface-container-lowest)!" color="primary">
-        @if (isHandset$ | async) {
+        @if (isHandsetOrTablet | async) {
           <button
             type="button"
             aria-label="Toggle sidenav"

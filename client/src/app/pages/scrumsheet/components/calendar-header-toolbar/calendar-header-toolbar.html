@@ -27,19 +27,21 @@
     <h2 style="font: var(--mat-sys-title-medium)">{{ calendarDate() | date:'MMMM y' }}</h2>
   </div>
 
-  <div class="flex items-center">
-    <mat-button-toggle-group 
+  <div class="hidden lg:flex items-center">
+    <mat-button-toggle-group
       hideSingleSelectionIndicator
-      name="calendarView" 
+      name="calendarView"
       aria-label="Calendar view"
+      [value]="prefferedView()"
+      (change)="onSelectedViewChange($event)"
     >
-      <mat-button-toggle 
+      <mat-button-toggle
         value="week"
         matTooltip="Week view"
       >
         <mat-icon class="material-symbols-outlined">calendar_view_week</mat-icon>
       </mat-button-toggle>
-      <mat-button-toggle 
+      <mat-button-toggle
         value="day"
         matTooltip="Day view"
       >

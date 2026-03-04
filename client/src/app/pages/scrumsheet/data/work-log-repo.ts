@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { WorkLog } from '../../../core/types';
+import { UpdateWorklogRequest, WorkLog } from '../../../core/types';
 
 @Injectable({
   providedIn: 'root',
@@ -23,6 +23,12 @@ export class WorkLogRepo {
   createWorkLog(workLog: Partial<WorkLog>) {
     return lastValueFrom(
       this.http.post<WorkLog>("/api/worklogs", workLog)
+    )
+  }
+
+  updateWorkLog(workLogId: number, request: UpdateWorklogRequest) {
+    return lastValueFrom(
+      this.http.put<WorkLog>("/api/worklogs/" + workLogId, request)
     )
   }
 
