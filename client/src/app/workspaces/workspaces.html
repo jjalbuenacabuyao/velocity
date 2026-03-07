@@ -11,31 +11,19 @@
     </div>
     <mat-nav-list class="px-5!">
       <a mat-list-item>
-        <mat-icon 
-          matListItemIcon
-          class="material-symbols-outlined"
-        >dashboard</mat-icon>
+        <mat-icon matListItemIcon>dashboard</mat-icon>
         <span class="text-sm!">Dashboard</span>
       </a>
       <a mat-list-item class="p-0!">
-        <mat-icon 
-          matListItemIcon
-          class="material-symbols-outlined"
-        >stack</mat-icon>
+        <mat-icon matListItemIcon>stack</mat-icon>
         <span class="text-sm!">All Issues</span>
       </a>
       <a mat-list-item class="p-0!">
-        <mat-icon 
-          matListItemIcon
-          class="material-symbols-outlined"
-        >group</mat-icon>
+        <mat-icon matListItemIcon>group</mat-icon>
         <span class="text-sm!">Teams</span>
       </a>
       <a mat-list-item>
-        <mat-icon 
-          matListItemIcon
-          class="material-symbols-outlined"
-        >settings</mat-icon>
+        <mat-icon matListItemIcon>settings</mat-icon>
         <span class="text-sm!">Settings</span>
       </a>
 
@@ -46,10 +34,7 @@
             <mat-expansion-panel hideToggle>
               <mat-expansion-panel-header class="p-0!">
                 <a mat-list-item class="p-0!">
-                  <mat-icon 
-                    matListItemIcon
-                    class="material-symbols-outlined"
-                  >work</mat-icon>
+                  <mat-icon matListItemIcon>work</mat-icon>
                   <span class="text-sm!">{{project.name}}</span>
                 </a>
               </mat-expansion-panel-header>
@@ -62,24 +47,15 @@
                   [activated]="rla.isActive"
                   [routerLink]="['projects', project.id, 'issues']"
                 >
-                  <mat-icon 
-                    matListItemIcon
-                    class="material-symbols-outlined"
-                  >stack</mat-icon>
+                  <mat-icon matListItemIcon>stack</mat-icon>
                   <span class="text-sm!">Issues</span>
                 </a>
                 <a mat-list-item class="p-0!">
-                  <mat-icon 
-                    matListItemIcon
-                    class="material-symbols-outlined"
-                  >all_inclusive</mat-icon>
+                  <mat-icon matListItemIcon>all_inclusive</mat-icon>
                   <span class="text-sm!">Sprints</span>
                 </a>
                 <a mat-list-item class="p-0!">
-                  <mat-icon 
-                    matListItemIcon
-                    class="material-symbols-outlined"
-                  >settings</mat-icon>
+                  <mat-icon matListItemIcon>settings</mat-icon>
                   <span class="text-sm!">Settings</span>
                 </a>
               </div>

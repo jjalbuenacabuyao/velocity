@@ -13,7 +13,7 @@
         aria-label="Previous week"
         (click)="calendarApi()?.prev()"
       >
-        <mat-icon class="material-symbols-outlined">chevron_left</mat-icon>
+        <mat-icon>chevron_left</mat-icon>
       </button>
       <button
         matIconButton
@@ -21,7 +21,7 @@
         aria-label="Next week"
         (click)="calendarApi()?.next()"
       >
-        <mat-icon class="material-symbols-outlined">chevron_right</mat-icon>
+        <mat-icon>chevron_right</mat-icon>
       </button>
     </div>
     <h2 style="font: var(--mat-sys-title-medium)">{{ calendarDate() | date:'MMMM y' }}</h2>
@@ -39,13 +39,13 @@
         value="week"
         matTooltip="Week view"
       >
-        <mat-icon class="material-symbols-outlined">calendar_view_week</mat-icon>
+        <mat-icon>calendar_view_week</mat-icon>
       </mat-button-toggle>
       <mat-button-toggle
         value="day"
         matTooltip="Day view"
       >
-        <mat-icon class="material-symbols-outlined">view_day</mat-icon>
+        <mat-icon>view_day</mat-icon>
       </mat-button-toggle>
     </mat-button-toggle-group>
   </div>

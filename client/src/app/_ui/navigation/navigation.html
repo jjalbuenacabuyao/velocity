@@ -11,7 +11,7 @@
         class="bg-(--mat-sys-primary)! text-(--mat-sys-on-primary)!"
         (click)="openDialog()"
       >
-        <mat-icon class="material-symbols-outlined">add</mat-icon>
+        <mat-icon>add</mat-icon>
         New Workspace
       </button>
     </div>
@@ -19,7 +19,7 @@
       <a mat-list-item>
         <mat-icon 
           matListItemIcon
-          class="material-symbols-outlined"
+        
         >dashboard</mat-icon>
         <span class="text-sm!">Dashboard</span>
       </a>
@@ -32,7 +32,6 @@
       >
         <mat-icon 
           matListItemIcon
-          class="material-symbols-outlined"
           [class]="rla.isActive ? 'fill' : ''"
         >overview_key</mat-icon>
         <span class="text-sm">Scrumsheet</span>
@@ -57,13 +56,13 @@
             aria-label="Toggle sidenav"
             matIconButton
             (click)="drawer.toggle()">
-            <mat-icon class="material-symbols-outlined" aria-label="Side nav toggle icon">menu</mat-icon>
+            <mat-icon aria-label="Side nav toggle icon">menu</mat-icon>
           </button>
         }
         <span>Scrumsheet</span>
         <span style="flex: 1 1 auto"></span>
         <button matIconButton>
-          <mat-icon class="material-symbols-outlined">account_circle</mat-icon>
+          <mat-icon>account_circle</mat-icon>
         </button>
       </mat-toolbar>
     </div>

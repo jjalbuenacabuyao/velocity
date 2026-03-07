@@ -2,11 +2,10 @@
   matButton="text" 
   matTooltip="Priority"
   matTooltipPosition="above"
+  matTooltipShowDelay="500"
   [matMenuTriggerFor]="plMenu"
 >
-  <mat-icon
-    class="material-symbols-outlined"
-  >circle</mat-icon>
+  <mat-icon>circle</mat-icon>
   <span class="text-(--mat-sys-on-surface)">{{priorityLevel()?.title}}</span>
 </button>
 <mat-menu #plMenu="matMenu">

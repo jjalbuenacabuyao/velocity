@@ -7,7 +7,7 @@
       matTooltipShowDelay="500"
       (click)="close()"
     >
-      <mat-icon class="material-symbols-outlined">close</mat-icon>
+      <mat-icon>close</mat-icon>
     </button>
     <button 
       matIconButton 
@@ -17,7 +17,7 @@
       [disabled]="mutation.isPending()"
       (click)="deleteWorkLog()"
     >
-      <mat-icon class="material-symbols-outlined">delete</mat-icon>
+      <mat-icon>delete</mat-icon>
     </button>
     <button 
       matIconButton 
@@ -26,7 +26,7 @@
       matTooltipShowDelay="500"
       (click)="editWorklog()"
     >
-      <mat-icon class="material-symbols-outlined">edit</mat-icon>
+      <mat-icon>edit</mat-icon>
     </button>
   </div>
   <h2 style="font: var(--mat-sys-headline-small)">{{ event.title }}</h2>

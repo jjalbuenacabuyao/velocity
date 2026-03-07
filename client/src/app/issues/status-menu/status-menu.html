@@ -2,11 +2,10 @@
   matButton="text" 
   matTooltip="Status"
   matTooltipPosition="above"
+  matTooltipShowDelay="500"
   [matMenuTriggerFor]="statusMenu"
 >
-  <mat-icon
-    class="material-symbols-outlined"
-  >circle</mat-icon>
+  <mat-icon>circle</mat-icon>
   <span class="text-(--mat-sys-on-surface)">{{status()?.title}}</span>
 </button>
 <mat-menu #statusMenu="matMenu">
