@@ -1,22 +1,18 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import {
-  WORKLOG_FORM_DATA,
-  WORKLOG_FORM_UPDATE,
-  WORKLOG_POPOVER_CLOSE,
-} from '../../injection-tokens';
+import { WORKLOG_FORM_DATA, WORKLOG_FORM_UPDATE, WORKLOG_POPOVER_CLOSE } from '../injection-tokens';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MAT_DATE_FORMATS, MatDateFormats, provideNativeDateAdapter } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import { WorkLogRepo } from '../../data/work-log-repo';
+import { WorkLogRepo } from '../_data/work-log-repo';
 import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
-import { WorkLog } from '../../../../core/types';
-import { QueryKeys } from '../../store/query-keys';
+import { QueryKeys } from '../_store/query-keys';
 import { A11yModule } from '@angular/cdk/a11y';
+import { WorkLog } from '@core/types';
 
 const CUSTOM_DATE_TIME_FORMATS: MatDateFormats = {
   parse: {

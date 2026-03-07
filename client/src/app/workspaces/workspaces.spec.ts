@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WorkspaceLayout } from './workspaces-layout';
+import { WorkspaceLayout } from './workspaces';
 
 describe('WorkspaceLayout', () => {
   let component: WorkspaceLayout;

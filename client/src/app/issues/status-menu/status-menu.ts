@@ -1,9 +1,9 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { StatusStore } from '../../core/store';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { StatusStore } from '@core/store';
 
 @Component({
   selector: 'vel-status-menu',

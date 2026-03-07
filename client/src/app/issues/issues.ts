@@ -2,22 +2,21 @@ import { Component, computed, effect, inject } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { StatusRepo } from '../../core/services';
 import { MatIconModule } from '@angular/material/icon';
-import { IssueRepo } from '../../core/services';
-import { PriorityLevelStore, StatusStore, WorkspaceStore } from '../../core/store';
-import { StatusMenu } from '../../issues/status-menu/status-menu';
+import { StatusMenu } from './status-menu/status-menu';
 import { MatButtonModule } from '@angular/material/button';
-import { PriorityLevelRepo } from '../../core/services/priority-level-repo';
-import { PriorityLevelMenu } from '../../issues/priority-level-menu/priority-level-menu';
+import { PriorityLevelRepo } from '../core/services/priority-level-repo';
+import { PriorityLevelMenu } from './priority-level-menu/priority-level-menu';
+import { PriorityLevelStore, StatusStore, WorkspaceStore } from '@core/store';
+import { IssueRepo, StatusRepo } from '@core/services';
 
 @Component({
-  selector: 'vel-issues-layout',
+  selector: 'vel-issues',
   imports: [MatToolbarModule, MatIconModule, MatButtonModule, StatusMenu, PriorityLevelMenu],
-  templateUrl: './issues-layout.html',
-  styleUrl: './issues-layout.scss',
+  templateUrl: './issues.html',
+  styleUrl: './issues.scss',
 })
-export class IssuesLayout {
+export class Issues {
   private readonly route = inject(ActivatedRoute);
   private readonly issueRepo = inject(IssueRepo);
   private readonly statusRepo = inject(StatusRepo);
@@ -65,5 +64,5 @@ export class IssuesLayout {
     if (isLoading || !pls) return;
 
     this.priorityLevelStore.updatePriorityLevels(pls);
-  })
+  });
 }

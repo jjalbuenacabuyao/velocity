@@ -1,13 +1,17 @@
 import { Component, inject } from '@angular/core';
-import { WORKLOG_POPOVER_CLOSE, WORKLOG_POPOVER_DATA, WORKLOG_POPOVER_EDIT } from '../../injection-tokens';
+import {
+  WORKLOG_POPOVER_CLOSE,
+  WORKLOG_POPOVER_DATA,
+  WORKLOG_POPOVER_EDIT,
+} from '../injection-tokens';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { DatePipe } from '@angular/common';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
-import { WorkLogRepo } from '../../data/work-log-repo';
-import { QueryKeys } from '../../store/query-keys';
-import { WorkLog } from '../../../../core/types';
+import { WorkLogRepo } from '../_data/work-log-repo';
+import { QueryKeys } from '../_store/query-keys';
+import { WorkLog } from '@core/types';
 
 @Component({
   selector: 'vel-worklog-popover',

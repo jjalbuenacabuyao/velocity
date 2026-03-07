@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
-import supabase from '../../core/auth/supabase';
+import supabase from '@core/auth/supabase';
 
 @Component({
   selector: 'vel-login',

@@ -1,15 +1,13 @@
 import { DatePipe } from '@angular/common';
 import { Overlay, OverlayRef, ConnectedPosition } from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import { Component, Injector, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
+import { Component, Injector, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { CalendarApi, CalendarOptions, EventInput } from '@fullcalendar/core';
 import { EventImpl } from '@fullcalendar/core/internal';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
 import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { WorkLog } from '../../../../core/types';
-import { WorkLogRepo } from '../../data/work-log-repo';
 import {
   WORKLOG_FORM_DATA,
   WORKLOG_FORM_UPDATE,
@@ -17,14 +15,16 @@ import {
   WORKLOG_POPOVER_DATA,
   WORKLOG_POPOVER_EDIT,
   WorklogPopoverCloseResult,
-} from '../../injection-tokens';
+} from '../injection-tokens';
 import { CalendarHeaderToolbar } from '../calendar-header-toolbar/calendar-header-toolbar';
 import { WorklogForm } from '../worklog-form/worklog-form';
 import { WorklogPopover } from '../worklog-popover/worklog-popover';
-import { QueryKeys } from '../../store/query-keys';
+import { QueryKeys } from '../_store/query-keys';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
+import { WorkLogRepo } from '../_data/work-log-repo';
+import { WorkLog } from '@core/types';
 
 const POPOVER_POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: 8 },

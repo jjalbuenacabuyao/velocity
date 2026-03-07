@@ -5,8 +5,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
-import supabase from '../../core/auth/supabase';
-import { UserRepo } from '../../core/services';
+import supabase from '../core/auth/supabase';
+import { UserRepo } from '../core/services';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({

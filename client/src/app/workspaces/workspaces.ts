@@ -9,10 +9,10 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map, Observable, shareReplay } from 'rxjs';
 import { MatExpansionModule } from '@angular/material/expansion';
-import { FloatingActionButton } from '../../workspace/shared/floating-action-button/floating-action-button';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { WorkspaceRepo } from '../../core/services';
-import { WorkspaceStore } from '../../core/store';
+import { WorkspaceRepo } from '../core/services';
+import { WorkspaceStore } from '../core/store';
+import { FloatingActionButton } from './floating-action-button/floating-action-button';
 
 @Component({
   selector: 'vel-workspace-layout',
@@ -29,10 +29,10 @@ import { WorkspaceStore } from '../../core/store';
     MatExpansionModule,
     FloatingActionButton,
   ],
-  templateUrl: './workspaces-layout.html',
-  styleUrl: './workspaces-layout.scss',
+  templateUrl: './workspaces.html',
+  styleUrl: './workspaces.scss',
 })
-export class WorkspacesLayout {
+export class Workspaces {
   private readonly route = inject(ActivatedRoute);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly workspaceRepo = inject(WorkspaceRepo);
@@ -53,12 +53,12 @@ export class WorkspacesLayout {
   );
 
   private syncWorkspaceStore = effect(() => {
-    const isLoading = this.workspaceQuery.isLoading()
+    const isLoading = this.workspaceQuery.isLoading();
     this.workspaceStore.updateIsLoading(isLoading);
 
     const ws = this.workspaceQuery.data();
     if (isLoading || !ws) return;
 
     if (ws) this.workspaceStore.updateWorkspace(ws);
-  })
+  });
 }

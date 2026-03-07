@@ -10,14 +10,14 @@ import { Observable } from 'rxjs';
 import { map, shareReplay } from 'rxjs/operators';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { NewWorkspaceForm } from '../pages/scrumsheet/components/new-workspace-form/new-workspace-form';
-import { WorkspaceRepo } from '../core/services';
+import { WorkspaceRepo } from '../../core/services';
 import { injectQuery } from '@tanstack/angular-query-experimental';
+import { NewWorkspaceForm } from '../../scrumsheet/new-workspace-form/new-workspace-form';
 
 @Component({
   selector: 'vel-navigation',
-  templateUrl: './navigation.component.html',
-  styleUrl: './navigation.component.scss',
+  templateUrl: './navigation.html',
+  styleUrl: './navigation.scss',
   imports: [
     MatToolbarModule,
     MatButtonModule,
@@ -29,20 +29,22 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
     RouterLinkActive,
   ],
 })
-export class NavigationComponent {
+export class Navigation {
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly dialog = inject(MatDialog);
   private readonly workspaceRepo = inject(WorkspaceRepo);
 
   workspaceQuery = injectQuery(() => ({
     queryKey: ['my-workspaces'],
-    queryFn: () => this.workspaceRepo.getMyWorkspaces()
-  }))
+    queryFn: () => this.workspaceRepo.getMyWorkspaces(),
+  }));
 
-  isHandsetOrTablet: Observable<boolean> = this.breakpointObserver.observe([Breakpoints.Handset, Breakpoints.Tablet]).pipe(
-    map((result) => result.matches),
-    shareReplay(),
-  );
+  isHandsetOrTablet: Observable<boolean> = this.breakpointObserver
+    .observe([Breakpoints.Handset, Breakpoints.Tablet])
+    .pipe(
+      map((result) => result.matches),
+      shareReplay(),
+    );
 
   openDialog() {
     const dialogRef = this.dialog.open(NewWorkspaceForm);
