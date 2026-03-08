@@ -47,7 +47,12 @@
                   [activated]="rla.isActive"
                   [routerLink]="['projects', project.id, 'issues']"
                 >
-                  <mat-icon matListItemIcon>stack</mat-icon>
+                  <mat-icon 
+                    matListItemIcon
+                    [class]="rla.isActive ? 'fill' : ''"
+                  >
+                    stack
+                  </mat-icon>
                   <span class="text-sm!">Issues</span>
                 </a>
                 <a mat-list-item class="p-0!">

@@ -24,4 +24,10 @@ export class IssueRepo {
       this.http.post<MinimalIssue>('/api/issues', request)
     )
   }
+
+  updateIssue(issueId: number, request: Partial<MinimalIssue>){
+    return lastValueFrom(
+      this.http.put<MinimalIssue>(`/api/issues/${issueId}`, request)
+    )
+  }
 }

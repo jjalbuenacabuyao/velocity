@@ -1,16 +1,53 @@
 <button 
-  matButton="text" 
-  matTooltip="Priority"
+  matIconButton 
   matTooltipPosition="above"
   matTooltipShowDelay="500"
+  [matTooltip]="`Priority: ${priorityLevel()?.title}`"
   [matMenuTriggerFor]="plMenu"
 >
-  <mat-icon>circle</mat-icon>
-  <span class="text-(--mat-sys-on-surface)">{{priorityLevel()?.title}}</span>
+  <mat-icon class="text-base!">
+    @switch (priorityLevel()?.title) {
+      @case ('Low') {
+        stat_minus_1
+      }
+      @case ('Medium') {
+        remove
+      }
+      @case ('High') {
+        stat_1
+      }
+      @case ('Urgent') {
+        stat_2
+      }
+    }
+  </mat-icon>
 </button>
 <mat-menu #plMenu="matMenu">
   @for (priorityLevel of priorityLevelOptions(); track priorityLevel.id) {
-    <button mat-menu-item >
+    <button 
+      mat-menu-item
+      [class]="{
+        'bg-(--mat-sys-primary-container)!': priorityLevelId() === priorityLevel.id,
+        ' text-(--mat-sys-on-primary-container)!': priorityLevelId() === priorityLevel.id,
+      }"
+      (click)="selectPriorityLevel(priorityLevel.id)"
+    >
+      <mat-icon class="text-base!">
+        @switch (priorityLevel.title) {
+          @case ('Low') {
+            stat_minus_1
+          }
+          @case ('Medium') {
+            remove
+          }
+          @case ('High') {
+            stat_1
+          }
+          @case ('Urgent') {
+            stat_2
+          }
+        }
+      </mat-icon>
       {{priorityLevel.title}}
     </button>
   }

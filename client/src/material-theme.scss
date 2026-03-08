@@ -12,12 +12,11 @@ $filled-form-field-bottom-radius: var(--mat-sys-corner-extra-small);
   @include mat.form-field-density(-5);
 
   @include mat.button-overrides((
-    outlined-container-height: 2.375rem,
     outlined-label-text-color: var(--mat-sys-on-surface)
   ));
 
   @include mat.icon-button-overrides((
-    state-layer-size: 2.375rem
+    state-layer-size: 2rem
   ));
 
   @include mat.form-field-overrides((
@@ -48,7 +47,7 @@ $filled-form-field-bottom-radius: var(--mat-sys-corner-extra-small);
 
   @include mat.menu-overrides((
     item-label-text-size: var(--mat-sys-body-small-size),
-    container-shape: 1rem,
+    container-shape: 0.5rem,
   ));
 
   @include mat.toolbar-overrides((
@@ -97,9 +96,8 @@ body {
   border-bottom-left-radius: $filled-form-field-bottom-radius !important;
 }
 
-.mat-calendar-table-header,
-.mat-calendar-body-label {
-  display: none !important;
+.mat-calendar-controls {
+  margin-top: 0 !important;
 }
 
 .mat-datepicker-content .mat-calendar {
@@ -107,7 +105,7 @@ body {
 }
 
 .mat-mdc-menu-content {
-  padding: 2px !important;
+  padding: 0.25rem !important;
 }
 
 .mat-mdc-menu-item {

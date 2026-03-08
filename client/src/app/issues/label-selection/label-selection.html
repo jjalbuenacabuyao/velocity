@@ -1,0 +1,24 @@
+<button 
+  matIconButton
+  cdkOverlayOrigin 
+  #trigger="cdkOverlayOrigin"
+  matTooltipPosition="above"
+  matTooltipShowDelay="500"
+  (click)="isOverlayOpen.set(true)"
+>
+  <mat-icon class="text-base!">label</mat-icon>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayHasBackdrop
+  cdkConnectedOverlayBackdropClass="bg-transparent!"
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayOpen]="isOverlayOpen()"
+  (backdropClick)="isOverlayOpen.set(false)"
+  (detach)="isOverlayOpen.set(false)"
+>
+  <mat-card class="w-64">
+    
+  </mat-card>
+</ng-template>

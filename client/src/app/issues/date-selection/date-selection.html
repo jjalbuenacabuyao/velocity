@@ -1,0 +1,43 @@
+<button 
+  matIconButton
+  cdkOverlayOrigin 
+  #trigger="cdkOverlayOrigin"
+  matTooltipPosition="above"
+  matTooltipShowDelay="500"
+  [matTooltip]="`${type() === 'start' ? 'Start date' : 'End date'}`"
+  (click)="isOverlayOpen.set(true)"
+>
+  <mat-icon class="text-base!">
+    @if (type() === 'start') {
+      calendar_add_on
+    } @else {
+      calendar_clock
+    }
+  </mat-icon>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayHasBackdrop
+  cdkConnectedOverlayBackdropClass="bg-transparent!"
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayOpen]="isOverlayOpen()"
+  (backdropClick)="isOverlayOpen.set(false)"
+  (detach)="isOverlayOpen.set(false)"
+>
+  <mat-card class="w-64">
+    <h3 class="text-xs text-(--mat-sys-on-surface-variant) pt-4 px-3">
+      @if (type() === 'start') {
+        Select Start Date
+      } @else {
+        Select End Date
+      }
+    </h3>
+    <mat-calendar 
+      [minDate]="getMinDate()"
+      [maxDate]="getMaxDate()"
+      [(selected)]="selectedDate" 
+      (selectedChange)="selectDate($event)"
+    />
+  </mat-card>
+</ng-template>

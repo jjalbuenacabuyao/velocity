@@ -18,16 +18,34 @@
       </button>
     </div>
     @if (issues() && project()) {
-      <div class="py-1">
+      <div class="my-2 bg-(--mat-sys-surface) rounded-2xl">
         @for (issue of issues(); track issue.id) {
-          <div class="flex items-center gap-4 justify-between py-0.5 min-w-0 max-w-full">
+          <div class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b-2 border-b-white">
             <div class="flex items-center gap-4">
-              <p class="text-(--mat-sys-on-surface-variant) font-medium">{{project()?.projectCode}}</p>
+              <p class="text-(--mat-sys-on-surface-variant) font-medium opacity-50">{{project()?.projectCode}}</p>
               <p class="truncate max-w-[44ch]">{{issue.title}}</p>
             </div>
             <div class="flex items-center">
-              <vel-status-menu [statusId]="issue.statusId" />
-              <vel-priority-level-menu [priorityLevelId]="issue.priorityLevelId" />
+              <vel-status-menu 
+                [statusId]="issue.statusId" 
+                [issueId]="issue.id"
+              />
+              <vel-priority-level-menu 
+                [priorityLevelId]="issue.priorityLevelId" 
+                [issueId]="issue.id"
+              />
+              <vel-date-selection 
+                type="start"
+                [startDate]="issue.startDate" 
+                [endDate]="issue.endDate"
+                [issueId]="issue.id"
+              />
+              <vel-date-selection 
+                type="end"
+                [startDate]="issue.startDate" 
+                [endDate]="issue.endDate"
+                [issueId]="issue.id"
+              />
             </div>
           </div>
         }

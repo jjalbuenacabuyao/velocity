@@ -1,16 +1,47 @@
 <button 
-  matButton="text" 
-  matTooltip="Status"
+  matIconButton
   matTooltipPosition="above"
   matTooltipShowDelay="500"
+  [matTooltip]="`Status: ${status()?.title}`"
   [matMenuTriggerFor]="statusMenu"
 >
-  <mat-icon>circle</mat-icon>
-  <span class="text-(--mat-sys-on-surface)">{{status()?.title}}</span>
+  <mat-icon class="text-base!">
+    @switch (status()?.title) {
+      @case ("To Do") {
+        circle
+      }
+      @case ("In Progress") {
+        clock_loader_40
+      }
+      @case ("Done") {
+        check_circle
+      }
+    }
+  </mat-icon>
 </button>
 <mat-menu #statusMenu="matMenu">
   @for (status of statusOptions(); track status.id) {
-    <button mat-menu-item >
+    <button 
+      mat-menu-item 
+      [class]="{
+        'bg-(--mat-sys-primary-container)!': statusId() === status.id,
+        ' text-(--mat-sys-on-primary-container)!': statusId() === status.id,
+      }"
+      (click)="selectStatus(status.id)"
+    >
+      <mat-icon class="text-base!">
+        @switch (status.title) {
+          @case ("To Do") {
+            circle
+          }
+          @case ("In Progress") {
+            clock_loader_40
+          }
+          @case ("Done") {
+            check_circle
+          }
+        }
+      </mat-icon>
       {{status.title}}
     </button>
   }
