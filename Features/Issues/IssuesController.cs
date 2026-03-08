@@ -6,13 +6,12 @@ namespace Velocity.Server.Features.Issues
 {
   [ApiController]
   [Route("api/[controller]")]
+  [Authorize(Policy = "ProjectMember")]
   public class IssuesController(
-    IIssueRepository issueRepository, 
+    IIssueRepository issueRepository,
     IProjectRepository projectRepository
   ) : ControllerBase
   {
-
-    [Authorize(Policy = "ProjectMember")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MinimalIssueResponse>>> GetIssuesByProjectId(
       [FromQuery] int projectId
@@ -22,8 +21,7 @@ namespace Velocity.Server.Features.Issues
       return Ok(issues);
     }
 
-    [Authorize(Policy = "ProjectMember")]
-    [HttpGet("id")]
+    [HttpGet("{id:int}")]
     public async Task<ActionResult<IssueResponse>> GetIssueByIdAndProjectId(
       int id,
       [FromQuery] int projectId
@@ -35,7 +33,6 @@ namespace Velocity.Server.Features.Issues
       return Ok(issue);
     }
 
-    [Authorize(Policy = "ProjectMember")]
     [HttpPost]
     public async Task<ActionResult<MinimalIssueResponse>> CreateIssue(CreateIssueRequest request)
     {
@@ -49,15 +46,21 @@ namespace Velocity.Server.Features.Issues
       // if (request.StatusId == 0) return BadRequest("Status is required");
       // if (request.PriorityLevelId == 0) return BadRequest("Priority Level is required");
 
-      try
-      {
-        var issue = await issueRepository.CreateIssue(request);
-        return CreatedAtAction(nameof(GetIssueByIdAndProjectId), new { issue.Id }, issue);
-      } 
-      catch
-      {
-        return StatusCode(StatusCodes.Status500InternalServerError);
-      }
+      var issue = await issueRepository.CreateIssue(request);
+      return CreatedAtAction(
+        nameof(GetIssueByIdAndProjectId), 
+        new { issue.Id, projectId = request.ProjectId }, 
+        issue
+      );
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<MinimalIssueResponse>> UpdateIssue(int id, UpdateIssueRequest request)
+    {
+      var updated = await issueRepository.UpdateIssue(id, request);
+      if (updated == null) return NotFound();
+
+      return Ok(updated);
     }
   }
 }

@@ -12,6 +12,6 @@ namespace Velocity.Server.Features.Issues
     public int? ParentIssueId { get; set; }
     public int? SprintId { get; set; }
     public IEnumerable<int> AssigneeIds { get; set; } = [];
-    public IEnumerable<int> Tags { get; set; } = [];
+    public IEnumerable<int> TagIds { get; set; } = [];
   }
 }
