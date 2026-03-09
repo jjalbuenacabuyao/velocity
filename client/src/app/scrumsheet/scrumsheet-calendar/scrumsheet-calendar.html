@@ -12,18 +12,18 @@
       [options]="calendarOptions()"
     >
       <ng-template #allDayContent let-arg>
-        <span class="text-xs font-medium text-(--mat-sys-on-surface-variant)">
+        <span class="text-xs font-medium text-on-surface-variant">
           All Day
         </span>
       </ng-template>
       <ng-template #slotLabelContent let-arg>
-        <span class="text-xs font-medium text-(--mat-sys-on-surface-variant)">
+        <span class="text-xs font-medium text-on-surface-variant">
           {{ arg.date | date:'h a' }}
         </span>
       </ng-template>
       <ng-template #dayHeaderContent let-arg>
         <div class="flex flex-col items-center gap-1 py-1">
-          <span class="uppercase text-xs font-medium text-mat-sys-secondary">{{ arg.date | date:'EEE' }}</span>
+          <span class="uppercase text-xs font-medium text-secondary">{{ arg.date | date:'EEE' }}</span>
           <span
             class="mat-font-headline-sm font-medium rounded-full h-12 w-12 flex items-center justify-center"
             [class.bg-blue-500]="arg.isToday"

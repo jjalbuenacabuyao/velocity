@@ -1,11 +1,11 @@
 <form 
   cdkTrapFocus
   cdkTrapFocusAutoCapture
-  class="shadow-(--mat-sys-level2) rounded-(--mat-sys-corner-extra-large) p-6 flex flex-col gap-4 bg-white lg:min-w-lg max-w-lg"
+  class="shadow-level2 rounded-corner-extra-large p-6 flex flex-col gap-4 bg-white lg:min-w-lg max-w-lg"
   (submit)="save($event)"
 >
   <div class="flex justify-between items-center">
-    <h2 style="font: var(--mat-sys-title-medium)">Create Worklog</h2>
+    <h2 class="title-medium">Create Worklog</h2>
     <button matIconButton (click)="cancel()">
       <mat-icon>close</mat-icon>
     </button>

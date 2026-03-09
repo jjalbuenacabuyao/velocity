@@ -1,7 +1,7 @@
 <div class="flex flex-col w-full h-full">
   <mat-toolbar class="flex gap-2 items-center">
-    <h2 class="text-(--mat-sys-on-surface-variant)">{{project()?.name}}</h2>
-    <mat-icon class="text-(--mat-sys-on-surface-variant)!">chevron_forward</mat-icon>
+    <h2 class="text-on-surface-variant">{{project()?.name}}</h2>
+    <mat-icon class="text-on-surface-variant!">chevron_forward</mat-icon>
     <div class="flex items-center gap-2">
       <mat-icon
         class="fill"
@@ -11,18 +11,18 @@
   </mat-toolbar>
   <div class="px-4">
     <div class="flex items-center justify-between">
-      <h3 style="font: var(--mat-sys-title-medium);">All Issues</h3>
+      <h3 class="title-medium">All Issues</h3>
       <button type="button" matButton="tonal">
         <mat-icon>add</mat-icon>
         New
       </button>
     </div>
     @if (issues() && project()) {
-      <div class="my-2 bg-(--mat-sys-surface) rounded-2xl">
+      <div class="my-2 bg-surface rounded-2xl">
         @for (issue of issues(); track issue.id) {
           <div class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b-2 border-b-white">
             <div class="flex items-center gap-4">
-              <p class="text-(--mat-sys-on-surface-variant) font-medium opacity-50">{{project()?.projectCode}}</p>
+              <p class="text-on-surface-variant font-medium opacity-50">{{project()?.projectCode}}</p>
               <p class="truncate max-w-[44ch]">{{issue.title}}</p>
             </div>
             <div class="flex items-center">

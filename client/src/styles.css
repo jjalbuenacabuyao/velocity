@@ -3,7 +3,222 @@
 @import "tailwindcss";
 
 @theme {
-  --color-mat-sys-secondary: var(--mat-sys-secondary);
+  --color-background: var(--mat-sys-background);
+  --color-error: var(--mat-sys-error);
+  --color-error-container: var(--mat-sys-error-container);
+  --color-inverse-on-surface: var(--mat-sys-inverse-on-surface);
+  --color-inverse-primary: var(--mat-sys-inverse-primary);
+  --color-inverse-surface: var(--mat-sys-inverse-surface);
+  --color-on-background: var(--mat-sys-on-background);
+  --color-on-error: var(--mat-sys-on-error);
+  --color-on-error-container: var(--mat-sys-on-error-container);
+  --color-on-primary: var(--mat-sys-on-primary);
+  --color-on-primary-container: var(--mat-sys-on-primary-container);
+  --color-on-primary-fixed: var(--mat-sys-on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--mat-sys-on-primary-fixed-variant);
+  --color-on-secondary: var(--mat-sys-on-secondary);
+  --color-on-secondary-container: var(--mat-sys-on-secondary-container);
+  --color-on-secondary-fixed: var(--mat-sys-on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--mat-sys-on-secondary-fixed-variant);
+  --color-on-surface: var(--mat-sys-on-surface);
+  --color-on-surface-variant: var(--mat-sys-on-surface-variant);
+  --color-on-tertiary: var(--mat-sys-on-tertiary);
+  --color-on-tertiary-container: var(--mat-sys-on-tertiary-container);
+  --color-on-tertiary-fixed: var(--mat-sys-on-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--mat-sys-on-tertiary-fixed-variant);
+
+  --color-outline: var(--mat-sys-outline);
+  --color-outline-variant: var(--mat-sys-outline-variant);
+
+  --color-primary: var(--mat-sys-primary);
+  --color-primary-container: var(--mat-sys-primary-container);
+  --color-primary-fixed: var(--mat-sys-primary-fixed);
+  --color-primary-fixed-dim: var(--mat-sys-primary-fixed-dim);
+  --color-scrim: var(--mat-sys-scrim);
+  --color-secondary: var(--mat-sys-secondary)
+  --color-secondary-container: var(--mat-sys-secondary-container);
+  --color-secondary-fixed: var(--mat-sys-secondary-fixed);
+  --color-secondary-fixed-dim: var(--mat-sys-secondary-fixed-dim);
+  --color-shadow: var(--mat-sys-shadow);
+  --color-surface: var(--mat-sys-surface);
+  --color-surface-bright: var(--mat-sys-surface-bright);
+  --color-surface-container: var(--mat-sys-surface-container);
+  --color-surface-container-high: var(--mat-sys-surface-container-high);
+  --color-surface-container-highest: var(--mat-sys-surface-container-highest);
+  --color-surface-container-low: var(--mat-sys-surface-container-low);
+  --color-surface-container-lowest: var(--mat-sys-surface-container-lowest)
+  --color-surface-dim: var(--mat-sys-surface-dim);
+  --color-surface-tint: var(--mat-sys-surface-tint);
+  --color-surface-variant: var(--mat-sys-surface-variant);
+  --color-tertiary: var(--mat-sys-tertiary);
+  --color-tertiary-container: var(--mat-sys-tertiary-container);
+  --color-tertiary-fixed: var(--mat-sys-tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--mat-sys-tertiary-fixed-dim);
+  --color-neutral-variant20: var(--mat-sys-neutral-variant20);
+  --color-neutral10: var(--mat-sys-neutral10);
+
+  --shadow-level0: var(--mat-sys-level0);
+  --shadow-level1: var(--mat-sys-level1);
+  --shadow-level2: var(--mat-sys-level2);
+  --shadow-level3: var(--mat-sys-level3);
+  --shadow-level4: var(--mat-sys-level4);
+  --shadow-level5: var(--mat-sys-level5);
+
+  --mat-sys-body-large: 400 1rem / 1.5rem Roboto Flex;
+  --mat-sys-body-medium: 400 0.875rem / 1.25rem Roboto Flex;
+  --mat-sys-body-small: 400 0.75rem / 1rem Roboto Flex;
+  --mat-sys-display-large: 400 3.562rem / 4rem Roboto Flex;
+  --mat-sys-display-medium: 400 2.812rem / 3.25rem Roboto Flex;
+  --mat-sys-display-small: 400 2.25rem / 2.75rem Roboto Flex;
+  --mat-sys-headline-large: 400 2rem / 2.5rem Roboto Flex;
+  --mat-sys-headline-medium: 400 1.75rem / 2.25rem Roboto Flex;
+  --mat-sys-headline-small: 400 1.5rem / 2rem Roboto Flex;
+  --mat-sys-label-large: 500 0.875rem / 1.25rem Roboto Flex;
+  --mat-sys-label-medium: 500 0.75rem / 1rem Roboto Flex;
+  --mat-sys-label-small: 500 0.688rem / 1rem Roboto Flex;
+  --mat-sys-title-large: 400 1.375rem / 1.75rem Roboto Flex;
+  --mat-sys-title-medium: 500 1rem / 1.5rem Roboto Flex;
+  --mat-sys-title-small: 500 0.875rem / 1.25rem Roboto Flex;
+
+  --text-body-large-size: var(--mat-sys-body-large-size);
+  --text-body-medium-size: var(--mat-sys-body-medium-size);
+  --text-body-small-size: var(--mat-sys-body-small-size);
+  --text-display-large-size: var(--mat-sys-display-large-size);
+  --text-display-medium-size: var(--mat-sys-display-medium-size);
+  --text-display-small-size: var(--mat-sys-display-small-size);
+  --text-headline-large-size: var(--mat-sys-headline-large-size);
+  --text-headline-medium-size: var(--mat-sys-headline-medium-size);
+  --text-headline-small-size: var(--mat-sys-headline-small-size);
+  --text-label-large-size: var(--mat-sys-label-large-size);
+  --text-label-medium-size: var(--mat-sys-label-medium-size);
+  --text-label-small-size: var(--mat-sys-label-small-size);
+  --text-title-large-size: var(--mat-sys-title-large-size);
+  --text-title-medium-size: var(--mat-sys-title-medium-size);
+  --text-title-small-size: var(--mat-sys-title-small-size);
+
+  --spacing-body-large-line-height: var(--mat-sys-body-large-line-height);
+  --spacing-body-medium-line-height: var(--mat-sys-body-medium-line-height);
+  --spacing-body-small-line-height: var(--mat-sys-body-small-line-height);
+  --spacing-display-large-line-height: var(--mat-sys-display-large-line-height);
+  --spacing-display-medium-line-height: var(--mat-sys-display-medium-line-height);
+  --spacing-display-small-line-height: var(--mat-sys-display-small-line-height);
+  --spacing-headline-large-line-height: var(--mat-sys-headline-large-line-height);
+  --spacing-headline-medium-line-height: var(--mat-sys-headline-medium-line-height);
+  --spacing-headline-small-line-height: var(--mat-sys-headline-small-line-height);
+  --spacing-label-large-line-height: var(--mat-sys-label-large-line-height);
+  --spacing-label-medium-line-height: var(--mat-sys-label-medium-line-height);
+  --spacing-label-small-line-height: var(--mat-sys-label-small-line-height);
+  --spacing-title-large-line-height: var(--mat-sys-title-large-line-height);
+  --spacing-title-medium-line-height: var(--mat-sys-title-medium-line-height);
+  --spacing-title-small-line-height: var(--mat-sys-title-small-line-height);
+
+  --tracking-body-large-tracking: var(--mat-sys-body-large-tracking);
+  --tracking-body-medium-tracking: var(--mat-sys-body-medium-tracking);
+  --tracking-body-small-tracking: var(--mat-sys-body-small-tracking);
+  --tracking-display-large-tracking: var(--mat-sys-display-large-tracking);
+  --tracking-display-medium-tracking: var(--mat-sys-display-medium-tracking);
+  --tracking-display-small-tracking: var(--mat-sys-display-small-tracking);
+  --tracking-headline-large-tracking: var(--mat-sys-headline-large-tracking);
+  --tracking-headline-medium-tracking: var(--mat-sys-headline-medium-tracking);
+  --tracking-headline-small-tracking: var(--mat-sys-headline-small-tracking);
+  --tracking-label-large-tracking: var(--mat-sys-label-large-tracking);
+  --tracking-label-medium-tracking: var(--mat-sys-label-medium-tracking);
+  --tracking-label-small-tracking: var(--mat-sys-label-small-tracking);
+  --tracking-title-large-tracking: var(--mat-sys-title-large-tracking);
+  --tracking-title-medium-tracking: var(--mat-sys-title-medium-tracking);
+  --tracking-title-small-tracking: var(--mat-sys-title-small-tracking);
+
+  --font-body-large-weight: var(--mat-sys-body-large-weight);
+  --font-body-medium-weight: var(--mat-sys-body-medium-weight);
+  --font-body-small-weight: var(--mat-sys-body-small-weight);
+  --font-display-large-weight: var(--mat-sys-display-large-weight);
+  --font-display-medium-weight: var(--mat-sys-display-medium-weight);
+  --font-display-small-weight: var(--mat-sys-display-small-weight);
+  --font-headline-large-weight: var(--mat-sys-headline-large-weight);
+  --font-headline-medium-weight: var(--mat-sys-headline-medium-weight);
+  --font-headline-small-weight: var(--mat-sys-headline-small-weight);
+  --font-label-large-weight: var(--mat-sys-label-large-weight);
+  --font-label-medium-weight: var(--mat-sys-label-medium-weight);
+  --font-label-large-weight-prominent: var(--mat-sys-label-large-weight-prominent);
+  --font-label-medium-weight-prominent: var(--mat-sys-label-medium-weight-prominent);
+  --font-label-small-weight: var(--mat-sys-label-small-weight);
+  --font-title-large-weight: var(--mat-sys-title-large-weight);
+  --font-title-medium-weight: var(--mat-sys-title-medium-weight);
+  --font-title-small-weight: var(--mat-sys-title-small-weight);
+
+  --radius-corner-extra-large: var(--mat-sys-corner-extra-large);
+  --radius-corner-extra-large-top: var(--mat-sys-corner-extra-large-top);
+  --radius-corner-extra-small: var(--mat-sys-corner-extra-small);
+  --radius-corner-extra-small-top: var(--mat-sys-corner-extra-small-top);
+  --radius-corner-full: var(--mat-sys-corner-full);
+  --radius-corner-large: var(--mat-sys-corner-large);
+  --radius-corner-large-end: var(--mat-sys-corner-large-end);
+  --radius-corner-large-start: var(--mat-sys-corner-large-start);
+  --radius-corner-large-top: var(--mat-sys-corner-large-top);
+  --radius-corner-medium: var(--mat-sys-corner-medium);
+  --radius-corner-none: var(--mat-sys-corner-none);
+  --radius-corner-small: var(--mat-sys-corner-small);
+}
+
+/* Font utilities */
+@utility body-large {
+  font: var(--mat-sys-body-large);
+}
+
+@utility body-medium {
+  font: var(--mat-sys-body-medium);
+}
+
+@utility body-small {
+  font: var(--mat-sys-body-small);
+}
+
+@utility display-large {
+  font: var(--mat-sys-display-large);
+}
+
+@utility display-medium {
+  font: var(--mat-sys-display-medium);
+}
+
+@utility display-small {
+  font: var(--mat-sys-display-small);
+}
+
+@utility headline-large {
+  font: var(--mat-sys-headline-large);
+}
+
+@utility headline-medium {
+  font: var(--mat-sys-headline-medium);
+}
+
+@utility headline-small {
+  font: var(--mat-sys-headline-small);
+}
+
+@utility label-large {
+  font: var(--mat-sys-label-large);
+}
+
+@utility label-medium {
+  font: var(--mat-sys-label-medium);
+}
+
+@utility label-small {
+  font: var(--mat-sys-label-small);
+}
+
+@utility title-large {
+  font: var(--mat-sys-title-large);
+}
+
+@utility title-medium {
+  font: var(--mat-sys-title-medium);
+}
+
+@utility title-small {
+  font: var(--mat-sys-title-small);
 }
 
 /* Utility */

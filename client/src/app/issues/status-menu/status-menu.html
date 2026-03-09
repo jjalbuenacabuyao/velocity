@@ -24,8 +24,8 @@
     <button 
       mat-menu-item 
       [class]="{
-        'bg-(--mat-sys-primary-container)!': statusId() === status.id,
-        ' text-(--mat-sys-on-primary-container)!': statusId() === status.id,
+        'bg-primary-container!': statusId() === status.id,
+        ' text-on-primary-container!': statusId() === status.id,
       }"
       (click)="selectStatus(status.id)"
     >

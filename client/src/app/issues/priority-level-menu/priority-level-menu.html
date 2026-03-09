@@ -27,8 +27,8 @@
     <button 
       mat-menu-item
       [class]="{
-        'bg-(--mat-sys-primary-container)!': priorityLevelId() === priorityLevel.id,
-        ' text-(--mat-sys-on-primary-container)!': priorityLevelId() === priorityLevel.id,
+        'bg-primary-container!': priorityLevelId() === priorityLevel.id,
+        ' text-on-primary-container!': priorityLevelId() === priorityLevel.id,
       }"
       (click)="selectPriorityLevel(priorityLevel.id)"
     >
