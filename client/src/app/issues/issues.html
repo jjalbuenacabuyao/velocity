@@ -29,10 +29,12 @@
               <vel-status-menu 
                 [statusId]="issue.statusId" 
                 [issueId]="issue.id"
+                [statusOptions]="statusOptions()"
               />
               <vel-priority-level-menu 
                 [priorityLevelId]="issue.priorityLevelId" 
                 [issueId]="issue.id"
+                [priorityLevelOptions]="priorityLevelOptions()"
               />
               <vel-date-selection 
                 type="start"

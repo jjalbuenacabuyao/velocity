@@ -5,14 +5,14 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { MatIconModule } from '@angular/material/icon';
 import { StatusMenu } from './status-menu/status-menu';
 import { MatButtonModule } from '@angular/material/button';
-import { PriorityLevelRepo } from '../core/services/priority-level-repo';
 import { PriorityLevelMenu } from './priority-level-menu/priority-level-menu';
-import { PriorityLevelStore, StatusStore, WorkspaceStore } from '@core/store';
+import { WorkspaceStore } from '@core/store';
 import { IssueRepo, StatusRepo } from '@core/services';
 import { DateSelection } from './date-selection/date-selection';
 import { QueryKeys } from './_store/query-keys';
 import { MatDialog } from '@angular/material/dialog';
 import { IssueFormDialog } from '@_ui/issue-form-dialog/issue-form-dialog';
+import { PriorityLevelRepo } from '@core/services/priority-level-repo';
 
 @Component({
   selector: 'vel-issues',
@@ -37,8 +37,6 @@ export class Issues {
   private readonly dialog = inject(MatDialog);
 
   private readonly workspaceStore = inject(WorkspaceStore);
-  private readonly statusStore = inject(StatusStore);
-  private readonly priorityLevelStore = inject(PriorityLevelStore);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
 
@@ -54,34 +52,19 @@ export class Issues {
     this.queryKeys.setIssuesQueryKey(this.issuesQueryKey);
   });
 
-  private statusQuery = injectQuery(() => ({
+  private readonly statusesQuery = injectQuery(() => ({
     queryKey: ['statuses', this.projectId],
     queryFn: () => this.statusRepo.getStatusesByProjectId(this.projectId),
+    staleTime: 5 * 60 * 1000,
   }));
-  private syncStatusStore = effect(() => {
-    const isLoading = this.statusQuery.isLoading();
-    this.statusStore.updateIsLoading(isLoading);
+  protected readonly statusOptions = computed(() => this.statusesQuery.data() ?? []);
 
-    const statuses = this.statusQuery.data();
-    if (isLoading || !statuses) return;
-
-    this.statusStore.updateStatuses(statuses);
-  });
-
-  private priorityLevelsQuery = injectQuery(() => ({
+  private readonly priorityLevelsQuery = injectQuery(() => ({
     queryKey: ['priority-levels', this.projectId],
     queryFn: () => this.priorityLevelRepo.getPriorityLevelsByProjectId(this.projectId),
+    staleTime: 5 * 60 * 1000,
   }));
-
-  private syncPriorityLevelStore = effect(() => {
-    const isLoading = this.priorityLevelsQuery.isLoading();
-    this.priorityLevelStore.updateIsLoading(isLoading);
-
-    const pls = this.priorityLevelsQuery.data();
-    if (isLoading || !pls) return;
-
-    this.priorityLevelStore.updatePriorityLevels(pls);
-  });
+  protected readonly priorityLevelOptions = computed(() => this.priorityLevelsQuery.data() ?? []);
 
   addNewIssue() {
     const dialogRef = this.dialog.open(IssueFormDialog, {

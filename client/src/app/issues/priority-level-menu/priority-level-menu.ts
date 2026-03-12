@@ -1,12 +1,11 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { PriorityLevelStore } from '@core/store';
 import { QueryKeys } from '../_store/query-keys';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { MinimalIssue } from '@core/types';
+import { MinimalIssue, PriorityLevel } from '@core/types';
 import { IssueRepo } from '@core/services';
 import { ActivatedRoute } from '@angular/router';
 
@@ -17,18 +16,17 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './priority-level-menu.scss',
 })
 export class PriorityLevelMenu {
-  private readonly priorityLevelStore = inject(PriorityLevelStore);
   private readonly queryKeys = inject(QueryKeys);
   private readonly issueRepo = inject(IssueRepo);
   private readonly route = inject(ActivatedRoute);
 
   readonly issueId = input.required<number>();
   readonly priorityLevelId = input.required<number>();
+  readonly priorityLevelOptions = input<PriorityLevel[]>([]);
 
   protected priorityLevel = computed(() =>
-    this.priorityLevelStore.getPriorityLevelById(this.priorityLevelId()),
+    this.priorityLevelOptions().find((priorityLevelOption) => priorityLevelOption.id === this.priorityLevelId()),
   );
-  protected priorityLevelOptions = computed(() => this.priorityLevelStore.priorityLevels());
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
 

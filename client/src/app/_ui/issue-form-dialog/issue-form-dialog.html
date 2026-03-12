@@ -6,9 +6,13 @@
       <div class="grid grid-cols-2 gap-2">
         <mat-form-field appearance="outline">
           <mat-label>Project</mat-label>
-          <mat-select>
-            <mat-option value="open">Timesheet</mat-option>
-            <mat-option value="open">Talent iT</mat-option>
+          <mat-select
+            [value]="selectedProjectId()"
+            (valueChange)="updateProjectSelection($event)"
+          >
+            @for (project of projects(); track project.id) {
+              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+            }
           </mat-select>
         </mat-form-field>
       </div>
@@ -35,19 +39,17 @@
         <mat-form-field appearance="outline">
           <mat-label>Status</mat-label>
           <mat-select>
-            <mat-option value="open">Backlog</mat-option>
-            <mat-option value="open">To do</mat-option>
-            <mat-option value="in-progress">In Progress</mat-option>
-            <mat-option value="closed">Done</mat-option>
+            @for (status of statuses(); track status.id) {
+              <mat-option [value]="status.id">{{ status.title }}</mat-option>
+            }
           </mat-select>
         </mat-form-field>
         <mat-form-field appearance="outline">
           <mat-label>Priority Level</mat-label>
           <mat-select>
-            <mat-option value="open">Low</mat-option>
-            <mat-option value="open">Medium</mat-option>
-            <mat-option value="in-progress">High</mat-option>
-            <mat-option value="closed">Urgent</mat-option>
+            @for (priorityLevel of priorityLevels(); track priorityLevel.id) {
+              <mat-option [value]="priorityLevel.id">{{ priorityLevel.title }}</mat-option>
+            }
           </mat-select>
         </mat-form-field>
       </div>
@@ -57,11 +59,36 @@
       <mat-icon class="mt-1">group</mat-icon>
       <mat-form-field appearance="outline">
         <mat-label>Assignees</mat-label>
-        <mat-select multiple>
-          <mat-option value="open">John Doe</mat-option>
-          <mat-option value="open">Jane Doe</mat-option>
-          <mat-option value="open">Jam Doe</mat-option>
-        </mat-select>
+        <mat-chip-grid #assigneesChipGrid aria-label="Assignee selection">
+          @for (assignee of selectedAssignees(); track assignee.id) {
+            <mat-chip-row (removed)="removeAssignee(assignee.id)">
+              <span>{{ getAssigneeLabel(assignee) }}</span>
+              <button matChipRemove [attr.aria-label]="'Remove ' + getAssigneeLabel(assignee)">
+                <mat-icon>cancel</mat-icon>
+              </button>
+            </mat-chip-row>
+          }
+        </mat-chip-grid>
+        <input
+          #assigneeInput
+          matInput
+          type="text"
+          class="text-sm!"
+          placeholder="Search assignees"
+          [value]="assigneeInputValue()"
+          [matChipInputFor]="assigneesChipGrid"
+          [matAutocomplete]="assigneesAutocomplete"
+          (input)="updateAssigneeInput(assigneeInput.value)"
+        />
+        <mat-autocomplete
+          #assigneesAutocomplete="matAutocomplete"
+          autoActiveFirstOption
+          (optionSelected)="selectAssignee($event, assigneeInput)"
+        >
+          @for (assignee of filteredAssigneeOptions(); track assignee.id) {
+            <mat-option [value]="assignee">{{ getAssigneeLabel(assignee) }}</mat-option>
+          }
+        </mat-autocomplete>
       </mat-form-field>
     </div>
 
