@@ -46,7 +46,7 @@
   --color-surface-container-high: var(--mat-sys-surface-container-high);
   --color-surface-container-highest: var(--mat-sys-surface-container-highest);
   --color-surface-container-low: var(--mat-sys-surface-container-low);
-  --color-surface-container-lowest: var(--mat-sys-surface-container-lowest)
+  --color-surface-container-lowest: var(--mat-sys-surface-container-lowest);
   --color-surface-dim: var(--mat-sys-surface-dim);
   --color-surface-tint: var(--mat-sys-surface-tint);
   --color-surface-variant: var(--mat-sys-surface-variant);

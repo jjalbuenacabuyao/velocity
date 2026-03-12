@@ -1,0 +1,143 @@
+<h2 mat-dialog-title>New Issue</h2>
+<mat-dialog-content class="h-full overflow-auto">
+  <form class="pt-1 flex flex-col gap-2">
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="mt-1">work</mat-icon>
+      <div class="grid grid-cols-2 gap-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Project</mat-label>
+          <mat-select>
+            <mat-option value="open">Timesheet</mat-option>
+            <mat-option value="open">Talent iT</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="mt-1">title</mat-icon>
+      <mat-form-field class="w-full" appearance="outline">
+        <mat-label>Title</mat-label>
+        <input
+          matInput
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4 pb-4">
+      <mat-icon class="mt-1">sort</mat-icon>
+      <vel-editor placeholder="Describe the issue" />
+    </div>
+
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="mt-1">assignment</mat-icon>
+      <div class="grid grid-cols-2 gap-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select>
+            <mat-option value="open">Backlog</mat-option>
+            <mat-option value="open">To do</mat-option>
+            <mat-option value="in-progress">In Progress</mat-option>
+            <mat-option value="closed">Done</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Priority Level</mat-label>
+          <mat-select>
+            <mat-option value="open">Low</mat-option>
+            <mat-option value="open">Medium</mat-option>
+            <mat-option value="in-progress">High</mat-option>
+            <mat-option value="closed">Urgent</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="mt-1">group</mat-icon>
+      <mat-form-field appearance="outline">
+        <mat-label>Assignees</mat-label>
+        <mat-select multiple>
+          <mat-option value="open">John Doe</mat-option>
+          <mat-option value="open">Jane Doe</mat-option>
+          <mat-option value="open">Jam Doe</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="mt-1">calendar_today</mat-icon>
+      <div class="grid grid-cols-2 gap-2 pb-2">
+        <mat-form-field appearance="outline">
+          <mat-label>Start Date</mat-label>
+          <input 
+            type="text" 
+            matInput 
+            class="leading-6! text-sm!"
+            [matDatepicker]="startDatepicker" 
+            (click)="startDatepicker.open()"
+          />
+          <mat-hint>MM/DD/YYY</mat-hint>
+          <mat-datepicker-toggle matIconSuffix [for]="startDatepicker"></mat-datepicker-toggle>
+          <mat-datepicker #startDatepicker></mat-datepicker>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Due Date</mat-label>
+          <input 
+            type="text" 
+            matInput 
+            class="leading-6! text-sm!"
+            [matDatepicker]="dueDatepicker" 
+            (click)="dueDatepicker.open()"
+          />
+          <mat-hint>MM/DD/YYY</mat-hint>
+          <mat-datepicker-toggle matIconSuffix [for]="dueDatepicker"></mat-datepicker-toggle>
+          <mat-datepicker #dueDatepicker></mat-datepicker>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="mt-1">label</mat-icon>
+      <div class="grid grid-cols-3 gap-2">
+        <mat-form-field class="col-span-3" appearance="outline">
+          <mat-label>Tags</mat-label>
+          <mat-chip-grid #tagsChipGrid aria-label="Tag selection">
+            @for (tag of selectedTags(); track tag) {
+              <mat-chip-row (removed)="removeTag(tag)">
+                <span>{{ tag }}</span>
+                <button matChipRemove [attr.aria-label]="'Remove ' + tag">
+                  <mat-icon>cancel</mat-icon>
+                </button>
+              </mat-chip-row>
+            }
+          </mat-chip-grid>
+          <input
+            #tagInput
+            matInput
+            type="text"
+            class="text-sm!"
+            placeholder="Add tags"
+            [value]="tagInputValue()"
+            [matChipInputFor]="tagsChipGrid"
+            [matAutocomplete]="tagsAutocomplete"
+            (input)="updateTagInput(tagInput.value)"
+          />
+          <mat-autocomplete
+            #tagsAutocomplete="matAutocomplete"
+            autoActiveFirstOption
+            (optionSelected)="selectTag($event, tagInput)"
+          >
+            @for (tagOption of filteredTagOptions(); track tagOption) {
+              <mat-option [value]="tagOption">{{ tagOption }}</mat-option>
+            }
+          </mat-autocomplete>
+        </mat-form-field>
+      </div>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button mat-dialog-close matButton="text">Cancel</button>
+  <button matButton="filled">Create</button>
+</mat-dialog-actions>

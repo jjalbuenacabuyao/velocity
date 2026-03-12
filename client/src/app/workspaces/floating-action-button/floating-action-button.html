@@ -9,7 +9,7 @@
 </button>
 
 <mat-menu #menu="matMenu">
-  <button mat-menu-item>Issue</button>
+  <button mat-menu-item (click)="toggleIssueFormDialog()">Issue</button>
   <button mat-menu-item>Sprint</button>
   <button mat-menu-item (click)="openNewProjectDialog()">Project</button>
 </mat-menu>

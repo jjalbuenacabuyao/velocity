@@ -53,6 +53,18 @@ $filled-form-field-bottom-radius: var(--mat-sys-corner-extra-small);
   @include mat.toolbar-overrides((
     container-background-color: transparent,
   ));
+
+  @include mat.dialog-overrides((
+    container-max-width: none,
+  ));
+
+  @include mat.select-overrides((
+    trigger-text-size: var(--mat-sys-body-small-size),
+  ));
+
+  @include mat.chips-overrides((
+    label-text-size: var(--mat-sys-body-small-size),
+  ));
 }
 
 html {
@@ -110,4 +122,9 @@ body {
 
 .mat-mdc-menu-item {
   border-radius: 0.75rem !important;
+}
+
+.mat-mdc-dialog-content {
+  max-height: none !important;
+  overflow: visible !important;
 }

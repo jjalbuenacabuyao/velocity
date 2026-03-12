@@ -1,0 +1,117 @@
+<div class="bg-surface-container rounded-sm p-2">
+  <div
+    ngToolbar
+    aria-label="Text formatting toolbar"
+    class="flex gap-1 items-center"
+    (mousedown)="preventToolbarMouseDown($event)"
+  >
+    <div class="pr-1 flex gap-1">
+      <button
+        ngToolbarWidget
+        matIconButton
+        matTooltip="Bold"
+        matTooltipPosition="above"
+        type="button"
+        value="bold"
+        class="material-symbols-outlined toolbar-button"
+        [class.toolbar-button-active]="isActive('bold')"
+        [attr.aria-pressed]="isActive('bold')"
+        (click)="applyCommand('bold')"
+      >
+        format_bold
+      </button>
+      <button
+        type="button"
+        ngToolbarWidget
+        matIconButton
+        matTooltip="Italic"
+        matTooltipPosition="above"
+        value="italic"
+        class="material-symbols-outlined toolbar-button"
+        [class.toolbar-button-active]="isActive('italic')"
+        [attr.aria-pressed]="isActive('italic')"
+        (click)="applyCommand('italic')"
+      >
+        format_italic
+      </button>
+      <button
+        type="button"
+        ngToolbarWidget
+        matIconButton
+        matTooltip="Underline"
+        matTooltipPosition="above"
+        value="underline"
+        class="material-symbols-outlined toolbar-button"
+        [class.toolbar-button-active]="isActive('underline')"
+        [attr.aria-pressed]="isActive('underline')"
+        (click)="applyCommand('underline')"
+      >
+        format_underlined
+      </button>
+    </div>
+  
+    <mat-divider class="h-6!" [vertical]="true"></mat-divider>
+  
+    <div class="px-1 flex gap-1">
+      <button
+        type="button"
+        ngToolbarWidget
+        matIconButton
+        matTooltip="Numbered list"
+        matTooltipPosition="above"
+        value="ordered-list"
+        class="material-symbols-outlined toolbar-button"
+        [class.toolbar-button-active]="isActive('orderedList')"
+        [attr.aria-pressed]="isActive('orderedList')"
+        (click)="applyCommand('insertOrderedList')"
+      >
+        format_list_numbered
+      </button>
+      <button
+        type="button"
+        ngToolbarWidget
+        matIconButton
+        matTooltip="Bulleted list"
+        matTooltipPosition="above"
+        value="unordered-list"
+        class="material-symbols-outlined toolbar-button"
+        [class.toolbar-button-active]="isActive('unorderedList')"
+        [attr.aria-pressed]="isActive('unorderedList')"
+        (click)="applyCommand('insertUnorderedList')"
+      >
+        format_list_bulleted
+      </button>
+    </div>
+  
+    <mat-divider class="h-6!" [vertical]="true"></mat-divider>
+  
+    <div class="px-1">
+      <button
+        type="button"
+        ngToolbarWidget
+        matIconButton
+        matTooltip="Insert link"
+        matTooltipPosition="above"
+        value="link"
+        class="material-symbols-outlined toolbar-button"
+        [class.toolbar-button-active]="isActive('link')"
+        [attr.aria-pressed]="isActive('link')"
+        (click)="createLink()"
+      >
+        link
+      </button>
+    </div>
+  </div>
+  
+  <div
+    #editable
+    contenteditable="true"
+    role="textbox"
+    aria-multiline="true"
+    aria-label="Editor content"
+    class="editor-content pt-2 focus:border-0 focus:outline-0"
+    [attr.data-placeholder]="placeholder()"
+    (input)="onEditorInput()"
+    (blur)="onEditorInput()"
+  ></div>
+</div>

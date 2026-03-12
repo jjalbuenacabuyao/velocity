@@ -11,6 +11,8 @@ import { PriorityLevelStore, StatusStore, WorkspaceStore } from '@core/store';
 import { IssueRepo, StatusRepo } from '@core/services';
 import { DateSelection } from './date-selection/date-selection';
 import { QueryKeys } from './_store/query-keys';
+import { MatDialog } from '@angular/material/dialog';
+import { IssueFormDialog } from '@_ui/issue-form-dialog/issue-form-dialog';
 
 @Component({
   selector: 'vel-issues',
@@ -32,6 +34,7 @@ export class Issues {
   private readonly statusRepo = inject(StatusRepo);
   private readonly priorityLevelRepo = inject(PriorityLevelRepo);
   private readonly queryKeys = inject(QueryKeys);
+  private readonly dialog = inject(MatDialog);
 
   private readonly workspaceStore = inject(WorkspaceStore);
   private readonly statusStore = inject(StatusStore);
@@ -79,4 +82,10 @@ export class Issues {
 
     this.priorityLevelStore.updatePriorityLevels(pls);
   });
+
+  addNewIssue() {
+    const dialogRef = this.dialog.open(IssueFormDialog, {
+      maxHeight: '80vh',
+    })
+  }
 }
