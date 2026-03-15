@@ -32,6 +32,7 @@ namespace Velocity.Server.Features.Users
       return Ok(user);
     }
 
+    [HttpPost]
     public async Task<ActionResult<UserResponse>> Create(CreateUserRequest request)
     {
       if (request.Email == "" || request.FirstName == "" || request.LastName == "")
@@ -42,6 +43,25 @@ namespace Velocity.Server.Features.Users
       var created = await _repo.CreateUser(request);
 
       return CreatedAtAction(nameof(GetMe), new { id = created.Id }, created);
+    }
+
+    [HttpPut("me")]
+    [Authorize]
+    public async Task<ActionResult<UserResponse>> SaveMe(UpdateUserRequest request)
+    {
+      var email = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+      if (email == null) return Unauthorized();
+
+      if (request.FirstName == "")
+        return BadRequest("Firstname cannot be empty");
+
+      if (request.LastName == "")
+        return BadRequest("Lastname cannot be empty");
+
+      var saved = await _repo.SaveMe(email, request);
+      if (saved == null) return Unauthorized();
+
+      return Ok(saved);
     }
   }
 }

@@ -39,5 +39,24 @@ namespace Velocity.Server.Features.Users
 
       return user.Adapt<UserResponse>();
     }
+
+    public async Task<UserResponse?> SaveMe(string email, UpdateUserRequest request)
+    {
+      var user = await context.Users.FirstOrDefaultAsync(u => u.Email == email);
+      if (user == null) return null;
+
+      if (request.FirstName is not null)
+        user.FirstName = request.FirstName;
+
+      if (request.LastName is not null)
+        user.LastName = request.LastName;
+
+      if (request.Thumbnail is not null)
+        user.Thumbnail = request.Thumbnail;
+
+      await context.SaveChangesAsync();
+
+      return user.Adapt<UserResponse>();
+    }
   }
 }

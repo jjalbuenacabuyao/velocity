@@ -310,6 +310,9 @@ namespace Velocity.Server.Migrations
                     b.Property<int?>("TeamId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Thumbnail")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IssueId");

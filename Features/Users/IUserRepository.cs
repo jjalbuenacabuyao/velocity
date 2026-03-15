@@ -9,5 +9,6 @@ namespace Velocity.Server.Features.Users
     Task<IEnumerable<UserResponse>> GetUsersByIds(IEnumerable<int> ids);
     Task<IEnumerable<UserResponse>> GetAll();
     Task<UserResponse> CreateUser(CreateUserRequest request);
+    Task<UserResponse?> SaveMe(string email, UpdateUserRequest request);
   }
 }
