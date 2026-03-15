@@ -10,12 +10,12 @@ import { ActivatedRoute } from '@angular/router';
 import { QueryKeys } from '../_store/query-keys';
 
 @Component({
-  selector: 'vel-status-menu',
+  selector: 'vel-status-selection',
   imports: [MatMenuModule, MatButtonModule, MatIconModule, MatTooltipModule],
-  templateUrl: './status-menu.html',
-  styleUrl: './status-menu.scss',
+  templateUrl: './status-selection.html',
+  styleUrl: './status-selection.scss',
 })
-export class StatusMenu {
+export class StatusSelection {
   private readonly issueRepo = inject(IssueRepo);
   private readonly route = inject(ActivatedRoute);
   private readonly queryKeys = inject(QueryKeys);

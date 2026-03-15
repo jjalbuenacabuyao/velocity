@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { StatusMenu } from './status-menu';
+import { StatusSelection } from './status-selection';
 
-describe('StatusMenu', () => {
-  let component: StatusMenu;
-  let fixture: ComponentFixture<StatusMenu>;
+describe('StatusSelection', () => {
+  let component: StatusSelection;
+  let fixture: ComponentFixture<StatusSelection>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StatusMenu]
+      imports: [StatusSelection]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(StatusMenu);
+    fixture = TestBed.createComponent(StatusSelection);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

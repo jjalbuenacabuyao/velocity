@@ -1,6 +1,5 @@
 <button 
   matIconButton 
-  matTooltipPosition="above"
   matTooltipShowDelay="500"
   [matTooltip]="`Priority: ${priorityLevel()?.title}`"
   [matMenuTriggerFor]="plMenu"
@@ -23,6 +22,7 @@
   </mat-icon>
 </button>
 <mat-menu #plMenu="matMenu">
+  <div class="px-4 py-2 text-xs text-on-surface-variant">Select priority level</div>
   @for (priorityLevel of priorityLevelOptions(); track priorityLevel.id) {
     <button 
       mat-menu-item

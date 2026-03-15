@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { CreateIssueRequest, MinimalIssue } from '../../core/types';
+import { CreateIssueRequest, MinimalIssue, UpdateIssueRequest } from '../../core/types';
 
 @Injectable({
   providedIn: 'root',
@@ -25,7 +25,7 @@ export class IssueRepo {
     )
   }
 
-  updateIssue(issueId: number, request: Partial<MinimalIssue>){
+  updateIssue(issueId: number, request: UpdateIssueRequest){
     return lastValueFrom(
       this.http.put<MinimalIssue>(`/api/issues/${issueId}`, request)
     )

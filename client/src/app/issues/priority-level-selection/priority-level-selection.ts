@@ -10,12 +10,12 @@ import { IssueRepo } from '@core/services';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'vel-priority-level-menu',
+  selector: 'vel-priority-level-selection',
   imports: [MatMenuModule, MatButtonModule, MatIconModule, MatTooltipModule],
-  templateUrl: './priority-level-menu.html',
-  styleUrl: './priority-level-menu.scss',
+  templateUrl: './priority-level-selection.html',
+  styleUrl: './priority-level-selection.scss',
 })
-export class PriorityLevelMenu {
+export class PriorityLevelSelection {
   private readonly queryKeys = inject(QueryKeys);
   private readonly issueRepo = inject(IssueRepo);
   private readonly route = inject(ActivatedRoute);

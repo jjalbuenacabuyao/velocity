@@ -2,7 +2,7 @@ import { User } from "./user";
 
 export type MinimalIssue = {
   id: number;
-  title: number;
+  title: string;
   description: string;
   projectId: number;
   statusId: number;
@@ -15,3 +15,12 @@ export type MinimalIssue = {
 };
 
 export type CreateIssueRequest = Omit<MinimalIssue, 'id'>;
+
+export type UpdateIssueRequest = Partial<
+  Omit<MinimalIssue, 'id' | 'assignees'>
+> & {
+  assigneeIds?: number[];
+  tagIds?: number[];
+  startDate?: string | null;
+  endDate?: string | null;
+};

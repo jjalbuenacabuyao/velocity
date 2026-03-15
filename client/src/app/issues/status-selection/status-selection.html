@@ -1,6 +1,5 @@
 <button 
   matIconButton
-  matTooltipPosition="above"
   matTooltipShowDelay="500"
   [matTooltip]="`Status: ${status()?.title}`"
   [matMenuTriggerFor]="statusMenu"
@@ -20,6 +19,7 @@
   </mat-icon>
 </button>
 <mat-menu #statusMenu="matMenu">
+  <div class="px-4 py-2 text-xs text-on-surface-variant">Select status</div>
   @for (status of statusOptions(); track status.id) {
     <button 
       mat-menu-item 

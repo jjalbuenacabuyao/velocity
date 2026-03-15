@@ -26,12 +26,12 @@
               <p class="truncate max-w-[44ch]">{{issue.title}}</p>
             </div>
             <div class="flex items-center">
-              <vel-status-menu 
+              <vel-status-selection 
                 [statusId]="issue.statusId" 
                 [issueId]="issue.id"
                 [statusOptions]="statusOptions()"
               />
-              <vel-priority-level-menu 
+              <vel-priority-level-selection 
                 [priorityLevelId]="issue.priorityLevelId" 
                 [issueId]="issue.id"
                 [priorityLevelOptions]="priorityLevelOptions()"
@@ -47,6 +47,11 @@
                 [startDate]="issue.startDate" 
                 [endDate]="issue.endDate"
                 [issueId]="issue.id"
+              />
+              <vel-label-selection
+                [issueId]="issue.id"
+                [availableTags]="tagOptions()"
+                [selectedTagIds]="[]"
               />
             </div>
           </div>

@@ -3,6 +3,7 @@ import { WorkspaceRepo } from "./workspace-repo";
 import { ProjectRepo } from "./project-repo";
 import { IssueRepo } from "./issue-repo";
 import { StatusRepo } from "./status-repo";
+import { TagRepo } from "./tag-repo";
 
 export {
   UserRepo,
@@ -10,4 +11,5 @@ export {
   ProjectRepo,
   IssueRepo,
   StatusRepo,
+  TagRepo,
 }

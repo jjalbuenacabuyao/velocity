@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PriorityLevelMenu } from './priority-level-menu';
+import { PriorityLevelSelection } from './priority-level-selection';
 
-describe('PriorityLevelMenu', () => {
-  let component: PriorityLevelMenu;
-  let fixture: ComponentFixture<PriorityLevelMenu>;
+describe('PriorityLevelSelection', () => {
+  let component: PriorityLevelSelection;
+  let fixture: ComponentFixture<PriorityLevelSelection>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PriorityLevelMenu]
+      imports: [PriorityLevelSelection]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(PriorityLevelMenu);
+    fixture = TestBed.createComponent(PriorityLevelSelection);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
