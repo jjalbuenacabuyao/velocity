@@ -1,3 +1,5 @@
+using Velocity.Server.Features.Issues.Realtime;
+
 namespace Velocity.Server.Features.Issues
 {
   public interface IIssueRepository
@@ -5,6 +7,7 @@ namespace Velocity.Server.Features.Issues
     Task<IssueResponse?> GetIssueByIdAndProjectId(int id, int projectId);
     Task<IEnumerable<MinimalIssueResponse>> GetIssuesByProjectId(int projectId);
     Task<MinimalIssueResponse> CreateIssue(CreateIssueRequest request);
-    Task<MinimalIssueResponse?> UpdateIssue(int id, UpdateIssueRequest request);
+    Task<IssueUpdateResult?> UpdateIssue(int id, UpdateIssueRequest request);
+    Task<IssueRemovedResponse?> DeleteIssue(int id, int projectId);
   }
 }

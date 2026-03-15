@@ -9,6 +9,7 @@ using Velocity.Server.Authorization.Requirements;
 using Microsoft.AspNetCore.Authorization;
 using Velocity.Server.Authorization.Handlers;
 using Velocity.Server.Features.Issues;
+using Velocity.Server.Features.Issues.Realtime;
 using Velocity.Server.Features.Statuses;
 using Velocity.Server.Features.PriorityLevels;
 using Velocity.Server.Features.Tags;
@@ -26,7 +27,8 @@ builder.Services.AddCors(options =>
   options.AddPolicy("dev", policy =>
       policy.WithOrigins("http://localhost:4200")
             .AllowAnyHeader()
-            .AllowAnyMethod());
+            .AllowAnyMethod()
+            .AllowCredentials());
 });
 
 var supabaseSection = builder.Configuration.GetSection("Supabase");
@@ -43,7 +45,6 @@ builder.Services
     .AddJwtBearer(options =>
     {
       options.Authority = issuer;
-
       options.TokenValidationParameters = new TokenValidationParameters
       {
         ValidateIssuer = true,
@@ -53,6 +54,23 @@ builder.Services
         ValidAudience = audience,
 
         ValidateLifetime = true
+      };
+
+      options.Events = new JwtBearerEvents
+      {
+        OnMessageReceived = context =>
+        {
+          var accessToken = context.Request.Query["access_token"];
+          var path = context.HttpContext.Request.Path;
+
+          if (!string.IsNullOrWhiteSpace(accessToken) &&
+            path.StartsWithSegments(IssuesHub.RoutePattern))
+          {
+            context.Token = accessToken;
+          }
+
+          return Task.CompletedTask;
+        }
       };
     });
 builder.Services.AddAuthorizationBuilder()
@@ -68,11 +86,13 @@ builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IIssueRepository, IssueRepository>();
+builder.Services.AddScoped<IIssueRealtimeNotifier, IssueRealtimeNotifier>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 builder.Services.AddScoped<IPriorityLevelRepository, PriorityLevelRepository>();
 builder.Services.AddScoped<ITagRepository, TagRepository>();
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 
@@ -81,6 +101,7 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<IssuesHub>(IssuesHub.RoutePattern);
 app.UseExceptionHandler("/error");
 
 app.Run();

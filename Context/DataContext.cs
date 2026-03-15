@@ -44,5 +44,24 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
               j.HasKey("ProjectId", "UserId");
               j.ToTable("ProjectMembers");
             });
+
+    modelBuilder.Entity<Issue>()
+        .HasMany(i => i.Assignees)
+        .WithMany(u => u.Issues)
+        .UsingEntity<Dictionary<string, object>>(
+            "IssueAssignee",
+            j => j.HasOne<User>()
+                  .WithMany()
+                  .HasForeignKey("UserId")
+                  .OnDelete(DeleteBehavior.Cascade),
+            j => j.HasOne<Issue>()
+                  .WithMany()
+                  .HasForeignKey("IssueId")
+                  .OnDelete(DeleteBehavior.Cascade),
+            j =>
+            {
+              j.HasKey("IssueId", "UserId");
+              j.ToTable("IssueAssignees");
+            });
   }
 }

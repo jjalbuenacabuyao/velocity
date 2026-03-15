@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Projects;
+using Velocity.Server.Features.Issues.Realtime;
 
 namespace Velocity.Server.Features.Issues
 {
@@ -8,8 +9,9 @@ namespace Velocity.Server.Features.Issues
   [Route("api/[controller]")]
   [Authorize(Policy = "ProjectMember")]
   public class IssuesController(
-    IIssueRepository issueRepository,
-    IProjectRepository projectRepository
+    IIssueRepository issueRepository, 
+    IProjectRepository projectRepository,
+    IIssueRealtimeNotifier issueRealtimeNotifier
   ) : ControllerBase
   {
     [HttpGet]
@@ -47,6 +49,8 @@ namespace Velocity.Server.Features.Issues
       // if (request.PriorityLevelId == 0) return BadRequest("Priority Level is required");
 
       var issue = await issueRepository.CreateIssue(request);
+      await issueRealtimeNotifier.NotifyIssueCreated(issue);
+
       return CreatedAtAction(
         nameof(GetIssueByIdAndProjectId), 
         new { issue.Id, projectId = request.ProjectId }, 
@@ -60,7 +64,20 @@ namespace Velocity.Server.Features.Issues
       var updated = await issueRepository.UpdateIssue(id, request);
       if (updated == null) return NotFound();
 
-      return Ok(updated);
+      await issueRealtimeNotifier.NotifyIssueUpdated(updated);
+
+      return Ok(updated.Issue);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeleteIssue(int id, [FromQuery] int projectId)
+    {
+      var removedIssue = await issueRepository.DeleteIssue(id, projectId);
+      if (removedIssue == null) return NotFound();
+
+      await issueRealtimeNotifier.NotifyIssueRemoved(removedIssue);
+
+      return NoContent();
     }
   }
 }

@@ -1,6 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using Velocity.Server.Models;
+using Velocity.Server.Features.Issues.Realtime;
 
 namespace Velocity.Server.Features.Issues
 {
@@ -26,6 +27,26 @@ namespace Velocity.Server.Features.Issues
     {
       var issue = request.Adapt<Issue>();
 
+      if (request.AssigneeIds.Any())
+      {
+        var assigneeIds = request.AssigneeIds.Distinct().ToList();
+        var assignees = await context.Users
+          .Where(u => assigneeIds.Contains(u.Id))
+          .ToListAsync();
+
+        issue.Assignees = assignees;
+      }
+
+      if (request.TagIds.Any())
+      {
+        var tagIds = request.TagIds.Distinct().ToList();
+        var tags = await context.Tags
+          .Where(t => tagIds.Contains(t.Id))
+          .ToListAsync();
+
+        issue.Tags = tags;
+      }
+
       context.Issues.Add(issue);
       await context.SaveChangesAsync();
 
@@ -35,13 +56,15 @@ namespace Velocity.Server.Features.Issues
         .FirstAsync();
     }
 
-    public async Task<MinimalIssueResponse?> UpdateIssue(int id, UpdateIssueRequest request)
+    public async Task<IssueUpdateResult?> UpdateIssue(int id, UpdateIssueRequest request)
     {
       var issue = await context.Issues
         .Include(i => i.Assignees)
         .Include(i => i.Tags)
         .FirstOrDefaultAsync(i => i.Id == id);
       if (issue == null) return null;
+
+      var previousProjectId = issue.ProjectId;
 
       if (request.Title is not null)
         issue.Title = request.Title;
@@ -83,10 +106,32 @@ namespace Velocity.Server.Features.Issues
       }
 
       await context.SaveChangesAsync();
-      return await context.Issues
+      var updatedIssue = await context.Issues
         .Where(i => i.Id == issue.Id)
         .ProjectToType<MinimalIssueResponse>()
         .FirstAsync();
+
+      return new IssueUpdateResult
+      {
+        Issue = updatedIssue,
+        PreviousProjectId = previousProjectId
+      };
+    }
+
+    public async Task<IssueRemovedResponse?> DeleteIssue(int id, int projectId)
+    {
+      var issue = await context.Issues
+        .FirstOrDefaultAsync(i => i.Id == id && i.ProjectId == projectId);
+      if (issue == null) return null;
+
+      context.Issues.Remove(issue);
+      await context.SaveChangesAsync();
+
+      return new IssueRemovedResponse
+      {
+        IssueId = id,
+        ProjectId = projectId,
+      };
     }
   }
 }

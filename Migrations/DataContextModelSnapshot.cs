@@ -21,6 +21,21 @@ namespace Velocity.Server.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("IssueAssignee", b =>
+                {
+                    b.Property<int>("IssueId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("IssueId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("IssueAssignees", (string)null);
+                });
+
             modelBuilder.Entity("IssueTag", b =>
                 {
                     b.Property<int>("IssuesId")
@@ -300,9 +315,6 @@ namespace Velocity.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("IssueId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -314,8 +326,6 @@ namespace Velocity.Server.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("IssueId");
 
                     b.HasIndex("TeamId");
 
@@ -373,6 +383,21 @@ namespace Velocity.Server.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Workspaces");
+                });
+
+            modelBuilder.Entity("IssueAssignee", b =>
+                {
+                    b.HasOne("Velocity.Server.Models.Issue", null)
+                        .WithMany()
+                        .HasForeignKey("IssueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Velocity.Server.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("IssueTag", b =>
@@ -534,10 +559,6 @@ namespace Velocity.Server.Migrations
 
             modelBuilder.Entity("Velocity.Server.Models.User", b =>
                 {
-                    b.HasOne("Velocity.Server.Models.Issue", null)
-                        .WithMany("Assignees")
-                        .HasForeignKey("IssueId");
-
                     b.HasOne("Velocity.Server.Models.Team", null)
                         .WithMany("Users")
                         .HasForeignKey("TeamId");
@@ -552,11 +573,6 @@ namespace Velocity.Server.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Velocity.Server.Models.Issue", b =>
-                {
-                    b.Navigation("Assignees");
                 });
 
             modelBuilder.Entity("Velocity.Server.Models.PriorityLevel", b =>
