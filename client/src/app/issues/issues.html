@@ -22,7 +22,7 @@
     @if (issues() && project()) {
       <div class="my-2 bg-surface rounded-2xl">
         @for (issue of issues(); track issue.id) {
-          <div class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b-2 border-b-white">
+          <div class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b border-b-white dark:border-b-outline-variant">
             <div class="flex items-center gap-4">
               <p class="text-on-surface-variant font-medium opacity-50">{{project()?.projectCode}}</p>
               <p class="truncate max-w-[44ch]">{{issue.title}}</p>

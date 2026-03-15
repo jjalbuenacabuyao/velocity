@@ -39,6 +39,10 @@
     <mat-icon>imagesmode</mat-icon>
     <span>Change Avatar</span>
   </button>
+  <button mat-menu-item type="button" (click)="toggleTheme()">
+    <mat-icon>{{ themeIcon() }}</mat-icon>
+    <span>{{ themeLabel() }}</span>
+  </button>
   <button mat-menu-item type="button" (click)="logout()">
     <mat-icon>logout</mat-icon>
     <span>Logout</span>

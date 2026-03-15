@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,6 +9,10 @@ import supabase from '../../core/auth/supabase';
 import { UserRepo } from '../../core/services';
 import { ThumbnailDialog } from './thumbnail-dialog/thumbnail-dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+
+type ThemeMode = 'light' | 'dark';
+
+const THEME_STORAGE_KEY = 'velocity-theme';
 
 @Component({
   selector: 'vel-profile-menu',
@@ -27,6 +31,13 @@ export class ProfileMenu {
   }));
 
   protected username = computed(() => this.meQuery.data()?.firstName + ' ' + this.meQuery.data()?.lastName);
+  protected readonly themeMode = signal<ThemeMode>(this.getStoredTheme());
+  protected readonly themeLabel = computed(() =>
+    this.themeMode() === 'dark' ? 'Dark mode' : 'Light mode',
+  );
+  protected readonly themeIcon = computed(() =>
+    this.themeMode() === 'dark' ? 'dark_mode' : 'light_mode',
+  );
 
   readonly updateUserMutation = injectMutation(() => ({
     mutationFn: (thumbnail: string) => {
@@ -49,6 +60,10 @@ export class ProfileMenu {
     },
   }));
 
+  constructor() {
+    this.applyTheme(this.themeMode(), false);
+  }
+
   openThumbnailDialog() {
     const user = this.meQuery.data();
     if (!user) return;
@@ -70,5 +85,24 @@ export class ProfileMenu {
   async logout() {
     await supabase.auth.signOut();
     this.router.navigate(['/login']);
+  }
+
+  protected toggleTheme() {
+    const nextTheme = this.themeMode() === 'dark' ? 'light' : 'dark';
+    this.applyTheme(nextTheme, true);
+  }
+
+  private applyTheme(theme: ThemeMode, persist: boolean) {
+    this.themeMode.set(theme);
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+
+    if (persist) {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    }
+  }
+
+  private getStoredTheme(): ThemeMode {
+    const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+    return storedTheme === 'dark' ? 'dark' : 'light';
   }
 }
