@@ -7,7 +7,8 @@
     "types": [],
     "paths": {
       "@core/*": ["./src/app/core/*"],
-      "@_ui/*": ["./src/app/_ui/*"]
+      "@_ui/*": ["./src/app/_ui/*"],
+      "@_shared/*": ["./src/app/_shared/*"]
     }
   },
   "include": [

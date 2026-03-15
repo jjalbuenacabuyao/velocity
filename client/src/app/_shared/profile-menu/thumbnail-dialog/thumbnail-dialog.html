@@ -1,0 +1,32 @@
+<div class="flex flex-col items-center pt-6 border-b border-outline-variant">
+  <mat-icon>imagesmode</mat-icon>
+  <h2 mat-dialog-title class="mb-1 px-0! pt-0!">Change Avatar</h2>
+</div>
+
+<mat-dialog-content class="flex! min-w-72 flex-col items-center gap-4 py-5!">
+  <input #fileInput hidden type="file" accept="image/*" (change)="onFileSelected($event)" />
+
+  <div
+    class="bg-surface-container-low border-outline-variant flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border"
+  >
+    @if (preview()) {
+      <img class="h-full w-full object-cover" [src]="preview()" alt="Avatar preview" />
+    } @else {
+      <mat-icon class="h-20! w-20! text-[5rem]!">account_circle</mat-icon>
+    }
+  </div>
+
+  <button matButton="tonal" type="button" (click)="openFilePicker()">
+    <mat-icon>upload</mat-icon>
+    Choose Image
+  </button>
+
+  @if (errorMessage()) {
+    <p class="text-error m-0 text-center">{{ errorMessage() }}</p>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions class="border-t! border-t-outline-variant!" align="end">
+  <button mat-button type="button" mat-dialog-close>Cancel</button>
+  <button mat-flat-button type="button" [disabled]="!preview()" (click)="save()">Save</button>
+</mat-dialog-actions>

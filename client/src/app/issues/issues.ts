@@ -9,10 +9,11 @@ import { WorkspaceStore } from '@core/store';
 import { DateSelection } from './date-selection/date-selection';
 import { QueryKeys } from './_store/query-keys';
 import { MatDialog } from '@angular/material/dialog';
-import { IssueFormDialog } from '@_ui/issue-form-dialog/issue-form-dialog';
+import { IssueFormDialog } from '@_shared/issue-form-dialog/issue-form-dialog';
 import { Mutations } from './_data/mutations';
 import { Queries } from './_data/queries';
 import { TagSelection } from './tag-selection/tag-selection';
+import { ProfileMenu } from "../_shared/profile-menu/profile-menu";
 
 @Component({
   selector: 'vel-issues',
@@ -24,7 +25,8 @@ import { TagSelection } from './tag-selection/tag-selection';
     PriorityLevelSelection,
     DateSelection,
     TagSelection,
-  ],
+    ProfileMenu
+],
   templateUrl: './issues.html',
   styleUrl: './issues.scss',
   providers: [QueryKeys, Queries, Mutations],

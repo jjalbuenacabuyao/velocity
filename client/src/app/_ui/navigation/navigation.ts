@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { WorkspaceRepo } from '../../core/services';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { NewWorkspaceForm } from '../../scrumsheet/new-workspace-form/new-workspace-form';
+import { ProfileMenu } from "../../_shared/profile-menu/profile-menu";
 
 @Component({
   selector: 'vel-navigation',
@@ -27,7 +28,8 @@ import { NewWorkspaceForm } from '../../scrumsheet/new-workspace-form/new-worksp
     AsyncPipe,
     RouterLink,
     RouterLinkActive,
-  ],
+    ProfileMenu
+],
 })
 export class Navigation {
   private readonly breakpointObserver = inject(BreakpointObserver);

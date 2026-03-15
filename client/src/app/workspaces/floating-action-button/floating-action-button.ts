@@ -5,7 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { NewProjectDialog } from '../new-project-dialog/new-project-dialog';
 import { ActivatedRoute } from '@angular/router';
-import { IssueFormDialog } from '@_ui/issue-form-dialog/issue-form-dialog';
+import { IssueFormDialog } from '@_shared/issue-form-dialog/issue-form-dialog';
 
 @Component({
   selector: 'vel-floating-action-button',
@@ -21,7 +21,7 @@ export class FloatingActionButton {
   openNewProjectDialog() {
     const workspaceId = Number(this.route.snapshot.paramMap.get('id'));
     const dialogRef = this.dialog.open(NewProjectDialog, {
-      data: { workspaceId }
+      data: { workspaceId },
     });
   }
 
