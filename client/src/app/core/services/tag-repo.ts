@@ -19,11 +19,11 @@ export class TagRepo {
     );
   }
 
-  getTagsByProjectName(projectName: string) {
+  getTagsByProjectId(projectId: number) {
     return lastValueFrom(
       this.http.get<Tag[]>('/api/tags', {
         params: {
-          projectName,
+          projectId,
         },
       }),
     );

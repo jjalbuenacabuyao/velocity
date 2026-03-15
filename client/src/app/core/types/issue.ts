@@ -7,6 +7,7 @@ export type MinimalIssue = {
   projectId: number;
   statusId: number;
   priorityLevelId: number;
+  tagIds?: number[];
   startDate?: string;
   endDate?: string;
   parentIssueId?: number;

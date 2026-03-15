@@ -4,26 +4,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { IssueRepo } from '@core/services';
 import { Tag, UpdateIssueRequest } from '@core/types';
-import { injectMutation } from '@tanstack/angular-query-experimental';
-import { QueryKeys } from '../_store/query-keys';
+import { Mutations } from '../_data/mutations';
 
 @Component({
-  selector: 'vel-label-selection',
-  imports: [
-    MatButtonModule,
-    MatIconModule,
-    MatMenuModule,
-    MatTooltipModule,
-  ],
-  templateUrl: './label-selection.html',
-  styleUrl: './label-selection.css',
+  selector: 'vel-tag-selection',
+  imports: [MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule],
+  templateUrl: './tag-selection.html',
+  styleUrl: './tag-selection.css',
 })
-export class LabelSelection {
-  private readonly issueRepo = inject(IssueRepo);
+export class TagSelection {
   private readonly route = inject(ActivatedRoute);
-  private readonly queryKeys = inject(QueryKeys);
+  private readonly mutations = inject(Mutations);
 
   readonly issueId = input.required<number>();
   readonly availableTags = input<Tag[]>([]);
@@ -41,25 +33,7 @@ export class LabelSelection {
   });
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-  private readonly queryKey = this.queryKeys.issuesQueryKey();
-  private readonly mutation = injectMutation(() => ({
-    mutationFn: ({ req }: { req: UpdateIssueRequest }) => this.issueRepo.updateIssue(this.issueId(), req),
-    onMutate: ({ req }) => {
-      const previousTagIds = this.currentTagIds();
-
-      this.currentTagIds.set([...(req.tagIds ?? [])]);
-
-      return previousTagIds;
-    },
-    onError: (_error, _variables, previousTagIds) => {
-      if (!previousTagIds) return;
-
-      this.currentTagIds.set(previousTagIds);
-    },
-    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
-      context.client.invalidateQueries({ queryKey: this.queryKey });
-    },
-  }));
+  private readonly mutation = this.mutations.tagMutation(this.issueId, this.currentTagIds);
 
   private readonly syncCurrentSelection = effect(() => {
     this.currentTagIds.set([...this.selectedTagIds()]);

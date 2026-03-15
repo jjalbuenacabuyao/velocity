@@ -1,4 +1,4 @@
-import { Component, inject, input, linkedSignal, model, signal } from '@angular/core';
+import { Component, inject, input, model, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,11 +6,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { MatCardModule } from '@angular/material/card';
-import { QueryKeys } from '../_store/query-keys';
-import { IssueRepo } from '@core/services';
-import { injectMutation } from '@tanstack/angular-query-experimental';
-import { MinimalIssue } from '@core/types';
+import { UpdateIssueRequest } from '@core/types';
 import { ActivatedRoute } from '@angular/router';
+import { Mutations } from '../_data/mutations';
 
 @Component({
   selector: 'vel-date-selection',
@@ -27,9 +25,8 @@ import { ActivatedRoute } from '@angular/router';
   providers: [provideNativeDateAdapter()],
 })
 export class DateSelection {
-  private readonly queryKeys = inject(QueryKeys);
-  private readonly issueRepo = inject(IssueRepo);
   private readonly route = inject(ActivatedRoute);
+  private readonly mutations = inject(Mutations);
 
   readonly issueId = input.required<number>();
   readonly type = input.required<'start' | 'end'>();
@@ -42,33 +39,7 @@ export class DateSelection {
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
 
-  private readonly queryKey = this.queryKeys.issuesQueryKey();
-  private mutation = injectMutation(() => ({
-    mutationFn: ({ req }: { req: Partial<MinimalIssue> }) =>
-      this.issueRepo.updateIssue(this.issueId(), req),
-    onMutate: async (newIssue, context) => {
-      const prevIssues = context.client.getQueryData<MinimalIssue[]>(this.queryKey);
-
-      const updatedIssues = prevIssues?.map((i) => {
-        if (i.id === this.issueId()) {
-          return {
-            ...i,
-            [this.type() === 'start' ? 'startDate' : 'endDate']:
-              newIssue.req[this.type() === 'start' ? 'startDate' : 'endDate'],
-          };
-        } else {
-          return i;
-        }
-      });
-
-      context.client.setQueryData(this.queryKey, updatedIssues);
-
-      return prevIssues;
-    },
-    onSettled: (newTodo, error, variables, onMutateResult, context) => {
-      context.client.invalidateQueries({ queryKey: this.queryKey });
-    },
-  }));
+  private readonly mutation = this.mutations.dateMutation(this.issueId, this.type);
 
   ngOnInit() {
     this.selectedDate.set(
@@ -97,10 +68,12 @@ export class DateSelection {
   }
 
   selectDate(date: Date | undefined) {
+    const field = this.type() === 'start' ? 'startDate' : 'endDate';
+
     this.mutation.mutate({
-      req: {
+      req: <UpdateIssueRequest>{
         projectId: this.projectId,
-        [this.type() === 'start' ? 'startDate' : 'endDate']: date ? date.toISOString() : null,
+        [field]: date ? date.toISOString() : null,
       },
     });
     this.isOverlayOpen.set(false);

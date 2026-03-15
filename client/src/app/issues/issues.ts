@@ -1,19 +1,18 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
 import { MatIconModule } from '@angular/material/icon';
 import { StatusSelection } from './status-selection/status-selection';
 import { MatButtonModule } from '@angular/material/button';
 import { PriorityLevelSelection } from './priority-level-selection/priority-level-selection';
 import { WorkspaceStore } from '@core/store';
-import { IssueRepo, StatusRepo, TagRepo } from '@core/services';
 import { DateSelection } from './date-selection/date-selection';
 import { QueryKeys } from './_store/query-keys';
 import { MatDialog } from '@angular/material/dialog';
 import { IssueFormDialog } from '@_ui/issue-form-dialog/issue-form-dialog';
-import { PriorityLevelRepo } from '@core/services/priority-level-repo';
-import { LabelSelection } from './label-selection/label-selection';
+import { Mutations } from './_data/mutations';
+import { Queries } from './_data/queries';
+import { TagSelection } from './tag-selection/tag-selection';
 
 @Component({
   selector: 'vel-issues',
@@ -24,18 +23,15 @@ import { LabelSelection } from './label-selection/label-selection';
     StatusSelection,
     PriorityLevelSelection,
     DateSelection,
-    LabelSelection,
+    TagSelection,
   ],
   templateUrl: './issues.html',
   styleUrl: './issues.scss',
-  providers: [QueryKeys],
+  providers: [QueryKeys, Queries, Mutations],
 })
 export class Issues {
   private readonly route = inject(ActivatedRoute);
-  private readonly issueRepo = inject(IssueRepo);
-  private readonly statusRepo = inject(StatusRepo);
-  private readonly priorityLevelRepo = inject(PriorityLevelRepo);
-  private readonly tagRepo = inject(TagRepo);
+  private readonly queries = inject(Queries);
   private readonly queryKeys = inject(QueryKeys);
   private readonly dialog = inject(MatDialog);
 
@@ -45,44 +41,24 @@ export class Issues {
 
   protected project = computed(() => this.workspaceStore.getWorkspaceProjectById(this.projectId));
 
-  private issuesQueryKey = ['issues', this.projectId];
-  private issuesQuery = injectQuery(() => ({
-    queryKey: this.issuesQueryKey,
-    queryFn: () => this.issueRepo.getIssuesByProjectId(this.projectId),
-  }));
+  private readonly issuesQueryKey = this.queries.getIssuesQueryKey(this.projectId);
+  private readonly issuesQuery = this.queries.issuesQuery(this.projectId);
   protected issues = this.issuesQuery.data;
   private syncQueryKeys = effect(() => {
     this.queryKeys.setIssuesQueryKey(this.issuesQueryKey);
   });
 
-  private readonly statusesQuery = injectQuery(() => ({
-    queryKey: ['statuses', this.projectId],
-    queryFn: () => this.statusRepo.getStatusesByProjectId(this.projectId),
-    staleTime: 5 * 60 * 1000,
-  }));
-  protected readonly statusOptions = computed(() => this.statusesQuery.data() ?? []);
+  private readonly statusesQuery = this.queries.statusesQuery(this.projectId);
+  protected statusOptions = computed(() => this.statusesQuery.data() ?? []);
 
-  private readonly priorityLevelsQuery = injectQuery(() => ({
-    queryKey: ['priority-levels', this.projectId],
-    queryFn: () => this.priorityLevelRepo.getPriorityLevelsByProjectId(this.projectId),
-    staleTime: 5 * 60 * 1000,
-  }));
+  private readonly priorityLevelsQuery = this.queries.priorityLevelsQuery(this.projectId);
   protected readonly priorityLevelOptions = computed(() => this.priorityLevelsQuery.data() ?? []);
-  private readonly tagsQuery = injectQuery(() => {
-    const projectName = this.project()?.name;
-
-    return {
-      queryKey: ['tags', this.projectId, projectName],
-      enabled: !!projectName,
-      queryFn: () => this.tagRepo.getTagsByProjectName(projectName!),
-      staleTime: 5 * 60 * 1000,
-    };
-  });
-  protected readonly tagOptions = computed(() => this.tagsQuery.data() ?? []);
+  private readonly tagsQuery = this.queries.tagsQuery(this.projectId);
+  protected tagOptions = computed(() => this.tagsQuery.data() ?? []);
 
   addNewIssue() {
     const dialogRef = this.dialog.open(IssueFormDialog, {
       maxHeight: '80vh',
-    })
+    });
   }
 }

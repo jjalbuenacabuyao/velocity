@@ -48,10 +48,10 @@
                 [endDate]="issue.endDate"
                 [issueId]="issue.id"
               />
-              <vel-label-selection
+              <vel-tag-selection
                 [issueId]="issue.id"
                 [availableTags]="tagOptions()"
-                [selectedTagIds]="[]"
+                [selectedTagIds]="issue.tagIds ?? []"
               />
             </div>
           </div>

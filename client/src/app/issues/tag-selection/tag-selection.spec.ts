@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LabelSelection } from './label-selection';
+import { TagSelection } from './tag-selection';
 
-describe('LabelSelection', () => {
-  let component: LabelSelection;
-  let fixture: ComponentFixture<LabelSelection>;
+describe('TagSelection', () => {
+  let component: TagSelection;
+  let fixture: ComponentFixture<TagSelection>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LabelSelection]
+      imports: [TagSelection]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(LabelSelection);
+    fixture = TestBed.createComponent(TagSelection);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
