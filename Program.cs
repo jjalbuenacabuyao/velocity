@@ -11,8 +11,11 @@ using Velocity.Server.Authorization.Handlers;
 using Velocity.Server.Features.Issues;
 using Velocity.Server.Features.Statuses;
 using Velocity.Server.Features.PriorityLevels;
+using Velocity.Server.Features.Tags;
 
 var builder = WebApplication.CreateBuilder(args);
+
+IssueMappings.Register();
 
 builder.Services.AddDbContext<DataContext>(
   options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
@@ -67,6 +70,7 @@ builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IIssueRepository, IssueRepository>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 builder.Services.AddScoped<IPriorityLevelRepository, PriorityLevelRepository>();
+builder.Services.AddScoped<ITagRepository, TagRepository>();
 
 builder.Services.AddControllers();
 

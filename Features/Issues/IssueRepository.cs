@@ -29,7 +29,10 @@ namespace Velocity.Server.Features.Issues
       context.Issues.Add(issue);
       await context.SaveChangesAsync();
 
-      return issue.Adapt<MinimalIssueResponse>();
+      return await context.Issues
+        .Where(i => i.Id == issue.Id)
+        .ProjectToType<MinimalIssueResponse>()
+        .FirstAsync();
     }
 
     public async Task<MinimalIssueResponse?> UpdateIssue(int id, UpdateIssueRequest request)
@@ -80,7 +83,10 @@ namespace Velocity.Server.Features.Issues
       }
 
       await context.SaveChangesAsync();
-      return issue.Adapt<MinimalIssueResponse>();
+      return await context.Issues
+        .Where(i => i.Id == issue.Id)
+        .ProjectToType<MinimalIssueResponse>()
+        .FirstAsync();
     }
   }
 }

@@ -1,18 +1,19 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Users;
+using Velocity.Server.Features.Users.DTOs;
 
 namespace Velocity.Server.Features.Projects
 {
   [ApiController]
   [Route("api/[controller]")]
+  [Authorize]
   public class ProjectsController(IProjectRepository repository, IUserRepository userRepository) : ControllerBase
   {
     private readonly IProjectRepository _repo = repository;
     private readonly IUserRepository _userRepo = userRepository;
 
     [HttpGet]
-    [Authorize]
     public async Task<ActionResult<IEnumerable<MinimalProjectResponse>>> GetUserProjects()
     {
       var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
@@ -26,7 +27,6 @@ namespace Velocity.Server.Features.Projects
     }
 
     [HttpGet("{id:int}")]
-    [Authorize]
     public async Task<ActionResult<MinimalProjectResponse?>> GetProjectById(int id)
     {
       var project = await _repo.GetProjectById(id);
@@ -34,8 +34,14 @@ namespace Velocity.Server.Features.Projects
       return Ok(project);
     }
 
+    [HttpGet("{id:int}/members")]
+    public async Task<ActionResult<IEnumerable<UserResponse>>> GetProjectMembers(int id)
+    {
+      var members = await _repo.GetProjectMembers(id);
+      return Ok(members);
+    }
+
     [HttpPost]
-    [Authorize]
     public async Task<ActionResult<MinimalProjectResponse>> CreateProject(CreateProjectRequest request)
     {
       var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;

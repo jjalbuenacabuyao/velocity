@@ -7,6 +7,7 @@ namespace Velocity.Server.Features.Projects
   {
     Task<MinimalProjectResponse?> GetProjectById(int id);
     Task<IEnumerable<MinimalProjectResponse>> GetProjectsByUserId(int userId);
+    Task<IEnumerable<UserResponse>> GetProjectMembers(int projectId);
     Task<MinimalProjectResponse> CreateProject(CreateProjectRequest request, int userId);
     Task<bool> IsUserProjectMember(int projectId, int userId);
   }

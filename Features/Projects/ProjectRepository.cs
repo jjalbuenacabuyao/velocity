@@ -1,5 +1,6 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using Velocity.Server.Features.Users.DTOs;
 using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.Projects
@@ -23,6 +24,15 @@ namespace Velocity.Server.Features.Projects
           p.Members.Any(m => m.Id == userId)
         )
         .ProjectToType<MinimalProjectResponse>()
+        .ToListAsync();
+    }
+
+    public async Task<IEnumerable<UserResponse>> GetProjectMembers(int projectId)
+    {
+      return await context.Projects
+        .Where(p => p.Id == projectId)
+        .SelectMany(p => p.Members)
+        .ProjectToType<UserResponse>()
         .ToListAsync();
     }
 

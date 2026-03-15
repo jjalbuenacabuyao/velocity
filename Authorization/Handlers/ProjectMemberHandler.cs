@@ -74,7 +74,7 @@ namespace Velocity.Server.Authorization.Handlers
       return null;
     }
 
-    private static async Task<int?> TryGetProjectIdAsync(HttpContext httpContext)
+    private async Task<int?> TryGetProjectIdAsync(HttpContext httpContext)
     {
       // A) Route value: /projects/{projectId}/...
       if (httpContext.Request.RouteValues.TryGetValue("projectId", out var routeVal) &&
@@ -120,6 +120,7 @@ namespace Velocity.Server.Authorization.Handlers
             {
               return bodyProjectId;
             }
+
           }
           catch
           {
