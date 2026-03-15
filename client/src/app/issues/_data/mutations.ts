@@ -1,7 +1,7 @@
 import { inject, Injectable, WritableSignal } from '@angular/core';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueRepo } from '@core/services';
-import { MinimalIssue, UpdateIssueRequest } from '@core/types';
+import { MinimalIssue, UpdateIssueRequest, User } from '@core/types';
 import { QueryKeys } from '../_store/query-keys';
 
 @Injectable({
@@ -106,6 +106,69 @@ export class Mutations {
         if (!rollbackState) return;
 
         currentTagIds.set(rollbackState.previousTagIds);
+        context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+      },
+      onSettled: (_data, _error, _variables, _onMutateResult, context) => {
+        context.client.invalidateQueries({ queryKey: this.issuesQueryKey });
+      },
+    }));
+  }
+
+  assigneeMutation(
+    issueId: () => number,
+    currentAssigneeIds: WritableSignal<number[]>,
+    availableAssignees: () => User[],
+  ) {
+    return injectMutation(() => ({
+      mutationFn: ({ req }: { req: UpdateIssueRequest }) =>
+        this.issueRepo.updateIssue(issueId(), req),
+      onMutate: ({ req }, context) => {
+        const previousAssigneeIds = currentAssigneeIds();
+        const nextAssigneeIds = [...(req.assigneeIds ?? [])];
+        const nextAssignees = availableAssignees().filter((assignee) =>
+          nextAssigneeIds.includes(assignee.id),
+        );
+        const previousIssues = this.updateCachedIssues(context, issueId(), (issue) => ({
+          ...issue,
+          assignees: nextAssignees,
+        }));
+
+        currentAssigneeIds.set(nextAssigneeIds);
+
+        return {
+          previousIssues,
+          previousAssigneeIds,
+        };
+      },
+      onError: (_error, _variables, rollbackState, context) => {
+        if (!rollbackState) return;
+
+        currentAssigneeIds.set(rollbackState.previousAssigneeIds);
+        context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+      },
+      onSettled: (_data, _error, _variables, _onMutateResult, context) => {
+        context.client.invalidateQueries({ queryKey: this.issuesQueryKey });
+      },
+    }));
+  }
+
+  deleteMutation(issueId: () => number) {
+    return injectMutation(() => ({
+      mutationFn: ({ projectId }: { projectId: number }) =>
+        this.issueRepo.deleteIssue(issueId(), projectId),
+      onMutate: (_variables, context) => {
+        const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+        const updatedIssues = previousIssues?.filter((issue) => issue.id !== issueId());
+
+        context.client.setQueryData(this.issuesQueryKey, updatedIssues);
+
+        return {
+          previousIssues,
+        };
+      },
+      onError: (_error, _variables, rollbackState, context) => {
+        if (!rollbackState) return;
+
         context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
       },
       onSettled: (_data, _error, _variables, _onMutateResult, context) => {

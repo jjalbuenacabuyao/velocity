@@ -1,0 +1,150 @@
+import { OverlayModule } from '@angular/cdk/overlay';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ActivatedRoute } from '@angular/router';
+import { UpdateIssueRequest, User } from '@core/types';
+import { Mutations } from '../_data/mutations';
+
+@Component({
+  selector: 'vel-assignee-selection',
+  imports: [
+    OverlayModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTooltipModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatAutocompleteModule,
+    MatChipsModule,
+  ],
+  templateUrl: './assignee-selection.html',
+  styleUrl: './assignee-selection.css',
+})
+export class AssigneeSelection {
+  private readonly route = inject(ActivatedRoute);
+  private readonly mutations = inject(Mutations);
+
+  readonly issueId = input.required<number>();
+  readonly assignees = input<User[]>([]);
+  readonly availableAssignees = input<User[]>([]);
+
+  protected readonly currentAssigneeIds = signal<number[]>([]);
+  protected readonly draftAssigneeIds = signal<number[]>([]);
+  protected readonly isOverlayOpen = signal(false);
+  protected readonly assigneeInputValue = signal('');
+  protected readonly selectedAssignees = computed(() => {
+    const selectedAssigneeIds = new Set(this.draftAssigneeIds());
+    return this.availableAssignees().filter((assignee) => selectedAssigneeIds.has(assignee.id));
+  });
+  protected readonly visibleAssignees = computed(() => {
+    const selectedAssigneeIds = new Set(this.currentAssigneeIds());
+    return this.availableAssignees()
+      .filter((assignee) => selectedAssigneeIds.has(assignee.id))
+      .slice(0, 3);
+  });
+  protected readonly hiddenAssigneeCount = computed(() =>
+    Math.max(this.currentAssigneeIds().length - this.visibleAssignees().length, 0),
+  );
+  protected readonly filteredAssigneeOptions = computed(() => {
+    const query = this.assigneeInputValue().trim().toLowerCase();
+    const selectedAssigneeIds = new Set(this.draftAssigneeIds());
+
+    return this.availableAssignees().filter((assignee) => {
+      if (selectedAssigneeIds.has(assignee.id)) return false;
+      if (!query) return true;
+
+      return this.getAssigneeLabel(assignee).toLowerCase().includes(query);
+    });
+  });
+  protected readonly tooltip = computed(() => {
+    const selectedAssignees = this.selectedAssignees();
+    if (!selectedAssignees.length) return 'Assignees';
+
+    return `Assignees: ${selectedAssignees.map((assignee) => this.getAssigneeLabel(assignee)).join(', ')}`;
+  });
+
+  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  protected readonly mutation = this.mutations.assigneeMutation(
+    this.issueId,
+    this.currentAssigneeIds,
+    this.availableAssignees,
+  );
+
+  private readonly syncCurrentSelection = effect(() => {
+    const nextAssigneeIds = this.assignees().map((assignee) => assignee.id);
+    this.currentAssigneeIds.set(nextAssigneeIds);
+
+    if (!this.isOverlayOpen()) {
+      this.draftAssigneeIds.set([...nextAssigneeIds]);
+    }
+  });
+
+  protected updateAssigneeInput(value: string) {
+    this.assigneeInputValue.set(value);
+  }
+
+  protected openOverlay() {
+    this.draftAssigneeIds.set([...this.currentAssigneeIds()]);
+    this.assigneeInputValue.set('');
+    this.isOverlayOpen.set(true);
+  }
+
+  protected cancel() {
+    this.draftAssigneeIds.set([...this.currentAssigneeIds()]);
+    this.assigneeInputValue.set('');
+    this.isOverlayOpen.set(false);
+  }
+
+  protected selectAssignee(event: MatAutocompleteSelectedEvent, input: HTMLInputElement) {
+    const selectedAssignee = event.option.value as User;
+    if (!selectedAssignee) return;
+
+    this.draftAssigneeIds.update((currentAssigneeIds) => [...currentAssigneeIds, selectedAssignee.id]);
+    this.assigneeInputValue.set('');
+    input.value = '';
+    event.option.deselect();
+  }
+
+  protected removeAssignee(assigneeId: number) {
+    this.draftAssigneeIds.update((currentAssigneeIds) =>
+      currentAssigneeIds.filter((selectedAssigneeId) => selectedAssigneeId !== assigneeId),
+    );
+  }
+
+  protected save() {
+    this.saveSelection(this.draftAssigneeIds());
+    this.assigneeInputValue.set('');
+    this.isOverlayOpen.set(false);
+  }
+
+  protected hasChanges() {
+    const current = this.currentAssigneeIds();
+    const draft = this.draftAssigneeIds();
+
+    if (current.length !== draft.length) return true;
+
+    return current.some((assigneeId, index) => assigneeId !== draft[index]);
+  }
+
+  protected getAssigneeLabel(user: User) {
+    const fullName = `${user.firstName} ${user.lastName}`.trim();
+    return fullName || user.email;
+  }
+
+  private saveSelection(assigneeIds: number[]) {
+    this.mutation.mutate({
+      req: <UpdateIssueRequest>{
+        projectId: this.projectId,
+        assigneeIds: [...assigneeIds],
+      },
+    });
+  }
+}

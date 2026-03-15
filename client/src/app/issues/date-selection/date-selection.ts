@@ -1,4 +1,4 @@
-import { Component, inject, input, model, signal } from '@angular/core';
+import { Component, effect, inject, input, model, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
@@ -40,18 +40,20 @@ export class DateSelection {
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
 
   private readonly mutation = this.mutations.dateMutation(this.issueId, this.type);
+  private readonly syncSelectedDate = effect(() => {
+    const isoDate = this.type() === 'start' ? this.startDate() : this.endDate();
+    const nextSelectedDate = isoDate ? new Date(isoDate) : undefined;
+    const currentSelectedDate = this.selectedDate();
 
-  ngOnInit() {
-    this.selectedDate.set(
-      this.type() === 'start'
-        ? this.startDate()
-          ? new Date(this.startDate()!)
-          : undefined
-        : this.endDate()
-          ? new Date(this.endDate()!)
-          : undefined,
-    );
-  }
+    if (
+      currentSelectedDate?.getTime() === nextSelectedDate?.getTime() ||
+      (!currentSelectedDate && !nextSelectedDate)
+    ) {
+      return;
+    }
+
+    this.selectedDate.set(nextSelectedDate);
+  });
 
   getMinDate() {
     if (this.type() === 'end' && this.startDate()) {

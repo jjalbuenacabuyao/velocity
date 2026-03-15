@@ -1,0 +1,14 @@
+<button
+  type="button"
+  matIconButton
+  [matMenuTriggerFor]="menu"
+>
+  <mat-icon>more_horiz</mat-icon>
+</button>
+
+<mat-menu #menu="matMenu">
+  <button mat-menu-item type="button" [disabled]="deleteMutation.isPending()" (click)="confirmDelete()">
+    <mat-icon>delete</mat-icon>
+    Delete
+  </button>
+</mat-menu>

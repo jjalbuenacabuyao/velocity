@@ -30,4 +30,14 @@ export class IssueRepo {
       this.http.put<MinimalIssue>(`/api/issues/${issueId}`, request)
     )
   }
+
+  deleteIssue(issueId: number, projectId: number) {
+    return lastValueFrom(
+      this.http.delete<void>(`/api/issues/${issueId}`, {
+        params: {
+          projectId,
+        },
+      }),
+    );
+  }
 }

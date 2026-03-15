@@ -1,11 +1,12 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { IssueRepo, StatusRepo, TagRepo } from '@core/services';
+import { IssueRepo, ProjectRepo, StatusRepo, TagRepo } from '@core/services';
 import { PriorityLevelRepo } from '@core/services/priority-level-repo';
 
 @Injectable()
 export class Queries {
   private readonly issueRepo = inject(IssueRepo);
+  private readonly projectRepo = inject(ProjectRepo);
   private readonly statusRepo = inject(StatusRepo);
   private readonly priorityLevelRepo = inject(PriorityLevelRepo);
   private readonly tagRepo = inject(TagRepo);
@@ -47,5 +48,13 @@ export class Queries {
         staleTime: this.staleTime,
       };
     });
+  }
+
+  projectMembersQuery(projectId: number) {
+    return injectQuery(() => ({
+      queryKey: ['project-members', projectId],
+      queryFn: () => this.projectRepo.getProjectmembers(projectId),
+      staleTime: this.staleTime,
+    }));
   }
 }

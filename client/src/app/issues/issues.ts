@@ -13,7 +13,11 @@ import { IssueFormDialog } from '@_shared/issue-form-dialog/issue-form-dialog';
 import { Mutations } from './_data/mutations';
 import { Queries } from './_data/queries';
 import { TagSelection } from './tag-selection/tag-selection';
-import { ProfileMenu } from "../_shared/profile-menu/profile-menu";
+import { ProfileMenu } from '../_shared/profile-menu/profile-menu';
+import { RealtimeSync } from './_data/realtime-sync';
+import { AssigneeSelection } from './assignee-selection/assignee-selection';
+import { IssueMenu } from './issue-menu/issue-menu';
+import { MatDivider, MatDividerModule } from '@angular/material/divider';
 
 @Component({
   selector: 'vel-issues',
@@ -25,17 +29,21 @@ import { ProfileMenu } from "../_shared/profile-menu/profile-menu";
     PriorityLevelSelection,
     DateSelection,
     TagSelection,
-    ProfileMenu
-],
+    AssigneeSelection,
+    ProfileMenu,
+    IssueMenu,
+    MatDividerModule,
+  ],
   templateUrl: './issues.html',
   styleUrl: './issues.scss',
-  providers: [QueryKeys, Queries, Mutations],
+  providers: [QueryKeys, Queries, Mutations, RealtimeSync],
 })
 export class Issues {
   private readonly route = inject(ActivatedRoute);
   private readonly queries = inject(Queries);
   private readonly queryKeys = inject(QueryKeys);
   private readonly dialog = inject(MatDialog);
+  private readonly realtimeSync = inject(RealtimeSync);
 
   private readonly workspaceStore = inject(WorkspaceStore);
 
@@ -57,9 +65,11 @@ export class Issues {
   protected readonly priorityLevelOptions = computed(() => this.priorityLevelsQuery.data() ?? []);
   private readonly tagsQuery = this.queries.tagsQuery(this.projectId);
   protected tagOptions = computed(() => this.tagsQuery.data() ?? []);
+  private readonly projectMembersQuery = this.queries.projectMembersQuery(this.projectId);
+  protected readonly projectMemberOptions = computed(() => this.projectMembersQuery.data() ?? []);
 
   addNewIssue() {
-    const dialogRef = this.dialog.open(IssueFormDialog, {
+    this.dialog.open(IssueFormDialog, {
       maxHeight: '80vh',
     });
   }

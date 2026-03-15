@@ -1,0 +1,13 @@
+<div class="flex flex-col items-center pt-6">
+  <mat-icon>delete</mat-icon>
+  <h2 class="p-0!" mat-dialog-title>Delete issue?</h2>
+</div>
+<mat-dialog-content>
+  <p class="m-0 text-sm text-on-surface-variant max-w-[32ch]">
+    This action cannot be undone. Are you sure you want to delete this issue?
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button type="button" matButton mat-dialog-close>Cancel</button>
+  <button type="button" matButton="filled" (click)="confirm()">Delete</button>
+</mat-dialog-actions>

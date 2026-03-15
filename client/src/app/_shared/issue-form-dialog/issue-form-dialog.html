@@ -1,63 +1,99 @@
 <h2 mat-dialog-title>New Issue</h2>
 <mat-dialog-content class="h-full overflow-auto min-w-2xl!">
-  <form class="pt-1 flex flex-col gap-2">
+  <form id="issue-form" class="pt-1 flex flex-col gap-6" (submit)="createIssue($event)">
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
       <mat-icon class="mt-1">work</mat-icon>
       <div class="grid grid-cols-2 gap-2">
-        <mat-form-field appearance="outline">
+        <div>
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
           <mat-label>Project</mat-label>
-          <mat-select
-            [value]="selectedProjectId()"
-            (valueChange)="updateProjectSelection($event)"
-          >
+          <mat-select [formField]="issueForm.projectId" (valueChange)="updateProjectSelection($event)">
             @for (project of projects(); track project.id) {
               <mat-option [value]="project.id">{{ project.name }}</mat-option>
             }
           </mat-select>
         </mat-form-field>
+        @if (issueForm.projectId().touched() && issueForm.projectId().invalid()) {
+          @for (error of issueForm.projectId().errors(); track error) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+        </div>
+      </div>
+    </div>
+
+    <mat-divider />
+
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+      <mat-icon class="mt-1">title</mat-icon>
+      <div>
+        <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Title</mat-label>
+          <input matInput [formField]="issueForm.title" />
+        </mat-form-field>
+        @if (issueForm.title().touched() && issueForm.title().invalid()) {
+          @for (error of issueForm.title().errors(); track error) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
       </div>
     </div>
 
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
-      <mat-icon class="mt-1">title</mat-icon>
-      <mat-form-field class="w-full" appearance="outline">
-        <mat-label>Title</mat-label>
-        <input
-          matInput
-        />
-      </mat-form-field>
-    </div>
-
-    <div class="grid grid-cols-[1.5rem_1fr] gap-4 pb-4">
       <mat-icon class="mt-1">sort</mat-icon>
-      <vel-editor placeholder="Describe the issue" />
+      <div>
+        <vel-editor
+          placeholder="Describe the issue"
+          [html]="issueModel().description"
+          (htmlChange)="updateDescription($event)"
+        />
+        @if (issueForm.description().touched() && issueForm.description().invalid()) {
+          @for (error of issueForm.description().errors(); track error) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        }
+      </div>
     </div>
 
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
       <mat-icon class="mt-1">assignment</mat-icon>
       <div class="grid grid-cols-2 gap-2">
-        <mat-form-field appearance="outline">
-          <mat-label>Status</mat-label>
-          <mat-select>
-            @for (status of statuses(); track status.id) {
-              <mat-option [value]="status.id">{{ status.title }}</mat-option>
+        <div>
+          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>Status</mat-label>
+            <mat-select [formField]="issueForm.statusId">
+              @for (status of statuses(); track status.id) {
+                <mat-option [value]="status.id">{{ status.title }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (issueForm.statusId().touched() && issueForm.statusId().invalid()) {
+            @for (error of issueForm.statusId().errors(); track error) {
+              <mat-error>{{ error.message }}</mat-error>
             }
-          </mat-select>
-        </mat-form-field>
-        <mat-form-field appearance="outline">
-          <mat-label>Priority Level</mat-label>
-          <mat-select>
-            @for (priorityLevel of priorityLevels(); track priorityLevel.id) {
-              <mat-option [value]="priorityLevel.id">{{ priorityLevel.title }}</mat-option>
+          }
+        </div>
+        <div>
+          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>Priority Level</mat-label>
+            <mat-select [formField]="issueForm.priorityLevelId">
+              @for (priorityLevel of priorityLevels(); track priorityLevel.id) {
+                <mat-option [value]="priorityLevel.id">{{ priorityLevel.title }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (issueForm.priorityLevelId().touched() && issueForm.priorityLevelId().invalid()) {
+            @for (error of issueForm.priorityLevelId().errors(); track error) {
+              <mat-error>{{ error.message }}</mat-error>
             }
-          </mat-select>
-        </mat-form-field>
+          }
+        </div>
       </div>
     </div>
 
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
       <mat-icon class="mt-1">group</mat-icon>
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
         <mat-label>Assignees</mat-label>
         <mat-chip-grid #assigneesChipGrid aria-label="Assignee selection">
           @for (assignee of selectedAssignees(); track assignee.id) {
@@ -95,45 +131,56 @@
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
       <mat-icon class="mt-1">calendar_today</mat-icon>
       <div class="grid grid-cols-2 gap-2 pb-2">
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Start Date</mat-label>
           <input 
             type="text" 
             matInput 
             class="leading-6! text-sm!"
-            [matDatepicker]="startDatepicker" 
+            [matDatepicker]="startDatepicker"
+            [formField]="issueForm.startDate"
             (click)="startDatepicker.open()"
           />
-          <mat-hint>MM/DD/YYY</mat-hint>
+          <mat-hint>MM/DD/YYYY</mat-hint>
           <mat-datepicker-toggle matIconSuffix [for]="startDatepicker"></mat-datepicker-toggle>
           <mat-datepicker #startDatepicker></mat-datepicker>
         </mat-form-field>
-        <mat-form-field appearance="outline">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Due Date</mat-label>
           <input 
             type="text" 
             matInput 
             class="leading-6! text-sm!"
-            [matDatepicker]="dueDatepicker" 
+            [matDatepicker]="dueDatepicker"
+            [formField]="issueForm.endDate"
+            [min]="issueModel().startDate"
             (click)="dueDatepicker.open()"
           />
-          <mat-hint>MM/DD/YYY</mat-hint>
+          <mat-hint>MM/DD/YYYY</mat-hint>
           <mat-datepicker-toggle matIconSuffix [for]="dueDatepicker"></mat-datepicker-toggle>
           <mat-datepicker #dueDatepicker></mat-datepicker>
         </mat-form-field>
       </div>
     </div>
+    @if (issueForm.endDate().touched() && issueForm.endDate().invalid()) {
+      @for (error of issueForm.endDate().errors(); track error) {
+        <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+          <div></div>
+          <mat-error>{{ error.message }}</mat-error>
+        </div>
+      }
+    }
 
-    <div class="grid grid-cols-[1.5rem_1fr] gap-4">
+    <div class="grid grid-cols-[1.5rem_1fr] gap-4 -mt-4">
       <mat-icon class="mt-1">label</mat-icon>
       <div class="grid grid-cols-3 gap-2">
         <mat-form-field class="col-span-3" appearance="outline">
           <mat-label>Tags</mat-label>
           <mat-chip-grid #tagsChipGrid aria-label="Tag selection">
-            @for (tag of selectedTags(); track tag) {
-              <mat-chip-row (removed)="removeTag(tag)">
-                <span>{{ tag }}</span>
-                <button matChipRemove [attr.aria-label]="'Remove ' + tag">
+            @for (tag of selectedTags(); track tag.id) {
+              <mat-chip-row (removed)="removeTag(tag.id)">
+                <span>{{ tag.title }}</span>
+                <button matChipRemove [attr.aria-label]="'Remove ' + tag.title">
                   <mat-icon>cancel</mat-icon>
                 </button>
               </mat-chip-row>
@@ -143,7 +190,7 @@
             #tagInput
             matInput
             type="text"
-            class="text-sm!"
+            class="text-sm! leading-6!"
             placeholder="Add tags"
             [value]="tagInputValue()"
             [matChipInputFor]="tagsChipGrid"
@@ -155,8 +202,8 @@
             autoActiveFirstOption
             (optionSelected)="selectTag($event, tagInput)"
           >
-            @for (tagOption of filteredTagOptions(); track tagOption) {
-              <mat-option [value]="tagOption">{{ tagOption }}</mat-option>
+            @for (tagOption of filteredTagOptions(); track tagOption.id) {
+              <mat-option [value]="tagOption">{{ tagOption.title }}</mat-option>
             }
           </mat-autocomplete>
         </mat-form-field>
@@ -165,6 +212,16 @@
   </form>
 </mat-dialog-content>
 <mat-dialog-actions>
-  <button mat-dialog-close matButton="text">Cancel</button>
-  <button matButton="filled">Create</button>
+  @if (submitError()) {
+    <mat-error>{{ submitError() }}</mat-error>
+  }
+  <button mat-dialog-close matButton="text" [disabled]="createIssueMutation.isPending()">Cancel</button>
+  <button
+    matButton="filled"
+    type="submit"
+    form="issue-form"
+    [disabled]="issueForm().invalid() || createIssueMutation.isPending()"
+  >
+    Create
+  </button>
 </mat-dialog-actions>

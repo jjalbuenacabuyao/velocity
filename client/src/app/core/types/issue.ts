@@ -15,7 +15,15 @@ export type MinimalIssue = {
   assignees: User[];
 };
 
-export type CreateIssueRequest = Omit<MinimalIssue, 'id'>;
+export type CreateIssueRequest = Omit<
+  MinimalIssue,
+  'id' | 'assignees' | 'tagIds' | 'startDate' | 'endDate'
+> & {
+  assigneeIds?: number[];
+  tagIds?: number[];
+  startDate?: string | null;
+  endDate?: string | null;
+};
 
 export type UpdateIssueRequest = Partial<
   Omit<MinimalIssue, 'id' | 'assignees'>
