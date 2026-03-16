@@ -1,6 +1,7 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
 using Velocity.Server.Features.Projects;
+using Velocity.Server.Features.Users.DTOs;
 using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.Workspaces
@@ -41,6 +42,21 @@ namespace Velocity.Server.Features.Workspaces
         .ToListAsync();
     }
 
+    public async Task<IEnumerable<UserResponse>?> GetWorkspaceMembers(int workspaceId, int userId)
+    {
+      var isWorkspaceMember = await context.Workspaces
+        .AnyAsync(w => w.Id == workspaceId && w.Members.Any(m => m.Id == userId));
+
+      if (!isWorkspaceMember)
+        return null;
+
+      return await context.Workspaces
+        .Where(w => w.Id == workspaceId)
+        .SelectMany(w => w.Members)
+        .ProjectToType<UserResponse>()
+        .ToListAsync();
+    }
+
     public async Task<MinimalWorkspaceResponse> CreateWorkspace(CreateWorkspaceRequest request)
     {
       var memberIds = request.MemberIds?.Distinct().ToArray() ?? [];
@@ -65,6 +81,31 @@ namespace Velocity.Server.Features.Workspaces
       context.Workspaces.Add(workspace);
       await context.SaveChangesAsync();
       return workspace.Adapt<MinimalWorkspaceResponse>();
+    }
+
+    public async Task<UserResponse?> AddWorkspaceMember(int workspaceId, int requesterId, int memberId)
+    {
+      var workspace = await context.Workspaces
+        .Include(w => w.Members)
+        .FirstOrDefaultAsync(w => w.Id == workspaceId);
+
+      if (workspace == null)
+        return null;
+
+      if (!workspace.Members.Any(member => member.Id == requesterId))
+        return null;
+
+      var memberToAdd = await context.Users.FirstOrDefaultAsync(user => user.Id == memberId);
+      if (memberToAdd == null)
+        return null;
+
+      if (!workspace.Members.Any(member => member.Id == memberId))
+      {
+        workspace.Members.Add(memberToAdd);
+        await context.SaveChangesAsync();
+      }
+
+      return memberToAdd.Adapt<UserResponse>();
     }
   }
 }
