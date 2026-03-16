@@ -19,6 +19,9 @@ export const WORKLOG_FORM_DATA = new InjectionToken<EventInput>('WORLOG_FORM_DAT
 export const WORKLOG_FORM_UPDATE = new InjectionToken<(patch: WorklogDraftPatch) => void>(
   'WORKLOG_FORM_UPDATE',
 );
+export const WORKLOG_POPOVER_REPOSITION = new InjectionToken<() => void>(
+  'WORKLOG_POPOVER_REPOSITION',
+);
 export const WORKLOG_POPOVER_CLOSE = new InjectionToken<
   (result?: WorklogPopoverCloseResult) => void
 >('WORKLOG_POPOVER_CLOSE');

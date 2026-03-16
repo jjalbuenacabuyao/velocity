@@ -1,7 +1,12 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { WORKLOG_FORM_DATA, WORKLOG_FORM_UPDATE, WORKLOG_POPOVER_CLOSE } from '../injection-tokens';
+import {
+  WORKLOG_FORM_DATA,
+  WORKLOG_FORM_UPDATE,
+  WORKLOG_POPOVER_CLOSE,
+  WORKLOG_POPOVER_REPOSITION,
+} from '../injection-tokens';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MAT_DATE_FORMATS, MatDateFormats, provideNativeDateAdapter } from '@angular/material/core';
@@ -58,6 +63,7 @@ export class WorklogForm {
   readonly event = inject(WORKLOG_FORM_DATA);
   private readonly close = inject(WORKLOG_POPOVER_CLOSE);
   private readonly update = inject(WORKLOG_FORM_UPDATE);
+  private readonly repositionPopover = inject(WORKLOG_POPOVER_REPOSITION);
   private readonly queryClient = inject(QueryClient);
   private readonly workLogRepo = inject(WorkLogRepo);
   private readonly queryKeyStore = inject(QueryKeys);
@@ -104,6 +110,7 @@ export class WorklogForm {
   readonly endMin = computed(() => toHHmm(this.workLogModel().startDate));
   readonly startMax = computed(() => toHHmm(this.workLogModel().endDate));
   private readonly prevStart = signal(new Date(this.workLogModel().startDate));
+  private readonly prevSelectedDay = signal(this.dayKey(this.workLogModel().startDate));
 
   addWorklogMutation = injectMutation(() => ({
     mutationFn: (workLog: Partial<WorkLog>) => this.workLogRepo.createWorkLog(workLog),
@@ -171,12 +178,21 @@ export class WorklogForm {
 
   private readonly _syncToCalendar = effect(() => {
     const m = this.workLogModel();
+
+    const selectedDay = this.dayKey(m.startDate);
+    const selectedDayChanged = selectedDay !== this.prevSelectedDay();
+
     this.update({
       id: this.event.id!,
       title: m.title,
       start: m.startDate.toISOString(),
       end: m.endDate.toISOString(),
     });
+
+    if (!selectedDayChanged) return;
+
+    this.prevSelectedDay.set(selectedDay);
+    queueMicrotask(() => this.repositionPopover());
   });
 
   cancel() {

@@ -1,5 +1,10 @@
 import { DatePipe } from '@angular/common';
-import { Overlay, OverlayRef, ConnectedPosition } from '@angular/cdk/overlay';
+import {
+  Overlay,
+  OverlayRef,
+  ConnectedPosition,
+  FlexibleConnectedPositionStrategy,
+} from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
 import { Component, Injector, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { CalendarApi, CalendarOptions, EventInput } from '@fullcalendar/core';
@@ -14,6 +19,7 @@ import {
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
   WORKLOG_POPOVER_EDIT,
+  WORKLOG_POPOVER_REPOSITION,
   WorklogPopoverCloseResult,
 } from '../injection-tokens';
 import { CalendarHeaderToolbar } from '../calendar-header-toolbar/calendar-header-toolbar';
@@ -52,6 +58,8 @@ export class ScrumsheetCalendar {
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
   private overlayRef: OverlayRef | null = null;
+  private popoverPositionStrategy: FlexibleConnectedPositionStrategy | null = null;
+  private activePopoverEventId: string | null = null;
 
   readonly calendar = viewChild<FullCalendarComponent>('calendar');
 
@@ -137,6 +145,10 @@ export class ScrumsheetCalendar {
     },
     eventClick: (arg) => this.openWorkLogDetailsPopover(arg.event, arg.el),
     eventDidMount: (info) => {
+      if (this.overlayRef && this.activePopoverEventId === String(info.event.id)) {
+        this.repositionPopover(info.el as HTMLElement);
+      }
+
       if (!this.pendingOpenFormForEventId()) return;
       if (String(info.event.id) !== this.pendingOpenFormForEventId()) return;
 
@@ -188,7 +200,7 @@ export class ScrumsheetCalendar {
     this.openPopover(sourceElement, WorklogPopover, [
       { provide: WORKLOG_POPOVER_DATA, useValue: event },
       { provide: WORKLOG_POPOVER_EDIT, useValue: editWorklog },
-    ]);
+    ], undefined, String(event.id));
   }
 
   openWorkLogFormPopover(workLog: EventInput, sourceElement: HTMLElement) {
@@ -239,8 +251,10 @@ export class ScrumsheetCalendar {
       [
         { provide: WORKLOG_FORM_DATA, useValue: workLog },
         { provide: WORKLOG_FORM_UPDATE, useValue: updateDraft },
+        { provide: WORKLOG_POPOVER_REPOSITION, useValue: () => this.repositionPopover() },
       ],
       closeWithCleanup,
+      id,
     );
   }
 
@@ -249,6 +263,7 @@ export class ScrumsheetCalendar {
     component: ComponentType<T>,
     extraProviders: ProviderSpec[],
     closeOverride?: (result?: WorklogPopoverCloseResult) => void,
+    connectedEventId?: string,
   ) {
     this.closePopover();
 
@@ -269,6 +284,8 @@ export class ScrumsheetCalendar {
     });
 
     this.overlayRef = overlayRef;
+    this.popoverPositionStrategy = positionStrategy;
+    this.activePopoverEventId = connectedEventId ?? null;
 
     const closeFn = closeOverride ?? (() => this.closePopover());
 
@@ -288,8 +305,20 @@ export class ScrumsheetCalendar {
     queueMicrotask(() => overlayRef.updatePosition());
   }
 
+  private repositionPopover(sourceElement?: HTMLElement) {
+    if (!this.overlayRef) return;
+
+    if (sourceElement) {
+      this.popoverPositionStrategy?.setOrigin(sourceElement);
+    }
+
+    queueMicrotask(() => this.overlayRef?.updatePosition());
+  }
+
   private closePopover() {
     this.overlayRef?.dispose();
     this.overlayRef = null;
+    this.popoverPositionStrategy = null;
+    this.activePopoverEventId = null;
   }
 }
