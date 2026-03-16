@@ -18,7 +18,7 @@
 </button>
 
 <mat-menu #profileMenu="matMenu">
-  <div class="flex flex-col items-center gap-1 pt-2 pb-4">
+  <div class="flex items-center gap-3 p-2 pb-4">
     @if (meQuery.data()?.thumbnail) {
       <img
         class="h-10 w-10 rounded-full object-cover outline outline-offset-2 outline-primary"
@@ -28,7 +28,10 @@
     } @else {
       <mat-icon>account_circle</mat-icon>
     }
-    <span class="text-body-medium-size">{{ username() }}</span>
+    <div class="flex flex-col">
+      <span class="text-body-medium-size">{{ username() }}</span>
+      <span class="text-body-small-size text-on-surface-variant">{{ meQuery.data()?.email }}</span>
+    </div>
   </div>
   <button
     mat-menu-item

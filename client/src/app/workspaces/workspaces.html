@@ -18,9 +18,16 @@
         <mat-icon matListItemIcon>stack</mat-icon>
         <span class="text-sm!">All Issues</span>
       </a>
-      <a mat-list-item class="p-0!">
+      <a 
+        mat-list-item 
+        class="p-0!"
+        routerLinkActive
+        #rla="routerLinkActive"
+        [activated]="rla.isActive"
+        [routerLink]="['members']"
+      >
         <mat-icon matListItemIcon>group</mat-icon>
-        <span class="text-sm!">Teams</span>
+        <span class="text-sm!">Members</span>
       </a>
       <a mat-list-item>
         <mat-icon matListItemIcon>settings</mat-icon>
