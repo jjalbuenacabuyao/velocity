@@ -41,6 +41,29 @@ namespace Velocity.Server.Features.WorkLogs
           .ToListAsync();
     }
 
+    public async Task<IEnumerable<WorkLogResponse>?> GetWorkspaceWorkLogs(
+      int workspaceId,
+      int requesterId,
+      DateTime startDate,
+      DateTime endDate
+    )
+    {
+      var hasAccess = await context.Workspaces
+        .AnyAsync(w => w.Id == workspaceId && w.Members.Any(m => m.Id == requesterId));
+
+      if (!hasAccess)
+        return null;
+
+      return await context.WorkLogs
+        .Where(w =>
+          w.User.Workspaces.Any(workspace => workspace.Id == workspaceId) &&
+          w.StartDate <= endDate &&
+          w.EndDate >= startDate)
+        .ProjectToType<WorkLogResponse>()
+        .OrderBy(w => w.StartDate)
+        .ToListAsync();
+    }
+
     public async Task<WorkLogResponse?> UpdateWorkLog(int id, UpdateWorkLogRequest workLog, int userId)
     {
       var existing = await context.WorkLogs.FirstOrDefaultAsync(w => w.Id == id);

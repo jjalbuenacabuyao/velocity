@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Velocity.Server.Features.WorkLogs;
 using Velocity.Server.Features.Users;
 using Velocity.Server.Features.Users.DTOs;
 
@@ -8,10 +9,15 @@ namespace Velocity.Server.Features.Workspaces
   [ApiController]
   [Route("api/[controller]")]
   [Authorize]
-  public class WorkspacesController(IWorkspaceRepository repository, IUserRepository userRepository) : ControllerBase
+  public class WorkspacesController(
+    IWorkspaceRepository repository,
+    IUserRepository userRepository,
+    IWorkLogRepository workLogRepository
+  ) : ControllerBase
   {
     private readonly IWorkspaceRepository _repo = repository;
     private readonly IUserRepository _userRepo = userRepository;
+    private readonly IWorkLogRepository _workLogRepo = workLogRepository;
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MinimalWorkspaceResponse>>> GetMyWorkspaces()
@@ -54,6 +60,28 @@ namespace Velocity.Server.Features.Workspaces
       if (members == null) return NotFound();
 
       return Ok(members);
+    }
+
+    [HttpGet("{id:int}/worklogs")]
+    public async Task<ActionResult<IEnumerable<WorkLogResponse>>> GetWorkspaceWorkLogs(
+      int id,
+      [FromQuery] DateTime startDate,
+      [FromQuery] DateTime endDate
+    )
+    {
+      if (startDate > endDate)
+        return BadRequest("startDate cannot be greater than endDate.");
+
+      var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+      if (userEmail == null) return Unauthorized();
+
+      var user = await _userRepo.GetMe(userEmail);
+      if (user == null) return Unauthorized();
+
+      var workLogs = await _workLogRepo.GetWorkspaceWorkLogs(id, user.Id, startDate, endDate);
+      if (workLogs == null) return NotFound();
+
+      return Ok(workLogs);
     }
 
     [HttpPost]
