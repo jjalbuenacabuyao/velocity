@@ -13,11 +13,11 @@ import { MAT_DATE_FORMATS, MatDateFormats, provideNativeDateAdapter } from '@ang
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import { WorkLogRepo } from '../_data/work-log-repo';
 import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
 import { QueryKeys } from '../_store/query-keys';
 import { A11yModule } from '@angular/cdk/a11y';
 import { WorkLog } from '@core/types';
+import { WorklogRepo } from '@core/services';
 
 const CUSTOM_DATE_TIME_FORMATS: MatDateFormats = {
   parse: {
@@ -65,7 +65,7 @@ export class WorklogForm {
   private readonly update = inject(WORKLOG_FORM_UPDATE);
   private readonly repositionPopover = inject(WORKLOG_POPOVER_REPOSITION);
   private readonly queryClient = inject(QueryClient);
-  private readonly workLogRepo = inject(WorkLogRepo);
+  private readonly workLogRepo = inject(WorklogRepo);
   private readonly queryKeyStore = inject(QueryKeys);
 
   readonly lastEdited = signal<'start' | 'end'>('start');

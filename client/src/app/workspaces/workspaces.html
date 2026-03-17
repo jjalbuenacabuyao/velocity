@@ -22,12 +22,33 @@
         mat-list-item 
         class="p-0!"
         routerLinkActive
-        #rla="routerLinkActive"
-        [activated]="rla.isActive"
+        #membersRla="routerLinkActive"
+        [activated]="membersRla.isActive"
         [routerLink]="['members']"
       >
-        <mat-icon matListItemIcon>group</mat-icon>
+        <mat-icon 
+          matListItemIcon
+          [class]="{
+            fill: membersRla.isActive
+          }"
+        >group</mat-icon>
         <span class="text-sm!">Members</span>
+      </a>
+      <a 
+        mat-list-item 
+        class="p-0!"
+        routerLinkActive
+        #scrumRla="routerLinkActive"
+        [activated]="scrumRla.isActive"
+        [routerLink]="['scrum']"
+      >
+        <mat-icon 
+          matListItemIcon 
+          [class]="{
+            fill: scrumRla.isActive
+          }"
+        >rotate_right</mat-icon>
+        <span class="text-sm!">Scrum</span>
       </a>
       <a mat-list-item>
         <mat-icon matListItemIcon>settings</mat-icon>

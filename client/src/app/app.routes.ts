@@ -28,6 +28,11 @@ export const routes: Routes = [
         loadComponent: () => import('./workspace-members/workspace-members').then((m) => m.WorkspaceMembers),
       },
       {
+        path: 'scrum',
+        canActivate: [authGuardGuard],
+        loadComponent: () => import('./scrum/scrum').then((m) => m.Scrum),
+      },
+      {
         path: 'projects/:projectId/issues',
         canActivate: [authGuardGuard],
         loadComponent: () => import('./issues/issues').then((m) => m.Issues),

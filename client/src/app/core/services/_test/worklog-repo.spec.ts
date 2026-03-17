@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { WorkLogRepo } from './work-log-repo';
+import { WorklogRepo } from './worklog-repo';
 
-describe('WorkLogRepo', () => {
-  let service: WorkLogRepo;
+describe('WorklogRepo', () => {
+  let service: WorklogRepo;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(WorkLogRepo);
+    service = TestBed.inject(WorklogRepo);
   });
 
   it('should be created', () => {

@@ -1,0 +1,41 @@
+<div class="shadow-level2 rounded-corner-extra-large bg-surface-container-highest p-6 flex flex-col gap-1 min-w-[64ch] max-w-prose">
+  <div class="flex flex-row-reverse items-center justify-start gap-1">
+    <button
+      matIconButton
+      aria-label="Close dialog"
+      matTooltip="Close"
+      matTooltipShowDelay="500"
+      (click)="close()"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+    <button
+      matIconButton
+      aria-label="Delete work log"
+      matTooltip="Delete"
+      matTooltipShowDelay="500"
+      [disabled]="mutation.isPending()"
+      (click)="deleteWorkLog()"
+    >
+      <mat-icon>delete</mat-icon>
+    </button>
+    @if (editWorklog) {
+      <button
+        matIconButton
+        aria-label="Edit work log"
+        matTooltip="Edit"
+        matTooltipShowDelay="500"
+        (click)="editWorklog()"
+      >
+        <mat-icon>edit</mat-icon>
+      </button>
+    }
+  </div>
+  <h2 class="headline-small">{{ event.title }}</h2>
+  <div class="flex items-center gap-2 text-on-surface-variant">
+    <p>{{ event.start?.toISOString() | date:'EEEE, MMMM d' }}</p>
+    <span>⋅</span>
+    <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
+  </div>
+  <p class="text-sm pt-4 text-pretty">{{ event.extendedProps["description"] }}</p>
+</div>

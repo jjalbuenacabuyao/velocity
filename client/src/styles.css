@@ -252,3 +252,58 @@
   font: var(--mat-sys-headline-small);
   letter-spacing: var(--mat-sys-headline-small-tracking);
 }
+
+/* Full calendar customizations */
+/* Remove borders */
+.fc {
+  border: none !important;
+}
+
+.fc .fc-scrollgrid {
+  border: none !important;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+  border-right: 0 !important;
+}
+
+/*Border color*/
+.fc-theme-standard td, 
+.fc-theme-standard th {
+  border-color: var(--mat-sys-outline-variant) !important;
+}
+
+/* Remove vertical scrollbar from header */
+.fc .fc-scrollgrid-section-header .fc-scroller {
+  overflow: hidden !important;
+}
+
+/* Remove scrollbar from all-day row */
+.fc .fc-scrollgrid-section-body:first-child .fc-scroller {
+  overflow: hidden !important;
+}
+
+/* Remove lines in 30min period */
+.fc-timegrid-slot-minor {
+  border-top: none !important;
+}
+
+.fc-timegrid-slot-lane.fc-timegrid-slot-minor {
+  border-top: 0 !important;
+}
+
+/* Customize the now indicator the now */
+.fc-timegrid-now-indicator-line {
+  position: relative;
+  border-top: 2px solid red !important;
+}
+
+/* Today bg color */
+.fc .fc-timegrid-col.fc-day-today {
+  background-color: var(--mat-sys-surface-container) !important;
+}
+
+.fc .fc-daygrid-day.fc-day-today {
+  background: var(--mat-sys-surface-container) !important;
+}

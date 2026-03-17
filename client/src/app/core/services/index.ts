@@ -4,6 +4,7 @@ import { ProjectRepo } from "./project-repo";
 import { IssueRepo } from "./issue-repo";
 import { StatusRepo } from "./status-repo";
 import { TagRepo } from "./tag-repo";
+import { WorklogRepo } from "./worklog-repo";
 
 export {
   UserRepo,
@@ -12,4 +13,5 @@ export {
   IssueRepo,
   StatusRepo,
   TagRepo,
+  WorklogRepo,
 }

@@ -22,15 +22,15 @@ import {
   WORKLOG_POPOVER_REPOSITION,
   WorklogPopoverCloseResult,
 } from '../injection-tokens';
+import { WorklogPopover } from '@_shared/worklog-popover/worklog-popover';
 import { CalendarHeaderToolbar } from '../calendar-header-toolbar/calendar-header-toolbar';
 import { WorklogForm } from '../worklog-form/worklog-form';
-import { WorklogPopover } from '../worklog-popover/worklog-popover';
 import { QueryKeys } from '../_store/query-keys';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
-import { WorkLogRepo } from '../_data/work-log-repo';
 import { WorkLog } from '@core/types';
+import { WorklogRepo } from '@core/services';
 
 const POPOVER_POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: 8 },
@@ -51,7 +51,7 @@ type ProviderSpec = { provide: unknown; useValue: unknown };
   host: { class: 'block h-full' },
 })
 export class ScrumsheetCalendar {
-  private readonly workLogRepo = inject(WorkLogRepo);
+  private readonly workLogRepo = inject(WorklogRepo);
   private readonly queryKeyStore = inject(QueryKeys);
   private readonly breakpointObserver = inject(BreakpointObserver);
 
