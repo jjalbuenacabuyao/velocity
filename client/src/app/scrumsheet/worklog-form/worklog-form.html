@@ -100,7 +100,7 @@
     <button 
       type="submit" 
       matButton="filled" 
-      [disabled]="workLogForm().invalid() || !workLogForm().dirty() || addWorklogMutation.isPending()"
+      [disabled]="isSaveDisabled()"
     >
       Save
     </button>

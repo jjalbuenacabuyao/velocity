@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {
@@ -13,11 +20,8 @@ import { MAT_DATE_FORMATS, MatDateFormats, provideNativeDateAdapter } from '@ang
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { form, FormField, required, validate } from '@angular/forms/signals';
-import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
-import { QueryKeys } from '../_store/query-keys';
 import { A11yModule } from '@angular/cdk/a11y';
-import { WorkLog } from '@core/types';
-import { WorklogRepo } from '@core/services';
+import { Mutations } from '../_data/mutations';
 
 const CUSTOM_DATE_TIME_FORMATS: MatDateFormats = {
   parse: {
@@ -65,9 +69,7 @@ export class WorklogForm {
   private readonly close = inject(WORKLOG_POPOVER_CLOSE);
   private readonly update = inject(WORKLOG_FORM_UPDATE);
   private readonly repositionPopover = inject(WORKLOG_POPOVER_REPOSITION);
-  private readonly queryClient = inject(QueryClient);
-  private readonly workLogRepo = inject(WorklogRepo);
-  private readonly queryKeyStore = inject(QueryKeys);
+  private readonly mutations = inject(Mutations);
 
   readonly lastEdited = signal<'start' | 'end'>('start');
 
@@ -113,39 +115,17 @@ export class WorklogForm {
   private readonly prevStart = signal(new Date(this.workLogModel().startDate));
   private readonly prevSelectedDay = signal(this.dayKey(this.workLogModel().startDate));
 
-  addWorklogMutation = injectMutation(() => ({
-    mutationFn: (workLog: Partial<WorkLog>) => this.workLogRepo.createWorkLog(workLog),
-    onSuccess: (data, _variables, _onMutateResult, context) => {
-      const prevWorkLogs = this.queryClient.getQueryData(this.queryKeyStore.workLogQueryKey());
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      context.client.setQueryData(this.queryKeyStore.workLogQueryKey(), (old: any) => [
-        ...old,
-        data,
-      ]);
-      this.close({ action: 'save' });
-      return { prevWorkLogs };
-    },
-    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
-      context.client.invalidateQueries({ queryKey: this.queryKeyStore.workLogQueryKey() });
-    },
-  }));
+  private readonly addWorklogMutation = this.mutations.addWorklogMutation(() => this.close({ action: 'save' }));
+  private readonly updateWorklogMutation = this.mutations.updateWorklogMutation(() =>
+    this.close({ action: 'save' }),
+  );
 
-  updateWorklogMutation = injectMutation(() => ({
-    mutationFn: ({ id, ...patch }: { id: number } & Partial<WorkLog>) =>
-      this.workLogRepo.updateWorkLog(Number(id), patch),
-    onSuccess: (data, _variables, _onMutateResult, context) => {
-      const prevWorkLogs = this.queryClient.getQueryData(this.queryKeyStore.workLogQueryKey());
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      context.client.setQueryData(this.queryKeyStore.workLogQueryKey(), (old: any) =>
-        old.map((wl: WorkLog) => (wl.id === data.id ? data : wl)),
-      );
-      this.close({ action: 'save' });
-      return { prevWorkLogs };
-    },
-    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
-      context.client.invalidateQueries({ queryKey: this.queryKeyStore.workLogQueryKey() });
-    },
-  }));
+  protected readonly isSaveDisabled = computed(
+    () =>
+      this.workLogForm().invalid() ||
+      !this.workLogForm().dirty() ||
+      this.addWorklogMutation.isPending(),
+  );
 
   private readonly normalizeOnStartDayChange = effect(() => {
     const m = this.workLogModel();
