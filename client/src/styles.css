@@ -309,28 +309,29 @@
 }
 
 /* Shared editor defaults */
-.vel-editor .editor-content p {
+.vel-editor p {
   margin: 0 0 0.75rem;
+  font: var(--mat-sys-body-medium);
 }
 
-.vel-editor .editor-content p:last-child {
+.vel-editor p:last-child {
   margin-bottom: 0;
 }
 
-.vel-editor .editor-content ul,
-.vel-editor .editor-content ol {
+.vel-editor ul,
+.vel-editor ol {
   margin: 0 0 0.75rem 1rem;
 }
 
-.vel-editor .editor-content ul {
+.vel-editor ul {
   list-style: disc;
 }
 
-.vel-editor .editor-content ol {
+.vel-editor ol {
   list-style: decimal;
 }
 
-.vel-editor .editor-content a {
+.vel-editor a {
   color: var(--mat-sys-primary);
   text-decoration: underline;
 }
