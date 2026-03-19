@@ -10,7 +10,11 @@
     class="bg-surface-container-low border-outline-variant flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border"
   >
     @if (preview()) {
-      <img class="h-full w-full object-cover" [src]="preview()" alt="Avatar preview" />
+      <img 
+        class="h-full w-full object-cover" 
+        alt="Avatar preview" 
+        [src]="preview()" 
+      />
     } @else {
       <mat-icon class="h-20! w-20! text-[5rem]!">account_circle</mat-icon>
     }
@@ -27,6 +31,15 @@
 </mat-dialog-content>
 
 <mat-dialog-actions class="border-t! border-t-outline-variant!" align="end">
-  <button mat-button type="button" mat-dialog-close>Cancel</button>
-  <button mat-flat-button type="button" [disabled]="!preview()" (click)="save()">Save</button>
+  <button 
+    mat-button 
+    type="button" 
+    mat-dialog-close
+  >Cancel</button>
+  <button 
+    mat-flat-button 
+    type="button" 
+    [disabled]="!preview()" 
+    (click)="save()"
+  >Save</button>
 </mat-dialog-actions>

@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ import { DeleteIssueDialog } from './delete-issue-dialog/delete-issue-dialog';
   imports: [MatButtonModule, MatDialogModule, MatIconModule, MatMenuModule],
   templateUrl: './issue-menu.html',
   styleUrl: './issue-menu.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IssueMenu {
   private readonly route = inject(ActivatedRoute);

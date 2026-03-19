@@ -9,6 +9,7 @@ import {
   output,
   signal,
   viewChild,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { Toolbar, ToolbarWidget } from '@angular/aria/toolbar';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,6 +31,7 @@ import { EditLinkDialog, EditLinkDialogResult } from './edit-link-dialog/edit-li
   ],
   templateUrl: './editor.html',
   styleUrl: './editor.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Editor implements AfterViewInit, OnDestroy {
   protected readonly editableRef = viewChild<ElementRef<HTMLDivElement>>('editable');

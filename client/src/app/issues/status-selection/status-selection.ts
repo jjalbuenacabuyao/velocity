@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ import { Mutations } from '../_data/mutations';
   imports: [MatMenuModule, MatButtonModule, MatIconModule, MatTooltipModule],
   templateUrl: './status-selection.html',
   styleUrl: './status-selection.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusSelection {
   private readonly route = inject(ActivatedRoute);
@@ -21,7 +22,7 @@ export class StatusSelection {
   readonly statusId = input.required<number>();
   readonly statusOptions = input<Status[]>([]);
 
-  protected status = computed(() =>
+  protected readonly status = computed(() =>
     this.statusOptions().find((statusOption) => statusOption.id === this.statusId()),
   );
 
@@ -32,10 +33,10 @@ export class StatusSelection {
   selectStatus(statusId: number) {
     if (!statusId) return;
     this.mutation.mutate({
-      req: <UpdateIssueRequest>{
+      req: {
         projectId: this.projectId,
         statusId,
-      },
+      } as UpdateIssueRequest,
     });
   }
 }

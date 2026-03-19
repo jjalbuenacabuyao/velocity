@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, required, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,7 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import supabase from '../core/auth/supabase';
 import { UserRepo } from '../core/services';
-import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-signup',
@@ -21,12 +21,13 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
   ],
   templateUrl: './signup.html',
   styleUrl: './signup.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Signup {
   private readonly router = inject(Router);
   private readonly userRepo = inject(UserRepo);
 
-  signupModel = signal({
+  readonly signupModel = signal({
     firstName: '',
     lastName: '',
     email: '',

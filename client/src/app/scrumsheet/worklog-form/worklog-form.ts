@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import {
@@ -54,6 +54,7 @@ function toHHmm(d: Date): string {
   ],
   templateUrl: './worklog-form.html',
   styleUrl: './worklog-form.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideNativeDateAdapter(),
     { provide: MAT_DATE_FORMATS, useValue: CUSTOM_DATE_TIME_FORMATS },
@@ -72,8 +73,8 @@ export class WorklogForm {
 
   readonly workLogModel = signal({
     title: this.event.title ?? '',
-    startDate: new Date(this.event.start as any),
-    endDate: new Date(this.event.end as any),
+    startDate: new Date(this.event.start as string),
+    endDate: new Date(this.event.end as string),
     description: this.event.extendedProps?.['description'] ?? '',
   });
 
@@ -114,8 +115,9 @@ export class WorklogForm {
 
   addWorklogMutation = injectMutation(() => ({
     mutationFn: (workLog: Partial<WorkLog>) => this.workLogRepo.createWorkLog(workLog),
-    onSuccess: (data, variables, onMutateResult, context) => {
+    onSuccess: (data, _variables, _onMutateResult, context) => {
       const prevWorkLogs = this.queryClient.getQueryData(this.queryKeyStore.workLogQueryKey());
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       context.client.setQueryData(this.queryKeyStore.workLogQueryKey(), (old: any) => [
         ...old,
         data,
@@ -123,7 +125,7 @@ export class WorklogForm {
       this.close({ action: 'save' });
       return { prevWorkLogs };
     },
-    onSettled: (data, error, variables, onMutateResult, context) => {
+    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
       context.client.invalidateQueries({ queryKey: this.queryKeyStore.workLogQueryKey() });
     },
   }));
@@ -131,15 +133,16 @@ export class WorklogForm {
   updateWorklogMutation = injectMutation(() => ({
     mutationFn: ({ id, ...patch }: { id: number } & Partial<WorkLog>) =>
       this.workLogRepo.updateWorkLog(Number(id), patch),
-    onSuccess: (data, variables, onMutateResult, context) => {
+    onSuccess: (data, _variables, _onMutateResult, context) => {
       const prevWorkLogs = this.queryClient.getQueryData(this.queryKeyStore.workLogQueryKey());
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       context.client.setQueryData(this.queryKeyStore.workLogQueryKey(), (old: any) =>
         old.map((wl: WorkLog) => (wl.id === data.id ? data : wl)),
       );
       this.close({ action: 'save' });
       return { prevWorkLogs };
     },
-    onSettled: (data, error, variables, onMutateResult, context) => {
+    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
       context.client.invalidateQueries({ queryKey: this.queryKeyStore.workLogQueryKey() });
     },
   }));

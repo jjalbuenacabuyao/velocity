@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Overlay, OverlayRef, ConnectedPosition, FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { Component, computed, inject, Injector, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector, input } from '@angular/core';
 import { User, WorkLog } from '@core/types';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import { EventImpl } from '@fullcalendar/core/internal';
@@ -34,6 +34,7 @@ const POPOVER_POSITIONS: ConnectedPosition[] = [
   imports: [DatePipe, FullCalendarModule],
   templateUrl: './scrum-calendar.html',
   styleUrl: './scrum-calendar.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'block h-full min-h-0',
   },
@@ -216,7 +217,7 @@ export class ScrumCalendar {
 
   private openPopover(
     sourceElement: HTMLElement,
-    extraProviders: Array<{ provide: unknown; useValue: unknown }>,
+    extraProviders: { provide: unknown; useValue: unknown }[],
     connectedEventId?: string,
   ) {
     this.closePopover();
@@ -241,7 +242,7 @@ export class ScrumCalendar {
     this.popoverPositionStrategy = positionStrategy;
     this.activePopoverEventId = connectedEventId ?? null;
 
-    const closeFn = (result?: WorklogPopoverCloseResult) => {
+    const closeFn = (_result?: WorklogPopoverCloseResult) => {
       this.closePopover();
     };
 

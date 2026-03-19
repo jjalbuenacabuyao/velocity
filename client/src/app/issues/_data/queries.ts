@@ -1,4 +1,4 @@
-import { inject, Injectable, Signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { IssueRepo, ProjectRepo, StatusRepo, TagRepo } from '@core/services';
 import { PriorityLevelRepo } from '@core/services/priority-level-repo';

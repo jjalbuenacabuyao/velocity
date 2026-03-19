@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, model, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, input, model, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
@@ -23,6 +23,7 @@ import { Mutations } from '../_data/mutations';
   templateUrl: './date-selection.html',
   styleUrl: './date-selection.scss',
   providers: [provideNativeDateAdapter()],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateSelection {
   private readonly route = inject(ActivatedRoute);
@@ -73,10 +74,10 @@ export class DateSelection {
     const field = this.type() === 'start' ? 'startDate' : 'endDate';
 
     this.mutation.mutate({
-      req: <UpdateIssueRequest>{
+      req: {
         projectId: this.projectId,
         [field]: date ? date.toISOString() : null,
-      },
+      } as UpdateIssueRequest,
     });
     this.isOverlayOpen.set(false);
   }

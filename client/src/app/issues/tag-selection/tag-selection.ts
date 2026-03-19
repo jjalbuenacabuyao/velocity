@@ -1,10 +1,10 @@
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Tag, UpdateIssueRequest } from '@core/types';
+import { Tag } from '@core/types';
 import { Mutations } from '../_data/mutations';
 
 @Component({
@@ -12,6 +12,7 @@ import { Mutations } from '../_data/mutations';
   imports: [MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule],
   templateUrl: './tag-selection.html',
   styleUrl: './tag-selection.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TagSelection {
   private readonly route = inject(ActivatedRoute);

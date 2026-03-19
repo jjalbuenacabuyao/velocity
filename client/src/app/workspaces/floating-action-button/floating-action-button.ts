@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ import { IssueFormDialog } from '@_shared/issue-form-dialog/issue-form-dialog';
   imports: [MatButtonModule, MatIconModule, MatMenuModule],
   templateUrl: './floating-action-button.html',
   styleUrl: './floating-action-button.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FloatingActionButton {
   private readonly route = inject(ActivatedRoute);
@@ -20,7 +21,7 @@ export class FloatingActionButton {
 
   openNewProjectDialog() {
     const workspaceId = Number(this.route.snapshot.paramMap.get('id'));
-    const dialogRef = this.dialog.open(NewProjectDialog, {
+    const _dialogRef = this.dialog.open(NewProjectDialog, {
       data: { workspaceId },
     });
   }

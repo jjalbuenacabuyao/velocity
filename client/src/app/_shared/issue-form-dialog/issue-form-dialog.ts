@@ -1,7 +1,7 @@
 import { Editor } from '@_ui/editor/editor';
 import { WorkspaceStore } from '@core/store';
 import { CreateIssueRequest, MinimalIssue, Tag, User } from '@core/types';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { form, FormField, required, validate } from '@angular/forms/signals';
 import {
   MatAutocompleteModule,
@@ -40,6 +40,7 @@ import { MatDivider } from '@angular/material/divider';
   ],
   templateUrl: './issue-form-dialog.html',
   styleUrl: './issue-form-dialog.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideNativeDateAdapter()],
 })
 export class IssueFormDialog {

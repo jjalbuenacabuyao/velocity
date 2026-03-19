@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ import { Mutations } from '../_data/mutations';
   imports: [MatMenuModule, MatButtonModule, MatIconModule, MatTooltipModule],
   templateUrl: './priority-level-selection.html',
   styleUrl: './priority-level-selection.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityLevelSelection {
   private readonly route = inject(ActivatedRoute);
@@ -21,7 +22,7 @@ export class PriorityLevelSelection {
   readonly priorityLevelId = input.required<number>();
   readonly priorityLevelOptions = input<PriorityLevel[]>([]);
 
-  protected priorityLevel = computed(() =>
+  protected readonly priorityLevel = computed(() =>
     this.priorityLevelOptions().find(
       (priorityLevelOption) => priorityLevelOption.id === this.priorityLevelId(),
     ),
@@ -34,10 +35,10 @@ export class PriorityLevelSelection {
   selectPriorityLevel(priorityLevelId: number) {
     if (!priorityLevelId) return;
     this.mutation.mutate({
-      req: <UpdateIssueRequest>{
+      req: {
         projectId: this.projectId,
         priorityLevelId,
-      },
+      } as UpdateIssueRequest,
     });
   }
 }

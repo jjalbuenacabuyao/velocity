@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,6 +19,7 @@ const THEME_STORAGE_KEY = 'velocity-theme';
   imports: [MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule],
   templateUrl: './profile-menu.html',
   styleUrl: './profile-menu.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileMenu {
   private readonly dialog = inject(MatDialog);
@@ -30,7 +31,7 @@ export class ProfileMenu {
     queryFn: () => this.userRepo.getMe(),
   }));
 
-  protected username = computed(() => this.meQuery.data()?.firstName + ' ' + this.meQuery.data()?.lastName);
+  protected readonly username = computed(() => this.meQuery.data()?.firstName + ' ' + this.meQuery.data()?.lastName);
   protected readonly themeMode = signal<ThemeMode>(this.getStoredTheme());
   protected readonly themeLabel = computed(() =>
     this.themeMode() === 'dark' ? 'Dark mode' : 'Light mode',

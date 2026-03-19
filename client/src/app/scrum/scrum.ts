@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,6 +34,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   templateUrl: './scrum.html',
   styleUrl: './scrum.css',
   providers: [provideNativeDateAdapter()],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'grow h-full min-h-0 flex flex-col overflow-hidden',
   },

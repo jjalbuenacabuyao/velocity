@@ -1,7 +1,8 @@
 <button 
+  #trigger="cdkOverlayOrigin"
   matIconButton
   cdkOverlayOrigin 
-  #trigger="cdkOverlayOrigin"
+  type="button"
   matTooltipShowDelay="500"
   [matTooltip]="`${type() === 'start' ? 'Start date' : 'End date'}`"
   (click)="isOverlayOpen.set(true)"

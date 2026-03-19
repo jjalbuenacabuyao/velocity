@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,7 +17,7 @@ import { ProfileMenu } from '../_shared/profile-menu/profile-menu';
 import { RealtimeSync } from './_data/realtime-sync';
 import { AssigneeSelection } from './assignee-selection/assignee-selection';
 import { IssueMenu } from './issue-menu/issue-menu';
-import { MatDivider, MatDividerModule } from '@angular/material/divider';
+import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
   selector: 'vel-issues',
@@ -37,6 +37,7 @@ import { MatDivider, MatDividerModule } from '@angular/material/divider';
   templateUrl: './issues.html',
   styleUrl: './issues.scss',
   providers: [QueryKeys, Queries, Mutations, RealtimeSync],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Issues {
   private readonly route = inject(ActivatedRoute);
@@ -49,7 +50,7 @@ export class Issues {
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
 
-  protected project = computed(() => this.workspaceStore.getWorkspaceProjectById(this.projectId));
+  protected readonly project = computed(() => this.workspaceStore.getWorkspaceProjectById(this.projectId));
 
   private readonly issuesQueryKey = this.queries.getIssuesQueryKey(this.projectId);
   private readonly issuesQuery = this.queries.issuesQuery(this.projectId);
@@ -59,12 +60,12 @@ export class Issues {
   });
 
   private readonly statusesQuery = this.queries.statusesQuery(this.projectId);
-  protected statusOptions = computed(() => this.statusesQuery.data() ?? []);
+  protected readonly statusOptions = computed(() => this.statusesQuery.data() ?? []);
 
   private readonly priorityLevelsQuery = this.queries.priorityLevelsQuery(this.projectId);
   protected readonly priorityLevelOptions = computed(() => this.priorityLevelsQuery.data() ?? []);
   private readonly tagsQuery = this.queries.tagsQuery(this.projectId);
-  protected tagOptions = computed(() => this.tagsQuery.data() ?? []);
+  protected readonly tagOptions = computed(() => this.tagsQuery.data() ?? []);
   private readonly projectMembersQuery = this.queries.projectMembersQuery(this.projectId);
   protected readonly projectMemberOptions = computed(() => this.projectMembersQuery.data() ?? []);
 

@@ -1,5 +1,6 @@
 <button 
   matIconButton
+  type="button"
   matTooltipShowDelay="500"
   [matTooltip]="`Status: ${status()?.title}`"
   [matMenuTriggerFor]="statusMenu"
@@ -23,6 +24,7 @@
   @for (status of statusOptions(); track status.id) {
     <button 
       mat-menu-item 
+      type="button"
       [class]="{
         'bg-primary-container!': statusId() === status.id,
         ' text-on-primary-container!': statusId() === status.id,

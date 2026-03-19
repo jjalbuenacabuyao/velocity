@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { AsyncPipe } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -29,7 +29,8 @@ import { ProfileMenu } from "../../_shared/profile-menu/profile-menu";
     RouterLink,
     RouterLinkActive,
     ProfileMenu
-],
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Navigation {
   private readonly breakpointObserver = inject(BreakpointObserver);
@@ -49,6 +50,6 @@ export class Navigation {
     );
 
   openDialog() {
-    const dialogRef = this.dialog.open(NewWorkspaceForm);
+    const _dialogRef = this.dialog.open(NewWorkspaceForm);
   }
 }

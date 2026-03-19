@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { form, FormField, readonly, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -13,13 +13,14 @@ import { CreateProjectRequest, Workspace } from '../../core/types';
   imports: [MatDialogModule, MatButtonModule, MatFormFieldModule, MatInputModule, FormField],
   templateUrl: './new-project-dialog.html',
   styleUrl: './new-project-dialog.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewProjectDialog {
   private readonly projectRepo = inject(ProjectRepo);
   private readonly dialogRef = inject(MatDialogRef<NewProjectDialog>);
   private readonly data = inject<{ workspaceId: number }>(MAT_DIALOG_DATA);
 
-  private projectModel = signal({
+  private readonly projectModel = signal({
     name: '',
     code: '',
     description: '',
@@ -32,7 +33,7 @@ export class NewProjectDialog {
 
   readonly mutation = injectMutation(() => ({
     mutationFn: (request: CreateProjectRequest) => this.projectRepo.createProject(request),
-    onSuccess: (data, variables, onMutateResult, context) => {
+    onSuccess: (data, _variables, _onMutateResult, context) => {
       const queryKey = ['workspace', this.data.workspaceId];
 
       const previousWorkspace = context.client.getQueryData(queryKey);

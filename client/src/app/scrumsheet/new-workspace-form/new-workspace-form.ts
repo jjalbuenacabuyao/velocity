@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,6 +24,7 @@ import { UserRepo, WorkspaceRepo } from '@core/services';
   ],
   templateUrl: './new-workspace-form.html',
   styleUrl: './new-workspace-form.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewWorkspaceForm {
   private readonly queryClient = inject(QueryClient);
@@ -31,7 +32,7 @@ export class NewWorkspaceForm {
   private readonly workspaceRepo = inject(WorkspaceRepo);
   private readonly dialogRef = inject(MatDialogRef<NewWorkspaceForm>)
 
-  workspaceModel = signal({
+  readonly workspaceModel = signal({
     name: '',
     description: '',
     members: [] as number[],
@@ -46,14 +47,14 @@ export class NewWorkspaceForm {
     queryFn: () => this.userRepo.getAllUsers(),
   }));
 
-  selectedUsers = computed(() => {
+  readonly selectedUsers = computed(() => {
     const users = this.usersQuery.data() ?? [];
     const selectedUserIds = this.workspaceModel().members;
 
     return users.filter((user) => selectedUserIds.includes(user.id));
   });
 
-  filteredOptions = computed(() => {
+  readonly filteredOptions = computed(() => {
     const users = this.usersQuery.data() ?? [];
     const selectedUserIds = this.workspaceModel().members;
 
@@ -67,8 +68,9 @@ export class NewWorkspaceForm {
         this.workspaceModel().description,
         this.workspaceModel().members,
       ),
-    onSuccess: (data, variables, onMutateResult, context) => {
+    onSuccess: (data, _variables, _onMutateResult, context) => {
       const prevWorkspaces = this.queryClient.getQueryData(['my-workspaces']);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       context.client.setQueryData(['my-workspaces'], (old: any) => [...old, data]);
       return { prevWorkspaces };
     },

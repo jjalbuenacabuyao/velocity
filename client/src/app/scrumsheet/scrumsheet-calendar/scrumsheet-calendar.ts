@@ -6,7 +6,7 @@ import {
   FlexibleConnectedPositionStrategy,
 } from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import { Component, Injector, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Injector, computed, effect, inject, signal, viewChild, AfterViewInit } from '@angular/core';
 import { CalendarApi, CalendarOptions, EventInput } from '@fullcalendar/core';
 import { EventImpl } from '@fullcalendar/core/internal';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
@@ -49,8 +49,9 @@ type ProviderSpec = { provide: unknown; useValue: unknown };
   templateUrl: './scrumsheet-calendar.html',
   styleUrl: './scrumsheet-calendar.scss',
   host: { class: 'block h-full' },
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ScrumsheetCalendar {
+export class ScrumsheetCalendar implements AfterViewInit {
   private readonly workLogRepo = inject(WorklogRepo);
   private readonly queryKeyStore = inject(QueryKeys);
   private readonly breakpointObserver = inject(BreakpointObserver);
@@ -81,7 +82,7 @@ export class ScrumsheetCalendar {
     return { start: start.toISOString(), end: end.toISOString() };
   });
   private readonly draftWorkLogs = signal<EventInput[]>([]);
-  private pendingOpenFormForEventId = signal<string | null>(null);
+  private readonly pendingOpenFormForEventId = signal<string | null>(null);
 
   private readonly workLogsQueryKey = computed(() => {
     const { start, end } = this.startAndEndDateofWeek();
@@ -231,14 +232,14 @@ export class ScrumsheetCalendar {
       if (patch.title != null) live.setProp('title', patch.title);
       if (patch.start != null || patch.end != null) {
         live.setDates(
-          (patch.start ?? live.start?.toISOString() ?? '') as any,
-          (patch.end ?? live.end?.toISOString() ?? '') as any,
+          (patch.start ?? live.start?.toISOString() ?? '') as string,
+          (patch.end ?? live.end?.toISOString() ?? '') as string,
         );
       }
     };
 
     const isDraft = !workLog.extendedProps?.['id'];
-    const closeWithCleanup = (result?: WorklogPopoverCloseResult) => {
+    const closeWithCleanup = (_result?: WorklogPopoverCloseResult) => {
       if (isDraft) {
         this.draftWorkLogs.update((prev) => prev.filter((e) => String(e.id) !== id));
       }

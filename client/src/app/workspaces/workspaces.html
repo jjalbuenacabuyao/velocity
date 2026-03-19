@@ -19,10 +19,10 @@
         <span class="text-sm!">All Issues</span>
       </a>
       <a 
+        #membersRla="routerLinkActive"
         mat-list-item 
         class="p-0!"
         routerLinkActive
-        #membersRla="routerLinkActive"
         [activated]="membersRla.isActive"
         [routerLink]="['members']"
       >
@@ -35,10 +35,10 @@
         <span class="text-sm!">Members</span>
       </a>
       <a 
+        #scrumRla="routerLinkActive"
         mat-list-item 
         class="p-0!"
         routerLinkActive
-        #scrumRla="routerLinkActive"
         [activated]="scrumRla.isActive"
         [routerLink]="['scrum']"
       >
@@ -68,10 +68,10 @@
               </mat-expansion-panel-header>
               <div>
                 <a 
+                  #rla="routerLinkActive"
                   mat-list-item
                   routerLinkActive 
                   class="p-0!"
-                  #rla="routerLinkActive"
                   [activated]="rla.isActive"
                   [routerLink]="['projects', project.id, 'issues']"
                 >

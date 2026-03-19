@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -11,6 +11,7 @@ import { AddMemberDialog } from '../add-member-dialog/add-member-dialog';
   imports: [MatButtonModule, MatIconModule],
   templateUrl: './add-member-button.html',
   styleUrl: './add-member-button.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddMemberButton {
   readonly workspaceMembers = input<User[]>([]);

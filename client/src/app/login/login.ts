@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { email, form, FormField, maxLength, minLength, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -11,10 +11,11 @@ import supabase from '@core/auth/supabase';
   imports: [MatInputModule, MatButtonModule, MatFormFieldModule, RouterLink, FormField],
   templateUrl: './login.html',
   styleUrl: './login.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
   private readonly router = inject(Router);
-  loginModel = signal({
+  readonly loginModel = signal({
     email: '',
     password: '',
   });

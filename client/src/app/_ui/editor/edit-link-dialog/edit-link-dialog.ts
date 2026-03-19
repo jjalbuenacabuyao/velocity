@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -20,6 +20,7 @@ export interface EditLinkDialogResult {
   imports: [MatDialogModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule],
   templateUrl: './edit-link-dialog.html',
   styleUrl: './edit-link-dialog.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditLinkDialog {
   private readonly dialogRef = inject<MatDialogRef<EditLinkDialog, EditLinkDialogResult>>(

@@ -2,6 +2,7 @@
   <div class="flex items-center">
     <button
       matButton="outlined"
+      type="button"
       (click)="calendarApi()?.today()"
     >
       Today
@@ -9,6 +10,7 @@
     <div class="flex items-center mx-2">
       <button
         matIconButton
+        type="button"
         matTooltip="Previous week"
         aria-label="Previous week"
         (click)="calendarApi()?.prev()"
@@ -17,6 +19,7 @@
       </button>
       <button
         matIconButton
+        type="button"
         matTooltip="Next week"
         aria-label="Next week"
         (click)="calendarApi()?.next()"

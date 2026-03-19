@@ -9,17 +9,17 @@
       <mat-form-field appearance="outline">
         <mat-label>Member</mat-label>
         <input
+          #searchInput
           matInput
           type="text"
           class="leading-6!"
           [value]="searchTerm()"
           [matAutocomplete]="membersAutocomplete"
           (input)="updateSearchTerm(searchInput.value)"
-          #searchInput
         />
         <mat-autocomplete
-          autoActiveFirstOption
           #membersAutocomplete="matAutocomplete"
+          autoActiveFirstOption
           (optionSelected)="addUserToSelection($event)"
         >
           @for (user of filteredUsers(); track user.id) {
@@ -34,7 +34,7 @@
                 } @else {
                   <mat-icon class="text-[2rem]! size-8! mr-0!">account_circle</mat-icon>
                 }
-                
+
                 <span>{{ user.firstName }} {{ user.lastName }}</span>
               </div>
             </mat-option>
@@ -51,7 +51,13 @@
           <mat-hint>Choose a user who is not already a workspace member.</mat-hint>
         }
         @if (selectedMember()) {
-          <button matIconButton matSuffix type="button" aria-label="Clear member" (click)="clearSelection()">
+          <button
+            matIconButton
+            matSuffix
+            type="button"
+            aria-label="Clear member"
+            (click)="clearSelection()"
+          >
             <mat-icon>close</mat-icon>
           </button>
         }
@@ -61,7 +67,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button matButton mat-dialog-close>Cancel</button>
+  <button 
+    matButton 
+    mat-dialog-close
+    type="button"
+  >Cancel</button>
   <button
     type="submit"
     form="add-member-form"

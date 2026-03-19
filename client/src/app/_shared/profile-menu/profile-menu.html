@@ -3,14 +3,14 @@
   matIconButton
   class="outline! outline-outline!"
   matTooltip="Profile"
-  [matMenuTriggerFor]="profileMenu"
   aria-label="Open profile menu"
+  [matMenuTriggerFor]="profileMenu"
 >
   @if (meQuery.data()?.thumbnail) {
     <img
       class="h-8 w-8 rounded-full object-cover"
-      [src]="meQuery.data()!.thumbnail"
       alt="User avatar"
+      [src]="meQuery.data()!.thumbnail"
     />
   } @else {
     <mat-icon>account_circle</mat-icon>
@@ -22,8 +22,8 @@
     @if (meQuery.data()?.thumbnail) {
       <img
         class="h-10 w-10 rounded-full object-cover outline outline-offset-2 outline-primary"
-        [src]="meQuery.data()!.thumbnail"
         alt="User avatar"
+        [src]="meQuery.data()!.thumbnail"
       />
     } @else {
       <mat-icon>account_circle</mat-icon>

@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -22,6 +22,7 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
   ],
   templateUrl: './add-member-dialog.html',
   styleUrl: './add-member-dialog.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddMemberDialog {
   private readonly data = inject<{ workspaceId: number; workspaceMembers: User[] }>(MAT_DIALOG_DATA);
@@ -65,7 +66,7 @@ export class AddMemberDialog {
 
   protected readonly addMemberMutation = injectMutation(() => ({
     mutationFn: (memberId: number) => this.workspaceRepo.addWorkspaceMember(this.data.workspaceId, memberId),
-    onSuccess: (member, variables, onMutateResult, context) => {
+    onSuccess: (member, _variables, _onMutateResult, context) => {
       const queryKey = ['workspace-members', this.data.workspaceId];
       const previousMembers = context.client.getQueryData(queryKey);
 
@@ -78,7 +79,7 @@ export class AddMemberDialog {
       this.dialogRef.close(member);
       return { previousMembers };
     },
-    onSettled: (data, error, variables, onMutateResult, context) => {
+    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
       context.client.invalidateQueries({ queryKey: ['workspace-members', this.data.workspaceId] });
     },
   }));

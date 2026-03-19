@@ -33,18 +33,19 @@
     </div>
     <div aria-hidden="true" class="grow"></div>
     <button
+      #dateTrigger="cdkOverlayOrigin"
       matIconButton
       type="button"
       aria-label="Select date"
       matTooltip="Select Date"
       cdkOverlayOrigin
-      #dateTrigger="cdkOverlayOrigin"
       (click)="isDateOverlayOpen.set(true)"
     >
       <mat-icon>calendar_month</mat-icon>
     </button>
     <button
       matIconButton
+      type="button"
     >
       <mat-icon>filter_alt</mat-icon>
     </button>

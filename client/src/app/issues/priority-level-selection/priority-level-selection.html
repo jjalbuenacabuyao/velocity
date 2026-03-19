@@ -1,5 +1,6 @@
 <button 
   matIconButton 
+  type="button"
   matTooltipShowDelay="500"
   [matTooltip]="`Priority: ${priorityLevel()?.title}`"
   [matMenuTriggerFor]="plMenu"
@@ -26,6 +27,7 @@
   @for (priorityLevel of priorityLevelOptions(); track priorityLevel.id) {
     <button 
       mat-menu-item
+      type="button"
       [class]="{
         'bg-primary-container!': priorityLevelId() === priorityLevel.id,
         ' text-on-primary-container!': priorityLevelId() === priorityLevel.id,

@@ -1,11 +1,11 @@
 <mat-form-field class="min-w-lg!" subscriptSizing="dynamic">
   <input 
+    #searchInput
     matInput
     class="leading-6!"
     placeholder="Search"
     [value]="query()"
     (input)="updateQuery(searchInput.value)"
-    #searchInput
   />
   <mat-icon matPrefix>search</mat-icon>
   @if (query()) {
@@ -17,7 +17,7 @@
       aria-label="Clear search" 
       (click)="clearQuery()"
     >
-      <mat-icon class="text-[1.125rem]! w-[1.125rem]! h-[1.125rem]!">close</mat-icon>
+      <mat-icon class="text-[1.125rem]! w-4.5! h-4.5!">close</mat-icon>
     </button>
   }
 </mat-form-field>

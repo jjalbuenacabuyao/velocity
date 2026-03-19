@@ -1,6 +1,7 @@
 <button 
   matFab 
   extended 
+  type="button"
   class="bg-primary! text-on-primary!"
   [matMenuTriggerFor]="menu"
 >
@@ -9,7 +10,18 @@
 </button>
 
 <mat-menu #menu="matMenu">
-  <button mat-menu-item (click)="toggleIssueFormDialog()">Issue</button>
-  <button mat-menu-item>Sprint</button>
-  <button mat-menu-item (click)="openNewProjectDialog()">Project</button>
+  <button 
+    mat-menu-item 
+    type="button"
+    (click)="toggleIssueFormDialog()"
+  >Issue</button>
+  <button 
+    type="button"
+    mat-menu-item
+  >Sprint</button>
+  <button 
+    mat-menu-item 
+    type="button"
+    (click)="openNewProjectDialog()"
+  >Project</button>
 </mat-menu>

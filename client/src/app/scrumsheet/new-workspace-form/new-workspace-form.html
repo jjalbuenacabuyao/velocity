@@ -40,7 +40,7 @@
             @for (user of selectedUsers(); track user.id) {
               <mat-chip-row (removed)="removeUserFromSelectedList(user.id)">
                 <span>{{user.firstName}} {{user.lastName}}</span>
-                <button matChipRemove>
+                <button matChipRemove type="button">
                   <mat-icon>cancel</mat-icon>
                 </button>
               </mat-chip-row>
@@ -54,8 +54,8 @@
             [matAutocomplete]="membersAutocomplete"
           />
           <mat-autocomplete 
-            autoActiveFirstOption 
             #membersAutocomplete="matAutocomplete"
+            autoActiveFirstOption 
             (optionSelected)="addUserToSelectedList($event)"
           >
             @for (option of filteredOptions(); track option) {
@@ -69,7 +69,11 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-  <button matButton mat-dialog-close>Cancel</button>
+  <button 
+    matButton 
+    mat-dialog-close
+    type="button"
+  >Cancel</button>
   <button 
     type="submit" 
     form="new-workspace-form" 

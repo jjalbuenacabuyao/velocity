@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
@@ -15,6 +15,7 @@ import { map } from 'rxjs';
   templateUrl: './workspace-members.html',
   styleUrl: './workspace-members.css',
   providers: [Queries],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceMembers {
   private readonly route = inject(ActivatedRoute);

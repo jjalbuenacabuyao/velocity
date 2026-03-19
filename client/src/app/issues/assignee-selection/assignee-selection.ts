@@ -1,5 +1,5 @@
 import { OverlayModule } from '@angular/cdk/overlay';
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -27,6 +27,7 @@ import { Mutations } from '../_data/mutations';
   ],
   templateUrl: './assignee-selection.html',
   styleUrl: './assignee-selection.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssigneeSelection {
   private readonly route = inject(ActivatedRoute);
@@ -141,10 +142,10 @@ export class AssigneeSelection {
 
   private saveSelection(assigneeIds: number[]) {
     this.mutation.mutate({
-      req: <UpdateIssueRequest>{
+      req: {
         projectId: this.projectId,
         assigneeIds: [...assigneeIds],
-      },
+      } as UpdateIssueRequest,
     });
   }
 }

@@ -1,6 +1,6 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { AsyncPipe } from '@angular/common';
-import { Component, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -31,6 +31,7 @@ import { FloatingActionButton } from './floating-action-button/floating-action-b
   ],
   templateUrl: './workspaces.html',
   styleUrl: './workspaces.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Workspaces {
   private readonly route = inject(ActivatedRoute);

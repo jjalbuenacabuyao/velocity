@@ -1,11 +1,11 @@
 <button
+  #trigger="cdkOverlayOrigin"
   type="button"
   matIconButton
   cdkOverlayOrigin
-  #trigger="cdkOverlayOrigin"
+  aria-label="Edit assignees"
   matTooltipShowDelay="500"
   [matTooltip]="tooltip()"
-  aria-label="Edit assignees"
   (click)="openOverlay()"
 >
   @if (visibleAssignees().length) {
@@ -63,7 +63,11 @@
               <mat-icon class="size-5 text-[1.25rem]!">account_circle</mat-icon>
             }
             <span>{{ getAssigneeLabel(assignee) }}</span>
-            <button matChipRemove [attr.aria-label]="'Remove ' + getAssigneeLabel(assignee)">
+            <button 
+              matChipRemove 
+              type="button" 
+              [attr.aria-label]="'Remove ' + getAssigneeLabel(assignee)"
+            >
               <mat-icon>cancel</mat-icon>
             </button>
           </mat-chip-row>

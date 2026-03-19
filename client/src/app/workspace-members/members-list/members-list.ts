@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { User } from '@core/types';
 
@@ -7,11 +7,12 @@ import { User } from '@core/types';
   imports: [MatListModule],
   templateUrl: './members-list.html',
   styleUrl: './members-list.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MembersList {
   readonly members = input<User[]>([]);
   readonly searchQuery = input('');
-  protected membersByLetter = computed(() => {
+  protected readonly membersByLetter = computed(() => {
     const members = this.members();
     const query = this.searchQuery().trim().toLowerCase();
 

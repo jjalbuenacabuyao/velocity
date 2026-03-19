@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { computed, Injectable, signal } from '@angular/core';
 
 @Injectable({

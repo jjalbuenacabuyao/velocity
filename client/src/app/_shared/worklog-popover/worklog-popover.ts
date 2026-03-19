@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -18,6 +18,7 @@ import { QueryKeys } from '../../scrumsheet/_store/query-keys';
   imports: [MatButtonModule, MatIconModule, DatePipe, MatTooltipModule],
   templateUrl: './worklog-popover.html',
   styleUrl: './worklog-popover.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorklogPopover {
   readonly event = inject(WORKLOG_POPOVER_DATA);

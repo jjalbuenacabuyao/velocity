@@ -6,7 +6,11 @@
 >
   <div class="flex justify-between items-center">
     <h2 class="title-medium">Create Worklog</h2>
-    <button matIconButton (click)="cancel()">
+    <button 
+      matIconButton
+      type="button"
+      (click)="cancel()"
+    >
       <mat-icon>close</mat-icon>
     </button>
   </div>
@@ -42,7 +46,7 @@
             [formField]="workLogForm.startDate" 
             (click)="picker.open()"
           />
-          <mat-datepicker #picker></mat-datepicker>
+          <mat-datepicker #picker />
         </mat-form-field>
         <mat-form-field>
           <mat-label>From</mat-label>

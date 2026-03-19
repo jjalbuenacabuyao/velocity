@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -12,6 +12,7 @@ export interface ThumbnailDialogData {
   imports: [MatDialogModule, MatButtonModule, MatIconModule],
   templateUrl: './thumbnail-dialog.html',
   styleUrl: './thumbnail-dialog.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ThumbnailDialog {
   private readonly dialogRef = inject<MatDialogRef<ThumbnailDialog, string>>(MatDialogRef, {

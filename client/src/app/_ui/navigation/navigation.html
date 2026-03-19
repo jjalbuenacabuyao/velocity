@@ -8,6 +8,7 @@
       <button 
         matFab 
         extended 
+        type="button"
         class="bg-(--mat-sys-primary)! text-(--mat-sys-on-primary)!"
         (click)="openDialog()"
       >
@@ -24,10 +25,10 @@
         <span class="text-sm!">Dashboard</span>
       </a>
       <a 
+        #rla="routerLinkActive"
         mat-list-item 
         routerLinkActive
         routerLink="/scrumsheet"
-        #rla="routerLinkActive"
         [activated]="rla.isActive"
       >
         <mat-icon 

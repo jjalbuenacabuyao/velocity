@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ScrumsheetCalendar } from './scrumsheet-calendar/scrumsheet-calendar';
 import { Navigation } from '@_ui/navigation/navigation';
 
@@ -7,6 +7,7 @@ import { Navigation } from '@_ui/navigation/navigation';
   imports: [ScrumsheetCalendar, Navigation],
   templateUrl: './scrumsheet.html',
   styleUrl: './scrumsheet.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'grow min-h-0',
   },

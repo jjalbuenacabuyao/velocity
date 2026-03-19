@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { CalendarApi } from '@fullcalendar/core';
@@ -19,12 +19,13 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
   ],
   templateUrl: './calendar-header-toolbar.html',
   styleUrl: './calendar-header-toolbar.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CalendarHeaderToolbar {
-  calendarApi = input<CalendarApi | null>();
-  calendarDate = input.required<Date>();
+  readonly calendarApi = input<CalendarApi | null>();
+  readonly calendarDate = input.required<Date>();
 
-  protected prefferedView = signal<'day' | 'week'>('week');
+  protected readonly prefferedView = signal<'day' | 'week'>('week');
 
   onSelectedViewChange(event: MatButtonToggleChange) {
     if (event.value === 'day') {
