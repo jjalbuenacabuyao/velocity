@@ -1,7 +1,19 @@
 import { DatePipe } from '@angular/common';
-import { Overlay, OverlayRef, ConnectedPosition, FlexibleConnectedPositionStrategy } from '@angular/cdk/overlay';
+import {
+  Overlay,
+  OverlayRef,
+  ConnectedPosition,
+  FlexibleConnectedPositionStrategy,
+} from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
-import { ChangeDetectionStrategy, Component, computed, inject, Injector, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  Injector,
+  input,
+} from '@angular/core';
 import { User, WorkLog } from '@core/types';
 import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import { EventImpl } from '@fullcalendar/core/internal';
@@ -19,6 +31,9 @@ type MemberColumn = {
   member: User;
   date: Date;
 };
+
+const MEMBER_COLUMN_MIN_WIDTH = 220;
+const TIME_AXIS_MIN_WIDTH = 72;
 
 const POPOVER_POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: 8 },
@@ -55,6 +70,10 @@ export class ScrumCalendar {
     this.memberColumns()
       .map((column) => `${column.member.id}-${column.key}`)
       .join('|'),
+  );
+  protected readonly calendarMinWidth = computed(
+    () =>
+      `max(100%, ${this.memberColumns().length * MEMBER_COLUMN_MIN_WIDTH + TIME_AXIS_MIN_WIDTH}px)`,
   );
 
   protected readonly memberColumns = computed<MemberColumn[]>(() => {

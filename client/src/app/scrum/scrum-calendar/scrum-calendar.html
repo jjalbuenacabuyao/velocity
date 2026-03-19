@@ -4,42 +4,44 @@
       Add workspace members to start your scrum board.
     </div>
   } @else {
-    <div class="grow min-h-0">
+    <div class="grow min-h-0 overflow-x-auto overflow-y-hidden">
       @for (calendarKey of [calendarRenderKey()]; track calendarKey) {
-        <full-calendar
-          #calendar
-          class="h-full"
-          [options]="calendarOptions()"
-          [events]="calendarEvents()"
-          [deepChangeDetection]="true"
-        >
-          <ng-template #slotLabelContent let-arg>
-            <span class="text-xs font-medium text-on-surface-variant">
-              {{ arg.date | date:'h a' }}
-            </span>
-          </ng-template>
-          <ng-template #dayHeaderContent let-arg>
-            @let member = memberForDate(arg.date);
-            @if (member) {
-              <div class="flex flex-col items-center gap-2 px-4 py-3">
-                @if (member.thumbnail) {
-                  <img
-                    class="h-10 w-10 rounded-full object-cover ring-2 ring-slate-200"
-                    [src]="member.thumbnail"
-                    [alt]="`${member.firstName} ${member.lastName} photo`"
-                  />
-                } @else {
-                  <span
-                    class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white"
-                  >
-                    {{ memberInitial(member) }}
-                  </span>
-                }
-                <span class="text-on-surface title-medium">{{ member.firstName }}</span>
-              </div>
-            }
-          </ng-template>
-        </full-calendar>
+        <div class="h-full" [style.min-width]="calendarMinWidth()">
+          <full-calendar
+            #calendar
+            class="h-full"
+            [options]="calendarOptions()"
+            [events]="calendarEvents()"
+            [deepChangeDetection]="true"
+          >
+            <ng-template #slotLabelContent let-arg>
+              <span class="text-xs font-medium text-on-surface-variant">
+                {{ arg.date | date: 'h a' }}
+              </span>
+            </ng-template>
+            <ng-template #dayHeaderContent let-arg>
+              @let member = memberForDate(arg.date);
+              @if (member) {
+                <div class="flex flex-col items-center gap-2 px-4 py-3">
+                  @if (member.thumbnail) {
+                    <img
+                      class="h-10 w-10 rounded-full object-cover ring-2 ring-slate-200"
+                      [src]="member.thumbnail"
+                      [alt]="`${member.firstName} ${member.lastName} photo`"
+                    />
+                  } @else {
+                    <span
+                      class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-semibold text-white"
+                    >
+                      {{ memberInitial(member) }}
+                    </span>
+                  }
+                  <span class="text-on-surface title-medium">{{ member.firstName }}</span>
+                </div>
+              }
+            </ng-template>
+          </full-calendar>
+        </div>
       }
     </div>
   }
