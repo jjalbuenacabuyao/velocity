@@ -1,3 +1,4 @@
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -53,6 +54,7 @@ export class Scrum {
   private readonly queryKeyStore = inject(QueryKeys);
   private readonly workspaceRepo = inject(WorkspaceRepo);
   private readonly worklogRepo = inject(WorklogRepo);
+  private readonly breakpointObserver = inject(BreakpointObserver);
 
   private readonly routeWithWorkspaceId = this.route.parent ?? this.route;
   private readonly workspaceId = toSignal(
@@ -64,6 +66,10 @@ export class Scrum {
 
   protected readonly selectedDate = signal(this.startOfDay(new Date()));
   protected readonly isDateOverlayOpen = signal(false);
+  protected readonly isHandset = toSignal(
+    this.breakpointObserver.observe(Breakpoints.Handset).pipe(map((result) => result.matches)),
+    { initialValue: false },
+  );
 
   private readonly selectedDateRange = computed(() => {
     const start = this.startOfDay(this.selectedDate());
