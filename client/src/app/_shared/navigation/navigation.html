@@ -1,0 +1,22 @@
+<mat-sidenav-container class="h-full">
+  <mat-sidenav
+    #drawer
+    class="w-3xs!"
+    fixedInViewport
+    [attr.role]="isHandsetOrTablet() ? 'dialog' : 'navigation'"
+    [mode]="isHandsetOrTablet() ? 'over' : 'side'"
+    [opened]="!isHandsetOrTablet()"
+  >
+    <ng-content select="[navigation-drawer]" />
+  </mat-sidenav>
+  <mat-sidenav-content
+    class="flex! flex-col! bg-(--mat-sys-surface-container-lowest) px-4 h-dvh! max-h-dvh! overflow-hidden!"
+  >
+    <div class="shrink">
+      <ng-content select="[navigation-toolbar]" />
+    </div>
+    <div class="grow min-h-0 overflow-hidden">
+      <ng-content />
+    </div>
+  </mat-sidenav-content>
+</mat-sidenav-container>

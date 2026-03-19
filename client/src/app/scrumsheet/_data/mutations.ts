@@ -47,4 +47,31 @@ export class Mutations {
       },
     }));
   }
+
+  deleteWorklogMutation(closeFn: () => void) {
+    return injectMutation(() => ({
+      mutationFn: (workLogId: number) => this.worklogRepo.deleteWorkLog(workLogId),
+      onMutate: (variables, context) => {
+        const queryKey = this.queryKeyStore.workLogQueryKey();
+        const prevWorkLogs = queryKey.length ? this.queryClient.getQueryData(queryKey) : undefined;
+
+        if (queryKey.length) {
+          context.client.setQueryData(queryKey, (old: WorkLog[] = []) =>
+            old.filter((workLog) => workLog.id !== variables),
+          );
+        }
+
+        closeFn();
+        return { prevWorkLogs, queryKey };
+      },
+      onError: (_error, _variables, onMutateResult, context) => {
+        if (!onMutateResult?.queryKey?.length) return;
+        context.client.setQueryData(onMutateResult.queryKey, onMutateResult.prevWorkLogs);
+      },
+      onSettled: (_data, _error, _variables, onMutateResult, context) => {
+        if (!onMutateResult?.queryKey?.length) return;
+        context.client.invalidateQueries({ queryKey: onMutateResult.queryKey });
+      },
+    }));
+  }
 }

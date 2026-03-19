@@ -1,11 +1,10 @@
 <div class="flex flex-col w-full h-full">
   <mat-toolbar class="flex gap-2 items-center">
-    <h2 class="text-on-surface-variant">{{project()?.name}}</h2>
+    <vel-navigation-toggle />
+    <h2 class="text-on-surface-variant">{{ project()?.name }}</h2>
     <mat-icon class="text-on-surface-variant!">chevron_forward</mat-icon>
     <div class="flex items-center gap-2">
-      <mat-icon
-        class="fill"
-      >stack</mat-icon>
+      <mat-icon class="fill">stack</mat-icon>
       <h2>Issues</h2>
     </div>
     <div aria-hidden="true" class="grow"></div>
@@ -22,31 +21,35 @@
     @if (issues() && project()) {
       <div class="my-2 bg-surface rounded-2xl">
         @for (issue of issues(); track issue.id) {
-          <div class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b border-b-white dark:border-b-outline-variant">
+          <div
+            class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b border-b-white dark:border-b-outline-variant"
+          >
             <div class="flex items-center gap-4">
-              <p class="text-on-surface-variant font-medium opacity-50">{{project()?.projectCode}}</p>
-              <p class="truncate max-w-[44ch]">{{issue.title}}</p>
+              <p class="text-on-surface-variant font-medium opacity-50">
+                {{ project()?.projectCode }}
+              </p>
+              <p class="truncate max-w-[44ch]">{{ issue.title }}</p>
             </div>
             <div class="flex items-center">
-              <vel-status-selection 
-                [statusId]="issue.statusId" 
+              <vel-status-selection
+                [statusId]="issue.statusId"
                 [issueId]="issue.id"
                 [statusOptions]="statusOptions()"
               />
-              <vel-priority-level-selection 
-                [priorityLevelId]="issue.priorityLevelId" 
+              <vel-priority-level-selection
+                [priorityLevelId]="issue.priorityLevelId"
                 [issueId]="issue.id"
                 [priorityLevelOptions]="priorityLevelOptions()"
               />
-              <vel-date-selection 
+              <vel-date-selection
                 type="start"
-                [startDate]="issue.startDate" 
+                [startDate]="issue.startDate"
                 [endDate]="issue.endDate"
                 [issueId]="issue.id"
               />
-              <vel-date-selection 
+              <vel-date-selection
                 type="end"
-                [startDate]="issue.startDate" 
+                [startDate]="issue.startDate"
                 [endDate]="issue.endDate"
                 [issueId]="issue.id"
               />

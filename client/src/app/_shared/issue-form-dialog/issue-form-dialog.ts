@@ -1,4 +1,3 @@
-import { Editor } from '@_ui/editor/editor';
 import { WorkspaceStore } from '@core/store';
 import { CreateIssueRequest, MinimalIssue, Tag, User } from '@core/types';
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
@@ -21,6 +20,7 @@ import { ActivatedRoute } from '@angular/router';
 import { IssueRepo, ProjectRepo, StatusRepo, TagRepo } from '@core/services';
 import { PriorityLevelRepo } from '@core/services/priority-level-repo';
 import { MatDivider } from '@angular/material/divider';
+import { Editor } from '@_shared/editor/editor';
 
 @Component({
   selector: 'vel-issue-form-dialog',

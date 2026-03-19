@@ -1,0 +1,46 @@
+<vel-navigation>
+  <div navigation-drawer>
+    <mat-toolbar class="px-5!">Velocity</mat-toolbar>
+    <div class="px-5 pb-8 pt-3">
+      <button
+        matFab
+        extended
+        type="button"
+        class="bg-(--mat-sys-primary)! text-(--mat-sys-on-primary)!"
+        (click)="openDialog()"
+      >
+        <mat-icon>add</mat-icon>
+        New Workspace
+      </button>
+    </div>
+    <mat-nav-list class="px-5!">
+      <a mat-list-item>
+        <mat-icon matListItemIcon>dashboard</mat-icon>
+        <span class="text-sm!">Dashboard</span>
+      </a>
+      <a
+        #scrumsheetRla="routerLinkActive"
+        mat-list-item
+        routerLinkActive
+        routerLink="/home/scrumsheet"
+        [activated]="scrumsheetRla.isActive"
+      >
+        <mat-icon matListItemIcon [class]="scrumsheetRla.isActive ? 'fill' : ''">
+          overview_key
+        </mat-icon>
+        <span class="text-sm">Scrumsheet</span>
+      </a>
+
+      @if (workspaceQuery.data() && workspaceQuery.data()!.length > 0) {
+        <h3 matSubheader class="mt-5! mb-2!">Workspaces</h3>
+        @for (workspace of workspaceQuery.data(); track workspace.id) {
+          <a mat-list-item [routerLink]="['/workspaces', workspace.id]">
+            <span class="text-sm!">{{ workspace.name }}</span>
+          </a>
+        }
+      }
+    </mat-nav-list>
+  </div>
+
+  <router-outlet />
+</vel-navigation>

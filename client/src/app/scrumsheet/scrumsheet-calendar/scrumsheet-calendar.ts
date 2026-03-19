@@ -6,7 +6,17 @@ import {
   FlexibleConnectedPositionStrategy,
 } from '@angular/cdk/overlay';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import { ChangeDetectionStrategy, Component, Injector, computed, effect, inject, signal, viewChild, AfterViewInit } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  Injector,
+  computed,
+  effect,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { CalendarApi, CalendarOptions, EventInput } from '@fullcalendar/core';
 import { EventImpl } from '@fullcalendar/core/internal';
 import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular';
@@ -23,7 +33,6 @@ import {
   WorklogPopoverCloseResult,
 } from '../injection-tokens';
 import { WorklogPopover } from '@_shared/worklog-popover/worklog-popover';
-import { CalendarHeaderToolbar } from '../calendar-header-toolbar/calendar-header-toolbar';
 import { WorklogForm } from '../worklog-form/worklog-form';
 import { QueryKeys } from '../_store/query-keys';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -31,6 +40,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { WorkLog } from '@core/types';
 import { WorklogRepo } from '@core/services';
+
+const PREFERRED_VIEW_STORAGE_KEY = 'scrumsheet-preferred-view';
+const SHOW_WEEKENDS_STORAGE_KEY = 'scrumsheet-show-weekends';
 
 const POPOVER_POSITIONS: ConnectedPosition[] = [
   { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: 8 },
@@ -45,7 +57,7 @@ type ProviderSpec = { provide: unknown; useValue: unknown };
 
 @Component({
   selector: 'vel-scrumsheet-calendar',
-  imports: [FullCalendarModule, DatePipe, CalendarHeaderToolbar],
+  imports: [FullCalendarModule, DatePipe],
   templateUrl: './scrumsheet-calendar.html',
   styleUrl: './scrumsheet-calendar.scss',
   host: { class: 'block h-full' },
@@ -66,6 +78,8 @@ export class ScrumsheetCalendar implements AfterViewInit {
 
   readonly calendarApi = signal<CalendarApi | null>(null);
   readonly calendarDate = signal(new Date());
+  readonly preferredView = signal<'day' | 'week'>(this.getStoredPreferredView());
+  readonly showWeekends = signal(this.getStoredShowWeekends());
 
   readonly startAndEndDateofWeek = computed(() => {
     const date = this.calendarDate();
@@ -122,7 +136,7 @@ export class ScrumsheetCalendar implements AfterViewInit {
     initialView: 'timeGridWeek',
     plugins: [timeGridPlugin, interactionPlugin],
     headerToolbar: false,
-    weekends: false,
+    weekends: this.showWeekends(),
     nowIndicator: true,
     events: this.workLogs(),
     datesSet: (arg) => this.calendarDate.set(arg.view.calendar.getDate()),
@@ -166,14 +180,16 @@ export class ScrumsheetCalendar implements AfterViewInit {
     this.queryKeyStore.setWorkLogQueryKey(this.workLogsQueryKey());
   });
 
+  private readonly persistPreferences = effect(() => {
+    this.setStoredPreferredView(this.preferredView());
+    this.setStoredShowWeekends(this.showWeekends());
+  });
+
   private readonly _syncViewToBreakpoint = effect(() => {
     const api = this.calendarApi();
     if (!api) return;
 
-    const nextView = this.isMobile() ? 'timeGridDay' : 'timeGridWeek';
-    if (api.view.type !== nextView) {
-      api.changeView(nextView);
-    }
+    this.applyView(this.isMobile() ? 'day' : this.preferredView());
   });
 
   ngAfterViewInit() {
@@ -182,6 +198,57 @@ export class ScrumsheetCalendar implements AfterViewInit {
 
     this.calendarDate.set(api.getDate());
     this.calendarApi.set(api);
+  }
+
+  goToToday() {
+    this.calendarApi()?.today();
+  }
+
+  goToPreviousRange() {
+    this.calendarApi()?.prev();
+  }
+
+  goToNextRange() {
+    this.calendarApi()?.next();
+  }
+
+  setPreferredView(view: 'day' | 'week') {
+    this.preferredView.set(view);
+  }
+
+  setShowWeekends(showWeekends: boolean) {
+    this.showWeekends.set(showWeekends);
+  }
+
+  private applyView(view: 'day' | 'week') {
+    const api = this.calendarApi();
+    if (!api) return;
+
+    const nextView = view === 'day' ? 'timeGridDay' : 'timeGridWeek';
+    if (api.view.type !== nextView) {
+      api.changeView(nextView);
+    }
+  }
+
+  private getStoredPreferredView(): 'day' | 'week' {
+    const storedView = this.storage()?.getItem(PREFERRED_VIEW_STORAGE_KEY);
+    return storedView === 'day' ? 'day' : 'week';
+  }
+
+  private setStoredPreferredView(view: 'day' | 'week') {
+    this.storage()?.setItem(PREFERRED_VIEW_STORAGE_KEY, view);
+  }
+
+  private getStoredShowWeekends() {
+    return this.storage()?.getItem(SHOW_WEEKENDS_STORAGE_KEY) === 'true';
+  }
+
+  private setStoredShowWeekends(showWeekends: boolean) {
+    this.storage()?.setItem(SHOW_WEEKENDS_STORAGE_KEY, String(showWeekends));
+  }
+
+  private storage() {
+    return typeof localStorage === 'undefined' ? null : localStorage;
   }
 
   openWorkLogDetailsPopover(event: EventImpl, sourceElement: HTMLElement) {
@@ -198,10 +265,16 @@ export class ScrumsheetCalendar implements AfterViewInit {
       this.openWorkLogFormPopover(workLogInput, sourceElement);
     };
 
-    this.openPopover(sourceElement, WorklogPopover, [
-      { provide: WORKLOG_POPOVER_DATA, useValue: event },
-      { provide: WORKLOG_POPOVER_EDIT, useValue: editWorklog },
-    ], undefined, String(event.id));
+    this.openPopover(
+      sourceElement,
+      WorklogPopover,
+      [
+        { provide: WORKLOG_POPOVER_DATA, useValue: event },
+        { provide: WORKLOG_POPOVER_EDIT, useValue: editWorklog },
+      ],
+      undefined,
+      String(event.id),
+    );
   }
 
   openWorkLogFormPopover(workLog: EventInput, sourceElement: HTMLElement) {

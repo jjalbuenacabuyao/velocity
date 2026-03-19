@@ -1,3 +1,61 @@
-<vel-navigation>
-  <vel-scrumsheet-calendar class="grow min-h-0" />
-</vel-navigation>
+<div class="flex h-full min-h-0 flex-col overflow-hidden">
+  <mat-toolbar class="shrink gap-3 p-0! pr-0.5!">
+    <vel-navigation-toggle />
+    <div class="shrink flex items-center gap-2">
+      <button matButton="outlined" type="button" (click)="goToToday()">Today</button>
+
+      <button
+        matIconButton
+        type="button"
+        aria-label="Previous range"
+        matTooltip="Previous"
+        (click)="goToPreviousRange()"
+      >
+        <mat-icon>chevron_left</mat-icon>
+      </button>
+
+      <button
+        matIconButton
+        type="button"
+        aria-label="Next range"
+        matTooltip="Next"
+        (click)="goToNextRange()"
+      >
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+
+      <h2>
+        {{ calendarDate() | date: 'MMMM y' }}
+      </h2>
+    </div>
+    <div aria-hidden="true" class="grow"></div>
+    <div class="hidden lg:flex items-center">
+      <mat-button-toggle-group
+        hideSingleSelectionIndicator
+        name="calendarView"
+        aria-label="Calendar view"
+        [value]="preferredView()"
+        (change)="onSelectedViewChange($event)"
+      >
+        <mat-button-toggle value="week" matTooltip="Week view">
+          <mat-icon>calendar_view_week</mat-icon>
+        </mat-button-toggle>
+        <mat-button-toggle value="day" matTooltip="Day view">
+          <mat-icon>view_day</mat-icon>
+        </mat-button-toggle>
+      </mat-button-toggle-group>
+    </div>
+    <mat-slide-toggle
+      class="shrink-0"
+      color="primary"
+      matTooltip="Toggle weekend columns"
+      [checked]="showWeekends()"
+      (change)="toggleShowWeekends($event.checked)"
+    >
+      Weekends
+    </mat-slide-toggle>
+    <vel-profile-menu />
+  </mat-toolbar>
+
+  <vel-scrumsheet-calendar class="block grow min-h-0" />
+</div>

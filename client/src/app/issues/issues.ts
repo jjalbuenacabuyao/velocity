@@ -18,6 +18,7 @@ import { RealtimeSync } from './_data/realtime-sync';
 import { AssigneeSelection } from './assignee-selection/assignee-selection';
 import { IssueMenu } from './issue-menu/issue-menu';
 import { MatDividerModule } from '@angular/material/divider';
+import { NavigationToggle } from '@_shared/navigation/navigation-toggle';
 
 @Component({
   selector: 'vel-issues',
@@ -33,6 +34,7 @@ import { MatDividerModule } from '@angular/material/divider';
     ProfileMenu,
     IssueMenu,
     MatDividerModule,
+    NavigationToggle,
   ],
   templateUrl: './issues.html',
   styleUrl: './issues.scss',
@@ -50,7 +52,9 @@ export class Issues {
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
 
-  protected readonly project = computed(() => this.workspaceStore.getWorkspaceProjectById(this.projectId));
+  protected readonly project = computed(() =>
+    this.workspaceStore.getWorkspaceProjectById(this.projectId),
+  );
 
   private readonly issuesQueryKey = this.queries.getIssuesQueryKey(this.projectId);
   private readonly issuesQuery = this.queries.issuesQuery(this.projectId);

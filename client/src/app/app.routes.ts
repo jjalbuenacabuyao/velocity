@@ -13,9 +13,16 @@ export const routes: Routes = [
     loadComponent: () => import('./signup/signup').then((m) => m.Signup),
   },
   {
-    path: 'scrumsheet',
+    path: 'home',
     canActivate: [authGuardGuard],
-    loadComponent: () => import('./scrumsheet/scrumsheet').then((m) => m.Scrumsheet),
+    loadComponent: () => import('./home/home').then((m) => m.Home),
+    children: [
+      {
+        path: 'scrumsheet',
+        canActivate: [authGuardGuard],
+        loadComponent: () => import('./scrumsheet/scrumsheet').then((m) => m.Scrumsheet),
+      },
+    ],
   },
   {
     path: 'workspaces/:workspaceId',
@@ -25,7 +32,8 @@ export const routes: Routes = [
       {
         path: 'members',
         canActivate: [authGuardGuard],
-        loadComponent: () => import('./workspace-members/workspace-members').then((m) => m.WorkspaceMembers),
+        loadComponent: () =>
+          import('./workspace-members/workspace-members').then((m) => m.WorkspaceMembers),
       },
       {
         path: 'scrum',
@@ -42,6 +50,6 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'scrumsheet',
+    redirectTo: 'home',
   },
 ];

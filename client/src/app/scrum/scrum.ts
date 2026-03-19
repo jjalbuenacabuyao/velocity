@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +21,7 @@ import { QueryKeys } from '../scrumsheet/_store/query-keys';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { map } from 'rxjs';
 import { ProfileMenu } from '@_shared/profile-menu/profile-menu';
+import { NavigationToggle } from '@_shared/navigation/navigation-toggle';
 import { ScrumCalendar } from './scrum-calendar/scrum-calendar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
@@ -28,8 +36,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
     MatIconModule,
     MatToolbarModule,
     ProfileMenu,
+    NavigationToggle,
     ScrumCalendar,
-    MatTooltipModule
+    MatTooltipModule,
   ],
   templateUrl: './scrum.html',
   styleUrl: './scrum.css',

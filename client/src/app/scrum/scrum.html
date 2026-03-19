@@ -1,34 +1,31 @@
 <div class="flex h-full min-h-0 flex-col overflow-hidden">
   <mat-toolbar class="shrink gap-3 p-0! pr-0.5!">
+    <vel-navigation-toggle />
     <div class="shrink flex items-center gap-2">
-      <button 
-        matButton="outlined" 
-        type="button" 
-        (click)="goToToday()"
-      >Today</button>
+      <button matButton="outlined" type="button" (click)="goToToday()">Today</button>
 
-      <button 
-        matIconButton 
-        type="button" 
-        aria-label="Previous day" 
+      <button
+        matIconButton
+        type="button"
+        aria-label="Previous day"
         matTooltip="Previous Day"
         (click)="goToPreviousDay()"
       >
         <mat-icon>chevron_left</mat-icon>
       </button>
 
-      <button 
-        matIconButton 
-        type="button" 
-        aria-label="Next day" 
+      <button
+        matIconButton
+        type="button"
+        aria-label="Next day"
         matTooltip="Next Day"
         (click)="goToNextDay()"
       >
         <mat-icon>chevron_right</mat-icon>
       </button>
-    
-      <h2 >
-        {{ selectedDate() | date:'EEEE, MMMM d, y' }}
+
+      <h2>
+        {{ selectedDate() | date: 'EEEE, MMMM d, y' }}
       </h2>
     </div>
     <div aria-hidden="true" class="grow"></div>
@@ -43,10 +40,7 @@
     >
       <mat-icon>calendar_month</mat-icon>
     </button>
-    <button
-      matIconButton
-      type="button"
-    >
+    <button matIconButton type="button">
       <mat-icon>filter_alt</mat-icon>
     </button>
     <vel-profile-menu />
@@ -74,9 +68,6 @@
 >
   <mat-card class="w-72">
     <h3 class="px-3 pt-4 text-xs text-(--mat-sys-on-surface-variant)">Select Date</h3>
-    <mat-calendar
-      [selected]="selectedDate()"
-      (selectedChange)="updateSelectedDate($event)"
-    />
+    <mat-calendar [selected]="selectedDate()" (selectedChange)="updateSelectedDate($event)" />
   </mat-card>
 </ng-template>

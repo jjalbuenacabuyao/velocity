@@ -32,13 +32,13 @@ export class Login {
     event.preventDefault();
     const { error } = await supabase.auth.signInWithPassword({
       email: this.loginModel().email,
-      password: this.loginModel().password
+      password: this.loginModel().password,
     });
 
     if (error) {
       return;
     }
 
-    this.router.navigate(['/scrumsheet']); // TODO: redirect to user dashboard
+    this.router.navigate(['/home/scrumsheet']); // TODO: redirect to user dashboard
   }
 }

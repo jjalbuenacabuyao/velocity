@@ -8,7 +8,7 @@ export const guestGuardGuard: CanActivateFn = async () => {
   const { data } = await supabase.auth.getSession();
 
   if (data.session) {
-    await router.navigate(['/scrumsheet']); //TODO: Redirect to dashboard
+    await router.navigate(['/home/scrumsheet']); //TODO: Redirect to dashboard
     return false;
   }
 

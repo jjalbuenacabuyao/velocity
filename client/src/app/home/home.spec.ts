@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CalendarHeaderToolbar } from './calendar-header-toolbar';
+import { Home } from './home';
 
-describe('CalendarHeaderToolbar', () => {
-  let component: CalendarHeaderToolbar;
-  let fixture: ComponentFixture<CalendarHeaderToolbar>;
+describe('Home', () => {
+  let component: Home;
+  let fixture: ComponentFixture<Home>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CalendarHeaderToolbar]
+      imports: [Home]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(CalendarHeaderToolbar);
+    fixture = TestBed.createComponent(Home);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
