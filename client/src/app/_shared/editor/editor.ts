@@ -32,6 +32,9 @@ import { EditLinkDialog, EditLinkDialogResult } from './edit-link-dialog/edit-li
   templateUrl: './editor.html',
   styleUrl: './editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'vel-editor block',
+  },
 })
 export class Editor implements AfterViewInit, OnDestroy {
   protected readonly editableRef = viewChild<ElementRef<HTMLDivElement>>('editable');

@@ -40,5 +40,10 @@
     <span>⋅</span>
     <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
   </div>
-  <p class="text-sm pt-4 text-pretty">{{ event.extendedProps["description"] }}</p>
+  @if (event.extendedProps["description"]) {
+    <div
+      class="worklog-description pt-4 text-sm text-pretty max-h-96 overflow-auto"
+      [innerHTML]="event.extendedProps['description']"
+    ></div>
+  }
 </div>

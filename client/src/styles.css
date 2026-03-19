@@ -307,3 +307,30 @@
 .fc .fc-daygrid-day.fc-day-today {
   background: var(--mat-sys-surface-container) !important;
 }
+
+/* Shared editor defaults */
+.vel-editor .editor-content p {
+  margin: 0 0 0.75rem;
+}
+
+.vel-editor .editor-content p:last-child {
+  margin-bottom: 0;
+}
+
+.vel-editor .editor-content ul,
+.vel-editor .editor-content ol {
+  margin: 0 0 0.75rem 1rem;
+}
+
+.vel-editor .editor-content ul {
+  list-style: disc;
+}
+
+.vel-editor .editor-content ol {
+  list-style: decimal;
+}
+
+.vel-editor .editor-content a {
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+}

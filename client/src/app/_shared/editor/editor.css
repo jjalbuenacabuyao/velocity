@@ -10,18 +10,3 @@
   pointer-events: none;
   opacity: 0.8;
 }
-
-:host ::ng-deep .editor-content ul {
-  list-style: disc;
-  margin-left: 1rem;
-}
-
-:host ::ng-deep .editor-content ol {
-  list-style: decimal;
-  margin-left: 1rem;
-}
-
-:host ::ng-deep .editor-content a {
-  color: var(--mat-sys-primary);
-  text-decoration: underline;
-}

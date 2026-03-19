@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { Editor } from '@_shared/editor/editor';
 import {
   WORKLOG_FORM_DATA,
   WORKLOG_FORM_UPDATE,
@@ -55,6 +56,7 @@ function toHHmm(d: Date): string {
     MatTimepickerModule,
     FormField,
     A11yModule,
+    Editor,
   ],
   templateUrl: './worklog-form.html',
   styleUrl: './worklog-form.scss',
@@ -70,8 +72,16 @@ export class WorklogForm {
   private readonly update = inject(WORKLOG_FORM_UPDATE);
   private readonly repositionPopover = inject(WORKLOG_POPOVER_REPOSITION);
   private readonly mutations = inject(Mutations);
+  private readonly worklogId = this.event.extendedProps?.['id'] as number | undefined;
+  private readonly initialWorkLogState = {
+    title: this.event.title ?? '',
+    startTime: new Date(this.event.start as string).getTime(),
+    endTime: new Date(this.event.end as string).getTime(),
+    description: this.event.extendedProps?.['description'] ?? '',
+  };
 
   readonly lastEdited = signal<'start' | 'end'>('start');
+  protected readonly dialogTitle = this.worklogId ? 'Edit Worklog' : 'Create Worklog';
 
   readonly workLogModel = signal({
     title: this.event.title ?? '',
@@ -120,11 +130,23 @@ export class WorklogForm {
     this.close({ action: 'save' }),
   );
 
+  private readonly hasChanges = computed(() => {
+    const model = this.workLogModel();
+
+    return (
+      model.title !== this.initialWorkLogState.title ||
+      model.startDate.getTime() !== this.initialWorkLogState.startTime ||
+      model.endDate.getTime() !== this.initialWorkLogState.endTime ||
+      model.description !== this.initialWorkLogState.description
+    );
+  });
+
   protected readonly isSaveDisabled = computed(
     () =>
       this.workLogForm().invalid() ||
-      !this.workLogForm().dirty() ||
-      this.addWorklogMutation.isPending(),
+      !this.hasChanges() ||
+      this.addWorklogMutation.isPending() ||
+      this.updateWorklogMutation.isPending(),
   );
 
   private readonly normalizeOnStartDayChange = effect(() => {
@@ -182,6 +204,13 @@ export class WorklogForm {
     this.close({ action: 'cancel' });
   }
 
+  protected updateDescription(description: string) {
+    this.workLogModel.update((prev) => ({
+      ...prev,
+      description,
+    }));
+  }
+
   save(event: Event) {
     event.preventDefault();
     if (this.workLogForm().invalid()) {
@@ -189,10 +218,9 @@ export class WorklogForm {
       return;
     }
 
-    const id = this.event.extendedProps?.['id'];
-    if (id) {
+    if (this.worklogId) {
       this.updateWorklogMutation.mutate({
-        id: id,
+        id: this.worklogId,
         title: this.workLogModel().title,
         startDate: this.workLogModel().startDate.toISOString(),
         endDate: this.workLogModel().endDate.toISOString(),
