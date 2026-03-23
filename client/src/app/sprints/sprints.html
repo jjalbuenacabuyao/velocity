@@ -1,0 +1,29 @@
+<div class="flex min-h-0 flex-1 flex-col">
+  <mat-toolbar class="flex items-center gap-2">
+    <vel-navigation-toggle />
+    <h2>Sprints</h2>
+    <div aria-hidden="true" class="grow"></div>
+    <vel-profile-menu />
+  </mat-toolbar>
+
+  @if (isLoading()) {
+    <vel-loader label="Loading sprints" [contained]="true" />
+  }
+
+  @if (!isLoading() && !hasSprints()) {
+    <vel-empty />
+  }
+
+  @if (!isLoading() && hasSprints()) {
+    <mat-accordion>
+      @for (sprint of sprints(); track sprint.id) {
+        <mat-expansion-panel>
+          <mat-expansion-panel-header>
+            <mat-panel-title>{{ sprint.title }}</mat-panel-title>
+          </mat-expansion-panel-header>
+          <p>Hello</p>
+        </mat-expansion-panel>
+      }
+    </mat-accordion>
+  }
+</div>

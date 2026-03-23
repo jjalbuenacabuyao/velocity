@@ -6,6 +6,9 @@ import { MatMenuModule } from '@angular/material/menu';
 import { NewProjectDialog } from '../new-project-dialog/new-project-dialog';
 import { ActivatedRoute } from '@angular/router';
 import { IssueFormDialog } from '@_shared/issue-form-dialog/issue-form-dialog';
+import { NewSprintDialog } from '../new-sprint-dialog/new-sprint-dialog';
+
+const NEW_SPRINT_DIALOG_ID = 'new-sprint-dialog';
 
 @Component({
   selector: 'vel-floating-action-button',
@@ -20,8 +23,25 @@ export class FloatingActionButton {
   private issueFormDialogRef: MatDialogRef<IssueFormDialog> | null = null;
 
   openNewProjectDialog() {
-    const workspaceId = Number(this.route.snapshot.paramMap.get('id'));
-    const _dialogRef = this.dialog.open(NewProjectDialog, {
+    const workspaceId = Number(this.route.snapshot.paramMap.get('workspaceId'));
+
+    this.dialog.open(NewProjectDialog, {
+      data: { workspaceId },
+    });
+  }
+
+  openNewSprintDialog() {
+    const existingDialog = this.dialog.getDialogById(NEW_SPRINT_DIALOG_ID);
+    if (existingDialog) {
+      existingDialog.close();
+      return;
+    }
+
+    const workspaceId = Number(this.route.snapshot.paramMap.get('workspaceId'));
+
+    this.dialog.open(NewSprintDialog, {
+      id: NEW_SPRINT_DIALOG_ID,
+      maxHeight: '80vh',
       data: { workspaceId },
     });
   }

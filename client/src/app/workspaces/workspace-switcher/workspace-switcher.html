@@ -1,0 +1,53 @@
+<button
+  #trigger="cdkOverlayOrigin"
+  type="button"
+  cdkOverlayOrigin
+  class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition border border-outline-variant hover:bg-surface-container-high"
+  aria-haspopup="dialog"
+  aria-label="Switch workspace"
+  matTooltip="Switch workspace"
+  [attr.aria-expanded]="isOverlayOpen()"
+  (click)="openOverlay()"
+>
+  <span class="workspace-icon-shell" aria-hidden="true">
+    <mat-icon class="workspace-icon">architecture</mat-icon>
+  </span>
+  <span class="min-w-0 grow">
+    <span class="block truncate text-sm font-medium">{{ workspaceTitle() }}</span>
+  </span>
+</button>
+
+<ng-template
+  cdkConnectedOverlay
+  cdkConnectedOverlayHasBackdrop
+  cdkConnectedOverlayBackdropClass="bg-transparent!"
+  [cdkConnectedOverlayOrigin]="trigger"
+  [cdkConnectedOverlayOpen]="isOverlayOpen()"
+  (backdropClick)="closeOverlay()"
+  (detach)="closeOverlay()"
+>
+  <div
+    class="w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-surface-container-low p-2 shadow-level2"
+  >
+    @if (workspacesQuery.isLoading()) {
+      <p class="m-0 px-4 py-3 text-sm text-(--mat-sys-on-surface-variant)">Loading workspaces...</p>
+    } @else if (workspaces().length) {
+      <mat-nav-list class="py-0!">
+        <h2 mat-subheader>Workspaces</h2>
+        @for (workspace of workspaces(); track workspace.id) {
+          <a
+            mat-list-item
+            [routerLink]="['/workspaces', workspace.id]"
+            [class.bg-surface-container-high]="workspace.id === currentWorkspaceId()"
+            (click)="closeOverlay()"
+          >
+            <span class="truncate text-sm font-medium">{{ workspace.name }}</span>
+            @if (workspace.id === currentWorkspaceId()) {
+              <span matListItemMeta class="text-xs text-(--mat-sys-on-surface-variant)">Current</span>
+            }
+          </a>
+        }
+      </mat-nav-list>
+    }
+  </div>
+</ng-template>

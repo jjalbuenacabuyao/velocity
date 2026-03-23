@@ -1,18 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
-import supabase from '../../core/auth/supabase';
-import { UserRepo } from '../../core/services';
+import supabase from '@core/auth/supabase';
+import { Theme, UserRepo } from '@core/services';
 import { ThumbnailDialog } from './thumbnail-dialog/thumbnail-dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
-
-type ThemeMode = 'light' | 'dark';
-
-const THEME_STORAGE_KEY = 'velocity-theme';
 
 @Component({
   selector: 'vel-profile-menu',
@@ -25,14 +21,17 @@ export class ProfileMenu {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
   private readonly userRepo = inject(UserRepo);
+  private readonly theme = inject(Theme);
 
   readonly meQuery = injectQuery(() => ({
     queryKey: ['me'],
     queryFn: () => this.userRepo.getMe(),
   }));
 
-  protected readonly username = computed(() => this.meQuery.data()?.firstName + ' ' + this.meQuery.data()?.lastName);
-  protected readonly themeMode = signal<ThemeMode>(this.getStoredTheme());
+  protected readonly username = computed(
+    () => this.meQuery.data()?.firstName + ' ' + this.meQuery.data()?.lastName,
+  );
+  protected readonly themeMode = this.theme.themeMode.asReadonly();
   protected readonly themeLabel = computed(() =>
     this.themeMode() === 'dark' ? 'Dark mode' : 'Light mode',
   );
@@ -61,10 +60,6 @@ export class ProfileMenu {
     },
   }));
 
-  constructor() {
-    this.applyTheme(this.themeMode(), false);
-  }
-
   openThumbnailDialog() {
     const user = this.meQuery.data();
     if (!user) return;
@@ -89,21 +84,6 @@ export class ProfileMenu {
   }
 
   protected toggleTheme() {
-    const nextTheme = this.themeMode() === 'dark' ? 'light' : 'dark';
-    this.applyTheme(nextTheme, true);
-  }
-
-  private applyTheme(theme: ThemeMode, persist: boolean) {
-    this.themeMode.set(theme);
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-
-    if (persist) {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
-    }
-  }
-
-  private getStoredTheme(): ThemeMode {
-    const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
-    return storedTheme === 'dark' ? 'dark' : 'light';
+    this.theme.toggleTheme();
   }
 }

@@ -25,6 +25,11 @@ export const WorkspaceStore = signalStore(
         isLoading: isLoading,
       }))
     },
+    clearWorkspace() {
+      patchState(store, () => ({
+        workspace: null,
+      }))
+    },
     getWorkspaceProjectById(projectId: number) {
       if (store.isLoading() || !store.workspace()) return undefined;
       return store.workspace()!.projects.find(p => p.id == projectId);

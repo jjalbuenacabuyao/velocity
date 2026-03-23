@@ -6,6 +6,7 @@ import { MinimalIssue, CreateIssueRequest, UpdateIssueRequest } from './issue';
 import { Status } from './status';
 import { PriorityLevel } from './priority-level';
 import { Tag, CreateTagRequest } from './tag';
+import { CreateSprintRequest, Sprint, UpdateSprintRequest } from './sprint';
 
 export type {
   User,
@@ -21,5 +22,8 @@ export type {
   PriorityLevel,
   Tag,
   CreateTagRequest,
+  Sprint,
+  CreateSprintRequest,
+  UpdateSprintRequest,
   UpdateWorklogRequest,
 };
