@@ -11,7 +11,9 @@ type IssueRemovedEvent = {
   projectId: number;
 };
 
-@Injectable()
+@Injectable({
+  providedIn: 'root',
+})
 export class RealtimeSync {
   private readonly route = inject(ActivatedRoute);
   private readonly queryClient = inject(QueryClient);

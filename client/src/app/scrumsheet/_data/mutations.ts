@@ -12,6 +12,10 @@ export class Mutations {
   private readonly queryClient = inject(QueryClient);
   private readonly queryKeyStore = inject(QueryKeys);
 
+  private invalidateWorkspaceWorkLogs() {
+    return this.queryClient.invalidateQueries({ queryKey: ['workspace-worklogs'] });
+  }
+
   addWorklogMutation(closeFn: () => void) {
     return injectMutation(() => ({
       mutationFn: (workLog: Partial<WorkLog>) => this.worklogRepo.createWorkLog(workLog),
@@ -26,6 +30,7 @@ export class Mutations {
       },
       onSettled: (_data, _error, _variables, _onMutateResult, context) => {
         context.client.invalidateQueries({ queryKey: this.queryKeyStore.workLogQueryKey() });
+        void this.invalidateWorkspaceWorkLogs();
       },
     }));
   }
@@ -44,6 +49,7 @@ export class Mutations {
       },
       onSettled: (_data, _error, _variables, _onMutateResult, context) => {
         context.client.invalidateQueries({ queryKey: this.queryKeyStore.workLogQueryKey() });
+        void this.invalidateWorkspaceWorkLogs();
       },
     }));
   }
@@ -69,6 +75,7 @@ export class Mutations {
         context.client.setQueryData(onMutateResult.queryKey, onMutateResult.prevWorkLogs);
       },
       onSettled: (_data, _error, _variables, onMutateResult, context) => {
+        void this.invalidateWorkspaceWorkLogs();
         if (!onMutateResult?.queryKey?.length) return;
         context.client.invalidateQueries({ queryKey: onMutateResult.queryKey });
       },

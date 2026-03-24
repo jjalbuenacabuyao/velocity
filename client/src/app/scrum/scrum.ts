@@ -18,13 +18,13 @@ import { MatCardModule } from '@angular/material/card';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { WorklogRepo, WorkspaceRepo } from '@core/services';
-import { QueryKeys } from '../scrumsheet/_store/query-keys';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { map } from 'rxjs';
 import { ProfileMenu } from '@_shared/profile-menu/profile-menu';
 import { NavigationToggle } from '@_shared/navigation/navigation-toggle';
 import { ScrumCalendar } from './scrum-calendar/scrum-calendar';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { RealtimeSync } from './_data/realtime-sync';
 
 @Component({
   selector: 'vel-scrum',
@@ -43,7 +43,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   ],
   templateUrl: './scrum.html',
   styleUrl: './scrum.css',
-  providers: [provideNativeDateAdapter()],
+  providers: [provideNativeDateAdapter(), RealtimeSync],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'grow h-full min-h-0 flex flex-col overflow-hidden',
@@ -51,10 +51,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 })
 export class Scrum {
   private readonly route = inject(ActivatedRoute);
-  private readonly queryKeyStore = inject(QueryKeys);
   private readonly workspaceRepo = inject(WorkspaceRepo);
   private readonly worklogRepo = inject(WorklogRepo);
   private readonly breakpointObserver = inject(BreakpointObserver);
+  private readonly realtimeSync = inject(RealtimeSync);
 
   private readonly routeWithWorkspaceId = this.route.parent ?? this.route;
   private readonly workspaceId = toSignal(
@@ -100,16 +100,8 @@ export class Scrum {
       return this.worklogRepo.getWorkspaceWorkLogs(this.workspaceId(), start, end);
     },
     enabled: this.workspaceId() > 0,
+    staleTime: 5 * 60 * 1000,
   }));
-
-  private readonly syncWorklogQueryKey = effect(() => {
-    this.queryKeyStore.setWorkLogQueryKey([
-      'workspace-worklogs',
-      this.workspaceId(),
-      this.selectedDateRange().start,
-      this.selectedDateRange().end,
-    ]);
-  });
 
   protected readonly members = computed(() =>
     [...(this.membersQuery.data() ?? [])].sort((a, b) => a.firstName.localeCompare(b.firstName)),

@@ -3,7 +3,9 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { IssueRepo, ProjectRepo, StatusRepo, TagRepo } from '@core/services';
 import { PriorityLevelRepo } from '@core/services/priority-level-repo';
 
-@Injectable()
+@Injectable({
+  providedIn: 'root',
+})
 export class Queries {
   private readonly issueRepo = inject(IssueRepo);
   private readonly projectRepo = inject(ProjectRepo);
