@@ -13,11 +13,13 @@ import { ProfileMenu } from '@_shared/profile-menu/profile-menu';
 import { SprintRepo } from '@core/services';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { Empty } from './empty/empty';
+import { MatButtonModule } from '@angular/material/button';
+import { ActiveSprintCard } from './active-sprint-card/active-sprint-card';
+import { UpcomingSprints } from './upcoming-sprints/upcoming-sprints';
 
 @Component({
   selector: 'vel-sprints',
   imports: [
-    DatePipe,
     Loader,
     MatCardModule,
     MatIconModule,
@@ -26,6 +28,9 @@ import { Empty } from './empty/empty';
     ProfileMenu,
     MatExpansionModule,
     Empty,
+    MatButtonModule,
+    ActiveSprintCard,
+    UpcomingSprints,
   ],
   templateUrl: './sprints.html',
   styleUrl: './sprints.css',
@@ -56,6 +61,8 @@ export class Sprints {
   protected readonly sprints = computed(() => this.sprintsQuery.data() ?? []);
   protected readonly isLoading = computed(() => this.sprintsQuery.isLoading());
   protected readonly hasSprints = computed(() => this.sprints().length > 0);
+  protected readonly activeSprint = computed(() => this.sprints().find(s => s.status === 'Active'))
+  protected readonly upcomingSprints = computed(() => this.sprints().filter(s => s.status === 'Upcoming'))
   protected readonly statusSummaries = computed(() => {
     const summaryMap = new Map<string, number>([
       ['Active', 0],

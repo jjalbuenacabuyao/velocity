@@ -37,7 +37,7 @@
   --color-primary-fixed: var(--mat-sys-primary-fixed);
   --color-primary-fixed-dim: var(--mat-sys-primary-fixed-dim);
   --color-scrim: var(--mat-sys-scrim);
-  --color-secondary: var(--mat-sys-secondary)
+  --color-secondary: var(--mat-sys-secondary);
   --color-secondary-container: var(--mat-sys-secondary-container);
   --color-secondary-fixed: var(--mat-sys-secondary-fixed);
   --color-secondary-fixed-dim: var(--mat-sys-secondary-fixed-dim);

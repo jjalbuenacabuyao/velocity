@@ -1,8 +1,15 @@
 <div class="flex min-h-0 flex-1 flex-col">
-  <mat-toolbar class="flex items-center gap-2">
+  <mat-toolbar class="flex items-center gap-2 p-0! pr-px!">
     <vel-navigation-toggle />
     <h2>Sprints</h2>
     <div aria-hidden="true" class="grow"></div>
+    <button 
+      matButton="filled"
+      type="button"
+    >
+      <mat-icon>add</mat-icon>
+      New
+    </button>
     <vel-profile-menu />
   </mat-toolbar>
 
@@ -15,15 +22,13 @@
   }
 
   @if (!isLoading() && hasSprints()) {
-    <mat-accordion>
-      @for (sprint of sprints(); track sprint.id) {
-        <mat-expansion-panel>
-          <mat-expansion-panel-header>
-            <mat-panel-title>{{ sprint.title }}</mat-panel-title>
-          </mat-expansion-panel-header>
-          <p>Hello</p>
-        </mat-expansion-panel>
+    <div class="flex flex-col gap-10 pt-4 w-full max-w-7xl mx-auto">
+      @if (activeSprint()) {
+        <vel-active-sprint-card [activeSprint]="activeSprint()!" />
       }
-    </mat-accordion>
+      @if (upcomingSprints()) {
+        <vel-upcoming-sprints [upcomingSprints]="upcomingSprints()!" />
+      }
+    </div>
   }
 </div>

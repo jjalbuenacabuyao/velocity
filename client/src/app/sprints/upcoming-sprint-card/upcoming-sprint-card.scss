@@ -1,0 +1,8 @@
+@use '@angular/material' as mat;
+
+:host {
+  @include mat.chips-overrides((
+    container-shape-radius: 999vw,
+    label-text-size: 0.75rem,
+  ));
+}
