@@ -14,6 +14,7 @@ using Velocity.Server.Features.Statuses;
 using Velocity.Server.Features.PriorityLevels;
 using Velocity.Server.Features.Tags;
 using Velocity.Server.Features.Sprints;
+using Velocity.Server.Features.WorkLogs.Realtime;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -65,7 +66,8 @@ builder.Services
           var path = context.HttpContext.Request.Path;
 
           if (!string.IsNullOrWhiteSpace(accessToken) &&
-            path.StartsWithSegments(IssuesHub.RoutePattern))
+            (path.StartsWithSegments(IssuesHub.RoutePattern) ||
+             path.StartsWithSegments(WorkLogsHub.RoutePattern)))
           {
             context.Token = accessToken;
           }
@@ -88,6 +90,7 @@ builder.Services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
 builder.Services.AddScoped<IProjectRepository, ProjectRepository>();
 builder.Services.AddScoped<IIssueRepository, IssueRepository>();
 builder.Services.AddScoped<IIssueRealtimeNotifier, IssueRealtimeNotifier>();
+builder.Services.AddScoped<IWorkLogRealtimeNotifier, WorkLogRealtimeNotifier>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 builder.Services.AddScoped<IPriorityLevelRepository, PriorityLevelRepository>();
 builder.Services.AddScoped<ITagRepository, TagRepository>();
@@ -104,6 +107,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHub<IssuesHub>(IssuesHub.RoutePattern);
+app.MapHub<WorkLogsHub>(WorkLogsHub.RoutePattern);
 app.UseExceptionHandler("/error");
 
 app.Run();

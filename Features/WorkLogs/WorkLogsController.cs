@@ -1,15 +1,21 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Users;
+using Velocity.Server.Features.WorkLogs.Realtime;
 
 namespace Velocity.Server.Features.WorkLogs
 {
   [ApiController]
   [Route("api/[controller]")]
-  public class WorkLogsController(IWorkLogRepository repository, IUserRepository userRepository) : ControllerBase
+  public class WorkLogsController(
+    IWorkLogRepository repository,
+    IUserRepository userRepository,
+    IWorkLogRealtimeNotifier workLogRealtimeNotifier
+  ) : ControllerBase
   {
     private readonly IWorkLogRepository _repo = repository;
     private readonly IUserRepository _userRepo = userRepository;
+    private readonly IWorkLogRealtimeNotifier _workLogRealtimeNotifier = workLogRealtimeNotifier;
 
     [HttpGet]
     [Authorize]
@@ -60,6 +66,7 @@ namespace Velocity.Server.Features.WorkLogs
         return BadRequest("StartDate cannot be greater than EndDate.");
 
       var created = await _repo.AddWorkLog(request);
+      await _workLogRealtimeNotifier.NotifyWorkLogCreated(created);
 
       return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
     }
@@ -80,6 +87,7 @@ namespace Velocity.Server.Features.WorkLogs
 
       var updated = await _repo.UpdateWorkLog(id, request, user.Id);
       if (updated == null) return NotFound();
+      await _workLogRealtimeNotifier.NotifyWorkLogUpdated(updated);
 
       return Ok(updated);
     }
@@ -100,6 +108,12 @@ namespace Velocity.Server.Features.WorkLogs
       
       var deleted = await _repo.DeleteWorkLog(id);
       if (!deleted) return NotFound();
+
+      await _workLogRealtimeNotifier.NotifyWorkLogRemoved(new WorkLogRemovedResponse
+      {
+        WorkLogId = id,
+        UserId = existingWorkLog.UserId
+      });
 
       return NoContent();
     }
