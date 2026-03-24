@@ -208,9 +208,6 @@ namespace Velocity.Server.Migrations
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("timestamp with time zone");
 
@@ -222,9 +219,12 @@ namespace Velocity.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("WorkspaceId");
 
                     b.ToTable("Sprints");
                 });
@@ -515,13 +515,13 @@ namespace Velocity.Server.Migrations
 
             modelBuilder.Entity("Velocity.Server.Models.Sprint", b =>
                 {
-                    b.HasOne("Velocity.Server.Models.Project", "Project")
-                        .WithMany("Sprints")
-                        .HasForeignKey("ProjectId")
+                    b.HasOne("Velocity.Server.Models.Workspace", "Workspace")
+                        .WithMany()
+                        .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Project");
+                    b.Navigation("Workspace");
                 });
 
             modelBuilder.Entity("Velocity.Server.Models.Status", b =>
@@ -585,8 +585,6 @@ namespace Velocity.Server.Migrations
                     b.Navigation("Issues");
 
                     b.Navigation("PriorityLevels");
-
-                    b.Navigation("Sprints");
 
                     b.Navigation("Statuses");
 

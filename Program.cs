@@ -13,6 +13,7 @@ using Velocity.Server.Features.Issues.Realtime;
 using Velocity.Server.Features.Statuses;
 using Velocity.Server.Features.PriorityLevels;
 using Velocity.Server.Features.Tags;
+using Velocity.Server.Features.Sprints;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -90,6 +91,7 @@ builder.Services.AddScoped<IIssueRealtimeNotifier, IssueRealtimeNotifier>();
 builder.Services.AddScoped<IStatusRepository, StatusRepository>();
 builder.Services.AddScoped<IPriorityLevelRepository, PriorityLevelRepository>();
 builder.Services.AddScoped<ITagRepository, TagRepository>();
+builder.Services.AddScoped<ISprintRepository, SprintRepository>();
 
 builder.Services.AddControllers();
 builder.Services.AddSignalR();

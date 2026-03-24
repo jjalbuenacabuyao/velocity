@@ -8,7 +8,8 @@ namespace Velocity.Server.Models
     public required DateTime StartDate { get; set; }
     public required DateTime EndDate { get; set; }
     public required string Status { get; set; } // Active, Upcoming, or Completed
-    public required Project Project { get; set; }
+    public required int WorkspaceId { get; set; }
+    public Workspace? Workspace { get; set; }
     public ICollection<Issue> Issues { get; set; } = [];
   }
 }

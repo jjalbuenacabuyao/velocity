@@ -13,7 +13,6 @@ namespace Velocity.Server.Models
     public Workspace? Workspace { get; set; }
     public ICollection<User> Members { get; set; } = [];
     public ICollection<Issue> Issues { get; set; } = [];
-    public ICollection<Sprint> Sprints { get; set; } = [];
     public ICollection<Status> Statuses { get; set; } = [];
     public ICollection<PriorityLevel> PriorityLevels { get; set; } = [];
     public ICollection<Tag> Tags { get; set; } = [];
