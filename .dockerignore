@@ -1,9 +1,0 @@
-.git
-.gitignore
-.env
-.vs
-.vscode
-bin
-obj
-Dockerfile*
-README.md

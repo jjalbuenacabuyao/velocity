@@ -15,53 +15,27 @@ using Velocity.Server.Features.PriorityLevels;
 using Velocity.Server.Features.Tags;
 using Velocity.Server.Features.Sprints;
 using Velocity.Server.Features.WorkLogs.Realtime;
-using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
 IssueMappings.Register();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-  ?? throw new InvalidOperationException("Missing configuration: ConnectionStrings:DefaultConnection");
-
 builder.Services.AddDbContext<DataContext>(
-  options => options.UseNpgsql(connectionString)
+  options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
 );
-
-var configuredCorsOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins")
-  .Get<string[]>()
-  ?.Where(origin => !string.IsNullOrWhiteSpace(origin))
-  .Distinct(StringComparer.OrdinalIgnoreCase)
-  .ToArray() ?? [];
-
-var allowedCorsOrigins = configuredCorsOrigins.Length > 0
-  ? configuredCorsOrigins
-  : builder.Environment.IsDevelopment()
-      ? ["http://localhost:4200"]
-      : [];
 
 builder.Services.AddCors(options =>
 {
-  options.AddPolicy("app", policy =>
-  {
-    if (allowedCorsOrigins.Length > 0)
-    {
-      policy.WithOrigins(allowedCorsOrigins)
+  options.AddPolicy("dev", policy =>
+      policy.WithOrigins("http://localhost:4200")
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials();
-
-      return;
-    }
-
-    policy.AllowAnyHeader()
-          .AllowAnyMethod();
-  });
+            .AllowCredentials());
 });
 
 var supabaseSection = builder.Configuration.GetSection("Supabase");
 var issuer = supabaseSection["Issuer"];
-var audience = supabaseSection["Audience"] ?? "authenticated";
+var audience = supabaseSection["Audience"];
 if (string.IsNullOrWhiteSpace(issuer))
   throw new InvalidOperationException("Missing configuration: Supabase:Issuer");
 builder.Services
@@ -123,68 +97,17 @@ builder.Services.AddScoped<ITagRepository, TagRepository>();
 builder.Services.AddScoped<ISprintRepository, SprintRepository>();
 
 builder.Services.AddControllers();
-builder.Services.AddHealthChecks();
 builder.Services.AddSignalR();
-builder.Services.Configure<ForwardedHeadersOptions>(options =>
-{
-  options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-
-  if (builder.Configuration.GetValue<bool>("ForwardedHeaders:TrustAllProxies"))
-  {
-    options.KnownIPNetworks.Clear();
-    options.KnownProxies.Clear();
-  }
-});
 
 var app = builder.Build();
 
-if (builder.Configuration.GetValue("ForwardedHeaders:Enabled", true))
-  app.UseForwardedHeaders();
-
-if (!app.Environment.IsDevelopment() && allowedCorsOrigins.Length == 0)
-{
-  app.Logger.LogWarning(
-    "No CORS origins were configured for this environment. Browser clients from other origins will be blocked.");
-}
-
-if (builder.Configuration.GetValue<bool>("Deployment:ApplyMigrationsOnStartup"))
-{
-  var migrationLogger = app.Services.GetRequiredService<ILoggerFactory>().CreateLogger("DatabaseMigration");
-  var migrationMaxAttempts = Math.Max(1, builder.Configuration.GetValue("Deployment:MigrationMaxAttempts", 10));
-  var migrationRetryDelay = TimeSpan.FromSeconds(
-    Math.Max(1, builder.Configuration.GetValue("Deployment:MigrationRetryDelaySeconds", 5)));
-
-  for (var attempt = 1; attempt <= migrationMaxAttempts; attempt++)
-  {
-    try
-    {
-      using var scope = app.Services.CreateScope();
-      var dbContext = scope.ServiceProvider.GetRequiredService<DataContext>();
-      await dbContext.Database.MigrateAsync();
-      migrationLogger.LogInformation("Database migrations applied successfully on attempt {Attempt}.", attempt);
-      break;
-    }
-    catch (Exception ex) when (attempt < migrationMaxAttempts)
-    {
-      migrationLogger.LogWarning(
-        ex,
-        "Database migration attempt {Attempt} of {MaxAttempts} failed. Retrying in {DelaySeconds} seconds.",
-        attempt,
-        migrationMaxAttempts,
-        migrationRetryDelay.TotalSeconds);
-      await Task.Delay(migrationRetryDelay);
-    }
-  }
-}
-
-app.UseExceptionHandler("/error");
+app.UseCors("dev");
 app.UseRouting();
-app.UseCors("app");
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapHealthChecks("/health");
 app.MapControllers();
 app.MapHub<IssuesHub>(IssuesHub.RoutePattern);
 app.MapHub<WorkLogsHub>(WorkLogsHub.RoutePattern);
+app.UseExceptionHandler("/error");
 
 app.Run();
