@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { apiUrl } from '@core/config/app-config';
 import { UpdateWorklogRequest, WorkLog } from '@core/types';
 import { lastValueFrom } from 'rxjs';
 
@@ -11,7 +12,7 @@ export class WorklogRepo {
 
   getMyWorkLogs(startDate: string, endDate: string) {
     return lastValueFrom(
-      this.http.get<WorkLog[]>('/api/worklogs', {
+      this.http.get<WorkLog[]>(apiUrl('/api/worklogs'), {
         params: {
           startDate,
           endDate,
@@ -22,7 +23,7 @@ export class WorklogRepo {
 
   getWorkspaceWorkLogs(workspaceId: number, startDate: string, endDate: string) {
     return lastValueFrom(
-      this.http.get<WorkLog[]>(`/api/workspaces/${workspaceId}/worklogs`, {
+      this.http.get<WorkLog[]>(apiUrl(`/api/workspaces/${workspaceId}/worklogs`), {
         params: {
           startDate,
           endDate,
@@ -32,14 +33,14 @@ export class WorklogRepo {
   }
 
   createWorkLog(workLog: Partial<WorkLog>) {
-    return lastValueFrom(this.http.post<WorkLog>('/api/worklogs', workLog));
+    return lastValueFrom(this.http.post<WorkLog>(apiUrl('/api/worklogs'), workLog));
   }
 
   updateWorkLog(workLogId: number, request: UpdateWorklogRequest) {
-    return lastValueFrom(this.http.put<WorkLog>(`/api/worklogs/${workLogId}`, request));
+    return lastValueFrom(this.http.put<WorkLog>(apiUrl(`/api/worklogs/${workLogId}`), request));
   }
 
   deleteWorkLog(workLogId: number) {
-    return lastValueFrom(this.http.delete(`/api/worklogs/${workLogId}`));
+    return lastValueFrom(this.http.delete(apiUrl(`/api/worklogs/${workLogId}`)));
   }
 }

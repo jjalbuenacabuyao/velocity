@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { apiUrl } from '@core/config/app-config';
 import { lastValueFrom } from 'rxjs';
 import { CreateTagRequest, Tag } from '../types';
 
@@ -11,7 +12,7 @@ export class TagRepo {
 
   getTagById(id: number, projectId: number) {
     return lastValueFrom(
-      this.http.get<Tag>(`/api/tags/${id}`, {
+      this.http.get<Tag>(apiUrl(`/api/tags/${id}`), {
         params: {
           projectId,
         },
@@ -21,7 +22,7 @@ export class TagRepo {
 
   getTagsByProjectId(projectId: number) {
     return lastValueFrom(
-      this.http.get<Tag[]>('/api/tags', {
+      this.http.get<Tag[]>(apiUrl('/api/tags'), {
         params: {
           projectId,
         },
@@ -30,6 +31,6 @@ export class TagRepo {
   }
 
   createTag(request: CreateTagRequest) {
-    return lastValueFrom(this.http.post<Tag>('/api/tags', request));
+    return lastValueFrom(this.http.post<Tag>(apiUrl('/api/tags'), request));
   }
 }

@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
+import { apiUrl } from '@core/config/app-config';
 import { lastValueFrom } from 'rxjs';
 import { CreateSprintRequest, Sprint, UpdateSprintRequest } from '../types';
 
@@ -11,7 +12,7 @@ export class SprintRepo {
 
   getSprintsByWorkspaceId(workspaceId: number) {
     return lastValueFrom(
-      this.http.get<Sprint[]>('/api/sprints', {
+      this.http.get<Sprint[]>(apiUrl('/api/sprints'), {
         params: {
           workspaceId,
         },
@@ -21,7 +22,7 @@ export class SprintRepo {
 
   getSprintById(sprintId: number, workspaceId: number) {
     return lastValueFrom(
-      this.http.get<Sprint>(`/api/sprints/${sprintId}`, {
+      this.http.get<Sprint>(apiUrl(`/api/sprints/${sprintId}`), {
         params: {
           workspaceId,
         },
@@ -30,12 +31,12 @@ export class SprintRepo {
   }
 
   createSprint(request: CreateSprintRequest) {
-    return lastValueFrom(this.http.post<Sprint>('/api/sprints', request));
+    return lastValueFrom(this.http.post<Sprint>(apiUrl('/api/sprints'), request));
   }
 
   updateSprint(sprintId: number, workspaceId: number, request: UpdateSprintRequest) {
     return lastValueFrom(
-      this.http.put<Sprint>(`/api/sprints/${sprintId}`, request, {
+      this.http.put<Sprint>(apiUrl(`/api/sprints/${sprintId}`), request, {
         params: {
           workspaceId,
         },
@@ -45,7 +46,7 @@ export class SprintRepo {
 
   deleteSprint(sprintId: number, workspaceId: number) {
     return lastValueFrom(
-      this.http.delete<void>(`/api/sprints/${sprintId}`, {
+      this.http.delete<void>(apiUrl(`/api/sprints/${sprintId}`), {
         params: {
           workspaceId,
         },

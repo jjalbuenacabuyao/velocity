@@ -2,9 +2,12 @@
   "name": "velocity",
   "version": "0.0.0",
   "scripts": {
+    "prestart": "node scripts/write-runtime-config.mjs",
     "ng": "ng",
     "start": "ng serve",
+    "prebuild": "node scripts/write-runtime-config.mjs",
     "build": "ng build",
+    "prewatch": "node scripts/write-runtime-config.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },

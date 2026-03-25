@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { QueryClient } from '@tanstack/angular-query-experimental';
 import { MinimalIssue } from '@core/types';
 import supabase from '@core/auth/supabase';
+import { hubUrl } from '@core/config/app-config';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { QueryKeys } from '../_store/query-keys';
 
@@ -26,7 +27,7 @@ export class RealtimeSync {
     if (!Number.isFinite(this.projectId) || !issuesQueryKey.length) return;
 
     const connection = new HubConnectionBuilder()
-      .withUrl('/hubs/issues', {
+      .withUrl(hubUrl('/hubs/issues'), {
         accessTokenFactory: async () => {
           const { data } = await supabase.auth.getSession();
           return data.session?.access_token ?? '';

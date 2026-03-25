@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { environment } from '../../../environments/environment.development';
+import { appConfig } from '@core/config/app-config';
 
-const supabase = createClient(environment.supabaseUrl, environment.publishableDefaultKey);
+const supabase = createClient(appConfig.supabaseUrl, appConfig.supabasePublishableKey);
 export default supabase;

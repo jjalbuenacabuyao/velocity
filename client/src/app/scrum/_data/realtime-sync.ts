@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { QueryClient } from '@tanstack/angular-query-experimental';
 import supabase from '@core/auth/supabase';
+import { hubUrl } from '@core/config/app-config';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
 import { map } from 'rxjs';
 
@@ -24,7 +25,7 @@ export class RealtimeSync {
     if (!Number.isFinite(workspaceId) || workspaceId <= 0) return;
 
     const connection = new HubConnectionBuilder()
-      .withUrl('/hubs/worklogs', {
+      .withUrl(hubUrl('/hubs/worklogs'), {
         accessTokenFactory: async () => {
           const { data } = await supabase.auth.getSession();
           return data.session?.access_token ?? '';
