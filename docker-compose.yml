@@ -1,0 +1,45 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: velocity-server:latest
+    container_name: velocity-server
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: ${ASPNETCORE_URLS:-http://+:8080}
+      Database__Host: ${Database__Host:-db}
+      Database__Port: ${Database__Port:-5432}
+      Database__Name: ${Database__Name:-${POSTGRES_DB:-velocity}}
+      Database__Username: ${Database__Username:-${POSTGRES_USER:-postgres}}
+      Database__Password: ${Database__Password:-${POSTGRES_PASSWORD:-postgres}}
+      Database__SslMode: ${Database__SslMode:-}
+      Database__ApplyMigrationsOnStartup: ${Database__ApplyMigrationsOnStartup:-true}
+      Supabase__Issuer: ${Supabase__Issuer}
+      Supabase__Audience: ${Supabase__Audience:-authenticated}
+      Cors__AllowedOrigins__0: ${Cors__AllowedOrigins__0:-https://your-frontend.example.com}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    container_name: velocity-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-velocity}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-velocity}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  postgres_data:

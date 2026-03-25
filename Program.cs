@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Velocity.Server.Features.WorkLogs;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Velocity.Server.Features.Users;
 using Velocity.Server.Features.Workspaces;
@@ -20,17 +22,36 @@ var builder = WebApplication.CreateBuilder(args);
 
 IssueMappings.Register();
 
+var connectionString = GetConnectionString(builder.Configuration);
+if (string.IsNullOrWhiteSpace(connectionString))
+  throw new InvalidOperationException("Missing database configuration. Set ConnectionStrings:DefaultConnection or Database:Host/Name/Username/Password.");
+
+var allowedCorsOrigins = builder.Configuration
+  .GetSection("Cors:AllowedOrigins")
+  .Get<string[]>()?
+  .Where(origin => !string.IsNullOrWhiteSpace(origin))
+  .ToArray() ?? [];
+
 builder.Services.AddDbContext<DataContext>(
-  options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))
+  options => options.UseNpgsql(connectionString)
 );
 
 builder.Services.AddCors(options =>
 {
-  options.AddPolicy("dev", policy =>
-      policy.WithOrigins("http://localhost:4200")
+  options.AddPolicy("app", policy =>
+  {
+    var corsOrigins = allowedCorsOrigins;
+    if (corsOrigins.Length == 0 && builder.Environment.IsDevelopment())
+      corsOrigins = ["http://localhost:4200"];
+
+    if (corsOrigins.Length > 0)
+    {
+      policy.WithOrigins(corsOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod()
-            .AllowCredentials());
+            .AllowCredentials();
+    }
+  });
 });
 
 var supabaseSection = builder.Configuration.GetSection("Supabase");
@@ -98,16 +119,63 @@ builder.Services.AddScoped<ISprintRepository, SprintRepository>();
 
 builder.Services.AddControllers();
 builder.Services.AddSignalR();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+  options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+  options.KnownIPNetworks.Clear();
+  options.KnownProxies.Clear();
+});
 
 var app = builder.Build();
 
-app.UseCors("dev");
+if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+  using var scope = app.Services.CreateScope();
+  var dbContext = scope.ServiceProvider.GetRequiredService<DataContext>();
+  dbContext.Database.Migrate();
+}
+
+app.UseForwardedHeaders();
+app.UseExceptionHandler("/error");
 app.UseRouting();
+app.UseCors("app");
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 app.MapControllers();
 app.MapHub<IssuesHub>(IssuesHub.RoutePattern);
 app.MapHub<WorkLogsHub>(WorkLogsHub.RoutePattern);
-app.UseExceptionHandler("/error");
 
 app.Run();
+
+static string? GetConnectionString(IConfiguration configuration)
+{
+  var configuredConnectionString = configuration.GetConnectionString("DefaultConnection");
+  if (!string.IsNullOrWhiteSpace(configuredConnectionString))
+    return configuredConnectionString;
+
+  var databaseSection = configuration.GetSection("Database");
+  var host = databaseSection["Host"];
+  var database = databaseSection["Name"];
+  var username = databaseSection["Username"];
+  var password = databaseSection["Password"];
+
+  if (new[] { host, database, username, password }.Any(string.IsNullOrWhiteSpace))
+    return null;
+
+  var builder = new NpgsqlConnectionStringBuilder
+  {
+    Host = host,
+    Database = database,
+    Username = username,
+    Password = password
+  };
+
+  if (int.TryParse(databaseSection["Port"], out var port))
+    builder.Port = port;
+
+  if (Enum.TryParse<SslMode>(databaseSection["SslMode"], true, out var sslMode))
+    builder.SslMode = sslMode;
+
+  return builder.ConnectionString;
+}
