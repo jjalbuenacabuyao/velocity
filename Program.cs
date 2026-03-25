@@ -44,6 +44,16 @@ builder.Services.AddCors(options =>
     if (corsOrigins.Length == 0 && builder.Environment.IsDevelopment())
       corsOrigins = ["http://localhost:4200"];
 
+    if (corsOrigins.Contains("*"))
+    {
+      policy.SetIsOriginAllowed(_ => true)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+
+      return;
+    }
+
     if (corsOrigins.Length > 0)
     {
       policy.WithOrigins(corsOrigins)
