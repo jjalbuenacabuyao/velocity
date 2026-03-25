@@ -21,8 +21,6 @@ The API will be available on `http://localhost:${APP_PORT}` and the container ex
 The service now supports these deployment-oriented settings through `appsettings` or environment variables:
 
 - `ConnectionStrings__DefaultConnection`
-- `POSTGRES_HOST`
-- `POSTGRES_PORT`
 - `Supabase__Issuer`
 - `Supabase__Audience`
 - `Cors__AllowedOrigins__0` (add more origins with `__1`, `__2`, and so on)
