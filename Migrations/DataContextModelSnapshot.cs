@@ -319,15 +319,10 @@ namespace Velocity.Server.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int?>("TeamId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Thumbnail")
                         .HasColumnType("text");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("TeamId");
 
                     b.ToTable("Users");
                 });
@@ -557,13 +552,6 @@ namespace Velocity.Server.Migrations
                     b.Navigation("Workspace");
                 });
 
-            modelBuilder.Entity("Velocity.Server.Models.User", b =>
-                {
-                    b.HasOne("Velocity.Server.Models.Team", null)
-                        .WithMany("Users")
-                        .HasForeignKey("TeamId");
-                });
-
             modelBuilder.Entity("Velocity.Server.Models.WorkLog", b =>
                 {
                     b.HasOne("Velocity.Server.Models.User", "User")
@@ -602,11 +590,6 @@ namespace Velocity.Server.Migrations
                 });
 
             modelBuilder.Entity("Velocity.Server.Models.Team", b =>
-                {
-                    b.Navigation("Users");
-                });
-
-            modelBuilder.Entity("Velocity.Server.Models.User", b =>
                 {
                     b.Navigation("WorkLogs");
                 });
