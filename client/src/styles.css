@@ -308,6 +308,13 @@
   background: var(--mat-sys-surface-container) !important;
 }
 
+.fc .fc-event-main,
+.fc .fc-event {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  border-radius: 8px;
+}
+
 /* Shared editor defaults */
 .vel-editor p {
   margin: 0 0 0.75rem;

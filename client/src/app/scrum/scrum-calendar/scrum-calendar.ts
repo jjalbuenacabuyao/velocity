@@ -19,8 +19,11 @@ import { CalendarOptions, EventInput } from '@fullcalendar/core';
 import { EventImpl } from '@fullcalendar/core/internal';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import timeGridPlugin from '@fullcalendar/timegrid';
+import { UserRepo } from '@core/services';
+import { injectQuery } from '@tanstack/angular-query-experimental';
 import { WorklogPopover } from '@_shared/worklog-popover/worklog-popover';
 import {
+  WORKLOG_POPOVER_CAN_MANAGE,
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
   WorklogPopoverCloseResult,
@@ -57,6 +60,7 @@ const POPOVER_POSITIONS: ConnectedPosition[] = [
 export class ScrumCalendar {
   private readonly overlay = inject(Overlay);
   private readonly injector = inject(Injector);
+  private readonly userRepo = inject(UserRepo);
   private overlayRef: OverlayRef | null = null;
   private popoverPositionStrategy: FlexibleConnectedPositionStrategy | null = null;
   private activePopoverEventId: string | null = null;
@@ -65,6 +69,10 @@ export class ScrumCalendar {
   readonly members = input<User[]>([]);
   readonly workLogs = input<WorkLog[]>([]);
   readonly isLoading = input(false);
+  private readonly meQuery = injectQuery(() => ({
+    queryKey: ['me'],
+    queryFn: () => this.userRepo.getMe(),
+  }));
 
   protected readonly calendarRenderKey = computed(() =>
     this.memberColumns()
@@ -117,6 +125,7 @@ export class ScrumCalendar {
             id: workLog.id,
             description: workLog.description,
             memberName: `${column.member.firstName} ${column.member.lastName}`.trim(),
+            userId: workLog.userId,
           },
         },
       ];
@@ -159,9 +168,14 @@ export class ScrumCalendar {
   });
 
   protected openWorkLogDetailsPopover(event: EventImpl, sourceElement: HTMLElement) {
+    const canManage = this.meQuery.data()?.id === event.extendedProps['userId'];
+
     this.openPopover(
       sourceElement,
-      [{ provide: WORKLOG_POPOVER_DATA, useValue: event }],
+      [
+        { provide: WORKLOG_POPOVER_DATA, useValue: event },
+        { provide: WORKLOG_POPOVER_CAN_MANAGE, useValue: canManage },
+      ],
       String(event.id),
     );
   }

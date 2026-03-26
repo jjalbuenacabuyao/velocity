@@ -1,4 +1,4 @@
-<div class="shadow-level2 rounded-corner-extra-large bg-surface-container-highest p-6 flex flex-col gap-1 min-w-[64ch] max-w-prose">
+<div class="shadow-level2 rounded-corner-extra-large bg-surface-container p-6 flex flex-col gap-1 min-w-[64ch] max-w-prose">
   <div class="flex flex-row-reverse items-center justify-start gap-1">
     <button
       matIconButton
@@ -10,18 +10,20 @@
     >
       <mat-icon>close</mat-icon>
     </button>
-    <button
-      matIconButton
-      type="button"
-      aria-label="Delete work log"
-      matTooltip="Delete"
-      matTooltipShowDelay="500"
-      [disabled]="mutation.isPending()"
-      (click)="deleteWorkLog()"
-    >
-      <mat-icon>delete</mat-icon>
-    </button>
-    @if (editWorklog) {
+    @if (canManage) {
+      <button
+        matIconButton
+        type="button"
+        aria-label="Delete work log"
+        matTooltip="Delete"
+        matTooltipShowDelay="500"
+        [disabled]="mutation.isPending()"
+        (click)="deleteWorkLog()"
+      >
+        <mat-icon>delete</mat-icon>
+      </button>
+    }
+    @if (canManage && editWorklog) {
       <button
         matIconButton
         type="button"

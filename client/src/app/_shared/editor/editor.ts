@@ -32,6 +32,9 @@ import { EditLinkDialog, EditLinkDialogResult } from './edit-link-dialog/edit-li
   templateUrl: './editor.html',
   styleUrl: './editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'bg-surface-container rounded-sm border-2 border-transparent focus-within:border-primary',
+  },
 })
 export class Editor implements AfterViewInit, OnDestroy {
   protected readonly editableRef = viewChild<ElementRef<HTMLDivElement>>('editable');
@@ -123,7 +126,9 @@ export class Editor implements AfterViewInit, OnDestroy {
     this.refreshActiveStates();
   }
 
-  protected isActive(action: 'bold' | 'italic' | 'underline' | 'orderedList' | 'unorderedList' | 'link') {
+  protected isActive(
+    action: 'bold' | 'italic' | 'underline' | 'orderedList' | 'unorderedList' | 'link',
+  ) {
     return this.activeStates()[action];
   }
 
@@ -206,8 +211,16 @@ export class Editor implements AfterViewInit, OnDestroy {
     return !!this.findSelectedLink(selection);
   }
 
-  private captureEditorSelectionRange(selection: Selection | null, linkToReplace: HTMLAnchorElement | null) {
-    if (linkToReplace && selection && selection.rangeCount > 0 && selection.getRangeAt(0).collapsed) {
+  private captureEditorSelectionRange(
+    selection: Selection | null,
+    linkToReplace: HTMLAnchorElement | null,
+  ) {
+    if (
+      linkToReplace &&
+      selection &&
+      selection.rangeCount > 0 &&
+      selection.getRangeAt(0).collapsed
+    ) {
       const linkRange = document.createRange();
       linkRange.selectNode(linkToReplace);
       return linkRange;
@@ -263,7 +276,9 @@ export class Editor implements AfterViewInit, OnDestroy {
     if (!anchorNode) return null;
 
     const anchorElement =
-      anchorNode.nodeType === Node.ELEMENT_NODE ? (anchorNode as Element) : anchorNode.parentElement;
+      anchorNode.nodeType === Node.ELEMENT_NODE
+        ? (anchorNode as Element)
+        : anchorNode.parentElement;
     if (!anchorElement) return null;
 
     const link = anchorElement.closest('a');

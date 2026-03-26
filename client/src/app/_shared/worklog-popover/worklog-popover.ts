@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import {
+  WORKLOG_POPOVER_CAN_MANAGE,
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
   WORKLOG_POPOVER_EDIT,
@@ -21,6 +22,7 @@ export class WorklogPopover {
   readonly event = inject(WORKLOG_POPOVER_DATA);
   readonly close = inject(WORKLOG_POPOVER_CLOSE);
   readonly editWorklog = inject(WORKLOG_POPOVER_EDIT, { optional: true });
+  readonly canManage = inject(WORKLOG_POPOVER_CAN_MANAGE, { optional: true }) ?? true;
   private readonly mutations = inject(Mutations);
 
   readonly mutation = this.mutations.deleteWorklogMutation(() => this.close({ action: 'save' }))

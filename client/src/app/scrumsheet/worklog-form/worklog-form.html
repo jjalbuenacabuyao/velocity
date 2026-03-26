@@ -1,7 +1,7 @@
 <form 
   cdkTrapFocus
   cdkTrapFocusAutoCapture
-  class="shadow-level2 rounded-corner-extra-large p-6 flex flex-col gap-4 bg-surface-container-lowest lg:min-w-lg max-w-lg"
+  class="shadow-level2 rounded-corner-extra-large p-6 flex flex-col gap-4 bg-surface dark:bg-surface-container lg:min-w-lg max-w-lg"
   (submit)="save($event)"
 >
   <div class="flex justify-between items-center">
@@ -87,6 +87,7 @@
       <mat-icon class="thin">sort</mat-icon>
       <vel-editor
         placeholder="Add worklog details"
+        class="bg-surface-container-high"
         [html]="workLogModel().description"
         (htmlChange)="updateDescription($event)"
       />

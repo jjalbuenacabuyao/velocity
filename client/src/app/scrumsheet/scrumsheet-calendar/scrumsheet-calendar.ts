@@ -26,6 +26,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import {
   WORKLOG_FORM_DATA,
   WORKLOG_FORM_UPDATE,
+  WORKLOG_POPOVER_CAN_MANAGE,
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
   WORKLOG_POPOVER_EDIT,
@@ -270,6 +271,7 @@ export class ScrumsheetCalendar implements AfterViewInit {
       WorklogPopover,
       [
         { provide: WORKLOG_POPOVER_DATA, useValue: event },
+        { provide: WORKLOG_POPOVER_CAN_MANAGE, useValue: true },
         { provide: WORKLOG_POPOVER_EDIT, useValue: editWorklog },
       ],
       undefined,
