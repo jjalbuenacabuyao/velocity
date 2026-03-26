@@ -277,28 +277,6 @@ namespace Velocity.Server.Migrations
                     b.ToTable("Tags");
                 });
 
-            modelBuilder.Entity("Velocity.Server.Models.Team", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("integer");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<int>("WorkspaceId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("WorkspaceId");
-
-                    b.ToTable("Teams");
-                });
-
             modelBuilder.Entity("Velocity.Server.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -541,17 +519,6 @@ namespace Velocity.Server.Migrations
                     b.Navigation("Project");
                 });
 
-            modelBuilder.Entity("Velocity.Server.Models.Team", b =>
-                {
-                    b.HasOne("Velocity.Server.Models.Workspace", "Workspace")
-                        .WithMany("Teams")
-                        .HasForeignKey("WorkspaceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Workspace");
-                });
-
             modelBuilder.Entity("Velocity.Server.Models.WorkLog", b =>
                 {
                     b.HasOne("Velocity.Server.Models.User", "User")
@@ -589,7 +556,7 @@ namespace Velocity.Server.Migrations
                     b.Navigation("Issues");
                 });
 
-            modelBuilder.Entity("Velocity.Server.Models.Team", b =>
+            modelBuilder.Entity("Velocity.Server.Models.User", b =>
                 {
                     b.Navigation("WorkLogs");
                 });
@@ -597,8 +564,6 @@ namespace Velocity.Server.Migrations
             modelBuilder.Entity("Velocity.Server.Models.Workspace", b =>
                 {
                     b.Navigation("Projects");
-
-                    b.Navigation("Teams");
                 });
 #pragma warning restore 612, 618
         }
