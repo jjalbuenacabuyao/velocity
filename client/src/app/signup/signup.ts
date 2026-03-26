@@ -79,8 +79,7 @@ export class Signup {
 
     if (error) return;
 
-    this.mutation.mutate()
-    if (this.mutation.error()) return;
+    await this.mutation.mutateAsync();
 
     this.router.navigate(['/login']);
   }
