@@ -118,10 +118,12 @@ export class ScrumsheetCalendar implements AfterViewInit {
       title: w.title,
       start: w.startDate,
       end: w.endDate,
-      allDay: false,
+      allDay: w.isAllDay,
       extendedProps: {
         id: w.id,
         description: w.description,
+        savedStartDate: w.startDate,
+        savedEndDate: w.endDate,
       },
     }));
 
@@ -259,6 +261,7 @@ export class ScrumsheetCalendar implements AfterViewInit {
         title: event.title,
         start: event.startStr || event.start?.toISOString(),
         end: event.endStr || event.end?.toISOString(),
+        allDay: event.allDay,
         extendedProps: { ...event.extendedProps },
       };
 
@@ -282,7 +285,13 @@ export class ScrumsheetCalendar implements AfterViewInit {
   openWorkLogFormPopover(workLog: EventInput, sourceElement: HTMLElement) {
     const id = String(workLog.id);
 
-    const updateDraft = (patch: { id: string; title?: string; start?: string; end?: string }) => {
+    const updateDraft = (patch: {
+      id: string;
+      title?: string;
+      start?: string;
+      end?: string;
+      isAllDay?: boolean;
+    }) => {
       // Update the draft array (this drives your computed events)
       this.draftWorkLogs.update((prev) =>
         prev.map((e) => {
@@ -292,6 +301,7 @@ export class ScrumsheetCalendar implements AfterViewInit {
             title: patch.title ?? e.title,
             start: patch.start ?? e.start,
             end: patch.end ?? e.end,
+            allDay: patch.isAllDay ?? e.allDay,
           };
         }),
       );
@@ -305,10 +315,11 @@ export class ScrumsheetCalendar implements AfterViewInit {
       if (!live) return;
 
       if (patch.title != null) live.setProp('title', patch.title);
-      if (patch.start != null || patch.end != null) {
+      if (patch.start != null || patch.end != null || patch.isAllDay != null) {
         live.setDates(
           (patch.start ?? live.start?.toISOString() ?? '') as string,
           (patch.end ?? live.end?.toISOString() ?? '') as string,
+          { allDay: patch.isAllDay ?? live.allDay },
         );
       }
     };

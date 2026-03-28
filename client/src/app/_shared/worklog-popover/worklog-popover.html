@@ -39,8 +39,10 @@
   <h2 class="headline-small">{{ event.title }}</h2>
   <div class="flex items-center gap-2 text-on-surface-variant">
     <p>{{ event.start?.toISOString() | date:'EEEE, MMMM d' }}</p>
-    <span>⋅</span>
-    <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
+    @if (!event.allDay) {
+      <span>⋅</span>
+      <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
+    }
   </div>
   @if (event.extendedProps["description"]) {
     <div

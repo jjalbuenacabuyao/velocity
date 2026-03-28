@@ -2,7 +2,7 @@
   #trigger="cdkOverlayOrigin"
   type="button"
   cdkOverlayOrigin
-  class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition border border-outline-variant hover:bg-surface-container-high"
+  class="flex w-full items-center gap-3 rounded-full px-3 py-2.5 text-left transition border border-outline-variant hover:bg-surface-container-high"
   aria-haspopup="dialog"
   aria-label="Switch workspace"
   matTooltip="Switch workspace"
@@ -15,6 +15,7 @@
   <span class="min-w-0 grow">
     <span class="block truncate text-sm font-medium">{{ workspaceTitle() }}</span>
   </span>
+  <mat-icon>arrow_drop_down</mat-icon>
 </button>
 
 <ng-template

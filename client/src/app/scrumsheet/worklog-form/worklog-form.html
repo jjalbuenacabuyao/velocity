@@ -92,6 +92,12 @@
         (htmlChange)="updateDescription($event)"
       />
     </div>
+    <mat-checkbox 
+      class="ml-7" 
+      [formField]="workLogForm.isAllDay"
+    >
+      All day
+    </mat-checkbox>
   </div>
   <div class="flex items-center gap-2 justify-end">
     <button type="button" matButton (click)="cancel()">Cancel</button>

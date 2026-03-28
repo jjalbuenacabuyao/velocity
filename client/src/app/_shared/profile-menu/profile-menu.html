@@ -1,9 +1,11 @@
 <button
   type="button"
   matIconButton
-  class="outline! outline-outline!"
   matTooltip="Profile"
   aria-label="Open profile menu"
+  [class]="{
+    'outline! outline-outline!': meQuery.data()?.thumbnail
+  }"
   [matMenuTriggerFor]="profileMenu"
 >
   @if (meQuery.data()?.thumbnail) {
@@ -13,7 +15,7 @@
       [src]="meQuery.data()!.thumbnail"
     />
   } @else {
-    <mat-icon>account_circle</mat-icon>
+    <mat-icon class="scale-150! thin">account_circle</mat-icon>
   }
 </button>
 
@@ -26,7 +28,7 @@
         [src]="meQuery.data()!.thumbnail"
       />
     } @else {
-      <mat-icon>account_circle</mat-icon>
+      <mat-icon class="scale-175! thin">account_circle</mat-icon>
     }
     <div class="flex flex-col">
       <span class="text-body-medium-size">{{ username() }}</span>

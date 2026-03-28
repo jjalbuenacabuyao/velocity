@@ -120,7 +120,7 @@ export class ScrumCalendar {
           title: workLog.title,
           start: this.withColumnDate(clippedRange.start, column.date).toISOString(),
           end: this.withColumnDate(clippedRange.end, column.date).toISOString(),
-          allDay: false,
+          allDay: workLog.isAllDay,
           extendedProps: {
             id: workLog.id,
             description: workLog.description,
@@ -144,7 +144,6 @@ export class ScrumCalendar {
       plugins: [timeGridPlugin],
       headerToolbar: false,
       height: '100%',
-      allDaySlot: false,
       nowIndicator: false,
       weekends: true,
       eventOrder: 'start,-duration,title',

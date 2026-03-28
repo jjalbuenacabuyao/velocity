@@ -12,6 +12,7 @@ export type WorklogDraftPatch = {
   title?: string;
   start?: string; // ISO
   end?: string; // ISO
+  isAllDay?: boolean;
 };
 
 export const WORKLOG_POPOVER_DATA = new InjectionToken<EventImpl>('WORKLOG_POPOVER_DATA');

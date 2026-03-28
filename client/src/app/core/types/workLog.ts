@@ -4,6 +4,7 @@ export type WorkLog = {
   startDate: string;
   endDate: string;
   description: string;
+  isAllDay: boolean;
   userId: number;
 };
 

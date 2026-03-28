@@ -23,6 +23,15 @@ import { MatTimepickerModule } from '@angular/material/timepicker';
 import { form, FormField, required, validate } from '@angular/forms/signals';
 import { A11yModule } from '@angular/cdk/a11y';
 import { Mutations } from '../_data/mutations';
+import { MatCheckboxModule } from '@angular/material/checkbox';
+import {
+  addDays,
+  addHours,
+  coerceDate,
+  dayKey,
+  startOfDay,
+  withDateKeepingTime,
+} from './worklog-form-utils';
 
 const CUSTOM_DATE_TIME_FORMATS: MatDateFormats = {
   parse: {
@@ -39,7 +48,13 @@ const CUSTOM_DATE_TIME_FORMATS: MatDateFormats = {
   },
 };
 
+function isValidDate(d: Date | null | undefined): d is Date {
+  return d instanceof Date && !Number.isNaN(d.getTime());
+}
+
 function toHHmm(d: Date): string {
+  if (!isValidDate(d)) return '00:00';
+
   const hh = String(d.getHours()).padStart(2, '0');
   const mm = String(d.getMinutes()).padStart(2, '0');
   return `${hh}:${mm}`;
@@ -57,6 +72,7 @@ function toHHmm(d: Date): string {
     FormField,
     A11yModule,
     Editor,
+    MatCheckboxModule,
   ],
   templateUrl: './worklog-form.html',
   styleUrl: './worklog-form.scss',
@@ -73,11 +89,22 @@ export class WorklogForm {
   private readonly repositionPopover = inject(WORKLOG_POPOVER_REPOSITION);
   private readonly mutations = inject(Mutations);
   private readonly worklogId = this.event.extendedProps?.['id'] as number | undefined;
+  private readonly savedStartDate = coerceDate(
+    this.event.extendedProps?.['savedStartDate'] ?? this.event.start,
+    new Date(),
+  );
+  private readonly savedEndDate = coerceDate(
+    this.event.extendedProps?.['savedEndDate'] ?? this.event.end,
+    this.event.allDay
+      ? addDays(startOfDay(this.savedStartDate), 1)
+      : addHours(this.savedStartDate, 1),
+  );
   private readonly initialWorkLogState = {
     title: this.event.title ?? '',
-    startTime: new Date(this.event.start as string).getTime(),
-    endTime: new Date(this.event.end as string).getTime(),
+    startTime: this.savedStartDate.getTime(),
+    endTime: this.savedEndDate.getTime(),
     description: this.event.extendedProps?.['description'] ?? '',
+    isAllDay: this.event.allDay,
   };
 
   readonly lastEdited = signal<'start' | 'end'>('start');
@@ -85,9 +112,10 @@ export class WorklogForm {
 
   readonly workLogModel = signal({
     title: this.event.title ?? '',
-    startDate: new Date(this.event.start as string),
-    endDate: new Date(this.event.end as string),
+    startDate: new Date(this.savedStartDate),
+    endDate: new Date(this.savedEndDate),
     description: this.event.extendedProps?.['description'] ?? '',
+    isAllDay: this.event.allDay ?? false,
   });
 
   readonly workLogForm = form(this.workLogModel, (schemaPath) => {
@@ -97,6 +125,13 @@ export class WorklogForm {
     validate(schemaPath.startDate, ({ value, valueOf }) => {
       const start = value();
       const end = valueOf(schemaPath.endDate);
+
+      if (!isValidDate(start) || !isValidDate(end)) {
+        return {
+          kind: 'invalidStartDate',
+          message: 'Start date must be valid.',
+        };
+      }
 
       if (start.getTime() > end.getTime()) {
         return {
@@ -109,6 +144,13 @@ export class WorklogForm {
     validate(schemaPath.endDate, ({ value, valueOf }) => {
       const end = value();
       const start = valueOf(schemaPath.startDate);
+
+      if (!isValidDate(end) || !isValidDate(start)) {
+        return {
+          kind: 'invalidEndDate',
+          message: 'End date must be valid.',
+        };
+      }
 
       if (end.getTime() < start.getTime()) {
         return {
@@ -123,9 +165,12 @@ export class WorklogForm {
   readonly endMin = computed(() => toHHmm(this.workLogModel().startDate));
   readonly startMax = computed(() => toHHmm(this.workLogModel().endDate));
   private readonly prevStart = signal(new Date(this.workLogModel().startDate));
-  private readonly prevSelectedDay = signal(this.dayKey(this.workLogModel().startDate));
+  private readonly prevIsAllDay = signal(this.workLogModel().isAllDay);
+  private readonly prevSelectedDay = signal(dayKey(this.workLogModel().startDate));
 
-  private readonly addWorklogMutation = this.mutations.addWorklogMutation(() => this.close({ action: 'save' }));
+  private readonly addWorklogMutation = this.mutations.addWorklogMutation(() =>
+    this.close({ action: 'save' }),
+  );
   private readonly updateWorklogMutation = this.mutations.updateWorklogMutation(() =>
     this.close({ action: 'save' }),
   );
@@ -137,7 +182,8 @@ export class WorklogForm {
       model.title !== this.initialWorkLogState.title ||
       model.startDate.getTime() !== this.initialWorkLogState.startTime ||
       model.endDate.getTime() !== this.initialWorkLogState.endTime ||
-      model.description !== this.initialWorkLogState.description
+      model.description !== this.initialWorkLogState.description ||
+      model.isAllDay !== this.initialWorkLogState.isAllDay
     );
   });
 
@@ -151,17 +197,18 @@ export class WorklogForm {
 
   private readonly normalizeOnStartDayChange = effect(() => {
     const m = this.workLogModel();
+    if (!isValidDate(m.startDate) || !isValidDate(m.endDate)) return;
 
     const prevStart = this.prevStart();
-    const prevStartDay = this.dayKey(prevStart);
-    const currStartDay = this.dayKey(m.startDate);
+    const prevStartDay = dayKey(prevStart);
+    const currStartDay = dayKey(m.startDate);
 
     let nextStart = m.startDate;
     let nextEnd = m.endDate;
 
     if (currStartDay !== prevStartDay) {
-      nextStart = this.withDateKeepingTime(prevStart, m.startDate);
-      nextEnd = this.withDateKeepingTime(m.endDate, nextStart);
+      nextStart = withDateKeepingTime(prevStart, m.startDate);
+      nextEnd = withDateKeepingTime(m.endDate, nextStart);
     }
 
     const startChanged = nextStart.getTime() !== m.startDate.getTime();
@@ -181,10 +228,28 @@ export class WorklogForm {
     }
   });
 
+  private readonly restoreSavedRangeOnAllDayToggle = effect(() => {
+    const model = this.workLogModel();
+    const prevIsAllDay = this.prevIsAllDay();
+
+    if (model.isAllDay === prevIsAllDay) return;
+
+    this.prevIsAllDay.set(model.isAllDay);
+
+    if (!this.worklogId) return;
+
+    this.workLogModel.update((current) => ({
+      ...current,
+      startDate: new Date(this.savedStartDate),
+      endDate: new Date(this.savedEndDate),
+    }));
+  });
+
   private readonly _syncToCalendar = effect(() => {
     const m = this.workLogModel();
+    if (!isValidDate(m.startDate) || !isValidDate(m.endDate)) return;
 
-    const selectedDay = this.dayKey(m.startDate);
+    const selectedDay = dayKey(m.startDate);
     const selectedDayChanged = selectedDay !== this.prevSelectedDay();
 
     this.update({
@@ -192,6 +257,7 @@ export class WorklogForm {
       title: m.title,
       start: m.startDate.toISOString(),
       end: m.endDate.toISOString(),
+      isAllDay: m.isAllDay,
     });
 
     if (!selectedDayChanged) return;
@@ -218,33 +284,30 @@ export class WorklogForm {
       return;
     }
 
+    const model = this.workLogModel();
+    if (!isValidDate(model.startDate) || !isValidDate(model.endDate)) {
+      this.workLogForm().markAsTouched();
+      return;
+    }
+
     if (this.worklogId) {
       this.updateWorklogMutation.mutate({
         id: this.worklogId,
-        title: this.workLogModel().title,
-        startDate: this.workLogModel().startDate.toISOString(),
-        endDate: this.workLogModel().endDate.toISOString(),
-        description: this.workLogModel().description,
+        title: model.title,
+        startDate: model.startDate.toISOString(),
+        endDate: model.endDate.toISOString(),
+        description: model.description,
+        isAllDay: model.isAllDay,
       });
       return;
     }
 
-    const model = this.workLogModel();
     this.addWorklogMutation.mutate({
       title: model.title,
       startDate: model.startDate.toISOString(),
       endDate: model.endDate.toISOString(),
       description: model.description,
+      isAllDay: model.isAllDay,
     });
-  }
-
-  private dayKey(d: Date): string {
-    return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-  }
-
-  private withDateKeepingTime(target: Date, source: Date): Date {
-    const next = new Date(target);
-    next.setFullYear(source.getFullYear(), source.getMonth(), source.getDate());
-    return next;
   }
 }
