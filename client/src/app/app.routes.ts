@@ -48,7 +48,7 @@ export const routes: Routes = [
       {
         path: 'projects/:projectId/issues',
         canActivate: [authGuardGuard],
-        loadComponent: () => import('./issues/issues').then((m) => m.Issues),
+        loadComponent: () => import('./project-issues/issues').then((m) => m.Issues),
       },
     ],
   },
