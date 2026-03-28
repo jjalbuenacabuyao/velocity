@@ -76,6 +76,7 @@ namespace Velocity.Server.Features.WorkLogs
       existing.EndDate = workLog.EndDate;
       existing.Description = workLog.Description;
       existing.UserId = userId;
+      existing.IsAllDay = workLog.IsAllDay;
 
       await context.SaveChangesAsync();
       return existing.Adapt<WorkLogResponse>();
