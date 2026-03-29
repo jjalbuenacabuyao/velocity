@@ -8,5 +8,7 @@ namespace Velocity.Server.Features.Projects
     public required string ProjectCode { get; set; }
     public bool IsPublic { get; set; } = false;
     public int? ProjectLeadId { get; set; }
+    public int? DefaultStatusId { get; set; }
+    public int? DefaultPriorityLevelId { get; set; }
   }
 }

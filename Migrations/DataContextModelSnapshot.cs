@@ -167,6 +167,12 @@ namespace Velocity.Server.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("DefaultPriorityLevelId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DefaultStatusId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasColumnType("text");
@@ -189,6 +195,10 @@ namespace Velocity.Server.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DefaultPriorityLevelId");
+
+                    b.HasIndex("DefaultStatusId");
 
                     b.HasIndex("ProjectLeadId");
 
@@ -240,6 +250,10 @@ namespace Velocity.Server.Migrations
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Order")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<int>("ProjectId")
                         .HasColumnType("integer");
@@ -477,6 +491,16 @@ namespace Velocity.Server.Migrations
 
             modelBuilder.Entity("Velocity.Server.Models.Project", b =>
                 {
+                    b.HasOne("Velocity.Server.Models.PriorityLevel", "DefaultPriorityLevel")
+                        .WithMany()
+                        .HasForeignKey("DefaultPriorityLevelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Velocity.Server.Models.Status", "DefaultStatus")
+                        .WithMany()
+                        .HasForeignKey("DefaultStatusId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Velocity.Server.Models.User", "ProjectLead")
                         .WithMany()
                         .HasForeignKey("ProjectLeadId")
@@ -487,6 +511,10 @@ namespace Velocity.Server.Migrations
                         .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("DefaultPriorityLevel");
+
+                    b.Navigation("DefaultStatus");
 
                     b.Navigation("ProjectLead");
 

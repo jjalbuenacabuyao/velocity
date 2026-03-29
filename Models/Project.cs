@@ -9,6 +9,10 @@ namespace Velocity.Server.Models
     public bool IsPublic { get; set; } = false;
     public int? ProjectLeadId { get; set; }
     public User? ProjectLead { get; set; }
+    public int? DefaultStatusId { get; set; }
+    public Status? DefaultStatus { get; set; }
+    public int? DefaultPriorityLevelId { get; set; }
+    public PriorityLevel? DefaultPriorityLevel { get; set; }
     public int WorkspaceId { get; set; }
     public Workspace? Workspace { get; set; }
     public ICollection<User> Members { get; set; } = [];

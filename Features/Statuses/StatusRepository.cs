@@ -31,5 +31,34 @@ namespace Velocity.Server.Features.Statuses
 
       return status.Adapt<StatusResponse>();
     }
+
+    public async Task<StatusResponse?> UpdateStatus(int id, UpdateStatusRequest request)
+    {
+      var status = await context.Statuses.FirstOrDefaultAsync(s => s.Id == id);
+      if (status == null) return null;
+
+      if (!string.IsNullOrEmpty(request.Title))
+      {
+        status.Title = request.Title;
+      }
+
+      if (!string.IsNullOrEmpty(request.Order))
+      {
+        status.Order = request.Order;
+      }
+
+      await context.SaveChangesAsync();
+      return status.Adapt<StatusResponse>();
+    }
+
+    public async Task<bool> DeleteStatus(int id)
+    {
+      var status = await context.Statuses.FindAsync(id);
+      if (status == null) return false;
+
+      context.Statuses.Remove(status);
+      await context.SaveChangesAsync();
+      return true;
+    }
   }
 }

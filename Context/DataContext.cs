@@ -17,6 +17,30 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
   {
     base.OnModelCreating(modelBuilder);
 
+    modelBuilder.Entity<Project>()
+        .HasMany(p => p.Statuses)
+        .WithOne(s => s.Project)
+        .HasForeignKey(s => s.ProjectId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    modelBuilder.Entity<Project>()
+        .HasOne(p => p.DefaultStatus)
+        .WithMany()
+        .HasForeignKey(p => p.DefaultStatusId)
+        .OnDelete(DeleteBehavior.SetNull);
+
+    modelBuilder.Entity<Project>()
+        .HasMany(p => p.PriorityLevels)
+        .WithOne(pl => pl.Project)
+        .HasForeignKey(pl => pl.ProjectId)
+        .OnDelete(DeleteBehavior.Cascade);
+
+    modelBuilder.Entity<Project>()
+        .HasOne(p => p.DefaultPriorityLevel)
+        .WithMany()
+        .HasForeignKey(p => p.DefaultPriorityLevelId)
+        .OnDelete(DeleteBehavior.SetNull);
+
     // ProjectLead: User (1) -> Projects (many) but WITHOUT an inverse nav on User
     modelBuilder.Entity<Project>()
         .HasOne(p => p.ProjectLead)

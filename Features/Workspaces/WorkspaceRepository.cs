@@ -27,7 +27,9 @@ namespace Velocity.Server.Features.Workspaces
               Description = p.Description,
               ProjectCode = p.ProjectCode,
               IsPublic = p.IsPublic,
-              ProjectLeadId = p.ProjectLeadId
+              ProjectLeadId = p.ProjectLeadId,
+              DefaultStatusId = p.DefaultStatusId,
+              DefaultPriorityLevelId = p.DefaultPriorityLevelId
             })
             .ToList()
         })
