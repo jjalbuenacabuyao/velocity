@@ -3,3 +3,5 @@ export type Status = {
   title: string;
   projectId: number;
 }
+
+export type CreateStatusRequest = Pick<Status, 'projectId' | 'title'>

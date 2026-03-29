@@ -7,6 +7,7 @@ import { TagRepo } from './tag-repo';
 import { WorklogRepo } from './worklog-repo';
 import { SprintRepo } from './sprint-repo';
 import { Theme } from './theme';
+import { PriorityLevelRepo } from './priority-level-repo';
 
 export {
   UserRepo,
@@ -18,4 +19,5 @@ export {
   WorklogRepo,
   SprintRepo,
   Theme,
+  PriorityLevelRepo,
 };

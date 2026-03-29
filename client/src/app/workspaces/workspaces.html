@@ -54,7 +54,14 @@
         <mat-icon matListItemIcon>cycle</mat-icon>
         <span class="text-sm!">Sprints</span>
       </a>
-      <a mat-list-item>
+      <a 
+        #settingsRla="routerLinkActive"
+        routerLinkActive
+        mat-list-item
+        class="p-0!"
+        [activated]="settingsRla.isActive"
+        [routerLink]="['settings']"
+      >
         <mat-icon matListItemIcon>settings</mat-icon>
         <span class="text-sm!">Settings</span>
       </a>
@@ -84,7 +91,15 @@
                   >
                   <span class="text-sm!">Issues</span>
                 </a>
-                <a mat-list-item class="p-0!">
+                <a 
+                  #projectSettingsRla="routerLinkActive"
+                  mat-list-item 
+                  routerLinkActive
+                  mat-list-item
+                  class="p-0!"
+                  [activated]="projectSettingsRla.isActive"
+                  [routerLink]="['projects', project.id, 'settings']"
+                >
                   <mat-icon matListItemIcon>settings</mat-icon>
                   <span class="text-sm!">Settings</span>
                 </a>
