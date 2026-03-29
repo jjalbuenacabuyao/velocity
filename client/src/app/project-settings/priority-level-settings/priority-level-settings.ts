@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, Injector } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  Injector,
+} from '@angular/core';
 import { SectionHeader } from '../section-header/section-header';
 import { Queries } from '../_data/queries';
 import { ActivatedRoute } from '@angular/router';
@@ -6,7 +13,6 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
-import { NewPriorityLevelDialog } from '../new-priority-level-dialog/new-priority-level-dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatSelect, MatOption } from '@angular/material/select';
@@ -23,6 +29,7 @@ import { PriorityLevel } from '@core/types';
 import { generateLexicographicalOrder } from '@_shared/lexicographical-order-generator';
 import { DeletePriorityLevelDialog } from '../delete-priority-level-dialog/delete-priority-level-dialog';
 import { QueryKeys } from '../_store/query-keys';
+import { PriorityLevelDialogForm } from '../priority-level-dialog-form/priority-level-dialog-form';
 
 @Component({
   selector: 'vel-priority-level-settings',
@@ -56,7 +63,7 @@ export class PriorityLevelSettings {
 
   private readonly syncPlKey = effect(() => {
     this.queryKeys.setPlQueryKey(['priority-levels', this.projectId]);
-  })
+  });
 
   private readonly plQuery = injectQuery(() => this.queries.priorityLevelsQuery(this.projectId));
   readonly priorityLevels = this.plQuery.data;
@@ -67,7 +74,7 @@ export class PriorityLevelSettings {
   });
 
   openNewPriorityLevelDialog() {
-    const _dialogRef = this.dialog.open(NewPriorityLevelDialog, {
+    const _dialogRef = this.dialog.open(PriorityLevelDialogForm, {
       data: {
         projectId: this.projectId,
         lastPlOrder: this.lastPlOrder(),
@@ -80,8 +87,17 @@ export class PriorityLevelSettings {
       data: {
         plId: id,
         projectId: this.projectId,
-      }
-    })
+      },
+    });
+  }
+
+  openEditPriorityLevelDialog(priorityLevel: PriorityLevel) {
+    const _dialogRef = this.dialog.open(PriorityLevelDialogForm, {
+      data: {
+        priorityLevel,
+        projectId: this.projectId,
+      },
+    });
   }
 
   reorderPriorityLevels(event: CdkDragDrop<PriorityLevel[] | undefined>) {
