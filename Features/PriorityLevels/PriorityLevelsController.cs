@@ -6,9 +6,9 @@ namespace Velocity.Server.Features.PriorityLevels
 {
   [ApiController]
   [Route("api/[controller]")]
+  [Authorize(Policy = "ProjectMember")]
   public class PriorityLevelsController(IPriorityLevelRepository repo, IProjectRepository projectRepo) : ControllerBase
   {
-    [Authorize(Policy = "ProjectMember")]
     [HttpGet]
     public async Task<ActionResult<IEnumerable<PriorityLevelResponse>>> GetPriorityLevelsByProjectId(
       [FromQuery] int projectId
@@ -23,7 +23,6 @@ namespace Velocity.Server.Features.PriorityLevels
       return Ok(priorityLevels);
     }
 
-    [Authorize(Policy = "ProjectMember")]
     [HttpGet("{id:int}")]
     public async Task<ActionResult<PriorityLevelResponse>> GetPriorityLevelById(int id)
     {
@@ -35,7 +34,6 @@ namespace Velocity.Server.Features.PriorityLevels
       return Ok(priorityLevel);
     }
 
-    [Authorize(Policy = "ProjectMember")]
     [HttpPost]
     public async Task<ActionResult<PriorityLevelResponse>> CreatePriorityLevel(CreatePriorityLevelRequest request)
     {
@@ -44,6 +42,41 @@ namespace Velocity.Server.Features.PriorityLevels
 
       var response = await repo.CreatePriorityLevel(request);
       return CreatedAtAction(nameof(GetPriorityLevelById), new { id = response.Id }, response);
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<ActionResult<PriorityLevelResponse>> UpdatePriorityLevel(
+      int id,
+      [FromQuery] int projectId,
+      UpdatePriorityLevelRequest request
+    )
+    {
+      if (id <= 0) return BadRequest("Invalid id");
+      if (projectId <= 0) return BadRequest("Invalid project id");
+      if (request.Title == "") return BadRequest("Title is required");
+
+      var priorityLevel = await repo.GetPriorityLevelById(id);
+      if (priorityLevel == null || priorityLevel.ProjectId != projectId) return NotFound();
+
+      var response = await repo.UpdatePriorityLevel(id, request);
+      if (response == null) return NotFound();
+
+      return Ok(response);
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> DeletePriorityLevel(int id, [FromQuery] int projectId)
+    {
+      if (id <= 0) return BadRequest("Invalid id");
+      if (projectId <= 0) return BadRequest("Invalid project id");
+
+      var priorityLevel = await repo.GetPriorityLevelById(id);
+      if (priorityLevel == null || priorityLevel.ProjectId != projectId) return NotFound();
+
+      var deleted = await repo.DeletePriorityLevel(id);
+      if (!deleted) return NotFound();
+
+      return NoContent();
     }
   }
 }

@@ -18,6 +18,7 @@ namespace Velocity.Server.Features.PriorityLevels
     {
       return await context.PriorityLevels
         .Where(pl => pl.ProjectId == projectId)
+        .OrderBy(pl => pl.Order)
         .ProjectToType<PriorityLevelResponse>()
         .ToListAsync();
     }
@@ -30,6 +31,35 @@ namespace Velocity.Server.Features.PriorityLevels
       await context.SaveChangesAsync();
 
       return priorityLevel.Adapt<PriorityLevelResponse>();
+    }
+
+    public async Task<PriorityLevelResponse?> UpdatePriorityLevel(int id, UpdatePriorityLevelRequest request)
+    {
+      var priorityLevel = await context.PriorityLevels.FirstOrDefaultAsync(pl => pl.Id == id);
+      if (priorityLevel == null) return null;
+
+      if (!string.IsNullOrEmpty(request.Title))
+      {
+        priorityLevel.Title = request.Title;
+      }
+
+      if (!string.IsNullOrEmpty(request.Order))
+      {
+        priorityLevel.Order = request.Order;
+      }
+
+      await context.SaveChangesAsync();
+      return priorityLevel.Adapt<PriorityLevelResponse>();
+    }
+
+    public async Task<bool> DeletePriorityLevel(int id)
+    {
+      var priorityLevel = await context.PriorityLevels.FindAsync(id);
+      if (priorityLevel == null) return false;
+
+      context.PriorityLevels.Remove(priorityLevel);
+      await context.SaveChangesAsync();
+      return true;
     }
   }
 }
