@@ -26,10 +26,11 @@ import {
 } from '@angular/cdk/drag-drop';
 import { Mutations } from '../_data/mutations';
 import { PriorityLevel } from '@core/types';
+import { WorkspaceStore } from '@core/store';
 import { generateLexicographicalOrder } from '@_shared/lexicographical-order-generator';
-import { DeletePriorityLevelDialog } from '../delete-priority-level-dialog/delete-priority-level-dialog';
 import { QueryKeys } from '../_store/query-keys';
 import { PriorityLevelDialogForm } from '../priority-level-dialog-form/priority-level-dialog-form';
+import { DeleteConfirmationDialog } from '../delete-confirmation-dialog/delete-confirmation-dialog';
 
 @Component({
   selector: 'vel-priority-level-settings',
@@ -58,6 +59,7 @@ export class PriorityLevelSettings {
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
   private readonly queryKeys = inject(QueryKeys);
+  private readonly workspaceStore = inject(WorkspaceStore);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
 
@@ -66,10 +68,23 @@ export class PriorityLevelSettings {
   });
 
   private readonly plQuery = injectQuery(() => this.queries.priorityLevelsQuery(this.projectId));
-  readonly priorityLevels = this.plQuery.data;
+  readonly priorityLevels = computed(() => {
+    const data = this.plQuery.data();
+    return data ?? [];
+  });
+  readonly defaultPriorityLevelId = computed(
+    () =>
+      this.workspaceStore.getWorkspaceProjectById(this.projectId)?.defaultPriorityLevelId ?? null,
+  );
+  readonly defaultStatusId = computed(
+    () => this.workspaceStore.getWorkspaceProjectById(this.projectId)?.defaultStatusId ?? null,
+  );
+  readonly updateDefaultPriorityLevelMutation = injectMutation(() =>
+    this.mutations.updateProjectDefaultsMutation(this.projectId),
+  );
   private readonly lastPlOrder = computed(() => {
-    const pls = this.plQuery.data();
-    if (!pls || pls.length == 0) return null;
+    const pls = this.priorityLevels();
+    if (pls.length === 0) return null;
     return pls[pls.length - 1].order;
   });
 
@@ -83,9 +98,10 @@ export class PriorityLevelSettings {
   }
 
   openDeletePriorityLevelDialog(id: number) {
-    const _dialogRef = this.dialog.open(DeletePriorityLevelDialog, {
+    const _dialogRef = this.dialog.open(DeleteConfirmationDialog, {
       data: {
-        plId: id,
+        kind: 'priority-level',
+        itemId: id,
         projectId: this.projectId,
       },
     });
@@ -100,7 +116,14 @@ export class PriorityLevelSettings {
     });
   }
 
-  reorderPriorityLevels(event: CdkDragDrop<PriorityLevel[] | undefined>) {
+  updateDefaultPriorityLevel(defaultPriorityLevelId: number | null) {
+    this.updateDefaultPriorityLevelMutation.mutate({
+      defaultStatusId: this.defaultStatusId(),
+      defaultPriorityLevelId,
+    });
+  }
+
+  reorderPriorityLevels(event: CdkDragDrop<PriorityLevel[]>) {
     const { currentIndex, item, container, previousIndex } = event;
     if (previousIndex === currentIndex || !container.data) return;
 

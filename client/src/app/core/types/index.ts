@@ -1,9 +1,9 @@
 import { User } from './user';
 import { UpdateWorklogRequest, WorkLog } from './workLog';
 import { Workspace, MinimalWorkspace } from './workspace';
-import { MinimalProject, CreateProjectRequest } from './project';
+import { MinimalProject, CreateProjectRequest, UpdateProjectDefaultsRequest } from './project';
 import { MinimalIssue, CreateIssueRequest, UpdateIssueRequest } from './issue';
-import { Status, CreateStatusRequest } from './status';
+import { Status, CreateStatusRequest, UpdateStatusRequest } from './status';
 import {
   PriorityLevel,
   CreatePriorityLevelRequest,
@@ -19,11 +19,13 @@ export type {
   MinimalWorkspace,
   MinimalProject,
   CreateProjectRequest,
+  UpdateProjectDefaultsRequest,
   MinimalIssue,
   CreateIssueRequest,
   UpdateIssueRequest,
   Status,
   CreateStatusRequest,
+  UpdateStatusRequest,
   PriorityLevel,
   CreatePriorityLevelRequest,
   Tag,

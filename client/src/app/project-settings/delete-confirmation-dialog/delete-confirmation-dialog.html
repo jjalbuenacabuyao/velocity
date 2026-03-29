@@ -1,19 +1,18 @@
-<h2 mat-dialog-title>Delete Priorityy Level</h2>
+<h2 mat-dialog-title>{{ dialogTitle() }}</h2>
 <mat-dialog-content>
-  <p>Are you sure you want to delete this priority level?</p>
+  <p>Are you sure you want to delete this {{ dialogDescription() }}?</p>
 </mat-dialog-content>
 <mat-dialog-actions>
-  <button
-    type="button"
-    matButton
-    mat-dialog-close
+  <button 
+    type="button" 
+    matButton 
+    mat-dialog-close 
     [disabled]="deleteMutation.isPending()"
   >
     Cancel
   </button>
   <button
-    type="submit"
-    form="newPrForm"
+    type="button"
     matButton="filled"
     [disabled]="deleteMutation.isPending()"
     (click)="deleteMutation.mutate()"

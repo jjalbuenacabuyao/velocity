@@ -1,5 +1,5 @@
 import { patchState, signalStore, withMethods, withState } from "@ngrx/signals";
-import { Workspace } from "../types"
+import { MinimalProject, Workspace } from "../types"
 
 type WorkspaceState = {
   workspace: Workspace | null;
@@ -18,6 +18,18 @@ export const WorkspaceStore = signalStore(
     updateWorkspace(workspace: Workspace) {
       patchState(store, () => ({
         workspace: workspace,
+      }))
+    },
+    updateWorkspaceProject(project: MinimalProject) {
+      patchState(store, (state) => ({
+        workspace: state.workspace
+          ? {
+              ...state.workspace,
+              projects: state.workspace.projects.map((currentProject) =>
+                currentProject.id === project.id ? project : currentProject,
+              ),
+            }
+          : null,
       }))
     },
     updateIsLoading(isLoading: boolean) {

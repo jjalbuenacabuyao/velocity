@@ -5,14 +5,17 @@
     <mat-select 
       canSelectNullableOptions 
       class="text-base!"
+      [value]="defaultPriorityLevelId()"
+      [disabled]="updateDefaultPriorityLevelMutation.isPending()"
+      (valueChange)="updateDefaultPriorityLevel($event)"
     >
-      <mat-option>None</mat-option>
+      <mat-option [value]="null">None</mat-option>
       @for (pl of priorityLevels(); track pl.id) {
-        <mat-option>{{ pl.title }}</mat-option>
+        <mat-option [value]="pl.id">{{ pl.title }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
-  @if (priorityLevels()?.length) {
+  @if (priorityLevels().length) {
     <mat-list
       cdkDropList
       class="flex! flex-col gap-0.5! py-0!"

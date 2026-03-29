@@ -1,11 +1,12 @@
-<div class="flex flex-col w-full h-full">
+<div class="flex flex-col">
   <mat-toolbar class="flex gap-2 items-center p-0!">
     <vel-navigation-toggle />
     <h2>Settings</h2>
     <div aria-hidden="true" class="grow"></div>
     <vel-profile-menu />
   </mat-toolbar>
-  <div class="mt-6 max-w-2xl ">
+  <div class="mt-6 max-w-2xl flex flex-col gap-12">
     <vel-priority-level-settings />
+    <vel-status-settings />
   </div>
 </div>

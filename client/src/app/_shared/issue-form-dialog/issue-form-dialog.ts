@@ -101,6 +101,12 @@ export class IssueFormDialog {
   protected readonly assigneeInputValue = signal('');
   protected readonly projects = computed(() => this.workspaceStore.workspace()?.projects ?? []);
   private readonly selectedProjectId = computed(() => this.issueModel().projectId);
+  private readonly selectedProject = computed(() => {
+    const projectId = this.selectedProjectId();
+    if (projectId === null) return null;
+
+    return this.projects().find((project) => project.id === projectId) ?? null;
+  });
   private readonly statusesQuery = injectQuery(() => {
     const selectedProjectId = this.selectedProjectId();
 
@@ -256,30 +262,43 @@ export class IssueFormDialog {
   private readonly syncDefaultStatusSelection = effect(() => {
     const statuses = this.statuses();
     if (!statuses.length) return;
+    const defaultStatusId = this.selectedProject()?.defaultStatusId ?? null;
 
     this.issueModel.update((prev) => {
       const hasSelectedStatus = prev.statusId !== null && statuses.some((status) => status.id === prev.statusId);
+      const preferredStatusId =
+        defaultStatusId !== null && statuses.some((status) => status.id === defaultStatusId)
+          ? defaultStatusId
+          : statuses[0].id;
+
       return hasSelectedStatus
         ? prev
         : {
             ...prev,
-            statusId: statuses[0].id,
+            statusId: preferredStatusId,
           };
     });
   });
   private readonly syncDefaultPriorityLevelSelection = effect(() => {
     const priorityLevels = this.priorityLevels();
     if (!priorityLevels.length) return;
+    const defaultPriorityLevelId = this.selectedProject()?.defaultPriorityLevelId ?? null;
 
     this.issueModel.update((prev) => {
       const hasSelectedPriorityLevel =
         prev.priorityLevelId !== null &&
         priorityLevels.some((priorityLevel) => priorityLevel.id === prev.priorityLevelId);
+      const preferredPriorityLevelId =
+        defaultPriorityLevelId !== null &&
+        priorityLevels.some((priorityLevel) => priorityLevel.id === defaultPriorityLevelId)
+          ? defaultPriorityLevelId
+          : priorityLevels[0].id;
+
       return hasSelectedPriorityLevel
         ? prev
         : {
             ...prev,
-            priorityLevelId: priorityLevels[0].id,
+            priorityLevelId: preferredPriorityLevelId,
           };
     });
   });

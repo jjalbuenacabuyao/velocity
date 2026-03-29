@@ -1,0 +1,21 @@
+<h2 mat-dialog-title>{{ dialogTitle() }}</h2>
+<mat-dialog-content>
+  <form id="statusDialogForm" class="min-w-sm" (submit)="save($event)">
+    <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Title</mat-label>
+      <input matInput [formField]="statusForm.title" />
+      <mat-hint>Make it simple and easy to understand</mat-hint>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions>
+  <button type="button" matButton mat-dialog-close [disabled]="mutation.isPending()">Cancel</button>
+  <button
+    type="submit"
+    form="statusDialogForm"
+    matButton="filled"
+    [disabled]="mutation.isPending() || statusForm().invalid() || !statusForm().dirty()"
+  >
+    Save
+  </button>
+</mat-dialog-actions>

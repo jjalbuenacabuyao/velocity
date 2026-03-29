@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { apiUrl } from '@core/config/app-config';
-import { CreateProjectRequest, MinimalProject, User } from '../types';
+import { CreateProjectRequest, MinimalProject, UpdateProjectDefaultsRequest, User } from '../types';
 import { lastValueFrom } from 'rxjs';
 
 @Injectable({
@@ -16,5 +16,11 @@ export class ProjectRepo {
 
   createProject(request: CreateProjectRequest) {
     return lastValueFrom(this.http.post<MinimalProject>(apiUrl('/api/projects'), request));
+  }
+
+  updateProjectDefaults(projectId: number, request: UpdateProjectDefaultsRequest) {
+    return lastValueFrom(
+      this.http.patch<MinimalProject>(apiUrl(`/api/projects/${projectId}/defaults`), request),
+    );
   }
 }
