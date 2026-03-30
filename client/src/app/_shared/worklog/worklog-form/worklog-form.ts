@@ -14,7 +14,7 @@ import {
   WORKLOG_FORM_UPDATE,
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_REPOSITION,
-} from '../injection-tokens';
+} from '@_shared/worklog/injection-tokens';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MAT_DATE_FORMATS, MatDateFormats, provideNativeDateAdapter } from '@angular/material/core';
@@ -22,8 +22,8 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTimepickerModule } from '@angular/material/timepicker';
 import { form, FormField, required, validate } from '@angular/forms/signals';
 import { A11yModule } from '@angular/cdk/a11y';
-import { Mutations } from '../_data/mutations';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { WorklogFormMutations } from './_data/worklog-form-mutations';
 import {
   addDays,
   addHours,
@@ -87,7 +87,7 @@ export class WorklogForm {
   private readonly close = inject(WORKLOG_POPOVER_CLOSE);
   private readonly update = inject(WORKLOG_FORM_UPDATE);
   private readonly repositionPopover = inject(WORKLOG_POPOVER_REPOSITION);
-  private readonly mutations = inject(Mutations);
+  private readonly mutations = inject(WorklogFormMutations);
   private readonly worklogId = this.event.extendedProps?.['id'] as number | undefined;
   private readonly savedStartDate = coerceDate(
     this.event.extendedProps?.['savedStartDate'] ?? this.event.start,

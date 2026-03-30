@@ -1,16 +1,8 @@
 import { DatePipe } from '@angular/common';
 import {
-  Overlay,
-  OverlayRef,
-  ConnectedPosition,
-  FlexibleConnectedPositionStrategy,
-} from '@angular/cdk/overlay';
-import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  Injector,
   computed,
   effect,
   inject,
@@ -23,19 +15,9 @@ import { FullCalendarComponent, FullCalendarModule } from '@fullcalendar/angular
 import interactionPlugin from '@fullcalendar/interaction';
 import timeGridPlugin from '@fullcalendar/timegrid';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import {
-  WORKLOG_FORM_DATA,
-  WORKLOG_FORM_UPDATE,
-  WORKLOG_POPOVER_CAN_MANAGE,
-  WORKLOG_POPOVER_CLOSE,
-  WORKLOG_POPOVER_DATA,
-  WORKLOG_POPOVER_EDIT,
-  WORKLOG_POPOVER_REPOSITION,
-  WorklogPopoverCloseResult,
-} from '../injection-tokens';
-import { WorklogPopover } from '@_shared/worklog-popover/worklog-popover';
-import { WorklogForm } from '../worklog-form/worklog-form';
-import { QueryKeys } from '../_store/query-keys';
+import { WorklogDraftPatch, WorklogPopoverCloseResult } from '@_shared/worklog/injection-tokens';
+import { QueryKeys } from '@_shared/worklog/_store/query-keys';
+import { WorklogCalendarPopoverService } from '@_shared/worklog/worklog-calendar-popover';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -45,35 +27,20 @@ import { WorklogRepo } from '@core/services';
 const PREFERRED_VIEW_STORAGE_KEY = 'scrumsheet-preferred-view';
 const SHOW_WEEKENDS_STORAGE_KEY = 'scrumsheet-show-weekends';
 
-const POPOVER_POSITIONS: ConnectedPosition[] = [
-  { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top', offsetX: 8 },
-  { originX: 'start', originY: 'top', overlayX: 'end', overlayY: 'top', offsetX: -8 },
-  { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 8 },
-  { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -8 },
-  { originX: 'center', originY: 'bottom', overlayX: 'center', overlayY: 'top', offsetY: 8 },
-  { originX: 'center', originY: 'top', overlayX: 'center', overlayY: 'bottom', offsetY: -8 },
-];
-
-type ProviderSpec = { provide: unknown; useValue: unknown };
-
 @Component({
   selector: 'vel-scrumsheet-calendar',
   imports: [FullCalendarModule, DatePipe],
   templateUrl: './scrumsheet-calendar.html',
   styleUrl: './scrumsheet-calendar.scss',
   host: { class: 'block h-full' },
+  providers: [WorklogCalendarPopoverService],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrumsheetCalendar implements AfterViewInit {
   private readonly workLogRepo = inject(WorklogRepo);
   private readonly queryKeyStore = inject(QueryKeys);
   private readonly breakpointObserver = inject(BreakpointObserver);
-
-  private readonly overlay = inject(Overlay);
-  private readonly injector = inject(Injector);
-  private overlayRef: OverlayRef | null = null;
-  private popoverPositionStrategy: FlexibleConnectedPositionStrategy | null = null;
-  private activePopoverEventId: string | null = null;
+  private readonly popoverService = inject(WorklogCalendarPopoverService);
 
   readonly calendar = viewChild<FullCalendarComponent>('calendar');
 
@@ -163,8 +130,8 @@ export class ScrumsheetCalendar implements AfterViewInit {
     },
     eventClick: (arg) => this.openWorkLogDetailsPopover(arg.event, arg.el),
     eventDidMount: (info) => {
-      if (this.overlayRef && this.activePopoverEventId === String(info.event.id)) {
-        this.repositionPopover(info.el as HTMLElement);
+      if (this.popoverService.isConnectedToEvent(String(info.event.id))) {
+        this.popoverService.repositionPopover(info.el as HTMLElement);
       }
 
       if (!this.pendingOpenFormForEventId()) return;
@@ -255,47 +222,21 @@ export class ScrumsheetCalendar implements AfterViewInit {
   }
 
   openWorkLogDetailsPopover(event: EventImpl, sourceElement: HTMLElement) {
-    const editWorklog = () => {
-      const workLogInput: EventInput = {
-        id: event.id,
-        title: event.title,
-        start: event.startStr || event.start?.toISOString(),
-        end: event.endStr || event.end?.toISOString(),
-        allDay: event.allDay,
-        extendedProps: { ...event.extendedProps },
-      };
-
-      this.closePopover();
-      this.openWorkLogFormPopover(workLogInput, sourceElement);
-    };
-
-    this.openPopover(
-      sourceElement,
-      WorklogPopover,
-      [
-        { provide: WORKLOG_POPOVER_DATA, useValue: event },
-        { provide: WORKLOG_POPOVER_CAN_MANAGE, useValue: true },
-        { provide: WORKLOG_POPOVER_EDIT, useValue: editWorklog },
-      ],
-      undefined,
-      String(event.id),
-    );
+    this.popoverService.openWorkLogDetailsPopover(event, sourceElement, {
+      canManage: true,
+      openForm: (workLog, nextSourceElement) =>
+        this.openWorkLogFormPopover(workLog, nextSourceElement),
+    });
   }
 
   openWorkLogFormPopover(workLog: EventInput, sourceElement: HTMLElement) {
     const id = String(workLog.id);
 
-    const updateDraft = (patch: {
-      id: string;
-      title?: string;
-      start?: string;
-      end?: string;
-      isAllDay?: boolean;
-    }) => {
-      // Update the draft array (this drives your computed events)
+    const updateDraft = (patch: WorklogDraftPatch) => {
       this.draftWorkLogs.update((prev) =>
         prev.map((e) => {
           if (String(e.id) !== patch.id) return e;
+
           return {
             ...e,
             title: patch.title ?? e.title,
@@ -329,83 +270,12 @@ export class ScrumsheetCalendar implements AfterViewInit {
       if (isDraft) {
         this.draftWorkLogs.update((prev) => prev.filter((e) => String(e.id) !== id));
       }
-      this.closePopover();
     };
 
-    this.openPopover(
-      sourceElement,
-      WorklogForm,
-      [
-        { provide: WORKLOG_FORM_DATA, useValue: workLog },
-        { provide: WORKLOG_FORM_UPDATE, useValue: updateDraft },
-        { provide: WORKLOG_POPOVER_REPOSITION, useValue: () => this.repositionPopover() },
-      ],
-      closeWithCleanup,
-      id,
-    );
-  }
-
-  private openPopover<T>(
-    sourceElement: HTMLElement,
-    component: ComponentType<T>,
-    extraProviders: ProviderSpec[],
-    closeOverride?: (result?: WorklogPopoverCloseResult) => void,
-    connectedEventId?: string,
-  ) {
-    this.closePopover();
-
-    const positionStrategy = this.overlay
-      .position()
-      .flexibleConnectedTo(sourceElement)
-      .withFlexibleDimensions(false)
-      .withPush(true)
-      .withViewportMargin(24)
-      .withPositions(POPOVER_POSITIONS);
-
-    const overlayRef = this.overlay.create({
-      positionStrategy,
-      hasBackdrop: true,
-      backdropClass: 'bg-transparent',
-      scrollStrategy: this.overlay.scrollStrategies.reposition(),
-      disposeOnNavigation: true,
+    this.popoverService.openWorkLogFormPopover(workLog, sourceElement, {
+      updateDraft,
+      onClose: closeWithCleanup,
+      reposition: () => this.popoverService.repositionPopover(),
     });
-
-    this.overlayRef = overlayRef;
-    this.popoverPositionStrategy = positionStrategy;
-    this.activePopoverEventId = connectedEventId ?? null;
-
-    const closeFn = closeOverride ?? (() => this.closePopover());
-
-    overlayRef.backdropClick().subscribe(() => closeFn({ action: 'cancel' }));
-
-    overlayRef.keydownEvents().subscribe((e) => {
-      if (e.key === 'Escape') closeFn({ action: 'cancel' });
-    });
-
-    const portalInjector = Injector.create({
-      parent: this.injector,
-      providers: [...extraProviders, { provide: WORKLOG_POPOVER_CLOSE, useValue: closeFn }],
-    });
-
-    overlayRef.attach(new ComponentPortal(component, null, portalInjector));
-
-    queueMicrotask(() => overlayRef.updatePosition());
-  }
-
-  private repositionPopover(sourceElement?: HTMLElement) {
-    if (!this.overlayRef) return;
-
-    if (sourceElement) {
-      this.popoverPositionStrategy?.setOrigin(sourceElement);
-    }
-
-    queueMicrotask(() => this.overlayRef?.updatePosition());
-  }
-
-  private closePopover() {
-    this.overlayRef?.dispose();
-    this.overlayRef = null;
-    this.popoverPositionStrategy = null;
-    this.activePopoverEventId = null;
   }
 }

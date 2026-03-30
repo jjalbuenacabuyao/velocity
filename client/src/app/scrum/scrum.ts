@@ -4,7 +4,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -57,7 +56,7 @@ export class Scrum {
   private readonly realtimeSync = inject(RealtimeSync);
 
   private readonly routeWithWorkspaceId = this.route.parent ?? this.route;
-  private readonly workspaceId = toSignal(
+  protected readonly workspaceId = toSignal(
     this.routeWithWorkspaceId.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
     {
       initialValue: Number(this.routeWithWorkspaceId.snapshot.paramMap.get('workspaceId')),

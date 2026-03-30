@@ -1,7 +1,7 @@
 import { InjectionToken } from '@angular/core';
 import { EventInput } from '@fullcalendar/core/index.js';
 import { EventImpl } from '@fullcalendar/core/internal';
-import { WorkLog } from '../core/types';
+import { WorkLog } from '@core/types';
 
 export type WorklogPopoverCloseResult = {
   action: 'save' | 'cancel';

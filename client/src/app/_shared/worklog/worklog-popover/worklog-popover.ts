@@ -8,8 +8,8 @@ import {
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
   WORKLOG_POPOVER_EDIT,
-} from '../../scrumsheet/injection-tokens';
-import { Mutations } from '../../scrumsheet/_data/mutations';
+} from '@_shared/worklog/injection-tokens';
+import { WorklogPopoverMutations } from './_data/worklog-popover-mutations';
 
 @Component({
   selector: 'vel-worklog-popover',
@@ -23,9 +23,9 @@ export class WorklogPopover {
   readonly close = inject(WORKLOG_POPOVER_CLOSE);
   readonly editWorklog = inject(WORKLOG_POPOVER_EDIT, { optional: true });
   readonly canManage = inject(WORKLOG_POPOVER_CAN_MANAGE, { optional: true }) ?? true;
-  private readonly mutations = inject(Mutations);
+  private readonly mutations = inject(WorklogPopoverMutations);
 
-  readonly mutation = this.mutations.deleteWorklogMutation(() => this.close({ action: 'save' }))
+  readonly mutation = this.mutations.deleteWorklogMutation(() => this.close({ action: 'save' }));
 
   deleteWorkLog() {
     const id = this.event.extendedProps['id'];
