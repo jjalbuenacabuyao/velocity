@@ -166,7 +166,11 @@ export class WorklogForm {
   readonly startMax = computed(() => toHHmm(this.workLogModel().endDate));
   private readonly prevStart = signal(new Date(this.workLogModel().startDate));
   private readonly prevIsAllDay = signal(this.workLogModel().isAllDay);
-  private readonly prevSelectedDay = signal(dayKey(this.workLogModel().startDate));
+  private readonly prevPopoverPlacement = signal({
+    startTime: this.workLogModel().startDate.getTime(),
+    endTime: this.workLogModel().endDate.getTime(),
+    isAllDay: this.workLogModel().isAllDay,
+  });
 
   private readonly addWorklogMutation = this.mutations.addWorklogMutation(() =>
     this.close({ action: 'save' }),
@@ -249,8 +253,16 @@ export class WorklogForm {
     const m = this.workLogModel();
     if (!isValidDate(m.startDate) || !isValidDate(m.endDate)) return;
 
-    const selectedDay = dayKey(m.startDate);
-    const selectedDayChanged = selectedDay !== this.prevSelectedDay();
+    const nextPlacement = {
+      startTime: m.startDate.getTime(),
+      endTime: m.endDate.getTime(),
+      isAllDay: m.isAllDay,
+    };
+    const prevPlacement = this.prevPopoverPlacement();
+    const placementChanged =
+      nextPlacement.startTime !== prevPlacement.startTime ||
+      nextPlacement.endTime !== prevPlacement.endTime ||
+      nextPlacement.isAllDay !== prevPlacement.isAllDay;
 
     this.update({
       id: this.event.id!,
@@ -260,9 +272,9 @@ export class WorklogForm {
       isAllDay: m.isAllDay,
     });
 
-    if (!selectedDayChanged) return;
+    if (!placementChanged) return;
 
-    this.prevSelectedDay.set(selectedDay);
+    this.prevPopoverPlacement.set(nextPlacement);
     queueMicrotask(() => this.repositionPopover());
   });
 

@@ -1,6 +1,12 @@
 <div class="flex flex-col h-full">
   <div class="grow min-h-0">
-    <full-calendar #calendar class="h-full" [options]="calendarOptions()">
+    <full-calendar
+      #calendar
+      class="h-full"
+      [options]="calendarOptions()"
+      [events]="workLogs()"
+      [deepChangeDetection]="true"
+    >
       <ng-template #allDayContent let-arg>
         <span class="text-xs font-medium text-on-surface-variant"> All Day </span>
       </ng-template>
@@ -20,12 +26,6 @@
             [class.text-white]="arg.isToday"
             >{{ arg.date | date: 'd' }}</span
           >
-        </div>
-      </ng-template>
-      <ng-template #eventContent let-arg>
-        <div class="flex flex-col bg-primary text-on-primary border-none! rounded-lg px-1">
-          <strong class="font-normal text-[0.625rem] opacity-80">{{ arg.timeText }}</strong>
-          <span class="label-large font-normal! truncate">{{ arg.event.title }}</span>
         </div>
       </ng-template>
     </full-calendar>

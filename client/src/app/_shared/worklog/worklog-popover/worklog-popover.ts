@@ -10,6 +10,7 @@ import {
   WORKLOG_POPOVER_EDIT,
 } from '@_shared/worklog/injection-tokens';
 import { WorklogPopoverMutations } from './_data/worklog-popover-mutations';
+import { getDurationBetween } from '@_shared/time-utils';
 
 @Component({
   selector: 'vel-worklog-popover',
@@ -24,6 +25,8 @@ export class WorklogPopover {
   readonly editWorklog = inject(WORKLOG_POPOVER_EDIT, { optional: true });
   readonly canManage = inject(WORKLOG_POPOVER_CAN_MANAGE, { optional: true }) ?? true;
   private readonly mutations = inject(WorklogPopoverMutations);
+
+  protected duration = getDurationBetween(new Date(this.event.start!), new Date(this.event.end!));
 
   readonly mutation = this.mutations.deleteWorklogMutation(() => this.close({ action: 'save' }));
 

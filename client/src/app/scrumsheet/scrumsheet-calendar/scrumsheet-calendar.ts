@@ -108,7 +108,6 @@ export class ScrumsheetCalendar implements AfterViewInit {
     headerToolbar: false,
     weekends: this.showWeekends(),
     nowIndicator: true,
-    events: this.workLogs(),
     datesSet: (arg) => this.calendarDate.set(arg.view.calendar.getDate()),
     dateClick: (arg) => {
       const start = arg.date;

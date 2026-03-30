@@ -43,6 +43,8 @@
       <span>⋅</span>
       <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
     }
+    <span>⋅</span>
+      <p>{{ duration }}</p>
   </div>
   @if (event.extendedProps["description"]) {
     <div
