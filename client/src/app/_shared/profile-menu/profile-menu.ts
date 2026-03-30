@@ -14,7 +14,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
   selector: 'vel-profile-menu',
   imports: [MatButtonModule, MatIconModule, MatMenuModule, MatTooltipModule],
   templateUrl: './profile-menu.html',
-  styleUrl: './profile-menu.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileMenu {

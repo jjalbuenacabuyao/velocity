@@ -12,6 +12,7 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { WorkspaceStore } from '@core/store';
 import { PriorityLevel, Status } from '@core/types';
 import { Mutations } from '../_data/mutations';
+import { MatIcon } from '@angular/material/icon';
 
 type DeleteConfirmationDialogData = {
   kind: 'status' | 'priority-level';
@@ -21,7 +22,14 @@ type DeleteConfirmationDialogData = {
 
 @Component({
   selector: 'vel-delete-confirmation-dialog',
-  imports: [MatDialogContent, MatDialogActions, MatDialogTitle, MatButtonModule, MatDialogClose],
+  imports: [
+    MatDialogContent,
+    MatDialogActions,
+    MatDialogTitle,
+    MatButtonModule,
+    MatDialogClose,
+    MatIcon,
+  ],
   templateUrl: './delete-confirmation-dialog.html',
   styleUrl: './delete-confirmation-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -36,9 +44,7 @@ export class DeleteConfirmationDialog {
     this.data.kind === 'status' ? 'Delete Status' : 'Delete Priority Level',
   );
   readonly dialogDescription = computed(() =>
-    this.data.kind === 'status'
-      ? 'status'
-      : 'priority level',
+    this.data.kind === 'status' ? 'status' : 'priority level',
   );
 
   readonly deleteMutation = injectMutation(() => ({

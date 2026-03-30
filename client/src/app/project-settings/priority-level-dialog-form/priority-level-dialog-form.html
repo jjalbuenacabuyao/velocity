@@ -7,7 +7,11 @@
   >
     <mat-form-field class="w-full" appearance="outline" subscriptSizing="dynamic">
       <mat-label>Title</mat-label>
-      <input matInput [formField]="priorityLevelForm.title" />
+      <input 
+        matInput 
+        class="leading-6!"
+        [formField]="priorityLevelForm.title" 
+      />
       <mat-hint>Make it simple and easy to understand</mat-hint>
     </mat-form-field>
   </form>

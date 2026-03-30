@@ -1,21 +1,18 @@
 <button
   type="button"
-  matIconButton
   matTooltip="Profile"
   aria-label="Open profile menu"
-  [class]="{
-    'outline! outline-outline!': meQuery.data()?.thumbnail
-  }"
+  class="size-10 flex items-center justify-center rounded-full transition-all hover:outline hover:outline-outline"
   [matMenuTriggerFor]="profileMenu"
 >
   @if (meQuery.data()?.thumbnail) {
     <img
-      class="h-8 w-8 rounded-full object-cover"
+      class="h-9! w-9! rounded-full object-cover"
       alt="User avatar"
       [src]="meQuery.data()!.thumbnail"
     />
   } @else {
-    <mat-icon class="scale-150! thin">account_circle</mat-icon>
+    <mat-icon class="scale-170! thin">account_circle</mat-icon>
   }
 </button>
 

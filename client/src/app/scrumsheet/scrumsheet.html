@@ -1,6 +1,6 @@
 <div class="flex h-full min-h-0 flex-col overflow-hidden">
   <mat-toolbar
-    class="shrink flex! flex-wrap items-center gap-x-2 gap-y-1 p-0! pr-0.5!"
+    class="shrink py-2! sm:py-0! h-auto! sm:h-16! flex! flex-wrap items-center gap-x-2 gap-y-1 p-0! pr-0.5!"
   >
     <div class="flex shrink-0 items-center gap-1 sm:gap-2">
       <vel-navigation-toggle />
@@ -27,13 +27,13 @@
       </button>
     </div>
 
-    <h2 class="order-3 basis-full text-sm leading-tight sm:order-none sm:basis-auto sm:text-base">
+    <h2 class="order-3 basis-full text-sm leading-tight sm:order-0 sm:basis-auto sm:text-base">
       {{ calendarDate() | date: (isHandset() ? 'MMM y' : 'MMMM y') }}
     </h2>
 
     <div aria-hidden="true" class="hidden grow sm:block"></div>
 
-    <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+    <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3">
       <div class="hidden lg:flex items-center">
         <mat-button-toggle-group
           hideSingleSelectionIndicator
