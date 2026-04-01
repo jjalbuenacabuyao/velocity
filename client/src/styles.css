@@ -323,14 +323,14 @@
 .fc .fc-event-main .fc-event-time {
   font-size: 0.688rem;
   font-weight: normal;
-  line-height: 1.125;
-  margin-bottom: 0;
+  line-height: 1.25;
   opacity: 0.8;
 }
 
 .fc .fc-event-main .fc-event-title {
   font: var(--mat-sys-body-small);
   font-weight: 500;
+  line-height: 1.25;
 }
 
 /* Shared editor defaults */
