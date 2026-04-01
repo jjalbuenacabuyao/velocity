@@ -32,10 +32,10 @@ export class ProfileMenu {
   );
   protected readonly themeMode = this.theme.themeMode.asReadonly();
   protected readonly themeLabel = computed(() =>
-    this.themeMode() === 'dark' ? 'Dark mode' : 'Light mode',
+    this.themeMode() === 'dark' ? 'Light mode' : 'Dark mode',
   );
   protected readonly themeIcon = computed(() =>
-    this.themeMode() === 'dark' ? 'dark_mode' : 'light_mode',
+    this.themeMode() === 'dark' ? 'light_mode' : 'dark_mode',
   );
 
   readonly updateUserMutation = injectMutation(() => ({

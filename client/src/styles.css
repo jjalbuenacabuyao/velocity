@@ -316,15 +316,21 @@
   border-radius: 8px;
 }
 
+.fc .fc-event-main-frame {
+  padding-inline: 0.5rem;
+}
+
 .fc .fc-event-main .fc-event-time {
   font-size: 0.688rem;
   font-weight: normal;
+  line-height: 1.125;
   margin-bottom: 0;
   opacity: 0.8;
 }
 
 .fc .fc-event-main .fc-event-title {
-  font: var(--mat-sys-title-small);
+  font: var(--mat-sys-body-small);
+  font-weight: 500;
 }
 
 /* Shared editor defaults */

@@ -39,17 +39,21 @@
   <h2 class="headline-small">{{ event.title }}</h2>
   <div class="flex items-center gap-2 text-on-surface-variant">
     <p>{{ event.start?.toISOString() | date:'EEEE, MMMM d' }}</p>
-    @if (!event.allDay) {
-      <span>⋅</span>
-      <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
-    }
     <span>⋅</span>
+    @if (!event.allDay) {
+      <p>{{ event.start?.toISOString() | date:'h:mm' }} - {{ event.end?.toISOString() | date:'h:mm a' }}</p>
+      <span>⋅</span>
       <p>{{ duration }}</p>
+    } @else {
+      <p>All day</p>
+    }
   </div>
   @if (event.extendedProps["description"]) {
     <div
       class="vel-editor max-h-96 overflow-auto pt-4"
       [innerHTML]="event.extendedProps['description']"
     ></div>
+  } @else {
+    <p class="opacity-50 pt-4">No description available</p>
   }
 </div>

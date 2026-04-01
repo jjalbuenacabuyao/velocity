@@ -1,7 +1,7 @@
 <mat-sidenav-container class="h-full">
   <mat-sidenav
     #drawer
-    class="w-3xs!"
+    class="w-3xs! bg-surface-container!"
     fixedInViewport
     [attr.role]="isHandsetOrTablet() ? 'dialog' : 'navigation'"
     [mode]="isHandsetOrTablet() ? 'over' : 'side'"
@@ -10,7 +10,7 @@
     <ng-content select="[navigation-drawer]" />
   </mat-sidenav>
   <mat-sidenav-content
-    class="flex! flex-col! bg-(--mat-sys-surface-container-lowest) px-6 h-dvh! max-h-dvh! overflow-y-auto!"
+    class="flex! flex-col! bg-surface-container-low! px-6 h-dvh! max-h-dvh! overflow-y-auto!"
   >
     <div class="shrink">
       <ng-content select="[navigation-toolbar]" />
