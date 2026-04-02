@@ -15,9 +15,11 @@ namespace Velocity.Server.Features.WorkLogs
         .FirstOrDefaultAsync();
     }
 
-    public async Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest request)
+    public async Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest request, int creatorId)
     {
       var workLog = request.Adapt<WorkLog>();
+      workLog.UserId = creatorId;
+      workLog.CreatedBy = creatorId;
 
       context.WorkLogs.Add(workLog);
       await context.SaveChangesAsync();

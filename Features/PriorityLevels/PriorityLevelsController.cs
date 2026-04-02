@@ -1,13 +1,18 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Projects;
+using Velocity.Server.Features.Users;
 
 namespace Velocity.Server.Features.PriorityLevels
 {
   [ApiController]
   [Route("api/[controller]")]
   [Authorize(Policy = "ProjectMember")]
-  public class PriorityLevelsController(IPriorityLevelRepository repo, IProjectRepository projectRepo) : ControllerBase
+  public class PriorityLevelsController(
+    IPriorityLevelRepository repo, 
+    IProjectRepository projectRepo,
+    IUserRepository userRepo
+  ) : ControllerBase
   {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<PriorityLevelResponse>>> GetPriorityLevelsByProjectId(
@@ -37,10 +42,16 @@ namespace Velocity.Server.Features.PriorityLevels
     [HttpPost]
     public async Task<ActionResult<PriorityLevelResponse>> CreatePriorityLevel(CreatePriorityLevelRequest request)
     {
+      var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+      if (userEmail == null) return Unauthorized();
+
+      var user = await userRepo.GetMe(userEmail);
+      if (user == null) return Unauthorized();
+
       if (request.ProjectId <= 0) return BadRequest("Invalid project id");
       if (request.Title == "") return BadRequest("Title is required");
 
-      var response = await repo.CreatePriorityLevel(request);
+      var response = await repo.CreatePriorityLevel(request, user.Id);
       return CreatedAtAction(nameof(GetPriorityLevelById), new { id = response.Id }, response);
     }
 

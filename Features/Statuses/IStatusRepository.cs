@@ -4,7 +4,7 @@ namespace Velocity.Server.Features.Statuses
   {
     Task<StatusResponse?> GetStatusById(int id);
     Task<IEnumerable<StatusResponse>> GetStatusesByProjectId(int projectId);
-    Task<StatusResponse> CreateStatus(CreateStatusRequest request);
+    Task<StatusResponse> CreateStatus(CreateStatusRequest request, int creatorId);
     Task<StatusResponse?> UpdateStatus(int id, UpdateStatusRequest request);
     Task<bool> DeleteStatus(int id);
   }

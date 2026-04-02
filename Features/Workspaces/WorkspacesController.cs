@@ -99,7 +99,7 @@ namespace Velocity.Server.Features.Workspaces
       if (!request.MemberIds.Contains(user.Id))
         request.MemberIds.Add(user.Id);
 
-      var response = await _repo.CreateWorkspace(request);
+      var response = await _repo.CreateWorkspace(request, user.Id);
       return CreatedAtAction(nameof(GetWorkspaceById), new { id = response.Id }, response);
     }
 

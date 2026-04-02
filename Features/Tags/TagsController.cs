@@ -1,13 +1,18 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Projects;
+using Velocity.Server.Features.Users;
 
 namespace Velocity.Server.Features.Tags
 {
   [ApiController]
   [Route("api/[controller]")]
   [Authorize(Policy = "ProjectMember")]
-  public class TagsController(ITagRepository repo, IProjectRepository projectRepo) : ControllerBase
+  public class TagsController(
+    ITagRepository repo, 
+    IProjectRepository projectRepo,
+    IUserRepository userRepo
+  ) : ControllerBase
   {
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TagResponse>> GetTagById(int id, [FromQuery] int projectId)
@@ -36,6 +41,12 @@ namespace Velocity.Server.Features.Tags
     [HttpPost]
     public async Task<ActionResult<TagResponse>> CreateTag(CreateTagRequest request)
     {
+      var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+      if (userEmail == null) return Unauthorized();
+
+      var user = await userRepo.GetMe(userEmail);
+      if (user == null) return Unauthorized();
+
       if (request.Title == "") return BadRequest("Title is required");
       if (request.Color == "") return BadRequest("Color is required");
       if (request.ProjectId <= 0) return BadRequest("Invalid project id");
@@ -43,7 +54,7 @@ namespace Velocity.Server.Features.Tags
       var project = await projectRepo.GetProjectById(request.ProjectId);
       if (project == null) return BadRequest("Invalid project id");
 
-      var tag = await repo.CreateTag(request);
+      var tag = await repo.CreateTag(request, user.Id);
       return CreatedAtAction(nameof(GetTagById), new { id = tag.Id, projectId = tag.ProjectId }, tag);
     }
   }

@@ -12,7 +12,7 @@ namespace Velocity.Server.Features.WorkLogs
       DateTime startDate,
       DateTime endDate
     );
-    Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest task);
+    Task<WorkLogResponse> AddWorkLog(CreateWorkLogRequest task, int creatorId);
     Task<WorkLogResponse?> UpdateWorkLog(int id, UpdateWorkLogRequest task, int userId);
     Task<bool> DeleteWorkLog(int id);
   }

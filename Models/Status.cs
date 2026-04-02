@@ -3,6 +3,10 @@ namespace Velocity.Server.Models
   public class Status
   {
     public int Id { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
+    public DateTime? DeletedAt { get; set; }
+    public int CreatedBy { get; set; }
     public required string Title { get; set; }
     public required string Order { get; set; }
 

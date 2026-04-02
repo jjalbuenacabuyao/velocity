@@ -23,9 +23,10 @@ namespace Velocity.Server.Features.Issues
         .ToListAsync();
     }
 
-    public async Task<MinimalIssueResponse> CreateIssue(CreateIssueRequest request)
+    public async Task<MinimalIssueResponse> CreateIssue(CreateIssueRequest request, int creatorId)
     {
       var issue = request.Adapt<Issue>();
+      issue.CreatedBy = creatorId;
 
       if (request.AssigneeIds.Any())
       {

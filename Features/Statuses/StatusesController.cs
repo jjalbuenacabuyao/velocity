@@ -1,13 +1,18 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.Projects;
+using Velocity.Server.Features.Users;
 
 namespace Velocity.Server.Features.Statuses
 {
   [ApiController]
   [Route("api/[controller]")]
   [Authorize(Policy = "ProjectMember")]
-  public class StatusesController(IStatusRepository repo, IProjectRepository projectRepo) : ControllerBase
+  public class StatusesController(
+    IStatusRepository repo, 
+    IProjectRepository projectRepo,
+    IUserRepository userRepo
+  ) : ControllerBase
   {
     [HttpGet]
     public async Task<ActionResult<IEnumerable<StatusResponse>>> GetStatusesByProjectId(
@@ -36,13 +41,19 @@ namespace Velocity.Server.Features.Statuses
     [HttpPost]
     public async Task<ActionResult<StatusResponse>> CreateStatus(CreateStatusRequest request)
     {
+      var userEmail = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+      if (userEmail == null) return Unauthorized();
+
+      var user = await userRepo.GetMe(userEmail);
+      if (user == null) return Unauthorized();
+
       if (request.Title == "") return BadRequest("Title is required");
       if (request.ProjectId <= 0) return BadRequest("Invalid project id");
 
       var project = await projectRepo.GetProjectById(request.ProjectId);
       if (project == null) return BadRequest("Invalid project id");
 
-      var status = await repo.CreateStatus(request);
+      var status = await repo.CreateStatus(request, user.Id);
       return CreatedAtAction(nameof(GetStatusById), new { id = status.Id }, status);
     }
 

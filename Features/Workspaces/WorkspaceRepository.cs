@@ -59,7 +59,7 @@ namespace Velocity.Server.Features.Workspaces
         .ToListAsync();
     }
 
-    public async Task<MinimalWorkspaceResponse> CreateWorkspace(CreateWorkspaceRequest request)
+    public async Task<MinimalWorkspaceResponse> CreateWorkspace(CreateWorkspaceRequest request, int creatorId)
     {
       var memberIds = request.MemberIds?.Distinct().ToArray() ?? [];
       var members = memberIds.Length == 0

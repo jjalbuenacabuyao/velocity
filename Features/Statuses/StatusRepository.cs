@@ -22,9 +22,10 @@ namespace Velocity.Server.Features.Statuses
         .ToListAsync();
     }
 
-    public async Task<StatusResponse> CreateStatus(CreateStatusRequest request)
+    public async Task<StatusResponse> CreateStatus(CreateStatusRequest request, int creatorId)
     {
       var status = request.Adapt<Status>();
+      status.CreatedBy = creatorId;
 
       context.Statuses.Add(status);
       await context.SaveChangesAsync();

@@ -43,6 +43,7 @@ namespace Velocity.Server.Features.Projects
         throw new ArgumentException("User does not exist");
 
       var newProject = request.Adapt<Project>();
+      newProject.CreatedBy = currentUser.Id;
       newProject.Members.Add(currentUser);
 
       context.Projects.Add(newProject);

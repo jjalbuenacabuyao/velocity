@@ -23,9 +23,10 @@ namespace Velocity.Server.Features.PriorityLevels
         .ToListAsync();
     }
 
-    public async Task<PriorityLevelResponse> CreatePriorityLevel(CreatePriorityLevelRequest request)
+    public async Task<PriorityLevelResponse> CreatePriorityLevel(CreatePriorityLevelRequest request, int creatorId)
     {
       var priorityLevel = request.Adapt<PriorityLevel>();
+      priorityLevel.CreatedBy = creatorId;
 
       context.PriorityLevels.Add(priorityLevel);
       await context.SaveChangesAsync();

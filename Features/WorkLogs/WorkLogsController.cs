@@ -57,15 +57,13 @@ namespace Velocity.Server.Features.WorkLogs
       var user = await _userRepo.GetMe(userEmail);
       if (user == null) return Unauthorized();
 
-      request.UserId = user.Id;
-
       if(request.Title == "")
         return BadRequest("Title cannot be empty.");
       
       if (request.StartDate > request.EndDate)
         return BadRequest("StartDate cannot be greater than EndDate.");
 
-      var created = await _repo.AddWorkLog(request);
+      var created = await _repo.AddWorkLog(request, user.Id);
       await _workLogRealtimeNotifier.NotifyWorkLogCreated(created);
 
       return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);

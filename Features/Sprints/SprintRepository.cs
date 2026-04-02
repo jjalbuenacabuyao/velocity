@@ -23,9 +23,10 @@ namespace Velocity.Server.Features.Sprints
         .FirstOrDefaultAsync();
     }
 
-    public async Task<SprintResponse> CreateSprint(CreateSprintRequest request)
+    public async Task<SprintResponse> CreateSprint(CreateSprintRequest request, int creatorId)
     {
       var sprint = request.Adapt<Sprint>();
+      sprint.CreatedBy = creatorId;
 
       context.Sprints.Add(sprint);
       await context.SaveChangesAsync();

@@ -4,6 +4,6 @@ namespace Velocity.Server.Features.Tags
   {
     Task<TagResponse?> GetTagById(int id);
     Task<IEnumerable<TagResponse>> GetTagsByProjectId(int projectId);
-    Task<TagResponse> CreateTag(CreateTagRequest request);
+    Task<TagResponse> CreateTag(CreateTagRequest request, int creatorId);
   }
 }

@@ -60,7 +60,7 @@ namespace Velocity.Server.Features.Sprints
       var workspace = await workspaceRepository.GetWorkspaceById(request.WorkspaceId, user.Id);
       if (workspace == null) return BadRequest("Workspace does not exist");
 
-      var sprint = await sprintRepository.CreateSprint(request);
+      var sprint = await sprintRepository.CreateSprint(request, user.Id);
       return CreatedAtAction(
         nameof(GetSprintById),
         new { id = sprint.Id, workspaceId = sprint.WorkspaceId },

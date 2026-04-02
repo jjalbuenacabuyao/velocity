@@ -22,9 +22,10 @@ namespace Velocity.Server.Features.Tags
         .ToListAsync();
     }
 
-    public async Task<TagResponse> CreateTag(CreateTagRequest request)
+    public async Task<TagResponse> CreateTag(CreateTagRequest request, int creatorId)
     {
       var tag = request.Adapt<Tag>();
+      tag.CreatedBy = creatorId;
 
       context.Tags.Add(tag);
       await context.SaveChangesAsync();

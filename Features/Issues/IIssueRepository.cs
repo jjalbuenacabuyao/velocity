@@ -6,7 +6,7 @@ namespace Velocity.Server.Features.Issues
   {
     Task<IssueResponse?> GetIssueByIdAndProjectId(int id, int projectId);
     Task<IEnumerable<MinimalIssueResponse>> GetIssuesByProjectId(int projectId);
-    Task<MinimalIssueResponse> CreateIssue(CreateIssueRequest request);
+    Task<MinimalIssueResponse> CreateIssue(CreateIssueRequest request, int creatorId);
     Task<IssueUpdateResult?> UpdateIssue(int id, UpdateIssueRequest request);
     Task<IssueRemovedResponse?> DeleteIssue(int id, int projectId);
   }
