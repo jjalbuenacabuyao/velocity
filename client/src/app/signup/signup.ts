@@ -8,6 +8,7 @@ import { Router, RouterLink } from '@angular/router';
 import supabase from '../core/auth/supabase';
 import { UserRepo } from '../core/services';
 import { injectMutation } from '@tanstack/angular-query-experimental';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'vel-signup',
@@ -26,6 +27,7 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 export class Signup {
   private readonly router = inject(Router);
   private readonly userRepo = inject(UserRepo);
+  private readonly snackbar = inject(MatSnackBar);
 
   readonly signupModel = signal({
     firstName: '',
@@ -56,17 +58,24 @@ export class Signup {
     });
   });
 
-  mutation = injectMutation(() => ({
+  readonly isLoading = signal(false);
+
+  readonly mutation = injectMutation(() => ({
     mutationFn: () =>
       this.userRepo.createUser(
         this.signupModel().email,
         this.signupModel().firstName,
         this.signupModel().lastName,
       ),
+    onError: () => {
+      this.isLoading.set(false);
+      this.openErrorSnackbar();
+    }
   }));
 
   async signup(event: SubmitEvent) {
     event.preventDefault();
+    this.isLoading.set(true);
     const { error } = await supabase.auth.signUp({
       email: this.signupModel().email,
       password: this.signupModel().password,
@@ -77,10 +86,21 @@ export class Signup {
       },
     });
 
-    if (error) return;
+    if (error) {
+      this.isLoading.set(false);
+      this.openErrorSnackbar();
+      return;
+    }
 
     await this.mutation.mutateAsync();
 
     this.router.navigate(['/login']);
+  }
+
+  openErrorSnackbar() {
+    this.snackbar.open('Sign up failed, please try again', undefined, {
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+    });
   }
 }

@@ -111,7 +111,7 @@
       type="submit"
       matButton="filled" 
       class="w-full mt-6"
-      [disabled]="signupForm().invalid() || !signupForm().dirty()"
+      [disabled]="signupForm().invalid() || !signupForm().dirty() || mutation.isPending() || isLoading()"
     >
       Sign up
     </button>

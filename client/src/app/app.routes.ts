@@ -18,6 +18,12 @@ export const routes: Routes = [
     loadComponent: () => import('./home/home').then((m) => m.Home),
     children: [
       {
+        // Temporarily redirect to scrumsheet until a proper dashboard was implemented
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'scrumsheet',
+      },
+      {
         path: 'scrumsheet',
         canActivate: [authGuardGuard],
         loadComponent: () => import('./scrumsheet/scrumsheet').then((m) => m.Scrumsheet),

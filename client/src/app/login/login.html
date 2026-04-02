@@ -45,6 +45,7 @@
       matButton="filled" 
       type="submit"
       class="w-full mt-6"
+      [disabled]="loginForm().invalid() || !loginForm().dirty || isLoading()"
     >Login</button>
     <p class="text-center pt-4">Don't have an account? 
       <a routerLink="/signup" class="text-primary font-medium">
