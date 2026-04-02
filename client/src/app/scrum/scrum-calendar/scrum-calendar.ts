@@ -20,6 +20,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { QueryKeys } from '@_shared/worklog/_store/query-keys';
 import { WorklogDraftPatch, WorklogPopoverCloseResult } from '@_shared/worklog/injection-tokens';
 import { WorklogCalendarPopoverService } from '@_shared/worklog/worklog-calendar-popover';
+import { getPreviewEventRange } from '@_shared/worklog/worklog-calendar-event-utils';
 import {
   addDays,
   clipToSelectedDay,
@@ -239,6 +240,20 @@ export class ScrumCalendar {
         patch.end && memberColumn
           ? withColumnDate(new Date(patch.end), memberColumn.date).toISOString()
           : undefined;
+      const nextAllDay = patch.isAllDay ?? Boolean(workLog.allDay);
+      const previewRange = getPreviewEventRange(
+        displayedStart ??
+          (this.draftWorkLogs().find((item) => String(item.id) === patch.id)?.start as
+            | string
+            | undefined) ??
+          (workLog.start as string | undefined),
+        displayedEnd ??
+          (this.draftWorkLogs().find((item) => String(item.id) === patch.id)?.end as
+            | string
+            | undefined) ??
+          (workLog.end as string | undefined),
+        nextAllDay,
+      );
 
       this.draftWorkLogs.update((prev) =>
         prev.map((item) => {
@@ -247,9 +262,9 @@ export class ScrumCalendar {
           return {
             ...item,
             title: patch.title ?? item.title,
-            start: displayedStart ?? item.start,
-            end: displayedEnd ?? item.end,
-            allDay: patch.isAllDay ?? item.allDay,
+            start: previewRange.start ?? item.start,
+            end: previewRange.end ?? item.end,
+            allDay: nextAllDay,
             extendedProps: {
               ...(item.extendedProps ?? {}),
               savedStartDate: patch.start ?? item.extendedProps?.['savedStartDate'],
@@ -268,9 +283,9 @@ export class ScrumCalendar {
 
       if (displayedStart != null || displayedEnd != null || patch.isAllDay != null) {
         liveEvent.setDates(
-          displayedStart ?? liveEvent.start?.toISOString() ?? '',
-          displayedEnd ?? liveEvent.end?.toISOString() ?? '',
-          { allDay: patch.isAllDay ?? liveEvent.allDay },
+          previewRange.start ?? '',
+          previewRange.end ?? '',
+          { allDay: nextAllDay },
         );
       }
 

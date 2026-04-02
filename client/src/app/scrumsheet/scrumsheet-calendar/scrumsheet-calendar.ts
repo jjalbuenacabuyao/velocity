@@ -18,6 +18,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { WorklogDraftPatch, WorklogPopoverCloseResult } from '@_shared/worklog/injection-tokens';
 import { QueryKeys } from '@_shared/worklog/_store/query-keys';
 import { WorklogCalendarPopoverService } from '@_shared/worklog/worklog-calendar-popover';
+import { getPreviewEventRange } from '@_shared/worklog/worklog-calendar-event-utils';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -122,6 +123,8 @@ export class ScrumsheetCalendar implements AfterViewInit {
         allDay: false,
         extendedProps: {
           description: '',
+          savedStartDate: start.toISOString(),
+          savedEndDate: end.toISOString(),
         },
       };
       this.pendingOpenFormForEventId.set(id);
@@ -232,6 +235,13 @@ export class ScrumsheetCalendar implements AfterViewInit {
     const id = String(workLog.id);
 
     const updateDraft = (patch: WorklogDraftPatch) => {
+      const nextAllDay = patch.isAllDay ?? Boolean(workLog.allDay);
+      const previewRange = getPreviewEventRange(
+        patch.start ?? (workLog.extendedProps?.['savedStartDate'] as string | undefined) ?? workLog.start,
+        patch.end ?? (workLog.extendedProps?.['savedEndDate'] as string | undefined) ?? workLog.end,
+        nextAllDay,
+      );
+
       this.draftWorkLogs.update((prev) =>
         prev.map((e) => {
           if (String(e.id) !== patch.id) return e;
@@ -239,9 +249,14 @@ export class ScrumsheetCalendar implements AfterViewInit {
           return {
             ...e,
             title: patch.title ?? e.title,
-            start: patch.start ?? e.start,
-            end: patch.end ?? e.end,
-            allDay: patch.isAllDay ?? e.allDay,
+            start: previewRange.start ?? e.start,
+            end: previewRange.end ?? e.end,
+            allDay: nextAllDay,
+            extendedProps: {
+              ...(e.extendedProps ?? {}),
+              savedStartDate: patch.start ?? e.extendedProps?.['savedStartDate'],
+              savedEndDate: patch.end ?? e.extendedProps?.['savedEndDate'],
+            },
           };
         }),
       );
@@ -257,10 +272,18 @@ export class ScrumsheetCalendar implements AfterViewInit {
       if (patch.title != null) live.setProp('title', patch.title);
       if (patch.start != null || patch.end != null || patch.isAllDay != null) {
         live.setDates(
-          (patch.start ?? live.start?.toISOString() ?? '') as string,
-          (patch.end ?? live.end?.toISOString() ?? '') as string,
-          { allDay: patch.isAllDay ?? live.allDay },
+          previewRange.start ?? '',
+          previewRange.end ?? '',
+          { allDay: nextAllDay },
         );
+      }
+
+      if (patch.start != null) {
+        live.setExtendedProp('savedStartDate', patch.start);
+      }
+
+      if (patch.end != null) {
+        live.setExtendedProp('savedEndDate', patch.end);
       }
     };
 
