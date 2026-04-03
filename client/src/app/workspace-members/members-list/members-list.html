@@ -6,12 +6,23 @@
       <h3 mat-subheader class="display-small text-primary">{{ group.letter }}</h3>
       @for (member of group.members; track member.id) {
         <mat-list-item>
-          <img
-            matListItemAvatar
-            [src]="member.thumbnail"
-            [alt]="`${member.firstName} ${member.lastName} photo`"
-          />
-          <span matListItemTitle>{{ `${member.firstName} ${member.lastName}` }}</span>
+          @if (member.thumbnail) {
+            <img
+              matListItemAvatar
+              [src]="member.thumbnail"
+              [alt]="`${member.fullName} photo`"
+            />
+          } @else {
+            <span
+              matListItemAvatar
+              class="flex items-center justify-center rounded-full bg-surface-container-high text-sm font-medium text-on-surface"
+              [attr.aria-label]="`${member.fullName} initials`"
+            >
+              {{ member.initials }}
+            </span>
+          }
+          
+          <span matListItemTitle>{{ member.fullName }}</span>
           <span matListItemLine class="text-on-surface-variant! body-small! opacity-80">{{
             member.email
           }}</span>
