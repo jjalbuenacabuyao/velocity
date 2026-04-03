@@ -1,5 +1,5 @@
 <div class="flex flex-col w-full h-full">
-  <mat-toolbar class="flex gap-2 items-center">
+  <mat-toolbar class="flex gap-2 items-center p-0!">
     <vel-navigation-toggle />
     <h2 class="text-on-surface-variant">{{ project()?.name }}</h2>
     <mat-icon class="text-on-surface-variant!">chevron_forward</mat-icon>
@@ -10,9 +10,8 @@
     <div aria-hidden="true" class="grow"></div>
     <vel-profile-menu />
   </mat-toolbar>
-  <div class="px-4">
-    <div class="flex items-center justify-between">
-      <h3 class="title-medium">All Issues</h3>
+  <div>
+    <div class="flex items-center justify-between pt-4">
       <button type="button" matButton="tonal" (click)="addNewIssue()">
         <mat-icon>add</mat-icon>
         New
@@ -22,7 +21,7 @@
       <div class="my-2 bg-surface rounded-2xl">
         @for (issue of issues(); track issue.id) {
           <div
-            class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b border-b-white dark:border-b-outline-variant"
+            class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b not-last:border-b-surface-container-low dark:border-b-outline-variant"
           >
             <div class="flex items-center gap-4">
               <p class="text-on-surface-variant font-medium opacity-50">

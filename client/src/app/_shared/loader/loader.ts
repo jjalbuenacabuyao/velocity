@@ -96,7 +96,7 @@ export class Loader implements AfterViewInit, OnDestroy {
       return this.containerColor();
     }
 
-    return this.contained() ? 'var(--mat-sys-on-primary)' : 'transparent';
+    return this.contained() ? 'var(--mat-sys-secondary-container)' : 'transparent';
   });
 
   private animationFrameId: number | null = null;

@@ -14,7 +14,9 @@
   </mat-toolbar>
 
   @if (isLoading()) {
-    <vel-loader label="Loading sprints" [contained]="true" />
+    <div class="absolute inset-0 flex items-center justify-center">
+      <vel-loader label="Loading sprints" [size]="56" [contained]="true" />
+    </div>
   }
 
   @if (!isLoading() && !hasSprints()) {

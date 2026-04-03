@@ -1,10 +1,10 @@
-<mat-card class="w-sm">
+<mat-card class="w-sm bg-surface-container-high!">
   <mat-card-header>
     <mat-card-title-group>
       <mat-card-title>{{sprint().title}}</mat-card-title>
       <mat-card-subtitle class="flex! items-center! body-small!">
         <mat-icon class="text-base!">stacks</mat-icon>
-        23 issues
+        {{ sprint().issuesCount }} issues
       </mat-card-subtitle>
     </mat-card-title-group>
     <mat-chip class="bg-secondary-container!">{{sprint().status}}</mat-chip>
