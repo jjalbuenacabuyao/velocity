@@ -8,6 +8,7 @@ namespace Velocity.Server.Features.Sprints
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
     public required string Status { get; set; }
+    public int IssuesCount { get; set; }
     public int WorkspaceId { get; set; }
   }
 }

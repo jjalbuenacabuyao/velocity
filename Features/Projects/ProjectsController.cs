@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Mvc;
 using Velocity.Server.Features.PriorityLevels;
 using Velocity.Server.Features.Statuses;
 using Velocity.Server.Features.Users;
-using Velocity.Server.Features.Users.DTOs;
 
 namespace Velocity.Server.Features.Projects
 {
@@ -43,13 +42,6 @@ namespace Velocity.Server.Features.Projects
       return Ok(project);
     }
 
-    [HttpGet("{id:int}/members")]
-    public async Task<ActionResult<IEnumerable<UserResponse>>> GetProjectMembers(int id)
-    {
-      var members = await _repo.GetProjectMembers(id);
-      return Ok(members);
-    }
-
     [HttpPost]
     public async Task<ActionResult<MinimalProjectResponse>> CreateProject(CreateProjectRequest request)
     {
@@ -62,8 +54,15 @@ namespace Velocity.Server.Features.Projects
       if (request.Name == "" || request.ProjectCode == "" || request.WorkspaceId == 0)
         return BadRequest("Project name, project code, or workspace id cannot be empty");
 
-      var response = await _repo.CreateProject(request, user.Id);
-      return CreatedAtAction(nameof(GetProjectById), new { id = response.Id }, response);
+      try
+      {
+        var response = await _repo.CreateProject(request, user.Id);
+        return CreatedAtAction(nameof(GetProjectById), new { id = response.Id }, response);
+      }
+      catch (ArgumentException ex)
+      {
+        return BadRequest(ex.Message);
+      }
     }
 
     [HttpPatch("{projectId:int}/defaults")]

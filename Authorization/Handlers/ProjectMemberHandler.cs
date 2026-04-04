@@ -46,7 +46,7 @@ namespace Velocity.Server.Authorization.Handlers
         return;
       }
 
-      var project = await  projectRepository.GetProjectById(projectId.Value);
+      var project = await projectRepository.GetProjectById(projectId.Value);
       if (project is null)
       {
         context.Fail();

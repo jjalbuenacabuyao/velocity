@@ -29,14 +29,7 @@ namespace Velocity.Server.Features.Issues
       issue.CreatedBy = creatorId;
 
       if (request.AssigneeIds.Any())
-      {
-        var assigneeIds = request.AssigneeIds.Distinct().ToList();
-        var assignees = await context.Users
-          .Where(u => assigneeIds.Contains(u.Id))
-          .ToListAsync();
-
-        issue.Assignees = assignees;
-      }
+        issue.Assignees = await GetWorkspaceAssignees(request.ProjectId, request.AssigneeIds);
 
       if (request.TagIds.Any())
       {
@@ -94,16 +87,19 @@ namespace Velocity.Server.Features.Issues
       if (request.SprintId.HasValue)
         issue.SprintId = request.SprintId.Value;
 
+      var targetProjectId = request.ProjectId ?? issue.ProjectId;
+      var shouldValidateAssignees = request.ProjectId.HasValue || request.AssigneeIds is not null;
+
       if (request.AssigneeIds is not null)
       {
-        var assigneeIds = request.AssigneeIds.Distinct().ToList();
-        var assignees = await context.Users
-          .Where(u => assigneeIds.Contains(u.Id))
-          .ToListAsync();
-
+        var assignees = await GetWorkspaceAssignees(targetProjectId, request.AssigneeIds);
         issue.Assignees.Clear();
         foreach (var assignee in assignees)
           issue.Assignees.Add(assignee);
+      }
+      else if (shouldValidateAssignees && issue.Assignees.Count != 0)
+      {
+        await GetWorkspaceAssignees(targetProjectId, issue.Assignees.Select(assignee => assignee.Id));
       }
 
       await context.SaveChangesAsync();
@@ -117,6 +113,32 @@ namespace Velocity.Server.Features.Issues
         Issue = updatedIssue,
         PreviousProjectId = previousProjectId
       };
+    }
+
+    private async Task<List<User>> GetWorkspaceAssignees(int projectId, IEnumerable<int> assigneeIds)
+    {
+      var distinctAssigneeIds = assigneeIds.Distinct().ToList();
+      if (distinctAssigneeIds.Count == 0)
+        return [];
+
+      var workspaceId = await context.Projects
+        .Where(project => project.Id == projectId)
+        .Select(project => (int?)project.WorkspaceId)
+        .FirstOrDefaultAsync();
+
+      if (!workspaceId.HasValue)
+        throw new ArgumentException("Project does not exist");
+
+      var assignees = await context.Users
+        .Where(user =>
+          distinctAssigneeIds.Contains(user.Id) &&
+          user.Workspaces.Any(workspace => workspace.Id == workspaceId.Value))
+        .ToListAsync();
+
+      if (assignees.Count != distinctAssigneeIds.Count)
+        throw new ArgumentException("Assignees must be members of the project's workspace");
+
+      return assignees;
     }
 
     public async Task<IssueRemovedResponse?> DeleteIssue(int id, int projectId)

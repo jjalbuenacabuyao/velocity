@@ -48,26 +48,6 @@ public class DataContext(DbContextOptions<DataContext> options) : DbContext(opti
         .HasForeignKey(p => p.ProjectLeadId)
         .OnDelete(DeleteBehavior.SetNull);
 
-    // Members: Project <-> User many-to-many using join table
-    modelBuilder.Entity<Project>()
-        .HasMany(p => p.Members)
-        .WithMany(u => u.Projects)
-        .UsingEntity<Dictionary<string, object>>(
-            "ProjectMember",
-            j => j.HasOne<User>()
-                  .WithMany()
-                  .HasForeignKey("UserId")
-                  .OnDelete(DeleteBehavior.Cascade),
-            j => j.HasOne<Project>()
-                  .WithMany()
-                  .HasForeignKey("ProjectId")
-                  .OnDelete(DeleteBehavior.Cascade),
-            j =>
-            {
-              j.HasKey("ProjectId", "UserId");
-              j.ToTable("ProjectMembers");
-            });
-
     modelBuilder.Entity<Issue>()
         .HasMany(i => i.Assignees)
         .WithMany(u => u.Issues)

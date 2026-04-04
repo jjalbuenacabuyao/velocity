@@ -20,7 +20,7 @@ namespace Velocity.Server.Features.Issues.Realtime
       var user = await GetCurrentUser();
       var isMember = await projectRepository.IsUserProjectMember(projectId, user.Id);
       if (!isMember)
-        throw new HubException("You are not a member of this project.");
+        throw new HubException("You are not a member of this project's workspace.");
 
       await Groups.AddToGroupAsync(Context.ConnectionId, GetProjectGroupName(projectId));
     }

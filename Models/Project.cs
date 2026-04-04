@@ -19,7 +19,6 @@ namespace Velocity.Server.Models
     public PriorityLevel? DefaultPriorityLevel { get; set; }
     public int WorkspaceId { get; set; }
     public Workspace? Workspace { get; set; }
-    public ICollection<User> Members { get; set; } = [];
     public ICollection<Issue> Issues { get; set; } = [];
     public ICollection<Status> Statuses { get; set; } = [];
     public ICollection<PriorityLevel> PriorityLevels { get; set; } = [];

@@ -1,17 +1,30 @@
 using Mapster;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 using Velocity.Server.Models;
 
 namespace Velocity.Server.Features.Sprints
 {
   public class SprintRepository(DataContext context) : ISprintRepository
   {
+    private static readonly Expression<Func<Sprint, SprintResponse>> SprintResponseProjection = sprint => new SprintResponse
+    {
+      Id = sprint.Id,
+      Title = sprint.Title,
+      Description = sprint.Description,
+      StartDate = sprint.StartDate,
+      EndDate = sprint.EndDate,
+      Status = sprint.Status,
+      IssuesCount = sprint.Issues.Count,
+      WorkspaceId = sprint.WorkspaceId
+    };
+
     public async Task<IEnumerable<SprintResponse>> GetSprintsByWorkspaceId(int workspaceId)
     {
       return await context.Sprints
         .Where(s => s.WorkspaceId == workspaceId)
         .OrderBy(s => s.StartDate)
-        .ProjectToType<SprintResponse>()
+        .Select(SprintResponseProjection)
         .ToListAsync();
     }
 
@@ -19,7 +32,7 @@ namespace Velocity.Server.Features.Sprints
     {
       return await context.Sprints
         .Where(s => s.Id == id && s.WorkspaceId == workspaceId)
-        .ProjectToType<SprintResponse>()
+        .Select(SprintResponseProjection)
         .FirstOrDefaultAsync();
     }
 
@@ -31,7 +44,10 @@ namespace Velocity.Server.Features.Sprints
       context.Sprints.Add(sprint);
       await context.SaveChangesAsync();
 
-      return sprint.Adapt<SprintResponse>();
+      return await context.Sprints
+        .Where(s => s.Id == sprint.Id)
+        .Select(SprintResponseProjection)
+        .FirstAsync();
     }
 
     public async Task<SprintResponse?> UpdateSprint(int id, int workspaceId, UpdateSprintRequest request)
@@ -57,7 +73,10 @@ namespace Velocity.Server.Features.Sprints
 
       await context.SaveChangesAsync();
 
-      return sprint.Adapt<SprintResponse>();
+      return await context.Sprints
+        .Where(s => s.Id == sprint.Id && s.WorkspaceId == workspaceId)
+        .Select(SprintResponseProjection)
+        .FirstAsync();
     }
 
     public async Task<bool> DeleteSprint(int id, int workspaceId)

@@ -13,6 +13,5 @@ namespace Velocity.Server.Models
     public ICollection<Issue> Issues { get; set; } = [];
     public ICollection<Workspace> Workspaces { get; set; } = [];
     public ICollection<WorkLog> WorkLogs { get; set; } = [];
-    public ICollection<Project> Projects { get; set; } = [];
   }
 }

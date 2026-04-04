@@ -51,21 +51,6 @@ namespace Velocity.Server.Migrations
                     b.ToTable("IssueTag");
                 });
 
-            modelBuilder.Entity("ProjectMember", b =>
-                {
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("UserId")
-                        .HasColumnType("integer");
-
-                    b.HasKey("ProjectId", "UserId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("ProjectMembers", (string)null);
-                });
-
             modelBuilder.Entity("UserWorkspace", b =>
                 {
                     b.Property<int>("MembersId")
@@ -510,21 +495,6 @@ namespace Velocity.Server.Migrations
                     b.HasOne("Velocity.Server.Models.Tag", null)
                         .WithMany()
                         .HasForeignKey("TagsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("ProjectMember", b =>
-                {
-                    b.HasOne("Velocity.Server.Models.Project", null)
-                        .WithMany()
-                        .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("Velocity.Server.Models.User", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

@@ -8,18 +8,16 @@ namespace Velocity.Server.Features.Workspaces
 {
   public class WorkspaceRepository(DataContext context) : IWorkspaceRepository
   {
-    // This only includes the project where the user is the project lead or member
     public async Task<WorkspaceResponse?> GetWorkspaceById(int id, int userId)
     {
       return await context.Workspaces
-        .Where(w => w.Id == id)
+        .Where(w => w.Id == id && w.Members.Any(member => member.Id == userId))
         .Select(w => new WorkspaceResponse
         {
           Id = w.Id,
           Name = w.Name,
           Description = w.Description,
           Projects = w.Projects
-            .Where(p => p.ProjectLeadId == userId || p.Members.Any(pm => pm.Id == userId))
             .Select(p => new MinimalProjectResponse
             {
               Id = p.Id,
