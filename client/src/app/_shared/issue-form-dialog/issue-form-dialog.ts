@@ -22,10 +22,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { PriorityLevelQueries } from '@core/queries';
+import { PriorityLevelQueries, ProjectQueries, StatusQueries, TagQueries } from '@core/queries';
 import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { ActivatedRoute } from '@angular/router';
-import { IssueRepo, ProjectRepo, StatusRepo, TagRepo } from '@core/services';
+import { IssueRepo } from '@core/services';
 import { MatDivider } from '@angular/material/divider';
 import { Editor } from '@_shared/editor/editor';
 
@@ -53,10 +53,10 @@ import { Editor } from '@_shared/editor/editor';
 export class IssueFormDialog {
   private readonly route = inject(ActivatedRoute);
   private readonly workspaceStore = inject(WorkspaceStore);
-  private readonly projectRepo = inject(ProjectRepo);
-  private readonly statusRepo = inject(StatusRepo);
+  private readonly projectQueries = inject(ProjectQueries);
+  private readonly statusQueries = inject(StatusQueries);
   private readonly priorityLevelQueries = inject(PriorityLevelQueries);
-  private readonly tagRepo = inject(TagRepo);
+  private readonly tagQueries = inject(TagQueries);
   private readonly issueRepo = inject(IssueRepo);
   private readonly queryClient = inject(QueryClient);
   private readonly dialogRef = inject(MatDialogRef<IssueFormDialog>);
@@ -116,12 +116,11 @@ export class IssueFormDialog {
   });
   private readonly statusesQuery = injectQuery(() => {
     const selectedProjectId = this.selectedProjectId();
+    const projectId = selectedProjectId ?? 0;
 
     return {
-      queryKey: ['statuses', selectedProjectId],
+      ...this.statusQueries.byProjectId(projectId),
       enabled: !!selectedProjectId,
-      queryFn: () => this.statusRepo.getStatusesByProjectId(selectedProjectId!),
-      staleTime: 5 * 60 * 1000,
     };
   });
   protected readonly statuses = computed(() => this.statusesQuery.data() ?? []);
@@ -138,22 +137,20 @@ export class IssueFormDialog {
   protected readonly priorityLevels = computed(() => this.priorityLevelsQuery.data() ?? []);
   private readonly assigneesQuery = injectQuery(() => {
     const selectedProjectId = this.selectedProjectId();
+    const projectId = selectedProjectId ?? 0;
 
     return {
-      queryKey: ['project-members', selectedProjectId],
+      ...this.projectQueries.membersByProjectId(projectId),
       enabled: !!selectedProjectId,
-      queryFn: () => this.projectRepo.getProjectmembers(selectedProjectId!),
-      staleTime: 5 * 60 * 1000,
     };
   });
   private readonly tagsQuery = injectQuery(() => {
     const selectedProjectId = this.selectedProjectId();
+    const projectId = selectedProjectId ?? 0;
 
     return {
-      queryKey: ['tags', selectedProjectId],
+      ...this.tagQueries.byProjectId(projectId),
       enabled: !!selectedProjectId,
-      queryFn: () => this.tagRepo.getTagsByProjectId(selectedProjectId!),
-      staleTime: 5 * 60 * 1000,
     };
   });
 

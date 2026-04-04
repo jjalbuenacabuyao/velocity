@@ -10,7 +10,7 @@ import { map } from 'rxjs';
 import { Loader } from '@_shared/loader/loader';
 import { NavigationToggle } from '@_shared/navigation/navigation-toggle';
 import { ProfileMenu } from '@_shared/profile-menu/profile-menu';
-import { SprintRepo } from '@core/services';
+import { SprintQueries } from '@core/queries';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { Empty } from './empty/empty';
 import { MatButtonModule } from '@angular/material/button';
@@ -38,7 +38,7 @@ import { UpcomingSprints } from './upcoming-sprints/upcoming-sprints';
 })
 export class Sprints {
   private readonly route = inject(ActivatedRoute);
-  private readonly sprintRepo = inject(SprintRepo);
+  private readonly sprintQueries = inject(SprintQueries);
 
   protected readonly workspaceId = toSignal(
     this.route.parent!.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
@@ -52,17 +52,19 @@ export class Sprints {
   );
 
   private readonly sprintsQuery = injectQuery(() => ({
-    queryKey: ['sprints', this.workspaceId()],
-    queryFn: () => this.sprintRepo.getSprintsByWorkspaceId(this.workspaceId()),
+    ...this.sprintQueries.byWorkspaceId(this.workspaceId()),
     enabled: this.hasValidWorkspaceId(),
-    staleTime: 5 * 60 * 1000,
   }));
 
   protected readonly sprints = computed(() => this.sprintsQuery.data() ?? []);
   protected readonly isLoading = computed(() => this.sprintsQuery.isLoading());
   protected readonly hasSprints = computed(() => this.sprints().length > 0);
-  protected readonly activeSprint = computed(() => this.sprints().find(s => s.status === 'Active'))
-  protected readonly upcomingSprints = computed(() => this.sprints().filter(s => s.status === 'Upcoming'))
+  protected readonly activeSprint = computed(() =>
+    this.sprints().find((s) => s.status === 'Active'),
+  );
+  protected readonly upcomingSprints = computed(() =>
+    this.sprints().filter((s) => s.status === 'Upcoming'),
+  );
   protected readonly statusSummaries = computed(() => {
     const summaryMap = new Map<string, number>([
       ['Active', 0],

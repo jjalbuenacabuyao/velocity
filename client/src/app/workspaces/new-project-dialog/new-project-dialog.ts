@@ -4,9 +4,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { ProjectMutations } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { ProjectRepo } from '../../core/services';
-import { CreateProjectRequest, Workspace } from '../../core/types';
+import { CreateProjectRequest } from '../../core/types';
 
 @Component({
   selector: 'vel-new-project-dialog',
@@ -16,7 +16,7 @@ import { CreateProjectRequest, Workspace } from '../../core/types';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewProjectDialog {
-  private readonly projectRepo = inject(ProjectRepo);
+  private readonly projectMutations = inject(ProjectMutations);
   private readonly dialogRef = inject(MatDialogRef<NewProjectDialog>);
   private readonly data = inject<{ workspaceId: number }>(MAT_DIALOG_DATA);
 
@@ -32,17 +32,7 @@ export class NewProjectDialog {
   });
 
   readonly mutation = injectMutation(() => ({
-    mutationFn: (request: CreateProjectRequest) => this.projectRepo.createProject(request),
-    onSuccess: (data, _variables, _onMutateResult, context) => {
-      const queryKey = ['workspace', this.data.workspaceId];
-
-      const previousWorkspace = context.client.getQueryData(queryKey);
-      context.client.setQueryData(queryKey, (old: Workspace) => ({
-        ...old,
-        projects: [...old.projects, data],
-      }));
-      return { previousWorkspace };
-    },
+    ...this.projectMutations.create(this.data.workspaceId),
     onSettled: () => this.dialogRef.close(),
   }));
 

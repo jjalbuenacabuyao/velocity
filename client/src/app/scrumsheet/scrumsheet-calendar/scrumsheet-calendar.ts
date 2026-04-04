@@ -23,7 +23,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { WorkLog } from '@core/types';
-import { WorklogRepo } from '@core/services';
+import { WorklogQueries } from '@core/queries';
 
 const PREFERRED_VIEW_STORAGE_KEY = 'scrumsheet-preferred-view';
 const SHOW_WEEKENDS_STORAGE_KEY = 'scrumsheet-show-weekends';
@@ -38,7 +38,7 @@ const SHOW_WEEKENDS_STORAGE_KEY = 'scrumsheet-show-weekends';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ScrumsheetCalendar implements AfterViewInit {
-  private readonly workLogRepo = inject(WorklogRepo);
+  private readonly worklogQueries = inject(WorklogQueries);
   private readonly queryKeyStore = inject(QueryKeys);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly popoverService = inject(WorklogCalendarPopoverService);
@@ -71,13 +71,11 @@ export class ScrumsheetCalendar implements AfterViewInit {
     const { start, end } = this.startAndEndDateofWeek();
     return ['worklogs', start, end];
   });
-  readonly workLogsQuery = injectQuery(() => ({
-    queryKey: this.workLogsQueryKey(),
-    queryFn: () => {
-      const { start, end } = this.startAndEndDateofWeek();
-      return this.workLogRepo.getMyWorkLogs(start, end);
-    },
-  }));
+  readonly workLogsQuery = injectQuery(() => {
+    const { start, end } = this.startAndEndDateofWeek();
+
+    return this.worklogQueries.mineByDateRange(start, end);
+  });
 
   readonly workLogs = computed<EventInput[]>(() => {
     const logs = this.workLogsQuery.data() ?? [];
@@ -237,7 +235,9 @@ export class ScrumsheetCalendar implements AfterViewInit {
     const updateDraft = (patch: WorklogDraftPatch) => {
       const nextAllDay = patch.isAllDay ?? Boolean(workLog.allDay);
       const previewRange = getPreviewEventRange(
-        patch.start ?? (workLog.extendedProps?.['savedStartDate'] as string | undefined) ?? workLog.start,
+        patch.start ??
+          (workLog.extendedProps?.['savedStartDate'] as string | undefined) ??
+          workLog.start,
         patch.end ?? (workLog.extendedProps?.['savedEndDate'] as string | undefined) ?? workLog.end,
         nextAllDay,
       );
@@ -271,11 +271,7 @@ export class ScrumsheetCalendar implements AfterViewInit {
 
       if (patch.title != null) live.setProp('title', patch.title);
       if (patch.start != null || patch.end != null || patch.isAllDay != null) {
-        live.setDates(
-          previewRange.start ?? '',
-          previewRange.end ?? '',
-          { allDay: nextAllDay },
-        );
+        live.setDates(previewRange.start ?? '', previewRange.end ?? '', { allDay: nextAllDay });
       }
 
       if (patch.start != null) {

@@ -4,8 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { IssueMutations } from '@core/mutations';
-import { IssueQueries } from '@core/queries';
-import { StatusRepo } from '@core/services';
+import { IssueQueries, StatusQueries } from '@core/queries';
 import { MinimalIssue, Status, UpdateIssueRequest } from '@core/types';
 import { ActivatedRoute } from '@angular/router';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
@@ -21,19 +20,14 @@ export class StatusSelection {
   private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
-  private readonly statusRepo = inject(StatusRepo);
+  private readonly statusQueries = inject(StatusQueries);
 
   readonly issueId = input.required<number>();
   readonly statusId = input.required<number>();
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
   private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
-  private readonly staleTime = 5 * 60 * 1000;
-  private readonly statusQuery = injectQuery(() => ({
-    queryKey: ['statuses', this.projectId],
-    queryFn: () => this.statusRepo.getStatusesByProjectId(this.projectId),
-    staleTime: this.staleTime,
-  }));
+  private readonly statusQuery = injectQuery(() => this.statusQueries.byProjectId(this.projectId));
   protected readonly statusOptions = computed(() => this.statusQuery.data() ?? []);
   protected readonly status = computed(() =>
     this.statusOptions().find((statusOption) => statusOption.id === this.statusId()),

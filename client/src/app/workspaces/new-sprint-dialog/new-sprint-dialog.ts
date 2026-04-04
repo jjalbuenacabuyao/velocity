@@ -7,9 +7,9 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Editor } from '@_shared/editor/editor';
-import { SprintRepo } from '@core/services';
+import { SprintMutations } from '@core/mutations';
 import { CreateSprintRequest, Sprint } from '@core/types';
-import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query-experimental';
 
 type NewSprintDialogData = {
   workspaceId: number;
@@ -32,8 +32,7 @@ type NewSprintDialogData = {
   providers: [provideNativeDateAdapter()],
 })
 export class NewSprintDialog {
-  private readonly sprintRepo = inject(SprintRepo);
-  private readonly queryClient = inject(QueryClient);
+  private readonly sprintMutations = inject(SprintMutations);
   private readonly dialogRef = inject(MatDialogRef<NewSprintDialog>);
   private readonly data = inject<NewSprintDialogData>(MAT_DIALOG_DATA);
 
@@ -61,18 +60,17 @@ export class NewSprintDialog {
       return null;
     });
   });
-  protected readonly createSprintMutation = injectMutation(() => ({
-    mutationFn: (request: CreateSprintRequest) => this.sprintRepo.createSprint(request),
-    onSuccess: (sprint: Sprint) => {
-      this.queryClient.setQueryData<Sprint[]>(['sprints', sprint.workspaceId], (current = []) =>
-        [...current, sprint].sort(
-          (left, right) => new Date(left.startDate).getTime() - new Date(right.startDate).getTime(),
-        ),
-      );
+  protected readonly createSprintMutation = injectMutation(() => {
+    const mutation = this.sprintMutations.create(this.data.workspaceId);
 
-      this.dialogRef.close(sprint);
-    },
-  }));
+    return {
+      ...mutation,
+      onSuccess: (sprint, variables, onMutateResult, context) => {
+        mutation.onSuccess?.(sprint, variables, onMutateResult, context);
+        this.dialogRef.close(sprint);
+      },
+    };
+  });
   protected readonly submitError = computed(() => {
     const error = this.createSprintMutation.error();
     if (!error) return null;

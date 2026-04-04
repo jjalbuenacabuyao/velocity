@@ -1,6 +1,17 @@
 import { OverlayModule } from '@angular/cdk/overlay';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+} from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
@@ -10,8 +21,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { IssueMutations } from '@core/mutations';
-import { IssueQueries } from '@core/queries';
-import { ProjectRepo } from '@core/services';
+import { IssueQueries, ProjectQueries } from '@core/queries';
 import { MinimalIssue, UpdateIssueRequest, User } from '@core/types';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
@@ -36,19 +46,16 @@ export class AssigneeSelection {
   private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
-  private readonly projectRepo = inject(ProjectRepo);
+  private readonly projectQueries = inject(ProjectQueries);
 
   readonly issueId = input.required<number>();
   readonly assignees = input<User[]>([]);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
   private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
-  private readonly staleTime = 5 * 60 * 1000;
-  private readonly projectMembersQuery = injectQuery(() => ({
-    queryKey: ['project-members', this.projectId],
-    queryFn: () => this.projectRepo.getProjectmembers(this.projectId),
-    staleTime: this.staleTime,
-  }));
+  private readonly projectMembersQuery = injectQuery(() =>
+    this.projectQueries.membersByProjectId(this.projectId),
+  );
   protected readonly availableAssignees = computed(() => this.projectMembersQuery.data() ?? []);
   protected readonly currentAssigneeIds = signal<number[]>([]);
   protected readonly draftAssigneeIds = signal<number[]>([]);
@@ -149,7 +156,10 @@ export class AssigneeSelection {
     const selectedAssignee = event.option.value as User;
     if (!selectedAssignee) return;
 
-    this.draftAssigneeIds.update((currentAssigneeIds) => [...currentAssigneeIds, selectedAssignee.id]);
+    this.draftAssigneeIds.update((currentAssigneeIds) => [
+      ...currentAssigneeIds,
+      selectedAssignee.id,
+    ]);
     this.assigneeInputValue.set('');
     input.value = '';
     event.option.deselect();

@@ -11,11 +11,11 @@ import {
 } from '@angular/material/dialog';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { StatusQueries } from '@core/queries';
 import { Status } from '@core/types';
 import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
 import { generateLastOrder } from '@_shared/lexicographical-order-generator';
 import { Mutations } from '../_data/mutations';
-import { QueryKeys } from '../_store/query-keys';
 
 type StatusDialogData = {
   projectId: number;
@@ -46,8 +46,7 @@ export class StatusDialogForm {
   private readonly queryClient = inject(QueryClient);
   private readonly mutations = inject(Mutations);
   private readonly data = inject<StatusDialogData>(MAT_DIALOG_DATA);
-  private readonly queryKeys = inject(QueryKeys);
-
+  private readonly statusQueries = inject(StatusQueries);
 
   private readonly isEditMode = computed(() => this.data.status !== undefined);
   readonly dialogTitle = computed(() => (this.isEditMode() ? 'Edit Status' : 'New Status'));
@@ -72,7 +71,7 @@ export class StatusDialogForm {
         }),
         onSuccess: (updatedStatus: Status) => {
           this.queryClient.setQueryData<Status[]>(
-            this.queryKeys.statusQueryKey(),
+            this.statusQueries.keys.byProjectId(this.data.projectId),
             (current = []) =>
               current.map((item) => (item.id === updatedStatus.id ? updatedStatus : item)),
           );
@@ -90,7 +89,7 @@ export class StatusDialogForm {
       }),
       onSuccess: (newStatus: Status) => {
         this.queryClient.setQueryData<Status[]>(
-          this.queryKeys.statusQueryKey(),
+          this.statusQueries.keys.byProjectId(this.data.projectId),
           (current = []) => [...current, newStatus],
         );
 

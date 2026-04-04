@@ -1,12 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { form, required } from '@angular/forms/signals';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+} from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { UserRepo, WorkspaceRepo } from '@core/services';
+import { UserRepo } from '@core/services';
+import { WorkspaceMutations } from '@core/mutations';
 import { User } from '@core/types';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
@@ -25,10 +29,12 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddMemberDialog {
-  private readonly data = inject<{ workspaceId: number; workspaceMembers: User[] }>(MAT_DIALOG_DATA);
+  private readonly data = inject<{ workspaceId: number; workspaceMembers: User[] }>(
+    MAT_DIALOG_DATA,
+  );
   private readonly dialogRef = inject(MatDialogRef<AddMemberDialog, User>);
   private readonly userRepo = inject(UserRepo);
-  private readonly workspaceRepo = inject(WorkspaceRepo);
+  private readonly workspaceMutations = inject(WorkspaceMutations);
 
   protected readonly memberModel = signal({
     memberId: null as number | null,
@@ -64,28 +70,25 @@ export class AddMemberDialog {
     });
   });
 
-  protected readonly addMemberMutation = injectMutation(() => ({
-    mutationFn: (memberId: number) => this.workspaceRepo.addWorkspaceMember(this.data.workspaceId, memberId),
-    onSuccess: (member, _variables, _onMutateResult, context) => {
-      const queryKey = ['workspace-members', this.data.workspaceId];
-      const previousMembers = context.client.getQueryData(queryKey);
+  protected readonly addMemberMutation = injectMutation(() => {
+    const mutation = this.workspaceMutations.addMember(this.data.workspaceId);
 
-      context.client.setQueryData(queryKey, (old: User[] | undefined) => {
-        if (!old) return [member];
-        if (old.some((existingMember) => existingMember.id === member.id)) return old;
-        return [...old, member];
-      });
-
-      this.dialogRef.close(member);
-      return { previousMembers };
-    },
-    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
-      context.client.invalidateQueries({ queryKey: ['workspace-members', this.data.workspaceId] });
-    },
-  }));
+    return {
+      ...mutation,
+      onSuccess: (member, variables, onMutateResult, context) => {
+        mutation.onSuccess?.(member, variables, onMutateResult, context);
+        this.dialogRef.close(member);
+      },
+      onSettled: (data, error, variables, onMutateResult, context) => {
+        mutation.onSettled?.(data, error, variables, onMutateResult, context);
+      },
+    };
+  });
 
   addUserToSelection(event: MatAutocompleteSelectedEvent) {
-    const selectedUser = this.availableUsers().find((user) => user.id === Number(event.option.value));
+    const selectedUser = this.availableUsers().find(
+      (user) => user.id === Number(event.option.value),
+    );
 
     this.memberModel.update((prev) => ({
       ...prev,
@@ -93,7 +96,9 @@ export class AddMemberDialog {
     }));
 
     this.searchTerm.set(
-      selectedUser ? `${selectedUser.firstName} ${selectedUser.lastName}` : String(event.option.viewValue),
+      selectedUser
+        ? `${selectedUser.firstName} ${selectedUser.lastName}`
+        : String(event.option.viewValue),
     );
   }
 

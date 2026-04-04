@@ -7,7 +7,7 @@ import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@ang
 import { MatExpansionModule } from '@angular/material/expansion';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { map } from 'rxjs';
-import { WorkspaceRepo } from '../core/services';
+import { WorkspaceQueries } from '@core/queries';
 import { WorkspaceStore } from '../core/store';
 import { FloatingActionButton } from './floating-action-button/floating-action-button';
 import { Navigation } from '@_shared/navigation/navigation';
@@ -35,7 +35,7 @@ import { WorkspaceSwitcher } from './workspace-switcher/workspace-switcher';
 })
 export class Workspaces {
   private readonly route = inject(ActivatedRoute);
-  private readonly workspaceRepo = inject(WorkspaceRepo);
+  private readonly workspaceQueries = inject(WorkspaceQueries);
   private readonly workspaceStore = inject(WorkspaceStore);
 
   protected readonly workspaceId = toSignal(
@@ -50,8 +50,7 @@ export class Workspaces {
   );
 
   private readonly workspaceQuery = injectQuery(() => ({
-    queryKey: ['workspace', this.workspaceId()],
-    queryFn: () => this.workspaceRepo.getWorkspaceById(this.workspaceId()),
+    ...this.workspaceQueries.byId(this.workspaceId()),
     enabled: this.hasValidWorkspaceId(),
   }));
 

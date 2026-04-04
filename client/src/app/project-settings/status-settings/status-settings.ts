@@ -1,18 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  Injector,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { SectionHeader } from '../section-header/section-header';
 import { Queries } from '../_data/queries';
 import { Mutations } from '../_data/mutations';
 import { MatDialog } from '@angular/material/dialog';
-import { QueryKeys } from '../_store/query-keys';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -58,14 +50,9 @@ export class StatusSettings {
   private readonly mutations = inject(Mutations);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
-  private readonly queryKeys = inject(QueryKeys);
   private readonly workspaceStore = inject(WorkspaceStore);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-
-  private readonly syncStatusKey = effect(() => {
-    this.queryKeys.setStatusQueryKey(['statuses', this.projectId]);
-  });
 
   private readonly statusQuery = injectQuery(() => this.queries.statusesQuery(this.projectId));
   readonly statuses = computed(() => {

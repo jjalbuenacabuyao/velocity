@@ -1,12 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { IssueMutations } from '@core/mutations';
-import { IssueQueries } from '@core/queries';
-import { TagRepo } from '@core/services';
+import { IssueQueries, TagQueries } from '@core/queries';
 import { MinimalIssue, Tag } from '@core/types';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
@@ -21,19 +28,14 @@ export class TagSelection {
   private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
-  private readonly tagRepo = inject(TagRepo);
+  private readonly tagQueries = inject(TagQueries);
 
   readonly issueId = input.required<number>();
   readonly selectedTagIds = input<number[]>([]);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
   private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
-  private readonly staleTime = 5 * 60 * 1000;
-  private readonly tagsQuery = injectQuery(() => ({
-    queryKey: ['tags', this.projectId],
-    queryFn: () => this.tagRepo.getTagsByProjectId(this.projectId),
-    staleTime: this.staleTime,
-  }));
+  private readonly tagsQuery = injectQuery(() => this.tagQueries.byProjectId(this.projectId));
   protected readonly availableTags = computed(() => this.tagsQuery.data() ?? []);
   protected readonly currentTagIds = signal<number[]>([]);
   protected readonly selectedTags = computed(() =>

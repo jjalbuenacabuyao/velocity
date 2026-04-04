@@ -6,7 +6,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { WorkspaceRepo } from '@core/services';
+import { WorkspaceQueries } from '@core/queries';
 import { Navigation } from '@_shared/navigation/navigation';
 import { NewWorkspaceForm } from '../scrumsheet/new-workspace-form/new-workspace-form';
 
@@ -31,12 +31,9 @@ import { NewWorkspaceForm } from '../scrumsheet/new-workspace-form/new-workspace
 })
 export class Home {
   private readonly dialog = inject(MatDialog);
-  private readonly workspaceRepo = inject(WorkspaceRepo);
+  private readonly workspaceQueries = inject(WorkspaceQueries);
 
-  protected readonly workspaceQuery = injectQuery(() => ({
-    queryKey: ['my-workspaces'],
-    queryFn: () => this.workspaceRepo.getMyWorkspaces(),
-  }));
+  protected readonly workspaceQuery = injectQuery(() => this.workspaceQueries.mine());
 
   protected openDialog() {
     this.dialog.open(NewWorkspaceForm);

@@ -1,12 +1,6 @@
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { DatePipe } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { MatButtonModule } from '@angular/material/button';
@@ -16,7 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatCardModule } from '@angular/material/card';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
-import { WorklogRepo, WorkspaceRepo } from '@core/services';
+import { WorklogQueries, WorkspaceQueries } from '@core/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { map } from 'rxjs';
 import { ProfileMenu } from '@_shared/profile-menu/profile-menu';
@@ -50,8 +44,8 @@ import { RealtimeSync } from './_data/realtime-sync';
 })
 export class Scrum {
   private readonly route = inject(ActivatedRoute);
-  private readonly workspaceRepo = inject(WorkspaceRepo);
-  private readonly worklogRepo = inject(WorklogRepo);
+  private readonly workspaceQueries = inject(WorkspaceQueries);
+  private readonly worklogQueries = inject(WorklogQueries);
   private readonly breakpointObserver = inject(BreakpointObserver);
   private readonly realtimeSync = inject(RealtimeSync);
 
@@ -81,26 +75,18 @@ export class Scrum {
   });
 
   private readonly membersQuery = injectQuery(() => ({
-    queryKey: ['workspace-members', this.workspaceId()],
-    queryFn: () => this.workspaceRepo.getWorkspaceMembers(this.workspaceId()),
+    ...this.workspaceQueries.membersByWorkspaceId(this.workspaceId()),
     enabled: this.workspaceId() > 0,
-    staleTime: 5 * 60 * 1000,
   }));
 
-  private readonly worklogsQuery = injectQuery(() => ({
-    queryKey: [
-      'workspace-worklogs',
-      this.workspaceId(),
-      this.selectedDateRange().start,
-      this.selectedDateRange().end,
-    ],
-    queryFn: () => {
-      const { start, end } = this.selectedDateRange();
-      return this.worklogRepo.getWorkspaceWorkLogs(this.workspaceId(), start, end);
-    },
-    enabled: this.workspaceId() > 0,
-    staleTime: 5 * 60 * 1000,
-  }));
+  private readonly worklogsQuery = injectQuery(() => {
+    const { start, end } = this.selectedDateRange();
+
+    return {
+      ...this.worklogQueries.workspaceByDateRange(this.workspaceId(), start, end),
+      enabled: this.workspaceId() > 0,
+    };
+  });
 
   protected readonly members = computed(() =>
     [...(this.membersQuery.data() ?? [])].sort((a, b) => a.firstName.localeCompare(b.firstName)),

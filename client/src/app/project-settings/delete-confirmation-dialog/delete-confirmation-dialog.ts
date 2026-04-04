@@ -8,7 +8,7 @@ import {
   MatDialogTitle,
 } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
-import { PriorityLevelQueries } from '@core/queries';
+import { PriorityLevelQueries, StatusQueries } from '@core/queries';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { WorkspaceStore } from '@core/store';
 import { PriorityLevel, Status } from '@core/types';
@@ -40,6 +40,7 @@ export class DeleteConfirmationDialog {
   private readonly data = inject<DeleteConfirmationDialogData>(MAT_DIALOG_DATA);
   private readonly mutations = inject(Mutations);
   private readonly priorityLevelQueries = inject(PriorityLevelQueries);
+  private readonly statusQueries = inject(StatusQueries);
   private readonly workspaceStore = inject(WorkspaceStore);
 
   readonly dialogTitle = computed(() =>
@@ -57,7 +58,7 @@ export class DeleteConfirmationDialog {
       const project = this.workspaceStore.getWorkspaceProjectById(this.data.projectId);
 
       if (this.data.kind === 'status') {
-        const statusQueryKey = ['statuses', this.data.projectId];
+        const statusQueryKey = this.statusQueries.keys.byProjectId(this.data.projectId);
         const previousStatuses = context.client.getQueryData<Status[]>(statusQueryKey);
         const updatedStatuses = previousStatuses?.filter(
           (status) => status.id !== this.data.itemId,

@@ -4,11 +4,14 @@ import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
+import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+} from '@angular/material/autocomplete';
 import { MatChipsModule } from '@angular/material/chips';
 import { form, FormField, required } from '@angular/forms/signals';
-import { WorkspaceRepo } from '@core/services';
+import { WorkspaceMutations } from '@core/mutations';
 import { UserQueries } from '@core/queries';
 
 @Component({
@@ -28,10 +31,9 @@ import { UserQueries } from '@core/queries';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewWorkspaceForm {
-  private readonly queryClient = inject(QueryClient);
   private readonly userQueries = inject(UserQueries);
-  private readonly workspaceRepo = inject(WorkspaceRepo);
-  private readonly dialogRef = inject(MatDialogRef<NewWorkspaceForm>)
+  private readonly workspaceMutations = inject(WorkspaceMutations);
+  private readonly dialogRef = inject(MatDialogRef<NewWorkspaceForm>);
 
   readonly workspaceModel = signal({
     name: '',
@@ -44,7 +46,7 @@ export class NewWorkspaceForm {
   });
 
   usersQuery = injectQuery(() => ({
-    ...this.userQueries.all()
+    ...this.userQueries.all(),
   }));
 
   readonly selectedUsers = computed(() => {
@@ -62,19 +64,8 @@ export class NewWorkspaceForm {
   });
 
   mutation = injectMutation(() => ({
-    mutationFn: () =>
-      this.workspaceRepo.createWorkspace(
-        this.workspaceModel().name,
-        this.workspaceModel().description,
-        this.workspaceModel().members,
-      ),
-    onSuccess: (data, _variables, _onMutateResult, context) => {
-      const prevWorkspaces = this.queryClient.getQueryData(['my-workspaces']);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      context.client.setQueryData(['my-workspaces'], (old: any) => [...old, data]);
-      return { prevWorkspaces };
-    },
-    onSettled: () => this.dialogRef.close()
+    ...this.workspaceMutations.create(),
+    onSettled: () => this.dialogRef.close(),
   }));
 
   addUserToSelectedList(event: MatAutocompleteSelectedEvent) {
@@ -94,6 +85,10 @@ export class NewWorkspaceForm {
   submit(event: SubmitEvent) {
     event.preventDefault();
 
-    this.mutation.mutate();
+    this.mutation.mutate({
+      name: this.workspaceModel().name,
+      description: this.workspaceModel().description,
+      members: this.workspaceModel().members,
+    });
   }
 }
