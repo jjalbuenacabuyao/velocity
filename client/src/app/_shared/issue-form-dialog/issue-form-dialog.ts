@@ -1,6 +1,13 @@
 import { WorkspaceStore } from '@core/store';
 import { CreateIssueRequest, MinimalIssue, Tag, User } from '@core/types';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { form, FormField, required, validate } from '@angular/forms/signals';
 import {
   MatAutocompleteModule,
@@ -15,10 +22,10 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { PriorityLevelQueries } from '@core/queries';
 import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { ActivatedRoute } from '@angular/router';
 import { IssueRepo, ProjectRepo, StatusRepo, TagRepo } from '@core/services';
-import { PriorityLevelRepo } from '@core/services/priority-level-repo';
 import { MatDivider } from '@angular/material/divider';
 import { Editor } from '@_shared/editor/editor';
 
@@ -48,7 +55,7 @@ export class IssueFormDialog {
   private readonly workspaceStore = inject(WorkspaceStore);
   private readonly projectRepo = inject(ProjectRepo);
   private readonly statusRepo = inject(StatusRepo);
-  private readonly priorityLevelRepo = inject(PriorityLevelRepo);
+  private readonly priorityLevelQueries = inject(PriorityLevelQueries);
   private readonly tagRepo = inject(TagRepo);
   private readonly issueRepo = inject(IssueRepo);
   private readonly queryClient = inject(QueryClient);
@@ -121,12 +128,11 @@ export class IssueFormDialog {
 
   private readonly priorityLevelsQuery = injectQuery(() => {
     const selectedProjectId = this.selectedProjectId();
+    const projectId = selectedProjectId ?? 0;
 
     return {
-      queryKey: ['priority-levels', selectedProjectId],
+      ...this.priorityLevelQueries.byProjectId(projectId),
       enabled: !!selectedProjectId,
-      queryFn: () => this.priorityLevelRepo.getPriorityLevelsByProjectId(selectedProjectId!),
-      staleTime: 5 * 60 * 1000,
     };
   });
   protected readonly priorityLevels = computed(() => this.priorityLevelsQuery.data() ?? []);
@@ -238,7 +244,9 @@ export class IssueFormDialog {
   private readonly syncAssigneesWithProjectMembers = effect(() => {
     const availableAssigneeIds = new Set(this.assigneeOptions().map((assignee) => assignee.id));
     this.issueModel.update((prev) => {
-      const nextAssigneeIds = prev.assigneeIds.filter((assigneeId) => availableAssigneeIds.has(assigneeId));
+      const nextAssigneeIds = prev.assigneeIds.filter((assigneeId) =>
+        availableAssigneeIds.has(assigneeId),
+      );
       return nextAssigneeIds.length === prev.assigneeIds.length
         ? prev
         : {
@@ -265,7 +273,8 @@ export class IssueFormDialog {
     const defaultStatusId = this.selectedProject()?.defaultStatusId ?? null;
 
     this.issueModel.update((prev) => {
-      const hasSelectedStatus = prev.statusId !== null && statuses.some((status) => status.id === prev.statusId);
+      const hasSelectedStatus =
+        prev.statusId !== null && statuses.some((status) => status.id === prev.statusId);
       const preferredStatusId =
         defaultStatusId !== null && statuses.some((status) => status.id === defaultStatusId)
           ? defaultStatusId
@@ -375,7 +384,9 @@ export class IssueFormDialog {
   protected removeAssignee(assigneeId: number) {
     this.issueModel.update((prev) => ({
       ...prev,
-      assigneeIds: prev.assigneeIds.filter((selectedAssigneeId) => selectedAssigneeId !== assigneeId),
+      assigneeIds: prev.assigneeIds.filter(
+        (selectedAssigneeId) => selectedAssigneeId !== assigneeId,
+      ),
     }));
   }
 
@@ -393,11 +404,7 @@ export class IssueFormDialog {
     }
 
     const model = this.issueModel();
-    if (
-      model.projectId === null ||
-      model.statusId === null ||
-      model.priorityLevelId === null
-    ) {
+    if (model.projectId === null || model.statusId === null || model.priorityLevelId === null) {
       this.issueForm().markAsTouched();
       return;
     }
@@ -416,6 +423,9 @@ export class IssueFormDialog {
   }
 
   private getPlainText(html: string) {
-    return html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').trim();
+    return html
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .trim();
   }
 }

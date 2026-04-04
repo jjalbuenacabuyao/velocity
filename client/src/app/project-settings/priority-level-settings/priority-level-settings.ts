@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  Injector,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, Injector } from '@angular/core';
 import { SectionHeader } from '../section-header/section-header';
 import { Queries } from '../_data/queries';
 import { ActivatedRoute } from '@angular/router';
@@ -28,7 +21,6 @@ import { Mutations } from '../_data/mutations';
 import { PriorityLevel } from '@core/types';
 import { WorkspaceStore } from '@core/store';
 import { generateLexicographicalOrder } from '@_shared/lexicographical-order-generator';
-import { QueryKeys } from '../_store/query-keys';
 import { PriorityLevelDialogForm } from '../priority-level-dialog-form/priority-level-dialog-form';
 import { DeleteConfirmationDialog } from '../delete-confirmation-dialog/delete-confirmation-dialog';
 
@@ -58,14 +50,9 @@ export class PriorityLevelSettings {
   private readonly mutations = inject(Mutations);
   private readonly dialog = inject(MatDialog);
   private readonly injector = inject(Injector);
-  private readonly queryKeys = inject(QueryKeys);
   private readonly workspaceStore = inject(WorkspaceStore);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-
-  private readonly syncPlKey = effect(() => {
-    this.queryKeys.setPlQueryKey(['priority-levels', this.projectId]);
-  });
 
   private readonly plQuery = injectQuery(() => this.queries.priorityLevelsQuery(this.projectId));
   readonly priorityLevels = computed(() => {

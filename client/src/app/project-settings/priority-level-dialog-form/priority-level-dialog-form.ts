@@ -11,6 +11,7 @@ import {
 } from '@angular/material/dialog';
 import { MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { PriorityLevelQueries } from '@core/queries';
 import { PriorityLevel } from '@core/types';
 import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
 import { generateLastOrder } from '@_shared/lexicographical-order-generator';
@@ -34,8 +35,8 @@ type PriorityLevelDialogData = {
     MatDialogClose,
     MatButtonModule,
     FormField,
-    MatHint
-],
+    MatHint,
+  ],
   templateUrl: './priority-level-dialog-form.html',
   styleUrl: './priority-level-dialog-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -43,6 +44,7 @@ type PriorityLevelDialogData = {
 export class PriorityLevelDialogForm {
   private readonly dialogRef = inject(MatDialogRef<PriorityLevelDialogForm>);
   private readonly queryClient = inject(QueryClient);
+  private readonly priorityLevelQueries = inject(PriorityLevelQueries);
   private readonly mutations = inject(Mutations);
   private readonly data = inject<PriorityLevelDialogData>(MAT_DIALOG_DATA);
   private readonly isEditMode = computed(() => this.data.priorityLevel !== undefined);
@@ -70,7 +72,7 @@ export class PriorityLevelDialogForm {
         }),
         onSuccess: (updatedPriorityLevel: PriorityLevel) => {
           this.queryClient.setQueryData<PriorityLevel[]>(
-            ['priority-levels', this.data.projectId],
+            this.priorityLevelQueries.keys.byProjectId(this.data.projectId),
             (current = []) =>
               current.map((item) =>
                 item.id === updatedPriorityLevel.id ? updatedPriorityLevel : item,
@@ -90,7 +92,7 @@ export class PriorityLevelDialogForm {
       }),
       onSuccess: (newPriorityLevel: PriorityLevel) => {
         this.queryClient.setQueryData<PriorityLevel[]>(
-          ['priority-levels', this.data.projectId],
+          this.priorityLevelQueries.keys.byProjectId(this.data.projectId),
           (current = []) => [...current, newPriorityLevel],
         );
 

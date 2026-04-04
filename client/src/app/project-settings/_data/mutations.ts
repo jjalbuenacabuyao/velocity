@@ -1,7 +1,8 @@
 import { inject, Injectable } from '@angular/core';
+import { PriorityLevelQueries } from '@core/queries';
 import { WorkspaceStore } from '@core/store';
-import { ProjectRepo } from '@core/services/project-repo';
 import { PriorityLevelRepo } from '@core/services/priority-level-repo';
+import { ProjectRepo } from '@core/services/project-repo';
 import { StatusRepo } from '@core/services/status-repo';
 import {
   CreatePriorityLevelRequest,
@@ -21,6 +22,7 @@ export class Mutations {
   private readonly queryClient = inject(QueryClient);
   private readonly projectRepo = inject(ProjectRepo);
   private readonly priorityLevelRepo = inject(PriorityLevelRepo);
+  private readonly priorityLevelQueries = inject(PriorityLevelQueries);
   private readonly statusRepo = inject(StatusRepo);
   private readonly workspaceStore = inject(WorkspaceStore);
   private readonly queryKeys = inject(QueryKeys);
@@ -30,7 +32,7 @@ export class Mutations {
       mutationFn: () => this.priorityLevelRepo.createPriorityLevel(request),
       onSettled: () =>
         this.queryClient.invalidateQueries({
-          queryKey: this.queryKeys.plQueryKey(),
+          queryKey: this.priorityLevelQueries.keys.byProjectId(request.projectId),
         }),
     });
   }
@@ -40,7 +42,7 @@ export class Mutations {
       mutationFn: () => this.priorityLevelRepo.updatePriorityLevel(id, projectId, request),
       onSettled: () =>
         this.queryClient.invalidateQueries({
-          queryKey: this.queryKeys.plQueryKey(),
+          queryKey: this.priorityLevelQueries.keys.byProjectId(projectId),
         }),
     });
   }
@@ -50,7 +52,7 @@ export class Mutations {
       mutationFn: () => this.priorityLevelRepo.deletePriorityLevel(id, projectId),
       onSettled: () =>
         this.queryClient.invalidateQueries({
-          queryKey: this.queryKeys.plQueryKey(),
+          queryKey: this.priorityLevelQueries.keys.byProjectId(projectId),
         }),
     });
   }
@@ -95,17 +97,15 @@ export class Mutations {
         const workspace = this.workspaceStore.workspace();
         if (!workspace) return;
 
-        this.queryClient.setQueryData<Workspace>(
-          ['workspace', workspace.id],
-          (currentWorkspace) =>
-            currentWorkspace
-              ? {
-                  ...currentWorkspace,
-                  projects: currentWorkspace.projects.map((currentProject) =>
-                    currentProject.id === project.id ? project : currentProject,
-                  ),
-                }
-              : currentWorkspace,
+        this.queryClient.setQueryData<Workspace>(['workspace', workspace.id], (currentWorkspace) =>
+          currentWorkspace
+            ? {
+                ...currentWorkspace,
+                projects: currentWorkspace.projects.map((currentProject) =>
+                  currentProject.id === project.id ? project : currentProject,
+                ),
+              }
+            : currentWorkspace,
         );
       },
     });

@@ -4,9 +4,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { IssueMutations } from '@core/mutations';
-import { IssueQueries } from '@core/queries';
-import { PriorityLevelRepo } from '@core/services';
-import { MinimalIssue, PriorityLevel, UpdateIssueRequest } from '@core/types';
+import { IssueQueries, PriorityLevelQueries } from '@core/queries';
+import { MinimalIssue, UpdateIssueRequest } from '@core/types';
 import { ActivatedRoute } from '@angular/router';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
@@ -21,19 +20,16 @@ export class PriorityLevelSelection {
   private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
-  private readonly priorityLevelRepo = inject(PriorityLevelRepo);
+  private readonly priorityLevelQueries = inject(PriorityLevelQueries);
 
   readonly issueId = input.required<number>();
   readonly priorityLevelId = input.required<number>();
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
   private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
-  private readonly staleTime = 5 * 60 * 1000;
-  private readonly priorityLevelsQuery = injectQuery(() => ({
-    queryKey: ['priority-levels', this.projectId],
-    queryFn: () => this.priorityLevelRepo.getPriorityLevelsByProjectId(this.projectId),
-    staleTime: this.staleTime,
-  }));
+  private readonly priorityLevelsQuery = injectQuery(() =>
+    this.priorityLevelQueries.byProjectId(this.projectId),
+  );
   protected readonly priorityLevelOptions = computed(() => this.priorityLevelsQuery.data() ?? []);
   protected readonly priorityLevel = computed(() =>
     this.priorityLevelOptions().find(

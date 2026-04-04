@@ -1,5 +1,6 @@
 import { inject, Injectable } from '@angular/core';
-import { PriorityLevelRepo, StatusRepo } from '@core/services';
+import { PriorityLevelQueries } from '@core/queries';
+import { StatusRepo } from '@core/services';
 import { queryOptions } from '@tanstack/angular-query-experimental';
 import { QueryKeys } from '../_store/query-keys';
 
@@ -7,18 +8,14 @@ import { QueryKeys } from '../_store/query-keys';
   providedIn: 'root',
 })
 export class Queries {
-  private readonly priorityLevelRepo = inject(PriorityLevelRepo);
+  private readonly priorityLevelQueries = inject(PriorityLevelQueries);
   private readonly statusRepo = inject(StatusRepo);
   private readonly querykeys = inject(QueryKeys);
 
   private readonly staleTime = 5 * 60 * 1000;
 
   priorityLevelsQuery(projectId: number) {
-    return queryOptions({
-      queryKey: this.querykeys.plQueryKey(),
-      queryFn: () => this.priorityLevelRepo.getPriorityLevelsByProjectId(projectId),
-      staleTime: this.staleTime,
-    });
+    return this.priorityLevelQueries.byProjectId(projectId);
   }
 
   statusesQuery(projectId: number) {
