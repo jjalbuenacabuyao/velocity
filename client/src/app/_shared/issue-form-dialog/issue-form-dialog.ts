@@ -22,7 +22,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { PriorityLevelQueries, ProjectQueries, StatusQueries, TagQueries } from '@core/queries';
+import { PriorityLevelQueries, StatusQueries, TagQueries, WorkspaceQueries } from '@core/queries';
 import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { ActivatedRoute } from '@angular/router';
 import { IssueRepo } from '@core/services';
@@ -53,7 +53,7 @@ import { Editor } from '@_shared/editor/editor';
 export class IssueFormDialog {
   private readonly route = inject(ActivatedRoute);
   private readonly workspaceStore = inject(WorkspaceStore);
-  private readonly projectQueries = inject(ProjectQueries);
+  private readonly workspaceQueries = inject(WorkspaceQueries);
   private readonly statusQueries = inject(StatusQueries);
   private readonly priorityLevelQueries = inject(PriorityLevelQueries);
   private readonly tagQueries = inject(TagQueries);
@@ -62,6 +62,7 @@ export class IssueFormDialog {
   private readonly dialogRef = inject(MatDialogRef<IssueFormDialog>);
 
   private readonly routeProjectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  private readonly workspaceId = computed(() => this.workspaceStore.workspace()?.id ?? 0);
 
   protected readonly issueModel = signal({
     projectId: null as number | null,
@@ -136,12 +137,11 @@ export class IssueFormDialog {
   });
   protected readonly priorityLevels = computed(() => this.priorityLevelsQuery.data() ?? []);
   private readonly assigneesQuery = injectQuery(() => {
-    const selectedProjectId = this.selectedProjectId();
-    const projectId = selectedProjectId ?? 0;
+    const workspaceId = this.workspaceId();
 
     return {
-      ...this.projectQueries.membersByProjectId(projectId),
-      enabled: !!selectedProjectId,
+      ...this.workspaceQueries.membersByWorkspaceId(workspaceId),
+      enabled: workspaceId > 0,
     };
   });
   private readonly tagsQuery = injectQuery(() => {
@@ -238,7 +238,7 @@ export class IssueFormDialog {
       }));
     }
   });
-  private readonly syncAssigneesWithProjectMembers = effect(() => {
+  private readonly syncAssigneesWithWorkspaceMembers = effect(() => {
     const availableAssigneeIds = new Set(this.assigneeOptions().map((assignee) => assignee.id));
     this.issueModel.update((prev) => {
       const nextAssigneeIds = prev.assigneeIds.filter((assigneeId) =>

@@ -21,7 +21,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { IssueMutations } from '@core/mutations';
-import { IssueQueries, ProjectQueries } from '@core/queries';
+import { IssueQueries, WorkspaceQueries } from '@core/queries';
 import { MinimalIssue, UpdateIssueRequest, User } from '@core/types';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
@@ -46,17 +46,19 @@ export class AssigneeSelection {
   private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
-  private readonly projectQueries = inject(ProjectQueries);
+  private readonly workspaceQueries = inject(WorkspaceQueries);
 
   readonly issueId = input.required<number>();
   readonly assignees = input<User[]>([]);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  private readonly workspaceId = Number(this.route.parent?.snapshot.paramMap.get('workspaceId'));
   private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
-  private readonly projectMembersQuery = injectQuery(() =>
-    this.projectQueries.membersByProjectId(this.projectId),
-  );
-  protected readonly availableAssignees = computed(() => this.projectMembersQuery.data() ?? []);
+  private readonly workspaceMembersQuery = injectQuery(() => ({
+    ...this.workspaceQueries.membersByWorkspaceId(this.workspaceId),
+    enabled: this.workspaceId > 0,
+  }));
+  protected readonly availableAssignees = computed(() => this.workspaceMembersQuery.data() ?? []);
   protected readonly currentAssigneeIds = signal<number[]>([]);
   protected readonly draftAssigneeIds = signal<number[]>([]);
   protected readonly isOverlayOpen = signal(false);

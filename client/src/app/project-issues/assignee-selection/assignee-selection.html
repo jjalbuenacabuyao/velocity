@@ -60,12 +60,12 @@
                 [alt]="getAssigneeLabel(assignee)"
               />
             } @else {
-              <mat-icon class="size-5 text-[1.25rem]!">account_circle</mat-icon>
+              <mat-icon matChipAvatar class="size-5 text-[1.25rem]!">account_circle</mat-icon>
             }
             <span>{{ getAssigneeLabel(assignee) }}</span>
-            <button 
-              matChipRemove 
-              type="button" 
+            <button
+              matChipRemove
+              type="button"
               [attr.aria-label]="'Remove ' + getAssigneeLabel(assignee)"
             >
               <mat-icon>cancel</mat-icon>
@@ -98,7 +98,7 @@
                   [alt]="getAssigneeLabel(assignee)"
                 />
               } @else {
-                <mat-icon class="text-[1.25rem]!">account_circle</mat-icon>
+                <mat-icon class="mr-0! scale-125">account_circle</mat-icon>
               }
               <span>{{ getAssigneeLabel(assignee) }}</span>
             </span>
@@ -107,7 +107,7 @@
       </mat-autocomplete>
     </mat-form-field>
     @if (!availableAssignees().length) {
-      <p class="m-0 text-sm text-(--mat-sys-on-surface-variant)">No project members available.</p>
+      <p class="m-0 text-sm text-(--mat-sys-on-surface-variant)">No workspace members available.</p>
     }
     <div class="flex justify-end gap-2 pt-3">
       <button type="button" matButton="text" [disabled]="mutation.isPending()" (click)="cancel()">

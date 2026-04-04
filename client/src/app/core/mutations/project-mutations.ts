@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { ProjectQueries } from '@core/queries';
+import { WorkspaceQueries } from '@core/queries';
 import { ProjectRepo } from '@core/services';
 import { WorkspaceStore } from '@core/store';
 import { CreateProjectRequest, UpdateProjectDefaultsRequest, Workspace } from '@core/types';
@@ -10,7 +10,7 @@ import { mutationOptions, QueryClient } from '@tanstack/angular-query-experiment
 })
 export class ProjectMutations {
   private readonly projectRepo = inject(ProjectRepo);
-  private readonly projectQueries = inject(ProjectQueries);
+  private readonly workspaceQueries = inject(WorkspaceQueries);
   private readonly workspaceStore = inject(WorkspaceStore);
   private readonly queryClient = inject(QueryClient);
 
@@ -20,7 +20,7 @@ export class ProjectMutations {
       mutationFn: (req: CreateProjectRequest) => this.projectRepo.createProject(req),
       onSuccess: (project) => {
         this.queryClient.setQueryData<Workspace>(
-          this.projectQueries.keys.workspaceById(workspaceId),
+          this.workspaceQueries.keys.byId(workspaceId),
           (currentWorkspace) =>
             currentWorkspace
               ? {
@@ -45,7 +45,7 @@ export class ProjectMutations {
         if (!workspace) return;
 
         this.queryClient.setQueryData<Workspace>(
-          this.projectQueries.keys.workspaceById(workspace.id),
+          this.workspaceQueries.keys.byId(workspace.id),
           (currentWorkspace) =>
             currentWorkspace
               ? {

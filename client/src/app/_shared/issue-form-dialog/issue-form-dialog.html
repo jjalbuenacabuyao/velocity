@@ -5,19 +5,22 @@
       <mat-icon class="mt-1">work</mat-icon>
       <div class="grid grid-cols-2 gap-2">
         <div>
-        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
-          <mat-label>Project</mat-label>
-          <mat-select [formField]="issueForm.projectId" (valueChange)="updateProjectSelection($event)">
-            @for (project of projects(); track project.id) {
-              <mat-option [value]="project.id">{{ project.name }}</mat-option>
+          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>Project</mat-label>
+            <mat-select
+              [formField]="issueForm.projectId"
+              (valueChange)="updateProjectSelection($event)"
+            >
+              @for (project of projects(); track project.id) {
+                <mat-option [value]="project.id">{{ project.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (issueForm.projectId().touched() && issueForm.projectId().invalid()) {
+            @for (error of issueForm.projectId().errors(); track error) {
+              <mat-error>{{ error.message }}</mat-error>
             }
-          </mat-select>
-        </mat-form-field>
-        @if (issueForm.projectId().touched() && issueForm.projectId().invalid()) {
-          @for (error of issueForm.projectId().errors(); track error) {
-            <mat-error>{{ error.message }}</mat-error>
           }
-        }
         </div>
       </div>
     </div>
@@ -98,6 +101,16 @@
         <mat-chip-grid #assigneesChipGrid aria-label="Assignee selection">
           @for (assignee of selectedAssignees(); track assignee.id) {
             <mat-chip-row (removed)="removeAssignee(assignee.id)">
+              @if (assignee.thumbnail) {
+                <img
+                  matChipAvatar
+                  class="size-5 rounded-full object-cover"
+                  [src]="assignee.thumbnail"
+                  [alt]="getAssigneeLabel(assignee)"
+                />
+              } @else {
+                <mat-icon matChipAvatar class="size-5 text-[1.25rem]!">account_circle</mat-icon>
+              }
               <span>{{ getAssigneeLabel(assignee) }}</span>
               <button matChipRemove [attr.aria-label]="'Remove ' + getAssigneeLabel(assignee)">
                 <mat-icon>cancel</mat-icon>
@@ -122,7 +135,20 @@
           (optionSelected)="selectAssignee($event, assigneeInput)"
         >
           @for (assignee of filteredAssigneeOptions(); track assignee.id) {
-            <mat-option [value]="assignee">{{ getAssigneeLabel(assignee) }}</mat-option>
+            <mat-option [value]="assignee">
+              <span class="flex items-center gap-2">
+                @if (assignee.thumbnail) {
+                  <img
+                    class="size-6 rounded-full object-cover"
+                    [src]="assignee.thumbnail"
+                    [alt]="getAssigneeLabel(assignee)"
+                  />
+                } @else {
+                  <mat-icon class="mr-0! scale-125">account_circle</mat-icon>
+                }
+                <span>{{ getAssigneeLabel(assignee) }}</span>
+              </span>
+            </mat-option>
           }
         </mat-autocomplete>
       </mat-form-field>
@@ -133,9 +159,9 @@
       <div class="grid grid-cols-2 gap-2 pb-2">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Start Date</mat-label>
-          <input 
-            type="text" 
-            matInput 
+          <input
+            type="text"
+            matInput
             class="leading-6! text-sm!"
             [matDatepicker]="startDatepicker"
             [formField]="issueForm.startDate"
@@ -147,9 +173,9 @@
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Due Date</mat-label>
-          <input 
-            type="text" 
-            matInput 
+          <input
+            type="text"
+            matInput
             class="leading-6! text-sm!"
             [matDatepicker]="dueDatepicker"
             [formField]="issueForm.endDate"
@@ -215,7 +241,9 @@
   @if (submitError()) {
     <mat-error>{{ submitError() }}</mat-error>
   }
-  <button mat-dialog-close matButton="text" [disabled]="createIssueMutation.isPending()">Cancel</button>
+  <button mat-dialog-close matButton="text" [disabled]="createIssueMutation.isPending()">
+    Cancel
+  </button>
   <button
     matButton="filled"
     type="submit"
