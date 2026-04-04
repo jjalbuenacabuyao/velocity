@@ -33,12 +33,10 @@
               <vel-status-selection
                 [statusId]="issue.statusId"
                 [issueId]="issue.id"
-                [statusOptions]="statusOptions()"
               />
               <vel-priority-level-selection
                 [priorityLevelId]="issue.priorityLevelId"
                 [issueId]="issue.id"
-                [priorityLevelOptions]="priorityLevelOptions()"
               />
               <vel-date-selection
                 type="start"
@@ -54,13 +52,11 @@
               />
               <vel-tag-selection
                 [issueId]="issue.id"
-                [availableTags]="tagOptions()"
                 [selectedTagIds]="issue.tagIds ?? []"
               />
               <vel-assignee-selection
                 [issueId]="issue.id"
                 [assignees]="issue.assignees"
-                [availableAssignees]="projectMemberOptions()"
               />
 
               <mat-divider class="h-5 mx-2!" vertical="true" />

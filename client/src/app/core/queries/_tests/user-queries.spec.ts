@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { QueryKeys } from './query-keys';
+import { UserQueries } from '../user-queries';
 
-describe('QueryKeys', () => {
-  let service: QueryKeys;
+describe('UserQueries', () => {
+  let service: UserQueries;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(QueryKeys);
+    service = TestBed.inject(UserQueries);
   });
 
   it('should be created', () => {

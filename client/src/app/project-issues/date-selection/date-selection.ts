@@ -6,9 +6,11 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { MatCardModule } from '@angular/material/card';
-import { UpdateIssueRequest } from '@core/types';
+import { IssueMutations } from '@core/mutations';
+import { IssueQueries } from '@core/queries';
+import { MinimalIssue, UpdateIssueRequest } from '@core/types';
 import { ActivatedRoute } from '@angular/router';
-import { Mutations } from '../_data/mutations';
+import { injectMutation } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-date-selection',
@@ -27,20 +29,45 @@ import { Mutations } from '../_data/mutations';
 })
 export class DateSelection {
   private readonly route = inject(ActivatedRoute);
-  private readonly mutations = inject(Mutations);
+  private readonly issueMutations = inject(IssueMutations);
+  private readonly issueQueries = inject(IssueQueries);
 
   readonly issueId = input.required<number>();
   readonly type = input.required<'start' | 'end'>();
   readonly startDate = input.required<string | undefined>();
   readonly endDate = input.required<string | undefined>();
 
-  selectedDate = model<Date | undefined>(undefined);
+  readonly selectedDate = model<Date | undefined>(undefined);
 
-  protected isOverlayOpen = signal(false);
+  protected readonly isOverlayOpen = signal(false);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
 
-  private readonly mutation = this.mutations.dateMutation(this.issueId, this.type);
+  private readonly mutation = injectMutation(() => ({
+    ...this.issueMutations.update(this.projectId),
+    onMutate: ({ id, req }, context) => {
+      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+      const field = this.type() === 'start' ? 'startDate' : 'endDate';
+
+      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey, (currentIssues = []) =>
+        currentIssues.map((issue) =>
+          issue.id === id
+            ? {
+                ...issue,
+                [field]: req[field] === undefined ? issue[field] : req[field],
+              }
+            : issue,
+        ),
+      );
+
+      return { previousIssues };
+    },
+    onError: (_error, _variables, rollbackState, context) => {
+      if (!rollbackState) return;
+      context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+    },
+  }));
   private readonly syncSelectedDate = effect(() => {
     const isoDate = this.type() === 'start' ? this.startDate() : this.endDate();
     const nextSelectedDate = isoDate ? new Date(isoDate) : undefined;
@@ -74,6 +101,7 @@ export class DateSelection {
     const field = this.type() === 'start' ? 'startDate' : 'endDate';
 
     this.mutation.mutate({
+      id: this.issueId(),
       req: {
         projectId: this.projectId,
         [field]: date ? date.toISOString() : null,

@@ -6,4 +6,6 @@ export type User = {
   thumbnail: string;
 }
 
-export type UpdateUserRequest = Omit<User, 'id' | 'email'>;
+export type CreateUserRequest = Omit<User, 'id' | 'thumbnail'>;
+
+export type UpdateUserRequest = Partial<Omit<User, 'id' | 'email'>>;

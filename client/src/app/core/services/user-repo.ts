@@ -2,8 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { apiUrl } from '@core/config/app-config';
 import { lastValueFrom } from 'rxjs';
-import { User } from '../types';
-import { UpdateUserRequest } from '@core/types/user';
+import { CreateUserRequest, UpdateUserRequest, User } from '../types';
 
 @Injectable({
   providedIn: 'root',
@@ -19,13 +18,9 @@ export class UserRepo {
     return lastValueFrom(this.http.get<User>(apiUrl('/api/users/me')));
   }
 
-  createUser(email: string, firstName: string, lastName: string) {
+  createUser(request: CreateUserRequest) {
     return lastValueFrom(
-      this.http.post<User>(apiUrl('/api/users'), {
-        email,
-        firstName,
-        lastName,
-      }),
+      this.http.post<User>(apiUrl('/api/users'), request),
     );
   }
 

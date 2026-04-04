@@ -1,11 +1,11 @@
 import { effect, inject, Injectable } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { QueryClient } from '@tanstack/angular-query-experimental';
+import { IssueQueries } from '@core/queries';
 import { MinimalIssue } from '@core/types';
 import supabase from '@core/auth/supabase';
 import { hubUrl } from '@core/config/app-config';
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr';
-import { QueryKeys } from '../_store/query-keys';
 
 type IssueRemovedEvent = {
   issueId: number;
@@ -18,13 +18,13 @@ type IssueRemovedEvent = {
 export class RealtimeSync {
   private readonly route = inject(ActivatedRoute);
   private readonly queryClient = inject(QueryClient);
-  private readonly queryKeys = inject(QueryKeys);
+  private readonly issueQueries = inject(IssueQueries);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
 
   private readonly syncIssuesRealtime = effect((onCleanup) => {
-    const issuesQueryKey = this.queryKeys.issuesQueryKey();
-    if (!Number.isFinite(this.projectId) || !issuesQueryKey.length) return;
+    if (!Number.isFinite(this.projectId)) return;
 
     const connection = new HubConnectionBuilder()
       .withUrl(hubUrl('/hubs/issues'), {
@@ -38,14 +38,14 @@ export class RealtimeSync {
       .build();
 
     connection.on('IssueCreated', (issue: MinimalIssue) => {
-      this.upsertIssue(issuesQueryKey, issue);
+      this.upsertIssue(this.issuesQueryKey, issue);
     });
     connection.on('IssueUpdated', (issue: MinimalIssue) => {
-      this.upsertIssue(issuesQueryKey, issue);
+      this.upsertIssue(this.issuesQueryKey, issue);
     });
     connection.on('IssueRemoved', (issue: IssueRemovedEvent) => {
       if (issue.projectId !== this.projectId) return;
-      this.removeIssue(issuesQueryKey, issue.issueId);
+      this.removeIssue(this.issuesQueryKey, issue.issueId);
     });
     connection.onreconnected(() => connection.invoke('SubscribeToProject', this.projectId));
 
@@ -66,7 +66,7 @@ export class RealtimeSync {
     });
   });
 
-  private upsertIssue(queryKey: (string | number)[], issue: MinimalIssue) {
+  private upsertIssue(queryKey: readonly unknown[], issue: MinimalIssue) {
     this.queryClient.setQueryData<MinimalIssue[]>(queryKey, (currentIssues = []) => {
       const existingIndex = currentIssues.findIndex((currentIssue) => currentIssue.id === issue.id);
 
@@ -80,7 +80,7 @@ export class RealtimeSync {
     });
   }
 
-  private removeIssue(queryKey: (string | number)[], issueId: number) {
+  private removeIssue(queryKey: readonly unknown[], issueId: number) {
     this.queryClient.setQueryData<MinimalIssue[]>(queryKey, (currentIssues = []) =>
       currentIssues.filter((issue) => issue.id !== issueId),
     );

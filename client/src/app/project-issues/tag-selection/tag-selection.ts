@@ -4,8 +4,11 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Tag } from '@core/types';
-import { Mutations } from '../_data/mutations';
+import { IssueMutations } from '@core/mutations';
+import { IssueQueries } from '@core/queries';
+import { TagRepo } from '@core/services';
+import { MinimalIssue, Tag } from '@core/types';
+import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-tag-selection',
@@ -16,12 +19,22 @@ import { Mutations } from '../_data/mutations';
 })
 export class TagSelection {
   private readonly route = inject(ActivatedRoute);
-  private readonly mutations = inject(Mutations);
+  private readonly issueMutations = inject(IssueMutations);
+  private readonly issueQueries = inject(IssueQueries);
+  private readonly tagRepo = inject(TagRepo);
 
   readonly issueId = input.required<number>();
-  readonly availableTags = input<Tag[]>([]);
   readonly selectedTagIds = input<number[]>([]);
 
+  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
+  private readonly staleTime = 5 * 60 * 1000;
+  private readonly tagsQuery = injectQuery(() => ({
+    queryKey: ['tags', this.projectId],
+    queryFn: () => this.tagRepo.getTagsByProjectId(this.projectId),
+    staleTime: this.staleTime,
+  }));
+  protected readonly availableTags = computed(() => this.tagsQuery.data() ?? []);
   protected readonly currentTagIds = signal<number[]>([]);
   protected readonly selectedTags = computed(() =>
     this.availableTags().filter((tag) => this.currentTagIds().includes(tag.id)),
@@ -33,8 +46,36 @@ export class TagSelection {
     return `Tags: ${selectedTags.map((tag) => tag.title).join(', ')}`;
   });
 
-  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-  private readonly mutation = this.mutations.tagMutation(this.issueId, this.currentTagIds);
+  private readonly mutation = injectMutation(() => ({
+    ...this.issueMutations.update(this.projectId),
+    onMutate: ({ id, req }, context) => {
+      const previousTagIds = this.currentTagIds();
+      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+
+      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey, (currentIssues = []) =>
+        currentIssues.map((issue) =>
+          issue.id === id
+            ? {
+                ...issue,
+                tagIds: req.tagIds === undefined ? issue.tagIds : [...req.tagIds],
+              }
+            : issue,
+        ),
+      );
+      this.currentTagIds.set([...(req.tagIds ?? [])]);
+
+      return {
+        previousIssues,
+        previousTagIds,
+      };
+    },
+    onError: (_error, _variables, rollbackState, context) => {
+      if (!rollbackState) return;
+
+      this.currentTagIds.set(rollbackState.previousTagIds);
+      context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+    },
+  }));
 
   private readonly syncCurrentSelection = effect(() => {
     this.currentTagIds.set([...this.selectedTagIds()]);
@@ -50,6 +91,7 @@ export class TagSelection {
       : [...this.currentTagIds(), tagId];
 
     this.mutation.mutate({
+      id: this.issueId(),
       req: {
         projectId: this.projectId,
         tagIds: nextTagIds,

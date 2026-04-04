@@ -6,9 +6,9 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import supabase from '../core/auth/supabase';
-import { UserRepo } from '../core/services';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { UserMutations } from '@core/mutations';
 
 @Component({
   selector: 'vel-signup',
@@ -26,7 +26,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 })
 export class Signup {
   private readonly router = inject(Router);
-  private readonly userRepo = inject(UserRepo);
+  private readonly userMutations = inject(UserMutations);
   private readonly snackbar = inject(MatSnackBar);
 
   readonly signupModel = signal({
@@ -61,16 +61,11 @@ export class Signup {
   readonly isLoading = signal(false);
 
   readonly mutation = injectMutation(() => ({
-    mutationFn: () =>
-      this.userRepo.createUser(
-        this.signupModel().email,
-        this.signupModel().firstName,
-        this.signupModel().lastName,
-      ),
+    ...this.userMutations.create(),
     onError: () => {
       this.isLoading.set(false);
       this.openErrorSnackbar();
-    }
+    },
   }));
 
   async signup(event: SubmitEvent) {
@@ -92,7 +87,11 @@ export class Signup {
       return;
     }
 
-    await this.mutation.mutateAsync();
+    await this.mutation.mutateAsync({
+      email: this.signupModel().email,
+      firstName: this.signupModel().firstName,
+      lastName: this.signupModel().lastName,
+    });
 
     this.router.navigate(['/login']);
   }

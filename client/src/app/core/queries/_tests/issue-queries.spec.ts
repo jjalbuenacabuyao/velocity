@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Mutations } from '../mutations';
+import { IssueQueries } from './issue-queries';
 
-describe('Mutations', () => {
-  let service: Mutations;
+describe('IssueQueries', () => {
+  let service: IssueQueries;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Mutations);
+    service = TestBed.inject(IssueQueries);
   });
 
   it('should be created', () => {

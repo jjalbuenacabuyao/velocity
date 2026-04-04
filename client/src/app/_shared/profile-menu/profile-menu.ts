@@ -6,9 +6,11 @@ import { MatMenuModule } from '@angular/material/menu';
 import { Router } from '@angular/router';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import supabase from '@core/auth/supabase';
-import { Theme, UserRepo } from '@core/services';
+import { Theme } from '@core/services';
 import { ThumbnailDialog } from './thumbnail-dialog/thumbnail-dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { UserQueries } from '@core/queries';
+import { UserMutations } from '@core/mutations';
 
 @Component({
   selector: 'vel-profile-menu',
@@ -19,12 +21,12 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 export class ProfileMenu {
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
-  private readonly userRepo = inject(UserRepo);
+  private readonly userQueries = inject(UserQueries);
+  private readonly userMutations = inject(UserMutations);
   private readonly theme = inject(Theme);
 
   readonly meQuery = injectQuery(() => ({
-    queryKey: ['me'],
-    queryFn: () => this.userRepo.getMe(),
+    ...this.userQueries.me(),
   }));
 
   protected readonly username = computed(
@@ -39,23 +41,10 @@ export class ProfileMenu {
   );
 
   readonly updateUserMutation = injectMutation(() => ({
-    mutationFn: (thumbnail: string) => {
-      const user = this.meQuery.data();
-      if (!user) {
-        throw new Error('Unable to update avatar before user data has loaded.');
-      }
-
-      return this.userRepo.updateUser({
-        firstName: user.firstName,
-        lastName: user.lastName,
-        thumbnail,
-      });
-    },
-    onSuccess: (user, _thumbnail, _onMutateResult, context) => {
+    ...this.userMutations.update(),
+    onSuccess: (user, variables, onMutateResult, context) => {
+      this.userMutations.update().onSuccess?.(user, variables, onMutateResult, context);
       context.client.setQueryData(['me'], user);
-    },
-    onSettled: (_data, _error, _variables, _onMutateResult, context) => {
-      context.client.invalidateQueries({ queryKey: ['me'] });
     },
   }));
 
@@ -73,7 +62,9 @@ export class ProfileMenu {
     dialogRef.afterClosed().subscribe((thumbnail?: string) => {
       if (!thumbnail || thumbnail === user.thumbnail) return;
 
-      this.updateUserMutation.mutate(thumbnail);
+      this.updateUserMutation.mutate({
+        thumbnail,
+      });
     });
   }
 

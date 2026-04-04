@@ -9,8 +9,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
-import { UpdateIssueRequest, User } from '@core/types';
-import { Mutations } from '../_data/mutations';
+import { IssueMutations } from '@core/mutations';
+import { IssueQueries } from '@core/queries';
+import { ProjectRepo } from '@core/services';
+import { MinimalIssue, UpdateIssueRequest, User } from '@core/types';
+import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-assignee-selection',
@@ -31,12 +34,22 @@ import { Mutations } from '../_data/mutations';
 })
 export class AssigneeSelection {
   private readonly route = inject(ActivatedRoute);
-  private readonly mutations = inject(Mutations);
+  private readonly issueMutations = inject(IssueMutations);
+  private readonly issueQueries = inject(IssueQueries);
+  private readonly projectRepo = inject(ProjectRepo);
 
   readonly issueId = input.required<number>();
   readonly assignees = input<User[]>([]);
-  readonly availableAssignees = input<User[]>([]);
 
+  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
+  private readonly staleTime = 5 * 60 * 1000;
+  private readonly projectMembersQuery = injectQuery(() => ({
+    queryKey: ['project-members', this.projectId],
+    queryFn: () => this.projectRepo.getProjectmembers(this.projectId),
+    staleTime: this.staleTime,
+  }));
+  protected readonly availableAssignees = computed(() => this.projectMembersQuery.data() ?? []);
   protected readonly currentAssigneeIds = signal<number[]>([]);
   protected readonly draftAssigneeIds = signal<number[]>([]);
   protected readonly isOverlayOpen = signal(false);
@@ -72,12 +85,40 @@ export class AssigneeSelection {
     return `Assignees: ${selectedAssignees.map((assignee) => this.getAssigneeLabel(assignee)).join(', ')}`;
   });
 
-  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-  protected readonly mutation = this.mutations.assigneeMutation(
-    this.issueId,
-    this.currentAssigneeIds,
-    this.availableAssignees,
-  );
+  protected readonly mutation = injectMutation(() => ({
+    ...this.issueMutations.update(this.projectId),
+    onMutate: ({ id, req }, context) => {
+      const previousAssigneeIds = this.currentAssigneeIds();
+      const nextAssigneeIds = [...(req.assigneeIds ?? [])];
+      const nextAssignees = this.availableAssignees().filter((assignee) =>
+        nextAssigneeIds.includes(assignee.id),
+      );
+      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+
+      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey, (currentIssues = []) =>
+        currentIssues.map((issue) =>
+          issue.id === id
+            ? {
+                ...issue,
+                assignees: nextAssignees,
+              }
+            : issue,
+        ),
+      );
+      this.currentAssigneeIds.set(nextAssigneeIds);
+
+      return {
+        previousIssues,
+        previousAssigneeIds,
+      };
+    },
+    onError: (_error, _variables, rollbackState, context) => {
+      if (!rollbackState) return;
+
+      this.currentAssigneeIds.set(rollbackState.previousAssigneeIds);
+      context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+    },
+  }));
 
   private readonly syncCurrentSelection = effect(() => {
     const nextAssigneeIds = this.assignees().map((assignee) => assignee.id);
@@ -142,6 +183,7 @@ export class AssigneeSelection {
 
   private saveSelection(assigneeIds: number[]) {
     this.mutation.mutate({
+      id: this.issueId(),
       req: {
         projectId: this.projectId,
         assigneeIds: [...assigneeIds],

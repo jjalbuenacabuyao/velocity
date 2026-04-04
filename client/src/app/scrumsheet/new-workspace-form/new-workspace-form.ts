@@ -8,7 +8,8 @@ import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-quer
 import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatChipsModule } from '@angular/material/chips';
 import { form, FormField, required } from '@angular/forms/signals';
-import { UserRepo, WorkspaceRepo } from '@core/services';
+import { WorkspaceRepo } from '@core/services';
+import { UserQueries } from '@core/queries';
 
 @Component({
   selector: 'vel-new-workspace-form',
@@ -28,7 +29,7 @@ import { UserRepo, WorkspaceRepo } from '@core/services';
 })
 export class NewWorkspaceForm {
   private readonly queryClient = inject(QueryClient);
-  private readonly userRepo = inject(UserRepo);
+  private readonly userQueries = inject(UserQueries);
   private readonly workspaceRepo = inject(WorkspaceRepo);
   private readonly dialogRef = inject(MatDialogRef<NewWorkspaceForm>)
 
@@ -43,8 +44,7 @@ export class NewWorkspaceForm {
   });
 
   usersQuery = injectQuery(() => ({
-    queryKey: ['all-users'],
-    queryFn: () => this.userRepo.getAllUsers(),
+    ...this.userQueries.all()
   }));
 
   readonly selectedUsers = computed(() => {
