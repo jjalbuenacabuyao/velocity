@@ -1,0 +1,56 @@
+<div class="flex justify-between items-center px-6 pt-6">
+  <p>ASDA</p>
+  <button
+   matIconButton
+   mat-dialog-close
+   type="button"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+<mat-dialog-content class="grid! grid-cols-[2fr_1fr]!">
+  <div class="flex flex-col gap-4 pr-6">
+    <h3 class="headline-small text-on-surface font-medium!">{{ issue.title }}</h3>
+    <div class="vel-editor editor-content" [innerHTML]="sanitizedDescription()"></div>
+  </div>
+  <div class="pl-6 border-l border-l-outline-variant">
+    <h4 class="title-small mt-1 mb-2">Properties</h4>
+    <div class="flex flex-col -ml-3">
+      <vel-status-selection
+        [projectId]="projectId"
+        [issueId]="issue.id"
+        [statusId]="issue.statusId"
+        [showValue]="true"
+      />
+      <vel-priority-level-selection
+        [projectId]="projectId"
+        [issueId]="issue.id"
+        [priorityLevelId]="issue.priorityLevelId"
+        [showValue]="true"
+      />
+      <vel-date-selection
+        type="start"
+        [projectId]="projectId"
+        [issueId]="issue.id"
+        [startDate]="issue.startDate"
+        [endDate]="issue.endDate"
+        [showValue]="true"
+      />
+      <vel-date-selection
+        type="end"
+        [projectId]="projectId"
+        [issueId]="issue.id"
+        [startDate]="issue.startDate"
+        [endDate]="issue.endDate"
+        [showValue]="true"
+      />
+      <vel-assignee-selection
+        [projectId]="projectId"
+        [workspaceId]="workspaceId"
+        [issueId]="issue.id"
+        [assignees]="issue.assignees"
+        [showValue]="true"
+      />
+    </div>
+  </div>
+</mat-dialog-content>

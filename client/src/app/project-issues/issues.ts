@@ -18,6 +18,8 @@ import { AssigneeSelection } from './assignee-selection/assignee-selection';
 import { IssueMenu } from './issue-menu/issue-menu';
 import { MatDividerModule } from '@angular/material/divider';
 import { NavigationToggle } from '@_shared/navigation/navigation-toggle';
+import { MinimalIssue } from '@core/types';
+import { IssueDetailDialog } from './issue-detail-dialog/issue-detail-dialog';
 
 @Component({
   selector: 'vel-issues',
@@ -48,6 +50,7 @@ export class Issues {
   private readonly realtimeSync = inject(RealtimeSync);
 
   private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
+  protected readonly workspaceId = Number(this.route.parent?.snapshot.paramMap.get('workspaceId'));
 
   protected readonly project = computed(() =>
     this.workspaceStore.getWorkspaceProjectById(this.projectId),
@@ -61,6 +64,21 @@ export class Issues {
   addNewIssue() {
     this.dialog.open(IssueFormDialog, {
       maxHeight: '80vh',
+    });
+  }
+
+  openIssueDetail(issue: MinimalIssue) {
+    this.dialog.open(IssueDetailDialog, {
+      data: {
+        projectId: this.projectId,
+        workspaceId: this.workspaceId,
+        issue,
+      },
+      width: '70dvw',
+      maxWidth: '96vw',
+      height: '88vh',
+      maxHeight: '920px',
+      autoFocus: false,
     });
   }
 }

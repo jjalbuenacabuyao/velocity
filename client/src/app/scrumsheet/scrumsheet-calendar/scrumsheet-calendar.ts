@@ -24,13 +24,14 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { WorkLog } from '@core/types';
 import { WorklogQueries } from '@core/queries';
+import { Loader } from '@_shared/loader/loader';
 
 const PREFERRED_VIEW_STORAGE_KEY = 'scrumsheet-preferred-view';
 const SHOW_WEEKENDS_STORAGE_KEY = 'scrumsheet-show-weekends';
 
 @Component({
   selector: 'vel-scrumsheet-calendar',
-  imports: [FullCalendarModule, DatePipe],
+  imports: [FullCalendarModule, DatePipe, Loader],
   templateUrl: './scrumsheet-calendar.html',
   styleUrl: './scrumsheet-calendar.scss',
   host: { class: 'block h-full' },

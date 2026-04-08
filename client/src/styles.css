@@ -334,6 +334,10 @@
 }
 
 /* Shared editor defaults */
+.vel-editor {
+  line-height: 1.5;
+}
+
 .vel-editor p {
   margin: 0 0 0.75rem;
   font: var(--mat-sys-body-medium);

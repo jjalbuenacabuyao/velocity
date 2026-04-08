@@ -1,24 +1,27 @@
-<button 
-  matIconButton
-  type="button"
-  matTooltipShowDelay="500"
-  [matTooltip]="`Status: ${status()?.title}`"
-  [matMenuTriggerFor]="statusMenu"
->
-  <mat-icon class="text-base!">
-    @switch (status()?.title) {
-      @case ("To Do") {
-        circle
-      }
-      @case ("In Progress") {
-        clock_loader_40
-      }
-      @case ("Done") {
-        check_circle
-      }
-    }
-  </mat-icon>
-</button>
+@if (showValue()) {
+  <button 
+    type="button"
+    matTooltipShowDelay="500"
+    matButton="text"
+    class="justify-start! text-xs! font-normal! w-full!"
+    [matTooltip]="`Status: ${status()?.title}`"
+    [matMenuTriggerFor]="statusMenu"
+  >
+    <mat-icon>{{ icon() }}</mat-icon>
+    <span class="text-on-surface">{{ status()?.title }}</span>
+  </button>
+} @else {
+  <button 
+    type="button"
+    matTooltipShowDelay="500"
+    matIconButton
+    [matTooltip]="`Status: ${status()?.title}`"
+    [matMenuTriggerFor]="statusMenu"
+  >
+    <mat-icon class="text-base!">{{ icon() }}</mat-icon>
+  </button>
+}
+
 <mat-menu #statusMenu="matMenu">
   <div class="px-4 py-2 text-xs text-on-surface-variant">Select status</div>
   @for (status of statusOptions(); track status.id) {

@@ -1,5 +1,10 @@
 <div class="flex flex-col h-full">
-  <div class="grow min-h-0">
+  <div class="grow min-h-0 relative">
+    @if (workLogsQuery.isLoading()) {
+      <div class="absolute inset-0 flex items-center justify-center z-5">
+        <vel-loader [size]="56" />
+      </div>
+    }
     <full-calendar
       #calendar
       class="h-full"

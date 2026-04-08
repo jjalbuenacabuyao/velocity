@@ -23,38 +23,45 @@
           <div
             class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b not-last:border-b-surface-container-low dark:border-b-outline-variant"
           >
-            <div class="flex items-center gap-4">
+            <button
+              type="button"
+              class="flex min-w-0 items-center gap-4 rounded-xl px-2 py-1.5 text-left transition hover:bg-surface-container-low"
+              (click)="openIssueDetail(issue)"
+            >
               <p class="text-on-surface-variant font-medium opacity-50">
                 {{ project()?.projectCode }}
               </p>
               <p class="truncate max-w-[44ch]">{{ issue.title }}</p>
-            </div>
+            </button>
             <div class="flex items-center">
               <vel-status-selection
+                [projectId]="project()!.id"
                 [statusId]="issue.statusId"
                 [issueId]="issue.id"
               />
               <vel-priority-level-selection
+                [projectId]="project()!.id"
                 [priorityLevelId]="issue.priorityLevelId"
                 [issueId]="issue.id"
               />
               <vel-date-selection
+                [projectId]="project()!.id"
                 type="start"
                 [startDate]="issue.startDate"
                 [endDate]="issue.endDate"
                 [issueId]="issue.id"
               />
               <vel-date-selection
+                [projectId]="project()!.id"
                 type="end"
                 [startDate]="issue.startDate"
                 [endDate]="issue.endDate"
                 [issueId]="issue.id"
               />
-              <vel-tag-selection
-                [issueId]="issue.id"
-                [selectedTagIds]="issue.tagIds ?? []"
-              />
+              <vel-tag-selection [issueId]="issue.id" [selectedTagIds]="issue.tagIds ?? []" />
               <vel-assignee-selection
+                [projectId]="project()!.id"
+                [workspaceId]="workspaceId"
                 [issueId]="issue.id"
                 [assignees]="issue.assignees"
               />

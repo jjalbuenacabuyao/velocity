@@ -19,7 +19,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ActivatedRoute } from '@angular/router';
 import { IssueMutations } from '@core/mutations';
 import { IssueQueries, WorkspaceQueries } from '@core/queries';
 import { MinimalIssue, UpdateIssueRequest, User } from '@core/types';
@@ -43,36 +42,50 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssigneeSelection {
-  private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
   private readonly workspaceQueries = inject(WorkspaceQueries);
 
+  readonly projectId = input.required<number>();
+  readonly workspaceId = input.required<number>();
   readonly issueId = input.required<number>();
   readonly assignees = input<User[]>([]);
+  readonly showValue = input(false);
 
-  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-  private readonly workspaceId = Number(this.route.parent?.snapshot.paramMap.get('workspaceId'));
-  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
+  private readonly issuesQueryKey = computed(() => this.issueQueries.keys.byProjectId(this.projectId()));
   private readonly workspaceMembersQuery = injectQuery(() => ({
-    ...this.workspaceQueries.membersByWorkspaceId(this.workspaceId),
-    enabled: this.workspaceId > 0,
+    ...this.workspaceQueries.membersByWorkspaceId(this.workspaceId()),
+    enabled: this.workspaceId() > 0,
   }));
   protected readonly availableAssignees = computed(() => this.workspaceMembersQuery.data() ?? []);
+  protected readonly assigneeOptions = computed(() => {
+    const assigneesById = new Map<number, User>();
+
+    for (const assignee of this.availableAssignees()) {
+      assigneesById.set(assignee.id, assignee);
+    }
+
+    for (const assignee of this.assignees()) {
+      if (!assigneesById.has(assignee.id)) {
+        assigneesById.set(assignee.id, assignee);
+      }
+    }
+
+    return [...assigneesById.values()];
+  });
   protected readonly currentAssigneeIds = signal<number[]>([]);
   protected readonly draftAssigneeIds = signal<number[]>([]);
   protected readonly isOverlayOpen = signal(false);
   protected readonly assigneeInputValue = signal('');
+  protected readonly currentAssignees = computed(() => {
+    const currentAssigneeIds = new Set(this.currentAssigneeIds());
+    return this.assigneeOptions().filter((assignee) => currentAssigneeIds.has(assignee.id));
+  });
   protected readonly selectedAssignees = computed(() => {
     const selectedAssigneeIds = new Set(this.draftAssigneeIds());
-    return this.availableAssignees().filter((assignee) => selectedAssigneeIds.has(assignee.id));
+    return this.assigneeOptions().filter((assignee) => selectedAssigneeIds.has(assignee.id));
   });
-  protected readonly visibleAssignees = computed(() => {
-    const selectedAssigneeIds = new Set(this.currentAssigneeIds());
-    return this.availableAssignees()
-      .filter((assignee) => selectedAssigneeIds.has(assignee.id))
-      .slice(0, 3);
-  });
+  protected readonly visibleAssignees = computed(() => this.currentAssignees().slice(0, 3));
   protected readonly hiddenAssigneeCount = computed(() =>
     Math.max(this.currentAssigneeIds().length - this.visibleAssignees().length, 0),
   );
@@ -80,7 +93,7 @@ export class AssigneeSelection {
     const query = this.assigneeInputValue().trim().toLowerCase();
     const selectedAssigneeIds = new Set(this.draftAssigneeIds());
 
-    return this.availableAssignees().filter((assignee) => {
+    return this.assigneeOptions().filter((assignee) => {
       if (selectedAssigneeIds.has(assignee.id)) return false;
       if (!query) return true;
 
@@ -88,23 +101,31 @@ export class AssigneeSelection {
     });
   });
   protected readonly tooltip = computed(() => {
-    const selectedAssignees = this.selectedAssignees();
-    if (!selectedAssignees.length) return 'Assignees';
+    const currentAssignees = this.currentAssignees();
+    if (!currentAssignees.length) return 'Assignees: Unassigned';
 
-    return `Assignees: ${selectedAssignees.map((assignee) => this.getAssigneeLabel(assignee)).join(', ')}`;
+    return `Assignees: ${currentAssignees.map((assignee) => this.getAssigneeLabel(assignee)).join(', ')}`;
+  });
+  protected readonly summaryLabel = computed(() => {
+    const currentAssignees = this.currentAssignees();
+
+    if (!currentAssignees.length) return 'Unassigned';
+    if (currentAssignees.length === 1) return this.getAssigneeLabel(currentAssignees[0]);
+
+    return `${this.getAssigneeLabel(currentAssignees[0])} +${currentAssignees.length - 1}`;
   });
 
   protected readonly mutation = injectMutation(() => ({
-    ...this.issueMutations.update(this.projectId),
+    ...this.issueMutations.update(this.projectId()),
     onMutate: ({ id, req }, context) => {
       const previousAssigneeIds = this.currentAssigneeIds();
       const nextAssigneeIds = [...(req.assigneeIds ?? [])];
-      const nextAssignees = this.availableAssignees().filter((assignee) =>
+      const nextAssignees = this.assigneeOptions().filter((assignee) =>
         nextAssigneeIds.includes(assignee.id),
       );
-      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey());
 
-      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey, (currentIssues = []) =>
+      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey(), (currentIssues = []) =>
         currentIssues.map((issue) =>
           issue.id === id
             ? {
@@ -125,7 +146,7 @@ export class AssigneeSelection {
       if (!rollbackState) return;
 
       this.currentAssigneeIds.set(rollbackState.previousAssigneeIds);
-      context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+      context.client.setQueryData(this.issuesQueryKey(), rollbackState.previousIssues);
     },
   }));
 
@@ -197,7 +218,7 @@ export class AssigneeSelection {
     this.mutation.mutate({
       id: this.issueId(),
       req: {
-        projectId: this.projectId,
+        projectId: this.projectId(),
         assigneeIds: [...assigneeIds],
       } as UpdateIssueRequest,
     });

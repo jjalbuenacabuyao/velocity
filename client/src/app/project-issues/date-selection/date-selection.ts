@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, model, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,7 +18,6 @@ import { MatCardModule } from '@angular/material/card';
 import { IssueMutations } from '@core/mutations';
 import { IssueQueries } from '@core/queries';
 import { MinimalIssue, UpdateIssueRequest } from '@core/types';
-import { ActivatedRoute } from '@angular/router';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 
 @Component({
@@ -28,29 +36,47 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DateSelection {
-  private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
 
+  readonly projectId = input.required<number>();
   readonly issueId = input.required<number>();
   readonly type = input.required<'start' | 'end'>();
   readonly startDate = input.required<string | undefined>();
   readonly endDate = input.required<string | undefined>();
+  readonly showValue = input(false);
 
   readonly selectedDate = model<Date | undefined>(undefined);
 
   protected readonly isOverlayOpen = signal(false);
 
-  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
+  private readonly issuesQueryKey = computed(() => this.issueQueries.keys.byProjectId(this.projectId()));
+  protected readonly label = computed(() => (this.type() === 'start' ? 'Start date' : 'End date'));
+  protected readonly icon = computed(() =>
+    this.type() === 'start' ? 'calendar_add_on' : 'calendar_clock',
+  );
+  protected readonly displayValue = computed(() => {
+    const isoDate = this.type() === 'start' ? this.startDate() : this.endDate();
+
+    if (!isoDate) {
+      return this.type() === 'start' ? 'No start date' : 'No end date';
+    }
+
+    return new Date(isoDate).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+  });
+  protected readonly tooltip = computed(() => `${this.label()}: ${this.displayValue()}`);
 
   private readonly mutation = injectMutation(() => ({
-    ...this.issueMutations.update(this.projectId),
+    ...this.issueMutations.update(this.projectId()),
     onMutate: ({ id, req }, context) => {
-      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey());
       const field = this.type() === 'start' ? 'startDate' : 'endDate';
 
-      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey, (currentIssues = []) =>
+      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey(), (currentIssues = []) =>
         currentIssues.map((issue) =>
           issue.id === id
             ? {
@@ -65,7 +91,7 @@ export class DateSelection {
     },
     onError: (_error, _variables, rollbackState, context) => {
       if (!rollbackState) return;
-      context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+      context.client.setQueryData(this.issuesQueryKey(), rollbackState.previousIssues);
     },
   }));
   private readonly syncSelectedDate = effect(() => {
@@ -103,7 +129,7 @@ export class DateSelection {
     this.mutation.mutate({
       id: this.issueId(),
       req: {
-        projectId: this.projectId,
+        projectId: this.projectId(),
         [field]: date ? date.toISOString() : null,
       } as UpdateIssueRequest,
     });

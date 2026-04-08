@@ -1,43 +1,67 @@
-<button 
-  #trigger="cdkOverlayOrigin"
-  matIconButton
-  cdkOverlayOrigin 
-  type="button"
-  matTooltipShowDelay="500"
-  [matTooltip]="`${type() === 'start' ? 'Start date' : 'End date'}`"
-  (click)="isOverlayOpen.set(true)"
->
-  <mat-icon class="text-base!">
-    @if (type() === 'start') {
-      calendar_add_on
-    } @else {
-      calendar_clock
-    }
-  </mat-icon>
-</button>
+@if (showValue()) {
+  <button
+    #trigger="cdkOverlayOrigin"
+    cdkOverlayOrigin
+    type="button"
+    matButton="text"
+    class="justify-start! text-xs! font-normal! w-full!"
+    matTooltipShowDelay="500"
+    [matTooltip]="tooltip()"
+    (click)="isOverlayOpen.set(true)"
+  >
+    <mat-icon>{{ icon() }}</mat-icon>
+    <span class="text-on-surface">{{ displayValue() }}</span>
+  </button>
 
-<ng-template
-  cdkConnectedOverlay
-  cdkConnectedOverlayHasBackdrop
-  cdkConnectedOverlayBackdropClass="bg-transparent!"
-  [cdkConnectedOverlayOrigin]="trigger"
-  [cdkConnectedOverlayOpen]="isOverlayOpen()"
-  (backdropClick)="isOverlayOpen.set(false)"
-  (detach)="isOverlayOpen.set(false)"
->
-  <mat-card class="w-64">
-    <h3 class="text-xs text-(--mat-sys-on-surface-variant) pt-4 px-3">
-      @if (type() === 'start') {
-        Select Start Date
-      } @else {
-        Select End Date
-      }
-    </h3>
-    <mat-calendar 
-      [minDate]="getMinDate()"
-      [maxDate]="getMaxDate()"
-      [(selected)]="selectedDate" 
-      (selectedChange)="selectDate($event)"
-    />
-  </mat-card>
-</ng-template>
+  <ng-template
+    cdkConnectedOverlay
+    cdkConnectedOverlayHasBackdrop
+    cdkConnectedOverlayBackdropClass="bg-transparent!"
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOverlayOpen()"
+    (backdropClick)="isOverlayOpen.set(false)"
+    (detach)="isOverlayOpen.set(false)"
+  >
+    <mat-card class="w-64 bg-surface-container!">
+      <h3 class="text-xs text-on-surface-variant pt-4 px-3">Select {{ label() }}</h3>
+      <mat-calendar
+        [minDate]="getMinDate()"
+        [maxDate]="getMaxDate()"
+        [(selected)]="selectedDate"
+        (selectedChange)="selectDate($event)"
+      />
+    </mat-card>
+  </ng-template>
+} @else {
+  <button
+    #trigger="cdkOverlayOrigin"
+    matIconButton
+    cdkOverlayOrigin
+    type="button"
+    matTooltipShowDelay="500"
+    [matTooltip]="tooltip()"
+    (click)="isOverlayOpen.set(true)"
+  >
+    <mat-icon class="text-base!">{{ icon() }}</mat-icon>
+  </button>
+
+  <ng-template
+    cdkConnectedOverlay
+    cdkConnectedOverlayHasBackdrop
+    cdkConnectedOverlayBackdropClass="bg-transparent!"
+    [cdkConnectedOverlayOrigin]="trigger"
+    [cdkConnectedOverlayOpen]="isOverlayOpen()"
+    (backdropClick)="isOverlayOpen.set(false)"
+    (detach)="isOverlayOpen.set(false)"
+  >
+    <mat-card class="w-64 bg-surface-container!">
+      <h3 class="text-xs text-on-surface-variant pt-4 px-3">Select {{ label() }}</h3>
+      <mat-calendar
+        [minDate]="getMinDate()"
+        [maxDate]="getMaxDate()"
+        [(selected)]="selectedDate"
+        (selectedChange)="selectDate($event)"
+      />
+    </mat-card>
+  </ng-template>
+}

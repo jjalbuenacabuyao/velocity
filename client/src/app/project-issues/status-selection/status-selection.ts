@@ -5,8 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { IssueMutations } from '@core/mutations';
 import { IssueQueries, StatusQueries } from '@core/queries';
-import { MinimalIssue, Status, UpdateIssueRequest } from '@core/types';
-import { ActivatedRoute } from '@angular/router';
+import { MinimalIssue, UpdateIssueRequest } from '@core/types';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
@@ -17,28 +16,41 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusSelection {
-  private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
   private readonly statusQueries = inject(StatusQueries);
 
+  readonly projectId = input.required<number>();
   readonly issueId = input.required<number>();
   readonly statusId = input.required<number>();
+  readonly showValue = input(false);
 
-  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
-  private readonly statusQuery = injectQuery(() => this.statusQueries.byProjectId(this.projectId));
+  private readonly issuesQueryKey = computed(() => this.issueQueries.keys.byProjectId(this.projectId()));
+  private readonly statusQuery = injectQuery(() => this.statusQueries.byProjectId(this.projectId()));
   protected readonly statusOptions = computed(() => this.statusQuery.data() ?? []);
   protected readonly status = computed(() =>
     this.statusOptions().find((statusOption) => statusOption.id === this.statusId()),
   );
+  protected readonly icon = computed(() => {
+    const currentStatus = this.status();
+    switch (currentStatus?.title.toLocaleLowerCase()) {
+      case 'to do':
+        return 'circle';
+      case 'in progress':
+        return 'clock_loader_40';
+      case 'done':
+        return 'check_circle';
+      default:
+        return 'circle';
+    }
+  })
 
   private readonly mutation = injectMutation(() => ({
-    ...this.issueMutations.update(this.projectId),
+    ...this.issueMutations.update(this.projectId()),
     onMutate: ({ id, req }, context) => {
-      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey());
 
-      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey, (currentIssues = []) =>
+      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey(), (currentIssues = []) =>
         currentIssues.map((issue) =>
           issue.id === id
             ? {
@@ -53,7 +65,7 @@ export class StatusSelection {
     },
     onError: (_error, _variables, rollbackState, context) => {
       if (!rollbackState) return;
-      context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+      context.client.setQueryData(this.issuesQueryKey(), rollbackState.previousIssues);
     },
   }));
 
@@ -62,7 +74,7 @@ export class StatusSelection {
     this.mutation.mutate({
       id: this.issueId(),
       req: {
-        projectId: this.projectId,
+        projectId: this.projectId(),
         statusId,
       } as UpdateIssueRequest,
     });

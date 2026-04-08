@@ -6,7 +6,6 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { IssueMutations } from '@core/mutations';
 import { IssueQueries, PriorityLevelQueries } from '@core/queries';
 import { MinimalIssue, UpdateIssueRequest } from '@core/types';
-import { ActivatedRoute } from '@angular/router';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
@@ -17,18 +16,18 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityLevelSelection {
-  private readonly route = inject(ActivatedRoute);
   private readonly issueMutations = inject(IssueMutations);
   private readonly issueQueries = inject(IssueQueries);
   private readonly priorityLevelQueries = inject(PriorityLevelQueries);
 
+  readonly projectId = input.required<number>();
   readonly issueId = input.required<number>();
   readonly priorityLevelId = input.required<number>();
+  readonly showValue = input(false);
 
-  private readonly projectId = Number(this.route.snapshot.paramMap.get('projectId'));
-  private readonly issuesQueryKey = this.issueQueries.keys.byProjectId(this.projectId);
+  private readonly issuesQueryKey = computed(() => this.issueQueries.keys.byProjectId(this.projectId()));
   private readonly priorityLevelsQuery = injectQuery(() =>
-    this.priorityLevelQueries.byProjectId(this.projectId),
+    this.priorityLevelQueries.byProjectId(this.projectId()),
   );
   protected readonly priorityLevelOptions = computed(() => this.priorityLevelsQuery.data() ?? []);
   protected readonly priorityLevel = computed(() =>
@@ -36,13 +35,28 @@ export class PriorityLevelSelection {
       (priorityLevelOption) => priorityLevelOption.id === this.priorityLevelId(),
     ),
   );
+  protected readonly icon = computed(() => {
+    const currentPriorityLevel = this.priorityLevel();
+    switch (currentPriorityLevel?.title.toLowerCase()) {
+      case 'low':
+        return 'stat_minus_1';
+      case 'medium':
+        return 'remove';
+      case 'high':
+        return 'stat_1';
+      case 'urgent':
+        return 'stat_2';
+      default:
+        return 'remove';
+    }
+  });
 
   private readonly mutation = injectMutation(() => ({
-    ...this.issueMutations.update(this.projectId),
+    ...this.issueMutations.update(this.projectId()),
     onMutate: ({ id, req }, context) => {
-      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey);
+      const previousIssues = context.client.getQueryData<MinimalIssue[]>(this.issuesQueryKey());
 
-      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey, (currentIssues = []) =>
+      context.client.setQueryData<MinimalIssue[]>(this.issuesQueryKey(), (currentIssues = []) =>
         currentIssues.map((issue) =>
           issue.id === id
             ? {
@@ -57,7 +71,7 @@ export class PriorityLevelSelection {
     },
     onError: (_error, _variables, rollbackState, context) => {
       if (!rollbackState) return;
-      context.client.setQueryData(this.issuesQueryKey, rollbackState.previousIssues);
+      context.client.setQueryData(this.issuesQueryKey(), rollbackState.previousIssues);
     },
   }));
 
@@ -66,7 +80,7 @@ export class PriorityLevelSelection {
     this.mutation.mutate({
       id: this.issueId(),
       req: {
-        projectId: this.projectId,
+        projectId: this.projectId(),
         priorityLevelId,
       } as UpdateIssueRequest,
     });
