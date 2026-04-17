@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { MatButtonToggleChange, MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,10 +28,16 @@ import { MatDividerModule } from '@angular/material/divider';
 import { NavigationToggle } from '@_shared/navigation/navigation-toggle';
 import { MinimalIssue } from '@core/types';
 import { IssueDetailDialog } from './issue-detail-dialog/issue-detail-dialog';
+import { Kanban } from './kanban/kanban';
+
+type IssueView = 'list' | 'kanban';
+
+const ISSUE_VIEW_STORAGE_KEY = 'project-issues-view';
 
 @Component({
   selector: 'vel-issues',
   imports: [
+    MatButtonToggleModule,
     MatToolbarModule,
     MatIconModule,
     MatButtonModule,
@@ -36,6 +50,7 @@ import { IssueDetailDialog } from './issue-detail-dialog/issue-detail-dialog';
     IssueMenu,
     MatDividerModule,
     NavigationToggle,
+    Kanban,
   ],
   templateUrl: './issues.html',
   styleUrl: './issues.scss',
@@ -60,6 +75,11 @@ export class Issues {
     ...this.issueQueries.byProjectId(this.projectId),
   }));
   protected issues = this.issuesQuery.data;
+  protected readonly view = signal<IssueView>(this.getStoredView());
+
+  private readonly persistView = effect(() => {
+    this.storage()?.setItem(ISSUE_VIEW_STORAGE_KEY, this.view());
+  });
 
   addNewIssue() {
     this.dialog.open(IssueFormDialog, {
@@ -80,5 +100,19 @@ export class Issues {
       maxHeight: '920px',
       autoFocus: false,
     });
+  }
+
+  protected onViewChange(event: MatButtonToggleChange) {
+    if (event.value === 'list' || event.value === 'kanban') {
+      this.view.set(event.value);
+    }
+  }
+
+  private getStoredView(): IssueView {
+    return this.storage()?.getItem(ISSUE_VIEW_STORAGE_KEY) === 'kanban' ? 'kanban' : 'list';
+  }
+
+  private storage() {
+    return typeof localStorage === 'undefined' ? null : localStorage;
   }
 }

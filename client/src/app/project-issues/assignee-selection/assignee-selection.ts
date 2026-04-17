@@ -85,10 +85,7 @@ export class AssigneeSelection {
     const selectedAssigneeIds = new Set(this.draftAssigneeIds());
     return this.assigneeOptions().filter((assignee) => selectedAssigneeIds.has(assignee.id));
   });
-  protected readonly visibleAssignees = computed(() => this.currentAssignees().slice(0, 3));
-  protected readonly hiddenAssigneeCount = computed(() =>
-    Math.max(this.currentAssigneeIds().length - this.visibleAssignees().length, 0),
-  );
+  protected readonly primaryAssignee = computed(() => this.currentAssignees()[0] ?? null);
   protected readonly filteredAssigneeOptions = computed(() => {
     const query = this.assigneeInputValue().trim().toLowerCase();
     const selectedAssigneeIds = new Set(this.draftAssigneeIds());
@@ -212,6 +209,11 @@ export class AssigneeSelection {
   protected getAssigneeLabel(user: User) {
     const fullName = `${user.firstName} ${user.lastName}`.trim();
     return fullName || user.email;
+  }
+
+  protected getAssigneeInitials(user: User) {
+    const initials = `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.trim();
+    return initials || user.email.slice(0, 2).toUpperCase();
   }
 
   private saveSelection(assigneeIds: number[]) {
