@@ -16,6 +16,7 @@ import {
   WORKLOG_POPOVER_CAN_MANAGE,
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
+  WORKLOG_POPOVER_DUPLICATE,
   WORKLOG_POPOVER_EDIT,
   WORKLOG_POPOVER_REPOSITION,
   WorklogPopoverCloseResult,
@@ -34,6 +35,7 @@ const POPOVER_POSITIONS: ConnectedPosition[] = [
 export type WorklogDetailsPopoverConfig = {
   canManage: boolean;
   openForm: (workLog: EventInput, sourceElement: HTMLElement) => void;
+  duplicate?: (workLog: EventInput) => void;
 };
 
 export type WorklogFormPopoverConfig = {
@@ -68,6 +70,16 @@ export class WorklogCalendarPopoverService {
           config.openForm(this.toWorkLogInput(event), sourceElement);
         },
       });
+
+      if (config.duplicate) {
+        providers.push({
+          provide: WORKLOG_POPOVER_DUPLICATE,
+          useValue: () => {
+            this.closePopover();
+            config.duplicate?.(this.toWorkLogInput(event));
+          },
+        });
+      }
     }
 
     this.openPopover(sourceElement, WorklogPopover, providers, undefined, String(event.id));

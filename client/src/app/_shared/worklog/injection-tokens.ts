@@ -27,6 +27,9 @@ export const WORKLOG_POPOVER_CLOSE = new InjectionToken<
   (result?: WorklogPopoverCloseResult) => void
 >('WORKLOG_POPOVER_CLOSE');
 export const WORKLOG_POPOVER_EDIT = new InjectionToken<() => void>('WORKLOG_POPOVER_EDIT');
+export const WORKLOG_POPOVER_DUPLICATE = new InjectionToken<() => void>(
+  'WORKLOG_POPOVER_DUPLICATE',
+);
 export const WORKLOG_POPOVER_CAN_MANAGE = new InjectionToken<boolean>(
   'WORKLOG_POPOVER_CAN_MANAGE',
 );

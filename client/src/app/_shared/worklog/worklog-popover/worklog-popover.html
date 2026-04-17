@@ -10,6 +10,18 @@
     >
       <mat-icon>close</mat-icon>
     </button>
+    @if (canManage && duplicateWorklog) {
+      <button
+        matIconButton
+        type="button"
+        aria-label="Duplicate work log"
+        matTooltip="Duplicate"
+        matTooltipShowDelay="500"
+        (click)="duplicateWorklog()"
+      >
+        <mat-icon>content_copy</mat-icon>
+      </button>
+    }
     @if (canManage) {
       <button
         matIconButton

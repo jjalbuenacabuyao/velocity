@@ -110,24 +110,17 @@ export class ScrumsheetCalendar implements AfterViewInit {
     nowIndicator: true,
     datesSet: (arg) => this.calendarDate.set(arg.view.calendar.getDate()),
     dateClick: (arg) => {
-      const start = arg.date;
-      const end = new Date(start.getTime() + 60 * 60 * 1000);
-      const id = `tmp-${crypto.randomUUID()}`;
-
-      const newWorklog: EventInput = {
-        id: id,
+      this.addDraftWorkLog({
         title: '',
-        start: start.toISOString(),
-        end: end.toISOString(),
+        start: arg.date.toISOString(),
+        end: new Date(arg.date.getTime() + 60 * 60 * 1000).toISOString(),
         allDay: false,
         extendedProps: {
           description: '',
-          savedStartDate: start.toISOString(),
-          savedEndDate: end.toISOString(),
+          savedStartDate: arg.date.toISOString(),
+          savedEndDate: new Date(arg.date.getTime() + 60 * 60 * 1000).toISOString(),
         },
-      };
-      this.pendingOpenFormForEventId.set(id);
-      this.draftWorkLogs.update((prev) => [...prev, newWorklog]);
+      });
     },
     eventClick: (arg) => this.openWorkLogDetailsPopover(arg.event, arg.el),
     eventDidMount: (info) => {
@@ -225,9 +218,38 @@ export class ScrumsheetCalendar implements AfterViewInit {
   openWorkLogDetailsPopover(event: EventImpl, sourceElement: HTMLElement) {
     this.popoverService.openWorkLogDetailsPopover(event, sourceElement, {
       canManage: true,
+      duplicate: (workLog) => this.duplicateWorkLog(workLog),
       openForm: (workLog, nextSourceElement) =>
         this.openWorkLogFormPopover(workLog, nextSourceElement),
     });
+  }
+
+  private duplicateWorkLog(workLog: EventInput) {
+    const savedStartDate =
+      (workLog.extendedProps?.['savedStartDate'] as string | undefined) ??
+      (workLog.start as string | undefined);
+    const savedEndDate =
+      (workLog.extendedProps?.['savedEndDate'] as string | undefined) ??
+      (workLog.end as string | undefined);
+
+    this.addDraftWorkLog({
+      title: workLog.title ?? '',
+      start: (workLog.start as string | undefined) ?? savedStartDate ?? new Date().toISOString(),
+      end: (workLog.end as string | undefined) ?? savedEndDate ?? new Date().toISOString(),
+      allDay: workLog.allDay ?? false,
+      extendedProps: {
+        description: workLog.extendedProps?.['description'] ?? '',
+        savedStartDate,
+        savedEndDate,
+      },
+    });
+  }
+
+  private addDraftWorkLog(workLog: Omit<EventInput, 'id'>) {
+    const id = `tmp-${crypto.randomUUID()}`;
+
+    this.pendingOpenFormForEventId.set(id);
+    this.draftWorkLogs.update((prev) => [...prev, { ...workLog, id }]);
   }
 
   openWorkLogFormPopover(workLog: EventInput, sourceElement: HTMLElement) {

@@ -7,6 +7,7 @@ import {
   WORKLOG_POPOVER_CAN_MANAGE,
   WORKLOG_POPOVER_CLOSE,
   WORKLOG_POPOVER_DATA,
+  WORKLOG_POPOVER_DUPLICATE,
   WORKLOG_POPOVER_EDIT,
 } from '@_shared/worklog/injection-tokens';
 import { WorklogPopoverMutations } from './_data/worklog-popover-mutations';
@@ -23,6 +24,7 @@ export class WorklogPopover {
   readonly event = inject(WORKLOG_POPOVER_DATA);
   readonly close = inject(WORKLOG_POPOVER_CLOSE);
   readonly editWorklog = inject(WORKLOG_POPOVER_EDIT, { optional: true });
+  readonly duplicateWorklog = inject(WORKLOG_POPOVER_DUPLICATE, { optional: true });
   readonly canManage = inject(WORKLOG_POPOVER_CAN_MANAGE, { optional: true }) ?? true;
   private readonly mutations = inject(WorklogPopoverMutations);
 
