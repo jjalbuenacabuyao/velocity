@@ -3,7 +3,20 @@ const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const YEAR = 365 * DAY;
 
-const formatDuration = (diffMs: number): string => {
+type DurationFormatOptions = {
+  decimalHours?: boolean;
+};
+
+const formatDecimalHours = (diffMs: number): string => {
+  const hours = Number((diffMs / HOUR).toFixed(2));
+  return `${hours} hour${hours !== 1 ? 's' : ''}`;
+};
+
+const formatDuration = (diffMs: number, options?: DurationFormatOptions): string => {
+  if (options?.decimalHours) {
+    return formatDecimalHours(diffMs);
+  }
+
   if (diffMs < HOUR) {
     const minutes = Math.max(1, Math.floor(diffMs / MINUTE));
     return `${minutes} minute${minutes !== 1 ? 's' : ''}`;
@@ -32,7 +45,11 @@ export const getRelativeTime = (inputDate: Date | string | number): string => {
   return formatDuration(diffMs);
 };
 
-export const getDurationBetween = (startDate: Date, endDate: Date): string => {
+export const getDurationBetween = (
+  startDate: Date,
+  endDate: Date,
+  options?: DurationFormatOptions,
+): string => {
   const diffMs = Math.abs(endDate.getTime() - startDate.getTime());
-  return formatDuration(diffMs);
+  return formatDuration(diffMs, options);
 };

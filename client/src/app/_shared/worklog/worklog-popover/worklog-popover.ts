@@ -28,7 +28,9 @@ export class WorklogPopover {
   readonly canManage = inject(WORKLOG_POPOVER_CAN_MANAGE, { optional: true }) ?? true;
   private readonly mutations = inject(WorklogPopoverMutations);
 
-  protected duration = getDurationBetween(new Date(this.event.start!), new Date(this.event.end!));
+  protected duration = getDurationBetween(new Date(this.event.start!), new Date(this.event.end!), {
+    decimalHours: true,
+  });
 
   readonly mutation = this.mutations.deleteWorklogMutation(() => this.close({ action: 'save' }));
 
