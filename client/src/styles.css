@@ -349,7 +349,7 @@
 
 .vel-editor ul,
 .vel-editor ol {
-  margin: 0 0 0.75rem 1rem;
+  margin: 0 0 0.75rem 1.5rem;
 }
 
 .vel-editor ul {
@@ -358,6 +358,10 @@
 
 .vel-editor ol {
   list-style: decimal;
+}
+
+.vel-editor li {
+  padding-left: 0.25rem;
 }
 
 .vel-editor a {
