@@ -70,11 +70,15 @@
         <h3 matSubheader class="mt-5! mb-2!">Projects</h3>
         @for (project of workspace()!.projects; track project.id) {
           <mat-accordion>
-            <mat-expansion-panel hideToggle>
+            <mat-expansion-panel #panel="matExpansionPanel" hideToggle>
               <mat-expansion-panel-header class="p-0!">
-                <a mat-list-item class="p-0!">
-                  <mat-icon matListItemIcon>work</mat-icon>
-                  <span class="text-sm!">{{ project.name }}</span>
+                <a mat-list-item>
+                  <span class="text-sm!" matListItemTitle>{{ project.name }}</span>
+                  <div class="flex items-center justify-center" matListItemMeta>
+                    <mat-icon class="project-expand-icon" [class.project-expand-icon--open]="panel.expanded">
+                      keyboard_arrow_down
+                    </mat-icon>
+                  </div>
                 </a>
               </mat-expansion-panel-header>
               <div>

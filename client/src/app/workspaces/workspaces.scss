@@ -18,3 +18,11 @@
 :host ::ng-deep .mat-expansion-panel-body{
   padding: 0 0 0 1rem !important;
 }
+
+.project-expand-icon {
+  transition: transform 200ms ease;
+}
+
+.project-expand-icon--open {
+  transform: rotate(180deg);
+}
