@@ -23,7 +23,7 @@ import { NewWorkspaceForm } from '../scrumsheet/new-workspace-form/new-workspace
     Navigation,
   ],
   templateUrl: './home.html',
-  styleUrl: './home.css',
+  styleUrl: './home.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     class: 'grow min-h-0',

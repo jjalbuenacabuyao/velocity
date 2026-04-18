@@ -109,7 +109,7 @@
     role="textbox"
     aria-multiline="true"
     aria-label="Editor content"
-    class="vel-editor editor-content pt-2 max-h-[8lh] overflow-y-auto focus:border-0 focus:outline-0"
+    class="vel-editor editor-content w-full min-w-0 max-w-full pt-2 max-h-[8lh] overflow-y-auto overflow-x-hidden focus:border-0 focus:outline-0"
     [attr.data-placeholder]="placeholder()"
     (input)="onEditorInput()"
     (blur)="onEditorInput()"

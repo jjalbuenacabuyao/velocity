@@ -83,6 +83,8 @@ export class Issues {
 
   addNewIssue() {
     this.dialog.open(IssueFormDialog, {
+      width: '48rem',
+      maxWidth: '96vw',
       maxHeight: '80vh',
     });
   }

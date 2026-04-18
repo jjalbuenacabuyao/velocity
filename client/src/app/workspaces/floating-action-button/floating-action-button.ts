@@ -53,6 +53,8 @@ export class FloatingActionButton {
     }
 
     this.issueFormDialogRef = this.dialog.open(IssueFormDialog, {
+      width: '48rem',
+      maxWidth: '96vw',
       maxHeight: '80vh',
     });
 

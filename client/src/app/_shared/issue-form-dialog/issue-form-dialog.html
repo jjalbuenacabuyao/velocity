@@ -1,5 +1,5 @@
 <h2 mat-dialog-title>New Issue</h2>
-<mat-dialog-content class="h-full overflow-auto min-w-2xl!">
+<mat-dialog-content class="h-full w-full max-w-full overflow-y-auto">
   <form id="issue-form" class="pt-1 flex flex-col gap-6" (submit)="createIssue($event)">
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
       <mat-icon class="mt-1">work</mat-icon>
@@ -44,7 +44,7 @@
 
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
       <mat-icon class="mt-1">sort</mat-icon>
-      <div class="p-1">
+      <div class="min-w-0 p-1">
         <vel-editor
           placeholder="Describe the issue"
           [html]="issueModel().description"

@@ -1,3 +1,11 @@
+.editor-content {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
 .toolbar-button.toolbar-button-active {
   background-color: var(--mat-sys-primary);
   color: var(--mat-sys-on-primary);

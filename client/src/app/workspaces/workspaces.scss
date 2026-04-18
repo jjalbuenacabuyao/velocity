@@ -9,6 +9,10 @@
     header-hover-state-layer-color: transparent,
     header-expanded-state-height: auto,
   ));
+
+  @include mat.list-overrides((
+    list-item-one-line-container-height: 2.5rem,
+  ));
 }
 
 :host ::ng-deep .mat-content.mat-content-hide-toggle {

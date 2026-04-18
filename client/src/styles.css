@@ -336,6 +336,10 @@
 /* Shared editor defaults */
 .vel-editor {
   line-height: 1.5;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .vel-editor p {

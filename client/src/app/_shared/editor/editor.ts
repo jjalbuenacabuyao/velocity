@@ -33,7 +33,8 @@ import { EditLinkDialog, EditLinkDialogResult } from './edit-link-dialog/edit-li
   styleUrl: './editor.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'block bg-surface-container-highest rounded-sm border-2 border-transparent focus-within:border-primary',
+    class:
+      'block w-full min-w-0 max-w-full overflow-hidden bg-surface-container-highest rounded-sm border-2 border-transparent focus-within:border-primary',
   },
 })
 export class Editor implements AfterViewInit, OnDestroy {
