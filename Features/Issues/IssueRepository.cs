@@ -86,6 +86,9 @@ namespace Velocity.Server.Features.Issues
 
       if (request.SprintId.HasValue)
         issue.SprintId = request.SprintId.Value;
+      
+      if (request.Order is not null)
+        issue.Order = request.Order;
 
       var targetProjectId = request.ProjectId ?? issue.ProjectId;
       var shouldValidateAssignees = request.ProjectId.HasValue || request.AssigneeIds is not null;

@@ -11,6 +11,7 @@ namespace Velocity.Server.Models
     public string Description { get; set; } = string.Empty;
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
+    public required string Order { get; set; }
 
     public int ProjectId { get; set; }
     public required Project Project { get; set; }

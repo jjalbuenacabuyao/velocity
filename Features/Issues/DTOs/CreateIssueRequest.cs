@@ -11,6 +11,7 @@ namespace Velocity.Server.Features.Issues
     public DateTime? EndDate { get; set; }
     public int? ParentIssueId { get; set; }
     public int? SprintId { get; set; }
+    public required string Order { get; set; }
     public IEnumerable<int> AssigneeIds { get; set; } = [];
     public IEnumerable<int> TagIds { get; set; } = [];
   }

@@ -90,6 +90,10 @@ namespace Velocity.Server.Migrations
                     b.Property<DateTime?>("EndDate")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Order")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<int?>("ParentIssueId")
                         .HasColumnType("integer");
 
