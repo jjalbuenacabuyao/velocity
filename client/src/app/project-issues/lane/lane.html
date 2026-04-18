@@ -1,0 +1,28 @@
+<div class="group relative flex flex-col overflow-y-auto overflow-x-hidden h-full">
+  <div
+    class="shrink bg-surface-container-lowest sticky inset-x-0 top-0 z-10 flex items-center justify-between py-4"
+  >
+    <h3 class="title-small">{{ status().title }}</h3>
+    <button type="button" class="opacity-0 transition group-hover:opacity-100" matIconButton>
+      <mat-icon>more_horiz</mat-icon>
+    </button>
+  </div>
+
+  <div
+    cdkDropList
+    cdkDropListOrientation="vertical"
+    class="grow flex min-h-0 flex-col gap-2 overflow-x-visible pb-4"
+    [id]="dropListId()"
+    [cdkDropListData]="statusIssues()"
+    [cdkDropListConnectedTo]="dropListConnections()"
+    (cdkDropListDropped)="reorderIssues($event)"
+  >
+    @for (issue of statusIssues(); track issue.id) {
+      <vel-issue-card
+        [issue]="issue"
+        [priorityLevels]="priorityLevels()"
+        [openIssue]="openIssueHandler"
+      />
+    }
+  </div>
+</div>

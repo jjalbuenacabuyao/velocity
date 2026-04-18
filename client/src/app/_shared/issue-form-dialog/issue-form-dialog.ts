@@ -22,7 +22,14 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { PriorityLevelQueries, StatusQueries, TagQueries, WorkspaceQueries } from '@core/queries';
+import { generateLastOrder } from '@_shared/lexicographical-order-generator';
+import {
+  IssueQueries,
+  PriorityLevelQueries,
+  StatusQueries,
+  TagQueries,
+  WorkspaceQueries,
+} from '@core/queries';
 import { injectMutation, injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { ActivatedRoute } from '@angular/router';
 import { IssueRepo } from '@core/services';
@@ -57,6 +64,7 @@ export class IssueFormDialog {
   private readonly statusQueries = inject(StatusQueries);
   private readonly priorityLevelQueries = inject(PriorityLevelQueries);
   private readonly tagQueries = inject(TagQueries);
+  private readonly issueQueries = inject(IssueQueries);
   private readonly issueRepo = inject(IssueRepo);
   private readonly queryClient = inject(QueryClient);
   private readonly dialogRef = inject(MatDialogRef<IssueFormDialog>);
@@ -153,9 +161,31 @@ export class IssueFormDialog {
       enabled: !!selectedProjectId,
     };
   });
+  private readonly issuesQuery = injectQuery(() => {
+    const selectedProjectId = this.selectedProjectId();
+    const projectId = selectedProjectId ?? 0;
+
+    return {
+      ...this.issueQueries.byProjectId(projectId),
+      enabled: !!selectedProjectId,
+    };
+  });
 
   protected readonly tagOptions = computed(() => this.tagsQuery.data() ?? []);
   protected readonly assigneeOptions = computed(() => this.assigneesQuery.data() ?? []);
+  private readonly projectIssues = computed(() => this.issuesQuery.data() ?? []);
+  private readonly lastIssueOrder = computed(() => {
+    const statusId = this.issueModel().statusId;
+    if (statusId === null) return null;
+
+    return this.projectIssues()
+      .filter((issue) => issue.statusId === statusId)
+      .reduce<string | null>(
+        (lastOrder, issue) =>
+          lastOrder === null || issue.order.localeCompare(lastOrder) > 0 ? issue.order : lastOrder,
+        null,
+      );
+  });
   protected readonly selectedAssignees = computed(() => {
     const selectedAssigneeIds = new Set(this.issueModel().assigneeIds);
     return this.assigneeOptions().filter((assignee) => selectedAssigneeIds.has(assignee.id));
@@ -190,17 +220,20 @@ export class IssueFormDialog {
   protected readonly createIssueMutation = injectMutation(() => ({
     mutationFn: (request: CreateIssueRequest) => this.issueRepo.createIssue(request),
     onSuccess: (issue: MinimalIssue) => {
-      this.queryClient.setQueryData<MinimalIssue[]>(['issues', issue.projectId], (current = []) => {
-        const existingIndex = current.findIndex((currentIssue) => currentIssue.id === issue.id);
+      this.queryClient.setQueryData<MinimalIssue[]>(
+        this.issueQueries.keys.byProjectId(issue.projectId),
+        (current = []) => {
+          const existingIndex = current.findIndex((currentIssue) => currentIssue.id === issue.id);
 
-        if (existingIndex === -1) {
-          return [...current, issue];
-        }
+          if (existingIndex === -1) {
+            return [...current, issue];
+          }
 
-        const next = [...current];
-        next[existingIndex] = issue;
-        return next;
-      });
+          const next = [...current];
+          next[existingIndex] = issue;
+          return next;
+        },
+      );
 
       this.dialogRef.close(issue);
     },
@@ -412,6 +445,7 @@ export class IssueFormDialog {
       projectId: model.projectId,
       statusId: model.statusId,
       priorityLevelId: model.priorityLevelId,
+      order: generateLastOrder(this.lastIssueOrder()),
       assigneeIds: [...model.assigneeIds],
       tagIds: [...model.tagIds],
       startDate: model.startDate?.toISOString() ?? null,

@@ -12,6 +12,7 @@ export type MinimalIssue = {
   endDate?: string;
   parentIssueId?: number;
   sprintId?: number;
+  order: string;
   assignees: User[];
 };
 
