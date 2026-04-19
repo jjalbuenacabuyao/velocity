@@ -26,6 +26,7 @@ namespace Velocity.Server.Features.Statuses
     {
       var status = request.Adapt<Status>();
       status.CreatedBy = creatorId;
+      status.Type = request.Type!.Value;
 
       context.Statuses.Add(status);
       await context.SaveChangesAsync();
@@ -46,6 +47,11 @@ namespace Velocity.Server.Features.Statuses
       if (!string.IsNullOrEmpty(request.Order))
       {
         status.Order = request.Order;
+      }
+
+      if (request.Type.HasValue)
+      {
+        status.Type = request.Type.Value;
       }
 
       await context.SaveChangesAsync();

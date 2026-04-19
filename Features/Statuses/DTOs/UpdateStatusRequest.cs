@@ -4,5 +4,6 @@ namespace Velocity.Server.Features.Statuses
   {
     public string? Title { get; set; }
     public string? Order { get; set; }
+    public StatusType? Type { get; set; }
   }
 }

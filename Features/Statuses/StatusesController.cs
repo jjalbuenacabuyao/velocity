@@ -48,6 +48,8 @@ namespace Velocity.Server.Features.Statuses
       if (user == null) return Unauthorized();
 
       if (request.Title == "") return BadRequest("Title is required");
+      if (!request.Type.HasValue || !Enum.IsDefined(request.Type.Value))
+        return BadRequest("Invalid status type");
       if (request.ProjectId <= 0) return BadRequest("Invalid project id");
 
       var project = await projectRepo.GetProjectById(request.ProjectId);
@@ -67,6 +69,8 @@ namespace Velocity.Server.Features.Statuses
       if (id <= 0) return BadRequest("Invalid id");
       if (projectId <= 0) return BadRequest("Invalid project id");
       if (request.Title == "") return BadRequest("Title is required");
+      if (request.Type.HasValue && !Enum.IsDefined(request.Type.Value))
+        return BadRequest("Invalid status type");
 
       var status = await repo.GetStatusById(id);
       if (status == null || status.ProjectId != projectId) return NotFound();

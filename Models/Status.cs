@@ -1,3 +1,5 @@
+using Velocity.Server.Features.Statuses;
+
 namespace Velocity.Server.Models
 {
   public class Status
@@ -9,6 +11,7 @@ namespace Velocity.Server.Models
     public int CreatedBy { get; set; }
     public required string Title { get; set; }
     public required string Order { get; set; }
+    public StatusType Type { get; set; }
 
     public int ProjectId { get; set; }
     public required Project Project { get; set; }
