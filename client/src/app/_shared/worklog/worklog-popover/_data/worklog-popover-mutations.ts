@@ -45,9 +45,6 @@ export class WorklogPopoverMutations {
         onSettled: (data, error, variables, onMutateResult, context) => {
           mutation.onSettled?.(data, error, variables, onMutateResult, context);
           void this.invalidateWorkspaceWorkLogs();
-
-          if (!onMutateResult?.queryKey?.length) return;
-          context.client.invalidateQueries({ queryKey: onMutateResult.queryKey });
         },
       };
     });
