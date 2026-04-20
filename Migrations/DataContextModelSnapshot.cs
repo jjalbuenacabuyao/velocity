@@ -151,6 +151,10 @@ namespace Velocity.Server.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("Order")
                         .IsRequired()
                         .HasColumnType("text");
@@ -296,6 +300,10 @@ namespace Velocity.Server.Migrations
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasColumnType("text");
 
                     b.Property<string>("Order")
                         .IsRequired()

@@ -9,6 +9,7 @@ namespace Velocity.Server.Models
     public int CreatedBy { get; set; }
     public required string Title { get; set; }
     public required string Order { get; set; }
+    public required string Icon { get; set; }
 
     public int ProjectId { get; set; }
     public required Project Project { get; set; }
