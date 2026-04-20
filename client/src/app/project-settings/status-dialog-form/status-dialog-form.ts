@@ -11,6 +11,8 @@ import {
 } from '@angular/material/dialog';
 import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { StatusType } from '@core/constants';
 import { StatusQueries } from '@core/queries';
 import { Status } from '@core/types';
 import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
@@ -19,6 +21,7 @@ import { Mutations } from '../_data/mutations';
 
 type StatusDialogData = {
   projectId: number;
+  type?: StatusType;
   lastStatusOrder?: string | null;
   status?: Status;
 };
@@ -36,12 +39,29 @@ type StatusDialogData = {
     MatButtonModule,
     FormField,
     MatHint,
+    MatSelect,
+    MatOption,
   ],
   templateUrl: './status-dialog-form.html',
   styleUrl: './status-dialog-form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusDialogForm {
+  protected readonly statusTypeOptions = [
+    StatusType.Backlog,
+    StatusType.InProgress,
+    StatusType.Completed,
+    StatusType.OnHold,
+    StatusType.Cancelled,
+  ];
+  protected readonly statusTypeLabels: Record<StatusType, string> = {
+    [StatusType.Backlog]: 'Backlog',
+    [StatusType.InProgress]: 'In Progress',
+    [StatusType.Completed]: 'Completed',
+    [StatusType.OnHold]: 'On Hold',
+    [StatusType.Cancelled]: 'Cancelled',
+  };
+
   private readonly dialogRef = inject(MatDialogRef<StatusDialogForm>);
   private readonly queryClient = inject(QueryClient);
   private readonly mutations = inject(Mutations);
@@ -53,6 +73,7 @@ export class StatusDialogForm {
 
   private readonly model = signal({
     title: this.data.status?.title ?? '',
+    type: this.data.status?.type ?? this.data.type ?? StatusType.Backlog,
   });
 
   readonly statusForm = form(this.model, (schemaPath) => {
@@ -61,6 +82,7 @@ export class StatusDialogForm {
 
   readonly mutation = injectMutation(() => {
     const title = this.model().title.trim();
+    const type = this.model().type;
 
     if (this.isEditMode()) {
       const status = this.data.status!;
@@ -68,6 +90,7 @@ export class StatusDialogForm {
       return {
         ...this.mutations.updateStatusMutation(status.id, this.data.projectId, {
           title,
+          type,
         }),
         onSuccess: (updatedStatus: Status) => {
           this.queryClient.setQueryData<Status[]>(
@@ -86,6 +109,7 @@ export class StatusDialogForm {
         projectId: this.data.projectId,
         title,
         order: generateLastOrder(this.data.lastStatusOrder ?? null),
+        type,
       }),
       onSuccess: (newStatus: Status) => {
         this.queryClient.setQueryData<Status[]>(

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -13,6 +13,7 @@ import { FloatingActionButton } from './floating-action-button/floating-action-b
 import { Navigation } from '@_shared/navigation/navigation';
 import { MatButtonModule } from '@angular/material/button';
 import { WorkspaceSwitcher } from './workspace-switcher/workspace-switcher';
+import { title } from '@signality/core';
 
 @Component({
   selector: 'vel-workspace-layout',
@@ -37,6 +38,7 @@ export class Workspaces {
   private readonly route = inject(ActivatedRoute);
   private readonly workspaceQueries = inject(WorkspaceQueries);
   private readonly workspaceStore = inject(WorkspaceStore);
+  private readonly manuallyExpandedProjectIds = signal(new Set<number>());
 
   protected readonly workspaceId = toSignal(
     this.route.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
@@ -55,6 +57,14 @@ export class Workspaces {
   }));
 
   protected readonly workspace = this.workspaceStore.workspace;
+  private readonly pageTitle = title();
+
+  private readonly syncPageTitle = effect(() => {
+    const workspace = this.workspace();
+    if (workspace) {
+      this.pageTitle.set(workspace.name);
+    }
+  });
 
   private readonly syncWorkspaceRoute = effect(() => {
     const workspaceId = this.workspaceId();
@@ -80,4 +90,22 @@ export class Workspaces {
 
     this.workspaceStore.updateWorkspace(ws);
   });
+
+  protected isProjectExpanded(projectId: number, hasActiveRoute: boolean): boolean {
+    return hasActiveRoute || this.manuallyExpandedProjectIds().has(projectId);
+  }
+
+  protected setProjectExpanded(projectId: number, expanded: boolean): void {
+    this.manuallyExpandedProjectIds.update((projectIds) => {
+      const nextProjectIds = new Set(projectIds);
+
+      if (expanded) {
+        nextProjectIds.add(projectId);
+      } else {
+        nextProjectIds.delete(projectId);
+      }
+
+      return nextProjectIds;
+    });
+  }
 }
