@@ -6,6 +6,8 @@ import {
   computed,
   effect,
   inject,
+  input,
+  model,
   signal,
   viewChild,
 } from '@angular/core';
@@ -26,9 +28,6 @@ import { WorkLog } from '@core/types';
 import { WorklogQueries } from '@core/queries';
 import { Loader } from '@_shared/loader/loader';
 
-const PREFERRED_VIEW_STORAGE_KEY = 'scrumsheet-preferred-view';
-const SHOW_WEEKENDS_STORAGE_KEY = 'scrumsheet-show-weekends';
-
 @Component({
   selector: 'vel-scrumsheet-calendar',
   imports: [FullCalendarModule, DatePipe, Loader],
@@ -47,9 +46,10 @@ export class ScrumsheetCalendar implements AfterViewInit {
   readonly calendar = viewChild<FullCalendarComponent>('calendar');
 
   readonly calendarApi = signal<CalendarApi | null>(null);
-  readonly calendarDate = signal(new Date());
-  readonly preferredView = signal<'day' | 'week'>(this.getStoredPreferredView());
-  readonly showWeekends = signal(this.getStoredShowWeekends());
+  
+  calendarDate = model.required<Date>();
+  preferredView = input.required<'day' | 'week'>();
+  showWeekends = input.required<boolean>();
 
   readonly startAndEndDateofWeek = computed(() => {
     const date = this.calendarDate();
@@ -108,7 +108,12 @@ export class ScrumsheetCalendar implements AfterViewInit {
     headerToolbar: false,
     weekends: this.showWeekends(),
     nowIndicator: true,
-    datesSet: (arg) => this.calendarDate.set(arg.view.calendar.getDate()),
+    datesSet: (arg) => {
+      const apiDate = arg.view.calendar.getDate();
+      if (apiDate.getTime() !== this.calendarDate().getTime()) {
+        this.calendarDate.set(apiDate);
+      }
+    },
     dateClick: (arg) => {
       this.addDraftWorkLog({
         title: '',
@@ -144,11 +149,6 @@ export class ScrumsheetCalendar implements AfterViewInit {
     this.queryKeyStore.setWorkLogQueryKey(this.workLogsQueryKey());
   });
 
-  private readonly persistPreferences = effect(() => {
-    this.setStoredPreferredView(this.preferredView());
-    this.setStoredShowWeekends(this.showWeekends());
-  });
-
   private readonly _syncViewToBreakpoint = effect(() => {
     const api = this.calendarApi();
     if (!api) return;
@@ -156,32 +156,20 @@ export class ScrumsheetCalendar implements AfterViewInit {
     this.applyView(this.isMobile() ? 'day' : this.preferredView());
   });
 
+  private readonly _syncCalendarToDate = effect(() => {
+    const api = this.calendarApi();
+    const date = this.calendarDate();
+    if (api && date.toDateString() !== api.getDate().toDateString()) {
+      api.gotoDate(date);
+    }
+  });
+
   ngAfterViewInit() {
     const api = this.calendar()?.getApi();
     if (!api) return;
 
-    this.calendarDate.set(api.getDate());
     this.calendarApi.set(api);
-  }
-
-  goToToday() {
-    this.calendarApi()?.today();
-  }
-
-  goToPreviousRange() {
-    this.calendarApi()?.prev();
-  }
-
-  goToNextRange() {
-    this.calendarApi()?.next();
-  }
-
-  setPreferredView(view: 'day' | 'week') {
-    this.preferredView.set(view);
-  }
-
-  setShowWeekends(showWeekends: boolean) {
-    this.showWeekends.set(showWeekends);
+    api.gotoDate(this.calendarDate());
   }
 
   private applyView(view: 'day' | 'week') {
@@ -192,27 +180,6 @@ export class ScrumsheetCalendar implements AfterViewInit {
     if (api.view.type !== nextView) {
       api.changeView(nextView);
     }
-  }
-
-  private getStoredPreferredView(): 'day' | 'week' {
-    const storedView = this.storage()?.getItem(PREFERRED_VIEW_STORAGE_KEY);
-    return storedView === 'day' ? 'day' : 'week';
-  }
-
-  private setStoredPreferredView(view: 'day' | 'week') {
-    this.storage()?.setItem(PREFERRED_VIEW_STORAGE_KEY, view);
-  }
-
-  private getStoredShowWeekends() {
-    return this.storage()?.getItem(SHOW_WEEKENDS_STORAGE_KEY) === 'true';
-  }
-
-  private setStoredShowWeekends(showWeekends: boolean) {
-    this.storage()?.setItem(SHOW_WEEKENDS_STORAGE_KEY, String(showWeekends));
-  }
-
-  private storage() {
-    return typeof localStorage === 'undefined' ? null : localStorage;
   }
 
   openWorkLogDetailsPopover(event: EventImpl, sourceElement: HTMLElement) {

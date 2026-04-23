@@ -56,6 +56,7 @@ export class WorklogCalendarPopoverService {
     event: EventImpl,
     sourceElement: HTMLElement,
     config: WorklogDetailsPopoverConfig,
+    positions?: ConnectedPosition[],
   ) {
     const providers: StaticProvider[] = [
       { provide: WORKLOG_POPOVER_DATA, useValue: event },
@@ -82,13 +83,14 @@ export class WorklogCalendarPopoverService {
       }
     }
 
-    this.openPopover(sourceElement, WorklogPopover, providers, undefined, String(event.id));
+    this.openPopover(sourceElement, WorklogPopover, providers, undefined, String(event.id), positions);
   }
 
   openWorkLogFormPopover(
     workLog: EventInput,
     sourceElement: HTMLElement,
     config: WorklogFormPopoverConfig,
+    positions?: ConnectedPosition[],
   ) {
     const closeFn = (result?: WorklogPopoverCloseResult) => {
       config.onClose(result);
@@ -105,6 +107,7 @@ export class WorklogCalendarPopoverService {
       ],
       closeFn,
       String(workLog.id),
+      positions,
     );
   }
 
@@ -146,6 +149,7 @@ export class WorklogCalendarPopoverService {
     extraProviders: StaticProvider[],
     closeOverride?: (result?: WorklogPopoverCloseResult) => void,
     connectedEventId?: string,
+    positions?: ConnectedPosition[],
   ) {
     this.closePopover();
 
@@ -155,7 +159,7 @@ export class WorklogCalendarPopoverService {
       .withFlexibleDimensions(false)
       .withPush(true)
       .withViewportMargin(24)
-      .withPositions(POPOVER_POSITIONS);
+      .withPositions(positions ?? POPOVER_POSITIONS);
 
     const overlayRef = this.overlay.create({
       positionStrategy,

@@ -1,6 +1,6 @@
 <div class="flex h-full min-h-0 flex-col overflow-hidden">
   <mat-toolbar
-    class="shrink py-2! sm:py-0! h-auto! sm:h-16! flex! flex-wrap items-center gap-x-2 gap-y-1 p-0! pr-0.5!"
+    class="shrink-0 py-2! sm:py-0! flex! flex-wrap items-center gap-x-2 gap-y-1 p-0! pr-0.5!"
   >
     <div class="flex shrink-0 items-center gap-1 sm:gap-2">
       <vel-navigation-toggle />
@@ -28,28 +28,35 @@
     </div>
 
     <h2 class="order-3 basis-full text-sm leading-tight sm:order-0 sm:basis-auto sm:text-base">
-      {{ calendarDate() | date: (isHandset() ? 'MMM y' : 'MMMM y') }}
+      {{ formattedDateRange() }}
     </h2>
 
     <div aria-hidden="true" class="hidden grow sm:block"></div>
 
     <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:gap-3">
-      <div class="hidden lg:flex items-center">
+      <div class="flex items-center gap-1 sm:gap-2">
         <mat-button-toggle-group
           hideSingleSelectionIndicator
-          name="calendarView"
-          aria-label="Calendar view"
-          [value]="preferredView()"
-          (change)="onSelectedViewChange($event)"
+          class="mode-toggle"
+          [value]="viewMode()"
+          (change)="onModeChange($event.value)"
         >
-          <mat-button-toggle value="week" matTooltip="Week view">
-            <mat-icon>calendar_view_week</mat-icon>
+          <mat-button-toggle value="calendar" matTooltip="Calendar view">
+            <mat-icon>calendar_month</mat-icon>
           </mat-button-toggle>
-          <mat-button-toggle value="day" matTooltip="Day view">
-            <mat-icon>view_day</mat-icon>
+          <mat-button-toggle value="list" matTooltip="List view">
+            <mat-icon>list</mat-icon>
           </mat-button-toggle>
         </mat-button-toggle-group>
+
+        <mat-form-field appearance="outline" class="w-24 sm:w-32" subscriptSizing="dynamic">
+          <mat-select [value]="preferredView()" (selectionChange)="onSelectedViewChange($event.value)">
+            <mat-option value="week">Week</mat-option>
+            <mat-option value="day">Day</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
+
       <mat-slide-toggle
         class="shrink-0 text-sm!"
         color="primary"
@@ -63,5 +70,18 @@
     </div>
   </mat-toolbar>
 
-  <vel-scrumsheet-calendar class="block grow min-h-0" />
+  <div class="grow min-h-0">
+    @if (viewMode() === 'calendar') {
+      <vel-scrumsheet-calendar
+        [preferredView]="preferredView()"
+        [showWeekends]="showWeekends()"
+        [(calendarDate)]="calendarDate"
+      />
+    } @else {
+      <vel-scrumsheet-list
+        [calendarDate]="calendarDate()"
+        [preferredView]="preferredView()"
+      />
+    }
+  </div>
 </div>

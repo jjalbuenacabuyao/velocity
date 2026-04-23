@@ -1,0 +1,54 @@
+<div class="flex flex-col h-full relative">
+  @if (workLogsQuery.isLoading()) {
+    <div class="absolute inset-0 flex items-center justify-center z-5">
+      <vel-loader [size]="56" />
+    </div>
+  }
+
+  @if (groupedWorkLogs().length === 0 && !workLogsQuery.isLoading()) {
+    <div class="flex flex-col items-center justify-center h-full text-on-surface-variant opacity-60">
+      <mat-icon class="text-6xl! h-auto! w-auto!">event_busy</mat-icon>
+      <p class="mat-body-large mt-4">No worklogs found for this period.</p>
+    </div>
+  } @else {
+    <div class="py-6 h-full overflow-y-auto max-w-3xl w-full mx-auto">
+      <mat-list class="w-full!">
+        @for (group of groupedWorkLogs(); track group.date) {
+          @if ($index !== 0) {
+            <mat-divider class="my-4!" />
+          }
+          <div mat-subheader class="text-primary flex items-center justify-between">
+            <span class="title-large">{{ group.date | date: 'EEEE, MMMM d, y' }}</span>
+            <button 
+              type="button" 
+              mat-icon-button 
+              matTooltip="Add worklog for this day"
+              (click)="addNewWorkLog($event, group.date)" 
+            >
+              <mat-icon>add</mat-icon>
+            </button>
+          </div>
+          @for (log of group.logs; track log.id) {
+            <mat-list-item 
+              class=" cursor-pointer! hover:bg-surface! transition-all"
+              (click)="openWorkLogDetails(log, $event)" 
+            >
+              <h3 matListItemTitle class="title-medium!">{{ log.title }}</h3>
+              
+              <div matListItemLine class="text-on-surface-variant body-small!">
+                <span class="">{{ log.startDate | date: 'h:mm a' }} - {{ log.endDate | date: 'h:mm a' }}</span>
+                <span class="mx-2">⋅</span>
+                <span class="">{{ getDuration(log) }}</span>
+              </div>
+
+              @if (log.description) {
+                  <div matListItemLine class="text-sm mt-2 opacity-80 leading-relaxed max-w-2xl line-clamp-2 vel-editor" [innerHTML]="log.description">
+                  </div>
+              }
+            </mat-list-item>
+          }
+        }
+      </mat-list>
+    </div>
+  }
+</div>
