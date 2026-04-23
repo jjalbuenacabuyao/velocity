@@ -149,6 +149,7 @@ export class ScrumCalendar {
       plugins: [timeGridPlugin, interactionPlugin],
       headerToolbar: false,
       height: '100%',
+      expandRows: true,
       nowIndicator: false,
       weekends: true,
       eventOrder: 'start,-duration,title',

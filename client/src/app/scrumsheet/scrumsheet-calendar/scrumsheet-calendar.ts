@@ -47,9 +47,9 @@ export class ScrumsheetCalendar implements AfterViewInit {
 
   readonly calendarApi = signal<CalendarApi | null>(null);
   
-  calendarDate = model.required<Date>();
-  preferredView = input.required<'day' | 'week'>();
-  showWeekends = input.required<boolean>();
+  readonly calendarDate = model.required<Date>();
+  readonly preferredView = input.required<'day' | 'week'>();
+  readonly showWeekends = input.required<boolean>();
 
   readonly startAndEndDateofWeek = computed(() => {
     const date = this.calendarDate();
@@ -105,6 +105,8 @@ export class ScrumsheetCalendar implements AfterViewInit {
   readonly calendarOptions = computed<CalendarOptions>(() => ({
     initialView: 'timeGridWeek',
     plugins: [timeGridPlugin, interactionPlugin],
+    height: '100%',
+    expandRows: true,
     headerToolbar: false,
     weekends: this.showWeekends(),
     nowIndicator: true,

@@ -1,5 +1,5 @@
 <div class="flex flex-col w-full h-full">
-  <mat-toolbar class="flex gap-2 items-center p-0! shrink">
+  <mat-toolbar class="flex gap-2 items-center py-0! px-6! shrink">
     <vel-navigation-toggle />
     <h2 class="text-on-surface-variant">{{ project()?.name }}</h2>
     <mat-icon class="text-on-surface-variant!">chevron_forward</mat-icon>
@@ -24,7 +24,7 @@
     </mat-button-toggle-group>
     <vel-profile-menu />
   </mat-toolbar>
-  <div class="grow min-h-0 flex flex-col">
+  <div class="grow min-h-0 flex flex-col px-6">
     <div class="flex items-center justify-between pt-4 shrink">
       <button type="button" matButton="tonal" (click)="addNewIssue()">
         <mat-icon>add</mat-icon>

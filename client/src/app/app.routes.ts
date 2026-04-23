@@ -25,6 +25,7 @@ export const routes: Routes = [
       },
       {
         path: 'scrumsheet',
+        title: 'Scrum Sheet',
         canActivate: [authGuardGuard],
         loadComponent: () => import('./scrumsheet/scrumsheet').then((m) => m.Scrumsheet),
       },

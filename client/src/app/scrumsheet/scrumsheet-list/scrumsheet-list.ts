@@ -4,6 +4,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { WorklogQueries } from '@core/queries';
 import { Loader } from '@_shared/loader/loader';
@@ -26,7 +27,15 @@ const ADD_BUTTON_POSITIONS: ConnectedPosition[] = [
 
 @Component({
   selector: 'vel-scrumsheet-list',
-  imports: [MatListModule, MatIconModule, MatButtonModule, MatTooltipModule, DatePipe, Loader],
+  imports: [
+    MatListModule,
+    MatIconModule,
+    MatButtonModule,
+    MatTooltipModule,
+    MatExpansionModule,
+    DatePipe,
+    Loader,
+  ],
   templateUrl: './scrumsheet-list.html',
   styleUrl: './scrumsheet-list.css',
   host: { class: 'block h-full' },
@@ -37,8 +46,8 @@ export class ScrumsheetList {
   private readonly worklogQueries = inject(WorklogQueries);
   private readonly popoverService = inject(WorklogCalendarPopoverService);
 
-  calendarDate = input.required<Date>();
-  preferredView = input.required<'day' | 'week'>();
+  readonly calendarDate = input.required<Date>();
+  readonly preferredView = input.required<'day' | 'week'>();
 
   readonly dateRange = computed(() => {
     const date = this.calendarDate();
@@ -106,6 +115,10 @@ export class ScrumsheetList {
 
   getDuration(log: WorkLog) {
     return getDurationBetween(new Date(log.startDate), new Date(log.endDate));
+  }
+
+  isSameDay(dateStr: string) {
+    return new Date(dateStr).toDateString() === this.calendarDate().toDateString();
   }
 
   openWorkLogDetails(log: WorkLog, event: MouseEvent) {
