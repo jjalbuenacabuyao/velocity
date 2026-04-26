@@ -1,0 +1,11 @@
+global using Velocity.Application.Features.Issues;
+global using Velocity.Application.Features.PriorityLevels;
+global using Velocity.Application.Features.Projects;
+global using Velocity.Application.Features.Sprints;
+global using Velocity.Application.Features.Statuses;
+global using Velocity.Application.Features.Tags;
+global using Velocity.Application.Features.Users;
+global using Velocity.Application.Features.WorkLogs;
+global using Velocity.Application.Features.Workspaces;
+global using Velocity.Domain.Entities;
+global using Velocity.Infrastructure.Persistence;
