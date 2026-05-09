@@ -5,43 +5,37 @@ namespace Velocity.Application.Features.Tags;
 
 public interface ITagService
 {
-  Task<TagResponse> GetTagByIdAsync(int id, int projectId);
-  Task<IEnumerable<TagResponse>> GetTagsByProjectIdAsync(int projectId);
+  Task<TagResponse> GetTagByIdAsync(int id, int workspaceId);
+  Task<IEnumerable<TagResponse>> GetTagsByWorkspaceIdAsync(int workspaceId);
   Task<TagResponse> CreateTagAsync(CreateTagRequest request);
 }
 
 public sealed class TagService(
   ITagRepository tagRepository,
   ITagQueryService tagQueryService,
-  IProjectRepository projectRepository,
+  IWorkspaceRepository workspaceRepository,
   ICurrentUserService currentUserService
 ) : ITagService
 {
-  public async Task<TagResponse> GetTagByIdAsync(int id, int projectId)
+  public async Task<TagResponse> GetTagByIdAsync(int id, int workspaceId)
   {
     if (id <= 0)
       throw new AppValidationException("Invalid id");
 
-    if (projectId <= 0)
-      throw new AppValidationException("Invalid project id");
+    await EnsureWorkspaceMemberAsync(workspaceId);
 
     var tag = await tagQueryService.GetByIdAsync(id);
-    if (tag is null || tag.ProjectId != projectId)
+    if (tag is null || tag.WorkspaceId != workspaceId)
       throw new AppNotFoundException("Tag not found.");
 
     return tag;
   }
 
-  public async Task<IEnumerable<TagResponse>> GetTagsByProjectIdAsync(int projectId)
+  public async Task<IEnumerable<TagResponse>> GetTagsByWorkspaceIdAsync(int workspaceId)
   {
-    if (projectId <= 0)
-      throw new AppValidationException("Invalid project id");
+    await EnsureWorkspaceMemberAsync(workspaceId);
 
-    var project = await projectRepository.GetByIdAsync(projectId);
-    if (project is null)
-      throw new AppValidationException("Invalid project id");
-
-    return await tagQueryService.GetByProjectIdAsync(projectId);
+    return await tagQueryService.GetByWorkspaceIdAsync(workspaceId);
   }
 
   public async Task<TagResponse> CreateTagAsync(CreateTagRequest request)
@@ -54,15 +48,26 @@ public sealed class TagService(
     if (request.Color == "")
       throw new AppValidationException("Color is required");
 
-    if (request.ProjectId <= 0)
-      throw new AppValidationException("Invalid project id");
-
-    var project = await projectRepository.GetByIdAsync(request.ProjectId);
-    if (project is null)
-      throw new AppValidationException("Invalid project id");
+    await EnsureWorkspaceMemberAsync(request.WorkspaceId, user.Id);
 
     var tag = await tagRepository.CreateAsync(request, user.Id);
     var response = await tagQueryService.GetByIdAsync(tag.Id);
     return response ?? throw new AppNotFoundException("Tag not found.");
+  }
+
+  private async Task EnsureWorkspaceMemberAsync(int workspaceId)
+  {
+    var user = await currentUserService.GetRequiredCurrentUserAsync();
+    await EnsureWorkspaceMemberAsync(workspaceId, user.Id);
+  }
+
+  private async Task EnsureWorkspaceMemberAsync(int workspaceId, int userId)
+  {
+    if (workspaceId <= 0)
+      throw new AppValidationException("Invalid workspace id");
+
+    var isMember = await workspaceRepository.IsUserWorkspaceMemberAsync(workspaceId, userId);
+    if (!isMember)
+      throw new AppValidationException("Invalid workspace id");
   }
 }

@@ -2,8 +2,9 @@ namespace Velocity.Application.Features.Issues;
 
 public interface IIssueService
 {
-  Task<IEnumerable<MinimalIssueResponse>> GetIssuesByProjectIdAsync(int projectId);
   Task<IssueResponse> GetIssueByIdAndProjectIdAsync(int id, int projectId);
+  Task<IEnumerable<MinimalIssueResponse>> GetIssuesByProjectIdAsync(int projectId);
+  Task<IEnumerable<MinimalIssueResponse>> GetIssuesByTeamIdAsync(int teamId);
   Task<MinimalIssueResponse> CreateIssueAsync(CreateIssueRequest request);
   Task<MinimalIssueResponse> UpdateIssueAsync(int id, UpdateIssueRequest request);
   Task DeleteIssueAsync(int id, int projectId);
@@ -17,6 +18,18 @@ public sealed class IssueService(
   IIssueRealtimeNotifier issueRealtimeNotifier
 ) : IIssueService
 {
+  public async Task<IssueResponse> GetIssueByIdAndProjectIdAsync(int id, int projectId)
+  {
+    if (id <= 0)
+      throw new AppValidationException("Invalid id");
+
+    if (projectId <= 0)
+      throw new AppValidationException("Invalid project id");
+
+    var issue = await issueQueryService.GetByIdAndProjectIdAsync(id, projectId);
+    return issue ?? throw new AppNotFoundException("Issue not found.");
+  }
+
   public async Task<IEnumerable<MinimalIssueResponse>> GetIssuesByProjectIdAsync(int projectId)
   {
     if (projectId <= 0)
@@ -29,16 +42,12 @@ public sealed class IssueService(
     return await issueQueryService.GetByProjectIdAsync(projectId);
   }
 
-  public async Task<IssueResponse> GetIssueByIdAndProjectIdAsync(int id, int projectId)
+  public async Task<IEnumerable<MinimalIssueResponse>> GetIssuesByTeamIdAsync(int teamId)
   {
-    if (id <= 0)
-      throw new AppValidationException("Invalid id");
+    if (teamId <= 0)
+      throw new AppValidationException("Invalid team id");
 
-    if (projectId <= 0)
-      throw new AppValidationException("Invalid project id");
-
-    var issue = await issueQueryService.GetByIdAndProjectIdAsync(id, projectId);
-    return issue ?? throw new AppNotFoundException("Issue not found.");
+    return await issueQueryService.GetByTeamIdAsync(teamId);
   }
 
   public async Task<MinimalIssueResponse> CreateIssueAsync(CreateIssueRequest request)

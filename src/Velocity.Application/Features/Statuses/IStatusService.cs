@@ -5,39 +5,38 @@ namespace Velocity.Application.Features.Statuses;
 
 public interface IStatusService
 {
-  Task<IEnumerable<StatusResponse>> GetStatusesByProjectIdAsync(int projectId);
-  Task<StatusResponse> GetStatusByIdAsync(int id);
+  Task<IEnumerable<StatusResponse>> GetStatusesByWorkspaceIdAsync(int workspaceId);
+  Task<StatusResponse> GetStatusByIdAsync(int id, int workspaceId);
   Task<StatusResponse> CreateStatusAsync(CreateStatusRequest request);
-  Task<StatusResponse> UpdateStatusAsync(int id, int projectId, UpdateStatusRequest request);
-  Task DeleteStatusAsync(int id, int projectId);
+  Task<StatusResponse> UpdateStatusAsync(int id, int workspaceId, UpdateStatusRequest request);
+  Task DeleteStatusAsync(int id, int workspaceId);
 }
 
 public sealed class StatusService(
   IStatusRepository statusRepository,
   IStatusQueryService statusQueryService,
-  IProjectRepository projectRepository,
+  IWorkspaceRepository workspaceRepository,
   ICurrentUserService currentUserService
 ) : IStatusService
 {
-  public async Task<IEnumerable<StatusResponse>> GetStatusesByProjectIdAsync(int projectId)
+  public async Task<IEnumerable<StatusResponse>> GetStatusesByWorkspaceIdAsync(int workspaceId)
   {
-    if (projectId <= 0)
-      throw new AppValidationException("Invalid project id");
-
-    var project = await projectRepository.GetByIdAsync(projectId);
-    if (project is null)
-      throw new AppValidationException("Invalid project id");
-
-    return await statusQueryService.GetByProjectIdAsync(projectId);
+    await EnsureWorkspaceMemberAsync(workspaceId);
+    return await statusQueryService.GetByWorkspaceIdAsync(workspaceId);
   }
 
-  public async Task<StatusResponse> GetStatusByIdAsync(int id)
+  public async Task<StatusResponse> GetStatusByIdAsync(int id, int workspaceId)
   {
     if (id <= 0)
       throw new AppValidationException("Invalid id");
 
+    await EnsureWorkspaceMemberAsync(workspaceId);
+
     var status = await statusQueryService.GetByIdAsync(id);
-    return status ?? throw new AppNotFoundException("Status not found.");
+    if (status is null || status.WorkspaceId != workspaceId)
+      throw new AppNotFoundException("Status not found.");
+
+    return status;
   }
 
   public async Task<StatusResponse> CreateStatusAsync(CreateStatusRequest request)
@@ -50,25 +49,19 @@ public sealed class StatusService(
     if (!request.Type.HasValue || !Enum.IsDefined(request.Type.Value))
       throw new AppValidationException("Invalid status type");
 
-    if (request.ProjectId <= 0)
-      throw new AppValidationException("Invalid project id");
-
-    var project = await projectRepository.GetByIdAsync(request.ProjectId);
-    if (project is null)
-      throw new AppValidationException("Invalid project id");
+    await EnsureWorkspaceMemberAsync(request.WorkspaceId, user.Id);
 
     var status = await statusRepository.CreateAsync(request, user.Id);
     var response = await statusQueryService.GetByIdAsync(status.Id);
     return response ?? throw new AppNotFoundException("Status not found.");
   }
 
-  public async Task<StatusResponse> UpdateStatusAsync(int id, int projectId, UpdateStatusRequest request)
+  public async Task<StatusResponse> UpdateStatusAsync(int id, int workspaceId, UpdateStatusRequest request)
   {
     if (id <= 0)
       throw new AppValidationException("Invalid id");
 
-    if (projectId <= 0)
-      throw new AppValidationException("Invalid project id");
+    await EnsureWorkspaceMemberAsync(workspaceId);
 
     if (request.Title == "")
       throw new AppValidationException("Title is required");
@@ -77,7 +70,7 @@ public sealed class StatusService(
       throw new AppValidationException("Invalid status type");
 
     var status = await statusRepository.GetByIdAsync(id);
-    if (status is null || status.ProjectId != projectId)
+    if (status is null || status.WorkspaceId != workspaceId)
       throw new AppNotFoundException("Status not found.");
 
     var updated = await statusRepository.UpdateAsync(id, request);
@@ -88,20 +81,35 @@ public sealed class StatusService(
     return response ?? throw new AppNotFoundException("Status not found.");
   }
 
-  public async Task DeleteStatusAsync(int id, int projectId)
+  public async Task DeleteStatusAsync(int id, int workspaceId)
   {
     if (id <= 0)
       throw new AppValidationException("Invalid id");
 
-    if (projectId <= 0)
-      throw new AppValidationException("Invalid project id");
+    await EnsureWorkspaceMemberAsync(workspaceId);
 
     var status = await statusRepository.GetByIdAsync(id);
-    if (status is null || status.ProjectId != projectId)
+    if (status is null || status.WorkspaceId != workspaceId)
       throw new AppNotFoundException("Status not found.");
 
     var deleted = await statusRepository.DeleteAsync(id);
     if (!deleted)
       throw new AppNotFoundException("Status not found.");
+  }
+
+  private async Task EnsureWorkspaceMemberAsync(int workspaceId)
+  {
+    var user = await currentUserService.GetRequiredCurrentUserAsync();
+    await EnsureWorkspaceMemberAsync(workspaceId, user.Id);
+  }
+
+  private async Task EnsureWorkspaceMemberAsync(int workspaceId, int userId)
+  {
+    if (workspaceId <= 0)
+      throw new AppValidationException("Invalid workspace id");
+
+    var isMember = await workspaceRepository.IsUserWorkspaceMemberAsync(workspaceId, userId);
+    if (!isMember)
+      throw new AppValidationException("Invalid workspace id");
   }
 }

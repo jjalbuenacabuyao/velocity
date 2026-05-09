@@ -26,15 +26,5 @@ namespace Velocity.Api.Features.Projects
       var response = await projectService.CreateProjectAsync(request);
       return CreatedAtAction(nameof(GetProjectById), new { id = response.Id }, response);
     }
-
-    [HttpPatch("{projectId:int}/defaults")]
-    [Authorize(Policy = "ProjectMember")]
-    public async Task<ActionResult<MinimalProjectResponse>> UpdateProjectDefaults(
-      int projectId,
-      UpdateProjectDefaultsRequest request
-    )
-    {
-      return Ok(await projectService.UpdateProjectDefaultsAsync(projectId, request));
-    }
   }
 }

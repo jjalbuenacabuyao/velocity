@@ -13,10 +13,10 @@ public class PriorityLevelQueryService(DataContext context) : IPriorityLevelQuer
       .FirstOrDefaultAsync();
   }
 
-  public async Task<IEnumerable<PriorityLevelResponse>> GetByProjectIdAsync(int projectId)
+  public async Task<IEnumerable<PriorityLevelResponse>> GetByWorkspaceIdAsync(int workspaceId)
   {
     return await context.PriorityLevels
-      .Where(pl => pl.ProjectId == projectId)
+      .Where(pl => pl.WorkspaceId == workspaceId)
       .OrderBy(pl => pl.Order)
       .ProjectToType<PriorityLevelResponse>()
       .ToListAsync();

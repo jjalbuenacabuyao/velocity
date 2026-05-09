@@ -8,6 +8,7 @@ namespace Velocity.Application.Features.Issues
     public int ProjectId { get; set; }
     public int StatusId { get; set; }
     public int PriorityLevelId { get; set; }
+    public int TeamId { get; set; }
     public DateTime? StartDate { get; set; }
     public DateTime? EndDate { get; set; }
     public int? ParentIssueId { get; set; }

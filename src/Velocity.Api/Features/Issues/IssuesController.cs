@@ -16,6 +16,14 @@ namespace Velocity.Api.Features.Issues
       return Ok(await issueService.GetIssuesByProjectIdAsync(projectId));
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IEnumerable<MinimalIssueResponse>>> GetIssuesByTeamId(
+      [FromQuery] int teamId
+    )
+    {
+      return Ok(await issueService.GetIssuesByTeamIdAsync(teamId));
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<IssueResponse>> GetIssueByIdAndProjectId(
       int id,

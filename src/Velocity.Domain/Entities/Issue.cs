@@ -16,6 +16,9 @@ namespace Velocity.Domain.Entities
     public int ProjectId { get; set; }
     public required Project Project { get; set; }
 
+    public int TeamId { get; set; }
+    public required Team Team { get; set; }
+
     public int? ParentIssueId { get; set; }
     public Issue? ParentIssue { get; set; }
 

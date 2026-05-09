@@ -35,6 +35,22 @@ public class WorkspaceRepository(DataContext context) : IWorkspaceRepository
     return workspace;
   }
 
+  public async Task<Workspace?> UpdateDefaultsAsync(int workspaceId, UpdateWorkspaceDefaultsRequest request)
+  {
+    var workspace = await context.Workspaces.FirstOrDefaultAsync(w => w.Id == workspaceId);
+    if (workspace is null)
+      return null;
+
+    if (request.DefaultStatusId.HasValue)
+      workspace.DefaultStatusId = request.DefaultStatusId;
+
+    if (request.DefaultPriorityLevelId.HasValue)
+      workspace.DefaultPriorityLevelId = request.DefaultPriorityLevelId;
+
+    await context.SaveChangesAsync();
+    return workspace;
+  }
+
   public async Task<User?> AddMemberAsync(int workspaceId, int requesterId, int memberId)
   {
     var workspace = await context.Workspaces

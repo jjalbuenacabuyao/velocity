@@ -43,6 +43,15 @@ namespace Velocity.Api.Features.Workspaces
       return CreatedAtAction(nameof(GetWorkspaceById), new { id = response.Id }, response);
     }
 
+    [HttpPatch("{id:int}/defaults")]
+    public async Task<ActionResult<MinimalWorkspaceResponse>> UpdateWorkspaceDefaults(
+      int id,
+      UpdateWorkspaceDefaultsRequest request
+    )
+    {
+      return Ok(await workspaceService.UpdateWorkspaceDefaultsAsync(id, request));
+    }
+
     [HttpPost("{id:int}/members")]
     public async Task<ActionResult<UserResponse>> AddWorkspaceMember(int id, AddWorkspaceMemberRequest request)
     {

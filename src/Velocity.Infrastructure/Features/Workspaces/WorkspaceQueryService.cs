@@ -14,17 +14,16 @@ public class WorkspaceQueryService(DataContext context) : IWorkspaceQueryService
         Id = w.Id,
         Name = w.Name,
         Description = w.Description,
+        DefaultStatusId = w.DefaultStatusId,
+        DefaultPriorityLevelId = w.DefaultPriorityLevelId,
         Projects = w.Projects
           .Select(p => new MinimalProjectResponse
           {
             Id = p.Id,
             Name = p.Name,
             Description = p.Description,
-            ProjectCode = p.ProjectCode,
             IsPublic = p.IsPublic,
-            ProjectLeadId = p.ProjectLeadId,
-            DefaultStatusId = p.DefaultStatusId,
-            DefaultPriorityLevelId = p.DefaultPriorityLevelId
+            ProjectLeadId = p.ProjectLeadId
           })
           .ToList()
       })

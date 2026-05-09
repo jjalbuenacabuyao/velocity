@@ -6,6 +6,7 @@ using Velocity.Application.Features.Projects;
 using Velocity.Application.Features.Sprints;
 using Velocity.Application.Features.Statuses;
 using Velocity.Application.Features.Tags;
+using Velocity.Application.Features.Teams;
 using Velocity.Application.Features.Users;
 using Velocity.Application.Features.WorkLogs;
 using Velocity.Application.Features.Workspaces;
@@ -23,6 +24,7 @@ public static class DependencyInjection
     services.AddScoped<ISprintService, SprintService>();
     services.AddScoped<IStatusService, StatusService>();
     services.AddScoped<ITagService, TagService>();
+    services.AddScoped<ITeamService, TeamService>();
     services.AddScoped<IUserService, UserService>();
     services.AddScoped<IWorkLogService, WorkLogService>();
     services.AddScoped<IWorkspaceService, WorkspaceService>();

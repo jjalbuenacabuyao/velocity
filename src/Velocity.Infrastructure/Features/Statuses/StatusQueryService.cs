@@ -13,10 +13,10 @@ public class StatusQueryService(DataContext context) : IStatusQueryService
       .FirstOrDefaultAsync();
   }
 
-  public async Task<IEnumerable<StatusResponse>> GetByProjectIdAsync(int projectId)
+  public async Task<IEnumerable<StatusResponse>> GetByWorkspaceIdAsync(int workspaceId)
   {
     return await context.Statuses
-      .Where(s => s.ProjectId == projectId)
+      .Where(s => s.WorkspaceId == workspaceId)
       .ProjectToType<StatusResponse>()
       .ToListAsync();
   }

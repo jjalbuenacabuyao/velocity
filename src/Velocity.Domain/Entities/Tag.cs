@@ -10,8 +10,8 @@ namespace Velocity.Domain.Entities
     public required string Title { get; set; }
     public required string Color { get; set; }
 
-    public int ProjectId { get; set; }
-    public required Project Project { get; set; }
+    public int WorkspaceId { get; set; }
+    public required Workspace Workspace { get; set; }
 
     public ICollection<Issue> Issues { get; set; } = [];
   }

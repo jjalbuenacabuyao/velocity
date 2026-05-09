@@ -21,6 +21,14 @@ public class IssueQueryService(DataContext context) : IIssueQueryService
       .ToListAsync();
   }
 
+  public async Task<IEnumerable<MinimalIssueResponse>> GetByTeamIdAsync(int teamId)
+  {
+    return await context.Issues
+      .Where(i => i.TeamId == teamId)
+      .ProjectToType<MinimalIssueResponse>()
+      .ToListAsync();
+  }
+
   public async Task<MinimalIssueResponse?> GetMinimalByIdAsync(int id)
   {
     return await context.Issues

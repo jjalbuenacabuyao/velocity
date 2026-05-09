@@ -5,6 +5,7 @@ namespace Velocity.Application.Features.Issues
     public required string Title { get; set; }
     public string Description { get; set; } = string.Empty;
     public int ProjectId { get; set; }
+    public int TeamId { get; set; }
     public int StatusId { get; set; }
     public int PriorityLevelId { get; set; }
     public DateTime? StartDate { get; set; }

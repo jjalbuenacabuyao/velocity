@@ -12,6 +12,7 @@ public interface IWorkspaceService
   Task<IEnumerable<UserResponse>> GetWorkspaceMembersAsync(int id);
   Task<IEnumerable<WorkLogResponse>> GetWorkspaceWorkLogsAsync(int id, DateTime startDate, DateTime endDate);
   Task<MinimalWorkspaceResponse> CreateWorkspaceAsync(CreateWorkspaceRequest request);
+  Task<MinimalWorkspaceResponse> UpdateWorkspaceDefaultsAsync(int id, UpdateWorkspaceDefaultsRequest request);
   Task<UserResponse> AddWorkspaceMemberAsync(int id, AddWorkspaceMemberRequest request);
 }
 
@@ -20,6 +21,8 @@ public sealed class WorkspaceService(
   IWorkspaceQueryService workspaceQueryService,
   IWorkLogQueryService workLogQueryService,
   IUserQueryService userQueryService,
+  IStatusRepository statusRepository,
+  IPriorityLevelRepository priorityLevelRepository,
   ICurrentUserService currentUserService
 ) : IWorkspaceService
 {
@@ -84,6 +87,50 @@ public sealed class WorkspaceService(
     {
       throw new AppValidationException(exception.Message);
     }
+  }
+
+  public async Task<MinimalWorkspaceResponse> UpdateWorkspaceDefaultsAsync(
+    int id,
+    UpdateWorkspaceDefaultsRequest request
+  )
+  {
+    if (id <= 0)
+      throw new AppValidationException("Invalid workspace id");
+
+    var user = await currentUserService.GetRequiredCurrentUserAsync();
+    var workspace = await workspaceRepository.GetByIdAsync(id, user.Id);
+    if (workspace is null)
+      throw new AppNotFoundException("Workspace not found.");
+
+    if (request.DefaultStatusId.HasValue)
+    {
+      var status = await statusRepository.GetByIdAsync(request.DefaultStatusId.Value);
+      if (status is null || status.WorkspaceId != id)
+        throw new AppValidationException("Invalid default status id");
+    }
+
+    if (request.DefaultPriorityLevelId.HasValue)
+    {
+      var priorityLevel = await priorityLevelRepository.GetByIdAsync(request.DefaultPriorityLevelId.Value);
+      if (priorityLevel is null || priorityLevel.WorkspaceId != id)
+        throw new AppValidationException("Invalid default priority level id");
+    }
+
+    var updatedWorkspace = await workspaceRepository.UpdateDefaultsAsync(id, request);
+    if (updatedWorkspace is null)
+      throw new AppNotFoundException("Workspace not found.");
+
+    var response = await workspaceQueryService.GetByIdAsync(updatedWorkspace.Id, user.Id);
+    return response is null
+      ? throw new AppNotFoundException("Workspace not found.")
+      : new MinimalWorkspaceResponse
+      {
+        Id = response.Id,
+        Name = response.Name,
+        Description = response.Description,
+        DefaultStatusId = response.DefaultStatusId,
+        DefaultPriorityLevelId = response.DefaultPriorityLevelId
+      };
   }
 
   public async Task<UserResponse> AddWorkspaceMemberAsync(int id, AddWorkspaceMemberRequest request)

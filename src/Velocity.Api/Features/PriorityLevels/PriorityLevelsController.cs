@@ -5,44 +5,47 @@ namespace Velocity.Api.Features.PriorityLevels
 {
   [ApiController]
   [Route("api/[controller]")]
-  [Authorize(Policy = "ProjectMember")]
+  [Authorize]
   public class PriorityLevelsController(IPriorityLevelService priorityLevelService) : ControllerBase
   {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<PriorityLevelResponse>>> GetPriorityLevelsByProjectId(
-      [FromQuery] int projectId
+    public async Task<ActionResult<IEnumerable<PriorityLevelResponse>>> GetPriorityLevelsByWorkspaceId(
+      [FromQuery] int workspaceId
     )
     {
-      return Ok(await priorityLevelService.GetPriorityLevelsByProjectIdAsync(projectId));
+      return Ok(await priorityLevelService.GetPriorityLevelsByWorkspaceIdAsync(workspaceId));
     }
 
     [HttpGet("{id:int}")]
-    public async Task<ActionResult<PriorityLevelResponse>> GetPriorityLevelById(int id)
+    public async Task<ActionResult<PriorityLevelResponse>> GetPriorityLevelById(int id, [FromQuery] int workspaceId)
     {
-      return Ok(await priorityLevelService.GetPriorityLevelByIdAsync(id));
+      return Ok(await priorityLevelService.GetPriorityLevelByIdAsync(id, workspaceId));
     }
 
     [HttpPost]
     public async Task<ActionResult<PriorityLevelResponse>> CreatePriorityLevel(CreatePriorityLevelRequest request)
     {
       var response = await priorityLevelService.CreatePriorityLevelAsync(request);
-      return CreatedAtAction(nameof(GetPriorityLevelById), new { id = response.Id }, response);
+      return CreatedAtAction(
+        nameof(GetPriorityLevelById),
+        new { id = response.Id, workspaceId = response.WorkspaceId },
+        response);
     }
 
     [HttpPut("{id:int}")]
     public async Task<ActionResult<PriorityLevelResponse>> UpdatePriorityLevel(
       int id,
-      [FromQuery] int projectId,
+      [FromQuery] int workspaceId,
       UpdatePriorityLevelRequest request
     )
     {
-      return Ok(await priorityLevelService.UpdatePriorityLevelAsync(id, projectId, request));
+      return Ok(await priorityLevelService.UpdatePriorityLevelAsync(id, workspaceId, request));
     }
 
     [HttpDelete("{id:int}")]
-    public async Task<IActionResult> DeletePriorityLevel(int id, [FromQuery] int projectId)
+    public async Task<IActionResult> DeletePriorityLevel(int id, [FromQuery] int workspaceId)
     {
-      await priorityLevelService.DeletePriorityLevelAsync(id, projectId);
+      await priorityLevelService.DeletePriorityLevelAsync(id, workspaceId);
       return NoContent();
     }
   }

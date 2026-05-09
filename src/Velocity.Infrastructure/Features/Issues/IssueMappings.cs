@@ -1,5 +1,4 @@
 using Mapster;
-using Velocity.Domain.Entities;
 
 namespace Velocity.Infrastructure.Features.Issues
 {

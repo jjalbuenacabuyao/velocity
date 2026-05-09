@@ -1,6 +1,6 @@
-namespace Velocity.Application.Features.Projects
+namespace Velocity.Application.Features.Workspaces
 {
-  public class UpdateProjectDefaultsRequest
+  public class UpdateWorkspaceDefaultsRequest
   {
     public int? DefaultStatusId { get; set; }
     public int? DefaultPriorityLevelId { get; set; }

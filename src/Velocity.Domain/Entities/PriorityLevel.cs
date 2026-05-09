@@ -11,8 +11,8 @@ namespace Velocity.Domain.Entities
     public required string Order { get; set; }
     public required string Icon { get; set; }
 
-    public int ProjectId { get; set; }
-    public required Project Project { get; set; }
+    public int WorkspaceId { get; set; }
+    public required Workspace Workspace { get; set; }
 
     public ICollection<Issue> Issues { get; set; } = [];
   }

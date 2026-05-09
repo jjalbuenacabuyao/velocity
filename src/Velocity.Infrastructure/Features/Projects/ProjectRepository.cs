@@ -36,21 +36,6 @@ public class ProjectRepository(DataContext context) : IProjectRepository
     return newProject;
   }
 
-  public async Task<Project?> UpdateDefaultsAsync(int projectId, UpdateProjectDefaultsRequest request)
-  {
-    var project = await context.Projects.FirstOrDefaultAsync(p => p.Id == projectId);
-    if (project == null) return null;
-
-    if (request.DefaultStatusId.HasValue)
-      project.DefaultStatusId = request.DefaultStatusId;
-
-    if (request.DefaultPriorityLevelId.HasValue)
-      project.DefaultPriorityLevelId = request.DefaultPriorityLevelId;
-
-    await context.SaveChangesAsync();
-    return project;
-  }
-
   public Task<bool> IsUserProjectMember(int projectId, int userId)
   {
     return context.Projects

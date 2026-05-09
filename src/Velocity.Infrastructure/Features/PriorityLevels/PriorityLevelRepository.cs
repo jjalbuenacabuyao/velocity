@@ -32,6 +32,9 @@ public class PriorityLevelRepository(DataContext context) : IPriorityLevelReposi
     if (!string.IsNullOrEmpty(request.Order))
       priorityLevel.Order = request.Order;
 
+    if (!string.IsNullOrEmpty(request.Icon))
+      priorityLevel.Icon = request.Icon;
+
     await context.SaveChangesAsync();
     return priorityLevel;
   }

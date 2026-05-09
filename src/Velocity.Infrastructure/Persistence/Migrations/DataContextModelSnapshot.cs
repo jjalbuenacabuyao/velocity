@@ -113,6 +113,9 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Property<int>("StatusId")
                         .HasColumnType("integer");
 
+                    b.Property<int>("TeamId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
@@ -131,6 +134,8 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.HasIndex("SprintId");
 
                     b.HasIndex("StatusId");
+
+                    b.HasIndex("TeamId");
 
                     b.ToTable("Issues");
                 });
@@ -160,9 +165,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
@@ -170,9 +172,12 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("WorkspaceId");
 
                     b.ToTable("PriorityLevels");
                 });
@@ -191,12 +196,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Property<int>("CreatedBy")
                         .HasColumnType("integer");
 
-                    b.Property<int?>("DefaultPriorityLevelId")
-                        .HasColumnType("integer");
-
-                    b.Property<int?>("DefaultStatusId")
-                        .HasColumnType("integer");
-
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -211,10 +210,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<string>("ProjectCode")
-                        .IsRequired()
-                        .HasColumnType("text");
-
                     b.Property<int?>("ProjectLeadId")
                         .HasColumnType("integer");
 
@@ -225,10 +220,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("DefaultPriorityLevelId");
-
-                    b.HasIndex("DefaultStatusId");
 
                     b.HasIndex("ProjectLeadId");
 
@@ -306,9 +297,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
@@ -319,9 +307,12 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("WorkspaceId");
 
                     b.ToTable("Statuses");
                 });
@@ -347,9 +338,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<int>("ProjectId")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasColumnType("text");
@@ -357,11 +345,52 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
-                    b.HasIndex("ProjectId");
+                    b.HasIndex("WorkspaceId");
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("Velocity.Domain.Entities.Team", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TeamCode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("WorkspaceId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WorkspaceId");
+
+                    b.ToTable("Teams");
                 });
 
             modelBuilder.Entity("Velocity.Domain.Entities.User", b =>
@@ -390,6 +419,9 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Thumbnail")
                         .HasColumnType("text");
 
@@ -397,6 +429,8 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
 
                     b.ToTable("Users");
                 });
@@ -462,6 +496,12 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Property<int>("CreatedBy")
                         .HasColumnType("integer");
 
+                    b.Property<int?>("DefaultPriorityLevelId")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DefaultStatusId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -477,6 +517,10 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DefaultPriorityLevelId");
+
+                    b.HasIndex("DefaultStatusId");
 
                     b.ToTable("Workspaces");
                 });
@@ -554,6 +598,12 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Velocity.Domain.Entities.Team", "Team")
+                        .WithMany("Issues")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.Navigation("ParentIssue");
 
                     b.Navigation("PriorityLevel");
@@ -563,31 +613,23 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Navigation("Sprint");
 
                     b.Navigation("Status");
+
+                    b.Navigation("Team");
                 });
 
             modelBuilder.Entity("Velocity.Domain.Entities.PriorityLevel", b =>
                 {
-                    b.HasOne("Velocity.Domain.Entities.Project", "Project")
+                    b.HasOne("Velocity.Domain.Entities.Workspace", "Workspace")
                         .WithMany("PriorityLevels")
-                        .HasForeignKey("ProjectId")
+                        .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Project");
+                    b.Navigation("Workspace");
                 });
 
             modelBuilder.Entity("Velocity.Domain.Entities.Project", b =>
                 {
-                    b.HasOne("Velocity.Domain.Entities.PriorityLevel", "DefaultPriorityLevel")
-                        .WithMany()
-                        .HasForeignKey("DefaultPriorityLevelId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Velocity.Domain.Entities.Status", "DefaultStatus")
-                        .WithMany()
-                        .HasForeignKey("DefaultStatusId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("Velocity.Domain.Entities.User", "ProjectLead")
                         .WithMany()
                         .HasForeignKey("ProjectLeadId")
@@ -598,10 +640,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                         .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-
-                    b.Navigation("DefaultPriorityLevel");
-
-                    b.Navigation("DefaultStatus");
 
                     b.Navigation("ProjectLead");
 
@@ -621,24 +659,42 @@ namespace Velocity.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Velocity.Domain.Entities.Status", b =>
                 {
-                    b.HasOne("Velocity.Domain.Entities.Project", "Project")
+                    b.HasOne("Velocity.Domain.Entities.Workspace", "Workspace")
                         .WithMany("Statuses")
-                        .HasForeignKey("ProjectId")
+                        .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Project");
+                    b.Navigation("Workspace");
                 });
 
             modelBuilder.Entity("Velocity.Domain.Entities.Tag", b =>
                 {
-                    b.HasOne("Velocity.Domain.Entities.Project", "Project")
+                    b.HasOne("Velocity.Domain.Entities.Workspace", "Workspace")
                         .WithMany("Tags")
-                        .HasForeignKey("ProjectId")
+                        .HasForeignKey("WorkspaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Project");
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("Velocity.Domain.Entities.Team", b =>
+                {
+                    b.HasOne("Velocity.Domain.Entities.Workspace", "Workspace")
+                        .WithMany("Teams")
+                        .HasForeignKey("WorkspaceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Workspace");
+                });
+
+            modelBuilder.Entity("Velocity.Domain.Entities.User", b =>
+                {
+                    b.HasOne("Velocity.Domain.Entities.Team", null)
+                        .WithMany("Members")
+                        .HasForeignKey("TeamId");
                 });
 
             modelBuilder.Entity("Velocity.Domain.Entities.WorkLog", b =>
@@ -652,6 +708,23 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Velocity.Domain.Entities.Workspace", b =>
+                {
+                    b.HasOne("Velocity.Domain.Entities.PriorityLevel", "DefaultPriorityLevel")
+                        .WithMany()
+                        .HasForeignKey("DefaultPriorityLevelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Velocity.Domain.Entities.Status", "DefaultStatus")
+                        .WithMany()
+                        .HasForeignKey("DefaultStatusId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("DefaultPriorityLevel");
+
+                    b.Navigation("DefaultStatus");
+                });
+
             modelBuilder.Entity("Velocity.Domain.Entities.PriorityLevel", b =>
                 {
                     b.Navigation("Issues");
@@ -660,12 +733,6 @@ namespace Velocity.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Velocity.Domain.Entities.Project", b =>
                 {
                     b.Navigation("Issues");
-
-                    b.Navigation("PriorityLevels");
-
-                    b.Navigation("Statuses");
-
-                    b.Navigation("Tags");
                 });
 
             modelBuilder.Entity("Velocity.Domain.Entities.Sprint", b =>
@@ -678,6 +745,13 @@ namespace Velocity.Infrastructure.Persistence.Migrations
                     b.Navigation("Issues");
                 });
 
+            modelBuilder.Entity("Velocity.Domain.Entities.Team", b =>
+                {
+                    b.Navigation("Issues");
+
+                    b.Navigation("Members");
+                });
+
             modelBuilder.Entity("Velocity.Domain.Entities.User", b =>
                 {
                     b.Navigation("WorkLogs");
@@ -685,7 +759,15 @@ namespace Velocity.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("Velocity.Domain.Entities.Workspace", b =>
                 {
+                    b.Navigation("PriorityLevels");
+
                     b.Navigation("Projects");
+
+                    b.Navigation("Statuses");
+
+                    b.Navigation("Tags");
+
+                    b.Navigation("Teams");
                 });
 #pragma warning restore 612, 618
         }

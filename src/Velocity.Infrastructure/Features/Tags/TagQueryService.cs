@@ -13,10 +13,10 @@ public class TagQueryService(DataContext context) : ITagQueryService
       .FirstOrDefaultAsync();
   }
 
-  public async Task<IEnumerable<TagResponse>> GetByProjectIdAsync(int projectId)
+  public async Task<IEnumerable<TagResponse>> GetByWorkspaceIdAsync(int workspaceId)
   {
     return await context.Tags
-      .Where(t => t.ProjectId == projectId)
+      .Where(t => t.WorkspaceId == workspaceId)
       .ProjectToType<TagResponse>()
       .ToListAsync();
   }
