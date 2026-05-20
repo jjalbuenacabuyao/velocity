@@ -2,8 +2,26 @@
 <mat-dialog-content class="h-full w-full max-w-full overflow-y-auto">
   <form id="issue-form" class="pt-1 flex flex-col gap-6" (submit)="createIssue($event)">
     <div class="grid grid-cols-[1.5rem_1fr] gap-4">
-      <mat-icon class="mt-1">work</mat-icon>
+      <mat-icon class="mt-1">groups</mat-icon>
       <div class="grid grid-cols-2 gap-2">
+        <div>
+          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>Team</mat-label>
+            <mat-select
+              [formField]="issueForm.teamId"
+              (valueChange)="updateTeamSelection($event)"
+            >
+              @for (team of teams(); track team.id) {
+                <mat-option [value]="team.id">{{ team.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (issueForm.teamId().touched() && issueForm.teamId().invalid()) {
+            @for (error of issueForm.teamId().errors(); track error) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </div>
         <div>
           <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
             <mat-label>Project</mat-label>
@@ -11,16 +29,12 @@
               [formField]="issueForm.projectId"
               (valueChange)="updateProjectSelection($event)"
             >
+              <mat-option [value]="null">No project</mat-option>
               @for (project of projects(); track project.id) {
                 <mat-option [value]="project.id">{{ project.name }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
-          @if (issueForm.projectId().touched() && issueForm.projectId().invalid()) {
-            @for (error of issueForm.projectId().errors(); track error) {
-              <mat-error>{{ error.message }}</mat-error>
-            }
-          }
         </div>
       </div>
     </div>

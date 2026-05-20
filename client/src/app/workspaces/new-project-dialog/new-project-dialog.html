@@ -1,24 +1,14 @@
 <h2 mat-dialog-title>Create project</h2>
 <mat-dialog-content>
   <form id="project-form" class="w-md pt-1" (submit)="save($event)">
-    <div class="grid grid-cols-[3fr_1fr] gap-2">
-      <mat-form-field class="w-full" appearance="outline">
-        <mat-label>Project name</mat-label>
-        <input
-          matInput
-          class="leading-6!"
-          [formField]="newProjectForm.name"
-        />
-      </mat-form-field>
-      <mat-form-field class="w-full" appearance="outline">
-        <mat-label>Code</mat-label>
-        <input
-          matInput
-          class="leading-6!"
-          [formField]="newProjectForm.code"
-        />
-      </mat-form-field>
-    </div>
+    <mat-form-field class="w-full" appearance="outline">
+      <mat-label>Project name</mat-label>
+      <input
+        matInput
+        class="leading-6!"
+        [formField]="newProjectForm.name"
+      />
+    </mat-form-field>
     <mat-form-field class="w-full" appearance="outline">
         <mat-label>Description</mat-label>
         <textarea

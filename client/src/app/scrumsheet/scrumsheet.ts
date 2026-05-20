@@ -23,7 +23,6 @@ const VIEW_MODE_STORAGE_KEY = 'scrumsheet-view-mode';
 @Component({
   selector: 'vel-scrumsheet',
   imports: [
-    DatePipe,
     MatButtonModule,
     MatButtonToggleModule,
     MatIconModule,
@@ -72,10 +71,7 @@ export class Scrumsheet {
       start.setDate(date.getDate() - date.getDay());
       const end = new Date(start);
       end.setDate(start.getDate() + 6);
-
-      const startFormat = start.getMonth() === end.getMonth() ? 'MMMM d' : 'MMMM d';
-      const endFormat = 'd, y';
-
+      
       if (start.getMonth() === end.getMonth()) {
         return `${this.datePipe.transform(start, 'MMMM d')} - ${this.datePipe.transform(
           end,

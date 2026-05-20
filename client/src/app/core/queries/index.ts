@@ -6,3 +6,4 @@ export * from './status-queries';
 export * from './tag-queries';
 export * from './worklog-queries';
 export * from './workspace-queries';
+export * from './team-queries';

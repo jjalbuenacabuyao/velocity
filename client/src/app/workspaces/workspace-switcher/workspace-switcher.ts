@@ -25,9 +25,9 @@ export class WorkspaceSwitcher {
   protected readonly isOverlayOpen = signal(false);
   protected readonly workspace = this.workspaceStore.workspace;
   private readonly routeWorkspaceId = toSignal(
-    this.route.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
+    this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
     {
-      initialValue: Number(this.route.snapshot.paramMap.get('workspaceId')),
+      initialValue: Number(this.route.snapshot.paramMap.get('id')),
     },
   );
   protected readonly workspacesQuery = injectQuery(() => this.workspaceQueries.mine());

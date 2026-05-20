@@ -10,11 +10,11 @@ import { CreatePriorityLevelRequest, PriorityLevel, UpdatePriorityLevelRequest }
 export class PriorityLevelRepo {
   private readonly http = inject(HttpClient);
 
-  getPriorityLevelsByProjectId(projectId: number) {
+  getPriorityLevelsByWorkspaceId(workspaceId: number) {
     return lastValueFrom(
       this.http.get<PriorityLevel[]>(apiUrl('/api/prioritylevels'), {
         params: {
-          projectId,
+          workspaceId,
         },
       }),
     );
@@ -24,21 +24,23 @@ export class PriorityLevelRepo {
     return lastValueFrom(this.http.post<PriorityLevel>(apiUrl('/api/prioritylevels'), request));
   }
 
-  updatePriorityLevel(id: number, projectId: number, request: UpdatePriorityLevelRequest) {
+  updatePriorityLevel(id: number, workspaceId: number, request: UpdatePriorityLevelRequest) {
     return lastValueFrom(
       this.http.put<PriorityLevel>(apiUrl(`/api/prioritylevels/${id}`), request, {
         params: {
-          projectId
-        }
+          workspaceId,
+        },
       }),
     );
   }
 
-  deletePriorityLevel(id: number, projectId: number) {
-    return lastValueFrom(this.http.delete(apiUrl(`/api/prioritylevels/${id}`), {
-      params: {
-        projectId
-      }
-    }));
+  deletePriorityLevel(id: number, workspaceId: number) {
+    return lastValueFrom(
+      this.http.delete(apiUrl(`/api/prioritylevels/${id}`), {
+        params: {
+          workspaceId,
+        },
+      }),
+    );
   }
 }

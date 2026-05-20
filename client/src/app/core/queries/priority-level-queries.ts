@@ -10,13 +10,14 @@ export class PriorityLevelQueries {
   private readonly staleTime = 5 * 60 * 1000;
 
   readonly keys = {
-    byProjectId: (projectId: number) => ['priority-levels', 'by-project', projectId] as const,
+    byWorkspaceId: (workspaceId: number) =>
+      ['priority-levels', 'by-workspace', workspaceId] as const,
   };
 
-  byProjectId(projectId: number) {
+  byWorkspaceId(workspaceId: number) {
     return queryOptions({
-      queryKey: this.keys.byProjectId(projectId),
-      queryFn: () => this.priorityLevelRepo.getPriorityLevelsByProjectId(projectId),
+      queryKey: this.keys.byWorkspaceId(workspaceId),
+      queryFn: () => this.priorityLevelRepo.getPriorityLevelsByWorkspaceId(workspaceId),
       staleTime: this.staleTime,
     });
   }

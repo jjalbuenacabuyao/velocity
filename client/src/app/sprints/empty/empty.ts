@@ -21,9 +21,9 @@ export class Empty {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly workspaceId = toSignal(
-    this.route.parent!.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
+    this.route.parent!.paramMap.pipe(map((params) => Number(params.get('id')))),
     {
-      initialValue: Number(this.route.parent!.snapshot.paramMap.get('workspaceId')),
+      initialValue: Number(this.route.parent!.snapshot.paramMap.get('id')),
     },
   );
 

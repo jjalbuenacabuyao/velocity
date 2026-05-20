@@ -12,34 +12,34 @@ export class IssueMutations {
   private readonly issueQueries = inject(IssueQueries);
   private readonly queryClient = inject(QueryClient);
 
-  create(projectId: number) {
+  create(teamId: number) {
     return mutationOptions({
-      mutationKey: ['issues', 'create', projectId],
+      mutationKey: ['issues', 'create', teamId],
       mutationFn: (req: CreateIssueRequest) => this.issueRepo.createIssue(req),
-      onSuccess: () => this.invalidateIssueQuery(projectId),
+      onSuccess: () => this.invalidateIssueQuery(teamId),
     });
   }
 
-  update(projectId: number) {
+  update(teamId: number) {
     return mutationOptions({
-      mutationKey: ['issues', 'update', projectId],
+      mutationKey: ['issues', 'update', teamId],
       mutationFn: ({ id, req }: { id: number; req: UpdateIssueRequest }) =>
         this.issueRepo.updateIssue(id, req),
-      onSuccess: () => this.invalidateIssueQuery(projectId),
+      onSuccess: () => this.invalidateIssueQuery(teamId),
     });
   }
 
-  delete(projectId: number) {
+  delete(teamId: number) {
     return mutationOptions({
-      mutationKey: ['issues', 'delete', projectId],
-      mutationFn: (issueId: number) => this.issueRepo.deleteIssue(issueId, projectId),
-      onSuccess: () => this.invalidateIssueQuery(projectId),
+      mutationKey: ['issues', 'delete', teamId],
+      mutationFn: (issueId: number) => this.issueRepo.deleteIssue(issueId, teamId),
+      onSuccess: () => this.invalidateIssueQuery(teamId),
     });
   }
 
-  private invalidateIssueQuery(projectId: number) {
+  private invalidateIssueQuery(teamId: number) {
     return this.queryClient.invalidateQueries({
-      queryKey: this.issueQueries.keys.byProjectId(projectId),
+      queryKey: this.issueQueries.keys.byTeamId(teamId),
     });
   }
 }

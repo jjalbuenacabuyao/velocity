@@ -5,9 +5,9 @@ export type Status = {
   title: string;
   order: string;
   type: StatusType;
-  projectId: number;
+  workspaceId: number;
 };
 
-export type CreateStatusRequest = Pick<Status, 'projectId' | 'title' | 'order' | 'type'>;
+export type CreateStatusRequest = Pick<Status, 'workspaceId' | 'title' | 'order' | 'type'>;
 
-export type UpdateStatusRequest = Partial<Omit<Status, 'id' | 'projectId'>>;
+export type UpdateStatusRequest = Partial<Omit<Status, 'id' | 'workspaceId'>>;

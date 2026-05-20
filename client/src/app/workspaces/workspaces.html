@@ -1,12 +1,7 @@
 <vel-navigation>
   <div navigation-drawer>
     <mat-toolbar class="px-5! pt-4! flex-col! h-auto! items-start! gap-4!">
-      <a 
-        class="title-large"
-        routerLink="/home"
-      >
-        Velocity
-      </a>
+      <a class="title-large" routerLink="/home"> Velocity </a>
       <vel-workspace-switcher />
     </mat-toolbar>
     <div class="px-5 pb-8 pt-5 flex flex-col gap-4">
@@ -43,10 +38,10 @@
         <mat-icon matListItemIcon [class]="{ fill: scrumRla.isActive }">rotate_right</mat-icon>
         <span class="text-sm!">Scrum</span>
       </a>
-      <a 
+      <a
         #sprintsRla="routerLinkActive"
         routerLinkActive
-        mat-list-item 
+        mat-list-item
         class="p-0!"
         [activated]="sprintsRla.isActive"
         [routerLink]="['sprints']"
@@ -54,7 +49,7 @@
         <mat-icon matListItemIcon>cycle</mat-icon>
         <span class="text-sm!">Sprints</span>
       </a>
-      <a 
+      <a
         #settingsRla="routerLinkActive"
         routerLinkActive
         mat-list-item
@@ -66,24 +61,27 @@
         <span class="text-sm!">Settings</span>
       </a>
 
-      @if (workspace() && workspace()!.projects.length > 0) {
-        <h3 matSubheader class="mt-5! mb-2!">Projects</h3>
-        @for (project of workspace()!.projects; track project.id) {
+      @if (teams().length > 0) {
+        <h3 matSubheader class="mt-5! mb-2!">Teams</h3>
+        @for (team of teams(); track team.id) {
           <mat-accordion>
             <mat-expansion-panel
               #panel="matExpansionPanel"
-              #projectRla="routerLinkActive"
+              #teamRla="routerLinkActive"
               hideToggle
               routerLinkActive
-              [expanded]="isProjectExpanded(project.id, projectRla.isActive)"
-              (opened)="setProjectExpanded(project.id, true)"
-              (closed)="setProjectExpanded(project.id, false)"
+              [expanded]="isTeamExpanded(team.id, teamRla.isActive)"
+              (opened)="setTeamExpanded(team.id, true)"
+              (closed)="setTeamExpanded(team.id, false)"
             >
               <mat-expansion-panel-header class="p-0!">
                 <a mat-list-item>
-                  <span class="text-sm!" matListItemTitle>{{ project.name }}</span>
+                  <span class="text-sm!" matListItemTitle>{{ team.name }}</span>
                   <div class="flex items-center justify-center" matListItemMeta>
-                    <mat-icon class="project-expand-icon" [class.project-expand-icon--open]="panel.expanded">
+                    <mat-icon
+                      class="team-expand-icon"
+                      [class.team-expand-icon--open]="panel.expanded"
+                    >
                       keyboard_arrow_down
                     </mat-icon>
                   </div>
@@ -96,24 +94,22 @@
                   routerLinkActive
                   class="p-0!"
                   [activated]="issuesRla.isActive"
-                  [routerLink]="['projects', project.id, 'issues']"
+                  [routerLink]="['teams', team.id, 'issues']"
                 >
-                  <mat-icon matListItemIcon [class]="issuesRla.isActive ? 'fill' : ''"
-                    >stack</mat-icon
-                  >
+                  <mat-icon matListItemIcon [class]="issuesRla.isActive ? 'fill' : ''">stack</mat-icon>
                   <span class="text-sm!">Issues</span>
                 </a>
-                <a 
-                  #projectSettingsRla="routerLinkActive"
-                  mat-list-item 
-                  routerLinkActive
+
+                <a
+                  #teamSprintsRla="routerLinkActive"
                   mat-list-item
+                  routerLinkActive
                   class="p-0!"
-                  [activated]="projectSettingsRla.isActive"
-                  [routerLink]="['projects', project.id, 'settings']"
+                  [activated]="teamSprintsRla.isActive"
+                  [routerLink]="['teams', team.id, 'sprints']"
                 >
-                  <mat-icon matListItemIcon>settings</mat-icon>
-                  <span class="text-sm!">Settings</span>
+                  <mat-icon matListItemIcon [class]="teamSprintsRla.isActive ? 'fill' : ''">cycle</mat-icon>
+                  <span class="text-sm!">Sprints</span>
                 </a>
               </div>
             </mat-expansion-panel>

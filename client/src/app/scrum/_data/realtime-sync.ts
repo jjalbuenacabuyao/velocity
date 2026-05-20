@@ -14,9 +14,9 @@ export class RealtimeSync {
 
   private readonly routeWithWorkspaceId = this.route.parent ?? this.route;
   private readonly workspaceId = toSignal(
-    this.routeWithWorkspaceId.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
+    this.routeWithWorkspaceId.paramMap.pipe(map((params) => Number(params.get('id')))),
     {
-      initialValue: Number(this.routeWithWorkspaceId.snapshot.paramMap.get('workspaceId')),
+      initialValue: Number(this.routeWithWorkspaceId.snapshot.paramMap.get('id')),
     },
   );
 

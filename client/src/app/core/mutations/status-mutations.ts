@@ -12,34 +12,34 @@ export class StatusMutations {
   private readonly statusQueries = inject(StatusQueries);
   private readonly queryClient = inject(QueryClient);
 
-  create(projectId: number) {
+  create(workspaceId: number) {
     return mutationOptions({
-      mutationKey: ['statuses', 'create', projectId],
+      mutationKey: ['statuses', 'create', workspaceId],
       mutationFn: (req: CreateStatusRequest) => this.statusRepo.createStatus(req),
-      onSuccess: () => this.invalidateStatusQuery(projectId),
+      onSuccess: () => this.invalidateStatusQuery(workspaceId),
     });
   }
 
-  update(projectId: number) {
+  update(workspaceId: number) {
     return mutationOptions({
-      mutationKey: ['statuses', 'update', projectId],
+      mutationKey: ['statuses', 'update', workspaceId],
       mutationFn: ({ id, req }: { id: number; req: UpdateStatusRequest }) =>
-        this.statusRepo.updateStatus(id, projectId, req),
-      onSuccess: () => this.invalidateStatusQuery(projectId),
+        this.statusRepo.updateStatus(id, workspaceId, req),
+      onSuccess: () => this.invalidateStatusQuery(workspaceId),
     });
   }
 
-  delete(projectId: number) {
+  delete(workspaceId: number) {
     return mutationOptions({
-      mutationKey: ['statuses', 'delete', projectId],
-      mutationFn: (statusId: number) => this.statusRepo.deleteStatus(statusId, projectId),
-      onSuccess: () => this.invalidateStatusQuery(projectId),
+      mutationKey: ['statuses', 'delete', workspaceId],
+      mutationFn: (statusId: number) => this.statusRepo.deleteStatus(statusId, workspaceId),
+      onSuccess: () => this.invalidateStatusQuery(workspaceId),
     });
   }
 
-  private invalidateStatusQuery(projectId: number) {
+  private invalidateStatusQuery(workspaceId: number) {
     return this.queryClient.invalidateQueries({
-      queryKey: this.statusQueries.keys.byProjectId(projectId),
+      queryKey: this.statusQueries.keys.byWorkspaceId(workspaceId),
     });
   }
 }

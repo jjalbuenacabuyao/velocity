@@ -41,9 +41,9 @@ export class Sprints {
   private readonly sprintQueries = inject(SprintQueries);
 
   protected readonly workspaceId = toSignal(
-    this.route.parent!.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
+    this.route.parent!.paramMap.pipe(map((params) => Number(params.get('id')))),
     {
-      initialValue: Number(this.route.parent!.snapshot.paramMap.get('workspaceId')),
+      initialValue: Number(this.route.parent!.snapshot.paramMap.get('id')),
     },
   );
 

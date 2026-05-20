@@ -8,6 +8,7 @@ import { WorklogRepo } from './worklog-repo';
 import { SprintRepo } from './sprint-repo';
 import { Theme } from './theme';
 import { PriorityLevelRepo } from './priority-level-repo';
+import { TeamRepo } from './team-repo';
 
 export {
   UserRepo,
@@ -20,4 +21,5 @@ export {
   SprintRepo,
   Theme,
   PriorityLevelRepo,
+  TeamRepo,
 };

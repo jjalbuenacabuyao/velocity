@@ -1,0 +1,11 @@
+@use '@angular/material' as mat;
+
+:host {
+  @include mat.form-field-density(0);
+
+  @include mat.list-overrides(
+    (
+      list-item-one-line-container-height: 2.75rem,
+    )
+  );
+}

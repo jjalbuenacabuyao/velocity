@@ -21,7 +21,7 @@ export class AddMemberButton {
   private readonly routeWithWorkspaceId = this.route.parent ?? this.route;
 
   openDialog() {
-    const workspaceId = Number(this.routeWithWorkspaceId.snapshot.paramMap.get('workspaceId'));
+    const workspaceId = Number(this.routeWithWorkspaceId.snapshot.paramMap.get('id'));
     if (!workspaceId) return;
 
     this.dialog.open(AddMemberDialog, {

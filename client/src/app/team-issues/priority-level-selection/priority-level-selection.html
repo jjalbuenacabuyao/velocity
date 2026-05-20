@@ -1,0 +1,43 @@
+@if (showValue()) {
+  <button
+    type="button"
+    matTooltipShowDelay="500"
+    matButton="text"
+    class="justify-start! text-xs! font-normal! w-full!"
+    [matTooltip]="`Priority: ${priorityLevel()?.title}`"
+    [matMenuTriggerFor]="plMenu"
+  >
+    <mat-icon>{{ icon() }}</mat-icon>
+    <span class="text-on-surface">{{ priorityLevel()?.title }}</span>
+  </button>
+} @else {
+  <button
+    matIconButton
+    type="button"
+    matTooltipShowDelay="500"
+    [matTooltip]="`Priority: ${priorityLevel()?.title}`"
+    [matMenuTriggerFor]="plMenu"
+  >
+    <mat-icon class="text-base!">{{ icon() }}</mat-icon>
+  </button>
+}
+
+<mat-menu #plMenu="matMenu">
+  <div class="px-4 py-2 text-xs text-on-surface-variant">Select priority level</div>
+  @for (priorityLevel of priorityLevelOptions(); track priorityLevel.id) {
+    <button
+      mat-menu-item
+      type="button"
+      [class]="{
+        'bg-primary-container!': priorityLevelId() === priorityLevel.id,
+        ' text-on-primary-container!': priorityLevelId() === priorityLevel.id,
+      }"
+      (click)="selectPriorityLevel(priorityLevel.id)"
+    >
+      <mat-icon class="text-base!">
+        {{ priorityLevel.icon }}
+      </mat-icon>
+      {{ priorityLevel.title }}
+    </button>
+  }
+</mat-menu>

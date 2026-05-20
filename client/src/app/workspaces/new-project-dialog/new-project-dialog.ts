@@ -1,12 +1,11 @@
-import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
-import { form, FormField, readonly, required } from '@angular/forms/signals';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { form, FormField, required } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ProjectMutations } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { CreateProjectRequest } from '../../core/types';
 
 @Component({
   selector: 'vel-new-project-dialog',
@@ -22,13 +21,11 @@ export class NewProjectDialog {
 
   private readonly projectModel = signal({
     name: '',
-    code: '',
     description: '',
   });
 
   protected newProjectForm = form(this.projectModel, (schemaPath) => {
     required(schemaPath.name);
-    readonly(schemaPath.code);
   });
 
   readonly mutation = injectMutation(() => ({
@@ -36,25 +33,12 @@ export class NewProjectDialog {
     onSettled: () => this.dialogRef.close(),
   }));
 
-  private syncCodeValue = effect(() => {
-    const projectName = this.projectModel().name ?? '';
-    const code = projectName.replace(/\s+/g, '').slice(0, 4).toUpperCase();
-
-    if (code && this.projectModel().code !== code) {
-      this.projectModel.update((prev) => ({
-        ...prev,
-        code,
-      }));
-    }
-  });
-
   save(event: SubmitEvent) {
     event.preventDefault();
 
     const model = this.projectModel();
     this.mutation.mutate({
       name: model.name,
-      projectCode: model.code,
       description: model.description,
       isPublic: true,
       workspaceId: this.data.workspaceId,

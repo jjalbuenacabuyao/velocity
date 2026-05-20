@@ -32,7 +32,7 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'workspaces/:workspaceId',
+    path: 'workspaces/:id',
     canActivate: [authGuardGuard],
     loadComponent: () => import('./workspaces/workspaces').then((m) => m.Workspaces),
     children: [
@@ -55,13 +55,24 @@ export const routes: Routes = [
       {
         path: 'projects/:projectId/issues',
         canActivate: [authGuardGuard],
-        loadComponent: () => import('./project-issues/issues').then((m) => m.Issues),
+        loadComponent: () => import('./team-issues/issues').then((m) => m.Issues),
       },
       {
-        path: 'projects/:projectId/settings',
+        path: 'teams/:teamId/issues',
         canActivate: [authGuardGuard],
-        loadComponent: () => import('./project-settings/project-settings').then((m) => m.ProjectSettings)
-      }
+        loadComponent: () => import('./team-issues/issues').then((m) => m.Issues),
+      },
+      {
+        path: 'teams/:teamId/sprints',
+        canActivate: [authGuardGuard],
+        loadComponent: () => import('./sprints/sprints').then((m) => m.Sprints),
+      },
+      {
+        path: 'settings',
+        canActivate: [authGuardGuard],
+        loadComponent: () =>
+          import('./workspace-settings/workspace-settings').then((m) => m.WorkspaceSettings),
+      },
     ],
   },
   {

@@ -10,13 +10,13 @@ export class StatusQueries {
   private readonly staleTime = 5 * 60 * 1000;
 
   readonly keys = {
-    byProjectId: (projectId: number) => ['statuses', projectId] as const,
+    byWorkspaceId: (workspaceId: number) => ['statuses', 'by-workspace', workspaceId] as const,
   };
 
-  byProjectId(projectId: number) {
+  byWorkspaceId(workspaceId: number) {
     return queryOptions({
-      queryKey: this.keys.byProjectId(projectId),
-      queryFn: () => this.statusRepo.getStatusesByProjectId(projectId),
+      queryKey: this.keys.byWorkspaceId(workspaceId),
+      queryFn: () => this.statusRepo.getStatusesByWorkspaceId(workspaceId),
       staleTime: this.staleTime,
     });
   }

@@ -10,11 +10,11 @@ import { CreateStatusRequest, Status, UpdateStatusRequest } from '../types';
 export class StatusRepo {
   private readonly http = inject(HttpClient);
 
-  getStatusesByProjectId(projectId: number) {
+  getStatusesByWorkspaceId(workspaceId: number) {
     return lastValueFrom(
       this.http.get<Status[]>(apiUrl('/api/statuses'), {
         params: {
-          projectId,
+          workspaceId,
         },
       }),
     );
@@ -24,21 +24,21 @@ export class StatusRepo {
     return lastValueFrom(this.http.post<Status>(apiUrl('/api/statuses'), request));
   }
 
-  updateStatus(id: number, projectId: number, request: UpdateStatusRequest) {
+  updateStatus(id: number, workspaceId: number, request: UpdateStatusRequest) {
     return lastValueFrom(
       this.http.put<Status>(apiUrl(`/api/statuses/${id}`), request, {
         params: {
-          projectId,
+          workspaceId,
         },
       }),
     );
   }
 
-  deleteStatus(id: number, projectId: number) {
+  deleteStatus(id: number, workspaceId: number) {
     return lastValueFrom(
       this.http.delete(apiUrl(`/api/statuses/${id}`), {
         params: {
-          projectId,
+          workspaceId,
         },
       }),
     );

@@ -7,4 +7,5 @@ export * from './tag';
 export * from './user';
 export * from './workLog';
 export * from './workspace';
+export * from './team';
 

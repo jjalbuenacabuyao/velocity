@@ -1,0 +1,105 @@
+<div class="flex flex-col w-full h-full">
+  <mat-toolbar class="flex gap-2 items-center py-0! px-6! shrink">
+    <vel-navigation-toggle />
+    <h2 class="text-on-surface-variant">{{ team()?.name }}</h2>
+    <mat-icon class="text-on-surface-variant!">chevron_forward</mat-icon>
+    <div class="flex items-center gap-2">
+      <mat-icon class="fill">stack</mat-icon>
+      <h2>Issues</h2>
+    </div>
+    <div aria-hidden="true" class="grow"></div>
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      name="issuesView"
+      aria-label="Issues view"
+      [value]="view()"
+      (change)="onViewChange($event)"
+    >
+      <mat-button-toggle value="list">
+        <mat-icon>view_list</mat-icon>
+      </mat-button-toggle>
+      <mat-button-toggle value="kanban">
+        <mat-icon>view_kanban</mat-icon>
+      </mat-button-toggle>
+    </mat-button-toggle-group>
+    <vel-profile-menu />
+  </mat-toolbar>
+  <div class="grow min-h-0 flex flex-col px-6">
+    <div class="flex items-center justify-between pt-4 shrink">
+      <button type="button" matButton="tonal" (click)="addNewIssue()">
+        <mat-icon>add</mat-icon>
+        New
+      </button>
+    </div>
+    @if (issues() && team()) {
+      @if (view() === 'list') {
+        <div class="my-2 bg-surface rounded-2xl">
+          @for (issue of issues(); track issue.id) {
+            <div
+              class="py-1 px-3 flex items-center gap-4 justify-between min-w-0 max-w-full not-last:border-b not-last:border-b-surface-container-low dark:border-b-outline-variant"
+            >
+              <button
+                type="button"
+                class="flex min-w-0 items-center gap-4 rounded-xl px-2 py-1.5 text-left transition hover:bg-surface-container-low"
+                (click)="openIssueDetail(issue)"
+              >
+                <p class="text-on-surface-variant font-medium opacity-50">
+                  #{{ issue.id }}
+                </p>
+                <p class="truncate max-w-[44ch]">{{ issue.title }}</p>
+              </button>
+              <div class="flex items-center">
+                <vel-status-selection
+                  [teamId]="team()!.id"
+                  [workspaceId]="workspaceId"
+                  [statusId]="issue.statusId"
+                  [issueId]="issue.id"
+                />
+                <vel-priority-level-selection
+                  [teamId]="team()!.id"
+                  [workspaceId]="workspaceId"
+                  [priorityLevelId]="issue.priorityLevelId"
+                  [issueId]="issue.id"
+                />
+                <vel-date-selection
+                  type="start"
+                  [teamId]="team()!.id"
+                  [startDate]="issue.startDate"
+                  [endDate]="issue.endDate"
+                  [issueId]="issue.id"
+                />
+                <vel-date-selection
+                  type="end"
+                  [teamId]="team()!.id"
+                  [startDate]="issue.startDate"
+                  [endDate]="issue.endDate"
+                  [issueId]="issue.id"
+                />
+                <vel-tag-selection
+                  [teamId]="team()!.id"
+                  [projectId]="issue.projectId"
+                  [issueId]="issue.id"
+                  [selectedTagIds]="issue.tagIds ?? []"
+                />
+                <vel-assignee-selection
+                  [teamId]="team()!.id"
+                  [workspaceId]="workspaceId"
+                  [issueId]="issue.id"
+                  [assignees]="issue.assignees"
+                />
+
+                <mat-divider class="h-5 mx-2!" vertical="true" />
+
+                <vel-issue-menu [issueId]="issue.id" [issueTitle]="issue.title" />
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="grow min-h-0 flex flex-col pt-4">
+          <vel-kanban class="grow min-h-0" [issues]="issues()!" />
+        </div>
+      }
+    }
+  </div>
+</div>

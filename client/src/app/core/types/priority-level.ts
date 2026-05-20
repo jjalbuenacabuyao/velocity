@@ -2,9 +2,13 @@ export type PriorityLevel = {
   id: number;
   title: string;
   order: string;
-  projectId: number;
-}
+  workspaceId: number;
+  icon: string;
+};
 
-export type CreatePriorityLevelRequest = Pick<PriorityLevel, 'projectId' | 'title' | 'order'>;
+export type CreatePriorityLevelRequest = Pick<
+  PriorityLevel,
+  'workspaceId' | 'title' | 'order' | 'icon'
+>;
 
-export type UpdatePriorityLevelRequest = Partial<Omit<PriorityLevel, 'id' | 'projectId'>>;
+export type UpdatePriorityLevelRequest = Partial<Omit<PriorityLevel, 'id' | 'workspaceId'>>;

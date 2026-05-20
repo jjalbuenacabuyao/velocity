@@ -5,5 +5,6 @@ export * from './project-mutations';
 export * from './sprint-mutations';
 export * from './status-mutations';
 export * from './tag-mutations';
+export * from './team-mutations';
 export * from './worklog-mutations';
 export * from './workspace-mutations';

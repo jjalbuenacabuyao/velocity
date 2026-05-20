@@ -4,6 +4,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
 import { NewProjectDialog } from '../new-project-dialog/new-project-dialog';
+import { NewTeamDialog } from '../new-team-dialog/new-team-dialog';
 import { ActivatedRoute } from '@angular/router';
 import { IssueFormDialog } from '@_shared/issue-form-dialog/issue-form-dialog';
 import { NewSprintDialog } from '../new-sprint-dialog/new-sprint-dialog';
@@ -23,9 +24,17 @@ export class FloatingActionButton {
   private issueFormDialogRef: MatDialogRef<IssueFormDialog> | null = null;
 
   openNewProjectDialog() {
-    const workspaceId = Number(this.route.snapshot.paramMap.get('workspaceId'));
+    const workspaceId = Number(this.route.snapshot.paramMap.get('id'));
 
     this.dialog.open(NewProjectDialog, {
+      data: { workspaceId },
+    });
+  }
+
+  openNewTeamDialog() {
+    const workspaceId = Number(this.route.snapshot.paramMap.get('id'));
+
+    this.dialog.open(NewTeamDialog, {
       data: { workspaceId },
     });
   }
@@ -37,7 +46,7 @@ export class FloatingActionButton {
       return;
     }
 
-    const workspaceId = Number(this.route.snapshot.paramMap.get('workspaceId'));
+    const workspaceId = Number(this.route.snapshot.paramMap.get('id'));
 
     this.dialog.open(NewSprintDialog, {
       id: NEW_SPRINT_DIALOG_ID,

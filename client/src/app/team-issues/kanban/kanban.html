@@ -1,0 +1,12 @@
+<div class="grid auto-cols-[20rem] grid-flow-col gap-4 h-full overflow-x-auto">
+  @for (status of statuses(); track status.id) {
+    <vel-lane
+      [status]="status"
+      [issues]="issues()"
+      [priorityLevels]="priorityLevels()"
+      [connectedLaneIds]="laneIds()"
+      [teamId]="teamId"
+      [workspaceId]="workspaceId"
+    />
+  }
+</div>

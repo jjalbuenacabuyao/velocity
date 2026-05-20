@@ -7,7 +7,7 @@ import { ActivatedRoute, RouterLink, RouterLinkActive, RouterOutlet } from '@ang
 import { MatExpansionModule } from '@angular/material/expansion';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { map } from 'rxjs';
-import { WorkspaceQueries } from '@core/queries';
+import { WorkspaceQueries, TeamQueries } from '@core/queries';
 import { WorkspaceStore } from '../core/store';
 import { FloatingActionButton } from './floating-action-button/floating-action-button';
 import { Navigation } from '@_shared/navigation/navigation';
@@ -37,13 +37,14 @@ import { title } from '@signality/core';
 export class Workspaces {
   private readonly route = inject(ActivatedRoute);
   private readonly workspaceQueries = inject(WorkspaceQueries);
+  private readonly teamQueries = inject(TeamQueries);
   private readonly workspaceStore = inject(WorkspaceStore);
-  private readonly manuallyExpandedProjectIds = signal(new Set<number>());
+  private readonly manuallyExpandedTeamIds = signal(new Set<number>());
 
   protected readonly workspaceId = toSignal(
-    this.route.paramMap.pipe(map((params) => Number(params.get('workspaceId')))),
+    this.route.paramMap.pipe(map((params) => Number(params.get('id')))),
     {
-      initialValue: Number(this.route.snapshot.paramMap.get('workspaceId')),
+      initialValue: Number(this.route.snapshot.paramMap.get('id')),
     },
   );
 
@@ -56,7 +57,13 @@ export class Workspaces {
     enabled: this.hasValidWorkspaceId(),
   }));
 
+  protected readonly teamsQuery = injectQuery(() => ({
+    ...this.teamQueries.byWorkspaceId(this.workspaceId()),
+    enabled: this.hasValidWorkspaceId(),
+  }));
+
   protected readonly workspace = this.workspaceStore.workspace;
+  protected readonly teams = computed(() => this.teamsQuery.data() ?? []);
   private readonly pageTitle = title();
 
   private readonly syncPageTitle = effect(() => {
@@ -86,26 +93,31 @@ export class Workspaces {
     this.workspaceStore.updateIsLoading(isLoading);
 
     const ws = this.workspaceQuery.data();
-    if (isLoading || !ws) return;
+    if (ws) {
+      this.workspaceStore.updateWorkspace(ws);
+    }
 
-    this.workspaceStore.updateWorkspace(ws);
+    const teams = this.teamsQuery.data();
+    if (teams) {
+      this.workspaceStore.updateWorkspaceTeams(teams);
+    }
   });
 
-  protected isProjectExpanded(projectId: number, hasActiveRoute: boolean): boolean {
-    return hasActiveRoute || this.manuallyExpandedProjectIds().has(projectId);
+  protected isTeamExpanded(teamId: number, hasActiveRoute: boolean): boolean {
+    return hasActiveRoute || this.manuallyExpandedTeamIds().has(teamId);
   }
 
-  protected setProjectExpanded(projectId: number, expanded: boolean): void {
-    this.manuallyExpandedProjectIds.update((projectIds) => {
-      const nextProjectIds = new Set(projectIds);
+  protected setTeamExpanded(teamId: number, expanded: boolean): void {
+    this.manuallyExpandedTeamIds.update((teamIds) => {
+      const nextTeamIds = new Set(teamIds);
 
       if (expanded) {
-        nextProjectIds.add(projectId);
+        nextTeamIds.add(teamId);
       } else {
-        nextProjectIds.delete(projectId);
+        nextTeamIds.delete(teamId);
       }
 
-      return nextProjectIds;
+      return nextTeamIds;
     });
   }
 }

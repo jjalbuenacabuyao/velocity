@@ -6,13 +6,10 @@ type RuntimeConfig = {
   supabasePublishableKey?: string;
 };
 
-declare global {
-  interface Window {
-    __env?: RuntimeConfig;
-  }
-}
-
-const runtimeConfig = typeof window === 'undefined' ? undefined : window.__env;
+const runtimeConfig =
+  typeof window === 'undefined'
+    ? undefined
+    : (window as Window & { __env?: RuntimeConfig }).__env;
 
 export const appConfig = {
   production: environment.production,

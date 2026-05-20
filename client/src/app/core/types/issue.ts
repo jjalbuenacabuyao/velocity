@@ -5,6 +5,7 @@ export type MinimalIssue = {
   title: string;
   description: string;
   projectId: number;
+  teamId: number;
   statusId: number;
   priorityLevelId: number;
   tagIds?: number[];

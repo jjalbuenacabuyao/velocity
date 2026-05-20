@@ -69,10 +69,12 @@ export class IssueFormDialog {
   private readonly queryClient = inject(QueryClient);
   private readonly dialogRef = inject(MatDialogRef<IssueFormDialog>);
 
+  private readonly routeTeamId = Number(this.route.snapshot.paramMap.get('teamId'));
   private readonly routeProjectId = Number(this.route.snapshot.paramMap.get('projectId'));
   private readonly workspaceId = computed(() => this.workspaceStore.workspace()?.id ?? 0);
 
   protected readonly issueModel = signal({
+    teamId: null as number | null,
     projectId: null as number | null,
     title: '',
     description: '',
@@ -84,7 +86,7 @@ export class IssueFormDialog {
     tagIds: [] as number[],
   });
   protected readonly issueForm = form(this.issueModel, (schemaPath) => {
-    required(schemaPath.projectId, { message: 'Project is required' });
+    required(schemaPath.teamId, { message: 'Team is required' });
     required(schemaPath.title, { message: 'Title is required' });
     required(schemaPath.statusId, { message: 'Status is required' });
     required(schemaPath.priorityLevelId, { message: 'Priority level is required' });
@@ -115,32 +117,27 @@ export class IssueFormDialog {
 
   protected readonly tagInputValue = signal('');
   protected readonly assigneeInputValue = signal('');
+  protected readonly teams = computed(() => this.workspaceStore.teams() ?? []);
   protected readonly projects = computed(() => this.workspaceStore.workspace()?.projects ?? []);
+  private readonly selectedTeamId = computed(() => this.issueModel().teamId);
   private readonly selectedProjectId = computed(() => this.issueModel().projectId);
-  private readonly selectedProject = computed(() => {
-    const projectId = this.selectedProjectId();
-    if (projectId === null) return null;
 
-    return this.projects().find((project) => project.id === projectId) ?? null;
-  });
   private readonly statusesQuery = injectQuery(() => {
-    const selectedProjectId = this.selectedProjectId();
-    const projectId = selectedProjectId ?? 0;
+    const workspaceId = this.workspaceId();
 
     return {
-      ...this.statusQueries.byProjectId(projectId),
-      enabled: !!selectedProjectId,
+      ...this.statusQueries.byWorkspaceId(workspaceId),
+      enabled: workspaceId > 0,
     };
   });
   protected readonly statuses = computed(() => this.statusesQuery.data() ?? []);
 
   private readonly priorityLevelsQuery = injectQuery(() => {
-    const selectedProjectId = this.selectedProjectId();
-    const projectId = selectedProjectId ?? 0;
+    const workspaceId = this.workspaceId();
 
     return {
-      ...this.priorityLevelQueries.byProjectId(projectId),
-      enabled: !!selectedProjectId,
+      ...this.priorityLevelQueries.byWorkspaceId(workspaceId),
+      enabled: workspaceId > 0,
     };
   });
   protected readonly priorityLevels = computed(() => this.priorityLevelsQuery.data() ?? []);
@@ -162,23 +159,23 @@ export class IssueFormDialog {
     };
   });
   private readonly issuesQuery = injectQuery(() => {
-    const selectedProjectId = this.selectedProjectId();
-    const projectId = selectedProjectId ?? 0;
+    const selectedTeamId = this.selectedTeamId();
+    const teamId = selectedTeamId ?? 0;
 
     return {
-      ...this.issueQueries.byProjectId(projectId),
-      enabled: !!selectedProjectId,
+      ...this.issueQueries.byTeamId(teamId),
+      enabled: !!selectedTeamId,
     };
   });
 
   protected readonly tagOptions = computed(() => this.tagsQuery.data() ?? []);
   protected readonly assigneeOptions = computed(() => this.assigneesQuery.data() ?? []);
-  private readonly projectIssues = computed(() => this.issuesQuery.data() ?? []);
+  private readonly teamIssues = computed(() => this.issuesQuery.data() ?? []);
   private readonly lastIssueOrder = computed(() => {
     const statusId = this.issueModel().statusId;
     if (statusId === null) return null;
 
-    return this.projectIssues()
+    return this.teamIssues()
       .filter((issue) => issue.statusId === statusId)
       .reduce<string | null>(
         (lastOrder, issue) =>
@@ -221,7 +218,7 @@ export class IssueFormDialog {
     mutationFn: (request: CreateIssueRequest) => this.issueRepo.createIssue(request),
     onSuccess: (issue: MinimalIssue) => {
       this.queryClient.setQueryData<MinimalIssue[]>(
-        this.issueQueries.keys.byProjectId(issue.projectId),
+        this.issueQueries.keys.byTeamId(issue.teamId),
         (current = []) => {
           const existingIndex = current.findIndex((currentIssue) => currentIssue.id === issue.id);
 
@@ -245,6 +242,33 @@ export class IssueFormDialog {
     return error instanceof Error ? error.message : 'Unable to create issue.';
   });
 
+  private readonly initializeTeamSelection = effect(() => {
+    const teams = this.teams();
+    if (!teams.length) {
+      if (this.issueModel().teamId !== null) {
+        this.issueModel.update((prev) => ({
+          ...prev,
+          teamId: null,
+        }));
+      }
+      return;
+    }
+
+    const selectedTeamId = this.issueModel().teamId;
+    const hasSelectedTeam =
+      !!selectedTeamId && teams.some((team) => team.id === selectedTeamId);
+    if (!hasSelectedTeam) {
+      const preferredTeamId = teams.some((team) => team.id === this.routeTeamId)
+        ? this.routeTeamId
+        : teams[0].id;
+
+      this.issueModel.update((prev) => ({
+        ...prev,
+        teamId: preferredTeamId,
+      }));
+    }
+  });
+
   private readonly initializeProjectSelection = effect(() => {
     const projects = this.projects();
     if (!projects.length) {
@@ -263,12 +287,14 @@ export class IssueFormDialog {
     if (!hasSelectedProject) {
       const preferredProjectId = projects.some((project) => project.id === this.routeProjectId)
         ? this.routeProjectId
-        : projects[0].id;
+        : null;
 
-      this.issueModel.update((prev) => ({
-        ...prev,
-        projectId: preferredProjectId,
-      }));
+      if (preferredProjectId !== null) {
+        this.issueModel.update((prev) => ({
+          ...prev,
+          projectId: preferredProjectId,
+        }));
+      }
     }
   });
   private readonly syncAssigneesWithWorkspaceMembers = effect(() => {
@@ -300,7 +326,7 @@ export class IssueFormDialog {
   private readonly syncDefaultStatusSelection = effect(() => {
     const statuses = this.statuses();
     if (!statuses.length) return;
-    const defaultStatusId = this.selectedProject()?.defaultStatusId ?? null;
+    const defaultStatusId = this.workspaceStore.workspace()?.defaultStatusId ?? null;
 
     this.issueModel.update((prev) => {
       const hasSelectedStatus =
@@ -321,7 +347,7 @@ export class IssueFormDialog {
   private readonly syncDefaultPriorityLevelSelection = effect(() => {
     const priorityLevels = this.priorityLevels();
     if (!priorityLevels.length) return;
-    const defaultPriorityLevelId = this.selectedProject()?.defaultPriorityLevelId ?? null;
+    const defaultPriorityLevelId = this.workspaceStore.workspace()?.defaultPriorityLevelId ?? null;
 
     this.issueModel.update((prev) => {
       const hasSelectedPriorityLevel =
@@ -342,13 +368,21 @@ export class IssueFormDialog {
     });
   });
 
+  protected updateTeamSelection(teamId: number | null) {
+    this.issueModel.update((prev) => ({
+      ...prev,
+      teamId,
+      statusId: null,
+      priorityLevelId: null,
+      assigneeIds: [],
+      tagIds: [],
+    }));
+  }
+
   protected updateProjectSelection(projectId: number | null) {
     this.issueModel.update((prev) => ({
       ...prev,
       projectId,
-      statusId: null,
-      priorityLevelId: null,
-      assigneeIds: [],
       tagIds: [],
     }));
   }
@@ -434,7 +468,7 @@ export class IssueFormDialog {
     }
 
     const model = this.issueModel();
-    if (model.projectId === null || model.statusId === null || model.priorityLevelId === null) {
+    if (model.teamId === null || model.statusId === null || model.priorityLevelId === null) {
       this.issueForm().markAsTouched();
       return;
     }
@@ -442,7 +476,8 @@ export class IssueFormDialog {
     this.createIssueMutation.mutate({
       title: model.title.trim(),
       description: model.description,
-      projectId: model.projectId,
+      teamId: model.teamId,
+      projectId: model.projectId ?? 0,
       statusId: model.statusId,
       priorityLevelId: model.priorityLevelId,
       order: generateLastOrder(this.lastIssueOrder()),

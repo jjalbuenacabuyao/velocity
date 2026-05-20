@@ -4,11 +4,7 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "types": [],
-    "paths": {
-      "@core/*": ["./src/app/core/*"],
-      "@_shared/*": ["./src/app/_shared/*"]
-    }
+    "types": []
   },
   "include": [
     "src/**/*.ts"

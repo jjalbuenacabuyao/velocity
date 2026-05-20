@@ -12,36 +12,36 @@ export class PriorityLevelMutations {
   private readonly priorityLevelQueries = inject(PriorityLevelQueries);
   private readonly queryClient = inject(QueryClient);
 
-  create(projectId: number) {
+  create(workspaceId: number) {
     return mutationOptions({
-      mutationKey: ['priority-levels', 'create', projectId],
+      mutationKey: ['priority-levels', 'create', workspaceId],
       mutationFn: (req: CreatePriorityLevelRequest) =>
         this.priorityLevelRepo.createPriorityLevel(req),
-      onSuccess: () => this.invalidatePriorityLevelsQuery(projectId),
+      onSuccess: () => this.invalidatePriorityLevelsQuery(workspaceId),
     });
   }
 
-  update(projectId: number) {
+  update(workspaceId: number) {
     return mutationOptions({
-      mutationKey: ['priority-levels', 'update', projectId],
+      mutationKey: ['priority-levels', 'update', workspaceId],
       mutationFn: ({ id, req }: { id: number; req: UpdatePriorityLevelRequest }) =>
-        this.priorityLevelRepo.updatePriorityLevel(id, projectId, req),
-      onSuccess: () => this.invalidatePriorityLevelsQuery(projectId),
+        this.priorityLevelRepo.updatePriorityLevel(id, workspaceId, req),
+      onSuccess: () => this.invalidatePriorityLevelsQuery(workspaceId),
     });
   }
 
-  delete(projectId: number) {
+  delete(workspaceId: number) {
     return mutationOptions({
-      mutationKey: ['priority-levels', 'delete', projectId],
+      mutationKey: ['priority-levels', 'delete', workspaceId],
       mutationFn: (priorityLevelId: number) =>
-        this.priorityLevelRepo.deletePriorityLevel(priorityLevelId, projectId),
-      onSuccess: () => this.invalidatePriorityLevelsQuery(projectId),
+        this.priorityLevelRepo.deletePriorityLevel(priorityLevelId, workspaceId),
+      onSuccess: () => this.invalidatePriorityLevelsQuery(workspaceId),
     });
   }
 
-  private invalidatePriorityLevelsQuery(projectId: number) {
+  private invalidatePriorityLevelsQuery(workspaceId: number) {
     return this.queryClient.invalidateQueries({
-      queryKey: this.priorityLevelQueries.keys.byProjectId(projectId),
+      queryKey: this.priorityLevelQueries.keys.byWorkspaceId(workspaceId),
     });
   }
 }

@@ -5,15 +5,15 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
-export interface EditLinkDialogData {
+export type EditLinkDialogData = {
   text?: string;
   url?: string;
-}
+};
 
-export interface EditLinkDialogResult {
+export type EditLinkDialogResult = {
   text: string;
   url: string;
-}
+};
 
 @Component({
   selector: 'vel-edit-link-dialog',
