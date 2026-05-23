@@ -1,8 +1,0 @@
-:host ::ng-deep .fc .fc-scrollgrid-section-body:first-child .fc-scroller {
-  overflow-x: hidden !important;
-  overflow-y: auto !important;
-}
-
-:host ::ng-deep .fc .fc-day-today {
-  background-color: transparent !important;
-}
