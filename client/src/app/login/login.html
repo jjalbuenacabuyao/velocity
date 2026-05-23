@@ -1,0 +1,71 @@
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+  <div class="w-full max-w-sm">
+    <hlm-card>
+      <hlm-card-header>
+        <h3 hlmCardTitle>Login to your account</h3>
+        <p hlmCardDescription>Enter your email below to login to your account</p>
+      </hlm-card-header>
+      <div hlmCardContent>
+        <form>
+          <hlm-field-group>
+            <hlm-field>
+							<label 
+                hlmFieldLabel 
+                for="email"
+              >
+                Email
+              </label>
+							<input 
+                hlmInput 
+                type="email" 
+                id="email" 
+                placeholder="you@example.com" 
+                [formField]="loginForm.email"
+              />
+              @if (loginForm.email().invalid()) {
+                <ul>
+                  @for (error of loginForm.email().errors(); track error){
+                    <li>
+                      <hlm-field-error>{{ error.message }}</hlm-field-error>
+                    </li>
+                  }
+                </ul>
+              }
+						</hlm-field>
+            <hlm-field>
+							<label 
+                hlmFieldLabel 
+                for="password"
+              >
+                Password
+              </label>
+							<input 
+                hlmInput 
+                type="password" 
+                id="password" 
+                placeholder="********"
+                [formField]="loginForm.password"
+              />
+              @if (loginForm.password().invalid()) {
+                <ul>
+                  @for (error of loginForm.password().errors(); track error){
+                    <li>
+                      <hlm-field-error>{{ error.message }}</hlm-field-error>
+                    </li>
+                  }
+                </ul>
+              }
+						</hlm-field>
+            <hlm-field>
+							<button hlmBtn type="submit">Login</button>
+							<p hlmFieldDescription class="text-center">
+								Dont have an account?
+								<a routerLink="/signup">Sign up</a>
+							</p>
+						</hlm-field>
+          </hlm-field-group>
+        </form>
+      </div>
+    </hlm-card>
+  </div>
+</div>

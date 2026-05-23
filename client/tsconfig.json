@@ -24,7 +24,10 @@
       "@spartan-ng/helm/sheet": ["./src/app/libs/ui/sheet/src/index.ts"],
       "@spartan-ng/helm/skeleton": ["./src/app/libs/ui/skeleton/src/index.ts"],
       "@spartan-ng/helm/tooltip": ["./src/app/libs/ui/tooltip/src/index.ts"],
-      "@spartan-ng/helm/breadcrumb": ["./src/app/libs/ui/breadcrumb/src/index.ts"]
+      "@spartan-ng/helm/breadcrumb": ["./src/app/libs/ui/breadcrumb/src/index.ts"],
+      "@spartan-ng/helm/card": ["./src/app/libs/ui/card/src/index.ts"],
+      "@spartan-ng/helm/field": ["./src/app/libs/ui/field/src/index.ts"],
+      "@spartan-ng/helm/label": ["./src/app/libs/ui/label/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

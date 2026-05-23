@@ -1,0 +1,43 @@
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+  <div class="w-full max-w-sm">
+    <hlm-card>
+      <hlm-card-header>
+        <h3 hlmCardTitle>Create an account</h3>
+        <p hlmCardDescription>Enter your information below to create your account</p>
+      </hlm-card-header>
+      <div hlmCardContent>
+        <form>
+          <hlm-field-group>
+            <hlm-field>
+              <label hlmFieldLabel for="firstname">First name</label>
+              <input hlmInput type="text" id="firstname" placeholder="John" />
+            </hlm-field>
+            <hlm-field>
+              <label hlmFieldLabel for="lastname">Last name</label>
+              <input hlmInput type="text" id="lastname" placeholder="Doe" />
+            </hlm-field>
+            <hlm-field>
+							<label hlmFieldLabel for="email">Email</label>
+							<input hlmInput type="email" id="email" placeholder="you@example.com" />
+						</hlm-field>
+            <hlm-field>
+							<label hlmFieldLabel for="password">Password</label>
+							<input hlmInput type="password" id="password" placeholder="********" />
+						</hlm-field>
+            <hlm-field>
+							<label hlmFieldLabel for="confirmPassword">Confirm Password</label>
+							<input hlmInput type="password" id="confirmPassword" />
+						</hlm-field>
+            <hlm-field>
+							<button hlmBtn type="submit">Create Account</button>
+							<p hlmFieldDescription class="text-center">
+								Already have an account?
+								<a routerLink="/login">Sign in</a>
+							</p>
+						</hlm-field>
+          </hlm-field-group>
+        </form>
+      </div>
+    </hlm-card>
+  </div>
+</div>
