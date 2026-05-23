@@ -12,7 +12,7 @@ type Base struct {
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
 	DeletedAt   gorm.DeletedAt `gorm:"index"`
-	CreatedByID uuid.UUID
+	CreatedByID uuid.UUID      `gorm:"type:uuid"`
 }
 
 func (b *Base) BeforeCreate(tx *gorm.DB) (err error) {

@@ -37,7 +37,7 @@ func loadDsn() (string, error) {
   }
 
   HOST := os.Getenv("HOST")
-  USER := os.Getenv("USER")
+  USER := os.Getenv("DB_USER")
   PASSWORD := os.Getenv("PASSWORD")
   DBNAME := os.Getenv("DBNAME")
   PORT := os.Getenv("PORT")

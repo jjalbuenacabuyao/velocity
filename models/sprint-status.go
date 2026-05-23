@@ -1,8 +1,8 @@
 package models
 
 type SprintStatus struct {
-  Base
-  Name string
+	Base
+	Name string
 
-  Sprints []Sprint `gorm:"foreignKey:SprintID"`
+	Sprints []Sprint `gorm:"foreignKey:SprintStatusID"`
 }

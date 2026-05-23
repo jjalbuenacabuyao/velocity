@@ -3,11 +3,11 @@ package models
 import "github.com/google/uuid"
 
 type PriorityLevel struct {
-	Base,
+	Base
 	Name  string
 	Order string
 
-	WorkspaceId uuid.UUID
+	WorkspaceID uuid.UUID `gorm:"type:uuid"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
 
 	Issues []Issue `gorm:"foreignKey:PriorityLevelID"`
