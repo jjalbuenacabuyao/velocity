@@ -9,60 +9,42 @@
         <form>
           <hlm-field-group>
             <hlm-field>
-							<label 
-                hlmFieldLabel 
-                for="email"
-              >
-                Email
-              </label>
-							<input 
-                hlmInput 
-                type="email" 
-                id="email" 
-                placeholder="you@example.com" 
+              <label hlmFieldLabel for="email"> Email </label>
+              <input
+                hlmInput
+                type="email"
+                id="email"
+                placeholder="you@example.com"
                 [formField]="loginForm.email"
               />
               @if (loginForm.email().invalid()) {
-                <ul>
-                  @for (error of loginForm.email().errors(); track error){
-                    <li>
-                      <hlm-field-error>{{ error.message }}</hlm-field-error>
-                    </li>
-                  }
-                </ul>
+                @for (error of loginForm.email().errors(); track error) {
+                  <hlm-field-error>{{ error.message }}</hlm-field-error>
+                }
               }
-						</hlm-field>
+            </hlm-field>
             <hlm-field>
-							<label 
-                hlmFieldLabel 
-                for="password"
-              >
-                Password
-              </label>
-							<input 
-                hlmInput 
-                type="password" 
-                id="password" 
+              <label hlmFieldLabel for="password"> Password </label>
+              <input
+                hlmInput
+                type="password"
+                id="password"
                 placeholder="********"
                 [formField]="loginForm.password"
               />
               @if (loginForm.password().invalid()) {
-                <ul>
-                  @for (error of loginForm.password().errors(); track error){
-                    <li>
-                      <hlm-field-error>{{ error.message }}</hlm-field-error>
-                    </li>
-                  }
-                </ul>
+                @for (error of loginForm.password().errors(); track error) {
+                  <hlm-field-error>{{ error.message }}</hlm-field-error>
+                }
               }
-						</hlm-field>
+            </hlm-field>
             <hlm-field>
-							<button hlmBtn type="submit">Login</button>
-							<p hlmFieldDescription class="text-center">
-								Dont have an account?
-								<a routerLink="/signup">Sign up</a>
-							</p>
-						</hlm-field>
+              <button hlmBtn type="submit">Login</button>
+              <p hlmFieldDescription class="text-center">
+                Dont have an account?
+                <a routerLink="/signup">Sign up</a>
+              </p>
+            </hlm-field>
           </hlm-field-group>
         </form>
       </div>
