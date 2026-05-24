@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/joho/godotenv"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -31,11 +30,6 @@ func InitDB() error {
 }
 
 func loadDsn() (string, error) {
-  err := godotenv.Load()
-  if err != nil {
-    return "", fmt.Errorf("error loading .env file: %v", err)
-  }
-
   HOST := os.Getenv("HOST")
   USER := os.Getenv("DB_USER")
   PASSWORD := os.Getenv("PASSWORD")

@@ -2,24 +2,48 @@ package main
 
 import (
 	"log"
+	"os"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jjalbuenacabuyao/velocity/api"
 	"github.com/jjalbuenacabuyao/velocity/database"
+	"github.com/jjalbuenacabuyao/velocity/middleware"
+	"github.com/joho/godotenv"
 )
 
 func main() {
-  err := database.InitDB()
-  if err != nil {
-    log.Fatalf("Failed to connect to database: %v", err)
-  }
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatalf("error loading .env file: %v", err)
+	}
 
-  r := gin.Default()
+	err = database.InitDB()
+	if err != nil {
+		log.Fatalf("Failed to connect to database: %v", err)
+	}
 
-  users := r.Group("/api/users") 
-  {
-    users.GET("/:id", api.GetUserByID)
-  }
+	jwtSecret := os.Getenv("SUPABASE_JWT_SECRET")
+	if jwtSecret == "" {
+		log.Fatal("SUPABASE_JWT_SECRET is required")
+	}
 
-  r.Run(":8080")
+	r := gin.Default()
+	r.Use(gin.Logger())
+	r.Use(gin.Recovery())
+
+	public := r.Group("/api")
+	{
+		public.POST("/signup", api.Signup)
+	}
+
+	private := r.Group("/api")
+	private.Use(middleware.SupabaseAuth(jwtSecret))
+	{
+		users := private.Group("/users")
+		{
+			users.GET("/:id", api.GetUserByID)
+		}
+	}
+
+	r.Run(":5101")
 }
