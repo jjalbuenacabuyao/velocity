@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { email, form, FormField, min, required } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { disabled, email, form, FormField, min, required } from '@angular/forms/signals';
+import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { supabase } from '../libs/auth';
 
 @Component({
   selector: 'vel-login',
@@ -21,7 +22,9 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Login {
-  loginModel = signal({
+  private router = inject(Router);
+
+  readonly loginModel = signal({
     email: '',
     password: '',
   });
@@ -33,11 +36,36 @@ export class Login {
     email(schemaPath.email, {
       message: 'Please enter a valid email address',
     });
+    disabled(schemaPath.email, () => this.isSubmitting());
+
     required(schemaPath.password, {
       message: 'Password is required',
     });
     min(schemaPath.password, 8, {
       message: 'Password must be at least 8 characters',
     });
+    disabled(schemaPath.password, () => this.isSubmitting());
   });
+
+  readonly isSubmitting = signal(false);
+
+  async login(event: SubmitEvent) {
+    event.preventDefault();
+
+    if (this.loginForm().invalid() || this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email: this.loginModel().email,
+      password: this.loginModel().password,
+    });
+
+    if (error) {
+      this.isSubmitting.set(false);
+      return;
+    }
+
+    this.router.navigate(['/workspaces']);
+  }
 }

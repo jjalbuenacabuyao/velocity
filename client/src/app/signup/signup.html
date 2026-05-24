@@ -6,7 +6,7 @@
         <p hlmCardDescription>Enter your information below to create your account</p>
       </hlm-card-header>
       <div hlmCardContent>
-        <form>
+        <form (submit)="signup($event)">
           <hlm-field-group>
             <hlm-field>
               <label hlmFieldLabel for="firstname"> First name </label>
@@ -93,7 +93,13 @@
               }
             </hlm-field>
             <hlm-field>
-              <button hlmBtn type="submit">Create Account</button>
+              <button 
+                hlmBtn 
+                type="submit"
+                [disabled]="isSubmitting()"
+              >
+                Create Account
+              </button>
               <p hlmFieldDescription class="text-center">
                 Already have an account?
                 <a routerLink="/login">Sign in</a>

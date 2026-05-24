@@ -6,7 +6,7 @@
         <p hlmCardDescription>Enter your email below to login to your account</p>
       </hlm-card-header>
       <div hlmCardContent>
-        <form>
+        <form (submit)="login($event)">
           <hlm-field-group>
             <hlm-field>
               <label hlmFieldLabel for="email"> Email </label>
@@ -39,7 +39,13 @@
               }
             </hlm-field>
             <hlm-field>
-              <button hlmBtn type="submit">Login</button>
+              <button 
+                hlmBtn 
+                type="submit"
+                [disabled]="isSubmitting()"
+              >
+                Login
+              </button>
               <p hlmFieldDescription class="text-center">
                 Dont have an account?
                 <a routerLink="/signup">Sign up</a>

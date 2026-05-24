@@ -1,20 +1,33 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { email, form, FormField, min, required, validate } from '@angular/forms/signals';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { disabled, email, form, FormField, min, required, validate } from '@angular/forms/signals';
+import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { whitespace } from '../libs/validators';
+import { supabase } from '../libs/auth';
+import { UserMutation } from '../libs/mutation';
+import { injectMutation } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-signup',
-  imports: [HlmCardImports, HlmFieldImports, HlmInputImports, HlmButtonImports, RouterLink, FormField],
+  imports: [
+    HlmCardImports,
+    HlmFieldImports,
+    HlmInputImports,
+    HlmButtonImports,
+    RouterLink,
+    FormField,
+  ],
   templateUrl: './signup.html',
   styleUrl: './signup.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Signup {
+  private readonly userMutation = inject(UserMutation);
+  private readonly router = inject(Router);
+
   readonly registrationModel = signal({
     firstName: '',
     lastName: '',
@@ -30,18 +43,24 @@ export class Signup {
     whitespace(schemaPath.firstName, {
       message: 'First name must not be a whitespace',
     });
+    disabled(schemaPath.firstName, () => this.isSubmitting());
+
     required(schemaPath.lastName, {
       message: 'Last name is required',
     });
     whitespace(schemaPath.lastName, {
       message: 'Last name must not be a whitespace',
     });
+    disabled(schemaPath.lastName, () => this.isSubmitting());
+
     required(schemaPath.email, {
       message: 'Email is required',
     });
     email(schemaPath.email, {
       message: 'Please enter a valid email',
     });
+    disabled(schemaPath.email, () => this.isSubmitting());
+
     required(schemaPath.password, {
       message: 'Password is required',
     });
@@ -51,12 +70,15 @@ export class Signup {
     whitespace(schemaPath.password, {
       message: 'Password must not be a whitespace',
     });
+    disabled(schemaPath.password, () => this.isSubmitting());
+
     required(schemaPath.confirmPassword, {
       message: 'Password confirmation is required',
     });
-    whitespace(schemaPath.confirmPassword, { 
+    whitespace(schemaPath.confirmPassword, {
       message: 'Password must not be a whitespace',
     });
+    disabled(schemaPath.confirmPassword, () => this.isSubmitting());
     validate(schemaPath.confirmPassword, ({ value, valueOf }) => {
       const confirmPassword = value();
       const password = valueOf(schemaPath.password);
@@ -71,4 +93,43 @@ export class Signup {
       return null;
     });
   });
+
+  readonly isSubmitting = signal(false);
+  readonly mutation = injectMutation(() => ({
+    ...this.userMutation.create(),
+    onError: () => {
+      this.isSubmitting.set(false);
+    },
+  }));
+
+  async signup(event: SubmitEvent) {
+    event.preventDefault();
+
+    if (this.registrationForm().invalid() || this.isSubmitting()) return;
+
+    this.isSubmitting.set(true);
+
+    const { error } = await supabase.auth.signUp({
+      email: this.registrationModel().email,
+      password: this.registrationModel().password,
+      options: {
+        data: {
+          full_name: this.registrationModel().firstName + ' ' + this.registrationModel().lastName,
+        },
+      },
+    });
+
+    if (error) {
+      this.isSubmitting.set(false);
+      return;
+    }
+
+    await this.mutation.mutateAsync({
+      firstName: this.registrationModel().firstName,
+      lastName: this.registrationModel().lastName,
+      email: this.registrationModel().email,
+    });
+
+    this.router.navigate(['/login']);
+  }
 }
