@@ -1,18 +1,22 @@
 import { Routes } from '@angular/router';
+import { authGuard, guestGuard } from './libs/guards';
 
 export const routes: Routes = [
   {
-    path: 'workspaces',
-    loadComponent: () => import('./workspace/workspace').then((m) => m.Workspace),
-  },
-  {
     path: 'signup',
     title: 'Sign up',
+    canActivate: [guestGuard],
     loadComponent: () => import('./signup/signup').then((m) => m.Signup),
   },
   {
     path: 'login',
     title: 'Login',
+    canActivate: [guestGuard],
     loadComponent: () => import('./login/login').then((m) => m.Login)
-  }
+  },
+  {
+    path: 'workspaces',
+    canActivate: [authGuard],
+    loadComponent: () => import('./workspaces/workspace').then((m) => m.Workspace),
+  },
 ];

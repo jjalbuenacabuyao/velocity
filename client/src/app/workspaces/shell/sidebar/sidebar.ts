@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCommand } from '@ng-icons/lucide';
+import { lucideChevronsUpDown, lucideCommand } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { Fab } from '../../fab/fab';
 
 @Component({
   selector: 'vel-sidebar',
-  imports: [HlmSidebarImports, NgIcon, ],
+  imports: [HlmSidebarImports, NgIcon, HlmDropdownMenuImports, Fab],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
-  providers: [provideIcons({ lucideCommand })],
+  providers: [provideIcons({ lucideCommand, lucideChevronsUpDown })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sidebar {}

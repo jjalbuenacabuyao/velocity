@@ -1,0 +1,76 @@
+<div hlmSidebarWrapper>
+  <hlm-sidebar variant="inset">
+    <hlm-sidebar-header>
+      <ul hlmSidebarMenu>
+        <li hlmSidebarMenuItem>
+          <div class="flex items-center gap-2">
+            <button
+              hlmSidebarMenuButton
+              type="button"
+              size="lg"
+              [hlmDropdownMenuTrigger]="workspaceMenu"
+            >
+              <div
+                class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-8 items-center justify-center rounded-lg"
+              >
+                <ng-icon name="lucideCommand" class="text-base" />
+              </div>
+              <div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-medium">Acme Inc</span>
+                <span class="truncate text-xs">Enterprise</span>
+              </div>
+              <ng-icon name="lucideChevronsUpDown" class="ml-auto text-base" />
+            </button>
+
+            <vel-fab />
+          </div>
+        </li>
+      </ul>
+
+      <ng-template #workspaceMenu>
+        <hlm-dropdown-menu class="min-w-56 max-w-64">
+          <hlm-dropdown-menu-group>
+            <button
+              type="button"
+              hlmDropdownMenuItem
+            >
+              Test 1
+            </button>
+            <button
+              type="button"
+              hlmDropdownMenuItem
+              class="truncate"
+            >
+              Test 2 Test 2 Test 2 Test 2 Test 2 Test 2 Test 2
+            </button>
+          </hlm-dropdown-menu-group>
+        </hlm-dropdown-menu>
+      </ng-template>
+    </hlm-sidebar-header>
+
+    <div hlmSidebarContent>
+      <div hlmSidebarGroup>
+        <div hlmSidebarGroupLabel class="hidden">Application</div>
+        <div hlmSidebarGroupContent>
+          <ul hlmSidebarMenu>
+            <li hlmSidebarMenuItem>
+              <a hlmSidebarMenuButton>My Issues</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div hlmSidebarGroup>
+        <div hlmSidebarGroupLabel>Teams</div>
+        <div hlmSidebarGroupContent>
+          <ul hlmSidebarMenu>
+            <li hlmSidebarMenuItem>
+              <a hlmSidebarMenuButton>Internal Tools</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </hlm-sidebar>
+  <ng-content />
+</div>

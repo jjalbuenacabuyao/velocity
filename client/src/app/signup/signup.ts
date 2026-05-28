@@ -7,7 +7,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { whitespace } from '../libs/validators';
 import { supabase } from '../libs/auth';
-import { UserMutation } from '../libs/mutation';
+import { UserMutation } from '../libs/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 
 @Component({

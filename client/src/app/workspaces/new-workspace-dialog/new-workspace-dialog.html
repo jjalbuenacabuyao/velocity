@@ -1,0 +1,41 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-[425px]"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Create workspace</h3>
+    </hlm-dialog-header>
+
+    <form>
+      <hlm-field>
+        <label hlmFieldLabel for="name" class="text-right">Name</label>
+        <input
+          hlmInput
+          id="name"
+          placeholder="e.g. Q3 Momentum Build"
+          [formField]="workspaceForm.workspaceName"
+        />
+        @if (workspaceForm.workspaceName().invalid()) {
+          @for (error of workspaceForm.workspaceName().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        hlmDialogClose
+        type="button"
+        variant="outline"
+      >Cancel</button>
+      <button
+        hlmBtn
+        type="submit"
+        [disabled]="workspaceForm().invalid() && workspaceForm().touched()"
+      >Save</button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

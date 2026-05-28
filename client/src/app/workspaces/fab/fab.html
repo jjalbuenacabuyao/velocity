@@ -1,0 +1,32 @@
+<button 
+  hlmBtn
+  type="button"
+  size="icon"
+  [hlmDropdownMenuTrigger]="fabMenu"
+>
+  <ng-icon name="lucidePlus" />
+</button>
+
+<ng-template #fabMenu>
+  <hlm-dropdown-menu class="min-w-44">
+    <hlm-dropdown-menu-group>
+      <button 
+        hlmDropdownMenuItem
+        type="button"
+      >
+        Issue
+        <hlm-dropdown-menu-shortcut>⌘I</hlm-dropdown-menu-shortcut>
+      </button>
+      <button
+        hlmDropdownMenuItem
+        type="button"
+        (triggered)="workspaceDialog.open()"
+      >
+        Workspace
+        <hlm-dropdown-menu-shortcut>⌘W</hlm-dropdown-menu-shortcut>
+      </button>
+    </hlm-dropdown-menu-group>
+  </hlm-dropdown-menu>
+</ng-template>
+
+<vel-new-workspace-dialog #workspaceDialog />

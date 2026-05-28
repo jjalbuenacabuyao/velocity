@@ -4,7 +4,7 @@ import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query-exper
 
 import { routes } from './app.routes';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { auth } from './libs/interceptor';
+import { auth } from './libs/interceptors';
 
 export const appConfig: ApplicationConfig = {
   providers: [
