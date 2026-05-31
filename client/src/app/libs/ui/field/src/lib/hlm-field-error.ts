@@ -91,7 +91,7 @@ export class HlmFieldError implements OnDestroy {
     : null;
 
   constructor() {
-    classes(() => ['text-destructive text-sm font-normal', this.userClass()]);
+    classes(() => ['text-destructive text-xs font-normal', this.userClass()]);
   }
 
   ngOnDestroy() {

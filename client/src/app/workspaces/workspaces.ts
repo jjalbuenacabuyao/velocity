@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Shell } from './shell/shell';
 
 @Component({
-  selector: 'vel-workspace',
+  selector: 'vel-workspaces',
   imports: [Shell],
-  templateUrl: './workspace.html',
-  styleUrl: './workspace.css',
+  templateUrl: './workspaces.html',
+  styleUrl: './workspaces.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Workspace {}
+export class Workspaces {}

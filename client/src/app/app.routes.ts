@@ -17,6 +17,6 @@ export const routes: Routes = [
   {
     path: 'workspaces',
     canActivate: [authGuard],
-    loadComponent: () => import('./workspaces/workspace').then((m) => m.Workspace),
+    loadComponent: () => import('./workspaces/workspaces').then((m) => m.Workspaces),
   },
 ];

@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { UserRepo } from '../api/user';
+import { UserRepo } from '../api/user-repo';
 import { mutationOptions } from '@tanstack/angular-query-experimental';
 import { CreateUserRequest } from '../types';
 
@@ -7,7 +7,7 @@ import { CreateUserRequest } from '../types';
   providedIn: 'root',
 })
 export class UserMutation {
-  private readonly userRepo = inject(UserRepo);
+  private userRepo = inject(UserRepo);
 
   create() {
     return mutationOptions({

@@ -17,7 +17,6 @@
               </div>
               <div class="grid flex-1 text-left text-sm leading-tight">
                 <span class="truncate font-medium">Acme Inc</span>
-                <span class="truncate text-xs">Enterprise</span>
               </div>
               <ng-icon name="lucideChevronsUpDown" class="ml-auto text-base" />
             </button>
@@ -30,19 +29,14 @@
       <ng-template #workspaceMenu>
         <hlm-dropdown-menu class="min-w-56 max-w-64">
           <hlm-dropdown-menu-group>
-            <button
-              type="button"
-              hlmDropdownMenuItem
-            >
-              Test 1
-            </button>
-            <button
-              type="button"
-              hlmDropdownMenuItem
-              class="truncate"
-            >
-              Test 2 Test 2 Test 2 Test 2 Test 2 Test 2 Test 2
-            </button>
+            @for (workspace of workspaces(); track workspace.id) {
+              <button
+                type="button"
+                hlmDropdownMenuItem
+              >
+                {{ workspace.name }}
+              </button>
+            }
           </hlm-dropdown-menu-group>
         </hlm-dropdown-menu>
       </ng-template>
