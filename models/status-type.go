@@ -2,7 +2,7 @@ package models
 
 type StatusType struct {
 	Base
-	Name string
+	Name string `json:"name"`
 
-	Statuses []Status `gorm:"foreignKey:StatusTypeID"`
+	Statuses []Status `gorm:"foreignKey:StatusTypeID" json:"statuses,omitempty"`
 }

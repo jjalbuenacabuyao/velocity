@@ -11,8 +11,6 @@ import (
 	"gorm.io/gorm"
 )
 
-var ErrCurrentUserNotFound = errors.New("current user not found in request context")
-
 func GetUserByID(ctx context.Context, id uuid.UUID) (models.User, error) {
 	user, err := gorm.G[models.User](database.DB).Where("id = ?", id).First(ctx)
 	if err != nil {
@@ -34,7 +32,7 @@ func GetUserByEmail(ctx context.Context, email string) (models.User, error) {
 func GetCurrentUser(ctx context.Context) (models.User, error) {
 	email, ok := ctx.Value(middleware.SupabaseEmailContextKey).(string)
 	if !ok || email == "" {
-		return models.User{}, ErrCurrentUserNotFound
+		return models.User{}, errors.New("current user not found")
 	}
 
 	user, err := GetUserByEmail(ctx, email)

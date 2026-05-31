@@ -8,16 +8,16 @@ import (
 
 type Sprint struct {
 	Base
-	Title       string
-	Description string
-	StartDate   time.Time
-	EndDate     time.Time
+	Title       string    `json:"title"`
+	Description string    `json:"description"`
+	StartDate   time.Time `json:"startDate"`
+	EndDate     time.Time `json:"endDate"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid"`
-	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"workspace,omitempty"`
 
-	SprintStatusID uuid.UUID    `gorm:"type:uuid"`
-	SprintStatus   SprintStatus `gorm:"foreignKey:SprintStatusID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	SprintStatusID uuid.UUID    `gorm:"type:uuid" json:"sprintStatusId"`
+	SprintStatus   SprintStatus `gorm:"foreignKey:SprintStatusID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"sprintStatus,omitempty"`
 
-	Issues []Issue `gorm:"foreignKey:SprintID"`
+	Issues []Issue `gorm:"foreignKey:SprintID" json:"issues,omitempty"`
 }

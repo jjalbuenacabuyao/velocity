@@ -4,11 +4,11 @@ import "github.com/google/uuid"
 
 type PriorityLevel struct {
 	Base
-	Name  string
-	Order string
+	Name  string `json:"name"`
+	Order string `json:"order"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid"`
-	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"workspace,omitempty"`
 
-	Issues []Issue `gorm:"foreignKey:PriorityLevelID"`
+	Issues []Issue `gorm:"foreignKey:PriorityLevelID" json:"issues,omitempty"`
 }

@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"os"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/jjalbuenacabuyao/velocity/api"
@@ -22,9 +23,13 @@ func main() {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
-	jwtSecret := os.Getenv("SUPABASE_JWT_SECRET")
-	if jwtSecret == "" {
-		log.Fatal("SUPABASE_JWT_SECRET is required")
+	jwksURL := os.Getenv("SUPABASE_JWKS_URL")
+	if jwksURL == "" {
+		supabaseURL := strings.TrimRight(os.Getenv("SUPABASE_URL"), "/")
+		if supabaseURL == "" {
+			log.Fatal("SUPABASE_URL or SUPABASE_JWKS_URL is required")
+		}
+		jwksURL = supabaseURL + "/auth/v1/.well-known/jwks.json"
 	}
 
 	r := gin.Default()
@@ -37,11 +42,22 @@ func main() {
 	}
 
 	private := r.Group("/api")
-	private.Use(middleware.SupabaseAuth(jwtSecret))
+	private.Use(middleware.SupabaseAuth(jwksURL))
 	{
+		me := private.Group("/me")
+		{
+			me.GET("", api.GetCurrentUser)
+			me.GET("/workspaces", api.GetCurrentUserWorkspaces)
+		}
+
 		users := private.Group("/users")
 		{
 			users.GET("/:id", api.GetUserByID)
+		}
+
+		workspaces := private.Group("/workspaces")
+		{
+			workspaces.POST("", api.CreateWorkspace)
 		}
 	}
 

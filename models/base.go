@@ -8,11 +8,11 @@ import (
 )
 
 type Base struct {
-	ID          uuid.UUID `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
-	CreatedAt   time.Time
-	UpdatedAt   time.Time
-	DeletedAt   gorm.DeletedAt `gorm:"index"`
-	CreatedByID uuid.UUID      `gorm:"type:uuid"`
+	ID          uuid.UUID      `gorm:"type:uuid;primaryKey;default:gen_random_uuid()" json:"id"`
+	CreatedAt   time.Time      `json:"createdAt"`
+	UpdatedAt   time.Time      `json:"updatedAt"`
+	DeletedAt   gorm.DeletedAt `gorm:"index" json:"deletedAt"`
+	CreatedByID uuid.UUID      `gorm:"type:uuid" json:"createdById"`
 }
 
 func (b *Base) BeforeCreate(tx *gorm.DB) (err error) {

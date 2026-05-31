@@ -4,11 +4,11 @@ import "github.com/google/uuid"
 
 type Project struct {
 	Base
-	Name        string
-	Description string
+	Name        string `json:"name"`
+	Description string `json:"description"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid"`
-	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"workspace,omitempty"`
 
-	Issues []Issue `gorm:"foreignKey:ProjectID"`
+	Issues []Issue `gorm:"foreignKey:ProjectID" json:"issues,omitempty"`
 }

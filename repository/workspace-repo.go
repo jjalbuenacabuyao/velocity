@@ -6,9 +6,10 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/models"
+	"gorm.io/gorm"
 )
 
-func GetWorkspaceByMemberID(ctx context.Context, userID uuid.UUID) ([]models.Workspace, error) {
+func GetWorkspacesByMemberID(ctx context.Context, userID uuid.UUID) ([]models.Workspace, error) {
 	var workspaces []models.Workspace
 
 	err := database.DB.WithContext(ctx).
@@ -22,4 +23,16 @@ func GetWorkspaceByMemberID(ctx context.Context, userID uuid.UUID) ([]models.Wor
 	}
 
 	return workspaces, nil
+}
+
+func CreateWorkspace(ctx context.Context, workspace models.Workspace, creator models.User) (models.Workspace, error) {
+	workspace.Members = append(workspace.Members, creator)
+	workspace.CreatedByID = creator.ID
+
+	err := gorm.G[models.Workspace](database.DB).Create(ctx, &workspace)
+	if err != nil {
+		return models.Workspace{}, err
+	}
+
+	return workspace, nil
 }

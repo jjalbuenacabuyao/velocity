@@ -2,8 +2,17 @@ package middleware
 
 import (
 	"context"
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"math/big"
 	"net/http"
 	"strings"
+	"sync"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -20,7 +29,30 @@ const (
 	SupabaseEmailContextKey  = SupabaseEmailKey
 )
 
-func SupabaseAuth(jwtSecret string) gin.HandlerFunc {
+type jwksKeySet struct {
+	url       string
+	client    *http.Client
+	mu        sync.RWMutex
+	keys      map[string]*ecdsa.PublicKey
+	expiresAt time.Time
+}
+
+type jwksResponse struct {
+	Keys []jwk `json:"keys"`
+}
+
+type jwk struct {
+	Kty string `json:"kty"`
+	Kid string `json:"kid"`
+	Alg string `json:"alg"`
+	Crv string `json:"crv"`
+	X   string `json:"x"`
+	Y   string `json:"y"`
+}
+
+func SupabaseAuth(jwksURL string) gin.HandlerFunc {
+	keySet := newJWKSKeySet(jwksURL)
+
 	return func(c *gin.Context) {
 		authHeader := c.GetHeader("Authorization")
 		if authHeader == "" {
@@ -35,13 +67,9 @@ func SupabaseAuth(jwtSecret string) gin.HandlerFunc {
 		}
 
 		claims := jwt.MapClaims{}
-		token, err := jwt.ParseWithClaims(tokenString, claims, func(token *jwt.Token) (any, error) {
-			if token.Method.Alg() != jwt.SigningMethodHS256.Alg() {
-				return nil, jwt.ErrTokenSignatureInvalid
-			}
-
-			return []byte(jwtSecret), nil
-		})
+		token, err := jwt.ParseWithClaims(tokenString, claims, keySet.keyFunc, jwt.WithValidMethods([]string{
+			jwt.SigningMethodES256.Alg(),
+		}), jwt.WithExpirationRequired())
 		if err != nil || !token.Valid {
 			abortUnauthorized(c, "Invalid or expired token")
 			return
@@ -63,6 +91,126 @@ func SupabaseAuth(jwtSecret string) gin.HandlerFunc {
 
 		c.Next()
 	}
+}
+
+func newJWKSKeySet(jwksURL string) *jwksKeySet {
+	return &jwksKeySet{
+		url: jwksURL,
+		client: &http.Client{
+			Timeout: 5 * time.Second,
+		},
+	}
+}
+
+func (s *jwksKeySet) keyFunc(token *jwt.Token) (any, error) {
+	if token.Method.Alg() != jwt.SigningMethodES256.Alg() {
+		return nil, jwt.ErrTokenSignatureInvalid
+	}
+
+	kid, ok := token.Header["kid"].(string)
+	if !ok || kid == "" {
+		return nil, errors.New("missing token key id")
+	}
+
+	key, ok := s.keyByID(kid)
+	if ok {
+		return key, nil
+	}
+
+	if err := s.refresh(); err != nil {
+		return nil, err
+	}
+
+	key, ok = s.keyByID(kid)
+	if !ok {
+		return nil, fmt.Errorf("jwks key %q not found", kid)
+	}
+
+	return key, nil
+}
+
+func (s *jwksKeySet) keyByID(kid string) (*ecdsa.PublicKey, bool) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+
+	if time.Now().After(s.expiresAt) {
+		return nil, false
+	}
+
+	key, ok := s.keys[kid]
+	return key, ok
+}
+
+func (s *jwksKeySet) refresh() error {
+	req, err := http.NewRequest(http.MethodGet, s.url, nil)
+	if err != nil {
+		return err
+	}
+
+	resp, err := s.client.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("jwks request failed with status %s", resp.Status)
+	}
+
+	var payload jwksResponse
+	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+		return err
+	}
+
+	keys := make(map[string]*ecdsa.PublicKey, len(payload.Keys))
+	for _, rawKey := range payload.Keys {
+		key, err := parseES256PublicKey(rawKey)
+		if err != nil {
+			continue
+		}
+		keys[rawKey.Kid] = key
+	}
+	if len(keys) == 0 {
+		return errors.New("jwks did not contain any usable ES256 keys")
+	}
+
+	s.mu.Lock()
+	s.keys = keys
+	s.expiresAt = time.Now().Add(10 * time.Minute)
+	s.mu.Unlock()
+
+	return nil
+}
+
+func parseES256PublicKey(rawKey jwk) (*ecdsa.PublicKey, error) {
+	if rawKey.Kty != "EC" || rawKey.Crv != "P-256" || rawKey.Kid == "" {
+		return nil, errors.New("not an ES256 key")
+	}
+	if rawKey.Alg != "" && rawKey.Alg != jwt.SigningMethodES256.Alg() {
+		return nil, errors.New("unexpected key algorithm")
+	}
+
+	xBytes, err := base64.RawURLEncoding.DecodeString(rawKey.X)
+	if err != nil {
+		return nil, err
+	}
+	yBytes, err := base64.RawURLEncoding.DecodeString(rawKey.Y)
+	if err != nil {
+		return nil, err
+	}
+
+	x := new(big.Int).SetBytes(xBytes)
+	y := new(big.Int).SetBytes(yBytes)
+	curve := elliptic.P256()
+	if !curve.IsOnCurve(x, y) {
+		return nil, errors.New("public key is not on P-256 curve")
+	}
+
+	return &ecdsa.PublicKey{
+		Curve: curve,
+		X:     x,
+		Y:     y,
+	}, nil
 }
 
 func abortUnauthorized(c *gin.Context, message string) {

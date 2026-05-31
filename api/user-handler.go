@@ -10,6 +10,16 @@ import (
 	"gorm.io/gorm"
 )
 
+func GetCurrentUser(c *gin.Context) {
+	currentUser, err := repo.GetCurrentUser(c.Request.Context());
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
+		return
+	}
+
+	c.JSON(http.StatusOK, currentUser)
+}
+
 func GetUserByID(c *gin.Context) {
 	idStr := c.Param("id")
 	id, err := uuid.Parse(idStr)
