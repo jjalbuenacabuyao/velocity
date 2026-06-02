@@ -57,6 +57,9 @@ func main() {
 
 		workspaces := private.Group("/workspaces")
 		{
+			workspaces.GET("/:workspaceID/priority-levels", api.GetPriorityLevelsByWorkspaceID)
+			workspaces.GET("/:workspaceID/statuses", api.GetStatusesByWorkspaceID)
+			workspaces.GET("/:workspaceID/members", api.GetMembersByWorkspaceID)
 			workspaces.POST("", api.CreateWorkspace)
 		}
 	}

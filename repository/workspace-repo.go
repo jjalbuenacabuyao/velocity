@@ -19,10 +19,26 @@ func GetWorkspacesByMemberID(ctx context.Context, userID uuid.UUID) ([]models.Wo
 		Find(&workspaces).Error
 
 	if err != nil {
-		return nil, err
+		return []models.Workspace{}, err
 	}
 
 	return workspaces, nil
+}
+
+func GetMembersByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.User, error) {
+	var members []models.User
+
+	err := database.DB.WithContext(ctx).
+		Model(&models.User{}).
+		Joins("JOIN workspace_user ON workspace_user.user_id = users.id").
+		Where("workspace_user.workspace_id = ?", wID).
+		Find(&members).Error
+
+	if err != nil {
+		return []models.User{}, err
+	}
+
+	return members, nil
 }
 
 func CreateWorkspace(ctx context.Context, workspace models.Workspace, creator models.User) (models.Workspace, error) {

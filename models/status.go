@@ -8,10 +8,10 @@ type Status struct {
 	Order string `json:"order"`
 
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
-	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"workspace,omitempty"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	StatusTypeID uuid.UUID  `gorm:"type:uuid" json:"statusTypeId"`
-	StatusType   StatusType `gorm:"foreignKey:StatusTypeID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"statusType,omitempty"`
+	StatusType   StatusType `gorm:"foreignKey:StatusTypeID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	Issues []Issue `gorm:"foreignKey:StatusID" json:"issues,omitempty"`
 }
