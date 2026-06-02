@@ -1,0 +1,810 @@
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  effect,
+  input,
+  model,
+  OnDestroy,
+  output,
+  signal,
+  ViewEncapsulation,
+  viewChild,
+} from '@angular/core';
+import type { FormValueControl, ValidationError } from '@angular/forms/signals';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideALargeSmall,
+  lucideBold,
+  lucideChevronDown,
+  lucideHeading1,
+  lucideHeading2,
+  lucideHeading3,
+  lucideHeading4,
+  lucideItalic,
+  lucideLink,
+  lucideList,
+  lucideListOrdered,
+  lucideStrikethrough,
+  lucideUnderline,
+} from '@ng-icons/lucide';
+import { MenuBar, MenuItem } from '@angular/aria/menu';
+import { Toolbar, ToolbarWidget } from '@angular/aria/toolbar';
+import { HlmButton } from '@spartan-ng/helm/button';
+
+type EditorCommand = 'bold' | 'italic' | 'underline' | 'strikeThrough';
+type BlockType = 'p' | 'h1' | 'h2' | 'h3' | 'h4';
+type ListType = 'ul' | 'ol';
+type NormalizeMode = 'editing' | 'output';
+type ActiveState = keyof ActiveStates;
+
+type ActiveStates = {
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  strikeThrough: boolean;
+  orderedList: boolean;
+  unorderedList: boolean;
+  link: boolean;
+};
+
+type FloatingMenuPosition = {
+  top: number;
+  left: number;
+  transform: string;
+};
+
+@Component({
+  selector: 'vel-editor',
+  imports: [HlmButton, MenuBar, MenuItem, NgIcon, Toolbar, ToolbarWidget],
+  templateUrl: './editor.html',
+  styleUrl: './editor.css',
+  viewProviders: [
+    provideIcons({
+      lucideBold,
+      lucideChevronDown,
+      lucideHeading1,
+      lucideHeading2,
+      lucideHeading3,
+      lucideHeading4,
+      lucideItalic,
+      lucideLink,
+      lucideList,
+      lucideListOrdered,
+      lucideStrikethrough,
+      lucideALargeSmall,
+      lucideUnderline,
+    }),
+  ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class Editor implements FormValueControl<string>, AfterViewInit, OnDestroy {
+  readonly placeholder = input('Write something...');
+  readonly value = model('');
+  readonly touched = model(false);
+  readonly dirty = input(false);
+  readonly disabled = input(false);
+  readonly invalid = input(false);
+  readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
+  readonly htmlChange = output<string>();
+
+  protected readonly selectionMenuOpen = signal(false);
+  protected readonly textMenuOpen = signal(false);
+  protected readonly listMenuOpen = signal(false);
+  protected readonly linkMenuOpen = signal(false);
+  protected readonly linkUrl = signal('');
+  protected readonly contentEmpty = signal(true);
+  protected readonly floatingPosition = signal<FloatingMenuPosition>({
+    top: 0,
+    left: 0,
+    transform: 'translateX(-50%)',
+  });
+  protected readonly activeBlockLabel = signal('Regular text');
+  protected readonly activeStates = signal({
+    bold: false,
+    italic: false,
+    underline: false,
+    strikeThrough: false,
+    orderedList: false,
+    unorderedList: false,
+    link: false,
+  });
+  protected readonly activeBlockIcon = computed(
+    () =>
+      this.textTypes.find((type) => type.label === this.activeBlockLabel())?.icon ??
+      'lucideALargeSmall',
+  );
+  protected readonly showInvalid = computed(() => this.invalid() && (this.dirty() || this.touched()));
+
+  protected readonly textTypes: readonly { value: BlockType; label: string; icon: string }[] = [
+    { value: 'p', label: 'Regular text', icon: 'lucideALargeSmall' },
+    { value: 'h1', label: 'Heading 1', icon: 'lucideHeading1' },
+    { value: 'h2', label: 'Heading 2', icon: 'lucideHeading2' },
+    { value: 'h3', label: 'Heading 3', icon: 'lucideHeading3' },
+    { value: 'h4', label: 'Heading 4', icon: 'lucideHeading4' },
+  ];
+
+  protected readonly listTypes: readonly { value: ListType; label: string; icon: string }[] = [
+    { value: 'ul', label: 'Bullet list', icon: 'lucideList' },
+    { value: 'ol', label: 'Number list', icon: 'lucideListOrdered' },
+  ];
+
+  private readonly editor = viewChild.required<ElementRef<HTMLDivElement>>('editor');
+  private readonly floatingMenu = viewChild<ElementRef<HTMLDivElement>>('floatingMenu');
+  private readonly linkInput = viewChild<ElementRef<HTMLInputElement>>('linkInput');
+  private savedRange: Range | null = null;
+  private readonly onSelectionChange = () => {
+    this.saveSelection();
+    this.updateActiveBlock();
+    this.refreshActiveStates();
+    this.updateSelectionMenu();
+  };
+
+  constructor() {
+    effect(() => {
+      const value = this.getEditableHtmlFromValue(this.value());
+      const editor = this.getEditorElement();
+
+      if (editor === document.activeElement) {
+        return;
+      }
+
+      if (editor && editor.innerHTML !== value) {
+        editor.innerHTML = value;
+        this.contentEmpty.set(this.isEditorEmpty(editor));
+      }
+    });
+  }
+
+  ngAfterViewInit(): void {
+    document.addEventListener('selectionchange', this.onSelectionChange);
+    this.refreshActiveStates();
+  }
+
+  ngOnDestroy(): void {
+    document.removeEventListener('selectionchange', this.onSelectionChange);
+  }
+
+  protected onEditorInput(): void {
+    this.clearEmptyEditor();
+    this.saveSelection();
+    this.emitHtml();
+    this.updateActiveBlock();
+    this.refreshActiveStates();
+  }
+
+  protected onEditorKeydown(event: KeyboardEvent): void {
+    if (event.key === 'Escape') {
+      this.closeMenus();
+      return;
+    }
+
+    if ((event.metaKey || event.ctrlKey) && !event.shiftKey) {
+      const key = event.key.toLowerCase();
+      if (key === 'b' || key === 'i' || key === 'u') {
+        event.preventDefault();
+        this.runCommand(key === 'b' ? 'bold' : key === 'i' ? 'italic' : 'underline');
+      }
+    }
+  }
+
+  protected onEditorSelectionChange(): void {
+    this.saveSelection();
+    this.updateActiveBlock();
+    this.refreshActiveStates();
+    this.updateSelectionMenu();
+  }
+
+  protected onEditorBlur(): void {
+    this.touched.set(true);
+    setTimeout(() => {
+      const activeElement = document.activeElement;
+      const editor = this.editor().nativeElement;
+      const menu = this.floatingMenu()?.nativeElement;
+
+      if (
+        activeElement &&
+        activeElement !== document.body &&
+        (editor.contains(activeElement) || menu?.contains(activeElement))
+      ) {
+        return;
+      }
+
+      this.closeMenus();
+    });
+  }
+
+  protected runCommand(command: EditorCommand): void {
+    this.restoreSelection();
+    document.execCommand(command);
+    this.afterFormatting();
+  }
+
+  protected setBlockType(type: BlockType): void {
+    this.restoreSelection();
+    if (!this.applyPartialBlockType(type)) {
+      document.execCommand('formatBlock', false, type);
+    }
+    this.textMenuOpen.set(false);
+    this.afterFormatting();
+  }
+
+  protected setListType(type: ListType): void {
+    this.restoreSelection();
+    document.execCommand(type === 'ul' ? 'insertUnorderedList' : 'insertOrderedList');
+    this.listMenuOpen.set(false);
+    this.afterFormatting();
+  }
+
+  protected createLink(): void {
+    const currentLink = this.findClosestLink();
+    this.linkUrl.set(currentLink?.getAttribute('href') ?? '');
+    this.linkMenuOpen.update((open) => !open);
+    this.textMenuOpen.set(false);
+    this.listMenuOpen.set(false);
+
+    if (this.linkMenuOpen()) {
+      setTimeout(() => this.linkInput()?.nativeElement.focus());
+    }
+  }
+
+  protected applyLink(): void {
+    this.restoreSelection();
+
+    const url = this.linkUrl().trim();
+    if (url.length === 0) {
+      document.execCommand('unlink');
+    } else {
+      document.execCommand('createLink', false, url);
+    }
+
+    this.linkMenuOpen.set(false);
+    this.afterFormatting();
+  }
+
+  protected cancelLink(): void {
+    this.linkMenuOpen.set(false);
+    this.focusEditor();
+  }
+
+  protected onFloatingMenuMouseDown(event: MouseEvent): void {
+    if (event.target instanceof HTMLElement && event.target.closest('.link-popover')) {
+      return;
+    }
+
+    event.preventDefault();
+  }
+
+  protected onFloatingMenuKeydown(event: KeyboardEvent): void {
+    if (event.target instanceof HTMLInputElement) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        this.cancelLink();
+      }
+      return;
+    }
+
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeMenus();
+      this.focusEditor();
+      return;
+    }
+
+    const handledKeys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
+    if (!handledKeys.includes(event.key)) {
+      return;
+    }
+
+    event.preventDefault();
+    this.focusMenuItem(event.key);
+  }
+
+  protected toggleTextMenu(): void {
+    this.textMenuOpen.update((open) => !open);
+    this.listMenuOpen.set(false);
+    this.linkMenuOpen.set(false);
+
+    if (this.textMenuOpen()) {
+      setTimeout(() => this.focusFirstMenuItem('.text-submenu'));
+    }
+  }
+
+  protected toggleListMenu(): void {
+    this.listMenuOpen.update((open) => !open);
+    this.textMenuOpen.set(false);
+    this.linkMenuOpen.set(false);
+
+    if (this.listMenuOpen()) {
+      setTimeout(() => this.focusFirstMenuItem('.list-submenu'));
+    }
+  }
+
+  protected closeNestedMenus(): void {
+    this.textMenuOpen.set(false);
+    this.listMenuOpen.set(false);
+    this.linkMenuOpen.set(false);
+  }
+
+  protected isActive(action: ActiveState): boolean {
+    return this.activeStates()[action];
+  }
+
+  private afterFormatting(): void {
+    this.emitHtml();
+    this.saveSelection();
+    this.updateActiveBlock();
+    this.refreshActiveStates();
+    this.closeMenus();
+    this.focusEditor();
+  }
+
+  private emitHtml(): void {
+    const html = this.getNormalizedHtml();
+    this.value.set(html);
+    this.htmlChange.emit(html);
+  }
+
+  private saveSelection(): void {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    if (!this.editor().nativeElement.contains(range.commonAncestorContainer)) {
+      return;
+    }
+
+    this.savedRange = range.cloneRange();
+  }
+
+  private restoreSelection(): void {
+    if (!this.savedRange) {
+      return;
+    }
+
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(this.savedRange);
+  }
+
+  private updateSelectionMenu(): void {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+      this.selectionMenuOpen.set(false);
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    if (!this.editor().nativeElement.contains(range.commonAncestorContainer)) {
+      this.selectionMenuOpen.set(false);
+      return;
+    }
+
+    const rect = range.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) {
+      this.selectionMenuOpen.set(false);
+      return;
+    }
+
+    this.floatingPosition.set(this.getSelectionFloatingPosition(rect));
+    this.selectionMenuOpen.set(true);
+  }
+
+  private getSelectionFloatingPosition(rect: DOMRect): FloatingMenuPosition {
+    const estimatedMenuWidth = 284;
+    const viewportPadding = 8;
+    const preferredLeft = rect.left + rect.width / 2;
+    const minLeft = viewportPadding + estimatedMenuWidth / 2;
+    const maxLeft = window.innerWidth - viewportPadding - estimatedMenuWidth / 2;
+    const left = Math.min(Math.max(preferredLeft, minLeft), maxLeft);
+    const hasRoomAbove = rect.top >= 52;
+    const top = hasRoomAbove ? rect.top - 48 : rect.bottom + 8;
+
+    return {
+      top,
+      left,
+      transform: 'translateX(-50%)',
+    };
+  }
+
+  private focusFirstMenuItem(containerSelector?: string): void {
+    const menu = this.floatingMenu()?.nativeElement;
+    const container = containerSelector ? menu?.querySelector(containerSelector) : menu;
+    const item = container?.querySelector<HTMLElement>(this.getMenuItemSelector());
+    item?.focus();
+  }
+
+  private focusMenuItem(key: string): void {
+    const menu = this.floatingMenu()?.nativeElement;
+    if (!menu) {
+      return;
+    }
+
+    const activeContainer = this.getActiveMenuContainer(menu);
+    const items = Array.from(
+      activeContainer.querySelectorAll<HTMLElement>(this.getMenuItemSelector()),
+    );
+
+    if (items.length === 0) {
+      return;
+    }
+
+    const activeElement = document.activeElement;
+    const activeIndex = activeElement instanceof HTMLElement ? items.indexOf(activeElement) : -1;
+
+    const nextIndex =
+      key === 'Home'
+        ? 0
+        : key === 'End'
+          ? items.length - 1
+          : key === 'ArrowUp' || key === 'ArrowLeft'
+            ? (activeIndex - 1 + items.length) % items.length
+            : (activeIndex + 1) % items.length;
+
+    items[nextIndex]?.focus();
+  }
+
+  private getActiveMenuContainer(menu: HTMLElement): HTMLElement {
+    const activeElement = document.activeElement;
+    const submenu = activeElement instanceof HTMLElement ? activeElement.closest('.submenu') : null;
+    const menubar =
+      activeElement instanceof HTMLElement ? activeElement.closest('.floating-menubar') : null;
+
+    return (submenu ?? menubar ?? menu) as HTMLElement;
+  }
+
+  private getMenuItemSelector(): string {
+    return 'button:not(:disabled):not([aria-disabled="true"])';
+  }
+
+  private refreshActiveStates(): void {
+    const selection = window.getSelection();
+    const isInsideEditor = !!selection && this.isSelectionInsideEditor(selection);
+
+    if (!isInsideEditor) {
+      this.activeStates.set({
+        bold: false,
+        italic: false,
+        underline: false,
+        strikeThrough: false,
+        orderedList: false,
+        unorderedList: false,
+        link: false,
+      });
+      return;
+    }
+
+    this.activeStates.set({
+      bold: this.queryCommandState('bold'),
+      italic: this.queryCommandState('italic'),
+      underline: this.queryCommandState('underline'),
+      strikeThrough: this.queryCommandState('strikeThrough'),
+      orderedList: this.queryCommandState('insertOrderedList'),
+      unorderedList: this.queryCommandState('insertUnorderedList'),
+      link: !!this.findClosestLink(),
+    });
+  }
+
+  private queryCommandState(command: string): boolean {
+    try {
+      return document.queryCommandState(command);
+    } catch {
+      return false;
+    }
+  }
+
+  private isSelectionInsideEditor(selection: Selection): boolean {
+    const editor = this.editor().nativeElement;
+    return (
+      !!selection.anchorNode &&
+      !!selection.focusNode &&
+      editor.contains(selection.anchorNode) &&
+      editor.contains(selection.focusNode)
+    );
+  }
+
+  private applyPartialBlockType(type: BlockType): boolean {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+      return false;
+    }
+
+    const range = selection.getRangeAt(0);
+    const startBlock = this.getBlockAncestor(range.startContainer);
+    const endBlock = this.getBlockAncestor(range.endContainer);
+
+    if (!startBlock || !endBlock || startBlock !== endBlock || startBlock.tagName === 'LI') {
+      return false;
+    }
+
+    if (this.selectionCoversWholeBlock(range, startBlock)) {
+      return false;
+    }
+
+    const parent = startBlock.parentNode;
+    if (!parent) {
+      return false;
+    }
+
+    const beforeRange = document.createRange();
+    beforeRange.selectNodeContents(startBlock);
+    beforeRange.setEnd(range.startContainer, range.startOffset);
+
+    const afterRange = document.createRange();
+    afterRange.selectNodeContents(startBlock);
+    afterRange.setStart(range.endContainer, range.endOffset);
+
+    const beforeFragment = beforeRange.cloneContents();
+    const selectedFragment = range.cloneContents();
+    const afterFragment = afterRange.cloneContents();
+    const originalType = startBlock.tagName.toLowerCase() as BlockType;
+
+    this.insertFragmentBlock(parent, startBlock, originalType, beforeFragment);
+    const selectedBlock = this.insertFragmentBlock(parent, startBlock, type, selectedFragment);
+    this.insertFragmentBlock(parent, startBlock, originalType, afterFragment);
+    startBlock.remove();
+
+    this.selectNodeContents(selectedBlock);
+    return true;
+  }
+
+  private getBlockAncestor(node: Node): HTMLElement | null {
+    let current: Node | null = node;
+    while (current && current !== this.editor().nativeElement) {
+      if (current instanceof HTMLElement && /^(P|H1|H2|H3|H4|LI)$/.test(current.tagName)) {
+        return current;
+      }
+      current = current.parentNode;
+    }
+
+    return null;
+  }
+
+  private selectionCoversWholeBlock(range: Range, block: HTMLElement): boolean {
+    const blockRange = document.createRange();
+    blockRange.selectNodeContents(block);
+
+    return (
+      range.compareBoundaryPoints(Range.START_TO_START, blockRange) <= 0 &&
+      range.compareBoundaryPoints(Range.END_TO_END, blockRange) >= 0
+    );
+  }
+
+  private insertFragmentBlock(
+    parent: Node,
+    referenceNode: Node,
+    type: BlockType,
+    fragment: DocumentFragment,
+  ): HTMLElement {
+    const block = document.createElement(type);
+    block.appendChild(fragment);
+
+    if (!this.isEditorEmpty(block)) {
+      parent.insertBefore(block, referenceNode);
+    }
+
+    return block;
+  }
+
+  private selectNodeContents(node: Node): void {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    this.savedRange = range.cloneRange();
+  }
+
+  private updateActiveBlock(): void {
+    const block = this.getCurrentBlock();
+    const tagName = block?.tagName.toLowerCase() as BlockType | undefined;
+    const type = this.textTypes.find((item) => item.value === tagName);
+    this.activeBlockLabel.set(type?.label ?? 'Regular text');
+  }
+
+  private getCurrentBlock(): HTMLElement | null {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return null;
+    }
+
+    let node: Node | null = selection.getRangeAt(0).startContainer;
+    while (node && node !== this.editor().nativeElement) {
+      if (node instanceof HTMLElement && /^(P|H1|H2|H3|H4|LI)$/.test(node.tagName)) {
+        return node;
+      }
+      node = node.parentNode;
+    }
+
+    return null;
+  }
+
+  private findClosestLink(): HTMLAnchorElement | null {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return null;
+    }
+
+    const parent =
+      selection.anchorNode instanceof HTMLElement
+        ? selection.anchorNode
+        : selection.anchorNode?.parentElement;
+    return parent?.closest('a') ?? null;
+  }
+
+  private closeMenus(): void {
+    this.selectionMenuOpen.set(false);
+    this.closeNestedMenus();
+  }
+
+  private focusEditor(): void {
+    this.editor().nativeElement.focus();
+  }
+
+  private clearEmptyEditor(): void {
+    const editor = this.editor().nativeElement;
+    const isEmpty = this.isEditorEmpty(editor);
+    this.contentEmpty.set(isEmpty);
+
+    if (isEmpty && editor.innerHTML !== '') {
+      editor.innerHTML = '';
+    }
+  }
+
+  private getNormalizedHtml(): string {
+    const editor = this.editor().nativeElement;
+    const isEmpty = this.isEditorEmpty(editor);
+    this.contentEmpty.set(isEmpty);
+
+    if (isEmpty) {
+      return '';
+    }
+
+    const clone = editor.cloneNode(true) as HTMLDivElement;
+    const normalized = this.normalizeTopLevelNodes(clone, 'output');
+    return `<div class="editor">${normalized.innerHTML}</div>`;
+  }
+
+  private getEditableHtmlFromValue(value: string): string {
+    const template = document.createElement('template');
+    template.innerHTML = value.trim();
+    const wrappedEditor = template.content.querySelector('div.editor');
+    const editable = document.createElement('div');
+
+    if (wrappedEditor) {
+      editable.innerHTML = wrappedEditor.innerHTML;
+    } else {
+      editable.innerHTML = value;
+    }
+
+    return this.normalizeTopLevelNodes(editable, 'editing').innerHTML;
+  }
+
+  private normalizeTopLevelNodes(source: HTMLElement, mode: NormalizeMode): HTMLDivElement {
+    const normalized = document.createElement('div');
+    let paragraph = document.createElement('p');
+    let hasParagraphContent = false;
+
+    const getParagraph = () => {
+      hasParagraphContent = true;
+      return paragraph;
+    };
+
+    const flushParagraph = () => {
+      if (!hasParagraphContent) {
+        return;
+      }
+
+      if (!this.isEditorEmpty(paragraph)) {
+        normalized.appendChild(paragraph);
+      }
+
+      paragraph = document.createElement('p');
+      hasParagraphContent = false;
+    };
+
+    for (const node of Array.from(source.childNodes)) {
+      if (this.isIgnorableNode(node)) {
+        continue;
+      }
+
+      if (node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length === 0) {
+        if (hasParagraphContent) {
+          paragraph.appendChild(node);
+        }
+        continue;
+      }
+
+      if (node instanceof HTMLElement && this.isBlockElement(node)) {
+        flushParagraph();
+        this.appendNormalizedBlock(normalized, node, mode);
+        continue;
+      }
+
+      if (node instanceof HTMLDivElement) {
+        flushParagraph();
+        if (mode === 'editing' && this.isEditorEmpty(node)) {
+          normalized.appendChild(this.createEmptyParagraph());
+          continue;
+        }
+
+        const nested = this.normalizeTopLevelNodes(node, mode);
+        normalized.append(...Array.from(nested.childNodes));
+        continue;
+      }
+
+      getParagraph().appendChild(node);
+    }
+
+    flushParagraph();
+    return normalized;
+  }
+
+  private appendNormalizedBlock(
+    parent: HTMLElement,
+    block: HTMLElement,
+    mode: NormalizeMode,
+  ): void {
+    if (block instanceof HTMLUListElement || block instanceof HTMLOListElement) {
+      if (mode === 'output') {
+        this.removeEmptyListItems(block);
+      }
+
+      if (block.querySelector('li')) {
+        parent.appendChild(block);
+      }
+      return;
+    }
+
+    if (!this.isEditorEmpty(block)) {
+      parent.appendChild(block);
+      return;
+    }
+
+    if (mode === 'editing') {
+      parent.appendChild(this.createEmptyParagraph());
+    }
+  }
+
+  private createEmptyParagraph(): HTMLParagraphElement {
+    const paragraph = document.createElement('p');
+    paragraph.appendChild(document.createElement('br'));
+    return paragraph;
+  }
+
+  private removeEmptyListItems(list: HTMLUListElement | HTMLOListElement): void {
+    for (const item of Array.from(list.querySelectorAll('li'))) {
+      if (this.isEditorEmpty(item)) {
+        item.remove();
+      }
+    }
+  }
+
+  private isBlockElement(element: HTMLElement): boolean {
+    return /^(P|H1|H2|H3|H4|UL|OL)$/.test(element.tagName);
+  }
+
+  private isIgnorableNode(node: Node): boolean {
+    return node instanceof HTMLBRElement && !node.nextSibling && !node.previousSibling;
+  }
+
+  private isEditorEmpty(element: HTMLElement): boolean {
+    const hasText = (element.textContent ?? '').trim().length > 0;
+    const hasMedia = element.querySelector('img, video, iframe, svg, canvas') !== null;
+
+    return !hasText && !hasMedia;
+  }
+
+  private getEditorElement(): HTMLDivElement | null {
+    try {
+      return this.editor().nativeElement;
+    } catch {
+      return null;
+    }
+  }
+}

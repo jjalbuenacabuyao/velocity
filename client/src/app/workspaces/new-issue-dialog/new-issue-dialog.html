@@ -1,0 +1,62 @@
+<hlm-dialog>
+  <hlm-dialog-content 
+    *hlmDialogPortal="let ctx"
+     class="flex flex-col max-h-[80dvh] min-w-2xl"
+  >
+    <hlm-dialog-header class="shrink">
+      <h3 hlmDialogTitle>New issue</h3>
+    </hlm-dialog-header>
+    <form
+      id="new-issue-form"
+      class="grow min-h-0 overflow-y-auto p-1"
+      [formRoot]="newIssueForm"
+    >
+      <hlm-field-group>
+        <hlm-field>
+          <label hlmLabel for="title">Title</label>
+          <textarea
+            hlmTextarea
+            id="title"
+            class="field-sizing-content min-h-0 resize-none"
+            [formField]="newIssueForm.title"
+          ></textarea>
+          @if (newIssueForm.title().invalid() && (newIssueForm.title().dirty() || newIssueForm.title().touched())) {
+            @for (error of newIssueForm.title().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </hlm-field>
+        <hlm-field>
+          <label hlmLabel for="description">Description</label>
+          <vel-editor 
+            placeholder="Describe the issue"
+            [formField]="newIssueForm.description"
+          />
+          <hlm-field-description>Highlight the text to toggle formatting</hlm-field-description>
+          @if (newIssueForm.description().invalid() && (newIssueForm.description().dirty() || newIssueForm.description().touched())) {
+            @for (error of newIssueForm.description().errors(); track error) {
+              <hlm-field-error forceShow>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </hlm-field>
+        <vel-status-selection />
+      </hlm-field-group>
+    </form>
+
+    <hlm-dialog-footer class="shrink">
+      <button
+        hlmBtn
+        hlmDialogClose
+        variant="outline" 
+        type="button"
+      >
+        Cancel
+      </button>
+      <button 
+        hlmBtn 
+        type="submit"
+        form="new-issue-form"
+      >Create issue</button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

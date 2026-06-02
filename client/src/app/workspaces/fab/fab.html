@@ -13,6 +13,7 @@
       <button 
         hlmDropdownMenuItem
         type="button"
+        (triggered)="issueDialog.open()"
       >
         Issue
         <hlm-dropdown-menu-shortcut>⌘I</hlm-dropdown-menu-shortcut>
@@ -29,4 +30,5 @@
   </hlm-dropdown-menu>
 </ng-template>
 
+<vel-new-issue-dialog #issueDialog />
 <vel-new-workspace-dialog #workspaceDialog />

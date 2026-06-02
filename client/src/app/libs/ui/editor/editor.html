@@ -1,0 +1,198 @@
+<div #editorShell class="editor-shell">
+  <div
+    #editor
+    class="editor"
+    contenteditable="true"
+    role="textbox"
+    aria-multiline="true"
+    spellcheck="true"
+    [class.editor-invalid]="showInvalid()"
+    [attr.aria-invalid]="showInvalid()"
+    [attr.aria-placeholder]="placeholder()"
+    [attr.contenteditable]="disabled() ? 'false' : 'true'"
+    [attr.data-placeholder]="placeholder()"
+    [attr.data-empty]="contentEmpty() ? '' : null"
+    (input)="onEditorInput()"
+    (keyup)="onEditorSelectionChange()"
+    (mouseup)="onEditorSelectionChange()"
+    (keydown)="onEditorKeydown($event)"
+    (blur)="onEditorBlur()"
+  ></div>
+
+  @if (selectionMenuOpen()) {
+    <div
+      #floatingMenu
+      class="floating-menu"
+      tabindex="-1"
+      [style.top.px]="floatingPosition().top"
+      [style.left.px]="floatingPosition().left"
+      [style.transform]="floatingPosition().transform"
+      (mousedown)="onFloatingMenuMouseDown($event)"
+      (keydown)="onFloatingMenuKeydown($event)"
+    >
+      <div ngToolbar class="floating-menubar" aria-label="Text formatting">
+        <button
+          ngToolbarWidget
+          hlmBtn
+          size="sm"
+          variant="ghost"
+          type="button"
+          value="text-type"
+          class="text-type-trigger"
+          aria-haspopup="menu"
+          [attr.aria-label]="'Text type: ' + activeBlockLabel()"
+          [attr.aria-expanded]="textMenuOpen()"
+          (click)="toggleTextMenu()"
+        >
+          <ng-icon [name]="activeBlockIcon()" />
+          <ng-icon name="lucideChevronDown" />
+        </button>
+
+        <span class="menu-divider" aria-hidden="true"></span>
+
+        <button
+          ngToolbarWidget
+          hlmBtn
+          size="icon-sm"
+          variant="ghost"
+          type="button"
+          value="bold"
+          aria-label="Bold"
+          [class.toolbar-button-active]="isActive('bold')"
+          [attr.aria-pressed]="isActive('bold')"
+          (click)="runCommand('bold')"
+        >
+          <ng-icon name="lucideBold" />
+        </button>
+        <button
+          ngToolbarWidget
+          hlmBtn
+          size="icon-sm"
+          variant="ghost"
+          type="button"
+          value="italic"
+          aria-label="Italic"
+          [class.toolbar-button-active]="isActive('italic')"
+          [attr.aria-pressed]="isActive('italic')"
+          (click)="runCommand('italic')"
+        >
+          <ng-icon name="lucideItalic" />
+        </button>
+        <button
+          ngToolbarWidget
+          hlmBtn
+          size="icon-sm"
+          variant="ghost"
+          type="button"
+          value="underline"
+          aria-label="Underline"
+          [class.toolbar-button-active]="isActive('underline')"
+          [attr.aria-pressed]="isActive('underline')"
+          (click)="runCommand('underline')"
+        >
+          <ng-icon name="lucideUnderline" />
+        </button>
+        <button
+          ngToolbarWidget
+          hlmBtn
+          size="icon-sm"
+          variant="ghost"
+          type="button"
+          value="strike-through"
+          aria-label="Strike-through"
+          [class.toolbar-button-active]="isActive('strikeThrough')"
+          [attr.aria-pressed]="isActive('strikeThrough')"
+          (click)="runCommand('strikeThrough')"
+        >
+          <ng-icon name="lucideStrikethrough" />
+        </button>
+        <button
+          ngToolbarWidget
+          hlmBtn
+          size="icon-sm"
+          variant="ghost"
+          type="button"
+          value="link"
+          aria-label="Link"
+          [class.toolbar-button-active]="isActive('link')"
+          [attr.aria-pressed]="isActive('link')"
+          [attr.aria-expanded]="linkMenuOpen()"
+          (click)="createLink()"
+        >
+          <ng-icon name="lucideLink" />
+        </button>
+
+        <span class="menu-divider" aria-hidden="true"></span>
+
+        <button
+          ngToolbarWidget
+          hlmBtn
+          size="sm"
+          variant="ghost"
+          type="button"
+          value="list-type"
+          class="list-type-trigger"
+          aria-haspopup="menu"
+          aria-label="List type"
+          [class.toolbar-button-active]="isActive('orderedList') || isActive('unorderedList')"
+          [attr.aria-pressed]="isActive('orderedList') || isActive('unorderedList')"
+          [attr.aria-expanded]="listMenuOpen()"
+          (click)="toggleListMenu()"
+        >
+          <ng-icon name="lucideList" />
+          <ng-icon name="lucideChevronDown" />
+        </button>
+      </div>
+
+      @if (textMenuOpen()) {
+        <div ngMenuBar class="submenu text-submenu" aria-label="Text type">
+          @for (type of textTypes; track type.value) {
+            <button
+              value="block-{{ type.value }}"
+              ngMenuItem
+              type="button"
+              class="submenu-item"
+              (click)="setBlockType(type.value)"
+            >
+              <ng-icon [name]="type.icon" />
+              <span>{{ type.label }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      @if (listMenuOpen()) {
+        <div ngMenuBar class="submenu list-submenu" aria-label="List type">
+          @for (list of listTypes; track list.value) {
+            <button
+              value="list-{{ list.value }}"
+              ngMenuItem
+              type="button"
+              class="submenu-item"
+              (click)="setListType(list.value)"
+            >
+              <ng-icon [name]="list.icon" />
+              <span>{{ list.label }}</span>
+            </button>
+          }
+        </div>
+      }
+
+      @if (linkMenuOpen()) {
+        <form class="link-popover" (submit)="$event.preventDefault(); applyLink()">
+          <input
+            #linkInput
+            type="url"
+            class="link-input"
+            placeholder="Paste a link"
+            autocomplete="off"
+            [value]="linkUrl()"
+            (input)="linkUrl.set($any($event.target).value)"
+            (keydown.escape)="cancelLink()"
+          />
+          <button hlmBtn size="sm" type="submit">Apply</button>
+        </form>
+      }
+    </div>
+  }
+</div>
