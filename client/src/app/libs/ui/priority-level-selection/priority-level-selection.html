@@ -1,0 +1,44 @@
+<hlm-field>
+  <label hlmFieldLabel for="priority-levels" class="sr-only">Priority Level</label>
+  <hlm-combobox
+    autoFocus="first-tabbable"
+    [(value)]="selectedPriority"
+  >
+    <hlm-combobox-trigger
+      buttonId="priority-levels"
+      class="justify-between font-normal h-7"
+      [hideIcon]="true"
+    >
+      <hlm-combobox-placeholder>
+        <ng-icon class="text-muted-foreground" [svg]="noPriorityIcon" />
+        <span class="text-xs">No priority</span>
+      </hlm-combobox-placeholder>
+      <ng-template let-value hlmComboboxValueTemplate>
+        <div class="flex items-center gap-1">
+          <ng-icon class="text-muted-foreground" [svg]="getIcon(value.icon)" />
+          <span class="text-xs">{{ value.name }}</span>
+        </div>
+      </ng-template>
+    </hlm-combobox-trigger>
+    <hlm-combobox-content *hlmComboboxPortal class="w-56">
+      <hlm-combobox-input 
+        showTrigger="false" 
+        placeholder="Search" 
+        showClear 
+      />
+      <hlm-combobox-empty>No priority levels found.</hlm-combobox-empty>
+      <div hlmComboboxList>
+        <hlm-combobox-item [value]="null">
+          <ng-icon class="text-muted-foreground" [svg]="noPriorityIcon" />
+          <span>No priority</span>
+        </hlm-combobox-item>
+        @for (priority of priorityLevels(); track priority.id) {
+          <hlm-combobox-item [value]="priority">
+            <ng-icon class="text-muted-foreground" [svg]="getIcon(priority.icon)" />
+            <span>{{ priority.name }}</span>
+          </hlm-combobox-item>
+        }
+      </div>
+    </hlm-combobox-content>
+  </hlm-combobox>
+</hlm-field>

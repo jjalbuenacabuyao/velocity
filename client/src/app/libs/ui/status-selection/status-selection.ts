@@ -34,7 +34,7 @@ export class StatusSelection {
   private statusTypeQueryService = inject(StatusTypeQuery);
   private activatedRoute = inject(ActivatedRoute);
 
-  readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
 
   readonly statusQuery = injectQuery(() => ({
     ...this.workspaceQuery.getWorkspaceStatuses(this.workspaceId!),

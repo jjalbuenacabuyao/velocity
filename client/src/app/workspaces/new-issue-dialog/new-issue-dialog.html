@@ -11,13 +11,14 @@
       class="grow min-h-0 overflow-y-auto p-1"
       [formRoot]="newIssueForm"
     >
-      <hlm-field-group>
+      <hlm-field-group class="gap-3">
         <hlm-field>
-          <label hlmLabel for="title">Title</label>
+          <label hlmLabel for="title" class="sr-only">Title</label>
           <textarea
             hlmTextarea
             id="title"
-            class="field-sizing-content min-h-0 resize-none"
+            class="field-sizing-content min-h-0 resize-none font-semibold"
+            placeholder="Issue title"
             [formField]="newIssueForm.title"
           ></textarea>
           @if (newIssueForm.title().invalid() && (newIssueForm.title().dirty() || newIssueForm.title().touched())) {
@@ -27,7 +28,7 @@
           }
         </hlm-field>
         <hlm-field>
-          <label hlmLabel for="description">Description</label>
+          <label hlmLabel for="description" class="sr-only">Description</label>
           <vel-editor 
             placeholder="Describe the issue"
             [formField]="newIssueForm.description"
@@ -39,7 +40,12 @@
             }
           }
         </hlm-field>
-        <vel-status-selection />
+        <div class="flex gap-2 items-center">
+          <vel-status-selection />
+          <vel-priority-level-selection />
+          <vel-assignee-selection />
+          <vel-date-selection label="Start date" />
+        </div>
       </hlm-field-group>
     </form>
 

@@ -4,4 +4,5 @@ export type PriorityLevel = Base & {
   name: string;
   order: string;
   workspaceId: string;
+  icon: string;
 }
