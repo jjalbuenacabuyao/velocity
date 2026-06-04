@@ -62,6 +62,11 @@ func main() {
 			workspaces.GET("/:workspaceID/members", api.GetMembersByWorkspaceID)
 			workspaces.POST("", api.CreateWorkspace)
 		}
+
+		statusTypes := private.Group("/status-types")
+		{
+			statusTypes.GET("", api.GetStatusTypes)
+		}
 	}
 
 	r.Run(":5101")
