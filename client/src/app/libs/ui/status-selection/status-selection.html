@@ -8,7 +8,7 @@
     >
       <ng-template let-value hlmComboboxValueTemplate>
         <div class="flex items-center gap-1">
-          <ng-icon [svg]="statusIcon" />
+          <ng-icon [svg]="getIcon(value.statusTypeId)" />
           <span class="text-xs">{{ value.name }}</span>
         </div>
       </ng-template>

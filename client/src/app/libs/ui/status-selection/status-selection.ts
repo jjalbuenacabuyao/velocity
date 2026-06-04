@@ -1,13 +1,25 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmLabel } from '@spartan-ng/helm/label';
-import { WorkspaceQuery } from '../../queries';
+import { StatusTypeQuery, WorkspaceQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { Status } from '../../types';
 import { NgIcon } from '@ng-icons/core';
-import { lucideCircleDashed } from '@ng-icons/lucide';
+import {
+  lucideBan,
+  lucideCircleCheck,
+  lucideCircleDashed,
+  lucideContrast,
+} from '@ng-icons/lucide';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
@@ -19,6 +31,7 @@ import { ActivatedRoute } from '@angular/router';
 })
 export class StatusSelection {
   private workspaceQuery = inject(WorkspaceQuery);
+  private statusTypeQueryService = inject(StatusTypeQuery);
   private activatedRoute = inject(ActivatedRoute);
 
   readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
@@ -26,10 +39,29 @@ export class StatusSelection {
   readonly statusQuery = injectQuery(() => ({
     ...this.workspaceQuery.getWorkspaceStatuses(this.workspaceId!),
   }));
-
   readonly statuses = this.statusQuery.data;
 
-  protected readonly statusIcon = lucideCircleDashed;
+  readonly statusTypeQuery = injectQuery(() => ({
+    ...this.statusTypeQueryService.get(),
+  }));
+  readonly statustypes = this.statusTypeQuery.data;
+  readonly statusIdMatching = computed(() => {
+    const types = this.statustypes();
+    if (!types) return null;
+
+    const backlogId = types.find((t) => t.name.toLocaleLowerCase() === 'backlog')?.id;
+    const doneId = types.find((t) => t.name.toLocaleLowerCase() === 'done')?.id;
+    const inProgressId = types.find((t) => t.name.toLocaleLowerCase() === 'in progress')?.id;
+    const cancelledId = types.find((t) => t.name.toLocaleLowerCase() === 'cancelled')?.id;
+
+    return {
+      backlog: backlogId,
+      inProgress: inProgressId,
+      done: doneId,
+      cancelled: cancelledId,
+    };
+  });
+
   readonly selectedStatus = signal<Status | null>(null);
 
   private setFirstStatusAsDefaultValue = effect(() => {
@@ -38,4 +70,22 @@ export class StatusSelection {
       this.selectedStatus.set(statuses[0]);
     }
   });
+
+  getIcon(statusTypeId: string) {
+    const matching = this.statusIdMatching();
+    if (!matching) return lucideCircleDashed;
+
+    switch (statusTypeId) {
+      case matching.backlog:
+        return lucideCircleDashed;
+      case matching.inProgress:
+        return lucideContrast;
+      case matching.done:
+        return lucideCircleCheck;
+      case matching.cancelled:
+        return lucideBan;
+      default:
+        return lucideCircleDashed;
+    }
+  }
 }
