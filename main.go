@@ -33,41 +33,48 @@ func main() {
 	}
 
 	r := gin.Default()
-	r.Use(gin.Logger())
-	r.Use(gin.Recovery())
 
 	public := r.Group("/api")
-	{
-		public.POST("/signup", api.Signup)
-	}
+	registerPublicRoutes(public)
 
 	private := r.Group("/api")
 	private.Use(middleware.SupabaseAuth(jwksURL))
-	{
-		me := private.Group("/me")
-		{
-			me.GET("", api.GetCurrentUser)
-			me.GET("/workspaces", api.GetCurrentUserWorkspaces)
-		}
-
-		users := private.Group("/users")
-		{
-			users.GET("/:id", api.GetUserByID)
-		}
-
-		workspaces := private.Group("/workspaces")
-		{
-			workspaces.GET("/:workspaceID/priority-levels", api.GetPriorityLevelsByWorkspaceID)
-			workspaces.GET("/:workspaceID/statuses", api.GetStatusesByWorkspaceID)
-			workspaces.GET("/:workspaceID/members", api.GetMembersByWorkspaceID)
-			workspaces.POST("", api.CreateWorkspace)
-		}
-
-		statusTypes := private.Group("/status-types")
-		{
-			statusTypes.GET("", api.GetStatusTypes)
-		}
-	}
+	registerPrivateRoutes(private)
 
 	r.Run(":5101")
+}
+
+func registerPublicRoutes(rg *gin.RouterGroup) {
+	rg.POST("/signup", api.Signup)
+}
+
+func registerPrivateRoutes(rg *gin.RouterGroup) {
+	registerMeRoutes(rg.Group("/me"))
+	registerUserRoutes(rg.Group("/users"))
+	registerWorkspaceRoutes(rg.Group("/workspaces"))
+	registerStatusTypeRoutes(rg.Group("/status-types"))
+}
+
+func registerMeRoutes(rg *gin.RouterGroup) {
+	rg.GET("", api.GetCurrentUser)
+	rg.GET("/workspaces", api.GetCurrentUserWorkspaces)
+}
+
+func registerUserRoutes(rg *gin.RouterGroup) {
+	rg.GET("/:id", api.GetUserByID)
+}
+
+func registerWorkspaceRoutes(rg *gin.RouterGroup) {
+	rg.POST("", api.CreateWorkspace)
+
+	workspace := rg.Group("/:workspaceID", middleware.WorkspaceMember())
+	workspace.GET("/priority-levels", api.GetPriorityLevelsByWorkspaceID)
+	workspace.POST("/priority-levels", api.CreatePriorityLevel)
+	workspace.GET("/statuses", api.GetStatusesByWorkspaceID)
+	workspace.POST("/statuses", api.CreateStatus)
+	workspace.GET("/members", api.GetMembersByWorkspaceID)
+}
+
+func registerStatusTypeRoutes(rg *gin.RouterGroup) {
+	rg.GET("", api.GetStatusTypes)
 }

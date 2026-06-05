@@ -43,6 +43,22 @@ func GetCurrentUser(ctx context.Context) (models.User, error) {
 	return user, nil
 }
 
+func GetMembersByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.User, error) {
+	var members []models.User
+
+	err := database.DB.WithContext(ctx).
+		Model(&models.User{}).
+		Joins("JOIN workspace_user ON workspace_user.user_id = users.id").
+		Where("workspace_user.workspace_id = ?", wID).
+		Find(&members).Error
+
+	if err != nil {
+		return []models.User{}, err
+	}
+
+	return members, nil
+}
+
 func CreateUser(ctx context.Context, user models.User) (models.User, error) {
 	err := gorm.G[models.User](database.DB).Create(ctx, &user)
 	if err != nil {

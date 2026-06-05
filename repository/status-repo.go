@@ -17,3 +17,12 @@ func GetStatusesByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Stat
 
   return statuses, nil
 }
+
+func CreateStatus(ctx context.Context, s models.Status) (models.Status, error) {
+  err := gorm.G[models.Status](database.DB).Create(ctx, &s)
+  if err != nil {
+    return models.Status{}, err
+  }
+
+  return s, nil
+}

@@ -17,3 +17,12 @@ func GetPriorityLevelsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]model
 
   return priorityLevels, nil
 }
+
+func CreatePriorityLevel(ctx context.Context, pl models.PriorityLevel) (models.PriorityLevel, error) {
+  err := gorm.G[models.PriorityLevel](database.DB).Create(ctx, &pl)
+  if err != nil {
+    return models.PriorityLevel{}, err
+  }
+
+  return pl, err
+}

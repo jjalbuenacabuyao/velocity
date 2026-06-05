@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
@@ -18,6 +19,22 @@ func GetCurrentUser(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, currentUser)
+}
+
+func GetMembersByWorkspaceID(c *gin.Context) {
+	wID, err := utils.GetWorkspaceIDParam(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return
+	}
+
+	mbrs, err := repo.GetMembersByWorkspaceID(c.Request.Context(), wID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, mbrs)
 }
 
 func GetUserByID(c *gin.Context) {

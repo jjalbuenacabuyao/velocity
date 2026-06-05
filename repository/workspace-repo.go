@@ -9,6 +9,15 @@ import (
 	"gorm.io/gorm"
 )
 
+func GetWorkspaceById(ctx context.Context, id uuid.UUID) (models.Workspace, error) {
+	w, err := gorm.G[models.Workspace](database.DB).Where("id = ?", id).First(ctx)
+	if err != nil {
+		return models.Workspace{}, err
+	}
+
+	return w, nil
+}
+
 func GetWorkspacesByMemberID(ctx context.Context, userID uuid.UUID) ([]models.Workspace, error) {
 	var workspaces []models.Workspace
 
@@ -25,26 +34,7 @@ func GetWorkspacesByMemberID(ctx context.Context, userID uuid.UUID) ([]models.Wo
 	return workspaces, nil
 }
 
-func GetMembersByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.User, error) {
-	var members []models.User
-
-	err := database.DB.WithContext(ctx).
-		Model(&models.User{}).
-		Joins("JOIN workspace_user ON workspace_user.user_id = users.id").
-		Where("workspace_user.workspace_id = ?", wID).
-		Find(&members).Error
-
-	if err != nil {
-		return []models.User{}, err
-	}
-
-	return members, nil
-}
-
-func CreateWorkspace(ctx context.Context, workspace models.Workspace, creator models.User) (models.Workspace, error) {
-	workspace.Members = append(workspace.Members, creator)
-	workspace.CreatedByID = creator.ID
-
+func CreateWorkspace(ctx context.Context, workspace models.Workspace) (models.Workspace, error) {
 	err := gorm.G[models.Workspace](database.DB).Create(ctx, &workspace)
 	if err != nil {
 		return models.Workspace{}, err
