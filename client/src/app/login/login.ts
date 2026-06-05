@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { disabled, email, form, FormField, min, required } from '@angular/forms/signals';
+import { disabled, email, form, FormField, minLength, required } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -36,15 +36,19 @@ export class Login {
     email(schemaPath.email, {
       message: 'Please enter a valid email address',
     });
-    disabled(schemaPath.email, () => this.isSubmitting());
+    disabled(schemaPath.email, {
+      when: () => this.isSubmitting(),
+    });
 
     required(schemaPath.password, {
       message: 'Password is required',
     });
-    min(schemaPath.password, 8, {
+    minLength(schemaPath.password, 8, {
       message: 'Password must be at least 8 characters',
     });
-    disabled(schemaPath.password, () => this.isSubmitting());
+    disabled(schemaPath.password, {
+      when: () => this.isSubmitting(),
+    });
   });
 
   readonly isSubmitting = signal(false);

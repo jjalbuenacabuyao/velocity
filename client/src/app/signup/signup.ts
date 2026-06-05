@@ -1,5 +1,13 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { disabled, email, form, FormField, min, required, validate } from '@angular/forms/signals';
+import {
+  disabled,
+  email,
+  form,
+  FormField,
+  minLength,
+  required,
+  validate,
+} from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -43,7 +51,9 @@ export class Signup {
     whitespace(schemaPath.firstName, {
       message: 'First name must not be a whitespace',
     });
-    disabled(schemaPath.firstName, () => this.isSubmitting());
+    disabled(schemaPath.firstName, {
+      when: () => this.isSubmitting(),
+    });
 
     required(schemaPath.lastName, {
       message: 'Last name is required',
@@ -51,7 +61,9 @@ export class Signup {
     whitespace(schemaPath.lastName, {
       message: 'Last name must not be a whitespace',
     });
-    disabled(schemaPath.lastName, () => this.isSubmitting());
+    disabled(schemaPath.lastName, {
+      when: () => this.isSubmitting(),
+    });
 
     required(schemaPath.email, {
       message: 'Email is required',
@@ -59,18 +71,22 @@ export class Signup {
     email(schemaPath.email, {
       message: 'Please enter a valid email',
     });
-    disabled(schemaPath.email, () => this.isSubmitting());
+    disabled(schemaPath.email, {
+      when: () => this.isSubmitting(),
+    });
 
     required(schemaPath.password, {
       message: 'Password is required',
     });
-    min(schemaPath.password, 8, {
+    minLength(schemaPath.password, 8, {
       message: 'Password must be at least 8 characters',
     });
     whitespace(schemaPath.password, {
       message: 'Password must not be a whitespace',
     });
-    disabled(schemaPath.password, () => this.isSubmitting());
+    disabled(schemaPath.password, {
+      when: () => this.isSubmitting()
+    });
 
     required(schemaPath.confirmPassword, {
       message: 'Password confirmation is required',
@@ -78,7 +94,9 @@ export class Signup {
     whitespace(schemaPath.confirmPassword, {
       message: 'Password must not be a whitespace',
     });
-    disabled(schemaPath.confirmPassword, () => this.isSubmitting());
+    disabled(schemaPath.confirmPassword, {
+      when: () => this.isSubmitting(),
+    });
     validate(schemaPath.confirmPassword, ({ value, valueOf }) => {
       const confirmPassword = value();
       const password = valueOf(schemaPath.password);
