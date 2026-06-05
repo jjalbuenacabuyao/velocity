@@ -7,8 +7,25 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
+
+func GetWorkspaceByID(c *gin.Context) {
+	wID, err := utils.GetWorkspaceIDParam(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return
+	}
+
+	w, err := repo.GetWorkspaceById(c.Request.Context(), wID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, w)
+}
 
 func GetCurrentUserWorkspaces(c *gin.Context) {
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())

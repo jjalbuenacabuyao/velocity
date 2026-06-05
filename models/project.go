@@ -8,7 +8,7 @@ type Project struct {
 	Description string `json:"description"`
 
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
-	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"workspace,omitempty"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	Issues []Issue `gorm:"foreignKey:ProjectID" json:"issues,omitempty"`
 }
