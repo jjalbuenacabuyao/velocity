@@ -1,0 +1,19 @@
+<div class="px-6">
+  <div hlmTableContainer>
+    <table hlmTable>
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th hlmTableHead>Name</th>
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @for (project of projects(); track project.id) {
+          <tr hlmTableRow>
+            <td hlmTableCell class="font-medium">{{project.name}}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

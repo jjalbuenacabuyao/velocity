@@ -12,7 +12,7 @@ export const routes: Routes = [
     path: 'login',
     title: 'Login',
     canActivate: [guestGuard],
-    loadComponent: () => import('./login/login').then((m) => m.Login)
+    loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
     path: 'workspaces',
@@ -21,7 +21,14 @@ export const routes: Routes = [
       {
         path: ':workspaceId',
         loadComponent: () => import('./workspaces/workspaces').then((m) => m.Workspaces),
-      }
+        children: [
+          {
+            path: 'projects',
+            data: { breadcrumb: 'Projects' },
+            loadComponent: () => import('./projects/projects').then((m) => m.Projects),
+          },
+        ],
+      },
     ],
   },
 ];

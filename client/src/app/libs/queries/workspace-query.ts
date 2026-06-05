@@ -10,6 +10,7 @@ export class WorkspaceQuery {
   private workspaceRepo = inject(WorkspaceRepo);
 
   readonly keys = {
+    workspace: (workspaceId: string) => ['workspaces', workspaceId],
     workspacePriorityLevels: (workspaceId: string) => [
       'workspaces',
       workspaceId,
@@ -18,6 +19,14 @@ export class WorkspaceQuery {
     workspaceStatuses: (workspaceId: string) => ['workspaces', workspaceId, 'statuses'],
     workspaceMembers: (workspaceId: string) => ['workspaces', workspaceId, 'members'],
   };
+
+  getById(workspaceId: string) {
+    return queryOptions({
+      queryKey: this.keys.workspace(workspaceId),
+      queryFn: () => this.workspaceRepo.getWorkspaceById(workspaceId),
+      staleTime: STALE_TIME,
+    });
+  }
 
   getWorkspacePriorityLevels(workspaceId: string) {
     return queryOptions({

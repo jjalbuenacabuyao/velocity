@@ -1,11 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { CreateUserRequest, User } from '../types';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class UserRepo {
   private http = inject(HttpClient);
 

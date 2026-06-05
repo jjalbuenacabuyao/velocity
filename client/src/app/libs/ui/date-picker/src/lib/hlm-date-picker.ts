@@ -69,12 +69,15 @@ let nextId = 0;
         hlmPopoverTrigger
         brnFieldControlDescribedBy
       >
-        <span class="truncate">
-          @if (_formattedDate(); as formattedDate) {
-            {{ formattedDate }}
-          } @else {
-            <ng-content />
-          }
+        <span class="flex min-w-0 items-center gap-2 truncate">
+          <ng-content select="[hlmDatePickerPrefix]" />
+          <span class="truncate">
+            @if (_formattedDate(); as formattedDate) {
+              {{ formattedDate }}
+            } @else {
+              <ng-content />
+            }
+          </span>
         </span>
 
         @if (showIcon()) {

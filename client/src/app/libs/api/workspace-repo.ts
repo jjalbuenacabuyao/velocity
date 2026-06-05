@@ -1,13 +1,15 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { CreateWorkspaceRequest, PriorityLevel, Status, User, Workspace } from '../types';
 import { lastValueFrom } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class WorkspaceRepo {
   private http = inject(HttpClient);
+
+  getWorkspaceById(workspaceId: string) {
+    return lastValueFrom(this.http.get<Workspace>(`api/workspaces/${workspaceId}`));
+  }
 
   getWorkspacePriotityLevels(workspaceId: string) {
     return lastValueFrom(

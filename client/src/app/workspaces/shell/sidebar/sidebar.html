@@ -16,7 +16,7 @@
                 <ng-icon name="lucideCommand" class="text-base" />
               </div>
               <div class="grid flex-1 text-left text-sm leading-tight">
-                <span class="truncate font-medium">Acme Inc</span>
+                <span class="truncate font-medium">{{workspace().name}}</span>
               </div>
               <ng-icon name="lucideChevronsUpDown" class="ml-auto text-base" />
             </button>
@@ -49,6 +49,9 @@
           <ul hlmSidebarMenu>
             <li hlmSidebarMenuItem>
               <a hlmSidebarMenuButton>My Issues</a>
+            </li>
+            <li hlmSidebarMenuItem>
+              <a hlmSidebarMenuButton [routerLink]="['projects']">Projects</a>
             </li>
           </ul>
         </div>

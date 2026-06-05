@@ -1,11 +1,9 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import { User, Workspace } from '../types';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class CurrentUserRepo {
   private readonly http = inject(HttpClient);
 

@@ -1,16 +1,22 @@
 <header class="flex h-16 shrink-0 items-center gap-2">
   <div class="flex items-center gap-2 px-4">
     <button type="button" hlmSidebarTrigger></button>
-    <hlm-separator orientation="vertical" class="mr-2 data-[orientation=vertical]:h-4" />
+    <hlm-separator orientation="vertical" class="mr-2 mt-1 data-[orientation=vertical]:h-5" />
     <nav hlmBreadcrumb>
       <ol hlmBreadcrumbList>
-        <li hlmBreadcrumbItem class="hidden sm:block">
-          <a hlmBreadcrumbLink link="/">Building Your Application</a>
-        </li>
-        <li hlmBreadcrumbSeparator class="hidden sm:block"></li>
-        <li hlmBreadcrumbItem>
-          <a hlmBreadcrumbPage>Data Fetching</a>
-        </li>
+        @for (breadcrumb of breadcrumbs(); track breadcrumb.link; let last = $last) {
+          <li hlmBreadcrumbItem [class]="last ? '' : 'hidden sm:block'">
+            @if (last) {
+              <a hlmBreadcrumbPage>{{ breadcrumb.label }}</a>
+            } @else {
+              <a hlmBreadcrumbLink [link]="breadcrumb.link">{{ breadcrumb.label }}</a>
+            }
+          </li>
+
+          @if (!last) {
+            <li hlmBreadcrumbSeparator class="hidden sm:block"></li>
+          }
+        }
       </ol>
     </nav>
   </div>

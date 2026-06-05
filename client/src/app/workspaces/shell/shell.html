@@ -1,6 +1,6 @@
-<vel-sidebar>
+<vel-sidebar [workspace]="workspace()!">
   <main hlmSidebarInset>
-    <vel-header />
-    <p>Test</p>
+    <vel-header [workspace]="workspace()" />
+    <router-outlet />
   </main>
 </vel-sidebar>
