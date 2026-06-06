@@ -3,7 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { WorkspaceQuery } from '../../queries';
+import { PriorityLevelQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { PriorityLevel } from '../../types';
 import { NgIcon } from '@ng-icons/core';
@@ -25,13 +25,13 @@ import {
 })
 export class PriorityLevelSelection {
   private activatedRoute = inject(ActivatedRoute);
-  private workspaceQuery = inject(WorkspaceQuery);
+  private priorityLevelQueryService = inject(PriorityLevelQuery)
 
   private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
   protected readonly noPriorityIcon = lucideEllipsis;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
-    ...this.workspaceQuery.getWorkspacePriorityLevels(this.workspaceId!),
+    ...this.priorityLevelQueryService.getWorkspacePriorityLevels(this.workspaceId!),
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
 

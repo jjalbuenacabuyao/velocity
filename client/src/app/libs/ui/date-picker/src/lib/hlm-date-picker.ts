@@ -71,13 +71,13 @@ let nextId = 0;
       >
         <span class="flex min-w-0 items-center gap-2 truncate">
           <ng-content select="[hlmDatePickerPrefix]" />
-          <span class="truncate">
-            @if (_formattedDate(); as formattedDate) {
-              {{ formattedDate }}
-            } @else {
-              <ng-content />
-            }
-          </span>
+          @if(_formattedDate()) {
+            <span class="truncate">
+              @if (_formattedDate(); as formattedDate) {
+                {{ formattedDate }}
+              }
+            </span>
+          }
         </span>
 
         @if (showIcon()) {

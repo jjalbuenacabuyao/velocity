@@ -2,11 +2,10 @@
   <label hlmFieldLabel for="date" class="sr-only">{{label()}}</label>
   <hlm-date-picker
     buttonId="date"
-    class="w-auto text-xs h-8"
+    class="w-auto text-xs h-7"
     [autoCloseOnSelect]="true"
     [showIcon]="false"
   >
-    <ng-icon hlmDatePickerPrefix class="text-muted-foreground" [svg]="calendarIcon" />
-    <span class="text-muted-foreground">{{ label() }}</span>
+    <ng-icon hlmDatePickerPrefix class="text-muted-foreground" [svg]="icon()" />
   </hlm-date-picker>
 </hlm-field>

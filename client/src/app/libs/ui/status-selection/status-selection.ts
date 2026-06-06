@@ -9,8 +9,7 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
-import { HlmLabel } from '@spartan-ng/helm/label';
-import { StatusTypeQuery, WorkspaceQuery } from '../../queries';
+import { StatusQuery, StatusTypeQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { Status } from '../../types';
 import { NgIcon } from '@ng-icons/core';
@@ -24,20 +23,20 @@ import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'vel-status-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, HlmLabel, NgIcon],
+  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
   templateUrl: './status-selection.html',
   styleUrl: './status-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusSelection {
-  private workspaceQuery = inject(WorkspaceQuery);
+  private statusQueryService = inject(StatusQuery);
   private statusTypeQueryService = inject(StatusTypeQuery);
   private activatedRoute = inject(ActivatedRoute);
 
   private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
 
   readonly statusQuery = injectQuery(() => ({
-    ...this.workspaceQuery.getWorkspaceStatuses(this.workspaceId!),
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId!),
   }));
   readonly statuses = this.statusQuery.data;
 

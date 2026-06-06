@@ -8,8 +8,10 @@ export class UserRepo {
   private http = inject(HttpClient);
 
   signUp(req: CreateUserRequest) {
-    return lastValueFrom(
-      this.http.post<User>('/api/signup', req)
-    )
+    return lastValueFrom(this.http.post<User>('/api/signup', req));
+  }
+
+  getWorkspaceMembers(workspaceId: string) {
+    return lastValueFrom(this.http.get<User[]>(`/api/workspaces/${workspaceId}/members`));
   }
 }

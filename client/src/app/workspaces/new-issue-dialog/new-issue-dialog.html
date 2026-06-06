@@ -40,12 +40,22 @@
             }
           }
         </hlm-field>
-        <div class="flex gap-2 items-center">
+        <div class="flex gap-2 items-center flex-wrap">
           <vel-status-selection />
           <vel-priority-level-selection />
           <vel-assignee-selection />
-          <vel-date-selection label="Start date" />
-          <vel-date-selection label="Due date" />
+          <vel-date-selection 
+            label="Start date"
+            iconType="calendarPlus"
+            hlmTooltip="Set start date"
+          />
+          <vel-date-selection 
+            label="Due date" 
+            iconType="calendarX"
+            hlmTooltip="Set due date"
+          />
+          <vel-project-selection />
+          <vel-tag-selection />
         </div>
       </hlm-field-group>
     </form>

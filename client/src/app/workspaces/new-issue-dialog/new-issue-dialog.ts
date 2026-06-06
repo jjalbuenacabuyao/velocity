@@ -12,10 +12,30 @@ import { StatusSelection } from '../../libs/ui/status-selection/status-selection
 import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
 import { AssigneeSelection } from '../../libs/ui/assignee-selection/assignee-selection';
 import { DateSelection } from '../../libs/ui/date-selection/date-selection';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { ProjectSelection } from '../../libs/ui/project-selection/project-selection';
+import { TagSelection } from '../../libs/ui/tag-selection/tag-selection';
 
 @Component({
   selector: 'vel-new-issue-dialog',
-  imports: [HlmDialogImports, HlmButtonImports, HlmFieldImports, HlmLabelImports, HlmInputImports, HlmTextareaImports, Editor, FormField, FormRoot, StatusSelection, PriorityLevelSelection, AssigneeSelection, DateSelection],
+  imports: [
+    HlmDialogImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    HlmLabelImports,
+    HlmInputImports,
+    HlmTextareaImports,
+    Editor,
+    FormField,
+    FormRoot,
+    StatusSelection,
+    PriorityLevelSelection,
+    AssigneeSelection,
+    DateSelection,
+    HlmTooltipImports,
+    ProjectSelection,
+    TagSelection,
+  ],
   templateUrl: './new-issue-dialog.html',
   styleUrl: './new-issue-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -25,23 +45,23 @@ export class NewIssueDialog {
 
   readonly newIssueModel = signal({
     title: '',
-    description: ''
+    description: '',
   });
 
   readonly newIssueForm = form(this.newIssueModel, (schema) => {
     required(schema.title, {
-      message: "Title is required"
+      message: 'Title is required',
     });
     whitespace(schema.title, {
       message: 'Title must not be a whitespace',
     });
     required(schema.description, {
-      message: "Description is required"
+      message: 'Description is required',
     });
     whitespace(schema.description, {
-      message: "Description must not be a whitespace"
+      message: 'Description must not be a whitespace',
     });
-  })
+  });
 
   open() {
     this.dialog().open();
