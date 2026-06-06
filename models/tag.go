@@ -7,6 +7,6 @@ type Tag struct {
 	Name  string `json:"name"`
 	Color string `json:"color"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId,omitempty"`
-	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"workspace,omitempty"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 }

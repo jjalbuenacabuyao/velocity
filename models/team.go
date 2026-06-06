@@ -7,8 +7,8 @@ type Team struct {
 	Name     string `json:"name"`
 	TeamCode string `json:"teamCode"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId,omitempty"`
-	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"workspace,omitempty"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	Members []User `gorm:"many2many:team_user;" json:"members,omitempty"`
 }

@@ -78,6 +78,8 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.GET("/members", api.GetMembersByWorkspaceID)
 
 	workspace.GET("/projects", api.GetProjectsByWorkspaceID)
+
+	workspace.GET("/tags", api.GetTagsByWorkspaceID)
 }
 
 func registerStatusTypeRoutes(rg *gin.RouterGroup) {
