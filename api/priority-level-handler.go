@@ -27,9 +27,9 @@ func GetPriorityLevelsByWorkspaceID(c *gin.Context) {
 
 func CreatePriorityLevel(c *gin.Context) {
 	type CreatePriorityLevelRequest struct {
-		Name  string `json:"name" binding:"required,alpha"`
-		Order string `json:"order" binding:"required,alpha"`
-		Icon  string `json:"icon" binding:"required,alpha"`
+		Name  string `json:"name" binding:"required"`
+		Order string `json:"order" binding:"required"`
+		Icon  string `json:"icon" binding:"required"`
 	}
 
 	var req CreatePriorityLevelRequest

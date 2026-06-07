@@ -10,8 +10,8 @@ import (
 
 func Signup(c *gin.Context) {
   type CreateUserRequest struct {
-		FirstName string `json:"firstName" binding:"required,alpha"`
-		LastName  string `json:"lastName" binding:"required,alpha"`
+		FirstName string `json:"firstName" binding:"required"`
+		LastName  string `json:"lastName" binding:"required"`
 		Email     string `json:"email" binding:"required,email"`
 	}
 

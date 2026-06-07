@@ -28,9 +28,9 @@ func GetStatusesByWorkspaceID(c *gin.Context) {
 
 func CreateStatus(c *gin.Context) {
 	type CreateStatusRequest struct {
-		Name         string `json:"name" binding:"required,alpha"`
-		Order        string `json:"order" binding:"required,alpha"`
-		StatusTypeID string `json:"statusTypeId" binding:"required,alpha"`
+		Name         string `json:"name" binding:"required"`
+		Order        string `json:"order" binding:"required"`
+		StatusTypeID string `json:"statusTypeId" binding:"required"`
 	}
 
 	var req CreateStatusRequest

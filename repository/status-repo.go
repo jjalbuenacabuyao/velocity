@@ -9,6 +9,15 @@ import (
 	"gorm.io/gorm"
 )
 
+func GetStatusByID(ctx context.Context, id uuid.UUID) (models.Status, error) {
+  s, err := gorm.G[models.Status](database.DB).Where("id = ?", id).First(ctx)
+  if err != nil {
+    return models.Status{}, err
+  }
+
+  return s, nil
+}
+
 func GetStatusesByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Status, error) {
   statuses, err := gorm.G[models.Status](database.DB).Where("workspace_id = ?", wID).Find(ctx)
   if err != nil {

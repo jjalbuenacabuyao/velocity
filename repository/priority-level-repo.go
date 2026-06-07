@@ -9,6 +9,15 @@ import (
 	"gorm.io/gorm"
 )
 
+func GetPriorityLevelByID(ctx context.Context, id uuid.UUID) (models.PriorityLevel, error) {
+  pl, err := gorm.G[models.PriorityLevel](database.DB).Where("id = ?", id).First(ctx)
+  if err != nil {
+    return models.PriorityLevel{}, err
+  }
+
+  return pl, nil
+}
+
 func GetPriorityLevelsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.PriorityLevel, error) {
   priorityLevels, err := gorm.G[models.PriorityLevel](database.DB).Where("workspace_id = ?", wID).Find(ctx)
   if err != nil {

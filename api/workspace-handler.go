@@ -55,8 +55,8 @@ func GetCurrentUserWorkspaces(c *gin.Context) {
 
 func CreateWorkspace(c *gin.Context) {
 	type CreateWorkspaceRequest struct {
-		Name        string `json:"name" binding:"required,alpha"`
-		Description string `json:"description" binding:"required,alpha"`
+		Name        string `json:"name" binding:"required"`
+		Description string `json:"description" binding:"required"`
 	}
 
 	var req CreateWorkspaceRequest

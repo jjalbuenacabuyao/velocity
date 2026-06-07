@@ -6,9 +6,12 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
+	"github.com/go-playground/validator/v10"
 	"github.com/jjalbuenacabuyao/velocity/api"
 	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/middleware"
+	"github.com/jjalbuenacabuyao/velocity/validators"
 	"github.com/joho/godotenv"
 )
 
@@ -33,6 +36,13 @@ func main() {
 	}
 
 	r := gin.Default()
+
+	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
+		v.RegisterValidation("validStatusID", validators.ValidStatusID)
+		v.RegisterValidation("validAssigneeID", validators.ValidAssigneeID)
+		v.RegisterValidation("validPriorityLevelID", validators.ValidPriorityLevelID)
+		v.RegisterValidation("validProjectID", validators.ValidProjectID)
+	}
 
 	public := r.Group("/api")
 	registerPublicRoutes(public)
@@ -74,7 +84,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 
 	workspace.GET("/statuses", api.GetStatusesByWorkspaceID)
 	workspace.POST("/statuses", api.CreateStatus)
-	
+
 	workspace.GET("/members", api.GetMembersByWorkspaceID)
 
 	workspace.GET("/projects", api.GetProjectsByWorkspaceID)
