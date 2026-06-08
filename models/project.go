@@ -18,5 +18,7 @@ type Project struct {
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
+	Teams []Team `gorm:"many2many:project_team;" json:"teams,omitempty"`
+
 	Issues []Issue `gorm:"foreignKey:ProjectID" json:"issues,omitempty"`
 }

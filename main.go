@@ -43,6 +43,7 @@ func main() {
 		v.RegisterValidation("validPriorityLevelID", validators.ValidPriorityLevelID)
 		v.RegisterValidation("validProjectID", validators.ValidProjectID)
 		v.RegisterValidation("validWorkspaceMembers", validators.ValidWorkspaceMembers)
+		v.RegisterValidation("validTeamIds", validators.ValidTeamIDs)
 	}
 
 	public := r.Group("/api")

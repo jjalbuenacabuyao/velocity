@@ -9,6 +9,15 @@ import (
 	"gorm.io/gorm"
 )
 
+func GetTeamsByIDs(ctx context.Context, ids []uuid.UUID) ([]models.Team, error) {
+	t, err := gorm.G[models.Team](database.DB).Where("id IN ?", ids).Find(ctx)
+	if err != nil {
+		return []models.Team{}, err
+	}
+
+	return t, nil
+}
+
 func GetTeamsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Team, error) {
   t, err := gorm.G[models.Team](database.DB).Where("workspace_id = ?", wID).Find(ctx)
   if err != nil {
