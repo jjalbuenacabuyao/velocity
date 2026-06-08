@@ -48,10 +48,26 @@
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
             <li hlmSidebarMenuItem>
-              <a hlmSidebarMenuButton>My Issues</a>
+              <a hlmSidebarMenuButton>
+                <ng-icon name="lucideLayers2" />
+                <span>My Issues</span>
+              </a>
             </li>
             <li hlmSidebarMenuItem>
-              <a hlmSidebarMenuButton [routerLink]="['projects']">Projects</a>
+              <a
+                #rla="routerLinkActive"
+                routerLinkActive 
+                hlmSidebarMenuButton 
+                [routerLink]="['projects']"
+                [class.bg-neutral-200]="rla.isActive"
+                [class.font-medium]="rla.isActive"
+                [class.hover:bg-neutral-200]="rla.isActive"
+                [class.active:bg-neutral-200]="rla.isActive"
+                [class.text-sidebar-accent-foreground]="rla.isActive"
+              >
+                <ng-icon name="lucideBox" />
+                <span>Projects</span>
+              </a>
             </li>
           </ul>
         </div>
@@ -61,6 +77,7 @@
         <div hlmSidebarGroupLabel>Teams</div>
         <button
           hlmSidebarGroupAction 
+          class="text-accent-foreground/80 hover:text-foreground active:text-foreground"
           type="button"
           hlmTooltip="Create a team"
           (click)="newTeamDialog.open()"
@@ -71,9 +88,73 @@
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
             @for (team of teams(); track team.id) {
-              <li hlmSidebarMenuItem>
-                <a hlmSidebarMenuButton>{{team.name}}</a>
-              </li>
+              <hlm-collapsible class="group/collapsible">
+                <li hlmSidebarMenuItem>
+                  <button 
+                    hlmCollapsibleTrigger
+                    hlmSidebarMenuButton
+                    type="button"
+                    class="flex w-full items-center"
+                  >
+                    <span>{{ team.name }}</span>
+                    <ng-icon
+                      name="lucideChevronRight"
+                      class="size-3! transition-transform group-data-[state=open]/collapsible:rotate-90"
+                    />
+                  </button>
+                  <hlm-collapsible-content>
+                    <ul hlmSidebarMenuSub>
+                      @for (item of teamLinks; track item.label) {
+                        <li hlmSidebarMenuSubItem>
+                          <a 
+                            #teamRla="routerLinkActive"
+                            routerLinkActive
+                            hlmSidebarMenuSubButton
+                            class="group/link w-full text-accent-foreground/80"
+                            [routerLink]="['teams', team.id, item.label.toLocaleLowerCase()]"
+                            [class.text-foreground]="teamRla.isActive"
+                            [class.font-medium]="teamRla.isActive"
+                            [class.bg-neutral-200]="teamRla.isActive"
+                            [class.hover:bg-neutral-200]="teamRla.isActive"
+                            [class.active:bg-neutral-200]="teamRla.isActive"
+                          >
+                            <ng-icon 
+                              class="text-accent-foreground/80 group-hover/link:text-foreground"
+                              [svg]="item.icon"
+                            />
+                            <span>{{ item.label }}</span>
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  </hlm-collapsible-content>
+                  <button 
+                    hlmSidebarMenuAction
+                    class="hidden group-hover/collapsible:block"
+                    type="button"
+                    [hlmDropdownMenuTrigger]="menu"
+                  >
+                    <ng-icon hlm name="lucideEllipsis" />
+                    <span class="sr-only">More</span>
+                  </button>
+                  <ng-template #menu>
+                    <hlm-dropdown-menu class="w-56">
+                      <button 
+                        hlmDropdownMenuItem
+                        type="button"
+                      >
+                        Settings
+                      </button>
+                      <button 
+                        hlmDropdownMenuItem
+                        type="button"
+                      >
+                        Delete Team...
+                      </button>
+                    </hlm-dropdown-menu>
+                  </ng-template>
+                </li>
+              </hlm-collapsible>
             }
           </ul>
         </div>
