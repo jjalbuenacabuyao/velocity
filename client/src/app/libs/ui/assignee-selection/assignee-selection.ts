@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, effect, inject, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { UserQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
@@ -8,6 +16,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { NgIcon } from '@ng-icons/core';
 import { lucideUserCircle } from '@ng-icons/lucide';
+import { FormValueControl } from '@angular/forms/signals';
 
 @Component({
   selector: 'vel-assignee-selection',
@@ -16,23 +25,25 @@ import { lucideUserCircle } from '@ng-icons/lucide';
   styleUrl: './assignee-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AssigneeSelection {
+export class AssigneeSelection implements FormValueControl<string | null> {
   private activatedRoute = inject(ActivatedRoute);
   private userQuery = inject(UserQuery);
 
   private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
   protected readonly noAssigneeIcon = lucideUserCircle;
-  readonly selectedMemberId = output<string | undefined>();
 
   readonly membersQuery = injectQuery(() => ({
-    ...this.userQuery.getWorkspaceMembers(this.workspaceId!)
+    ...this.userQuery.getWorkspaceMembers(this.workspaceId!),
   }));
   readonly members = this.membersQuery.data;
 
   readonly selectedMember = signal<User | null>(null);
+  readonly value = model<string | null>(null); // for signal form
+  readonly memberIdChanged = output<string | null>();
 
   private emitOutputOnSelectedMemberChange = effect(() => {
-    const selectedMember = this.selectedMember();
-    this.selectedMemberId.emit(selectedMember?.id);
-  })
+    const selectedMemberId = this.selectedMember() ? this.selectedMember()!.id : null;
+    this.value.update(() => selectedMemberId);
+    this.memberIdChanged.emit(selectedMemberId);
+  });
 }

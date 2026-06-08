@@ -5,6 +5,9 @@
     class="w-auto text-xs h-7"
     [autoCloseOnSelect]="true"
     [showIcon]="false"
+    [min]="minDate()"
+    [max]="maxDate()"
+    (dateChange)="selectedDate.set($event)"
   >
     <ng-icon hlmDatePickerPrefix class="text-muted-foreground" [svg]="icon()" />
   </hlm-date-picker>

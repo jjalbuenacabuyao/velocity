@@ -46,6 +46,16 @@ export class NewIssueDialog {
   readonly newIssueModel = signal({
     title: '',
     description: '',
+    order: 'm',
+    statusId: '',
+    priorityLevelId: null,
+    assigneeId: null,
+    startDate: null,
+    dueDate: null,
+    projectId: null,
+    sprintId: '',
+    teamId: '',
+    tagIds: [],
   });
 
   readonly newIssueForm = form(this.newIssueModel, (schema) => {
@@ -60,6 +70,9 @@ export class NewIssueDialog {
     });
     whitespace(schema.description, {
       message: 'Description must not be a whitespace',
+    });
+    required(schema.statusId, {
+      message: 'Status is required',
     });
   });
 

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  effect,
+  inject,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -15,6 +23,7 @@ import {
   lucideCircleAlert,
   lucideEllipsis,
 } from '@ng-icons/lucide';
+import { FormValueControl } from '@angular/forms/signals';
 
 @Component({
   selector: 'vel-priority-level-selection',
@@ -23,9 +32,9 @@ import {
   styleUrl: './priority-level-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class PriorityLevelSelection {
+export class PriorityLevelSelection implements FormValueControl<string | null> {
   private activatedRoute = inject(ActivatedRoute);
-  private priorityLevelQueryService = inject(PriorityLevelQuery)
+  private priorityLevelQueryService = inject(PriorityLevelQuery);
 
   private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
   protected readonly noPriorityIcon = lucideEllipsis;
@@ -36,6 +45,14 @@ export class PriorityLevelSelection {
   readonly priorityLevels = this.priorityLevelsQuery.data;
 
   readonly selectedPriority = signal<PriorityLevel | null>(null);
+  readonly value = model<string | null>(null); // for signal form
+  readonly priorityLevelIdChanged = output<string | null>();
+
+  private readonly emitPriorityLevelId = effect(() => {
+    const selectedPriorityId = this.selectedPriority() ? this.selectedPriority()!.id : null;
+    this.value.update(() => selectedPriorityId);
+    this.priorityLevelIdChanged.emit(selectedPriorityId);
+  });
 
   getIcon(icon: string) {
     if (!icon || icon === '') return lucideChevronsUpDown;

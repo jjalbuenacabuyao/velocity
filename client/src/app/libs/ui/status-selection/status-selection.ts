@@ -4,6 +4,8 @@ import {
   computed,
   effect,
   inject,
+  model,
+  output,
   signal,
 } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -20,6 +22,7 @@ import {
   lucideContrast,
 } from '@ng-icons/lucide';
 import { ActivatedRoute } from '@angular/router';
+import { FormValueControl } from '@angular/forms/signals';
 
 @Component({
   selector: 'vel-status-selection',
@@ -28,7 +31,7 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './status-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class StatusSelection {
+export class StatusSelection implements FormValueControl<string> {
   private statusQueryService = inject(StatusQuery);
   private statusTypeQueryService = inject(StatusTypeQuery);
   private activatedRoute = inject(ActivatedRoute);
@@ -62,11 +65,22 @@ export class StatusSelection {
   });
 
   readonly selectedStatus = signal<Status | null>(null);
+  readonly value = model<string>(''); // for signal form
+  readonly statusIdChanged = output<string>();
+
+  private emitStatusId = effect(() => {
+    const selectedStatus = this.selectedStatus();
+    if (!selectedStatus) return;
+    this.value.update(() => selectedStatus.id)
+    this.statusIdChanged.emit(selectedStatus.id)
+  })
 
   private setFirstStatusAsDefaultValue = effect(() => {
     const statuses = this.statuses();
     if (statuses && statuses.length) {
-      this.selectedStatus.set(statuses[0]);
+      const firstStatus = statuses[0];
+      this.selectedStatus.set(firstStatus);
+      this.value.update(() => firstStatus.id)
     }
   });
 

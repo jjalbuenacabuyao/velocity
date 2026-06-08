@@ -21,11 +21,6 @@
             placeholder="Issue title"
             [formField]="newIssueForm.title"
           ></textarea>
-          @if (newIssueForm.title().invalid() && (newIssueForm.title().dirty() || newIssueForm.title().touched())) {
-            @for (error of newIssueForm.title().errors(); track error) {
-              <hlm-field-error>{{ error.message }}</hlm-field-error>
-            }
-          }
         </hlm-field>
         <hlm-field>
           <label hlmLabel for="description" class="sr-only">Description</label>
@@ -34,28 +29,27 @@
             [formField]="newIssueForm.description"
           />
           <hlm-field-description>Highlight the text to toggle formatting</hlm-field-description>
-          @if (newIssueForm.description().invalid() && (newIssueForm.description().dirty() || newIssueForm.description().touched())) {
-            @for (error of newIssueForm.description().errors(); track error) {
-              <hlm-field-error forceShow>{{ error.message }}</hlm-field-error>
-            }
-          }
         </hlm-field>
         <div class="flex gap-2 items-center flex-wrap">
-          <vel-status-selection />
-          <vel-priority-level-selection />
-          <vel-assignee-selection />
+          <vel-status-selection [formField]="newIssueForm.statusId" />
+          <vel-priority-level-selection [formField]="newIssueForm.priorityLevelId" />
+          <vel-assignee-selection [formField]="newIssueForm.assigneeId" />
           <vel-date-selection 
             label="Start date"
             iconType="calendarPlus"
             hlmTooltip="Set start date"
+            [maxDate]="newIssueModel().dueDate"
+            [formField]="newIssueForm.startDate"
           />
           <vel-date-selection 
             label="Due date" 
             iconType="calendarX"
             hlmTooltip="Set due date"
+            [minDate]="newIssueModel().startDate"
+            [formField]="newIssueForm.dueDate"
           />
-          <vel-project-selection />
-          <vel-tag-selection />
+          <vel-project-selection [formField]="newIssueForm.projectId" />
+          <vel-tag-selection [formField]="newIssueForm.tagIds" />
         </div>
       </hlm-field-group>
     </form>
@@ -73,6 +67,7 @@
         hlmBtn 
         type="submit"
         form="new-issue-form"
+        [disabled]="newIssueForm().invalid() || !newIssueForm().dirty"
       >Create issue</button>
     </hlm-dialog-footer>
   </hlm-dialog-content>
