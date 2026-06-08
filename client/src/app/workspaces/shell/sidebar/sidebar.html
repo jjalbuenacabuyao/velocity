@@ -59,11 +59,22 @@
 
       <div hlmSidebarGroup>
         <div hlmSidebarGroupLabel>Teams</div>
+        <button
+          hlmSidebarGroupAction 
+          type="button"
+          hlmTooltip="Create a team"
+          (click)="newTeamDialog.open()"
+        >
+          <ng-icon hlm name="lucidePlus" />
+          <span class="sr-only">Add Team</span>
+        </button>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
-            <li hlmSidebarMenuItem>
-              <a hlmSidebarMenuButton>Internal Tools</a>
-            </li>
+            @for (team of teams(); track team.id) {
+              <li hlmSidebarMenuItem>
+                <a hlmSidebarMenuButton>{{team.name}}</a>
+              </li>
+            }
           </ul>
         </div>
       </div>
@@ -71,3 +82,5 @@
   </hlm-sidebar>
   <ng-content />
 </div>
+
+<vel-new-team-dialog #newTeamDialog />

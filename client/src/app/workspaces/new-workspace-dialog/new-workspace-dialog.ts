@@ -68,18 +68,11 @@ export class NewWorkspaceDialog {
   });
 
   open() {
-    this.resetForm();
     this.dialog().open();
   }
 
   close() {
-    this.resetForm();
     this.dialog().close(undefined, 0);
-  }
-
-  resetForm() {
-    this.workspaceModel.set({ ...EMPTY_WORKSPACE });
-    this.workspaceForm().reset({ ...EMPTY_WORKSPACE });
   }
 
   submit(event: SubmitEvent) {

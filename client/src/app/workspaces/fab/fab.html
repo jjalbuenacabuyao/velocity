@@ -26,9 +26,18 @@
         Workspace
         <hlm-dropdown-menu-shortcut>⌘W</hlm-dropdown-menu-shortcut>
       </button>
+      <button
+        hlmDropdownMenuItem
+        type="button"
+        (triggered)="teamDialog.open()"
+      >
+        Team
+        <hlm-dropdown-menu-shortcut>⌘T</hlm-dropdown-menu-shortcut>
+      </button>
     </hlm-dropdown-menu-group>
   </hlm-dropdown-menu>
 </ng-template>
 
 <vel-new-issue-dialog #issueDialog />
 <vel-new-workspace-dialog #workspaceDialog />
+<vel-new-team-dialog #teamDialog />
