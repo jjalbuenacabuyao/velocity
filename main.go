@@ -42,6 +42,7 @@ func main() {
 		v.RegisterValidation("validAssigneeID", validators.ValidAssigneeID)
 		v.RegisterValidation("validPriorityLevelID", validators.ValidPriorityLevelID)
 		v.RegisterValidation("validProjectID", validators.ValidProjectID)
+		v.RegisterValidation("validWorkspaceMembers", validators.ValidWorkspaceMembers)
 	}
 
 	public := r.Group("/api")
@@ -68,6 +69,7 @@ func registerPrivateRoutes(rg *gin.RouterGroup) {
 func registerMeRoutes(rg *gin.RouterGroup) {
 	rg.GET("", api.GetCurrentUser)
 	rg.GET("/workspaces", api.GetCurrentUserWorkspaces)
+	rg.GET("/teams", api.GetTeamsByWorkspaceAndUserID)
 }
 
 func registerUserRoutes(rg *gin.RouterGroup) {
@@ -90,6 +92,9 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.GET("/projects", api.GetProjectsByWorkspaceID)
 
 	workspace.GET("/tags", api.GetTagsByWorkspaceID)
+
+	workspace.GET("/teams", api.GetTeamsByWorkspaceID)
+	workspace.POST("/teams", api.Createteam)
 }
 
 func registerStatusTypeRoutes(rg *gin.RouterGroup) {

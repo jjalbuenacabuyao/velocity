@@ -14,6 +14,9 @@ type Issue struct {
 	DueDate     *time.Time `json:"dueDate"`
 	Order       string     `json:"order"`
 
+	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
+
 	AssigneeID *uuid.UUID `gorm:"type:uuid" json:"assigneeId"`
 	Assignee   *User      `gorm:"foreignKey:AssigneeID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"assignee,omitempty"`
 

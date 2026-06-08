@@ -4,8 +4,9 @@ import "github.com/google/uuid"
 
 type Team struct {
 	Base
-	Name     string `json:"name"`
-	TeamCode string `json:"teamCode"`
+	Name        string `json:"name"`
+	TeamCode    string `json:"teamCode"`
+	Description string `json:"description"`
 
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
