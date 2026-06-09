@@ -12,7 +12,7 @@ import (
 )
 
 func GetCurrentUser(c *gin.Context) {
-	currentUser, err := repo.GetCurrentUser(c.Request.Context());
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "User not found"})
 		return
@@ -28,7 +28,7 @@ func GetMembersByWorkspaceID(c *gin.Context) {
 		return
 	}
 
-	mbrs, err := repo.GetMembersByWorkspaceID(c.Request.Context(), wID)
+	mbrs, err := repo.GetAllMembersByWorkspaceID(c.Request.Context(), wID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return

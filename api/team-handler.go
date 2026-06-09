@@ -5,6 +5,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
@@ -59,7 +60,7 @@ func Createteam(c *gin.Context) {
 		Name        string   `json:"name" binding:"required"`
 		TeamCode    string   `json:"teamCode" binding:"required"`
 		Description string   `json:"description" binding:"required"`
-		MemberIDs   []string `json:"memberIds" binding:"validWorkspaceMembers"`
+		MemberIDs   []string `json:"memberIds"`
 	}
 
 	var req CreateTeamRequest
@@ -80,28 +81,18 @@ func Createteam(c *gin.Context) {
 		return
 	}
 
-	members := make([]models.User, 0, len(req.MemberIDs)+1)
-	members = append(members, currentUser)
-
-	for _, id := range req.MemberIDs {
-		i, err := uuid.Parse(id)
+	var members []models.User
+	if len(req.MemberIDs) > 0 {
+		m, err := helpers.ValidateWorkspaceMemberships(c.Request.Context(), wID, req.MemberIDs)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
-
-		if i == currentUser.ID {
-			continue
-		}
-
-		member, err := repo.GetUserByID(c.Request.Context(), i)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-			return
-		}
-
-		members = append(members, member)
+		members = m
 	}
+	members = append(members, currentUser)
+	
+
 
 	model := models.Team{
 		Name:        req.Name,

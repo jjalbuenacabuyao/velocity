@@ -5,7 +5,7 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
@@ -32,8 +32,8 @@ func CreateProject(c *gin.Context) {
 		Name            string   `json:"name" binding:"required"`
 		Description     string   `json:"description" binding:"required"`
 		TargetDate      *string  `json:"targetDate" binding:"omitempty"`
-		PriorityLevelID *string  `json:"priorityLevelId" binding:"omitempty,validPriorityLevelID"`
-		TeamIDs         []string `json:"teamIds" binding:"validTeamIds"`
+		PriorityLevelID *string  `json:"priorityLevelId" binding:"omitempty"`
+		TeamIDs         []string `json:"teamIds"`
 	}
 
   var req CreateProjectRequest
@@ -42,13 +42,7 @@ func CreateProject(c *gin.Context) {
 		return
 	}
 
-  wID, err := utils.GetWorkspaceIDParam(c)
-  if err != nil {
-    c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
-		return
-  }
-
-  w, err := repo.GetWorkspaceById(c.Request.Context(), wID)
+  w, err := helpers.ValidateWorkspaceExistence(c)
   if err != nil {
     c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
@@ -70,38 +64,20 @@ func CreateProject(c *gin.Context) {
   }
   
   if req.PriorityLevelID != nil && *req.PriorityLevelID != "" {
-    id, err := uuid.Parse(*req.PriorityLevelID)
+    pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), *req.PriorityLevelID)
     if err != nil {
       c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		  return
     }
-
-    pl, err := repo.GetPriorityLevelByID(c.Request.Context(), id)
-    if err != nil {
-      c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		  return
-    }
-
     model.PriorityLevelID = &pl.ID
   }
 
   if len(req.TeamIDs) > 0 {
-    uuids := make([]uuid.UUID, 0, len(req.TeamIDs))
-    for _, id := range req.TeamIDs {
-      i, err := uuid.Parse(id)
-      if err != nil {
-        c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		    return
-      }
-      uuids = append(uuids, i)
-    }
-
-    t, err := repo.GetTeamsByIDs(c.Request.Context(), uuids)
+    t, err := helpers.ValidateTeamsExixtence(c.Request.Context(), req.TeamIDs)
     if err != nil {
       c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		  return
     }
-
     model.Teams = t
   }
 

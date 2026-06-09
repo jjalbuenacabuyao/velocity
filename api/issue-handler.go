@@ -2,10 +2,10 @@ package api
 
 import (
 	"net/http"
-	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
@@ -15,12 +15,12 @@ func CreateIssue(c *gin.Context) {
 		Title           string  `json:"title" binding:"required"`
 		Description     string  `json:"description" binding:"required"`
 		Order           string  `json:"order" binding:"required"`
-		StatusID        string  `json:"statusId" binding:"required,validStatusID"`
+		StatusID        string  `json:"statusId" binding:"required"`
 		StartDate       *string `json:"startDate"`
 		DueDate         *string `json:"dueDate"`
-		AssigneeID      *string `json:"assigneeId" binding:"omitempty,validAssigneeID"`
-		PriorityLevelID *string `json:"priorityLevelId" binding:"omitempty,validPriorityLevelID"`
-		ProjectID       *string `json:"projectId" binding:"omitempty,validProjectID"`
+		AssigneeID      *string `json:"assigneeId" binding:"omitempty"`
+		PriorityLevelID *string `json:"priorityLevelId" binding:"omitempty"`
+		ProjectID       *string `json:"projectId" binding:"omitempty"`
 		SprintID        *string `json:"sprintId"`
 		TeamID          *string `json:"teamId"`
 	}
@@ -31,40 +31,58 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
-	statusID, err := uuid.Parse(req.StatusID)
+	workspace, err := helpers.ValidateWorkspaceExistence(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-	startDate, err := parseOptionalIssueDate(req.StartDate)
+	status, err := helpers.ValidateStatusExistence(c.Request.Context(), req.StatusID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-	dueDate, err := parseOptionalIssueDate(req.DueDate)
+	startDate, err := helpers.ParseOptionalDate(req.StartDate)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-	assigneeID, err := parseOptionalIssueUUID(req.AssigneeID)
+	dueDate, err := helpers.ParseOptionalDate(req.DueDate)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-	priorityLevelID, err := parseOptionalIssueUUID(req.PriorityLevelID)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
+	var assigneeID *uuid.UUID
+	if req.AssigneeID != nil || *req.AssigneeID != "" {
+		u, err := helpers.ValidateWorkspaceMembership(c.Request.Context(), workspace.ID, *req.AssigneeID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		assigneeID = &u.ID
 	}
 
-	projectID, err := parseOptionalIssueUUID(req.ProjectID)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
+	var priorityLevelID *uuid.UUID
+	if req.PriorityLevelID != nil || *req.PriorityLevelID != "" {
+		pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), *req.PriorityLevelID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		priorityLevelID = &pl.ID
+	}
+
+	var projectID *uuid.UUID
+	if req.ProjectID != nil || *req.ProjectID != "" {
+		p, err := helpers.ValidateProjectExistence(c.Request.Context(), *req.ProjectID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		projectID = &p.ID
 	}
 
 	sprintID, err := parseOptionalIssueUUID(req.SprintID)
@@ -95,8 +113,9 @@ func CreateIssue(c *gin.Context) {
 		PriorityLevelID: priorityLevelID,
 		ProjectID:       projectID,
 		SprintID:        sprintID,
-		StatusID:        statusID,
+		StatusID:        status.ID,
 		TeamID:          teamID,
+		WorkspaceID:     workspace.ID,
 	}
 	issueModel.CreatedByID = currentUser.ID
 
@@ -120,22 +139,4 @@ func parseOptionalIssueUUID(value *string) (*uuid.UUID, error) {
 	}
 
 	return &id, nil
-}
-
-func parseOptionalIssueDate(value *string) (*time.Time, error) {
-	if value == nil || *value == "" {
-		return nil, nil
-	}
-
-	parsed, err := time.Parse(time.RFC3339, *value)
-	if err == nil {
-		return &parsed, nil
-	}
-
-	parsed, err = time.Parse("2006-01-02", *value)
-	if err != nil {
-		return nil, err
-	}
-
-	return &parsed, nil
 }
