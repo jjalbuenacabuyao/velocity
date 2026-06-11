@@ -11,10 +11,10 @@ export class IssueMutation {
     create: ['issue', 'create'],
   };
 
-  create(workspaceId: string, issue: CreateIssueRequest) {
+  create(workspaceId: string) {
     return mutationOptions({
       mutationKey: this.keys.create,
-      mutationFn: () => this.issueRepo.createIssue(workspaceId, issue),
+      mutationFn: (req: CreateIssueRequest) => this.issueRepo.createIssue(workspaceId, req),
     });
   }
 }

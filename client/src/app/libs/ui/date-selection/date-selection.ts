@@ -1,10 +1,19 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, model, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  input,
+  model,
+  output,
+  signal,
+} from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCalendar, lucideCalendarPlus, lucideCalendarX } from '@ng-icons/lucide';
 import { HlmDatePickerImports, provideHlmDatePickerConfig } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { HlmLabel } from "@spartan-ng/helm/label";
+import { HlmLabel } from '@spartan-ng/helm/label';
 import { DateTime } from 'luxon';
 
 type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
@@ -17,34 +26,34 @@ type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideHlmDatePickerConfig({
-      formatDate: (date: Date) => DateTime.fromJSDate(date).toFormat('MM/dd/yyyy')
-    })
-  ]
+      formatDate: (date: Date) => DateTime.fromJSDate(date).toFormat('MM/dd/yyyy'),
+    }),
+  ],
 })
-export class DateSelection implements FormValueControl<Date | null> {
+export class DateSelection implements FormValueControl<string | null> {
   readonly label = input.required<string>();
   readonly iconType = input<IconType>('calendar');
-  readonly minDate = input<Date | null | undefined>();
-  readonly maxDate = input<Date | null | undefined>();
+  readonly minDate = input<string | null | undefined>();
+  readonly maxDate = input<string | null | undefined>();
 
   protected readonly calendarIcon = lucideCalendar;
   protected readonly calendarPlusIcon = lucideCalendarPlus;
   protected readonly calendarXIcon = lucideCalendarX;
 
-  readonly selectedDate = signal<Date | undefined>(undefined);
-  readonly value = model<Date | null>(null); // for signal form
-  readonly dateChanged = output<Date | null>();
+  readonly selectedDate = signal<string | undefined>(undefined);
+  readonly value = model<string | null>(null); // for signal form
+  readonly dateChanged = output<string | null>();
 
   private emitDate = effect(() => {
     const selectedDate = this.selectedDate() ?? null;
-    this.value.update(() => selectedDate)
-    this.dateChanged.emit(selectedDate)
-  })
+    this.value.update(() => selectedDate);
+    this.dateChanged.emit(selectedDate);
+  });
 
   readonly icon = computed(() => {
     const iconType = this.iconType();
 
-    switch(iconType) {
+    switch (iconType) {
       case 'calendarPlus':
         return this.calendarPlusIcon;
       case 'calendarX':
@@ -52,5 +61,10 @@ export class DateSelection implements FormValueControl<Date | null> {
       default:
         return this.calendarIcon;
     }
-  })
+  });
+
+  createDate(date: string | null | undefined) {
+    if (!date) return undefined;
+    return new Date(date);
+  }
 }

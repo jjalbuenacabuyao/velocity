@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -15,6 +15,13 @@ import { DateSelection } from '../../libs/ui/date-selection/date-selection';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { ProjectSelection } from '../../libs/ui/project-selection/project-selection';
 import { TagSelection } from '../../libs/ui/tag-selection/tag-selection';
+import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
+import { lucideChevronRight } from '@ng-icons/lucide';
+import { NgIcon } from '@ng-icons/core';
+import { IssueMutation } from '../../libs/mutations';
+import { injectMutation } from '@tanstack/angular-query-experimental';
+import { ActivatedRoute } from '@angular/router';
+import { CreateIssueRequest } from '../../libs/types';
 
 @Component({
   selector: 'vel-new-issue-dialog',
@@ -35,15 +42,22 @@ import { TagSelection } from '../../libs/ui/tag-selection/tag-selection';
     HlmTooltipImports,
     ProjectSelection,
     TagSelection,
+    TeamSelection,
+    NgIcon,
   ],
   templateUrl: './new-issue-dialog.html',
   styleUrl: './new-issue-dialog.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewIssueDialog {
-  private readonly dialog = viewChild.required(HlmDialog);
+  private activatedRoute = inject(ActivatedRoute);
+  private issueMutation = inject(IssueMutation);
 
-  readonly newIssueModel = signal({
+  private readonly dialog = viewChild.required(HlmDialog);
+  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  protected readonly chevronIcon = lucideChevronRight;
+
+  readonly newIssueModel = signal<CreateIssueRequest>({
     title: '',
     description: '',
     order: 'm',
@@ -53,7 +67,7 @@ export class NewIssueDialog {
     startDate: null,
     dueDate: null,
     projectId: null,
-    sprintId: '',
+    sprintId: null,
     teamId: '',
     tagIds: [],
   });
@@ -74,7 +88,18 @@ export class NewIssueDialog {
     required(schema.statusId, {
       message: 'Status is required',
     });
+    required(schema.teamId, {
+      message: 'Team is required',
+    });
+  }, {
+    submission: {
+      action: async () => this.submit()
+    }
   });
+
+  readonly mutation = injectMutation(() => ({
+    ...this.issueMutation.create(this.workspaceId!),
+  }));
 
   open() {
     this.dialog().open();
@@ -82,5 +107,15 @@ export class NewIssueDialog {
 
   close() {
     this.dialog().close(undefined, 0);
+  }
+
+  private submit() {
+    if (this.newIssueForm().invalid() || this.mutation.isPending()) return;
+
+    this.mutation.mutate(this.newIssueForm().value(), {
+      onSuccess: () => {
+        this.close()
+      }
+    })
   }
 }

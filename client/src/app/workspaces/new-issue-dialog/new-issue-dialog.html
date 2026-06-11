@@ -3,8 +3,10 @@
     *hlmDialogPortal="let ctx"
      class="flex flex-col max-h-[80dvh] min-w-2xl"
   >
-    <hlm-dialog-header class="shrink">
-      <h3 hlmDialogTitle>New issue</h3>
+    <hlm-dialog-header class="shrink flex-row items-center">
+      <vel-team-selection [formField]="newIssueForm.teamId" />
+      <ng-icon [svg]="chevronIcon" />
+      <h3 hlmDialogTitle class="text-sm">New issue</h3>
     </hlm-dialog-header>
     <form
       id="new-issue-form"
@@ -60,6 +62,7 @@
         hlmDialogClose
         variant="outline" 
         type="button"
+        [disabled]="mutation.isPending()"
       >
         Cancel
       </button>
@@ -67,7 +70,7 @@
         hlmBtn 
         type="submit"
         form="new-issue-form"
-        [disabled]="newIssueForm().invalid() || !newIssueForm().dirty"
+        [disabled]="newIssueForm().invalid() || !newIssueForm().dirty || mutation.isPending()"
       >Create issue</button>
     </hlm-dialog-footer>
   </hlm-dialog-content>

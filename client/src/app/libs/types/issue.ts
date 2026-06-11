@@ -3,15 +3,15 @@ import { Base } from "./base";
 export type Issue = Base & {
   title: string;
   description: string;
-  startDate?: string;
-  dueDate?: string
+  startDate: string | null;
+  dueDate: string | null;
   order: string;
-  assigneeId?: string;
-  priorityLevelId?: string;
-  projectId?: string;
-  sprintId?: string;
+  assigneeId: string | null;
+  priorityLevelId: string | null;
+  projectId: string | null;
+  sprintId: string | null;
   statusId: string;
-  teamId?: string;
+  teamId: string;
   tagIds: string[];
 }
 
