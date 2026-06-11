@@ -22,7 +22,7 @@ func CreateIssue(c *gin.Context) {
 		PriorityLevelID *string `json:"priorityLevelId" binding:"omitempty"`
 		ProjectID       *string `json:"projectId" binding:"omitempty"`
 		SprintID        *string `json:"sprintId"`
-		TeamID          *string `json:"teamId"`
+		TeamID          string `json:"teamId"`
 	}
 
 	var req CreateIssueRequest
@@ -56,7 +56,7 @@ func CreateIssue(c *gin.Context) {
 	}
 
 	var assigneeID *uuid.UUID
-	if req.AssigneeID != nil || *req.AssigneeID != "" {
+	if req.AssigneeID != nil {
 		u, err := helpers.ValidateWorkspaceMembership(c.Request.Context(), workspace.ID, *req.AssigneeID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
@@ -66,7 +66,7 @@ func CreateIssue(c *gin.Context) {
 	}
 
 	var priorityLevelID *uuid.UUID
-	if req.PriorityLevelID != nil || *req.PriorityLevelID != "" {
+	if req.PriorityLevelID != nil {
 		pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), *req.PriorityLevelID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
@@ -76,7 +76,7 @@ func CreateIssue(c *gin.Context) {
 	}
 
 	var projectID *uuid.UUID
-	if req.ProjectID != nil || *req.ProjectID != "" {
+	if req.ProjectID != nil {
 		p, err := helpers.ValidateProjectExistence(c.Request.Context(), *req.ProjectID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
@@ -91,7 +91,7 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
-	teamID, err := parseOptionalIssueUUID(req.TeamID)
+	team, err := helpers.ValidateTeamExistence(c.Request.Context(), req.TeamID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -114,7 +114,7 @@ func CreateIssue(c *gin.Context) {
 		ProjectID:       projectID,
 		SprintID:        sprintID,
 		StatusID:        status.ID,
-		TeamID:          teamID,
+		TeamID:          team.ID,
 		WorkspaceID:     workspace.ID,
 	}
 	issueModel.CreatedByID = currentUser.ID
@@ -129,7 +129,7 @@ func CreateIssue(c *gin.Context) {
 }
 
 func parseOptionalIssueUUID(value *string) (*uuid.UUID, error) {
-	if value == nil || *value == "" {
+	if value == nil {
 		return nil, nil
 	}
 

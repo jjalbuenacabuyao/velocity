@@ -9,6 +9,20 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
+func ValidateTeamExistence (c context.Context, id string) (models.Team, error) {
+  uuid, err := uuid.Parse(id)
+  if err != nil {
+    return models.Team{}, err
+  }
+
+  t, err := repo.GetTeamByID(c, uuid)
+  if err != nil {
+    return models.Team{}, nil
+  }
+
+  return t, nil
+}
+
 func ValidateTeamsExixtence(c context.Context, ids []string) ([]models.Team, error) {
   uuids := make([]uuid.UUID, 0, len(ids))
   for _, id := range ids {
