@@ -12,7 +12,7 @@ import (
 )
 
 func ValidateWorkspaceExistence(c *gin.Context) (models.Workspace, error) {
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceId")
 	if err != nil {
 		return models.Workspace{}, err
 	}
@@ -36,7 +36,7 @@ func ValidateWorkspaceMembership(c context.Context, wID uuid.UUID, userID string
 		return models.User{}, err
 	}
 
-  return member, nil
+	return member, nil
 }
 
 func ValidateWorkspaceMemberships(c context.Context, wID uuid.UUID, userIDs []string) ([]models.User, error) {
@@ -54,9 +54,9 @@ func ValidateWorkspaceMemberships(c context.Context, wID uuid.UUID, userIDs []st
 		return []models.User{}, err
 	}
 
-  if len(members) != len(uuids) {
-    return []models.User{}, errors.New("One or more user does not exist")
-  }
+	if len(members) != len(uuids) {
+		return []models.User{}, errors.New("One or more user does not exist")
+	}
 
 	return members, nil
 }

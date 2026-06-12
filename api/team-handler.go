@@ -12,7 +12,7 @@ import (
 )
 
 func GetTeamsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
@@ -69,7 +69,7 @@ func Createteam(c *gin.Context) {
 		return
 	}
 
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -91,8 +91,6 @@ func Createteam(c *gin.Context) {
 		members = m
 	}
 	members = append(members, currentUser)
-	
-
 
 	model := models.Team{
 		Name:        req.Name,

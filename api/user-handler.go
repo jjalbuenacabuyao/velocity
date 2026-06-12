@@ -22,7 +22,7 @@ func GetCurrentUser(c *gin.Context) {
 }
 
 func GetMembersByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return

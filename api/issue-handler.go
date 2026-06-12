@@ -10,6 +10,23 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
+func GetIssuesByTeamID(c *gin.Context) {
+	id := c.Param("teamId")
+	t, err := helpers.ValidateTeamExistence(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	i, err := repo.GetIssuesByTeamID(c.Request.Context(), t.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, i)
+}
+
 func CreateIssue(c *gin.Context) {
 	type CreateIssueRequest struct {
 		Title           string  `json:"title" binding:"required"`

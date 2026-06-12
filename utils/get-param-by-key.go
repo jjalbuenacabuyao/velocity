@@ -7,9 +7,8 @@ import (
 	"github.com/google/uuid"
 )
 
-
-func GetWorkspaceIDParam(c *gin.Context) (uuid.UUID, error) {
-	param := c.Param("workspaceID")
+func GetParamByKey(c *gin.Context, key string) (uuid.UUID, error) {
+	param := c.Param(key)
 	if param == "" {
 		return uuid.UUID{}, errors.New("Invalid workspace id")
 	}

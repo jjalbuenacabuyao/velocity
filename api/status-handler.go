@@ -11,7 +11,7 @@ import (
 )
 
 func GetStatusesByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
@@ -46,8 +46,8 @@ func CreateStatus(c *gin.Context) {
 		return
 	}
 
-	wId, err := utils.GetWorkspaceIDParam(c)
-	_, wErr := repo.GetWorkspaceById(c.Request.Context(), wId);
+	wId, err := utils.GetParamByKey(c, "workspaceID")
+	_, wErr := repo.GetWorkspaceById(c.Request.Context(), wId)
 	if err != nil || wErr != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
@@ -60,8 +60,8 @@ func CreateStatus(c *gin.Context) {
 	}
 
 	model := models.Status{
-		Name: req.Name,
-		Order: req.Order,
+		Name:         req.Name,
+		Order:        req.Order,
 		StatusTypeID: statusTypeID,
 	}
 	model.CreatedByID = currentUser.ID

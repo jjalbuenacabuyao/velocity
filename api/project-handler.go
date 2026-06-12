@@ -12,7 +12,7 @@ import (
 )
 
 func GetProjectsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
@@ -36,56 +36,56 @@ func CreateProject(c *gin.Context) {
 		TeamIDs         []string `json:"teamIds"`
 	}
 
-  var req CreateProjectRequest
+	var req CreateProjectRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-  w, err := helpers.ValidateWorkspaceExistence(c)
-  if err != nil {
-    c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+	w, err := helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
-  }
-  
-  model := models.Project{
-    Name: req.Name,
-    Description: req.Description,
-    WorkspaceID: w.ID,
-  }
+	}
 
-  if req.TargetDate != nil && *req.TargetDate != "" {
-    parsedTargetDate, err := time.Parse(time.RFC3339, *req.TargetDate)
-    if err != nil {
-      c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		  return
-    }
-    model.TargetDate = &parsedTargetDate
-  }
-  
-  if req.PriorityLevelID != nil && *req.PriorityLevelID != "" {
-    pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), *req.PriorityLevelID)
-    if err != nil {
-      c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		  return
-    }
-    model.PriorityLevelID = &pl.ID
-  }
+	model := models.Project{
+		Name:        req.Name,
+		Description: req.Description,
+		WorkspaceID: w.ID,
+	}
 
-  if len(req.TeamIDs) > 0 {
-    t, err := helpers.ValidateTeamsExixtence(c.Request.Context(), req.TeamIDs)
-    if err != nil {
-      c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		  return
-    }
-    model.Teams = t
-  }
+	if req.TargetDate != nil && *req.TargetDate != "" {
+		parsedTargetDate, err := time.Parse(time.RFC3339, *req.TargetDate)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		model.TargetDate = &parsedTargetDate
+	}
 
-  p, err := repo.CreateProject(c.Request.Context(), model)
-  if err != nil {
-    c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+	if req.PriorityLevelID != nil && *req.PriorityLevelID != "" {
+		pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), *req.PriorityLevelID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		model.PriorityLevelID = &pl.ID
+	}
+
+	if len(req.TeamIDs) > 0 {
+		t, err := helpers.ValidateTeamsExixtence(c.Request.Context(), req.TeamIDs)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		model.Teams = t
+	}
+
+	p, err := repo.CreateProject(c.Request.Context(), model)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
-  }
+	}
 
-  c.JSON(http.StatusCreated, p)
+	c.JSON(http.StatusCreated, p)
 }

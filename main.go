@@ -71,6 +71,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace := rg.Group("/:workspaceID", middleware.WorkspaceMember())
 	workspace.GET("", api.GetWorkspaceByID)
 
+	workspace.GET("/teams/:teamId/issues", api.GetIssuesByTeamID)
 	workspace.POST("/issues", api.CreateIssue)
 
 	workspace.GET("/priority-levels", api.GetPriorityLevelsByWorkspaceID)

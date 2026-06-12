@@ -12,7 +12,7 @@ import (
 )
 
 func GetWorkspaceByID(c *gin.Context) {
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
@@ -65,11 +65,11 @@ func CreateWorkspace(c *gin.Context) {
 		return
 	}
 
-  currentUser, err := repo.GetCurrentUser(c.Request.Context())
-  if err != nil {
-    c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-    return
-  }
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
 
 	workspaceModel := models.Workspace{
 		Name:        req.Name,

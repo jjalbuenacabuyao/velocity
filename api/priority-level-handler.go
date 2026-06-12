@@ -10,7 +10,7 @@ import (
 )
 
 func GetPriorityLevelsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetWorkspaceIDParam(c)
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
@@ -38,8 +38,8 @@ func CreatePriorityLevel(c *gin.Context) {
 		return
 	}
 
-	wId, err := utils.GetWorkspaceIDParam(c)
-	_, wErr := repo.GetWorkspaceById(c.Request.Context(), wId);
+	wId, err := utils.GetParamByKey(c, "workspaceID")
+	_, wErr := repo.GetWorkspaceById(c.Request.Context(), wId)
 	if err != nil || wErr != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
