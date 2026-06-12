@@ -88,7 +88,12 @@
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
             @for (team of teams(); track team.id) {
-              <hlm-collapsible class="group/collapsible">
+              <hlm-collapsible
+                #teamRla="routerLinkActive"
+                routerLinkActive
+                class="group/collapsible"
+                [expanded]="teamRla.isActive"
+              >
                 <li hlmSidebarMenuItem>
                   <button 
                     hlmCollapsibleTrigger
@@ -107,16 +112,16 @@
                       @for (item of teamLinks; track item.label) {
                         <li hlmSidebarMenuSubItem>
                           <a 
-                            #teamRla="routerLinkActive"
+                            #teamLinkRla="routerLinkActive"
                             routerLinkActive
                             hlmSidebarMenuSubButton
                             class="group/link w-full text-accent-foreground/80"
                             [routerLink]="['teams', team.id, item.label.toLocaleLowerCase()]"
-                            [class.text-foreground]="teamRla.isActive"
-                            [class.font-medium]="teamRla.isActive"
-                            [class.bg-neutral-200]="teamRla.isActive"
-                            [class.hover:bg-neutral-200]="teamRla.isActive"
-                            [class.active:bg-neutral-200]="teamRla.isActive"
+                            [class.text-foreground]="teamLinkRla.isActive"
+                            [class.font-medium]="teamLinkRla.isActive"
+                            [class.bg-neutral-200]="teamLinkRla.isActive"
+                            [class.hover:bg-neutral-200]="teamLinkRla.isActive"
+                            [class.active:bg-neutral-200]="teamLinkRla.isActive"
                           >
                             <ng-icon 
                               class="text-accent-foreground/80 group-hover/link:text-foreground"

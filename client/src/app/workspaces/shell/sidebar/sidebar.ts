@@ -15,8 +15,8 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
 import { CurrentUserQuery } from '../../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { ActivatedRoute, RouterLink, RouterLinkActive } from '@angular/router';
-import { Workspace } from '../../../libs/types';
+import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Team, Workspace } from '../../../libs/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamDialog } from '../../new-team-dialog/new-team-dialog';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
@@ -52,21 +52,15 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sidebar {
-  private activatedRoute = inject(ActivatedRoute);
   private currentUserQuery = inject(CurrentUserQuery);
 
   readonly workspace = input.required<Workspace>();
+  readonly teams = input<Team[] | undefined>();
 
   readonly workspaceQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMyWorkspaces(),
   }));
   readonly workspaces = this.workspaceQuery.data;
-
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
-  readonly teamsQuery = injectQuery(() => ({
-    ...this.currentUserQuery.getMyTeams(this.workspaceId!),
-  }));
-  readonly teams = this.teamsQuery.data;
 
   readonly teamLinks = [
     {

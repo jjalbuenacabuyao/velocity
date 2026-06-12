@@ -38,7 +38,8 @@
       "@spartan-ng/helm/calendar": ["./src/app/libs/ui/calendar/src/index.ts"],
       "@spartan-ng/helm/popover": ["./src/app/libs/ui/popover/src/index.ts"],
       "@spartan-ng/helm/table": ["./src/app/libs/ui/table/src/index.ts"],
-      "@spartan-ng/helm/collapsible": ["./src/app/libs/ui/collapsible/src/index.ts"]
+      "@spartan-ng/helm/collapsible": ["./src/app/libs/ui/collapsible/src/index.ts"],
+      "@spartan-ng/helm/accordion": ["./src/app/libs/ui/accordion/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

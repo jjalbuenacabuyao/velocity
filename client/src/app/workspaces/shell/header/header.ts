@@ -5,7 +5,7 @@ import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Workspace } from '../../../libs/types';
+import { Team, Workspace } from '../../../libs/types';
 
 type Breadcrumb = {
   label: string;
@@ -23,6 +23,7 @@ export class Header {
   private router = inject(Router);
 
   readonly workspace = input<Workspace | undefined>();
+  readonly teams = input<Team[] | undefined>();
 
   private readonly navigationEnd = toSignal(
     this.router.events.pipe(
@@ -64,6 +65,13 @@ export class Header {
   private getBreadcrumbLabel(route: ActivatedRouteSnapshot) {
     if (route.routeConfig?.path === ':workspaceId') {
       return this.workspace()?.name ?? 'Workspace';
+    }
+
+    if (route.routeConfig?.path === 'teams/:teamId') {
+      const teamId = route.paramMap.get('teamId');
+      const team = this.teams()?.find((team) => team.id === teamId);
+
+      return team?.teamCode ?? (route.data['breadcrumb'] as string | undefined);
     }
 
     return route.data['breadcrumb'] as string | undefined;

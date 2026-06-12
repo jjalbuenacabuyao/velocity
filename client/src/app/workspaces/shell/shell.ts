@@ -3,7 +3,7 @@ import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { ActivatedRoute, RouterOutlet } from '@angular/router';
-import { WorkspaceQuery } from '../../libs/queries';
+import { CurrentUserQuery, WorkspaceQuery } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
@@ -16,6 +16,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 export class Shell {
   private activatedRoute = inject(ActivatedRoute);
   private workspaceQueryService = inject(WorkspaceQuery);
+  private currentUserQuery = inject(CurrentUserQuery);
 
   private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
 
@@ -23,4 +24,9 @@ export class Shell {
     ...this.workspaceQueryService.getById(this.workspaceId!),
   }));
   readonly workspace = this.workspaceQuery.data;
+
+  readonly teamsQuery = injectQuery(() => ({
+    ...this.currentUserQuery.getMyTeams(this.workspaceId!),
+  }));
+  readonly teams = this.teamsQuery.data;
 }

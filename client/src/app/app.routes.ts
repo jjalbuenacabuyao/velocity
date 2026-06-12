@@ -15,17 +15,24 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
-    path: 'workspaces',
+    path: 'workspaces/:workspaceId',
     canActivate: [authGuard],
+    loadComponent: () => import('./workspaces/workspaces').then((m) => m.Workspaces),
     children: [
       {
-        path: ':workspaceId',
-        loadComponent: () => import('./workspaces/workspaces').then((m) => m.Workspaces),
+        path: 'projects',
+        data: { breadcrumb: 'Projects' },
+        loadComponent: () => import('./projects/projects').then((m) => m.Projects),
+      },
+      {
+        path: 'teams/:teamId',
+        data: { breadcrumb: 'Team' },
         children: [
           {
-            path: 'projects',
-            data: { breadcrumb: 'Projects' },
-            loadComponent: () => import('./projects/projects').then((m) => m.Projects),
+            path: 'issues',
+            data: { breadcrumb: 'Issues' },
+            loadComponent: () =>
+              import('./teams/team-issues/team-issues').then((m) => m.TeamIssues),
           },
         ],
       },

@@ -1,6 +1,6 @@
-<vel-sidebar [workspace]="workspace()!">
+<vel-sidebar [workspace]="workspace()!" [teams]="teams()">
   <main hlmSidebarInset>
-    <vel-header [workspace]="workspace()" />
+    <vel-header [workspace]="workspace()" [teams]="teams()" />
     <router-outlet />
   </main>
 </vel-sidebar>

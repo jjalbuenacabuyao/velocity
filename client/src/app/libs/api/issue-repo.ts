@@ -7,6 +7,12 @@ import { CreateIssueRequest, Issue } from '../types';
 export class IssueRepo {
   private http = inject(HttpClient);
 
+  getTeamIssues(workspaceId: string, teamId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(`/api/workspaces/${workspaceId}/teams/${teamId}/issues`),
+    );
+  }
+
   createIssue(workspaceId: string, issue: CreateIssueRequest) {
     return lastValueFrom(this.http.post<Issue>(`/api/workspaces/${workspaceId}/issues`, issue));
   }

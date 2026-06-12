@@ -12,7 +12,7 @@ export class CurrentUserQuery {
   readonly keys = {
     me: ['me'],
     myWorkspaces: ['me', 'workspaces'],
-    myTeams: ['me', 'teams'],
+    myTeams: (workspaceId: string) => ['me', 'teams', workspaceId],
   };
 
   getMe() {
@@ -33,7 +33,7 @@ export class CurrentUserQuery {
 
   getMyTeams(workspaceId: string) {
     return queryOptions({
-      queryKey: this.keys.myTeams,
+      queryKey: this.keys.myTeams(workspaceId),
       queryFn: () => this.currentUserRepo.getMyTeams(workspaceId),
       staleTime: STALE_TIME,
     });

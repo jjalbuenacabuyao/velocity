@@ -25,7 +25,7 @@ export class TeamMutation {
           queryKey: this.teamQuery.keys.workspaceTeams(workspaceId),
         });
         this.queryClient.invalidateQueries({
-          queryKey: this.currentUserQuery.keys.myTeams,
+          queryKey: this.currentUserQuery.keys.myTeams(workspaceId),
         });
       },
     });
