@@ -1,0 +1,60 @@
+<div 
+  ngAccordionGroup 
+  class="grid gap-0.5 p-2"
+  [multiExpandable]="true"
+>
+  @for (status of statuses(); track status.id) {
+    <div class="flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-sm cursor-pointer">
+      <h3 
+        #trigger="ngAccordionTrigger"
+        ngAccordionTrigger 
+        class="grow flex items-center gap-2"
+        [panel]="panel"
+        [expanded]="$first"
+      >
+        <ng-icon 
+          name="lucideChevronRight" 
+          class="transition-all"
+          [class]="{
+            'rotate-90': trigger.expanded()
+          }"
+        />
+        <span>{{ status.name }}</span>
+      </h3>
+      <button 
+        hlmBtn
+        size="icon-xs"
+        class="hover:bg-gray-300"
+        type="button"
+        [variant]="'ghost'"
+      >
+        <ng-icon name="lucidePlus" />
+        <span class="sr-only">New issue</span>
+      </button>
+    </div>
+    <div 
+      #panel="ngAccordionPanel" 
+      ngAccordionPanel
+      class="px-2"
+    >
+      <ng-template ngAccordionContent>
+        @for (issue of getStatusIssues(status.id); track issue.id) {
+          <p>{{issue.title}}</p>
+        }
+        @empty {
+          <p class="text-muted-foreground">
+            No issues yet. 
+            <button 
+              hlmBtn 
+              variant="link" 
+              type="button"
+              class="p-0 text-muted-foreground hover:text-foreground"
+            >
+              Create
+            </button>
+          </p>
+        }
+      </ng-template>
+    </div>
+  }
+</div>
