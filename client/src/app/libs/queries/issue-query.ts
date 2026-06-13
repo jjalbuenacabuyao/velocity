@@ -8,7 +8,7 @@ export class IssueQuery {
   private issueRepo = inject(IssueRepo);
 
   readonly keys = {
-    teamIssues: (teamId: string) => ['team', teamId, 'issues'],
+    teamIssues: (teamId: string) => ['issue', 'team', teamId,],
   };
 
   getTeamIssues(workspaceId: string, teamId: string) {

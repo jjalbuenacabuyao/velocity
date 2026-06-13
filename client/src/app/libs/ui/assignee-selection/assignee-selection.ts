@@ -7,7 +7,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { UserQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { User } from '../../types';
@@ -17,6 +16,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { NgIcon } from '@ng-icons/core';
 import { lucideUserCircle } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
+import { RouteParams } from '../../store';
 
 @Component({
   selector: 'vel-assignee-selection',
@@ -26,14 +26,15 @@ import { FormValueControl } from '@angular/forms/signals';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssigneeSelection implements FormValueControl<string | null> {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private userQuery = inject(UserQuery);
 
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
   protected readonly noAssigneeIcon = lucideUserCircle;
 
   readonly membersQuery = injectQuery(() => ({
-    ...this.userQuery.getWorkspaceMembers(this.workspaceId!),
+    ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== null,
   }));
   readonly members = this.membersQuery.data;
 

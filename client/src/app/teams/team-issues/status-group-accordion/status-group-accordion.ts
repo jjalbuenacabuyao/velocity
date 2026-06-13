@@ -1,42 +1,53 @@
 import { Component, computed, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
 import { IssueQuery, StatusQuery } from '../../../libs/queries';
-import { ActivatedRoute } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { AccordionContent, AccordionGroup, AccordionPanel, AccordionTrigger } from '@angular/aria/accordion';
+import {
+  AccordionContent,
+  AccordionGroup,
+  AccordionPanel,
+  AccordionTrigger,
+} from '@angular/aria/accordion';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucideLayers2, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Issue } from '../../../libs/types';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
+import { IssueRow } from '../issue-row/issue-row';
+import { RouteParams } from '../../../libs/store';
 
 @Component({
   selector: 'vel-status-group-accordion',
-  imports: [AccordionGroup, AccordionTrigger, AccordionPanel, AccordionContent, NgIcon, HlmButtonImports, HlmEmptyImports],
+  imports: [
+    AccordionGroup,
+    AccordionTrigger,
+    AccordionPanel,
+    AccordionContent,
+    NgIcon,
+    HlmButtonImports,
+    HlmEmptyImports,
+    IssueRow,
+  ],
   templateUrl: './status-group-accordion.html',
   styleUrl: './status-group-accordion.css',
-  viewProviders: [provideIcons({ lucideChevronRight, lucidePlus, lucideLayers2 })]
+  viewProviders: [provideIcons({ lucideChevronRight, lucidePlus, lucideLayers2 })],
 })
 export class StatusGroupAccordion {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private statusQueryService = inject(StatusQuery);
   private issueQueryService = inject(IssueQuery);
 
-  private readonly routeParamMap = toSignal(this.activatedRoute.paramMap, {
-    initialValue: this.activatedRoute.snapshot.paramMap,
-  });
-  private readonly workspaceId = computed(() => this.routeParamMap().get('workspaceId'));
-  private readonly teamId = computed(() => this.routeParamMap().get('teamId'));
+  private readonly workspaceId = this.routeParams.workspaceId;
+  private readonly teamId = this.routeParams.teamId;
 
   readonly statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null
+    enabled: this.workspaceId() !== null,
   }));
   readonly statuses = this.statusQuery.data;
 
   readonly issueQuery = injectQuery(() => ({
     ...this.issueQueryService.getTeamIssues(this.workspaceId() ?? '', this.teamId() ?? ''),
-    enabled: this.workspaceId() !== null && this.teamId() !== null
+    enabled: this.workspaceId() !== null && this.teamId() !== null,
   }));
   readonly teamIssues = this.issueQuery.data;
 
@@ -61,7 +72,7 @@ export class StatusGroupAccordion {
   });
 
   getStatusIssues(statusId: string) {
-    if (!this.groupedIssuesByStatus()) return []
-    return this.groupedIssuesByStatus()![statusId]
+    if (!this.groupedIssuesByStatus()) return [];
+    return this.groupedIssuesByStatus()![statusId];
   }
 }

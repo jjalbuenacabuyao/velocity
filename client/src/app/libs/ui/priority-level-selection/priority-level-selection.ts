@@ -7,7 +7,6 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -24,6 +23,7 @@ import {
   lucideEllipsis,
 } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
+import { RouteParams } from '../../store';
 
 @Component({
   selector: 'vel-priority-level-selection',
@@ -33,14 +33,15 @@ import { FormValueControl } from '@angular/forms/signals';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityLevelSelection implements FormValueControl<string | null> {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private priorityLevelQueryService = inject(PriorityLevelQuery);
 
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
   protected readonly noPriorityIcon = lucideEllipsis;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
-    ...this.priorityLevelQueryService.getWorkspacePriorityLevels(this.workspaceId!),
+    ...this.priorityLevelQueryService.getWorkspacePriorityLevels(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== null,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
 

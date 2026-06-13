@@ -6,6 +6,7 @@ import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
 import { Team, Workspace } from '../../../libs/types';
+import { RouteParams } from '../../../libs/store';
 
 type Breadcrumb = {
   label: string;
@@ -21,6 +22,8 @@ type Breadcrumb = {
 })
 export class Header {
   private router = inject(Router);
+  private routeParams = inject(RouteParams);
+  private readonly teamId = this.routeParams.teamId;
 
   readonly workspace = input<Workspace | undefined>();
   readonly teams = input<Team[] | undefined>();
@@ -68,8 +71,7 @@ export class Header {
     }
 
     if (route.routeConfig?.path === 'teams/:teamId') {
-      const teamId = route.paramMap.get('teamId');
-      const team = this.teams()?.find((team) => team.id === teamId);
+      const team = this.teams()?.find((team) => team.id === this.teamId());
 
       return team?.teamCode ?? (route.data['breadcrumb'] as string | undefined);
     }

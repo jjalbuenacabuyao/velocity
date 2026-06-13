@@ -40,7 +40,6 @@
     "@fullcalendar/timegrid": "^6.1.20",
     "@ng-icons/core": ">=32.0.0 <34.0.0",
     "@ng-icons/lucide": ">=32.0.0 <34.0.0",
-    "@ngrx/signals": "^21.0.1",
     "@signality/core": "^0.2.0",
     "@spartan-ng/brain": "0.0.1-alpha.710",
     "@supabase/supabase-js": "^2.97.0",

@@ -1,11 +1,12 @@
 import { inject, Service } from '@angular/core';
 import { IssueRepo } from '../api/issue-repo';
 import { CreateIssueRequest } from '../types';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
 
 @Service()
 export class IssueMutation {
   private issueRepo = inject(IssueRepo);
+  private queryClient = inject(QueryClient);
 
   readonly keys = {
     create: ['issue', 'create'],

@@ -1,5 +1,4 @@
 import { Component, effect, inject, model, output, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { TagQuery } from '../../queries';
@@ -8,6 +7,7 @@ import { Tag } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideTag } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
+import { RouteParams } from '../../store';
 
 @Component({
   selector: 'vel-tag-selection',
@@ -16,14 +16,15 @@ import { FormValueControl } from '@angular/forms/signals';
   styleUrl: './tag-selection.css',
 })
 export class TagSelection implements FormValueControl<string[]> {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private tagQueryService = inject(TagQuery);
 
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
   protected readonly tagIcon = lucideTag;
 
   readonly tagQuery = injectQuery(() => ({
-    ...this.tagQueryService.getWorkspaceTags(this.workspaceId!),
+    ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== null,
   }));
   readonly tags = this.tagQuery.data;
 

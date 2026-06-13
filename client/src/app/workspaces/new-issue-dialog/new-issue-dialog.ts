@@ -19,9 +19,10 @@ import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '../../libs/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
-import { ActivatedRoute } from '@angular/router';
+import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
 import { CreateIssueRequest } from '../../libs/types';
+import { RouteParams } from '../../libs/store';
+import { IssueQuery } from '../../libs/queries';
 
 @Component({
   selector: 'vel-new-issue-dialog',
@@ -50,11 +51,14 @@ import { CreateIssueRequest } from '../../libs/types';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewIssueDialog {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private issueMutation = inject(IssueMutation);
+  private issueQuery = inject(IssueQuery);
+  private queryClient = inject(QueryClient);
 
   private readonly dialog = viewChild.required(HlmDialog);
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
+  private readonly teamId = this.routeParams.teamId;
   protected readonly chevronIcon = lucideChevronRight;
 
   readonly newIssueModel = signal<CreateIssueRequest>({
@@ -98,7 +102,7 @@ export class NewIssueDialog {
   });
 
   readonly mutation = injectMutation(() => ({
-    ...this.issueMutation.create(this.workspaceId!),
+    ...this.issueMutation.create(this.workspaceId()!),
   }));
 
   open() {
@@ -114,6 +118,11 @@ export class NewIssueDialog {
 
     this.mutation.mutate(this.newIssueForm().value(), {
       onSuccess: () => {
+        if (this.teamId()) {
+          this.queryClient.invalidateQueries({
+            queryKey: this.issueQuery.keys.teamIssues(this.teamId()!)
+          })
+        }
         this.close()
       }
     })

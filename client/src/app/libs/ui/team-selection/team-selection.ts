@@ -4,11 +4,11 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { NgIcon } from '@ng-icons/core';
-import { ActivatedRoute } from '@angular/router';
 import { TeamQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { FormValueControl } from '@angular/forms/signals';
 import { Team } from '../../types';
+import { RouteParams } from '../../store';
 
 @Component({
   selector: 'vel-team-selection',
@@ -17,14 +17,15 @@ import { Team } from '../../types';
   styleUrl: './team-selection.css',
 })
 export class TeamSelection implements FormValueControl<string> {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private teamQueryService = inject(TeamQuery);
 
   protected readonly teamIcon = lucideUsers;
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
 
   readonly teamQuery = injectQuery(() => ({
-    ...this.teamQueryService.getWorkspaceTeams(this.workspaceId!),
+    ...this.teamQueryService.getWorkspaceTeams(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== null,
   }));
   readonly teams = this.teamQuery.data;
 

@@ -3,6 +3,7 @@ import { Base } from "./base";
 export type Issue = Base & {
   title: string;
   description: string;
+  issueKey: string;
   startDate: string | null;
   dueDate: string | null;
   order: string;
@@ -13,6 +14,6 @@ export type Issue = Base & {
   statusId: string;
   teamId: string;
   tagIds: string[];
-}
+};
 
-export type CreateIssueRequest = Omit<Issue, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'createdById'>
+export type CreateIssueRequest = Omit<Issue, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'createdById' | 'issueKey'>

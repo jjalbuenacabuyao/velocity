@@ -9,7 +9,7 @@ import { form, maxLength, minLength, required, FormField, FormRoot, disabled } f
 import { whitespace } from '../../libs/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { TeamMutation } from '../../libs/mutations';
-import { ActivatedRoute } from '@angular/router';
+import { RouteParams } from '../../libs/store';
 
 @Component({
   selector: 'vel-new-team-dialog',
@@ -26,7 +26,7 @@ import { ActivatedRoute } from '@angular/router';
   styleUrl: './new-team-dialog.css',
 })
 export class NewTeamDialog {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private teamMutation = inject(TeamMutation);
 
   private readonly dialog = viewChild.required(HlmDialog);
@@ -38,7 +38,7 @@ export class NewTeamDialog {
   }
   readonly model = signal<CreateTeamRequest>({...this.INITIAL_MODEL});
 
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
   private readonly MAX_CODE_LENGTH = 6;
   private readonly MIN_CODE_LENGTH = 3;
   readonly form = form(this.model, (schema) => {
@@ -84,7 +84,7 @@ export class NewTeamDialog {
   });
 
   readonly mutation = injectMutation(() => ({
-    ...this.teamMutation.create(this.workspaceId!)
+    ...this.teamMutation.create(this.workspaceId() ?? ''),
   }));
 
   private setCodeBasedOnName = effect(() => {
@@ -103,7 +103,7 @@ export class NewTeamDialog {
   }
 
   private submit() {
-    if (this.form().invalid() || this.mutation.isPending()) return;
+    if (!this.workspaceId() || this.form().invalid() || this.mutation.isPending()) return;
 
     this.mutation.mutate(this.form().value(), {
       onSuccess: () => {

@@ -39,7 +39,7 @@
     >
       <ng-template ngAccordionContent>
         @for (issue of getStatusIssues(status.id); track issue.id) {
-          <p>{{issue.title}}</p>
+          <vel-issue-row [issue]="issue" />
         }
         @empty {
           <p class="text-muted-foreground">

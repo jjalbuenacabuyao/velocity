@@ -21,8 +21,8 @@ import {
   lucideCircleDashed,
   lucideContrast,
 } from '@ng-icons/lucide';
-import { ActivatedRoute } from '@angular/router';
 import { FormValueControl } from '@angular/forms/signals';
+import { RouteParams } from '../../store';
 
 @Component({
   selector: 'vel-status-selection',
@@ -34,12 +34,13 @@ import { FormValueControl } from '@angular/forms/signals';
 export class StatusSelection implements FormValueControl<string> {
   private statusQueryService = inject(StatusQuery);
   private statusTypeQueryService = inject(StatusTypeQuery);
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
 
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
 
   readonly statusQuery = injectQuery(() => ({
-    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId!),
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== null,
   }));
   readonly statuses = this.statusQuery.data;
 

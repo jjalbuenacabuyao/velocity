@@ -2,9 +2,10 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
-import { ActivatedRoute, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { CurrentUserQuery, WorkspaceQuery } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
+import { RouteParams } from '../../libs/store';
 
 @Component({
   selector: 'vel-shell',
@@ -14,19 +15,21 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Shell {
-  private activatedRoute = inject(ActivatedRoute);
+  private routeParams = inject(RouteParams);
   private workspaceQueryService = inject(WorkspaceQuery);
   private currentUserQuery = inject(CurrentUserQuery);
 
-  private readonly workspaceId = this.activatedRoute.snapshot.paramMap.get('workspaceId');
+  private readonly workspaceId = this.routeParams.workspaceId;
 
   readonly workspaceQuery = injectQuery(() => ({
-    ...this.workspaceQueryService.getById(this.workspaceId!),
+    ...this.workspaceQueryService.getById(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== null,
   }));
   readonly workspace = this.workspaceQuery.data;
 
   readonly teamsQuery = injectQuery(() => ({
-    ...this.currentUserQuery.getMyTeams(this.workspaceId!),
+    ...this.currentUserQuery.getMyTeams(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== null,
   }));
   readonly teams = this.teamsQuery.data;
 }
