@@ -10,11 +10,12 @@ type Issue struct {
 	Base
 	Title       string     `json:"title"`
 	Description string     `json:"description"`
+	IssueKey    string     `gorm:"not null;uniqueIndex:idx_issues_workspace_issue_key" json:"issueKey"`
 	StartDate   *time.Time `json:"startDate"`
 	DueDate     *time.Time `json:"dueDate"`
 	Order       string     `json:"order"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid;uniqueIndex:idx_issues_workspace_issue_key" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	AssigneeID *uuid.UUID `gorm:"type:uuid" json:"assigneeId"`

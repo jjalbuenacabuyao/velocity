@@ -12,7 +12,7 @@ import (
 )
 
 func ValidateWorkspaceExistence(c *gin.Context) (models.Workspace, error) {
-	wID, err := utils.GetParamByKey(c, "workspaceId")
+	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		return models.Workspace{}, err
 	}

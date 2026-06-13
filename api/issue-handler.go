@@ -39,7 +39,7 @@ func CreateIssue(c *gin.Context) {
 		PriorityLevelID *string `json:"priorityLevelId" binding:"omitempty"`
 		ProjectID       *string `json:"projectId" binding:"omitempty"`
 		SprintID        *string `json:"sprintId"`
-		TeamID          string `json:"teamId"`
+		TeamID          string  `json:"teamId"`
 	}
 
 	var req CreateIssueRequest
@@ -114,6 +114,12 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
+	issueKey, err := repo.GenerateNextIssueKey(c.Request.Context(), workspace.ID, team.TeamCode)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
@@ -123,6 +129,7 @@ func CreateIssue(c *gin.Context) {
 	issueModel := models.Issue{
 		Title:           req.Title,
 		Description:     req.Description,
+		IssueKey:        issueKey,
 		StartDate:       startDate,
 		DueDate:         dueDate,
 		Order:           req.Order,
