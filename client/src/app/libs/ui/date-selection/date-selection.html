@@ -2,13 +2,19 @@
   <label hlmFieldLabel for="date" class="sr-only">{{label()}}</label>
   <hlm-date-picker
     buttonId="date"
-    class="w-auto text-xs h-7"
+    [class]="{
+      'w-auto text-xs h-7': !iconOnly(),
+      'w-auto px-1 h-6 border-transparent shadow-none aria-expanded:border-neutral-200 text-xs': iconOnly(),
+      'border-neutral-200': selectedDate()
+    }"
+    [align]="iconOnly() ? 'end' : 'center'"
     [autoCloseOnSelect]="true"
     [showIcon]="false"
     [min]="createDate(minDate())"
     [max]="createDate(maxDate())"
+    [hlmTooltip]="tooltipMessage()"
     (dateChange)="selectedDate.set($event)"
   >
-    <ng-icon hlmDatePickerPrefix class="text-muted-foreground" [svg]="icon()" />
+    <ng-icon hlmDatePickerPrefix class="text-muted-foreground text-sm" [svg]="icon()" />
   </hlm-date-picker>
 </hlm-field>

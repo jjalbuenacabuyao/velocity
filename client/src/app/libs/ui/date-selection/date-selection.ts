@@ -14,13 +14,14 @@ import { lucideCalendar, lucideCalendarPlus, lucideCalendarX } from '@ng-icons/l
 import { HlmDatePickerImports, provideHlmDatePickerConfig } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { DateTime } from 'luxon';
 
 type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
 
 @Component({
   selector: 'vel-date-selection',
-  imports: [HlmDatePickerImports, HlmFieldImports, HlmLabel, NgIcon],
+  imports: [HlmDatePickerImports, HlmFieldImports, HlmLabel, NgIcon, HlmTooltipImports],
   templateUrl: './date-selection.html',
   styleUrl: './date-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -35,6 +36,8 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly iconType = input<IconType>('calendar');
   readonly minDate = input<string | null | undefined>();
   readonly maxDate = input<string | null | undefined>();
+  readonly iconOnly = input(false);
+  readonly tooltipMessage = input('')
 
   protected readonly calendarIcon = lucideCalendar;
   protected readonly calendarPlusIcon = lucideCalendarPlus;

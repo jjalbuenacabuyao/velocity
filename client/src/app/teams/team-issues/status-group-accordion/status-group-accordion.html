@@ -10,7 +10,7 @@
         ngAccordionTrigger 
         class="grow flex items-center gap-2"
         [panel]="panel"
-        [expanded]="$first"
+        [expanded]="true"
       >
         <ng-icon 
           name="lucideChevronRight" 
@@ -38,22 +38,24 @@
       class="px-2"
     >
       <ng-template ngAccordionContent>
-        @for (issue of getStatusIssues(status.id); track issue.id) {
-          <vel-issue-row [issue]="issue" />
-        }
-        @empty {
-          <p class="text-muted-foreground">
-            No issues yet. 
-            <button 
-              hlmBtn 
-              variant="link" 
-              type="button"
-              class="p-0 text-muted-foreground hover:text-foreground"
-            >
-              Create
-            </button>
-          </p>
-        }
+        <div class="grid gap-1">
+          @for (issue of getStatusIssues(status.id); track issue.id) {
+            <vel-issue-row [issue]="issue" />
+          }
+          @empty {
+            <p class="text-muted-foreground">
+              No issues yet.
+              <button
+                hlmBtn
+                variant="link"
+                type="button"
+                class="p-0 text-muted-foreground hover:text-foreground"
+              >
+                Create
+              </button>
+            </p>
+          }
+        </div>
       </ng-template>
     </div>
   }

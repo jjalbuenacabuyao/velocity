@@ -3,6 +3,7 @@ import {
   Component,
   effect,
   inject,
+  input,
   model,
   output,
   signal,
@@ -17,15 +18,18 @@ import { NgIcon } from '@ng-icons/core';
 import { lucideUserCircle } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { RouteParams } from '../../store';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'vel-assignee-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
+  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon, HlmTooltipImports],
   templateUrl: './assignee-selection.html',
   styleUrl: './assignee-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssigneeSelection implements FormValueControl<string | null> {
+  readonly iconOnly = input(false);
+
   private routeParams = inject(RouteParams);
   private userQuery = inject(UserQuery);
 

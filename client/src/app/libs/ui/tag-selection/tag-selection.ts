@@ -1,4 +1,4 @@
-import { Component, effect, inject, model, output, signal } from '@angular/core';
+import { Component, effect, inject, input, model, output, signal } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { TagQuery } from '../../queries';
@@ -16,6 +16,8 @@ import { RouteParams } from '../../store';
   styleUrl: './tag-selection.css',
 })
 export class TagSelection implements FormValueControl<string[]> {
+  readonly iconOnly = input(false);
+  
   private routeParams = inject(RouteParams);
   private tagQueryService = inject(TagQuery);
 

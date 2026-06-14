@@ -4,6 +4,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   model,
   output,
   signal,
@@ -16,22 +17,24 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { Status } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import {
-  lucideBan,
-  lucideCircleCheck,
   lucideCircleDashed,
-  lucideContrast,
 } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { RouteParams } from '../../store';
+import { statusIconMapping } from '../../utils';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'vel-status-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
+  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon, HlmTooltipImports],
   templateUrl: './status-selection.html',
   styleUrl: './status-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusSelection implements FormValueControl<string> {
+  readonly iconOnly = input(false);
+  readonly statusId = input<string | null>(null)
+
   private statusQueryService = inject(StatusQuery);
   private statusTypeQueryService = inject(StatusTypeQuery);
   private routeParams = inject(RouteParams);
@@ -58,10 +61,10 @@ export class StatusSelection implements FormValueControl<string> {
     const cancelledId = types.find((t) => t.name.toLocaleLowerCase() === 'cancelled')?.id;
 
     return {
-      backlog: backlogId,
-      inProgress: inProgressId,
-      done: doneId,
-      cancelled: cancelledId,
+      'backlog': backlogId,
+      'inProgress': inProgressId,
+      'done': doneId,
+      'cancelled': cancelledId,
     };
   });
 
@@ -76,9 +79,17 @@ export class StatusSelection implements FormValueControl<string> {
     this.statusIdChanged.emit(selectedStatus.id)
   })
 
-  private setFirstStatusAsDefaultValue = effect(() => {
+  private setDefaultStatus = effect(() => {
     const statuses = this.statuses();
-    if (statuses && statuses.length) {
+    const statusId = this.statusId();
+
+    if (!statuses) return;
+
+    if (statusId) {
+      const status = statuses.find(s => s.id === statusId) ?? null;
+      this.selectedStatus.set(status);
+      this.value.update(() => status!.id)
+    } else if (statuses.length) {
       const firstStatus = statuses[0];
       this.selectedStatus.set(firstStatus);
       this.value.update(() => firstStatus.id)
@@ -91,13 +102,13 @@ export class StatusSelection implements FormValueControl<string> {
 
     switch (statusTypeId) {
       case matching.backlog:
-        return lucideCircleDashed;
+        return statusIconMapping['backlog'];
       case matching.inProgress:
-        return lucideContrast;
+        return statusIconMapping['inProgress'];
       case matching.done:
-        return lucideCircleCheck;
+        return statusIconMapping['done'];
       case matching.cancelled:
-        return lucideBan;
+        return statusIconMapping['cancelled'];
       default:
         return lucideCircleDashed;
     }

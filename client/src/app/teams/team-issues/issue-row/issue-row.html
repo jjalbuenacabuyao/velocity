@@ -1,6 +1,27 @@
-<div class="flex items-center justify-between">
-  <div>
-    <span>{{ issue().issueKey }}</span>
+<div class="flex items-center justify-between py-0.5">
+  <div class="flex items-center gap-1.5">
+    <vel-priority-level-selection [iconOnly]="true" />
+    <vel-status-selection 
+      [iconOnly]="true"
+      [statusId]="issue().statusId"
+    />
+    <span class="text-muted-foreground">{{ issue().issueKey }}</span>
     <p>{{ issue().title }}</p>
+  </div>
+  <div class="flex items-center gap-0.5">
+    <vel-assignee-selection [iconOnly]="true" />
+    <vel-tag-selection [iconOnly]="true" />
+    <vel-date-selection 
+      [label]="'Start'"
+      [iconType]="'calendarPlus'"
+      [iconOnly]="true"
+      [tooltipMessage]="'Start date'"
+    />
+    <vel-date-selection 
+      [label]="'Start'"
+      [iconType]="'calendarX'"
+      [iconOnly]="true"
+      [tooltipMessage]="'Due date'"
+    />
   </div>
 </div>

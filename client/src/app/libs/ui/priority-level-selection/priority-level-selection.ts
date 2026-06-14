@@ -3,6 +3,7 @@ import {
   Component,
   effect,
   inject,
+  input,
   model,
   output,
   signal,
@@ -15,24 +16,24 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { PriorityLevel } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import {
-  lucideChevronDown,
-  lucideChevronsUp,
   lucideChevronsUpDown,
-  lucideChevronUp,
-  lucideCircleAlert,
   lucideEllipsis,
 } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { RouteParams } from '../../store';
+import { priorityLevelIconMapping } from '../../utils';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'vel-priority-level-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
+  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon, HlmTooltipImports],
   templateUrl: './priority-level-selection.html',
   styleUrl: './priority-level-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityLevelSelection implements FormValueControl<string | null> {
+  readonly iconOnly = input(false);
+
   private routeParams = inject(RouteParams);
   private priorityLevelQueryService = inject(PriorityLevelQuery);
 
@@ -58,19 +59,8 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
   getIcon(icon: string) {
     if (!icon || icon === '') return lucideChevronsUpDown;
 
-    switch (icon) {
-      case 'chevrons-up-down':
-        return lucideChevronsUpDown;
-      case 'chevron-down':
-        return lucideChevronDown;
-      case 'chevron-up':
-        return lucideChevronUp;
-      case 'chevrons-up':
-        return lucideChevronsUp;
-      case 'circle-alert':
-        return lucideCircleAlert;
-      default:
-        return lucideChevronsUpDown;
-    }
+    const plIcon = priorityLevelIconMapping['icon']
+    if (plIcon) return plIcon;
+    return lucideChevronsUpDown;
   }
 }

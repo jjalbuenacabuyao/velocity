@@ -1,0 +1,3 @@
+::ng-deep [data-icon-only="true"] [data-slot="combobox-trigger"] {
+  padding-inline: 0.5rem;
+}

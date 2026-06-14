@@ -1,18 +1,26 @@
 <hlm-field>
   <label hlmFieldLabel for="tags" class="sr-only">Tags</label>
   <hlm-combobox-multiple
+    [align]="iconOnly() ? 'end' : 'start'"
     [(value)]="selectedTags"
   >
     <hlm-combobox-trigger
       buttonId="tags"
-      class="justify-between font-normal h-7"
       [hideIcon]="true"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'h-6 border-0 shadow-none aria-expanded:border': iconOnly(),
+        'size-6': iconOnly() && selectedTags().length < 1,
+      }"
     >
       <hlm-combobox-placeholder>
         <ng-icon class="text-muted-foreground" [svg]="tagIcon" />
-        <span class="text-xs">Tags</span>
+        @if (!iconOnly()) {
+          <span class="text-xs">Tags</span>
+        }
       </hlm-combobox-placeholder>
       <ng-template let-values hlmComboboxValues>
+        <ng-icon class="text-muted-foreground" [svg]="tagIcon" />
         <span class="text-xs">
           @if (values.length > 1) {
             {{values.length}} tags

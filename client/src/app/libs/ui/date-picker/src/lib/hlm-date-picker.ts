@@ -27,6 +27,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'clsx';
 import { injectHlmDatePickerConfig } from './hlm-date-picker.token';
+import { BrnPopoverAlign } from '@spartan-ng/brain/popover';
 
 export const HLM_DATE_PICKER_VALUE_ACCESSOR = {
   provide: NG_VALUE_ACCESSOR,
@@ -52,6 +53,7 @@ let nextId = 0;
   template: `
     <hlm-popover
       sideOffset="5"
+      [align]="align()"
       [state]="_popoverState()"
       (stateChanged)="_popoverState.set($event)"
       (closed)="_onTouched?.()"
@@ -172,6 +174,8 @@ export class HlmDatePicker<T> implements ControlValueAccessor {
     const date = this._mutableDate();
     return date ? this.formatDate()(date) : undefined;
   });
+
+  public readonly align = input<BrnPopoverAlign>('center')
 
   public readonly dateChange = output<T>();
 

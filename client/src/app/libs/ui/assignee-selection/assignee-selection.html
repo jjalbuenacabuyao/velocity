@@ -1,19 +1,31 @@
 <hlm-field>
   <label hlmFieldLabel for="assignee" class="sr-only">Status</label>
-  <hlm-combobox autoFocus="first-tabbable" [(value)]="selectedMember">
+  <hlm-combobox 
+    autoFocus="first-tabbable" 
+    [align]="iconOnly() ? 'end' : 'start'" 
+    [(value)]="selectedMember"
+  >
     <hlm-combobox-trigger 
       buttonId="assignee" 
-      class="justify-between font-normal h-7"
       [hideIcon]="true"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border': iconOnly()
+      }"
+      [hlmTooltip]="`${selectedMember() ? selectedMember()?.firstName + ' ' + selectedMember()?.lastName : 'Set assignee'}`"
     >
       <hlm-combobox-placeholder>
-        <ng-icon class="text-muted-foreground" [svg]="noAssigneeIcon" />
-        <span class="text-xs">No assignee</span>
+        <ng-icon class="text-muted-foreground text-lg" [svg]="noAssigneeIcon" />
+        @if(!iconOnly()) {
+          <span class="text-xs">No assignee</span>
+        }
       </hlm-combobox-placeholder>
       <ng-template let-value hlmComboboxValueTemplate>
-        <div class="flex items-center gap-1">
-          <span class="text-xs">{{`${value.firstName} ${value.lastName}`}}</span>
-        </div>
+        @if (!iconOnly()) {
+          <div class="flex items-center gap-1">
+            <span class="text-xs">{{`${value.firstName} ${value.lastName}`}}</span>
+          </div>
+        }
       </ng-template>
     </hlm-combobox-trigger>
     <hlm-combobox-content *hlmComboboxPortal class="w-56">

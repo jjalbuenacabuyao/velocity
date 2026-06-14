@@ -3,13 +3,19 @@
   <hlm-combobox autoFocus="first-tabbable" [(value)]="selectedStatus">
     <hlm-combobox-trigger 
       buttonId="status" 
-      class="justify-between font-normal h-7"
       [hideIcon]="true"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border': iconOnly()
+      }"
+      [hlmTooltip]="`${selectedStatus()?.name}`"
     >
       <ng-template let-value hlmComboboxValueTemplate>
         <div class="flex items-center gap-1">
           <ng-icon class="text-muted-foreground" [svg]="getIcon(value.statusTypeId)" />
-          <span class="text-xs">{{ value.name }}</span>
+          @if (!iconOnly()) {
+            <span class="text-xs">{{ value.name }}</span>
+          }
         </div>
       </ng-template>
     </hlm-combobox-trigger>

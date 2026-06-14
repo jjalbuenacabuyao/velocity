@@ -6,17 +6,26 @@
   >
     <hlm-combobox-trigger
       buttonId="priority-levels"
-      class="justify-between font-normal h-7"
       [hideIcon]="true"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border': iconOnly()
+      }"
+      [attr.data-icon-only]="iconOnly()"
+      [hlmTooltip]="`${selectedPriority() ? selectedPriority()?.name : 'Set priority'}`"
     >
       <hlm-combobox-placeholder>
         <ng-icon class="text-muted-foreground" [svg]="noPriorityIcon" />
-        <span class="text-xs">No priority</span>
+        @if (!iconOnly()) {
+          <span class="text-xs">No priority</span>
+        }
       </hlm-combobox-placeholder>
       <ng-template let-value hlmComboboxValueTemplate>
         <div class="flex items-center gap-1">
           <ng-icon class="text-muted-foreground" [svg]="getIcon(value.icon)" />
-          <span class="text-xs">{{ value.name }}</span>
+          @if (!iconOnly()) {
+            <span class="text-xs">{{ value.name }}</span>
+          }
         </div>
       </ng-template>
     </hlm-combobox-trigger>
