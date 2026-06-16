@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
-import { lastValueFrom } from 'rxjs';
-import { CreateIssueRequest, Issue } from '../types';
+import { lastValueFrom, Observable } from 'rxjs';
+import { CreateIssueRequest, Issue, UpdateIssueRequest } from '../types';
 
 @Service()
 export class IssueRepo {
@@ -16,4 +16,48 @@ export class IssueRepo {
   createIssue(workspaceId: string, issue: CreateIssueRequest) {
     return lastValueFrom(this.http.post<Issue>(`/api/workspaces/${workspaceId}/issues`, issue));
   }
+
+  updateIssue(workspaceId: string, issueId: string, req: UpdateIssueRequest, signal?: AbortSignal) {
+    return abortableLastValueFrom(
+      this.http.patch(`/api/workspaces/${workspaceId}/issues/${issueId}`, req),
+      signal,
+    );
+  }
+}
+
+function abortableLastValueFrom<T>(source: Observable<T>, signal?: AbortSignal) {
+  if (!signal) return lastValueFrom(source);
+
+  return new Promise<T>((resolve, reject) => {
+    if (signal.aborted) {
+      reject(createAbortError());
+      return;
+    }
+
+    const subscription = source.subscribe({
+      next: resolve,
+      error: (error) => {
+        signal.removeEventListener('abort', abort);
+        reject(error);
+      },
+      complete: () => signal.removeEventListener('abort', abort),
+    });
+
+    function abort() {
+      subscription.unsubscribe();
+      reject(createAbortError());
+    }
+
+    signal.addEventListener('abort', abort, { once: true });
+  });
+}
+
+function createAbortError() {
+  if (typeof DOMException === 'function') {
+    return new DOMException('Aborted', 'AbortError');
+  }
+
+  const error = new Error('Aborted');
+  error.name = 'AbortError';
+  return error;
 }

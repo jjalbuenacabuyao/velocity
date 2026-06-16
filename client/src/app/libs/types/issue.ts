@@ -1,4 +1,4 @@
-import { Base } from "./base";
+import { Base } from './base';
 
 export type Issue = Base & {
   title: string;
@@ -13,7 +13,12 @@ export type Issue = Base & {
   sprintId: string | null;
   statusId: string;
   teamId: string;
+  workspaceId: string;
   tagIds: string[];
 };
 
-export type CreateIssueRequest = Omit<Issue, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'createdById' | 'issueKey'>
+export type CreateIssueRequest = Omit<
+  Issue,
+  'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'createdById' | 'issueKey' | 'workspaceId'
+>;
+export type UpdateIssueRequest = Partial<CreateIssueRequest>;

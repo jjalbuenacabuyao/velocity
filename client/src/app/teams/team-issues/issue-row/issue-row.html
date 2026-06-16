@@ -1,15 +1,28 @@
 <div class="flex min-w-0 max-w-full items-center gap-4 py-0.5">
   <div class="flex min-w-0 flex-1 items-center gap-1.5">
-    <vel-priority-level-selection [iconOnly]="true" />
+    <vel-priority-level-selection
+      [iconOnly]="true"
+      [priorityLevelId]="issue().priorityLevelId"
+      (valueChange)="
+        update({
+          key: 'priorityLevelId',
+          value: $event,
+        })
+      "
+    />
     <vel-status-selection
       [iconOnly]="true"
       [statusId]="issue().statusId"
+      (valueChange)="
+        update({
+          key: 'statusId',
+          value: $event,
+        })
+      "
     />
     <span class="shrink-0 text-muted-foreground">{{ issue().issueKey }}</span>
     <h4 class="min-w-0 flex-1">
-      <span 
-        class="block w-full truncate" 
-      >{{ issue().title }}</span>
+      <span class="block w-full truncate">{{ issue().title }}</span>
     </h4>
   </div>
   <div class="flex shrink-0 items-center gap-0.5">

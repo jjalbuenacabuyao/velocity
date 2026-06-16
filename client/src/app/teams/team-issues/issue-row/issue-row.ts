@@ -1,17 +1,25 @@
-import { Component, input } from '@angular/core';
-import { Issue } from '../../../libs/types';
+import { Component, inject, input } from '@angular/core';
+import { Issue, UpdateIssueRequest } from '../../../libs/types';
 import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selection/priority-level-selection';
 import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
 import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
+import { IssueMutation } from '../../../libs/mutations';
+import { RouteParams } from '../../../libs/store';
+import { injectMutation } from '@tanstack/angular-query-experimental';
+
+type IssueUpdate<K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest> = {
+  key: K;
+  value: UpdateIssueRequest[K];
+};
 
 @Component({
   selector: 'vel-issue-row',
   imports: [
-    PriorityLevelSelection, 
-    StatusSelection, 
-    AssigneeSelection, 
+    PriorityLevelSelection,
+    StatusSelection,
+    AssigneeSelection,
     TagSelection,
     DateSelection,
   ],
@@ -19,5 +27,24 @@ import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
   styleUrl: './issue-row.css',
 })
 export class IssueRow {
+  private routeParams = inject(RouteParams);
+  private issueMutationService = inject(IssueMutation);
+
   readonly issue = input.required<Issue>();
+
+  private readonly workspaceId = this.routeParams.workspaceId;
+  private readonly teamId = this.routeParams.teamId;
+
+  readonly issueMutation = injectMutation(() => ({
+    ...this.issueMutationService.updateIssue(this.workspaceId()!, this.issue().id, this.teamId()),
+  }));
+
+  update<K extends keyof UpdateIssueRequest>(req: IssueUpdate<K>) {
+    if (this.issue()[req.key] === req.value) return;
+
+    const { key, value } = req;
+    const updateRequest = { [key]: value } as Pick<UpdateIssueRequest, K>;
+
+    this.issueMutation.mutate(updateRequest);
+  }
 }
