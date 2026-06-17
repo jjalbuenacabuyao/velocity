@@ -12,13 +12,22 @@ import (
 	"gorm.io/gorm"
 )
 
-func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, error) {
-  i, err := gorm.G[models.Issue](database.DB).Where("team_id = ?", teamID).Find(ctx)
-  if err != nil {
-    return []models.Issue{}, err
-  }
+func GetIssueByID(ctx context.Context, id uuid.UUID) (models.Issue, error) {
+	i, err := gorm.G[models.Issue](database.DB).Where("id = ?", id).First(ctx)
+	if err != nil {
+		return models.Issue{}, err
+	}
 
-  return i, nil
+	return i, err
+}
+
+func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, error) {
+	i, err := gorm.G[models.Issue](database.DB).Where("team_id = ?", teamID).Find(ctx)
+	if err != nil {
+		return []models.Issue{}, err
+	}
+
+	return i, nil
 }
 
 func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode string) (string, error) {
@@ -52,10 +61,51 @@ func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode s
 }
 
 func CreateIssue(ctx context.Context, i models.Issue) (models.Issue, error) {
-  err := gorm.G[models.Issue](database.DB).Create(ctx, &i)
-  if err != nil {
-    return models.Issue{}, err
-  }
+	err := gorm.G[models.Issue](database.DB).Create(ctx, &i)
+	if err != nil {
+		return models.Issue{}, err
+	}
 
-  return i, nil
+	return i, nil
+}
+
+func UpdateIssue(ctx context.Context, issueID uuid.UUID, updates map[string]any) (models.Issue, error) {
+	if len(updates) == 0 {
+		return GetIssueByID(ctx, issueID)
+	}
+
+	result := database.DB.
+		WithContext(ctx).
+		Model(&models.Issue{}).
+		Where("id = ?", issueID).
+		Updates(updates)
+
+	if result.Error != nil {
+		return models.Issue{}, result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return models.Issue{}, gorm.ErrRecordNotFound
+	}
+
+	i, err := GetIssueByID(ctx, issueID)
+	if err != nil {
+		return models.Issue{}, err
+	}
+
+	return i, nil
+}
+
+func UpdateIssueTags(ctx context.Context, issueID uuid.UUID, tags []models.Tag) (models.Issue, error) {
+	issue, err := GetIssueByID(ctx, issueID)
+	if err != nil {
+		return models.Issue{}, err
+	}
+
+	err = database.DB.WithContext(ctx).Model(&issue).Association("Tags").Replace(tags)
+	if err != nil {
+		return models.Issue{}, err
+	}
+
+	return GetIssueByID(ctx, issueID)
 }
