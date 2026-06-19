@@ -7,6 +7,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { UserQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
@@ -28,6 +29,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssigneeSelection implements FormValueControl<string | null> {
+  readonly assigneeId = input<string | null>(null);
   readonly iconOnly = input(false);
 
   private routeParams = inject(RouteParams);
@@ -46,9 +48,32 @@ export class AssigneeSelection implements FormValueControl<string | null> {
   readonly value = model<string | null>(null); // for signal form
   readonly memberIdChanged = output<string | null>();
 
-  private emitOutputOnSelectedMemberChange = effect(() => {
-    const selectedMemberId = this.selectedMember() ? this.selectedMember()!.id : null;
-    this.value.update(() => selectedMemberId);
-    this.memberIdChanged.emit(selectedMemberId);
+  private readonly setDefaultAssignee = effect(() => {
+    const assigneeId = this.assigneeId();
+    if (!assigneeId) {
+      this.selectedMember.set(null);
+      this.value.set(null);
+      return;
+    }
+
+    if (this.membersQuery.isPending()) return;
+
+    const members = this.members();
+    if (!members) return;
+
+    const assignee = members.find(m => m.id === assigneeId);
+    if (!assignee || untracked(this.selectedMember)?.id === assignee.id) return;
+
+    this.selectedMember.set(assignee);
+    this.value.set(assignee.id);
   });
+
+  selectMember(member: User | null | undefined) {
+    const selectedMemberId = member?.id ?? null;
+    const selectedMember = member ?? null;
+
+    this.selectedMember.set(selectedMember);
+    this.value.set(selectedMemberId);
+    this.memberIdChanged.emit(selectedMemberId);
+  }
 }

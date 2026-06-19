@@ -3,7 +3,8 @@
   <hlm-combobox 
     autoFocus="first-tabbable" 
     [align]="iconOnly() ? 'end' : 'start'" 
-    [(value)]="selectedMember"
+    [value]="selectedMember()"
+    (valueChange)="selectMember($event)"
   >
     <hlm-combobox-trigger 
       buttonId="assignee" 
@@ -21,6 +22,7 @@
         }
       </hlm-combobox-placeholder>
       <ng-template let-value hlmComboboxValueTemplate>
+        <ng-icon class="text-muted-foreground text-lg" [svg]="noAssigneeIcon" />
         @if (!iconOnly()) {
           <div class="flex items-center gap-1">
             <span class="text-xs">{{`${value.firstName} ${value.lastName}`}}</span>

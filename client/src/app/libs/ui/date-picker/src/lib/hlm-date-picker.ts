@@ -97,6 +97,9 @@ let nextId = 0;
           [disabled]="_mutableDisabled()"
           (dateChange)="_handleChange($event)"
         />
+        <div class="border-t p-2">
+          <ng-content select="[hlmDatePickerActions]" />
+        </div>
       </hlm-popover-content>
     </hlm-popover>
   `,

@@ -26,19 +26,51 @@
     </h4>
   </div>
   <div class="flex shrink-0 items-center gap-0.5">
-    <vel-assignee-selection [iconOnly]="true" />
-    <vel-tag-selection [iconOnly]="true" />
+    <vel-assignee-selection 
+      [iconOnly]="true"
+      [assigneeId]="issue().assigneeId"
+      (memberIdChanged)="update({
+        key: 'assigneeId',
+        value: $event,
+      })"
+    />
+    <vel-tag-selection
+      [iconOnly]="true"
+      [tagIds]="issue().tagIds"
+      (tagIdsChanged)="
+        update({
+          key: 'tagIds',
+          value: $event,
+        })
+      "
+    />
     <vel-date-selection
       [label]="'Start'"
       [iconType]="'calendarPlus'"
       [iconOnly]="true"
       [tooltipMessage]="'Start date'"
+      [date]="issue().startDate"
+      [maxDate]="issue().dueDate"
+      (dateChanged)="
+        update({
+          key: 'startDate',
+          value: $event,
+        })
+      "
     />
     <vel-date-selection
-      [label]="'Start'"
+      [label]="'Due'"
       [iconType]="'calendarX'"
       [iconOnly]="true"
       [tooltipMessage]="'Due date'"
+      [date]="issue().dueDate"
+      [minDate]="issue().startDate"
+      (dateChanged)="
+        update({
+          key: 'dueDate',
+          value: $event,
+        })
+      "
     />
   </div>
 </div>

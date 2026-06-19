@@ -7,6 +7,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -53,22 +54,32 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
 
   private readonly setDefaultPriorityLevel = effect(() => {
     const selectedPriorityId = this.priorityLevelId();
-    if (!selectedPriorityId || this.priorityLevelsQuery.isPending()) return;
-    
+    if (!selectedPriorityId) {
+      this.selectedPriority.set(null);
+      this.value.set(null);
+      return;
+    }
+
+    if (this.priorityLevelsQuery.isPending()) return;
+
     const priorityLevels = this.priorityLevels();
     if (!priorityLevels) return;
 
     const pl = priorityLevels.find(pl => pl.id === selectedPriorityId);
-    if (!pl) return;
+    if (!pl || untracked(this.selectedPriority)?.id === pl.id) return;
 
-    this.selectedPriority.set(pl)
-  })
-
-  private readonly emitPriorityLevelId = effect(() => {
-    const selectedPriorityId = this.selectedPriority() ? this.selectedPriority()!.id : null;
-    this.value.update(() => selectedPriorityId);
-    this.priorityLevelIdChanged.emit(selectedPriorityId);
+    this.selectedPriority.set(pl);
+    this.value.set(pl.id);
   });
+
+  selectPriority(priority: PriorityLevel | null | undefined) {
+    const selectedPriorityId = priority?.id ?? null;
+    const selectedPriority = priority ?? null;
+
+    this.selectedPriority.set(selectedPriority);
+    this.value.set(selectedPriorityId);
+    this.priorityLevelIdChanged.emit(selectedPriorityId);
+  }
 
   getIcon(icon: string) {
     if (!icon || icon === '') return lucideChevronsUpDown;
