@@ -36,5 +36,6 @@ type Issue struct {
 	TeamID uuid.UUID `gorm:"type:uuid" json:"teamId"`
 	Team   Team      `gorm:"foreignKey:TeamID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	Tags []Tag `gorm:"many2many:issue_tag;" json:"tags,omitempty"`
+	Tags   []Tag       `gorm:"many2many:issue_tag;" json:"tags,omitempty"`
+	TagIDs []uuid.UUID `gorm:"-" json:"tagIds"`
 }

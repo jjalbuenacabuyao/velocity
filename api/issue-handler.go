@@ -342,9 +342,11 @@ func UpdateIssue(c *gin.Context) {
 
 	var tags []models.Tag
 	shouldUpdateTags := false
-	if raw, ok := req["tags"]; ok {
+	rawTagIDs, hasTagIDs := req["tagIds"]
+
+	if hasTagIDs {
 		shouldUpdateTags = true
-		tagIDs, err := parseUUIDSliceJSON(raw)
+		tagIDs, err := parseUUIDSliceJSON(rawTagIDs)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return

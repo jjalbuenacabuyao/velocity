@@ -13,21 +13,32 @@ import (
 )
 
 func GetIssueByID(ctx context.Context, id uuid.UUID) (models.Issue, error) {
-	i, err := gorm.G[models.Issue](database.DB).Where("id = ?", id).First(ctx)
+	i, err := gorm.G[models.Issue](database.DB).Preload("Tags", nil).Where("id = ?", id).First(ctx)
 	if err != nil {
 		return models.Issue{}, err
 	}
 
+	setIssueTagIDs(&i)
 	return i, err
 }
 
 func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, error) {
-	i, err := gorm.G[models.Issue](database.DB).Where("team_id = ?", teamID).Find(ctx)
+	i, err := gorm.G[models.Issue](database.DB).Preload("Tags", nil).Where("team_id = ?", teamID).Find(ctx)
 	if err != nil {
 		return []models.Issue{}, err
 	}
 
+	for index := range i {
+		setIssueTagIDs(&i[index])
+	}
 	return i, nil
+}
+
+func setIssueTagIDs(i *models.Issue) {
+	i.TagIDs = make([]uuid.UUID, 0, len(i.Tags))
+	for _, tag := range i.Tags {
+		i.TagIDs = append(i.TagIDs, tag.ID)
+	}
 }
 
 func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode string) (string, error) {
