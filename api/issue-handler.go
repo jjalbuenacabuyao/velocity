@@ -381,6 +381,48 @@ func UpdateIssue(c *gin.Context) {
 	c.JSON(http.StatusOK, updatedIssue)
 }
 
+func DeleteIssue(c *gin.Context) {
+	issueID, err := uuid.Parse(c.Param("issueId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	issue, err := repo.GetIssueByID(c.Request.Context(), issueID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	if issue.WorkspaceID != workspace.ID {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return
+	}
+
+	if err := repo.DeleteIssue(c.Request.Context(), issue); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
 func parseOptionalIssueUUID(value *string) (*uuid.UUID, error) {
 	if value == nil {
 		return nil, nil

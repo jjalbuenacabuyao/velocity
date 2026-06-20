@@ -120,3 +120,22 @@ func UpdateIssueTags(ctx context.Context, issueID uuid.UUID, tags []models.Tag) 
 
 	return GetIssueByID(ctx, issueID)
 }
+
+func DeleteIssue(ctx context.Context, issue models.Issue) error {
+	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Model(&issue).Association("Tags").Clear(); err != nil {
+			return err
+		}
+
+		result := tx.Delete(&issue)
+		if result.Error != nil {
+			return result.Error
+		}
+
+		if result.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+
+		return nil
+	})
+}
