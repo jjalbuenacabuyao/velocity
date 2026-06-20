@@ -13,6 +13,7 @@
         'justify-between font-normal h-7': !iconOnly(),
         'h-6 border-transparent! shadow-none aria-expanded:border-neutral-200!': iconOnly(),
         'size-6': iconOnly() && selectedTags().length < 1,
+        'border-neutral-200!': selectedTags().length > 0,
       }"
       [hlmTooltip]="selectedTags().length === 0 ? tooltipMessage() : selectedTagNames()"
     >

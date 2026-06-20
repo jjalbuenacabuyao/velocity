@@ -14,6 +14,7 @@ import { Issue } from '../../../libs/types';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 import { IssueRow } from '../issue-row/issue-row';
 import { RouteParams } from '../../../libs/store';
+import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 
 @Component({
   selector: 'vel-status-group-accordion',
@@ -26,6 +27,7 @@ import { RouteParams } from '../../../libs/store';
     HlmButtonImports,
     HlmEmptyImports,
     IssueRow,
+    NewIssueDialog,
   ],
   templateUrl: './status-group-accordion.html',
   styleUrl: './status-group-accordion.css',

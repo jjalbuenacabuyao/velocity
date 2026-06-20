@@ -8,6 +8,7 @@ import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { IssueMutation } from '../../../libs/mutations';
 import { RouteParams } from '../../../libs/store';
 import { injectMutation } from '@tanstack/angular-query-experimental';
+import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 
 type IssueUpdate<K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest> = {
   key: K;
@@ -22,6 +23,7 @@ type IssueUpdate<K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest> 
     AssigneeSelection,
     TagSelection,
     DateSelection,
+    IssueContextMenu,
   ],
   templateUrl: './issue-row.html',
   styleUrl: './issue-row.css',
@@ -36,7 +38,7 @@ export class IssueRow {
   private readonly teamId = this.routeParams.teamId;
 
   readonly issueMutation = injectMutation(() => ({
-    ...this.issueMutationService.updateIssue(this.workspaceId()!, this.issue().id, this.teamId()),
+    ...this.issueMutationService.update(this.workspaceId()!, this.issue().id, this.teamId()),
   }));
 
   update<K extends keyof UpdateIssueRequest>(req: IssueUpdate<K>) {

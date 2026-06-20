@@ -23,6 +23,10 @@ export class IssueRepo {
       signal,
     );
   }
+
+  deleteIssue(workspaceId: string, issueId: string) {
+    return lastValueFrom(this.http.delete(`/api/workspaces/${workspaceId}/issues/${issueId}`))
+  }
 }
 
 function abortableLastValueFrom<T>(source: Observable<T>, signal?: AbortSignal) {

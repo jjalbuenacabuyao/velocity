@@ -1,4 +1,4 @@
-import { Component, effect, inject, model, output, signal } from '@angular/core';
+import { Component, effect, inject, linkedSignal, model, output } from '@angular/core';
 import { lucideUsers } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -22,6 +22,7 @@ export class TeamSelection implements FormValueControl<string> {
 
   protected readonly teamIcon = lucideUsers;
   private readonly workspaceId = this.routeParams.workspaceId;
+  private readonly teamId = this.routeParams.teamId;
 
   readonly teamQuery = injectQuery(() => ({
     ...this.teamQueryService.getWorkspaceTeams(this.workspaceId() ?? ''),
@@ -29,18 +30,21 @@ export class TeamSelection implements FormValueControl<string> {
   }));
   readonly teams = this.teamQuery.data;
 
-  readonly selectedTeam = signal<Team | null>(null);
-  readonly value = model<string>(''); // for signal form
-  readonly teamIdChanged = output<string>();
-
-  private setFirstStatusAsDefaultValue = effect(() => {
+  readonly selectedTeam = linkedSignal<Team | null>(() => {
     const teams = this.teams();
-    if (teams && teams.length > 0) {
+    if (this.teamQuery.isPending() || !teams) return null;
+
+    const teamIdFromUrl = this.teamId();
+    if (teamIdFromUrl) {
+      const team = teams.find((t) => t.id === teamIdFromUrl) ?? null;
+      return team
+    } else {
       const firstTeam = teams[0];
-      this.selectedTeam.set(firstTeam);
-      this.teamIdChanged.emit(firstTeam.id);
+      return firstTeam;
     }
   });
+  readonly value = model<string>(''); // for signal form
+  readonly teamIdChanged = output<string>();
 
   private emitTeamId = effect(() => {
     const selectedTeam = this.selectedTeam();

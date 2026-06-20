@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -51,6 +51,8 @@ import { IssueQuery } from '../../libs/queries';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewIssueDialog {
+  readonly defaultStatusId = input<string | null>(null);
+
   private routeParams = inject(RouteParams);
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);
@@ -61,45 +63,51 @@ export class NewIssueDialog {
   private readonly teamId = this.routeParams.teamId;
   protected readonly chevronIcon = lucideChevronRight;
 
-  readonly newIssueModel = signal<CreateIssueRequest>({
+  private readonly EMPTY_NEW_ISSUE_MODEL: CreateIssueRequest = {
     title: '',
     description: '',
     order: 'm',
-    statusId: '',
+    statusId: this.defaultStatusId() ?? '',
     priorityLevelId: null,
     assigneeId: null,
     startDate: null,
     dueDate: null,
     projectId: null,
     sprintId: null,
-    teamId: '',
+    teamId: this.teamId()!,
     tagIds: [],
-  });
+  };
 
-  readonly newIssueForm = form(this.newIssueModel, (schema) => {
-    required(schema.title, {
-      message: 'Title is required',
-    });
-    whitespace(schema.title, {
-      message: 'Title must not be a whitespace',
-    });
-    required(schema.description, {
-      message: 'Description is required',
-    });
-    whitespace(schema.description, {
-      message: 'Description must not be a whitespace',
-    });
-    required(schema.statusId, {
-      message: 'Status is required',
-    });
-    required(schema.teamId, {
-      message: 'Team is required',
-    });
-  }, {
-    submission: {
-      action: async () => this.submit()
-    }
-  });
+  readonly newIssueModel = signal<CreateIssueRequest>(this.EMPTY_NEW_ISSUE_MODEL);
+
+  readonly newIssueForm = form(
+    this.newIssueModel,
+    (schema) => {
+      required(schema.title, {
+        message: 'Title is required',
+      });
+      whitespace(schema.title, {
+        message: 'Title must not be a whitespace',
+      });
+      required(schema.description, {
+        message: 'Description is required',
+      });
+      whitespace(schema.description, {
+        message: 'Description must not be a whitespace',
+      });
+      required(schema.statusId, {
+        message: 'Status is required',
+      });
+      required(schema.teamId, {
+        message: 'Team is required',
+      });
+    },
+    {
+      submission: {
+        action: async () => this.submit(),
+      },
+    },
+  );
 
   readonly mutation = injectMutation(() => ({
     ...this.issueMutation.create(this.workspaceId()!),
@@ -120,11 +128,13 @@ export class NewIssueDialog {
       onSuccess: () => {
         if (this.teamId()) {
           this.queryClient.invalidateQueries({
-            queryKey: this.issueQuery.keys.teamIssues(this.teamId()!)
-          })
+            queryKey: this.issueQuery.keys.teamIssues(this.teamId()!),
+          });
         }
-        this.close()
-      }
-    })
+        this.newIssueModel.set(this.EMPTY_NEW_ISSUE_MODEL);
+        this.newIssueForm().reset();
+        this.close();
+      },
+    });
   }
 }

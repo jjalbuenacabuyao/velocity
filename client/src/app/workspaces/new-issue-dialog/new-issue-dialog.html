@@ -33,7 +33,10 @@
           <hlm-field-description>Highlight the text to toggle formatting</hlm-field-description>
         </hlm-field>
         <div class="flex gap-2 items-center flex-wrap">
-          <vel-status-selection [formField]="newIssueForm.statusId" />
+          <vel-status-selection 
+            [statusId]="defaultStatusId()" 
+            [formField]="newIssueForm.statusId" 
+          />
           <vel-priority-level-selection [formField]="newIssueForm.priorityLevelId" />
           <vel-assignee-selection [formField]="newIssueForm.assigneeId" />
           <vel-date-selection 

@@ -14,6 +14,7 @@ export class IssueMutation {
   readonly keys = {
     create: ['issue', 'create'],
     update: ['issue', 'update'],
+    delete: ['issue', 'delete'],
   };
 
   create(workspaceId: string) {
@@ -23,7 +24,7 @@ export class IssueMutation {
     });
   }
 
-  updateIssue(workspaceId: string, issueId: string, teamId?: string | null) {
+  update(workspaceId: string, issueId: string, teamId?: string | null) {
     return mutationOptions({
       mutationKey: this.keys.update,
       mutationFn: async (req: UpdateIssueRequest) => {
@@ -47,36 +48,47 @@ export class IssueMutation {
         }
       },
       onMutate: async (req: UpdateIssueRequest) => {
-        if (!teamId) return;
-
-        const queryKey = this.issueQuery.keys.teamIssues(teamId);
-
-        await this.queryClient.cancelQueries({ queryKey });
-
-        const previousIssues = this.queryClient.getQueryData<Issue[]>(queryKey);
+        const previousIssues = await this.getPreviousTeamIssues(teamId);
         if (!previousIssues) return;
 
-        this.queryClient.setQueryData<Issue[]>(queryKey, (issues) => {
+        this.setTeamIssues(teamId, (issues) => {
           if (!issues) return issues;
 
           return issues.map((issue) => (issue.id === issueId ? { ...issue, ...req } : issue));
         });
 
-        return { queryKey, previousIssues };
+        return previousIssues;
       },
-      onError: (error, _req, context) => {
-        if (isAbortError(error)) return;
-        if (!context?.previousIssues) return;
+      onError: (error, _req, previousIssues) => {
+        if (this.isAbortError(error)) return;
 
-        this.queryClient.setQueryData(context.queryKey, context.previousIssues);
+        this.restoreTeamIssues(teamId, previousIssues);
       },
       onSettled: (_data, error) => {
-        if (isAbortError(error)) return;
-        if (!teamId) return;
+        if (this.isAbortError(error)) return;
 
-        this.queryClient.invalidateQueries({
-          queryKey: this.issueQuery.keys.teamIssues(teamId),
-        });
+        this.invalidateTeamIssues(teamId);
+      },
+    });
+  }
+
+  delete(workspaceId: string, teamId?: string | null) {
+    return mutationOptions({
+      mutationKey: this.keys.delete,
+      mutationFn: (issueId: string) => this.issueRepo.deleteIssue(workspaceId, issueId),
+      onMutate: async (issueId: string) => {
+        const previousIssues = await this.getPreviousTeamIssues(teamId);
+        if (!previousIssues) return;
+
+        this.setTeamIssues(teamId, (issues) => issues?.filter((issue) => issue.id !== issueId));
+
+        return previousIssues;
+      },
+      onError: (_error, _issueId, previousIssues) => {
+        this.restoreTeamIssues(teamId, previousIssues);
+      },
+      onSuccess: () => {
+        this.invalidateTeamIssues(teamId);
       },
     });
   }
@@ -84,8 +96,41 @@ export class IssueMutation {
   private updateAbortKey(issueId: string, req: UpdateIssueRequest) {
     return `${issueId}:${Object.keys(req).sort().join(',')}`;
   }
-}
 
-function isAbortError(error: unknown) {
-  return error instanceof Error && error.name === 'AbortError';
+  private async getPreviousTeamIssues(teamId?: string | null) {
+    if (!teamId) return;
+
+    const queryKey = this.issueQuery.keys.teamIssues(teamId);
+
+    await this.queryClient.cancelQueries({ queryKey });
+
+    return this.queryClient.getQueryData<Issue[]>(queryKey);
+  }
+
+  private setTeamIssues(
+    teamId: string | null | undefined,
+    updater: (issues: Issue[] | undefined) => Issue[] | undefined,
+  ) {
+    if (!teamId) return;
+
+    this.queryClient.setQueryData<Issue[]>(this.issueQuery.keys.teamIssues(teamId), updater);
+  }
+
+  private restoreTeamIssues(teamId: string | null | undefined, issues: Issue[] | undefined) {
+    if (!teamId || !issues) return;
+
+    this.queryClient.setQueryData(this.issueQuery.keys.teamIssues(teamId), issues);
+  }
+
+  private invalidateTeamIssues(teamId?: string | null) {
+    if (!teamId) return;
+
+    this.queryClient.invalidateQueries({
+      queryKey: this.issueQuery.keys.teamIssues(teamId),
+    });
+  }
+
+  private isAbortError(error: unknown) {
+    return error instanceof Error && error.name === 'AbortError';
+  }
 }
