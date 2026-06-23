@@ -1,0 +1,17 @@
+<div class="mt-5 max-w-2xl mx-auto">
+  @if (workspaceQuery.isPending()) {
+    Loading ...
+  }
+
+  <div class="grid gap-10">
+    @if (workspace() && !workspaceQuery.isPending()) {
+      <div class="grid">
+        <h2 class="font-medium text-lg pl-3">General</h2>
+        <vel-workspace-name-setting-group
+          [name]="workspace()!.name"
+        />
+      </div>
+    }
+    <vel-status-settings />
+  </div>
+</div>

@@ -9,6 +9,7 @@ import {
   lucideLayers2,
   lucideOrbit,
   lucidePlus,
+  lucideSettings,
 } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
@@ -61,6 +62,24 @@ export class Sidebar {
     ...this.currentUserQuery.getMyWorkspaces(),
   }));
   readonly workspaces = this.workspaceQuery.data;
+
+  readonly mainLinks = [
+    {
+      label: 'My Issues',
+      icon: lucideLayers2,
+      routerLink: ['my-issues'],
+    },
+    {
+      label: 'Projects',
+      icon: lucideBox,
+      routerLink: ['projects'],
+    },
+    {
+      label: 'Settings',
+      icon: lucideSettings,
+      routerLink: ['settings']
+    },
+  ];
 
   readonly teamLinks = [
     {

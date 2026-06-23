@@ -1,0 +1,27 @@
+<div class="grid gap-4">
+  <h2 class="font-medium text-lg pl-3">Statuses</h2>
+  @if (statusQuery.isPending()) {
+    <!-- Loading -->
+  }
+
+  @if (statuses() && !statusQuery.isPending()) {
+    <div class="border p-3 rounded-md">
+      @for (type of statusByType(); track type.id) {
+        <div class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100">
+          <div class="flex items-center gap-2">
+            <ng-icon size="18" [svg]="getIcon(type.id)" />
+            <h3>{{type.name}}</h3>
+          </div>
+          <vel-new-status-popover [statusTypeId]="type.id" [statusTypeName]="type.name" />
+        </div>
+        <ul>
+          @for (status of type.statuses; track status.id) {
+            <li class="h-9 px-2 flex items-center">
+              {{status.name}}
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

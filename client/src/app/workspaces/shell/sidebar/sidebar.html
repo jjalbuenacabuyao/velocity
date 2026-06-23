@@ -47,28 +47,24 @@
         <div hlmSidebarGroupLabel class="hidden">Application</div>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
-            <li hlmSidebarMenuItem>
-              <a hlmSidebarMenuButton>
-                <ng-icon name="lucideLayers2" />
-                <span>My Issues</span>
-              </a>
-            </li>
-            <li hlmSidebarMenuItem>
-              <a
-                #rla="routerLinkActive"
-                routerLinkActive 
-                hlmSidebarMenuButton 
-                [routerLink]="['projects']"
-                [class.bg-neutral-200]="rla.isActive"
-                [class.font-medium]="rla.isActive"
-                [class.hover:bg-neutral-200]="rla.isActive"
-                [class.active:bg-neutral-200]="rla.isActive"
-                [class.text-sidebar-accent-foreground]="rla.isActive"
-              >
-                <ng-icon name="lucideBox" />
-                <span>Projects</span>
-              </a>
-            </li>
+            @for (link of mainLinks; track link.label) {
+              <li hlmSidebarMenuItem>
+                <a
+                  #rla="routerLinkActive"
+                  routerLinkActive 
+                  hlmSidebarMenuButton 
+                  [routerLink]="link.routerLink"
+                  [class.bg-neutral-200]="rla.isActive"
+                  [class.font-medium]="rla.isActive"
+                  [class.hover:bg-neutral-200]="rla.isActive"
+                  [class.active:bg-neutral-200]="rla.isActive"
+                  [class.text-sidebar-accent-foreground]="rla.isActive"
+                >
+                  <ng-icon [svg]="link.icon" />
+                  <span>{{ link.label }}</span>
+                </a>
+              </li>
+            }
           </ul>
         </div>
       </div>
@@ -104,7 +100,7 @@
                     <span>{{ team.name }}</span>
                     <ng-icon
                       name="lucideChevronRight"
-                      class="size-3! transition-transform group-data-[state=open]/collapsible:rotate-90"
+                      class="hidden! group-hover/collapsible:block! group-data-[state=open]/collapsible:block! size-3! transition-transform group-data-[state=open]/collapsible:rotate-90"
                     />
                   </button>
                   <hlm-collapsible-content>

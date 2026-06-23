@@ -25,6 +25,11 @@ export const routes: Routes = [
         loadComponent: () => import('./projects/projects').then((m) => m.Projects),
       },
       {
+        path: 'settings',
+        data: { breadcrumb: 'Settings' },
+        loadComponent: () => import('./workspace-settings/workspace-settings').then((m) => m.WorkspaceSettings),
+      },
+      {
         path: 'teams/:teamId',
         data: { breadcrumb: 'Team' },
         children: [
