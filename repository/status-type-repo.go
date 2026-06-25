@@ -9,10 +9,10 @@ import (
 	"gorm.io/gorm"
 )
 
-func GetStatusTypeById(ctx context.Context, id uuid.UUID) (models.Status, error) {
-  s, err := gorm.G[models.Status](database.DB).Where("id = ?", id).First(ctx)
+func GetStatusTypeById(ctx context.Context, id uuid.UUID) (models.StatusType, error) {
+  s, err := gorm.G[models.StatusType](database.DB).Where("id = ?", id).First(ctx)
   if err != nil {
-    return models.Status{}, err
+    return models.StatusType{}, err
   }
 
   return s, nil

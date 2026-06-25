@@ -29,7 +29,6 @@ func GetStatusesByWorkspaceID(c *gin.Context) {
 func CreateStatus(c *gin.Context) {
 	type CreateStatusRequest struct {
 		Name         string `json:"name" binding:"required"`
-		Order        string `json:"order" binding:"required"`
 		StatusTypeID string `json:"statusTypeId" binding:"required"`
 	}
 
@@ -40,16 +39,26 @@ func CreateStatus(c *gin.Context) {
 	}
 
 	statusTypeID, err := uuid.Parse(req.StatusTypeID)
-	_, stErr := repo.GetStatusTypeById(c.Request.Context(), statusTypeID)
-	if err != nil || stErr != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid status type"})
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err = repo.GetStatusTypeById(c.Request.Context(), statusTypeID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
 	wId, err := utils.GetParamByKey(c, "workspaceID")
-	_, wErr := repo.GetWorkspaceById(c.Request.Context(), wId)
-	if err != nil || wErr != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err = repo.GetWorkspaceById(c.Request.Context(), wId)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
@@ -61,12 +70,10 @@ func CreateStatus(c *gin.Context) {
 
 	model := models.Status{
 		Name:         req.Name,
-		Order:        req.Order,
 		StatusTypeID: statusTypeID,
 	}
 	model.CreatedByID = currentUser.ID
 	model.WorkspaceID = wId
-	model.StatusTypeID = statusTypeID
 
 	s, err := repo.CreateStatus(c.Request.Context(), model)
 	if err != nil {
