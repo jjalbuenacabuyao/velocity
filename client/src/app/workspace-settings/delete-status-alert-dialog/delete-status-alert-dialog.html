@@ -10,7 +10,7 @@
     <span class="sr-only">Delete</span>
   </button>
 
-  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" class="max-w-72!">
     <hlm-alert-dialog-header>
       <h2 hlmAlertDialogTitle>Delete status?</h2>
       <p hlmAlertDialogDescription>
@@ -18,7 +18,11 @@
       </p>
     </hlm-alert-dialog-header>
     <hlm-alert-dialog-footer>
-        <button hlmAlertDialogCancel type="button">Cancel</button>
+        <button 
+          hlmAlertDialogCancel 
+          type="button"
+          (click)="ctx.close()"
+        >Cancel</button>
         <button 
           hlmAlertDialogAction 
           type="button" 
