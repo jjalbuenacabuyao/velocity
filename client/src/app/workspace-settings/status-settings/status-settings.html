@@ -16,8 +16,12 @@
         </div>
         <ul>
           @for (status of type.statuses; track status.id) {
-            <li class="h-9 px-2 flex items-center">
+            <li class="group h-10 px-2 flex items-center justify-between hover:bg-neutral-50/50">
               {{status.name}}
+              <div class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all">
+                <vel-edit-status-popover [statusId]="status.id" [statusName]="status.name" />
+                <vel-delete-status-alert-dialog [statusId]="status.id" />
+              </div>
             </li>
           }
         </ul>

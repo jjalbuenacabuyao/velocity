@@ -7,4 +7,5 @@ export type Status = Base & {
   statusTypeId: string;
 }
 
-export type CreateStatusRequest = Pick<Status, 'name' | 'statusTypeId'>
+export type CreateStatusRequest = Pick<Status, 'name' | 'statusTypeId'>;
+export type UpdateStatusRequest = Pick<Status, 'name'>;
