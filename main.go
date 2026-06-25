@@ -81,6 +81,8 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 
 	workspace.GET("/statuses", api.GetStatusesByWorkspaceID)
 	workspace.POST("/statuses", api.CreateStatus)
+	workspace.PATCH("/statuses/:statusId", api.UpdateStatus)
+	workspace.DELETE("/statuses/:statusId", api.DeleteStatus)
 
 	workspace.GET("/members", api.GetMembersByWorkspaceID)
 
