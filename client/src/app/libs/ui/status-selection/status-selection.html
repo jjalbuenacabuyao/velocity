@@ -27,7 +27,7 @@
       />
       <hlm-combobox-empty>No status found.</hlm-combobox-empty>
       <div hlmComboboxList>
-        @for (status of statuses(); track status.id) {
+        @for (status of orderedStatuses(); track status.id) {
           <hlm-combobox-item [value]="status">
             <ng-icon class="text-muted-foreground" [svg]="getIcon(status.statusTypeId)" />
             <span>{{ status.name }}</span>

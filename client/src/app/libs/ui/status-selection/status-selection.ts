@@ -51,6 +51,7 @@ export class StatusSelection implements FormValueControl<string> {
     ...this.statusTypeQueryService.get(),
   }));
   readonly statustypes = this.statusTypeQuery.data;
+
   readonly statusIdMatching = computed(() => {
     const types = this.statustypes();
     if (!types) return null;
@@ -67,6 +68,26 @@ export class StatusSelection implements FormValueControl<string> {
       'cancelled': cancelledId,
     };
   });
+  readonly orderedStatuses = computed(() => {
+    const statuses = this.statuses();
+    const matching = this.statusIdMatching();
+
+    if (!statuses || !matching) return statuses;
+
+    const statusTypeOrder = new Map<string, number>();
+    [matching.backlog, matching.inProgress, matching.done, matching.cancelled].forEach(
+      (statusTypeId, index) => {
+        if (statusTypeId) statusTypeOrder.set(statusTypeId, index);
+      },
+    );
+
+    return [...statuses].sort((a, b) => {
+      const aOrder = statusTypeOrder.get(a.statusTypeId) ?? Number.MAX_SAFE_INTEGER;
+      const bOrder = statusTypeOrder.get(b.statusTypeId) ?? Number.MAX_SAFE_INTEGER;
+
+      return aOrder - bOrder;
+    });
+  });
 
   readonly selectedStatus = signal<Status | null>(null);
   readonly value = model<string>(''); // for signal form
@@ -80,7 +101,7 @@ export class StatusSelection implements FormValueControl<string> {
   })
 
   private setDefaultStatus = effect(() => {
-    const statuses = this.statuses();
+    const statuses = this.orderedStatuses();
     const statusId = this.statusId();
 
     if (!statuses) return;
