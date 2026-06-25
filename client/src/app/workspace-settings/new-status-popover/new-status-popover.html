@@ -1,4 +1,9 @@
-<hlm-popover #popover align="end">
+<hlm-popover
+  #popover
+  align="end"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event); clearForm()"
+>
   <button 
     hlmPopoverTrigger
     hlmBtn
@@ -24,7 +29,7 @@
           [formField]="form.name"
         />
         <hlm-field-description>{{`e.g. ${statusTypeName()}`}}</hlm-field-description>
-        @if (form.name().invalid()) {
+        @if (form.name().invalid() && form.name().touched()) {
           @for (error of form.name().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
           }
@@ -35,11 +40,14 @@
           hlmBtn 
           type="button" 
           variant="outline" 
+          [disabled]="statusMutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
           (click)="ctx.close()"
         >Cancel</button>
         <button 
           hlmBtn 
           type="submit"
+          [disabled]="statusMutation.isPending() || form().invalid() || !form().dirty()"
         >Create</button>
       </div>
     </form>

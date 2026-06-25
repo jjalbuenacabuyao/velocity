@@ -1,4 +1,4 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import { form, minLength, required, FormField, FormRoot } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
@@ -7,6 +7,10 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { whitespace } from '../../libs/validators';
+import { injectMutation } from '@tanstack/angular-query-experimental';
+import { StatusMutation } from '../../libs/mutations';
+import { RouteParams } from '../../libs/store';
+import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 
 @Component({
   selector: 'vel-new-status-popover',
@@ -24,12 +28,18 @@ import { whitespace } from '../../libs/validators';
   viewProviders: [provideIcons({ lucidePlus })],
 })
 export class NewStatusPopover {
+  private statusMutationService = inject(StatusMutation);
+  private routeParams = inject(RouteParams);
+
   readonly statusTypeName = input.required<string>();
   readonly statusTypeId = input.required<string>();
 
-  readonly model = signal({
+  readonly EMPTY_MODEL = {
     name: '',
-  });
+  };
+
+  readonly model = signal({ ...this.EMPTY_MODEL });
+  readonly popoverState = signal<BrnDialogState | null>(null);
 
   readonly form = form(
     this.model,
@@ -47,9 +57,33 @@ export class NewStatusPopover {
     {
       submission: {
         action: async () => {
-          // Implement add status
+          if (this.statusTypeId() === null || this.statusTypeId() === '' || this.form().invalid())
+            return;
+
+          this.statusMutation.mutate(
+            {
+              name: this.form.name().value(),
+              statusTypeId: this.statusTypeId(),
+            },
+            {
+              onSuccess: () => {
+                this.popoverState.set('closed');
+                this.clearForm();
+              },
+            },
+          );
         },
       },
     },
   );
+
+  private workspaceId = this.routeParams.workspaceId;
+
+  readonly statusMutation = injectMutation(() => ({
+    ...this.statusMutationService.create(this.workspaceId()!),
+  }));
+
+  clearForm() {
+    this.form().reset({ ...this.EMPTY_MODEL });
+  }
 }

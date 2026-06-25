@@ -6,3 +6,5 @@ export type Status = Base & {
   workspaceId: string;
   statusTypeId: string;
 }
+
+export type CreateStatusRequest = Pick<Status, 'name' | 'statusTypeId'>
