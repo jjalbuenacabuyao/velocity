@@ -35,3 +35,35 @@ func CreatePriorityLevel(ctx context.Context, pl models.PriorityLevel) (models.P
 
   return pl, err
 }
+
+func UpdatePriorityLevel(ctx context.Context, plID uuid.UUID, updates map[string]any) (models.PriorityLevel, error) {
+  result := database.DB.
+    WithContext(ctx).
+    Model(&models.PriorityLevel{}).
+    Where("id = ?", plID).
+    Updates(updates)
+
+  if result.Error != nil {
+    return models.PriorityLevel{}, nil
+  }
+
+  if result.RowsAffected == 0 {
+		return models.PriorityLevel{}, gorm.ErrRecordNotFound
+	}
+
+	pl, err := GetPriorityLevelByID(ctx, plID)
+	if err != nil {
+		return models.PriorityLevel{}, err
+	}
+
+	return pl, nil
+}
+
+func DeletePriorityLevel(ctx context.Context, plID uuid.UUID) (error) {
+  _, err := gorm.G[models.PriorityLevel](database.DB).Where("id = ?", plID).Delete(ctx)
+  if err != nil {
+    return err
+  }
+
+  return nil
+}

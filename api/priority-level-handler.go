@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
@@ -66,4 +67,76 @@ func CreatePriorityLevel(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, pl)
+}
+
+func UpdatePriorityLevel(c *gin.Context) {
+	type UpdatePriorityLevelRequest struct {
+		Name string `json:"name"`
+	}
+
+	var req UpdatePriorityLevelRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	plID := c.Param("priorityId")
+	if plID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), plID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err = helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	updates := map[string]any{}
+
+	if req.Name != "" {
+		updates["name"] = req.Name
+	}
+
+	p, err := repo.UpdatePriorityLevel(c.Request.Context(), pl.ID, updates)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, p)
+}
+
+func DeletePriorityLevel(c *gin.Context) {
+	plID := c.Param("priorityId")
+	if plID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), plID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err = helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	err = repo.DeletePriorityLevel(c.Request.Context(), pl.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
 }

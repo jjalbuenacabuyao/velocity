@@ -37,10 +37,6 @@ func CreateStatus(ctx context.Context, s models.Status) (models.Status, error) {
 }
 
 func UpdateStatus(ctx context.Context, statusId uuid.UUID, updates map[string]any) (models.Status, error) {
-	if len(updates) == 0 {
-		return GetStatusByID(ctx, statusId)
-	}
-
 	result := database.DB.
 		WithContext(ctx).
 		Model(&models.Status{}).

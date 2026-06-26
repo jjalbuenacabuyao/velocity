@@ -78,6 +78,8 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 
 	workspace.GET("/priority-levels", api.GetPriorityLevelsByWorkspaceID)
 	workspace.POST("/priority-levels", api.CreatePriorityLevel)
+	workspace.PATCH("/priority-levels/:priorityId", api.UpdatePriorityLevel)
+	workspace.DELETE("/priority-levels/:priorityId", api.DeletePriorityLevel)
 
 	workspace.GET("/statuses", api.GetStatusesByWorkspaceID)
 	workspace.POST("/statuses", api.CreateStatus)
