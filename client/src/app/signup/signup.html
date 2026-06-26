@@ -9,7 +9,12 @@
         <form (submit)="signup($event)">
           <hlm-field-group>
             <hlm-field>
-              <label hlmFieldLabel for="firstname"> First name </label>
+              <label
+                hlmFieldLabel
+                for="firstname"
+              >
+                First name
+              </label>
               <input
                 hlmInput
                 type="text"
@@ -24,7 +29,12 @@
               }
             </hlm-field>
             <hlm-field>
-              <label hlmFieldLabel for="lastname"> Last name </label>
+              <label
+                hlmFieldLabel
+                for="lastname"
+              >
+                Last name
+              </label>
               <input
                 hlmInput
                 type="text"
@@ -39,7 +49,12 @@
               }
             </hlm-field>
             <hlm-field>
-              <label hlmFieldLabel for="email"> Email </label>
+              <label
+                hlmFieldLabel
+                for="email"
+              >
+                Email
+              </label>
               <input
                 hlmInput
                 type="email"
@@ -54,17 +69,17 @@
               }
             </hlm-field>
             <hlm-field>
-              <label 
-                hlmFieldLabel 
+              <label
+                hlmFieldLabel
                 for="password"
               >
                 Password
               </label>
-              <input 
-                hlmInput 
-                type="password" 
-                id="password" 
-                placeholder="********" 
+              <input
+                hlmInput
+                type="password"
+                id="password"
+                placeholder="********"
                 [formField]="registrationForm.password"
               />
               @if (registrationForm.password().invalid()) {
@@ -74,16 +89,16 @@
               }
             </hlm-field>
             <hlm-field>
-              <label 
-                hlmFieldLabel 
+              <label
+                hlmFieldLabel
                 for="confirmPassword"
               >
                 Confirm Password
               </label>
-              <input 
-                hlmInput 
-                type="password" 
-                id="confirmPassword" 
+              <input
+                hlmInput
+                type="password"
+                id="confirmPassword"
                 [formField]="registrationForm.confirmPassword"
               />
               @if (registrationForm.confirmPassword().invalid()) {
@@ -93,14 +108,17 @@
               }
             </hlm-field>
             <hlm-field>
-              <button 
-                hlmBtn 
+              <button
+                hlmBtn
                 type="submit"
                 [disabled]="isSubmitting()"
               >
                 Create Account
               </button>
-              <p hlmFieldDescription class="text-center">
+              <p
+                hlmFieldDescription
+                class="text-center"
+              >
                 Already have an account?
                 <a routerLink="/login">Sign in</a>
               </p>

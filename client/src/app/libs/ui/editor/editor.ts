@@ -117,7 +117,9 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
       this.textTypes.find((type) => type.label === this.activeBlockLabel())?.icon ??
       'lucideALargeSmall',
   );
-  protected readonly showInvalid = computed(() => this.invalid() && (this.dirty() || this.touched()));
+  protected readonly showInvalid = computed(
+    () => this.invalid() && (this.dirty() || this.touched()),
+  );
 
   protected readonly textTypes: readonly { value: BlockType; label: string; icon: string }[] = [
     { value: 'p', label: 'Regular text', icon: 'lucideALargeSmall' },

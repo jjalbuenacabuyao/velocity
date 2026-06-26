@@ -46,11 +46,11 @@ export class TagSelection implements FormValueControl<string[]> {
   });
   readonly selectedTagNames = computed(() => {
     const selected = this.selectedTags();
-    if (selected.length === 0) return "";
+    if (selected.length === 0) return '';
 
-    const names = selected.map(t => t.name).join(", ");
+    const names = selected.map((t) => t.name).join(', ');
     return names;
-  })
+  });
   readonly value = model<string[]>([]); // for signal form
   readonly tagIdsChanged = output<string[]>();
 

@@ -9,17 +9,28 @@
       @for (type of statusByType(); track type.id) {
         <div class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100">
           <div class="flex items-center gap-2">
-            <ng-icon size="18" [svg]="getIcon(type.id)" />
-            <h3>{{type.name}}</h3>
+            <ng-icon
+              size="18"
+              [svg]="getIcon(type.id)"
+            />
+            <h3>{{ type.name }}</h3>
           </div>
-          <vel-new-status-popover [statusTypeId]="type.id" [statusTypeName]="type.name" />
+          <vel-new-status-popover
+            [statusTypeId]="type.id"
+            [statusTypeName]="type.name"
+          />
         </div>
         <ul>
           @for (status of type.statuses; track status.id) {
             <li class="group h-10 px-2 flex items-center justify-between hover:bg-neutral-50/50">
-              {{status.name}}
-              <div class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all">
-                <vel-edit-status-popover [statusId]="status.id" [statusName]="status.name" />
+              {{ status.name }}
+              <div
+                class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"
+              >
+                <vel-edit-status-popover
+                  [statusId]="status.id"
+                  [statusName]="status.name"
+                />
                 <vel-delete-status-alert-dialog [statusId]="status.id" />
               </div>
             </li>

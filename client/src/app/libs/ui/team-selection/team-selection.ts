@@ -37,7 +37,7 @@ export class TeamSelection implements FormValueControl<string> {
     const teamIdFromUrl = this.teamId();
     if (teamIdFromUrl) {
       const team = teams.find((t) => t.id === teamIdFromUrl) ?? null;
-      return team
+      return team;
     } else {
       const firstTeam = teams[0];
       return firstTeam;

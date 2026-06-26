@@ -1,12 +1,17 @@
 <hlm-dialog>
-  <hlm-dialog-content 
+  <hlm-dialog-content
     *hlmDialogPortal="let ctx"
-     class="flex flex-col max-h-[80dvh] min-w-2xl"
+    class="flex flex-col max-h-[80dvh] min-w-2xl"
   >
     <hlm-dialog-header class="shrink flex-row items-center">
       <vel-team-selection [formField]="newIssueForm.teamId" />
       <ng-icon [svg]="chevronIcon" />
-      <h3 hlmDialogTitle class="text-sm">New issue</h3>
+      <h3
+        hlmDialogTitle
+        class="text-sm"
+      >
+        New issue
+      </h3>
     </hlm-dialog-header>
     <form
       id="new-issue-form"
@@ -15,7 +20,12 @@
     >
       <hlm-field-group class="gap-3">
         <hlm-field>
-          <label hlmLabel for="title" class="sr-only">Title</label>
+          <label
+            hlmLabel
+            for="title"
+            class="sr-only"
+            >Title</label
+          >
           <textarea
             hlmTextarea
             id="title"
@@ -25,29 +35,34 @@
           ></textarea>
         </hlm-field>
         <hlm-field>
-          <label hlmLabel for="description" class="sr-only">Description</label>
-          <vel-editor 
+          <label
+            hlmLabel
+            for="description"
+            class="sr-only"
+            >Description</label
+          >
+          <vel-editor
             placeholder="Describe the issue"
             [formField]="newIssueForm.description"
           />
           <hlm-field-description>Highlight the text to toggle formatting</hlm-field-description>
         </hlm-field>
         <div class="flex gap-2 items-center flex-wrap">
-          <vel-status-selection 
-            [statusId]="defaultStatusId()" 
-            [formField]="newIssueForm.statusId" 
+          <vel-status-selection
+            [statusId]="defaultStatusId()"
+            [formField]="newIssueForm.statusId"
           />
           <vel-priority-level-selection [formField]="newIssueForm.priorityLevelId" />
           <vel-assignee-selection [formField]="newIssueForm.assigneeId" />
-          <vel-date-selection 
+          <vel-date-selection
             label="Start date"
             iconType="calendarPlus"
             hlmTooltip="Set start date"
             [maxDate]="newIssueModel().dueDate"
             [formField]="newIssueForm.startDate"
           />
-          <vel-date-selection 
-            label="Due date" 
+          <vel-date-selection
+            label="Due date"
             iconType="calendarX"
             hlmTooltip="Set due date"
             [minDate]="newIssueModel().startDate"
@@ -63,18 +78,20 @@
       <button
         hlmBtn
         hlmDialogClose
-        variant="outline" 
+        variant="outline"
         type="button"
         [disabled]="mutation.isPending()"
       >
         Cancel
       </button>
-      <button 
-        hlmBtn 
+      <button
+        hlmBtn
         type="submit"
         form="new-issue-form"
         [disabled]="newIssueForm().invalid() || !newIssueForm().dirty || mutation.isPending()"
-      >Create issue</button>
+      >
+        Create issue
+      </button>
     </hlm-dialog-footer>
   </hlm-dialog-content>
 </hlm-dialog>

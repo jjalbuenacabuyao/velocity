@@ -3,14 +3,18 @@
     <vel-setting-item>
       <h3 ngProjectAs="setting-title">Workspace Name</h3>
       <div ngProjectAs="setting-fields">
-        <label for="name" class="sr-only">Workspace Name</label>
-        <input 
+        <label
+          for="name"
+          class="sr-only"
+          >Workspace Name</label
+        >
+        <input
           hlmInput
           id="name"
           type="text"
           [formField]="form.name"
           (blur)="save()"
-        >
+        />
       </div>
     </vel-setting-item>
   </div>

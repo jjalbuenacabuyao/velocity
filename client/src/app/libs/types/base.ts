@@ -4,4 +4,4 @@ export type Base = {
   updatedAt: string;
   deletedAt?: string;
   createdById: string;
-}
+};

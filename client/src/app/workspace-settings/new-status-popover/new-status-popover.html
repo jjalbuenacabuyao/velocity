@@ -4,7 +4,7 @@
   [state]="popoverState()"
   (stateChanged)="popoverState.set($event); clearForm()"
 >
-  <button 
+  <button
     hlmPopoverTrigger
     hlmBtn
     type="button"
@@ -16,39 +16,58 @@
     <ng-icon name="lucidePlus" />
   </button>
 
-  <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72 grid gap-4">
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="w-72 grid gap-4"
+  >
     <h1 class="font-medium">New status</h1>
     <form [formRoot]="form">
-      <div hlmField class="pb-4">
-        <label hlmFieldLabel for="name" class="sr-only">Name</label>
-        <input 
+      <div
+        hlmField
+        class="pb-4"
+      >
+        <label
+          hlmFieldLabel
+          for="name"
+          class="sr-only"
+          >Name</label
+        >
+        <input
           hlmInput
           id="name"
           type="text"
           placeholder="Name"
           [formField]="form.name"
         />
-        <hlm-field-description>{{`e.g. ${statusTypeName()}`}}</hlm-field-description>
+        <hlm-field-description>{{ `e.g. ${statusTypeName()}` }}</hlm-field-description>
         @if (form.name().invalid() && form.name().touched()) {
           @for (error of form.name().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
           }
         }
       </div>
-      <div hlmField orientation="horizontal" class="justify-end">
-        <button 
-          hlmBtn 
-          type="button" 
-          variant="outline" 
+      <div
+        hlmField
+        orientation="horizontal"
+        class="justify-end"
+      >
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
           [disabled]="statusMutation.isPending()"
           (pointerdown)="$event.preventDefault(); ctx.close()"
           (click)="ctx.close()"
-        >Cancel</button>
-        <button 
-          hlmBtn 
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
           type="submit"
           [disabled]="statusMutation.isPending() || form().invalid() || !form().dirty()"
-        >Create</button>
+        >
+          Create
+        </button>
       </div>
     </form>
   </hlm-popover-content>

@@ -5,7 +5,15 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { Editor } from '../../libs/ui/editor/editor';
 import { CreateTeamRequest } from '../../libs/types';
-import { form, maxLength, minLength, required, FormField, FormRoot, disabled } from '@angular/forms/signals';
+import {
+  form,
+  maxLength,
+  minLength,
+  required,
+  FormField,
+  FormRoot,
+  disabled,
+} from '@angular/forms/signals';
 import { whitespace } from '../../libs/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { TeamMutation } from '../../libs/mutations';
@@ -20,8 +28,8 @@ import { RouteParams } from '../../libs/store';
     HlmInputImports,
     Editor,
     FormField,
-    FormRoot
-],
+    FormRoot,
+  ],
   templateUrl: './new-team-dialog.html',
   styleUrl: './new-team-dialog.css',
 })
@@ -35,53 +43,57 @@ export class NewTeamDialog {
     name: '',
     description: '',
     teamCode: '',
-  }
-  readonly model = signal<CreateTeamRequest>({...this.INITIAL_MODEL});
+  };
+  readonly model = signal<CreateTeamRequest>({ ...this.INITIAL_MODEL });
 
   private readonly workspaceId = this.routeParams.workspaceId;
   private readonly MAX_CODE_LENGTH = 6;
   private readonly MIN_CODE_LENGTH = 3;
-  readonly form = form(this.model, (schema) => {
-    required(schema.name, {
-      message: 'Name is required',
-    });
-    whitespace(schema.name, {
-      message: 'Name must no be a whitespace',
-    });
-    disabled(schema.name, {
-      when: () => this.mutation.isPending()
-    });
+  readonly form = form(
+    this.model,
+    (schema) => {
+      required(schema.name, {
+        message: 'Name is required',
+      });
+      whitespace(schema.name, {
+        message: 'Name must no be a whitespace',
+      });
+      disabled(schema.name, {
+        when: () => this.mutation.isPending(),
+      });
 
-    required(schema.teamCode, {
-      message: 'Code is required',
-    });
-    whitespace(schema.teamCode, {
-      message: 'Code must no be a whitespace',
-    });
-    minLength(schema.teamCode, this.MIN_CODE_LENGTH, {
-      message: `Code must me at least ${this.MIN_CODE_LENGTH} characters`,
-    });
-    maxLength(schema.teamCode, this.MAX_CODE_LENGTH, {
-      message: 'Code must not be greater than 3 characters',
-    });
-    disabled(schema.teamCode, {
-      when: () => this.mutation.isPending(),
-    });
+      required(schema.teamCode, {
+        message: 'Code is required',
+      });
+      whitespace(schema.teamCode, {
+        message: 'Code must no be a whitespace',
+      });
+      minLength(schema.teamCode, this.MIN_CODE_LENGTH, {
+        message: `Code must me at least ${this.MIN_CODE_LENGTH} characters`,
+      });
+      maxLength(schema.teamCode, this.MAX_CODE_LENGTH, {
+        message: 'Code must not be greater than 3 characters',
+      });
+      disabled(schema.teamCode, {
+        when: () => this.mutation.isPending(),
+      });
 
-    required(schema.description, {
-      message: 'Description is required',
-    });
-    whitespace(schema.description, {
-      message: 'Description must no be a whitespace',
-    });
-    disabled(schema.description, {
-      when: () => this.mutation.isPending(),
-    });
-  }, {
-    submission: {
-      action: async () => this.submit(),
-    }
-  });
+      required(schema.description, {
+        message: 'Description is required',
+      });
+      whitespace(schema.description, {
+        message: 'Description must no be a whitespace',
+      });
+      disabled(schema.description, {
+        when: () => this.mutation.isPending(),
+      });
+    },
+    {
+      submission: {
+        action: async () => this.submit(),
+      },
+    },
+  );
 
   readonly mutation = injectMutation(() => ({
     ...this.teamMutation.create(this.workspaceId() ?? ''),
@@ -95,7 +107,7 @@ export class NewTeamDialog {
 
     if (code === nextTeamCode) return;
 
-    this.form.teamCode().value.set(nextTeamCode)
+    this.form.teamCode().value.set(nextTeamCode);
   });
 
   open() {
@@ -107,9 +119,9 @@ export class NewTeamDialog {
 
     this.mutation.mutate(this.form().value(), {
       onSuccess: () => {
-        this.form().reset({...this.INITIAL_MODEL})
-        this.dialog().close(undefined, 0)
-      }
+        this.form().reset({ ...this.INITIAL_MODEL });
+        this.dialog().close(undefined, 0);
+      },
     });
   }
 }

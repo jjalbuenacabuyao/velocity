@@ -85,7 +85,7 @@ export class Signup {
       message: 'Password must not be a whitespace',
     });
     disabled(schemaPath.password, {
-      when: () => this.isSubmitting()
+      when: () => this.isSubmitting(),
     });
 
     required(schemaPath.confirmPassword, {

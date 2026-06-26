@@ -26,13 +26,15 @@
     </h4>
   </div>
   <div class="flex shrink-0 items-center gap-0.5">
-    <vel-assignee-selection 
+    <vel-assignee-selection
       [iconOnly]="true"
       [assigneeId]="issue().assigneeId"
-      (memberIdChanged)="update({
-        key: 'assigneeId',
-        value: $event,
-      })"
+      (memberIdChanged)="
+        update({
+          key: 'assigneeId',
+          value: $event,
+        })
+      "
     />
     <vel-tag-selection
       [iconOnly]="true"

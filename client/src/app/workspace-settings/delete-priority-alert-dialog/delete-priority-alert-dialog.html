@@ -10,24 +10,29 @@
     <span class="sr-only">Delete</span>
   </button>
 
-  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" class="max-w-72!">
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-72!"
+  >
     <hlm-alert-dialog-header>
       <h2 hlmAlertDialogTitle>Delete priority level?</h2>
-      <p hlmAlertDialogDescription>
-        This action cannot be undone. Are you absolutely sure?
-      </p>
+      <p hlmAlertDialogDescription>This action cannot be undone. Are you absolutely sure?</p>
     </hlm-alert-dialog-header>
     <hlm-alert-dialog-footer>
       <button
         hlmAlertDialogCancel
         type="button"
         (click)="ctx.close()"
-      >Cancel</button>
+      >
+        Cancel
+      </button>
       <button
         hlmAlertDialogAction
         type="button"
         (click)="priorityLevelMutation.mutate(); ctx.close()"
-      >Delete</button>
+      >
+        Delete
+      </button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>
 </hlm-alert-dialog>

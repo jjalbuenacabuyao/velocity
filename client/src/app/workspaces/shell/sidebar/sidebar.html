@@ -13,12 +13,18 @@
               <div
                 class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-7 items-center justify-center rounded-lg"
               >
-                <ng-icon name="lucideCommand" class="text-base" />
+                <ng-icon
+                  name="lucideCommand"
+                  class="text-base"
+                />
               </div>
               <div class="grid flex-1 text-left text-sm leading-tight">
-                <span class="truncate font-medium">{{workspace() ? workspace().name : ''}}</span>
+                <span class="truncate font-medium">{{ workspace() ? workspace().name : '' }}</span>
               </div>
-              <ng-icon name="lucideChevronsUpDown" class="ml-auto text-base" />
+              <ng-icon
+                name="lucideChevronsUpDown"
+                class="ml-auto text-base"
+              />
             </button>
 
             <vel-fab />
@@ -44,15 +50,20 @@
 
     <div hlmSidebarContent>
       <div hlmSidebarGroup>
-        <div hlmSidebarGroupLabel class="hidden">Application</div>
+        <div
+          hlmSidebarGroupLabel
+          class="hidden"
+        >
+          Application
+        </div>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
             @for (link of mainLinks; track link.label) {
               <li hlmSidebarMenuItem>
                 <a
                   #rla="routerLinkActive"
-                  routerLinkActive 
-                  hlmSidebarMenuButton 
+                  routerLinkActive
+                  hlmSidebarMenuButton
                   [routerLink]="link.routerLink"
                   [class.bg-neutral-200]="rla.isActive"
                   [class.font-medium]="rla.isActive"
@@ -72,13 +83,16 @@
       <div hlmSidebarGroup>
         <div hlmSidebarGroupLabel>Teams</div>
         <button
-          hlmSidebarGroupAction 
+          hlmSidebarGroupAction
           class="text-accent-foreground/80 hover:text-foreground active:text-foreground"
           type="button"
           hlmTooltip="Create a team"
           (click)="newTeamDialog.open()"
         >
-          <ng-icon hlm name="lucidePlus" />
+          <ng-icon
+            hlm
+            name="lucidePlus"
+          />
           <span class="sr-only">Add Team</span>
         </button>
         <div hlmSidebarGroupContent>
@@ -91,7 +105,7 @@
                 [expanded]="teamRla.isActive"
               >
                 <li hlmSidebarMenuItem>
-                  <button 
+                  <button
                     hlmCollapsibleTrigger
                     hlmSidebarMenuButton
                     type="button"
@@ -107,7 +121,7 @@
                     <ul hlmSidebarMenuSub>
                       @for (item of teamLinks; track item.label) {
                         <li hlmSidebarMenuSubItem>
-                          <a 
+                          <a
                             #teamLinkRla="routerLinkActive"
                             routerLinkActive
                             hlmSidebarMenuSubButton
@@ -119,7 +133,7 @@
                             [class.hover:bg-neutral-200]="teamLinkRla.isActive"
                             [class.active:bg-neutral-200]="teamLinkRla.isActive"
                           >
-                            <ng-icon 
+                            <ng-icon
                               class="text-accent-foreground/80 group-hover/link:text-foreground"
                               [svg]="item.icon"
                             />
@@ -129,24 +143,27 @@
                       }
                     </ul>
                   </hlm-collapsible-content>
-                  <button 
+                  <button
                     hlmSidebarMenuAction
                     class="hidden group-hover/collapsible:block"
                     type="button"
                     [hlmDropdownMenuTrigger]="menu"
                   >
-                    <ng-icon hlm name="lucideEllipsis" />
+                    <ng-icon
+                      hlm
+                      name="lucideEllipsis"
+                    />
                     <span class="sr-only">More</span>
                   </button>
                   <ng-template #menu>
                     <hlm-dropdown-menu class="w-56">
-                      <button 
+                      <button
                         hlmDropdownMenuItem
                         type="button"
                       >
                         Settings
                       </button>
-                      <button 
+                      <button
                         hlmDropdownMenuItem
                         type="button"
                       >

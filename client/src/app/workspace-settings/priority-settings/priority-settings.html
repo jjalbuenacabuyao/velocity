@@ -9,7 +9,9 @@
 
   <ul class="border rounded-md">
     @for (priorityLevel of priorityLevels(); track priorityLevel.id) {
-      <li class="group h-12 px-4 flex items-center justify-between hover:bg-neutral-50/50 not-last:border-b">
+      <li
+        class="group h-12 px-4 flex items-center justify-between hover:bg-neutral-50/50 not-last:border-b"
+      >
         <span>{{ priorityLevel.name }}</span>
         <div class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all">
           <vel-edit-priority-popover

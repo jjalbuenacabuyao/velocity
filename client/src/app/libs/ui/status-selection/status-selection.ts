@@ -16,9 +16,7 @@ import { StatusQuery, StatusTypeQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { Status } from '../../types';
 import { NgIcon } from '@ng-icons/core';
-import {
-  lucideCircleDashed,
-} from '@ng-icons/lucide';
+import { lucideCircleDashed } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { RouteParams } from '../../store';
 import { statusIconMapping } from '../../utils';
@@ -33,7 +31,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 })
 export class StatusSelection implements FormValueControl<string> {
   readonly iconOnly = input(false);
-  readonly statusId = input<string | null>(null)
+  readonly statusId = input<string | null>(null);
 
   private statusQueryService = inject(StatusQuery);
   private statusTypeQueryService = inject(StatusTypeQuery);
@@ -62,10 +60,10 @@ export class StatusSelection implements FormValueControl<string> {
     const cancelledId = types.find((t) => t.name.toLocaleLowerCase() === 'cancelled')?.id;
 
     return {
-      'backlog': backlogId,
-      'inProgress': inProgressId,
-      'done': doneId,
-      'cancelled': cancelledId,
+      backlog: backlogId,
+      inProgress: inProgressId,
+      done: doneId,
+      cancelled: cancelledId,
     };
   });
   readonly orderedStatuses = computed(() => {
@@ -96,9 +94,9 @@ export class StatusSelection implements FormValueControl<string> {
   private emitStatusId = effect(() => {
     const selectedStatus = this.selectedStatus();
     if (!selectedStatus) return;
-    this.value.update(() => selectedStatus.id)
-    this.statusIdChanged.emit(selectedStatus.id)
-  })
+    this.value.update(() => selectedStatus.id);
+    this.statusIdChanged.emit(selectedStatus.id);
+  });
 
   private setDefaultStatus = effect(() => {
     const statuses = this.orderedStatuses();
@@ -107,13 +105,13 @@ export class StatusSelection implements FormValueControl<string> {
     if (!statuses) return;
 
     if (statusId) {
-      const status = statuses.find(s => s.id === statusId) ?? null;
+      const status = statuses.find((s) => s.id === statusId) ?? null;
       this.selectedStatus.set(status);
-      this.value.update(() => status!.id)
+      this.value.update(() => status!.id);
     } else if (statuses.length) {
       const firstStatus = statuses[0];
       this.selectedStatus.set(firstStatus);
-      this.value.update(() => firstStatus.id)
+      this.value.update(() => firstStatus.id);
     }
   });
 

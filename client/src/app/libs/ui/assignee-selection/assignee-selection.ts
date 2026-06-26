@@ -61,7 +61,7 @@ export class AssigneeSelection implements FormValueControl<string | null> {
     const members = this.members();
     if (!members) return;
 
-    const assignee = members.find(m => m.id === assigneeId);
+    const assignee = members.find((m) => m.id === assigneeId);
     if (!assignee || untracked(this.selectedMember)?.id === assignee.id) return;
 
     this.selectedMember.set(assignee);

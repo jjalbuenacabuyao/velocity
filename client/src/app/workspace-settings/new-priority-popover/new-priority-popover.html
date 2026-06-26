@@ -13,11 +13,22 @@
     <span>New Priority</span>
   </button>
 
-  <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72 grid gap-4">
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="w-72 grid gap-4"
+  >
     <h1 class="font-medium">New priority level</h1>
     <form [formRoot]="form">
-      <div hlmField class="pb-4">
-        <label hlmFieldLabel for="priority-level-name" class="sr-only">Name</label>
+      <div
+        hlmField
+        class="pb-4"
+      >
+        <label
+          hlmFieldLabel
+          for="priority-level-name"
+          class="sr-only"
+          >Name</label
+        >
         <input
           hlmInput
           id="priority-level-name"
@@ -32,7 +43,11 @@
           }
         }
       </div>
-      <div hlmField orientation="horizontal" class="justify-end">
+      <div
+        hlmField
+        orientation="horizontal"
+        class="justify-end"
+      >
         <button
           hlmBtn
           type="button"
@@ -40,12 +55,16 @@
           [disabled]="priorityLevelMutation.isPending()"
           (pointerdown)="$event.preventDefault(); ctx.close()"
           (click)="ctx.close()"
-        >Cancel</button>
+        >
+          Cancel
+        </button>
         <button
           hlmBtn
           type="submit"
           [disabled]="priorityLevelMutation.isPending() || form().invalid() || !form().dirty()"
-        >Create</button>
+        >
+          Create
+        </button>
       </div>
     </form>
   </hlm-popover-content>

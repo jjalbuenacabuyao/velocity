@@ -16,10 +16,7 @@ import { PriorityLevelQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { PriorityLevel } from '../../types';
 import { NgIcon } from '@ng-icons/core';
-import {
-  lucideChevronsUpDown,
-  lucideEllipsis,
-} from '@ng-icons/lucide';
+import { lucideChevronsUpDown, lucideEllipsis } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { RouteParams } from '../../store';
 import { priorityLevelIconMapping } from '../../utils';
@@ -65,7 +62,7 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
     const priorityLevels = this.priorityLevels();
     if (!priorityLevels) return;
 
-    const pl = priorityLevels.find(pl => pl.id === selectedPriorityId);
+    const pl = priorityLevels.find((pl) => pl.id === selectedPriorityId);
     if (!pl || untracked(this.selectedPriority)?.id === pl.id) return;
 
     this.selectedPriority.set(pl);
@@ -84,7 +81,7 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
   getIcon(icon: string) {
     if (!icon || icon === '') return lucideChevronsUpDown;
 
-    const plIcon = priorityLevelIconMapping[icon]
+    const plIcon = priorityLevelIconMapping[icon];
     if (plIcon) return plIcon;
     return lucideChevronsUpDown;
   }

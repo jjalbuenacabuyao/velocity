@@ -1,5 +1,5 @@
-import { Base } from "./base";
+import { Base } from './base';
 
 export type StatusType = Base & {
   name: string;
-}
+};

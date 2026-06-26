@@ -27,7 +27,8 @@ export const routes: Routes = [
       {
         path: 'settings',
         data: { breadcrumb: 'Settings' },
-        loadComponent: () => import('./workspace-settings/workspace-settings').then((m) => m.WorkspaceSettings),
+        loadComponent: () =>
+          import('./workspace-settings/workspace-settings').then((m) => m.WorkspaceSettings),
       },
       {
         path: 'teams/:teamId',

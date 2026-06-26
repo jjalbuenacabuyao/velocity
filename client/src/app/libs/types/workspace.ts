@@ -1,4 +1,4 @@
-import { Base } from "./base";
+import { Base } from './base';
 
 export type Workspace = Base & {
   name: string;
@@ -8,4 +8,4 @@ export type Workspace = Base & {
 export type CreateWorkspaceRequest = {
   name: string;
   description: string;
-}
+};

@@ -9,7 +9,12 @@ import {
 } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { NgIcon } from '@ng-icons/core';
-import { lucideCalendar, lucideCalendarOff, lucideCalendarPlus, lucideCalendarX } from '@ng-icons/lucide';
+import {
+  lucideCalendar,
+  lucideCalendarOff,
+  lucideCalendarPlus,
+  lucideCalendarX,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDatePickerImports, provideHlmDatePickerConfig } from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -21,7 +26,14 @@ type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
 
 @Component({
   selector: 'vel-date-selection',
-  imports: [HlmDatePickerImports, HlmButtonImports, HlmFieldImports, HlmLabel, NgIcon, HlmTooltipImports],
+  imports: [
+    HlmDatePickerImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    HlmLabel,
+    NgIcon,
+    HlmTooltipImports,
+  ],
   templateUrl: './date-selection.html',
   styleUrl: './date-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,9 +86,7 @@ export class DateSelection implements FormValueControl<string | null> {
 
   selectDate(date: Date | null | undefined) {
     const selectedDate = date ?? undefined;
-    const selectedDateValue = selectedDate
-      ? DateTime.fromJSDate(selectedDate).toISODate()
-      : null;
+    const selectedDateValue = selectedDate ? DateTime.fromJSDate(selectedDate).toISODate() : null;
 
     this.selectedDate.set(selectedDate);
     this.value.set(selectedDateValue);

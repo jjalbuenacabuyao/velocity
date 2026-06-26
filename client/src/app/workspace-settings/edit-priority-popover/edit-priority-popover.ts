@@ -53,11 +53,7 @@ export class EditPriorityPopover {
     {
       submission: {
         action: async () => {
-          if (
-            !this.priorityLevelId() ||
-            this.priorityLevelId() === '' ||
-            this.form().invalid()
-          ) {
+          if (!this.priorityLevelId() || this.priorityLevelId() === '' || this.form().invalid()) {
             return;
           }
 

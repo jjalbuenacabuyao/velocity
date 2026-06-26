@@ -1,10 +1,10 @@
 import { Component, inject } from '@angular/core';
-import { WorkspaceNameSettingGroup } from "./workspace-name-setting-group/workspace-name-setting-group";
+import { WorkspaceNameSettingGroup } from './workspace-name-setting-group/workspace-name-setting-group';
 import { RouteParams } from '../libs/store';
 import { WorkspaceQuery } from '../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { StatusSettings } from "./status-settings/status-settings";
-import { PrioritySettings } from "./priority-settings/priority-settings";
+import { StatusSettings } from './status-settings/status-settings';
+import { PrioritySettings } from './priority-settings/priority-settings';
 
 @Component({
   selector: 'vel-workspace-settings',

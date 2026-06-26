@@ -1,6 +1,6 @@
 import { Component, input, linkedSignal } from '@angular/core';
-import { SettingItem } from "../setting-wrapper/setting-item";
-import { SettingGroup } from "../setting-group/setting-group";
+import { SettingItem } from '../setting-wrapper/setting-item';
+import { SettingGroup } from '../setting-group/setting-group';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { form, minLength, required, FormField } from '@angular/forms/signals';
 
@@ -19,11 +19,11 @@ export class WorkspaceNameSettingGroup {
 
   form = form(this.model, (schemaPath) => {
     required(schemaPath.name, {
-      message: "Name is required"
+      message: 'Name is required',
     });
     minLength(schemaPath.name, 3, {
-      message: 'Must be greater than 3 characters'
-    })
+      message: 'Must be greater than 3 characters',
+    });
   });
 
   save() {

@@ -7,13 +7,13 @@ export class TeamQuery {
   private teamRepo = inject(TeamRepo);
 
   readonly keys = {
-    workspaceTeams: (workspaceId: string) => ['workspaces', workspaceId, 'teams']
-  }
+    workspaceTeams: (workspaceId: string) => ['workspaces', workspaceId, 'teams'],
+  };
 
   getWorkspaceTeams(workspaceId: string) {
     return queryOptions({
       queryKey: this.keys.workspaceTeams(workspaceId),
-      queryFn: () => this.teamRepo.getWorkspaceTeams(workspaceId)
-    })
+      queryFn: () => this.teamRepo.getWorkspaceTeams(workspaceId),
+    });
   }
 }

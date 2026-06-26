@@ -77,7 +77,7 @@ export class Sidebar {
     {
       label: 'Settings',
       icon: lucideSettings,
-      routerLink: ['settings']
+      routerLink: ['settings'],
     },
   ];
 

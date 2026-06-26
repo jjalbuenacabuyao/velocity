@@ -73,7 +73,7 @@ let nextId = 0;
       >
         <span class="flex min-w-0 items-center gap-2 truncate">
           <ng-content select="[hlmDatePickerPrefix]" />
-          @if(_formattedDate()) {
+          @if (_formattedDate()) {
             <span class="truncate">
               @if (_formattedDate(); as formattedDate) {
                 {{ formattedDate }}
@@ -178,7 +178,7 @@ export class HlmDatePicker<T> implements ControlValueAccessor {
     return date ? this.formatDate()(date) : undefined;
   });
 
-  public readonly align = input<BrnPopoverAlign>('center')
+  public readonly align = input<BrnPopoverAlign>('center');
 
   public readonly dateChange = output<T>();
 

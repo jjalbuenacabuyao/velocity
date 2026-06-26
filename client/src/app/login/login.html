@@ -9,7 +9,12 @@
         <form (submit)="login($event)">
           <hlm-field-group>
             <hlm-field>
-              <label hlmFieldLabel for="email"> Email </label>
+              <label
+                hlmFieldLabel
+                for="email"
+              >
+                Email
+              </label>
               <input
                 hlmInput
                 type="email"
@@ -24,7 +29,12 @@
               }
             </hlm-field>
             <hlm-field>
-              <label hlmFieldLabel for="password"> Password </label>
+              <label
+                hlmFieldLabel
+                for="password"
+              >
+                Password
+              </label>
               <input
                 hlmInput
                 type="password"
@@ -39,14 +49,17 @@
               }
             </hlm-field>
             <hlm-field>
-              <button 
-                hlmBtn 
+              <button
+                hlmBtn
                 type="submit"
                 [disabled]="isSubmitting()"
               >
                 Login
               </button>
-              <p hlmFieldDescription class="text-center">
+              <p
+                hlmFieldDescription
+                class="text-center"
+              >
                 Dont have an account?
                 <a routerLink="/signup">Sign up</a>
               </p>

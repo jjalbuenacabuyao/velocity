@@ -24,27 +24,24 @@ export class PriorityLevelMutation {
         const workspacePlKey = this.getWorkspacePlQueryKey(workspaceId);
         const prev = context.client.getQueryData(workspacePlKey);
 
-        return { prev }
+        return { prev };
       },
       onSuccess: (data, vars, onMutationResult, context) => {
         const workspacePlKey = this.getWorkspacePlQueryKey(workspaceId);
 
-        context.client.setQueryData(workspacePlKey, (old: PriorityLevel[]) => ([
-          ...old,
-          data
-        ]));
+        context.client.setQueryData(workspacePlKey, (old: PriorityLevel[]) => [...old, data]);
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
           this.getWorkspacePlQueryKey(workspaceId),
-          onMutationResult?.prev
-        )
+          onMutationResult?.prev,
+        );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getWorkspacePlQueryKey(workspaceId)
-        })
-      }
+          queryKey: this.getWorkspacePlQueryKey(workspaceId),
+        });
+      },
     });
   }
 
@@ -58,27 +55,27 @@ export class PriorityLevelMutation {
         const prev = context.client.getQueryData(workspacePlKey);
 
         context.client.setQueryData(workspacePlKey, (old: PriorityLevel[]) => {
-          const updated = old.map(p => {
+          const updated = old.map((p) => {
             if (p.id !== plId) return p;
 
             return {
               ...p,
-              ...vars
-            }
+              ...vars,
+            };
           });
-          return updated
-        })
+          return updated;
+        });
 
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
-        context.client.setQueryData(this.getWorkspacePlQueryKey(workspaceId), onMutateResult?.prev)
+        context.client.setQueryData(this.getWorkspacePlQueryKey(workspaceId), onMutateResult?.prev);
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getWorkspacePlQueryKey(workspaceId)
-        })
-      }
+          queryKey: this.getWorkspacePlQueryKey(workspaceId),
+        });
+      },
     });
   }
 
@@ -91,19 +88,19 @@ export class PriorityLevelMutation {
         const prev = context.client.getQueryData(workspacePlKey);
 
         context.client.setQueryData(workspacePlKey, (old: PriorityLevel[]) => {
-          return old.filter(p => p.id !== plId)
-        })
+          return old.filter((p) => p.id !== plId);
+        });
 
-        return { prev }
+        return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
-        context.client.setQueryData(this.getWorkspacePlQueryKey(workspaceId), onMutateResult?.prev)
+        context.client.setQueryData(this.getWorkspacePlQueryKey(workspaceId), onMutateResult?.prev);
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getWorkspacePlQueryKey(workspaceId)
-        })
-      }
+          queryKey: this.getWorkspacePlQueryKey(workspaceId),
+        });
+      },
     });
   }
 

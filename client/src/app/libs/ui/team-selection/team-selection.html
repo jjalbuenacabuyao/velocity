@@ -1,5 +1,10 @@
 <hlm-field>
-  <label hlmFieldLabel for="team" class="sr-only">Team</label>
+  <label
+    hlmFieldLabel
+    for="team"
+    class="sr-only"
+    >Team</label
+  >
   <hlm-combobox
     autoFocus="first-tabbable"
     [(value)]="selectedTeam"
@@ -9,24 +14,33 @@
       class="justify-between font-normal h-7"
       [hideIcon]="true"
     >
-      <ng-template let-value hlmComboboxValueTemplate>
+      <ng-template
+        let-value
+        hlmComboboxValueTemplate
+      >
         <div class="flex items-center gap-1">
           <ng-icon [svg]="teamIcon" />
           <span class="text-xs">{{ value.teamCode }}</span>
         </div>
       </ng-template>
     </hlm-combobox-trigger>
-    <hlm-combobox-content *hlmComboboxPortal class="w-56">
-      <hlm-combobox-input 
-        showTrigger="false" 
-        placeholder="Search" 
-        showClear 
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
+      <hlm-combobox-input
+        showTrigger="false"
+        placeholder="Search"
+        showClear
       />
       <hlm-combobox-empty>No teams found.</hlm-combobox-empty>
       <div hlmComboboxList>
         @for (team of teams(); track team.id) {
           <hlm-combobox-item [value]="team">
-            <ng-icon class="text-muted-foreground" [svg]="teamIcon" />
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="teamIcon"
+            />
             <span>{{ team.name }}</span>
             <span class="text-muted-foreground text-xs">{{ team.teamCode }}</span>
           </hlm-combobox-item>

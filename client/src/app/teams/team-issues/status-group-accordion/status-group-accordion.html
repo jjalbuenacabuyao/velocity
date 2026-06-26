@@ -1,27 +1,29 @@
-<div 
-  ngAccordionGroup 
+<div
+  ngAccordionGroup
   class="grid gap-0.5 p-2"
   [multiExpandable]="true"
 >
   @for (status of statuses(); track status.id) {
-    <div class="flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-sm cursor-pointer">
-      <h3 
+    <div
+      class="flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-sm cursor-pointer"
+    >
+      <h3
         #trigger="ngAccordionTrigger"
-        ngAccordionTrigger 
+        ngAccordionTrigger
         class="grow flex items-center gap-2"
         [panel]="panel"
         [expanded]="true"
       >
-        <ng-icon 
-          name="lucideChevronRight" 
+        <ng-icon
+          name="lucideChevronRight"
           class="transition-all"
           [class]="{
-            'rotate-90': trigger.expanded()
+            'rotate-90': trigger.expanded(),
           }"
         />
         <span>{{ status.name }}</span>
       </h3>
-      <button 
+      <button
         hlmBtn
         size="icon-xs"
         class="hover:bg-gray-300"
@@ -33,16 +35,18 @@
         <span class="sr-only">New issue</span>
       </button>
     </div>
-    <div 
-      #panel="ngAccordionPanel" 
+    <div
+      #panel="ngAccordionPanel"
       ngAccordionPanel
     >
       <ng-template ngAccordionContent>
         <div class="grid min-w-0 gap-1">
           @for (issue of getStatusIssues(status.id); track issue.id) {
-            <vel-issue-row class="min-w-0" [issue]="issue" />
-          }
-          @empty {
+            <vel-issue-row
+              class="min-w-0"
+              [issue]="issue"
+            />
+          } @empty {
             <p class="text-muted-foreground">
               No issues yet.
               <button
@@ -59,9 +63,9 @@
         </div>
       </ng-template>
     </div>
-    <vel-new-issue-dialog 
+    <vel-new-issue-dialog
       #newIssueDialog
-      [defaultStatusId]="status.id" 
+      [defaultStatusId]="status.id"
     />
   }
 </div>

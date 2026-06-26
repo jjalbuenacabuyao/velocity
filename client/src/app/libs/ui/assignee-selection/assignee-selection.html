@@ -1,50 +1,70 @@
 <hlm-field>
-  <label hlmFieldLabel for="assignee" class="sr-only">Status</label>
-  <hlm-combobox 
-    autoFocus="first-tabbable" 
-    [align]="iconOnly() ? 'end' : 'start'" 
+  <label
+    hlmFieldLabel
+    for="assignee"
+    class="sr-only"
+    >Status</label
+  >
+  <hlm-combobox
+    autoFocus="first-tabbable"
+    [align]="iconOnly() ? 'end' : 'start'"
     [value]="selectedMember()"
     (valueChange)="selectMember($event)"
   >
-    <hlm-combobox-trigger 
-      buttonId="assignee" 
+    <hlm-combobox-trigger
+      buttonId="assignee"
       [hideIcon]="true"
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
-        'size-6 border-0 shadow-none aria-expanded:border': iconOnly()
+        'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
       }"
       [hlmTooltip]="`${selectedMember() ? selectedMember()?.firstName + ' ' + selectedMember()?.lastName : 'Set assignee'}`"
     >
       <hlm-combobox-placeholder>
-        <ng-icon class="text-muted-foreground text-lg" [svg]="noAssigneeIcon" />
-        @if(!iconOnly()) {
+        <ng-icon
+          class="text-muted-foreground text-lg"
+          [svg]="noAssigneeIcon"
+        />
+        @if (!iconOnly()) {
           <span class="text-xs">No assignee</span>
         }
       </hlm-combobox-placeholder>
-      <ng-template let-value hlmComboboxValueTemplate>
-        <ng-icon class="text-muted-foreground text-lg" [svg]="noAssigneeIcon" />
+      <ng-template
+        let-value
+        hlmComboboxValueTemplate
+      >
+        <ng-icon
+          class="text-muted-foreground text-lg"
+          [svg]="noAssigneeIcon"
+        />
         @if (!iconOnly()) {
           <div class="flex items-center gap-1">
-            <span class="text-xs">{{`${value.firstName} ${value.lastName}`}}</span>
+            <span class="text-xs">{{ `${value.firstName} ${value.lastName}` }}</span>
           </div>
         }
       </ng-template>
     </hlm-combobox-trigger>
-    <hlm-combobox-content *hlmComboboxPortal class="w-56">
-      <hlm-combobox-input 
-        showTrigger="false" 
-        placeholder="Search" 
-        showClear 
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
+      <hlm-combobox-input
+        showTrigger="false"
+        placeholder="Search"
+        showClear
       />
       <hlm-combobox-empty>No status found.</hlm-combobox-empty>
       <div hlmComboboxList>
         <hlm-combobox-item [value]="null">
-          <ng-icon class="text-muted-foreground" [svg]="noAssigneeIcon" />
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="noAssigneeIcon"
+          />
           <span>No assignee</span>
         </hlm-combobox-item>
         @for (member of members(); track member.id) {
           <hlm-combobox-item [value]="member">
-            <span>{{`${member.firstName} ${member.lastName}`}}</span>
+            <span>{{ `${member.firstName} ${member.lastName}` }}</span>
           </hlm-combobox-item>
         }
       </div>

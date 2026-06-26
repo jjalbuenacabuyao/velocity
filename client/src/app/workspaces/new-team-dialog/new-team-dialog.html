@@ -6,11 +6,18 @@
     <hlm-dialog-header>
       <h3 hlmDialogTitle>New team</h3>
     </hlm-dialog-header>
-    <form id="new-team-form" [formRoot]="form">
+    <form
+      id="new-team-form"
+      [formRoot]="form"
+    >
       <hlm-field-group>
         <hlm-field>
-          <label hlmFieldLabel for="name">Name</label>
-          <input 
+          <label
+            hlmFieldLabel
+            for="name"
+            >Name</label
+          >
+          <input
             hlmInput
             id="name"
             placeholder="e.g. Development"
@@ -18,13 +25,17 @@
           />
           @if (form.name().touched()) {
             @for (error of form.name().errors(); track error) {
-              <hlm-field-error>{{error.message}}</hlm-field-error>
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
             }
           }
         </hlm-field>
         <hlm-field>
-          <label hlmFieldLabel for="code">Code</label>
-          <input 
+          <label
+            hlmFieldLabel
+            for="code"
+            >Code</label
+          >
+          <input
             hlmInput
             id="code"
             placeholder="e.g. DEV"
@@ -33,12 +44,16 @@
           <hlm-field-description>Identifier for issues</hlm-field-description>
           @if (form.teamCode().touched()) {
             @for (error of form.teamCode().errors(); track error) {
-              <hlm-field-error>{{error.message}}</hlm-field-error>
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
             }
           }
         </hlm-field>
         <hlm-field>
-          <label hlmFieldLabel for="description">Description</label>
+          <label
+            hlmFieldLabel
+            for="description"
+            >Description</label
+          >
           <vel-editor
             placeholder="e.g. Develops and maintains the codebase"
             [formField]="form.description"
@@ -46,7 +61,7 @@
           <hlm-field-description>A short summary of what the team does.</hlm-field-description>
           @if (form.description().touched()) {
             @for (error of form.description().errors(); track error) {
-              <hlm-field-error>{{error.message}}</hlm-field-error>
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
             }
           }
         </hlm-field>
@@ -56,18 +71,20 @@
       <button
         hlmBtn
         hlmDialogClose
-        variant="outline" 
+        variant="outline"
         type="button"
         [disabled]="mutation.isPending()"
       >
         Cancel
       </button>
-      <button 
-        hlmBtn 
+      <button
+        hlmBtn
         type="submit"
         form="new-team-form"
         [disabled]="mutation.isPending() || form().invalid()"
-      >Create team</button>
+      >
+        Create team
+      </button>
     </hlm-dialog-footer>
   </hlm-dialog-content>
 </hlm-dialog>

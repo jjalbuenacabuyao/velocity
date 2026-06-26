@@ -25,7 +25,7 @@ export class IssueRepo {
   }
 
   deleteIssue(workspaceId: string, issueId: string) {
-    return lastValueFrom(this.http.delete(`/api/workspaces/${workspaceId}/issues/${issueId}`))
+    return lastValueFrom(this.http.delete(`/api/workspaces/${workspaceId}/issues/${issueId}`));
   }
 }
 

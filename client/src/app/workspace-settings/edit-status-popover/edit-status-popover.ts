@@ -55,19 +55,17 @@ export class EditStatusPopover {
         action: async () => {
           if (!this.statusId() || this.statusId() === '' || this.form().invalid()) return;
 
-          this.statusMutation.mutate(
-            {
-              name: this.form.name().value(),
-            },
-          );
+          this.statusMutation.mutate({
+            name: this.form.name().value(),
+          });
         },
       },
     },
   );
 
   readonly valueChanged = computed(() => {
-    return this.form.name().value() !== this.statusName().trim()
-  })
+    return this.form.name().value() !== this.statusName().trim();
+  });
 
   readonly workspaceId = this.routeParams.workspaceId;
 

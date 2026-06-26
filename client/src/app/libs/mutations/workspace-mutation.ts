@@ -16,9 +16,10 @@ export class WorkspaceMutation {
     return mutationOptions({
       mutationKey: ['workspace', 'create'],
       mutationFn: (req: CreateWorkspaceRequest) => this.workspaceRepo.createWorkspace(req),
-      onSuccess: () => this.queryClient.invalidateQueries({
-        queryKey: this.currentUserQuery.keys.myWorkspaces
-      })
-    })
+      onSuccess: () =>
+        this.queryClient.invalidateQueries({
+          queryKey: this.currentUserQuery.keys.myWorkspaces,
+        }),
+    });
   }
 }

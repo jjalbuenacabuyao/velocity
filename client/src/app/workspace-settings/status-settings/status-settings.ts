@@ -6,9 +6,9 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleDashed, lucidePlus } from '@ng-icons/lucide';
 import { statusIconMapping } from '../../libs/utils';
-import { NewStatusPopover } from "../new-status-popover/new-status-popover";
-import { EditStatusPopover } from "../edit-status-popover/edit-status-popover";
-import { DeleteStatusAlertDialog } from "../delete-status-alert-dialog/delete-status-alert-dialog";
+import { NewStatusPopover } from '../new-status-popover/new-status-popover';
+import { EditStatusPopover } from '../edit-status-popover/edit-status-popover';
+import { DeleteStatusAlertDialog } from '../delete-status-alert-dialog/delete-status-alert-dialog';
 
 @Component({
   selector: 'vel-status-settings',

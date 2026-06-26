@@ -13,7 +13,11 @@
       (click)="close()"
     >
       <span class="sr-only">Close</span>
-      <ng-icon hlm size="sm" name="lucideX" />
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
     </button>
 
     <hlm-dialog-header>
@@ -27,7 +31,12 @@
       (submit)="submit($event)"
     >
       <hlm-field>
-        <label hlmFieldLabel for="name" class="text-right">Name</label>
+        <label
+          hlmFieldLabel
+          for="name"
+          class="text-right"
+          >Name</label
+        >
         <input
           hlmInput
           id="name"
@@ -41,7 +50,12 @@
         }
       </hlm-field>
       <hlm-field>
-        <label hlmFieldLabel for="description" class="text-right">Description</label>
+        <label
+          hlmFieldLabel
+          for="description"
+          class="text-right"
+          >Description</label
+        >
         <input
           hlmInput
           id="description"
@@ -63,13 +77,17 @@
         variant="outline"
         [disabled]="mutation.isPending()"
         (click)="close()"
-      >Cancel</button>
+      >
+        Cancel
+      </button>
       <button
         hlmBtn
         type="submit"
         form="new-workspace-form"
         [disabled]="workspaceForm().invalid() || mutation.isPending()"
-      >Save</button>
+      >
+        Save
+      </button>
     </hlm-dialog-footer>
   </hlm-dialog-content>
 </hlm-dialog>

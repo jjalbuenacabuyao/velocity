@@ -25,7 +25,10 @@ export class PriorityLevelRepo {
     req: UpdatePriorityLevelRequest,
   ) {
     return lastValueFrom(
-      this.http.patch<PriorityLevel>(`/api/workspaces/${workspaceId}/priority-levels/${priorityLevelId}`, req),
+      this.http.patch<PriorityLevel>(
+        `/api/workspaces/${workspaceId}/priority-levels/${priorityLevelId}`,
+        req,
+      ),
     );
   }
 

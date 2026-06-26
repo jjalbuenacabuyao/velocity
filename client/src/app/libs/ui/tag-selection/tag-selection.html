@@ -1,5 +1,10 @@
 <hlm-field>
-  <label hlmFieldLabel for="tags" class="sr-only">Tags</label>
+  <label
+    hlmFieldLabel
+    for="tags"
+    class="sr-only"
+    >Tags</label
+  >
   <hlm-combobox-multiple
     [align]="iconOnly() ? 'end' : 'start'"
     [value]="selectedTags()"
@@ -18,23 +23,35 @@
       [hlmTooltip]="selectedTags().length === 0 ? tooltipMessage() : selectedTagNames()"
     >
       <hlm-combobox-placeholder>
-        <ng-icon class="text-muted-foreground" [svg]="tagIcon" />
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="tagIcon"
+        />
         @if (!iconOnly()) {
           <span class="text-xs">Tags</span>
         }
       </hlm-combobox-placeholder>
-      <ng-template let-values hlmComboboxValues>
-        <ng-icon class="text-muted-foreground" [svg]="tagIcon" />
+      <ng-template
+        let-values
+        hlmComboboxValues
+      >
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="tagIcon"
+        />
         <span class="text-xs">
           @if (values.length > 1) {
-            {{values.length}} tags
+            {{ values.length }} tags
           } @else if (values.length === 1) {
-            {{values[0].name}}
+            {{ values[0].name }}
           }
         </span>
       </ng-template>
     </hlm-combobox-trigger>
-    <hlm-combobox-content *hlmComboboxPortal class="w-56">
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
       <hlm-combobox-input
         showTrigger="false"
         placeholder="Search"

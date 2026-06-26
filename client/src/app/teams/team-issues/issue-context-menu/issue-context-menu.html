@@ -29,17 +29,21 @@
   (backdropClick)="closeContextMenu()"
   (overlayKeydown)="onOverlayKeydown($event)"
 >
-  <div 
-    #contextMenu="ngMenu" 
-    ngMenu 
+  <div
+    #contextMenu="ngMenu"
+    ngMenu
     class="w-44 p-0.5 border border-neutral-200 rounded-md bg-background"
     (itemSelected)="onItemSelected($event)"
   >
     <ng-template ngMenuContent>
-      <div class="focus:outline-none hover:outline-none" ngMenuItem value="open">
-        <button 
-          hlmBtn 
-          type="button" 
+      <div
+        class="focus:outline-none hover:outline-none"
+        ngMenuItem
+        value="open"
+      >
+        <button
+          hlmBtn
+          type="button"
           variant="ghost"
           class="w-full justify-start text-sm font-normal h-8"
         >
@@ -47,10 +51,14 @@
           Open
         </button>
       </div>
-      <div class="focus:outline-none hover:outline-none" ngMenuItem value="delete">
-        <button 
-          hlmBtn 
-          type="button" 
+      <div
+        class="focus:outline-none hover:outline-none"
+        ngMenuItem
+        value="delete"
+      >
+        <button
+          hlmBtn
+          type="button"
           variant="ghost"
           class="w-full justify-start text-sm font-normal h-8"
           [disabled]="deleteIssueMutation.isPending()"

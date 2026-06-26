@@ -36,7 +36,7 @@ export class ProjectSelection implements FormValueControl<string | null> {
 
   private emitProjectId = effect(() => {
     const selectedProjectId = this.selectedProject() ? this.selectedProject()!.id : null;
-    this.value.update(() => selectedProjectId)
-    this.projectIdChanged.emit(selectedProjectId)
-  })
+    this.value.update(() => selectedProjectId);
+    this.projectIdChanged.emit(selectedProjectId);
+  });
 }

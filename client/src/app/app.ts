@@ -1,5 +1,11 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ActivatedRouteSnapshot, NavigationEnd, Params, Router, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  NavigationEnd,
+  Params,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import { RouteParams } from './libs/store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -34,7 +40,11 @@ export class App {
   private collectRouteParams(route: ActivatedRouteSnapshot) {
     const params: Params = {};
 
-    for (let current: ActivatedRouteSnapshot | null = route; current; current = current.firstChild) {
+    for (
+      let current: ActivatedRouteSnapshot | null = route;
+      current;
+      current = current.firstChild
+    ) {
       Object.assign(params, current.params);
     }
 

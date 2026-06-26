@@ -20,7 +20,7 @@ export class StatusMutation {
       mutationKey: this.keys.create,
       mutationFn: (req: CreateStatusRequest) => this.statusRepo.createStatus(workspaceId, req),
       onSuccess: (data, vars, onMutateResult, context) => {
-        this.invalidateWorkspaceStatusQuery(workspaceId, context)
+        this.invalidateWorkspaceStatusQuery(workspaceId, context);
       },
     });
   }
@@ -51,10 +51,10 @@ export class StatusMutation {
         return { prevStatus };
       },
       onError: (err, vars, onMutateResult, context) => {
-        this.undoOptimisticUpdate(workspaceId, context, onMutateResult?.prevStatus)
+        this.undoOptimisticUpdate(workspaceId, context, onMutateResult?.prevStatus);
       },
       onSettled: (data, error, variables, onMutateResult, context) => {
-        this.invalidateWorkspaceStatusQuery(workspaceId, context)
+        this.invalidateWorkspaceStatusQuery(workspaceId, context);
       },
     });
   }
@@ -74,7 +74,7 @@ export class StatusMutation {
         return { prevStatus };
       },
       onError: (error, vars, onMutateResult, context) => {
-        this.undoOptimisticUpdate(workspaceId, context, onMutateResult?.prevStatus)
+        this.undoOptimisticUpdate(workspaceId, context, onMutateResult?.prevStatus);
       },
       onSettled: (data, error, variables, onMutateResult, context) => {
         this.invalidateWorkspaceStatusQuery(workspaceId, context);
@@ -82,11 +82,12 @@ export class StatusMutation {
     });
   }
 
-  private undoOptimisticUpdate(workspaceId: string, context: MutationFunctionContext, prevValue: unknown) {
-    context.client.setQueryData(
-      this.getWorkspaceStatusKey(workspaceId),
-      prevValue,
-    );
+  private undoOptimisticUpdate(
+    workspaceId: string,
+    context: MutationFunctionContext,
+    prevValue: unknown,
+  ) {
+    context.client.setQueryData(this.getWorkspaceStatusKey(workspaceId), prevValue);
   }
 
   private invalidateWorkspaceStatusQuery(workspaceId: string, context: MutationFunctionContext) {

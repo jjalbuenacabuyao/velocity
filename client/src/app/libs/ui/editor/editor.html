@@ -1,4 +1,7 @@
-<div #editorShell class="editor-shell">
+<div
+  #editorShell
+  class="editor-shell"
+>
   <div
     #editor
     class="editor"
@@ -30,7 +33,11 @@
       (mousedown)="onFloatingMenuMouseDown($event)"
       (keydown)="onFloatingMenuKeydown($event)"
     >
-      <div ngToolbar class="floating-menubar" aria-label="Text formatting">
+      <div
+        ngToolbar
+        class="floating-menubar"
+        aria-label="Text formatting"
+      >
         <button
           ngToolbarWidget
           hlmBtn
@@ -48,7 +55,10 @@
           <ng-icon name="lucideChevronDown" />
         </button>
 
-        <span class="menu-divider" aria-hidden="true"></span>
+        <span
+          class="menu-divider"
+          aria-hidden="true"
+        ></span>
 
         <button
           ngToolbarWidget
@@ -122,7 +132,10 @@
           <ng-icon name="lucideLink" />
         </button>
 
-        <span class="menu-divider" aria-hidden="true"></span>
+        <span
+          class="menu-divider"
+          aria-hidden="true"
+        ></span>
 
         <button
           ngToolbarWidget
@@ -145,7 +158,11 @@
       </div>
 
       @if (textMenuOpen()) {
-        <div ngMenuBar class="submenu text-submenu" aria-label="Text type">
+        <div
+          ngMenuBar
+          class="submenu text-submenu"
+          aria-label="Text type"
+        >
           @for (type of textTypes; track type.value) {
             <button
               value="block-{{ type.value }}"
@@ -162,7 +179,11 @@
       }
 
       @if (listMenuOpen()) {
-        <div ngMenuBar class="submenu list-submenu" aria-label="List type">
+        <div
+          ngMenuBar
+          class="submenu list-submenu"
+          aria-label="List type"
+        >
           @for (list of listTypes; track list.value) {
             <button
               value="list-{{ list.value }}"
@@ -179,7 +200,10 @@
       }
 
       @if (linkMenuOpen()) {
-        <form class="link-popover" (submit)="$event.preventDefault(); applyLink()">
+        <form
+          class="link-popover"
+          (submit)="$event.preventDefault(); applyLink()"
+        >
           <input
             #linkInput
             type="url"
@@ -190,7 +214,13 @@
             (input)="linkUrl.set($any($event.target).value)"
             (keydown.escape)="cancelLink()"
           />
-          <button hlmBtn size="sm" type="submit">Apply</button>
+          <button
+            hlmBtn
+            size="sm"
+            type="submit"
+          >
+            Apply
+          </button>
         </form>
       }
     </div>

@@ -1,11 +1,17 @@
 <hlm-field>
-  <label hlmFieldLabel for="date" class="sr-only">{{label()}}</label>
+  <label
+    hlmFieldLabel
+    for="date"
+    class="sr-only"
+    >{{ label() }}</label
+  >
   <hlm-date-picker
     buttonId="date"
     [class]="{
       'w-auto text-xs h-7': !iconOnly(),
-      'w-auto px-1 h-6 border-transparent shadow-none aria-expanded:border-neutral-200 text-xs': iconOnly(),
-      'border-neutral-200': selectedDate()
+      'w-auto px-1 h-6 border-transparent shadow-none aria-expanded:border-neutral-200 text-xs':
+        iconOnly(),
+      'border-neutral-200': selectedDate(),
     }"
     [align]="iconOnly() ? 'end' : 'center'"
     [autoCloseOnSelect]="true"
@@ -16,7 +22,11 @@
     [hlmTooltip]="tooltipMessage()"
     (dateChange)="selectDate($event)"
   >
-    <ng-icon hlmDatePickerPrefix class="text-muted-foreground text-sm" [svg]="icon()" />
+    <ng-icon
+      hlmDatePickerPrefix
+      class="text-muted-foreground text-sm"
+      [svg]="icon()"
+    />
     <button
       hlmDatePickerActions
       hlmBtn
@@ -27,7 +37,10 @@
       [disabled]="!selectedDate()"
       (click)="clearDate()"
     >
-      <ng-icon class="text-sm" [svg]="clearIcon" />
+      <ng-icon
+        class="text-sm"
+        [svg]="clearIcon"
+      />
       <span>Clear</span>
     </button>
   </hlm-date-picker>

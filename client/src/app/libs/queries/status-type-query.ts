@@ -13,7 +13,7 @@ export class StatusTypeQuery {
     return queryOptions({
       queryKey: ['status-types'],
       queryFn: () => this.statusTypeRepo.getStatusTypes(),
-      staleTime: STALE_TIME
-    })
+      staleTime: STALE_TIME,
+    });
   }
 }

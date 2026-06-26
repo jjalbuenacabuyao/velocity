@@ -37,7 +37,7 @@
 .editor[data-empty]::before {
   content: attr(data-placeholder);
   position: absolute;
-  inset: 0.540rem 0.5rem auto;
+  inset: 0.54rem 0.5rem auto;
   color: var(--muted-foreground);
   pointer-events: none;
 }
