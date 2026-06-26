@@ -1,11 +1,11 @@
 <div class="grid gap-4">
-  <h2 class="font-medium text-lg pl-3">Statuses</h2>
+  <h2 class="font-medium text-lg pl-4">Statuses</h2>
   @if (statusQuery.isPending()) {
     <!-- Loading -->
   }
 
   @if (statuses() && !statusQuery.isPending()) {
-    <div class="border p-3 rounded-md">
+    <div class="border p-4 rounded-md">
       @for (type of statusByType(); track type.id) {
         <div class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100">
           <div class="flex items-center gap-2">

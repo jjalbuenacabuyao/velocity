@@ -1,0 +1,48 @@
+<hlm-popover align="end">
+  <button
+    hlmBtn
+    hlmPopoverTrigger
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+  >
+    <ng-icon name="lucidePencil" />
+    <span class="sr-only">Edit</span>
+  </button>
+  <hlm-popover-content *hlmPopoverPortal="let ctx" class="w-72 grid gap-4">
+    <h1 class="font-medium">Edit priority level</h1>
+    <form [formRoot]="form">
+      <div hlmField class="pb-4">
+        <label hlmFieldLabel for="priority-level-name" class="sr-only">Name</label>
+        <input
+          hlmInput
+          id="priority-level-name"
+          type="text"
+          placeholder="Name"
+          [formField]="form.name"
+        />
+        @if (form.name().invalid() && form.name().touched()) {
+          @for (error of form.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div hlmField orientation="horizontal" class="justify-end">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="priorityLevelMutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >Cancel</button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="form().invalid() || !form().dirty() || !valueChanged()"
+          (click)="ctx.close()"
+        >Save</button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>
