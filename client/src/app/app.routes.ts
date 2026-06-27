@@ -44,7 +44,6 @@ export const routes: Routes = [
               },
               {
                 path: ':issueId',
-                data: { breadcrumb: '<issueId>' },
                 loadComponent: () => import('./teams/issue/issue').then((m) => m.Issue),
               },
             ],
