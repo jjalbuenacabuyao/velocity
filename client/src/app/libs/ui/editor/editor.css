@@ -34,12 +34,30 @@
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent);
 }
 
+.editor.editor-plain {
+  min-height: 1lh;
+}
+
+.editor.editor-plain,
+.editor.editor-plain:focus,
+.editor.editor-plain.editor-invalid,
+.editor.editor-plain.editor-invalid:focus {
+  border-color: transparent;
+  border-width: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
 .editor[data-empty]::before {
   content: attr(data-placeholder);
   position: absolute;
   inset: 0.54rem 0.5rem auto;
   color: var(--muted-foreground);
   pointer-events: none;
+}
+
+.editor.editor-plain[data-empty]::before {
+  inset: 0;
 }
 
 .editor :where(p, h1, h2, h3, h4, ul, ol) {

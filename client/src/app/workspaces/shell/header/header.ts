@@ -66,6 +66,8 @@ export class Header {
   }
 
   private getBreadcrumbLabel(route: ActivatedRouteSnapshot) {
+    const breadcrumb = route.routeConfig?.data?.['breadcrumb'] as string | undefined;
+
     if (route.routeConfig?.path === ':workspaceId') {
       return this.workspace()?.name ?? 'Workspace';
     }
@@ -73,9 +75,9 @@ export class Header {
     if (route.routeConfig?.path === 'teams/:teamId') {
       const team = this.teams()?.find((team) => team.id === this.teamId());
 
-      return team?.teamCode ?? (route.data['breadcrumb'] as string | undefined);
+      return team?.teamCode ?? breadcrumb;
     }
 
-    return route.data['breadcrumb'] as string | undefined;
+    return breadcrumb;
   }
 }

@@ -10,6 +10,7 @@
     aria-multiline="true"
     spellcheck="true"
     [class.editor-invalid]="showInvalid()"
+    [class.editor-plain]="plain()"
     [attr.aria-invalid]="showInvalid()"
     [attr.aria-placeholder]="placeholder()"
     [attr.contenteditable]="disabled() ? 'false' : 'true'"
@@ -19,7 +20,7 @@
     (keyup)="onEditorSelectionChange()"
     (mouseup)="onEditorSelectionChange()"
     (keydown)="onEditorKeydown($event)"
-    (blur)="onEditorBlur()"
+    (blur)="onEditorBlur($event)"
   ></div>
 
   @if (selectionMenuOpen()) {
@@ -147,8 +148,12 @@
           class="list-type-trigger"
           aria-haspopup="menu"
           aria-label="List type"
-          [class.toolbar-button-active]="isActive('orderedList') || isActive('unorderedList')"
-          [attr.aria-pressed]="isActive('orderedList') || isActive('unorderedList')"
+          [class.toolbar-button-active]="
+            isActive('orderedList') || isActive('unorderedList')
+          "
+          [attr.aria-pressed]="
+            isActive('orderedList') || isActive('unorderedList')
+          "
           [attr.aria-expanded]="listMenuOpen()"
           (click)="toggleListMenu()"
         >

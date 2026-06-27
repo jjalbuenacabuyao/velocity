@@ -1,0 +1,16 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="title"
+    class="sr-only"
+    >Issue title</label
+  >
+  <input
+    hlmInput
+    type="text"
+    id="title"
+    class="border-none shadow-none font-medium text-2xl! focus-visible:border-ring focus-visible:ring-0 p-0"
+    [formField]="form.title"
+    (blur)="editTitle()"
+  />
+</hlm-field>

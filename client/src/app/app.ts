@@ -35,6 +35,7 @@ export class App {
 
     this.routeParamsStore.setWorkspaceId(params['workspaceId'] ?? null);
     this.routeParamsStore.setTeamId(params['teamId'] ?? null);
+    this.routeParamsStore.setIssueId(params['issueId'] ?? null);
   }
 
   private collectRouteParams(route: ActivatedRouteSnapshot) {

@@ -81,15 +81,20 @@ type FloatingMenuPosition = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
 })
-export class Editor implements FormValueControl<string>, AfterViewInit, OnDestroy {
+export class Editor
+  implements FormValueControl<string>, AfterViewInit, OnDestroy
+{
   readonly placeholder = input('Write something...');
   readonly value = model('');
   readonly touched = model(false);
   readonly dirty = input(false);
   readonly disabled = input(false);
   readonly invalid = input(false);
+  readonly plain = input(false);
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
+
   readonly htmlChange = output<string>();
+  readonly blurred = output<FocusEvent>();
 
   protected readonly selectionMenuOpen = signal(false);
   protected readonly textMenuOpen = signal(false);
@@ -114,14 +119,18 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
   });
   protected readonly activeBlockIcon = computed(
     () =>
-      this.textTypes.find((type) => type.label === this.activeBlockLabel())?.icon ??
-      'lucideALargeSmall',
+      this.textTypes.find((type) => type.label === this.activeBlockLabel())
+        ?.icon ?? 'lucideALargeSmall',
   );
   protected readonly showInvalid = computed(
     () => this.invalid() && (this.dirty() || this.touched()),
   );
 
-  protected readonly textTypes: readonly { value: BlockType; label: string; icon: string }[] = [
+  protected readonly textTypes: readonly {
+    value: BlockType;
+    label: string;
+    icon: string;
+  }[] = [
     { value: 'p', label: 'Regular text', icon: 'lucideALargeSmall' },
     { value: 'h1', label: 'Heading 1', icon: 'lucideHeading1' },
     { value: 'h2', label: 'Heading 2', icon: 'lucideHeading2' },
@@ -129,14 +138,21 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     { value: 'h4', label: 'Heading 4', icon: 'lucideHeading4' },
   ];
 
-  protected readonly listTypes: readonly { value: ListType; label: string; icon: string }[] = [
+  protected readonly listTypes: readonly {
+    value: ListType;
+    label: string;
+    icon: string;
+  }[] = [
     { value: 'ul', label: 'Bullet list', icon: 'lucideList' },
     { value: 'ol', label: 'Number list', icon: 'lucideListOrdered' },
   ];
 
-  private readonly editor = viewChild.required<ElementRef<HTMLDivElement>>('editor');
-  private readonly floatingMenu = viewChild<ElementRef<HTMLDivElement>>('floatingMenu');
-  private readonly linkInput = viewChild<ElementRef<HTMLInputElement>>('linkInput');
+  private readonly editor =
+    viewChild.required<ElementRef<HTMLDivElement>>('editor');
+  private readonly floatingMenu =
+    viewChild<ElementRef<HTMLDivElement>>('floatingMenu');
+  private readonly linkInput =
+    viewChild<ElementRef<HTMLInputElement>>('linkInput');
   private savedRange: Range | null = null;
   private readonly onSelectionChange = () => {
     this.saveSelection();
@@ -188,7 +204,9 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
       const key = event.key.toLowerCase();
       if (key === 'b' || key === 'i' || key === 'u') {
         event.preventDefault();
-        this.runCommand(key === 'b' ? 'bold' : key === 'i' ? 'italic' : 'underline');
+        this.runCommand(
+          key === 'b' ? 'bold' : key === 'i' ? 'italic' : 'underline',
+        );
       }
     }
   }
@@ -200,7 +218,7 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     this.updateSelectionMenu();
   }
 
-  protected onEditorBlur(): void {
+  protected onEditorBlur(event: FocusEvent): void {
     this.touched.set(true);
     setTimeout(() => {
       const activeElement = document.activeElement;
@@ -216,6 +234,7 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
       }
 
       this.closeMenus();
+      this.blurred.emit(event);
     });
   }
 
@@ -236,7 +255,9 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
 
   protected setListType(type: ListType): void {
     this.restoreSelection();
-    document.execCommand(type === 'ul' ? 'insertUnorderedList' : 'insertOrderedList');
+    document.execCommand(
+      type === 'ul' ? 'insertUnorderedList' : 'insertOrderedList',
+    );
     this.listMenuOpen.set(false);
     this.afterFormatting();
   }
@@ -273,7 +294,10 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
   }
 
   protected onFloatingMenuMouseDown(event: MouseEvent): void {
-    if (event.target instanceof HTMLElement && event.target.closest('.link-popover')) {
+    if (
+      event.target instanceof HTMLElement &&
+      event.target.closest('.link-popover')
+    ) {
       return;
     }
 
@@ -296,7 +320,14 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
       return;
     }
 
-    const handledKeys = ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'Home', 'End'];
+    const handledKeys = [
+      'ArrowDown',
+      'ArrowRight',
+      'ArrowUp',
+      'ArrowLeft',
+      'Home',
+      'End',
+    ];
     if (!handledKeys.includes(event.key)) {
       return;
     }
@@ -402,7 +433,8 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     const viewportPadding = 8;
     const preferredLeft = rect.left + rect.width / 2;
     const minLeft = viewportPadding + estimatedMenuWidth / 2;
-    const maxLeft = window.innerWidth - viewportPadding - estimatedMenuWidth / 2;
+    const maxLeft =
+      window.innerWidth - viewportPadding - estimatedMenuWidth / 2;
     const left = Math.min(Math.max(preferredLeft, minLeft), maxLeft);
     const hasRoomAbove = rect.top >= 52;
     const top = hasRoomAbove ? rect.top - 48 : rect.bottom + 8;
@@ -416,8 +448,12 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
 
   private focusFirstMenuItem(containerSelector?: string): void {
     const menu = this.floatingMenu()?.nativeElement;
-    const container = containerSelector ? menu?.querySelector(containerSelector) : menu;
-    const item = container?.querySelector<HTMLElement>(this.getMenuItemSelector());
+    const container = containerSelector
+      ? menu?.querySelector(containerSelector)
+      : menu;
+    const item = container?.querySelector<HTMLElement>(
+      this.getMenuItemSelector(),
+    );
     item?.focus();
   }
 
@@ -437,7 +473,8 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     }
 
     const activeElement = document.activeElement;
-    const activeIndex = activeElement instanceof HTMLElement ? items.indexOf(activeElement) : -1;
+    const activeIndex =
+      activeElement instanceof HTMLElement ? items.indexOf(activeElement) : -1;
 
     const nextIndex =
       key === 'Home'
@@ -453,9 +490,14 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
 
   private getActiveMenuContainer(menu: HTMLElement): HTMLElement {
     const activeElement = document.activeElement;
-    const submenu = activeElement instanceof HTMLElement ? activeElement.closest('.submenu') : null;
+    const submenu =
+      activeElement instanceof HTMLElement
+        ? activeElement.closest('.submenu')
+        : null;
     const menubar =
-      activeElement instanceof HTMLElement ? activeElement.closest('.floating-menubar') : null;
+      activeElement instanceof HTMLElement
+        ? activeElement.closest('.floating-menubar')
+        : null;
 
     return (submenu ?? menubar ?? menu) as HTMLElement;
   }
@@ -466,7 +508,8 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
 
   private refreshActiveStates(): void {
     const selection = window.getSelection();
-    const isInsideEditor = !!selection && this.isSelectionInsideEditor(selection);
+    const isInsideEditor =
+      !!selection && this.isSelectionInsideEditor(selection);
 
     if (!isInsideEditor) {
       this.activeStates.set({
@@ -520,7 +563,12 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     const startBlock = this.getBlockAncestor(range.startContainer);
     const endBlock = this.getBlockAncestor(range.endContainer);
 
-    if (!startBlock || !endBlock || startBlock !== endBlock || startBlock.tagName === 'LI') {
+    if (
+      !startBlock ||
+      !endBlock ||
+      startBlock !== endBlock ||
+      startBlock.tagName === 'LI'
+    ) {
       return false;
     }
 
@@ -547,7 +595,12 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     const originalType = startBlock.tagName.toLowerCase() as BlockType;
 
     this.insertFragmentBlock(parent, startBlock, originalType, beforeFragment);
-    const selectedBlock = this.insertFragmentBlock(parent, startBlock, type, selectedFragment);
+    const selectedBlock = this.insertFragmentBlock(
+      parent,
+      startBlock,
+      type,
+      selectedFragment,
+    );
     this.insertFragmentBlock(parent, startBlock, originalType, afterFragment);
     startBlock.remove();
 
@@ -558,7 +611,10 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
   private getBlockAncestor(node: Node): HTMLElement | null {
     let current: Node | null = node;
     while (current && current !== this.editor().nativeElement) {
-      if (current instanceof HTMLElement && /^(P|H1|H2|H3|H4|LI)$/.test(current.tagName)) {
+      if (
+        current instanceof HTMLElement &&
+        /^(P|H1|H2|H3|H4|LI)$/.test(current.tagName)
+      ) {
         return current;
       }
       current = current.parentNode;
@@ -617,7 +673,10 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
 
     let node: Node | null = selection.getRangeAt(0).startContainer;
     while (node && node !== this.editor().nativeElement) {
-      if (node instanceof HTMLElement && /^(P|H1|H2|H3|H4|LI)$/.test(node.tagName)) {
+      if (
+        node instanceof HTMLElement &&
+        /^(P|H1|H2|H3|H4|LI)$/.test(node.tagName)
+      ) {
         return node;
       }
       node = node.parentNode;
@@ -687,7 +746,10 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     return this.normalizeTopLevelNodes(editable, 'editing').innerHTML;
   }
 
-  private normalizeTopLevelNodes(source: HTMLElement, mode: NormalizeMode): HTMLDivElement {
+  private normalizeTopLevelNodes(
+    source: HTMLElement,
+    mode: NormalizeMode,
+  ): HTMLDivElement {
     const normalized = document.createElement('div');
     let paragraph = document.createElement('p');
     let hasParagraphContent = false;
@@ -715,7 +777,10 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
         continue;
       }
 
-      if (node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim().length === 0) {
+      if (
+        node.nodeType === Node.TEXT_NODE &&
+        (node.textContent ?? '').trim().length === 0
+      ) {
         if (hasParagraphContent) {
           paragraph.appendChild(node);
         }
@@ -752,7 +817,10 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     block: HTMLElement,
     mode: NormalizeMode,
   ): void {
-    if (block instanceof HTMLUListElement || block instanceof HTMLOListElement) {
+    if (
+      block instanceof HTMLUListElement ||
+      block instanceof HTMLOListElement
+    ) {
       if (mode === 'output') {
         this.removeEmptyListItems(block);
       }
@@ -779,7 +847,9 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
     return paragraph;
   }
 
-  private removeEmptyListItems(list: HTMLUListElement | HTMLOListElement): void {
+  private removeEmptyListItems(
+    list: HTMLUListElement | HTMLOListElement,
+  ): void {
     for (const item of Array.from(list.querySelectorAll('li'))) {
       if (this.isEditorEmpty(item)) {
         item.remove();
@@ -792,12 +862,17 @@ export class Editor implements FormValueControl<string>, AfterViewInit, OnDestro
   }
 
   private isIgnorableNode(node: Node): boolean {
-    return node instanceof HTMLBRElement && !node.nextSibling && !node.previousSibling;
+    return (
+      node instanceof HTMLBRElement &&
+      !node.nextSibling &&
+      !node.previousSibling
+    );
   }
 
   private isEditorEmpty(element: HTMLElement): boolean {
     const hasText = (element.textContent ?? '').trim().length > 0;
-    const hasMedia = element.querySelector('img, video, iframe, svg, canvas') !== null;
+    const hasMedia =
+      element.querySelector('img, video, iframe, svg, canvas') !== null;
 
     return !hasText && !hasMedia;
   }

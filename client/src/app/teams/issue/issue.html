@@ -1,0 +1,42 @@
+<div class="h-full">
+  @if (issueQuery.isPending()) {
+    <!-- Loading -->
+  }
+
+  @if (issue() && !issueQuery.isPending()) {
+    <hlm-resizable-group
+      [layout]="panelLayout()"
+      (layoutChange)="panelLayout.set($event)"
+    >
+      <hlm-resizable-panel>
+        <div class="max-w-[75ch] mx-auto pt-10">
+          <div class="mx-4 grid gap-4">
+            <vel-issue-title-input
+              [title]="issue()!.title"
+              (titleChanged)="
+                updateIssue({
+                  title: $event,
+                })
+              "
+            />
+            <vel-issue-description-input
+              [description]="issue()!.description"
+              (descriptionChanged)="
+                updateIssue({
+                  description: $event,
+                })
+              "
+            />
+          </div>
+        </div>
+      </hlm-resizable-panel>
+      <hlm-resizable-handle withHandle />
+      <hlm-resizable-panel
+        maxSize="40"
+        minSize="25"
+      >
+        <div></div>
+      </hlm-resizable-panel>
+    </hlm-resizable-group>
+  }
+</div>

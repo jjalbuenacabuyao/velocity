@@ -9,6 +9,7 @@ import { IssueMutation } from '../../../libs/mutations';
 import { RouteParams } from '../../../libs/store';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
+import { RouterLink } from '@angular/router';
 
 type IssueUpdate<K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest> = {
   key: K;
@@ -24,6 +25,7 @@ type IssueUpdate<K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest> 
     TagSelection,
     DateSelection,
     IssueContextMenu,
+    RouterLink,
   ],
   templateUrl: './issue-row.html',
   styleUrl: './issue-row.css',

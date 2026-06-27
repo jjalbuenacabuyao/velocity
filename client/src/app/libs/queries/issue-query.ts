@@ -8,8 +8,16 @@ export class IssueQuery {
   private issueRepo = inject(IssueRepo);
 
   readonly keys = {
+    issue: (issueId: string) => ['issue', issueId],
     teamIssues: (teamId: string) => ['issue', 'team', teamId],
   };
+
+  getIssueById(workspaceId: string, issueId: string) {
+    return queryOptions({
+      queryKey: this.keys.issue(issueId),
+      queryFn: () => this.issueRepo.getIssueById(workspaceId, issueId),
+    });
+  }
 
   getTeamIssues(workspaceId: string, teamId: string) {
     return queryOptions({

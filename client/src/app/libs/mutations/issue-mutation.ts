@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { IssueRepo } from '../api/issue-repo';
 import { CreateIssueRequest, Issue, UpdateIssueRequest } from '../types';
-import { mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
+import { MutationFunctionContext, mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
 import { IssueQuery } from '../queries';
 
 @Service()
@@ -67,7 +67,7 @@ export class IssueMutation {
       onSettled: (_data, error) => {
         if (this.isAbortError(error)) return;
 
-        this.invalidateTeamIssues(teamId);
+        this.invalidateIssueQueries();
       },
     });
   }
@@ -88,7 +88,7 @@ export class IssueMutation {
         this.restoreTeamIssues(teamId, previousIssues);
       },
       onSuccess: () => {
-        this.invalidateTeamIssues(teamId);
+        this.invalidateIssueQueries();
       },
     });
   }
@@ -122,11 +122,9 @@ export class IssueMutation {
     this.queryClient.setQueryData(this.issueQuery.keys.teamIssues(teamId), issues);
   }
 
-  private invalidateTeamIssues(teamId?: string | null) {
-    if (!teamId) return;
-
+  private invalidateIssueQueries() {
     this.queryClient.invalidateQueries({
-      queryKey: this.issueQuery.keys.teamIssues(teamId),
+      queryKey: ['issue'],
     });
   }
 
