@@ -14,6 +14,34 @@ import (
 	"gorm.io/gorm"
 )
 
+func GetIssueByID(c *gin.Context) {
+	id := c.Param("issueId")
+	if id == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err := helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	iUuid, err := uuid.Parse(id)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	i, err := repo.GetIssueByID(c.Request.Context(), iUuid)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, i)
+}
+
 func GetIssuesByTeamID(c *gin.Context) {
 	id := c.Param("teamId")
 	t, err := helpers.ValidateTeamExistence(c.Request.Context(), id)
