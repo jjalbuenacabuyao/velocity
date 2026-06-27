@@ -12,14 +12,51 @@ import (
 	"gorm.io/gorm"
 )
 
+type IssueDetail string
+
+const (
+	IssueDetailTags        IssueDetail = "Tags"
+	IssueDetailParentIssue IssueDetail = "ParentIssue"
+	IssueDetailSubIssues   IssueDetail = "SubIssues"
+)
+
 func GetIssueByID(ctx context.Context, id uuid.UUID) (models.Issue, error) {
-	i, err := gorm.G[models.Issue](database.DB).Preload("Tags", nil).Where("id = ?", id).First(ctx)
+	i, err := gorm.G[models.Issue](database.DB).Where("id = ?", id).First(ctx)
 	if err != nil {
 		return models.Issue{}, err
 	}
 
-	setIssueTagIDs(&i)
 	return i, err
+}
+
+func GetIssueByIDWithPreload(ctx context.Context, id uuid.UUID, details ...IssueDetail) (models.Issue, error) {
+	preloadedDetails := map[IssueDetail]bool{}
+	query := gorm.G[models.Issue](database.DB).Where("id = ?", id)
+
+	for _, detail := range details {
+		switch detail {
+		case IssueDetailTags, IssueDetailParentIssue, IssueDetailSubIssues:
+			if preloadedDetails[detail] {
+				continue
+			}
+			query = query.Preload(string(detail), nil)
+			preloadedDetails[detail] = true
+		}
+	}
+
+	i, err := query.First(ctx)
+	if err != nil {
+		return models.Issue{}, err
+	}
+
+	if preloadedDetails[IssueDetailTags] {
+		setIssueTagIDs(&i)
+	}
+	if preloadedDetails[IssueDetailSubIssues] {
+		setIssueSubIssueIDs(&i)
+	}
+
+	return i, nil
 }
 
 func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, error) {
@@ -34,11 +71,13 @@ func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, e
 	return i, nil
 }
 
-func setIssueTagIDs(i *models.Issue) {
-	i.TagIDs = make([]uuid.UUID, 0, len(i.Tags))
-	for _, tag := range i.Tags {
-		i.TagIDs = append(i.TagIDs, tag.ID)
+func GetSubIssues(ctx context.Context, parentID uuid.UUID) ([]models.Issue, error) {
+	s, err := gorm.G[models.Issue](database.DB).Where("parent_issue_id = ?", parentID).Find(ctx)
+	if err != nil {
+		return []models.Issue{}, err
 	}
+
+	return s, nil
 }
 
 func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode string) (string, error) {
@@ -138,4 +177,18 @@ func DeleteIssue(ctx context.Context, issue models.Issue) error {
 
 		return nil
 	})
+}
+
+func setIssueTagIDs(i *models.Issue) {
+	i.TagIDs = make([]uuid.UUID, 0, len(i.Tags))
+	for _, tag := range i.Tags {
+		i.TagIDs = append(i.TagIDs, tag.ID)
+	}
+}
+
+func setIssueSubIssueIDs(i *models.Issue) {
+	i.SubIssueIDs = make([]uuid.UUID, 0, len(i.SubIssues))
+	for _, subIssue := range i.SubIssues {
+		i.SubIssueIDs = append(i.SubIssueIDs, subIssue.ID)
+	}
 }

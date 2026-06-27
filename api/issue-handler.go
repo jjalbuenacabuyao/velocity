@@ -33,7 +33,13 @@ func GetIssueByID(c *gin.Context) {
 		return
 	}
 
-	i, err := repo.GetIssueByID(c.Request.Context(), iUuid)
+	i, err := repo.GetIssueByIDWithPreload(
+		c.Request.Context(),
+		iUuid,
+		repo.IssueDetailTags,
+		repo.IssueDetailParentIssue,
+		repo.IssueDetailSubIssues,
+	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -59,12 +65,41 @@ func GetIssuesByTeamID(c *gin.Context) {
 	c.JSON(http.StatusOK, i)
 }
 
+func GetSubIssues(c *gin.Context) {
+	id := c.Param("issueId")
+	if id == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err := helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	i, err := helpers.ValidateIssueExistence(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	s, err := repo.GetSubIssues(c.Request.Context(), i.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, s)
+}
+
 func CreateIssue(c *gin.Context) {
 	type CreateIssueRequest struct {
 		Title           string  `json:"title" binding:"required"`
 		Description     string  `json:"description" binding:"required"`
 		Order           string  `json:"order" binding:"required"`
 		StatusID        string  `json:"statusId" binding:"required"`
+		ParentIssueID   *string `json:"parentIssueId"`
 		StartDate       *string `json:"startDate"`
 		DueDate         *string `json:"dueDate"`
 		AssigneeID      *string `json:"assigneeId" binding:"omitempty"`
@@ -134,6 +169,16 @@ func CreateIssue(c *gin.Context) {
 		projectID = &p.ID
 	}
 
+	var parentIssueID *uuid.UUID
+	if req.ParentIssueID != nil {
+		parentIssue, err := helpers.ValidateIssueExistence(c.Request.Context(), *req.ParentIssueID)
+		if err != nil || parentIssue.WorkspaceID != workspace.ID {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		parentIssueID = &parentIssue.ID
+	}
+
 	sprintID, err := parseOptionalIssueUUID(req.SprintID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
@@ -165,6 +210,7 @@ func CreateIssue(c *gin.Context) {
 		StartDate:       startDate,
 		DueDate:         dueDate,
 		Order:           req.Order,
+		ParentIssueID:   parentIssueID,
 		AssigneeID:      assigneeID,
 		PriorityLevelID: priorityLevelID,
 		ProjectID:       projectID,

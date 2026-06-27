@@ -73,6 +73,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 
 	workspace.GET("/teams/:teamId/issues", api.GetIssuesByTeamID)
 	workspace.GET("/issues/:issueId", api.GetIssueByID)
+	workspace.GET("/issues/:issueId/sub-issues", api.GetSubIssues)
 	workspace.POST("/issues", api.CreateIssue)
 	workspace.PATCH("/issues/:issueId", api.UpdateIssue)
 	workspace.DELETE("/issues/:issueId", api.DeleteIssue)

@@ -15,6 +15,11 @@ type Issue struct {
 	DueDate     *time.Time `json:"dueDate"`
 	Order       string     `json:"order"`
 
+	ParentIssueID *uuid.UUID  `gorm:"type:uuid" json:"parentIssueId"`
+	ParentIssue   *Issue      `gorm:"foreignKey:ParentIssueID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
+	SubIssues     []Issue     `gorm:"foreignKey:ParentIssueID" json:"-"`
+	SubIssueIDs   []uuid.UUID `gorm:"-" json:"subIssueIds"`
+
 	WorkspaceID uuid.UUID `gorm:"type:uuid;uniqueIndex:idx_issues_workspace_issue_key" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
@@ -36,6 +41,6 @@ type Issue struct {
 	TeamID uuid.UUID `gorm:"type:uuid" json:"teamId"`
 	Team   Team      `gorm:"foreignKey:TeamID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	Tags   []Tag       `gorm:"many2many:issue_tag;" json:"tags,omitempty"`
+	Tags   []Tag       `gorm:"many2many:issue_tag;" json:"-"`
 	TagIDs []uuid.UUID `gorm:"-" json:"tagIds"`
 }
