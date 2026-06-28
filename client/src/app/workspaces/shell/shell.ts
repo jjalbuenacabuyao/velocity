@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+} from '@angular/core';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -9,7 +14,7 @@ import {
   WorkspaceQuery,
 } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { RouteParams } from '../../libs/store';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-shell',
@@ -19,23 +24,23 @@ import { RouteParams } from '../../libs/store';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Shell {
-  private routeParams = inject(RouteParams);
   private workspaceQueryService = inject(WorkspaceQuery);
   private currentUserQuery = inject(CurrentUserQuery);
   private issueQueryService = inject(IssueQuery);
 
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly issueId = this.routeParams.issueId;
+  private routeParams = params<{ workspaceId: string; issueId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly issueId = computed(() => this.routeParams().issueId);
 
   readonly workspaceQuery = injectQuery(() => ({
     ...this.workspaceQueryService.getById(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly workspace = this.workspaceQuery.data;
 
   readonly teamsQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMyTeams(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly teams = this.teamsQuery.data;
 
@@ -44,7 +49,7 @@ export class Shell {
       this.workspaceId()!,
       this.issueId()!,
     ),
-    enabled: this.workspaceId() !== null && this.issueId() !== null,
+    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
   readonly issue = this.issueQuery.data;
 }

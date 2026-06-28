@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Issue, UpdateIssueRequest } from '../../../libs/types';
 import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selection/priority-level-selection';
 import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
@@ -6,12 +6,14 @@ import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { IssueMutation } from '../../../libs/mutations';
-import { RouteParams } from '../../../libs/store';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 import { RouterLink } from '@angular/router';
+import { params } from '@signality/core';
 
-type IssueUpdate<K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest> = {
+type IssueUpdate<
+  K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
+> = {
   key: K;
   value: UpdateIssueRequest[K];
 };
@@ -31,16 +33,20 @@ type IssueUpdate<K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest> 
   styleUrl: './issue-row.css',
 })
 export class IssueRow {
-  private routeParams = inject(RouteParams);
   private issueMutationService = inject(IssueMutation);
 
   readonly issue = input.required<Issue>();
 
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly teamId = this.routeParams.teamId;
+  private routeParams = params<{ workspaceId: string; teamId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly issueMutation = injectMutation(() => ({
-    ...this.issueMutationService.update(this.workspaceId()!, this.issue().id, this.teamId()),
+    ...this.issueMutationService.update(
+      this.workspaceId()!,
+      this.issue().id,
+      this.teamId(),
+    ),
   }));
 
   update<K extends keyof UpdateIssueRequest>(req: IssueUpdate<K>) {

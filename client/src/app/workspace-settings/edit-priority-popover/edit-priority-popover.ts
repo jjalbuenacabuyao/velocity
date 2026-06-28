@@ -8,8 +8,8 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { PriorityLevelMutation } from '../../libs/mutations';
-import { RouteParams } from '../../libs/store';
 import { whitespace } from '../../libs/validators';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-edit-priority-popover',
@@ -28,7 +28,6 @@ import { whitespace } from '../../libs/validators';
 })
 export class EditPriorityPopover {
   private priorityLevelMutationService = inject(PriorityLevelMutation);
-  private routeParams = inject(RouteParams);
 
   readonly priorityLevelId = input.required<string>();
   readonly priorityLevelName = input.required<string>();
@@ -69,7 +68,8 @@ export class EditPriorityPopover {
     return this.form.name().value() !== this.priorityLevelName().trim();
   });
 
-  readonly workspaceId = this.routeParams.workspaceId;
+  private readonly routeParams = params<{ workspaceId: string }>();
+  readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly priorityLevelMutation = injectMutation(() => ({
     ...this.priorityLevelMutationService.update(this.workspaceId()!, this.priorityLevelId()),

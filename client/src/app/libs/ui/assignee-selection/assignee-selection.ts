@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -18,8 +19,8 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { NgIcon } from '@ng-icons/core';
 import { lucideUserCircle } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { RouteParams } from '../../store';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-assignee-selection',
@@ -32,15 +33,15 @@ export class AssigneeSelection implements FormValueControl<string | null> {
   readonly assigneeId = input<string | null>(null);
   readonly iconOnly = input(false);
 
-  private routeParams = inject(RouteParams);
   private userQuery = inject(UserQuery);
-
-  private readonly workspaceId = this.routeParams.workspaceId;
+  
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly noAssigneeIcon = lucideUserCircle;
 
   readonly membersQuery = injectQuery(() => ({
     ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly members = this.membersQuery.data;
 

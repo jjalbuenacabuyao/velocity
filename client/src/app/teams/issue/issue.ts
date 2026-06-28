@@ -1,7 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { IssueQuery } from '../../libs/queries';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
-import { RouteParams } from '../../libs/store';
 import { IssueTitleInput } from './issue-title-input/issue-title-input';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { storage } from '@signality/core/browser/storage';
@@ -9,10 +8,16 @@ import { IssueDescriptionInput } from './issue-description-input/issue-descripti
 import { IssueMutation } from '../../libs/mutations';
 import { UpdateIssueRequest } from '../../libs/types';
 import { SubIssues } from "./sub-issues/sub-issues";
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-issue',
-  imports: [IssueTitleInput, HlmResizableImports, IssueDescriptionInput, SubIssues],
+  imports: [
+    IssueTitleInput,
+    HlmResizableImports,
+    IssueDescriptionInput,
+    SubIssues,
+  ],
   templateUrl: './issue.html',
   styleUrl: './issue.css',
   host: {
@@ -22,14 +27,17 @@ import { SubIssues } from "./sub-issues/sub-issues";
 export class Issue {
   private issueQueryService = inject(IssueQuery);
   private issueMutationService = inject(IssueMutation);
-  private routeParams = inject(RouteParams);
 
-  private workspaceId = this.routeParams.workspaceId;
-  private issueId = this.routeParams.issueId;
+  private routeParams = params<{ workspaceId: string; issueId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly issueId = computed(() => this.routeParams().issueId);
 
   readonly issueQuery = injectQuery(() => ({
-    ...this.issueQueryService.getIssueById(this.workspaceId()!, this.issueId()!),
-    enabled: this.workspaceId() !== null && this.issueId() !== null,
+    ...this.issueQueryService.getIssueById(
+      this.workspaceId()!,
+      this.issueId()!,
+    ),
+    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
   readonly issue = this.issueQuery.data;
   readonly panelLayout = storage('velocity:issue-panel-layout', [70, 30]);

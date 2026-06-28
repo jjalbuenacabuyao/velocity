@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, signal, viewChild } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -17,7 +17,7 @@ import {
 import { whitespace } from '../../libs/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { TeamMutation } from '../../libs/mutations';
-import { RouteParams } from '../../libs/store';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-new-team-dialog',
@@ -34,7 +34,6 @@ import { RouteParams } from '../../libs/store';
   styleUrl: './new-team-dialog.css',
 })
 export class NewTeamDialog {
-  private routeParams = inject(RouteParams);
   private teamMutation = inject(TeamMutation);
 
   private readonly dialog = viewChild.required(HlmDialog);
@@ -46,7 +45,8 @@ export class NewTeamDialog {
   };
   readonly model = signal<CreateTeamRequest>({ ...this.INITIAL_MODEL });
 
-  private readonly workspaceId = this.routeParams.workspaceId;
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly MAX_CODE_LENGTH = 6;
   private readonly MIN_CODE_LENGTH = 3;
   readonly form = form(
@@ -115,7 +115,12 @@ export class NewTeamDialog {
   }
 
   private submit() {
-    if (!this.workspaceId() || this.form().invalid() || this.mutation.isPending()) return;
+    if (
+      !this.workspaceId() ||
+      this.form().invalid() ||
+      this.mutation.isPending()
+    )
+      return;
 
     this.mutation.mutate(this.form().value(), {
       onSuccess: () => {

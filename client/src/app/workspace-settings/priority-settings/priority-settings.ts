@@ -1,10 +1,10 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { PriorityLevelQuery } from '../../libs/queries';
-import { RouteParams } from '../../libs/store';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { EditPriorityPopover } from '../edit-priority-popover/edit-priority-popover';
 import { DeletePriorityAlertDialog } from '../delete-priority-alert-dialog/delete-priority-alert-dialog';
 import { NewPriorityPopover } from '../new-priority-popover/new-priority-popover';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-priority-settings',
@@ -14,13 +14,15 @@ import { NewPriorityPopover } from '../new-priority-popover/new-priority-popover
 })
 export class PrioritySettings {
   private priorityQueryService = inject(PriorityLevelQuery);
-  private routeParams = inject(RouteParams);
 
-  private readonly workspaceId = this.routeParams.workspaceId;
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly priorityQuery = injectQuery(() => ({
-    ...this.priorityQueryService.getWorkspacePriorityLevels(this.workspaceId()!),
-    enabled: this.workspaceId() !== null,
+    ...this.priorityQueryService.getWorkspacePriorityLevels(
+      this.workspaceId()!,
+    ),
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityQuery.data;
 }

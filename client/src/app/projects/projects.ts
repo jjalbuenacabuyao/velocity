@@ -1,8 +1,8 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { ProjectQuery } from '../libs/queries';
 import { HlmTableImports } from '@spartan-ng/helm/table';
-import { RouteParams } from '../libs/store';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-projects',
@@ -11,14 +11,14 @@ import { RouteParams } from '../libs/store';
   styleUrl: './projects.css',
 })
 export class Projects {
-  private routeParams = inject(RouteParams);
+  private routeParams = params<{ workspaceId: string }>();
   private projectQueryService = inject(ProjectQuery);
 
-  private readonly workspaceId = this.routeParams.workspaceId;
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly projectQuery = injectQuery(() => ({
     ...this.projectQueryService.getWorkspaceProjects(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly projects = this.projectQuery.data;
 }

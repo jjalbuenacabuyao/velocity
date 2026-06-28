@@ -17,7 +17,6 @@ import {
   UserQuery,
 } from '../../../libs/queries';
 import { Issue, PriorityLevel, Status, User } from '../../../libs/types';
-import { RouteParams } from '../../../libs/store';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueCard } from '../issue-card/issue-card';
 import {
@@ -25,6 +24,7 @@ import {
   IssueGroupingOptionValue,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
+import { params } from '@signality/core';
 
 type BoardGroup = {
   id: string;
@@ -64,18 +64,21 @@ type GroupOption = {
 export class Board {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
 
-  private readonly routeParams = inject(RouteParams);
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
   private readonly issueQueryService = inject(IssueQuery);
 
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly teamId = this.routeParams.teamId;
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId: string;
+  }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly statuses = this.statusQuery.data;
 
@@ -83,13 +86,13 @@ export class Board {
     ...this.priorityLevelQueryService.getWorkspacePriorityLevels(
       this.workspaceId() ?? '',
     ),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
 
   readonly membersQuery = injectQuery(() => ({
     ...this.userQueryService.getWorkspaceMembers(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly members = this.membersQuery.data;
 
@@ -98,7 +101,7 @@ export class Board {
       this.workspaceId() ?? '',
       this.teamId() ?? '',
     ),
-    enabled: this.workspaceId() !== null && this.teamId() !== null,
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
   readonly teamIssues = this.issueQuery.data;
 

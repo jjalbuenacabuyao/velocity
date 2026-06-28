@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   signal,
@@ -28,13 +27,10 @@ import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '../../libs/mutations';
-import {
-  injectMutation,
-  QueryClient,
-} from '@tanstack/angular-query-experimental';
-import { CreateIssueRequest, Issue } from '../../libs/types';
-import { RouteParams } from '../../libs/store';
+import { injectMutation } from '@tanstack/angular-query-experimental';
+import { CreateIssueRequest } from '../../libs/types';
 import { IssueQuery } from '../../libs/queries';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-new-issue-dialog',
@@ -67,15 +63,16 @@ export class NewIssueDialog {
   readonly defaultPriorityLevelId = input<string | null>(null);
   readonly defaultAssigneeId = input<string | null>(null);
 
-  private routeParams = inject(RouteParams);
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);
-  private queryClient = inject(QueryClient);
+
+  private routeParams = params<{ workspaceId: string; teamId: string }>();
 
   private readonly dialog = viewChild.required(HlmDialog);
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly teamId = this.routeParams.teamId;
   protected readonly chevronIcon = lucideChevronRight;
+
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly newIssueModel = signal<CreateIssueRequest>(
     this.getDefaultNewIssueModel(),
@@ -127,18 +124,7 @@ export class NewIssueDialog {
     if (this.newIssueForm().invalid() || this.mutation.isPending()) return;
 
     this.mutation.mutate(this.newIssueForm().value(), {
-      onSuccess: (data, vars, onMutateResult, context) => {
-        if (this.teamId()) {
-          context.client.setQueryData(
-            this.issueQuery.keys.teamIssues(this.teamId()!),
-            (old: Issue[]) => {
-              return old.map((i) => {
-                if (i.id !== data.id) return i;
-                return data;
-              });
-            },
-          );
-        }
+      onSuccess: () => {
         this.resetForm();
         this.close();
       },
@@ -162,7 +148,7 @@ export class NewIssueDialog {
       dueDate: null,
       projectId: null,
       sprintId: null,
-      teamId: this.teamId()!,
+      teamId: this.teamId() ?? '',
       tagIds: [],
       parentIssueId: null,
     };

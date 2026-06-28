@@ -1,5 +1,11 @@
-import { Component, inject, input, signal } from '@angular/core';
-import { form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  form,
+  FormField,
+  FormRoot,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
@@ -9,8 +15,8 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { PriorityLevelMutation } from '../../libs/mutations';
-import { RouteParams } from '../../libs/store';
 import { whitespace } from '../../libs/validators';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-new-priority-popover',
@@ -29,7 +35,6 @@ import { whitespace } from '../../libs/validators';
 })
 export class NewPriorityPopover {
   private priorityLevelMutationService = inject(PriorityLevelMutation);
-  private routeParams = inject(RouteParams);
 
   readonly priorityLevelCount = input(0);
 
@@ -76,7 +81,8 @@ export class NewPriorityPopover {
     },
   );
 
-  private workspaceId = this.routeParams.workspaceId;
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly priorityLevelMutation = injectMutation(() => ({
     ...this.priorityLevelMutationService.create(this.workspaceId()!),

@@ -1,7 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { StatusQuery, StatusTypeQuery } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { RouteParams } from '../../libs/store';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleDashed, lucidePlus } from '@ng-icons/lucide';
@@ -9,6 +8,7 @@ import { statusIconMapping } from '../../libs/utils';
 import { NewStatusPopover } from '../new-status-popover/new-status-popover';
 import { EditStatusPopover } from '../edit-status-popover/edit-status-popover';
 import { DeleteStatusAlertDialog } from '../delete-status-alert-dialog/delete-status-alert-dialog';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-status-settings',
@@ -20,13 +20,13 @@ import { DeleteStatusAlertDialog } from '../delete-status-alert-dialog/delete-st
 export class StatusSettings {
   private statusQueryService = inject(StatusQuery);
   private statusTypeQueryService = inject(StatusTypeQuery);
-  private routeParams = inject(RouteParams);
-
-  private readonly workspaceId = this.routeParams.workspaceId;
+  
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly statuses = this.statusQuery.data;
 

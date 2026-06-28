@@ -1,16 +1,31 @@
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@angular/aria/menu';
 import { OverlayModule } from '@angular/cdk/overlay';
-import { Component, inject, input, signal, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSquareArrowOutUpRight, lucideTrash } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { IssueMutation } from '../../../libs/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { RouteParams } from '../../../libs/store';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-issue-context-menu',
-  imports: [Menu, MenuContent, MenuItem, MenuTrigger, OverlayModule, HlmButtonImports, NgIcon],
+  imports: [
+    Menu,
+    MenuContent,
+    MenuItem,
+    MenuTrigger,
+    OverlayModule,
+    HlmButtonImports,
+    NgIcon,
+  ],
   templateUrl: './issue-context-menu.html',
   styleUrl: './issue-context-menu.css',
   viewProviders: [provideIcons({ lucideSquareArrowOutUpRight, lucideTrash })],
@@ -19,14 +34,14 @@ export class IssueContextMenu {
   readonly issueId = input.required<string>();
 
   private issueMutation = inject(IssueMutation);
-  private routeParams = inject(RouteParams);
 
   readonly trigger = viewChild.required<MenuTrigger<string>>('trigger');
   readonly contextMenu = viewChild<Menu<string>>('contextMenu');
 
   readonly menuPosition = signal({ x: 0, y: 0 });
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly teamId = this.routeParams.teamId;
+  private routeParams = params<{ workspaceId: string; teamId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly deleteIssueMutation = injectMutation(() => ({
     ...this.issueMutation.delete(this.workspaceId()!, this.teamId()),

@@ -1,4 +1,4 @@
-import { Component, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
@@ -10,9 +10,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { IssueMutation } from '../../../../libs/mutations';
-import { IssueQuery } from '../../../../libs/queries';
-import { RouteParams } from '../../../../libs/store';
-import { CreateIssueRequest, Issue } from '../../../../libs/types';
+import { CreateIssueRequest } from '../../../../libs/types';
 import { Editor } from '../../../../libs/ui/editor/editor';
 import { AssigneeSelection } from '../../../../libs/ui/assignee-selection/assignee-selection';
 import { DateSelection } from '../../../../libs/ui/date-selection/date-selection';
@@ -22,6 +20,7 @@ import { StatusSelection } from '../../../../libs/ui/status-selection/status-sel
 import { TagSelection } from '../../../../libs/ui/tag-selection/tag-selection';
 import { TeamSelection } from '../../../../libs/ui/team-selection/team-selection';
 import { whitespace } from '../../../../libs/validators';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-new-sub-issue-popover',
@@ -48,17 +47,20 @@ import { whitespace } from '../../../../libs/validators';
   viewProviders: [provideIcons({ lucidePlus })],
 })
 export class NewSubIssuePopover {
-  private routeParams = inject(RouteParams);
   private issueMutation = inject(IssueMutation);
-  private issueQuery = inject(IssueQuery);
 
   readonly iconOnly = input(false);
   readonly alignMent = input<'start' | 'end'>('start');
   readonly defaultStatusId = input<string | null>(null);
 
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly teamId = this.routeParams.teamId;
-  private readonly issueId = this.routeParams.issueId;
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId: string;
+    issueId: string;
+  }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
+  private readonly issueId = computed(() => this.routeParams().issueId);
 
   readonly popoverState = signal<BrnDialogState | null>(null);
   readonly newSubIssueModel = signal<CreateIssueRequest>(
@@ -109,19 +111,7 @@ export class NewSubIssuePopover {
     if (this.newSubIssueForm().invalid() || this.mutation.isPending()) return;
 
     this.mutation.mutate(this.newSubIssueForm().value(), {
-      onSuccess: (data, _vars, _onMutateResult, context) => {
-        if (this.teamId()) {
-          context.client.setQueryData(
-            this.issueQuery.keys.teamIssues(this.teamId()!),
-            (old: Issue[]) => {
-              return old.map((i) => {
-                if (i.id !== data.id) return i;
-                return data;
-              });
-            },
-          );
-        }
-
+      onSuccess: () => {
         this.popoverState.set('closed');
         this.clearForm();
       },
@@ -140,7 +130,7 @@ export class NewSubIssuePopover {
       dueDate: null,
       projectId: null,
       sprintId: null,
-      teamId: this.teamId()!,
+      teamId: this.teamId() ?? '',
       tagIds: [],
       parentIssueId: this.issueId(),
     };

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -18,9 +19,9 @@ import { PriorityLevel } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideChevronsUpDown, lucideMinus } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { RouteParams } from '../../store';
 import { priorityLevelIconMapping } from '../../utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-priority-level-selection',
@@ -33,15 +34,15 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
   readonly priorityLevelId = input<string | null>(null);
   readonly iconOnly = input(false);
 
-  private routeParams = inject(RouteParams);
   private priorityLevelQueryService = inject(PriorityLevelQuery);
-
-  private readonly workspaceId = this.routeParams.workspaceId;
+  
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly noPriorityIcon = lucideMinus;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
     ...this.priorityLevelQueryService.getWorkspacePriorityLevels(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
 

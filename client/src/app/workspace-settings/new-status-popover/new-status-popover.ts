@@ -1,5 +1,11 @@
-import { Component, inject, input, signal } from '@angular/core';
-import { form, minLength, required, FormField, FormRoot } from '@angular/forms/signals';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  form,
+  minLength,
+  required,
+  FormField,
+  FormRoot,
+} from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -9,8 +15,8 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { whitespace } from '../../libs/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { StatusMutation } from '../../libs/mutations';
-import { RouteParams } from '../../libs/store';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-new-status-popover',
@@ -29,7 +35,6 @@ import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 })
 export class NewStatusPopover {
   private statusMutationService = inject(StatusMutation);
-  private routeParams = inject(RouteParams);
 
   readonly statusTypeName = input.required<string>();
   readonly statusTypeId = input.required<string>();
@@ -57,7 +62,11 @@ export class NewStatusPopover {
     {
       submission: {
         action: async () => {
-          if (this.statusTypeId() === null || this.statusTypeId() === '' || this.form().invalid())
+          if (
+            this.statusTypeId() === null ||
+            this.statusTypeId() === '' ||
+            this.form().invalid()
+          )
             return;
 
           this.statusMutation.mutate(
@@ -77,7 +86,8 @@ export class NewStatusPopover {
     },
   );
 
-  private workspaceId = this.routeParams.workspaceId;
+  private routeParams = params<{ workspaceId: string }>();
+  private workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly statusMutation = injectMutation(() => ({
     ...this.statusMutationService.create(this.workspaceId()!),

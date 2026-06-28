@@ -12,7 +12,7 @@ import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
 import { Issue, Team, Workspace } from '../../../libs/types';
-import { RouteParams } from '../../../libs/store';
+import { params } from '@signality/core';
 
 type Breadcrumb = {
   label: string;
@@ -28,8 +28,9 @@ type Breadcrumb = {
 })
 export class Header {
   private router = inject(Router);
-  private routeParams = inject(RouteParams);
-  private readonly teamId = this.routeParams.teamId;
+
+  private routeParams = params<{ teamId: string }>();
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly workspace = input<Workspace | undefined>();
   readonly teams = input<Team[] | undefined>();

@@ -29,17 +29,29 @@ export class IssueMutation {
       onSuccess: (data, vars, onMutateResult, context) => {
         const issueQueryKey = this.issueQuery.keys.issue(data.id);
         const subIssuesQueryKey = this.issueQuery.keys.subIssues(data.id);
+        const teamIssuesQuery = this.issueQuery.keys.teamIssues(vars.teamId);
 
-        context.client.setQueryData(issueQueryKey, (old: Issue) => {
+        context.client.setQueryData(issueQueryKey, (old: Issue | undefined) => {
+          if (!old) return old;
           if (old.id !== data.id) return old;
           return data;
         });
-        context.client.setQueryData(subIssuesQueryKey, (old: Issue[]) => {
+
+        context.client.setQueryData(subIssuesQueryKey, (old: Issue[] | undefined) => {
+          if (!old) return old;
           return old.map((i) => {
             if (i.id !== data.id) return i;
             return data;
           });
         });
+
+        context.client.setQueryData(teamIssuesQuery, (old: Issue[] | undefined) => {
+          if (!old) return old;
+          return [
+            ...old,
+            data
+          ]
+        })
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({

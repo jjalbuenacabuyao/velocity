@@ -20,7 +20,7 @@ export class SubIssues {
 
   readonly subIssueQuery = injectQuery(() => ({
     ...this.issueQuery.getSubIssues(this.workspaceId(), this.issueId()),
-    enabled: this.workspaceId() !== '' && this.issueId() !== '',
+    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
   readonly subIssues = this.subIssueQuery.data;
 }

@@ -18,9 +18,9 @@ import { Status } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCircleDashed } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { RouteParams } from '../../store';
 import { statusIconMapping } from '../../utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-status-selection',
@@ -35,13 +35,13 @@ export class StatusSelection implements FormValueControl<string> {
 
   private statusQueryService = inject(StatusQuery);
   private statusTypeQueryService = inject(StatusTypeQuery);
-  private routeParams = inject(RouteParams);
-
-  private readonly workspaceId = this.routeParams.workspaceId;
+  
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly statuses = this.statusQuery.data;
 

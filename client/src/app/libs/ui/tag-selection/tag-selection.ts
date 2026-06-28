@@ -7,8 +7,8 @@ import { Tag } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideTag } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { RouteParams } from '../../store';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-tag-selection',
@@ -21,15 +21,15 @@ export class TagSelection implements FormValueControl<string[]> {
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
 
-  private routeParams = inject(RouteParams);
   private tagQueryService = inject(TagQuery);
 
-  private readonly workspaceId = this.routeParams.workspaceId;
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly tagIcon = lucideTag;
 
   readonly tagQuery = injectQuery(() => ({
     ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly tags = this.tagQuery.data;
 
@@ -75,6 +75,8 @@ export class TagSelection implements FormValueControl<string[]> {
   }
 
   private arrayEquals(a: string[], b: string[]) {
-    return a.length === b.length && a.every((value, index) => value === b[index]);
+    return (
+      a.length === b.length && a.every((value, index) => value === b[index])
+    );
   }
 }

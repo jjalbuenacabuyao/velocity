@@ -1,4 +1,12 @@
-import { Component, effect, inject, linkedSignal, model, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  model,
+  output,
+} from '@angular/core';
 import { lucideUsers } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -8,7 +16,7 @@ import { TeamQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { FormValueControl } from '@angular/forms/signals';
 import { Team } from '../../types';
-import { RouteParams } from '../../store';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-team-selection',
@@ -17,16 +25,16 @@ import { RouteParams } from '../../store';
   styleUrl: './team-selection.css',
 })
 export class TeamSelection implements FormValueControl<string> {
-  private routeParams = inject(RouteParams);
   private teamQueryService = inject(TeamQuery);
 
   protected readonly teamIcon = lucideUsers;
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly teamId = this.routeParams.teamId;
+  private routeParams = params<{ workspaceId: string; teamId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly teamQuery = injectQuery(() => ({
     ...this.teamQueryService.getWorkspaceTeams(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly teams = this.teamQuery.data;
 

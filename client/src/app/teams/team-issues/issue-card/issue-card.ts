@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { Issue, UpdateIssueRequest } from '../../../libs/types';
@@ -8,7 +8,7 @@ import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selectio
 import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
 import { IssueMutation } from '../../../libs/mutations';
-import { RouteParams } from '../../../libs/store';
+import { params } from '@signality/core';
 
 type IssueUpdate<
   K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
@@ -31,13 +31,16 @@ type IssueUpdate<
   styleUrl: './issue-card.css',
 })
 export class IssueCard {
-  private readonly routeParams = inject(RouteParams);
   private readonly issueMutationService = inject(IssueMutation);
 
   readonly issue = input.required<Issue>();
 
-  private readonly workspaceId = this.routeParams.workspaceId;
-  private readonly teamId = this.routeParams.teamId;
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId: string;
+  }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly issueMutation = injectMutation(() => ({
     ...this.issueMutationService.update(

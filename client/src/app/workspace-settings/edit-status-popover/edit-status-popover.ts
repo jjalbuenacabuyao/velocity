@@ -1,15 +1,27 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { StatusMutation } from '../../libs/mutations';
-import { RouteParams } from '../../libs/store';
 import { lucidePencil } from '@ng-icons/lucide';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { form, FormField, minLength, required, FormRoot } from '@angular/forms/signals';
+import {
+  form,
+  FormField,
+  minLength,
+  required,
+  FormRoot,
+} from '@angular/forms/signals';
 import { whitespace } from '../../libs/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-edit-status-popover',
@@ -28,7 +40,6 @@ import { HlmInput } from '@spartan-ng/helm/input';
 })
 export class EditStatusPopover {
   private statusMutationService = inject(StatusMutation);
-  private routeParams = inject(RouteParams);
 
   readonly statusName = input.required<string>();
   readonly statusId = input.required<string>();
@@ -53,7 +64,12 @@ export class EditStatusPopover {
     {
       submission: {
         action: async () => {
-          if (!this.statusId() || this.statusId() === '' || this.form().invalid()) return;
+          if (
+            !this.statusId() ||
+            this.statusId() === '' ||
+            this.form().invalid()
+          )
+            return;
 
           this.statusMutation.mutate({
             name: this.form.name().value(),
@@ -67,7 +83,8 @@ export class EditStatusPopover {
     return this.form.name().value() !== this.statusName().trim();
   });
 
-  readonly workspaceId = this.routeParams.workspaceId;
+  private routeParams = params<{ workspaceId: string }>();
+  readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly statusMutation = injectMutation(() => ({
     ...this.statusMutationService.update(this.workspaceId()!, this.statusId()),

@@ -1,4 +1,4 @@
-import { Component, effect, inject, model, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, model, output, signal } from '@angular/core';
 import { ProjectQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -8,7 +8,7 @@ import { lucideBox, lucideCircleDashed } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { Project } from '../../types';
 import { FormValueControl } from '@angular/forms/signals';
-import { RouteParams } from '../../store';
+import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-project-selection',
@@ -17,14 +17,14 @@ import { RouteParams } from '../../store';
   styleUrl: './project-selection.css',
 })
 export class ProjectSelection implements FormValueControl<string | null> {
-  private routeParams = inject(RouteParams);
   private projectQueryService = inject(ProjectQuery);
-
-  private readonly workspaceId = this.routeParams.workspaceId;
+  
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly projectQuery = injectQuery(() => ({
     ...this.projectQueryService.getWorkspaceProjects(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== null,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly projects = this.projectQuery.data;
 
