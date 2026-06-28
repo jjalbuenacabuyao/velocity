@@ -2,13 +2,13 @@
   <div class="p-4 text-sm text-muted-foreground">Loading board...</div>
 } @else {
   <div
-    class="flex min-h-[calc(100dvh-9rem)] w-full max-w-full gap-4 overflow-x-auto px-4 py-3"
+    class="flex min-h-[calc(100dvh-9rem)] w-full max-w-full gap-5 overflow-x-auto px-4 py-3"
   >
     @for (lane of lanes(); track lane.grouping + ':' + lane.id) {
       <section
         class="flex w-80 shrink-0 flex-col"
       >
-        <header class="flex items-center gap-2 px-2">
+        <header class="flex items-center gap-2 pl-2 px-1">
           <h3 class="truncate text-sm font-medium">
             {{ lane.label }}
           </h3>
@@ -38,12 +38,12 @@
                 subGroup of lane.children;
                 track subGroup.grouping + ':' + subGroup.id
               ) {
-                <section class="grid gap-1.5">
-                  <header class="flex items-center gap-2 px-1">
+                <section class="grid">
+                  <header class="flex items-center gap-2 px-1 rounded-sm hover:bg-neutral-100 mb-1">
                     <h4
                       #subTrigger="ngAccordionTrigger"
                       ngAccordionTrigger
-                      class="min-w-0 grow truncate text-xs font-medium text-muted-foreground"
+                      class="min-w-0 grow truncate text-xs font-medium text-muted-foreground py-1 cursor-pointer"
                       [panel]="subPanel"
                       [expanded]="true"
                     >
