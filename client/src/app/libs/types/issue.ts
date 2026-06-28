@@ -15,10 +15,12 @@ export type Issue = Base & {
   teamId: string;
   workspaceId: string;
   tagIds: string[];
+  parentIssueId: string | null;
+  subIssueIds: string[];
 };
 
 export type CreateIssueRequest = Omit<
   Issue,
-  'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'createdById' | 'issueKey' | 'workspaceId'
+  'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'createdById' | 'issueKey' | 'workspaceId' | 'subIssueIds'
 >;
 export type UpdateIssueRequest = Partial<CreateIssueRequest>;

@@ -1,13 +1,26 @@
 {
   "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "file",
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.rulers": [80],
   "editor.wordWrap": "wordWrapColumn",
   "editor.wordWrapColumn": 80,
+  "html.format.enable": false,
+  "prettier.configPath": ".prettierrc.json",
+  "prettier.prettierPath": "./node_modules/prettier",
+  "prettier.requireConfig": true,
   "prettier.printWidth": 80,
+  "prettier.singleAttributePerLine": true,
   "[html]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
+  "[angular]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
   "[angular-html]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode"
+  },
+  "[angular-inline-template]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "editor.smoothScrolling": true,

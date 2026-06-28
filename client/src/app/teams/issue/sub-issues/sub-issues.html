@@ -1,0 +1,11 @@
+@if (subIssueQuery.isPending()) {
+  <!-- Loading -->
+}
+
+@if (subIssues() && !subIssueQuery.isPending()) {
+  @if (subIssues()!.length === 0) {
+    <vel-new-sub-issue-popover />
+  } @else {
+    <vel-sub-issue-accordion [subIssues]="subIssues()!" />
+  }
+}

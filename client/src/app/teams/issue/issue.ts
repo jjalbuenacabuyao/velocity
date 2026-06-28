@@ -8,10 +8,11 @@ import { storage } from '@signality/core/browser/storage';
 import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
 import { IssueMutation } from '../../libs/mutations';
 import { UpdateIssueRequest } from '../../libs/types';
+import { SubIssues } from "./sub-issues/sub-issues";
 
 @Component({
   selector: 'vel-issue',
-  imports: [IssueTitleInput, HlmResizableImports, IssueDescriptionInput],
+  imports: [IssueTitleInput, HlmResizableImports, IssueDescriptionInput, SubIssues],
   templateUrl: './issue.html',
   styleUrl: './issue.css',
   host: {

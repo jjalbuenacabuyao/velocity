@@ -1,7 +1,11 @@
 import { inject, Service } from '@angular/core';
 import { IssueRepo } from '../api/issue-repo';
 import { CreateIssueRequest, Issue, UpdateIssueRequest } from '../types';
-import { MutationFunctionContext, mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
+import {
+  MutationFunctionContext,
+  mutationOptions,
+  QueryClient,
+} from '@tanstack/angular-query-experimental';
 import { IssueQuery } from '../queries';
 
 @Service()
@@ -20,7 +24,28 @@ export class IssueMutation {
   create(workspaceId: string) {
     return mutationOptions({
       mutationKey: this.keys.create,
-      mutationFn: (req: CreateIssueRequest) => this.issueRepo.createIssue(workspaceId, req),
+      mutationFn: (req: CreateIssueRequest) =>
+        this.issueRepo.createIssue(workspaceId, req),
+      onSuccess: (data, vars, onMutateResult, context) => {
+        const issueQueryKey = this.issueQuery.keys.issue(data.id);
+        const subIssuesQueryKey = this.issueQuery.keys.subIssues(data.id);
+
+        context.client.setQueryData(issueQueryKey, (old: Issue) => {
+          if (old.id !== data.id) return old;
+          return data;
+        });
+        context.client.setQueryData(subIssuesQueryKey, (old: Issue[]) => {
+          return old.map((i) => {
+            if (i.id !== data.id) return i;
+            return data;
+          });
+        });
+      },
+      onSettled: (data, error, vars, onMutateResult, context) => {
+        context.client.invalidateQueries({
+          queryKey: ['issue'],
+        });
+      },
     });
   }
 
@@ -54,7 +79,9 @@ export class IssueMutation {
         this.setTeamIssues(teamId, (issues) => {
           if (!issues) return issues;
 
-          return issues.map((issue) => (issue.id === issueId ? { ...issue, ...req } : issue));
+          return issues.map((issue) =>
+            issue.id === issueId ? { ...issue, ...req } : issue,
+          );
         });
 
         return previousIssues;
@@ -75,12 +102,15 @@ export class IssueMutation {
   delete(workspaceId: string, teamId?: string | null) {
     return mutationOptions({
       mutationKey: this.keys.delete,
-      mutationFn: (issueId: string) => this.issueRepo.deleteIssue(workspaceId, issueId),
+      mutationFn: (issueId: string) =>
+        this.issueRepo.deleteIssue(workspaceId, issueId),
       onMutate: async (issueId: string) => {
         const previousIssues = await this.getPreviousTeamIssues(teamId);
         if (!previousIssues) return;
 
-        this.setTeamIssues(teamId, (issues) => issues?.filter((issue) => issue.id !== issueId));
+        this.setTeamIssues(teamId, (issues) =>
+          issues?.filter((issue) => issue.id !== issueId),
+        );
 
         return previousIssues;
       },
@@ -113,13 +143,22 @@ export class IssueMutation {
   ) {
     if (!teamId) return;
 
-    this.queryClient.setQueryData<Issue[]>(this.issueQuery.keys.teamIssues(teamId), updater);
+    this.queryClient.setQueryData<Issue[]>(
+      this.issueQuery.keys.teamIssues(teamId),
+      updater,
+    );
   }
 
-  private restoreTeamIssues(teamId: string | null | undefined, issues: Issue[] | undefined) {
+  private restoreTeamIssues(
+    teamId: string | null | undefined,
+    issues: Issue[] | undefined,
+  ) {
     if (!teamId || !issues) return;
 
-    this.queryClient.setQueryData(this.issueQuery.keys.teamIssues(teamId), issues);
+    this.queryClient.setQueryData(
+      this.issueQuery.keys.teamIssues(teamId),
+      issues,
+    );
   }
 
   private invalidateIssueQueries() {

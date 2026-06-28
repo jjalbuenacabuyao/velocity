@@ -17,6 +17,12 @@ export class IssueRepo {
     );
   }
 
+  getSubIssues(workspaceId: string, issueId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(`/api/workspaces/${workspaceId}/issues/${issueId}/sub-issues`),
+    );
+  }
+
   createIssue(workspaceId: string, issue: CreateIssueRequest) {
     return lastValueFrom(this.http.post<Issue>(`/api/workspaces/${workspaceId}/issues`, issue));
   }

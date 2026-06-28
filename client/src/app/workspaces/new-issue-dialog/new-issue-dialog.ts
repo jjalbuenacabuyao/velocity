@@ -29,7 +29,7 @@ import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '../../libs/mutations';
 import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
-import { CreateIssueRequest } from '../../libs/types';
+import { CreateIssueRequest, Issue } from '../../libs/types';
 import { RouteParams } from '../../libs/store';
 import { IssueQuery } from '../../libs/queries';
 
@@ -85,6 +85,7 @@ export class NewIssueDialog {
     sprintId: null,
     teamId: this.teamId()!,
     tagIds: [],
+    parentIssueId: null,
   };
 
   readonly newIssueModel = signal<CreateIssueRequest>(this.EMPTY_NEW_ISSUE_MODEL);
@@ -134,11 +135,17 @@ export class NewIssueDialog {
     if (this.newIssueForm().invalid() || this.mutation.isPending()) return;
 
     this.mutation.mutate(this.newIssueForm().value(), {
-      onSuccess: () => {
+      onSuccess: (data, vars, onMutateResult, context) => {
         if (this.teamId()) {
-          this.queryClient.invalidateQueries({
-            queryKey: this.issueQuery.keys.teamIssues(this.teamId()!),
-          });
+          context.client.setQueryData(
+            this.issueQuery.keys.teamIssues(this.teamId()!),
+            (old: Issue[]) => {
+              return old.map(i => {
+                if (i.id !== data.id) return i;
+                return data
+              })
+            }
+          );
         }
         this.newIssueModel.set(this.EMPTY_NEW_ISSUE_MODEL);
         this.newIssueForm().reset();

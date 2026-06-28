@@ -1,0 +1,58 @@
+<div
+  ngAccordionGroup
+  class="transition-all -mx-2"
+>
+  <h3
+    class="flex justify-between items-center hover:bg-gray-100 py-1 px-2 rounded-md cursor-pointer"
+  >
+    <div
+      #trigger="ngAccordionTrigger"
+      ngAccordionTrigger
+      class="group/subIssue grow flex items-center gap-1"
+      [panel]="subIssuesPanel"
+    >
+      <span
+        class="font-medium text-muted-foreground group-hover/subIssue:text-foreground"
+        >Sub-issues</span
+      >
+      <ng-icon
+        name="lucideChevronRight"
+        class="text-muted-foreground group-hover/subIssue:text-foreground transition-all"
+        [class]="{
+          'rotate-90': trigger.expanded(),
+        }"
+      />
+    </div>
+    <vel-new-sub-issue-popover
+      [iconOnly]="true"
+      [alignMent]="'end'"
+    />
+  </h3>
+
+  <div
+    #subIssuesPanel="ngAccordionPanel"
+    ngAccordionPanel
+  >
+    <ng-template ngAccordionContent>
+      <ul class="w-full">
+        @for (subIssue of subIssues(); track subIssue.id) {
+          <li class="w-full">
+            <a
+              class="block w-full py-1 px-2 hover:bg-neutral-100 rounded"
+              [routerLink]="[
+                '/workspaces',
+                workspaceId(),
+                'teams',
+                teamId(),
+                'issues',
+                subIssue.id,
+              ]"
+            >
+              {{ subIssue.title }}
+            </a>
+          </li>
+        }
+      </ul>
+    </ng-template>
+  </div>
+</div>
