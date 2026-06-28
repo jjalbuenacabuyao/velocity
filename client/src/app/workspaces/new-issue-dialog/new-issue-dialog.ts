@@ -28,7 +28,10 @@ import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '../../libs/mutations';
-import { injectMutation, QueryClient } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  QueryClient,
+} from '@tanstack/angular-query-experimental';
 import { CreateIssueRequest, Issue } from '../../libs/types';
 import { RouteParams } from '../../libs/store';
 import { IssueQuery } from '../../libs/queries';
@@ -61,6 +64,8 @@ import { IssueQuery } from '../../libs/queries';
 })
 export class NewIssueDialog {
   readonly defaultStatusId = input<string | null>(null);
+  readonly defaultPriorityLevelId = input<string | null>(null);
+  readonly defaultAssigneeId = input<string | null>(null);
 
   private routeParams = inject(RouteParams);
   private issueMutation = inject(IssueMutation);
@@ -72,23 +77,9 @@ export class NewIssueDialog {
   private readonly teamId = this.routeParams.teamId;
   protected readonly chevronIcon = lucideChevronRight;
 
-  private readonly EMPTY_NEW_ISSUE_MODEL: CreateIssueRequest = {
-    title: '',
-    description: '',
-    order: 'm',
-    statusId: this.defaultStatusId() ?? '',
-    priorityLevelId: null,
-    assigneeId: null,
-    startDate: null,
-    dueDate: null,
-    projectId: null,
-    sprintId: null,
-    teamId: this.teamId()!,
-    tagIds: [],
-    parentIssueId: null,
-  };
-
-  readonly newIssueModel = signal<CreateIssueRequest>(this.EMPTY_NEW_ISSUE_MODEL);
+  readonly newIssueModel = signal<CreateIssueRequest>(
+    this.getDefaultNewIssueModel(),
+  );
 
   readonly newIssueForm = form(
     this.newIssueModel,
@@ -124,6 +115,7 @@ export class NewIssueDialog {
   }));
 
   open() {
+    this.resetForm();
     this.dialog().open();
   }
 
@@ -140,17 +132,39 @@ export class NewIssueDialog {
           context.client.setQueryData(
             this.issueQuery.keys.teamIssues(this.teamId()!),
             (old: Issue[]) => {
-              return old.map(i => {
+              return old.map((i) => {
                 if (i.id !== data.id) return i;
-                return data
-              })
-            }
+                return data;
+              });
+            },
           );
         }
-        this.newIssueModel.set(this.EMPTY_NEW_ISSUE_MODEL);
-        this.newIssueForm().reset();
+        this.resetForm();
         this.close();
       },
     });
+  }
+
+  private resetForm() {
+    this.newIssueModel.set(this.getDefaultNewIssueModel());
+    this.newIssueForm().reset();
+  }
+
+  private getDefaultNewIssueModel(): CreateIssueRequest {
+    return {
+      title: '',
+      description: '',
+      order: 'm',
+      statusId: this.defaultStatusId() ?? '',
+      priorityLevelId: this.defaultPriorityLevelId(),
+      assigneeId: this.defaultAssigneeId(),
+      startDate: null,
+      dueDate: null,
+      projectId: null,
+      sprintId: null,
+      teamId: this.teamId()!,
+      tagIds: [],
+      parentIssueId: null,
+    };
   }
 }

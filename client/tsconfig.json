@@ -55,7 +55,13 @@
       "@spartan-ng/helm/alert-dialog": [
         "./src/app/libs/ui/alert-dialog/src/index.ts"
       ],
-      "@spartan-ng/helm/resizable": ["./src/app/libs/ui/resizable/src/index.ts"]
+      "@spartan-ng/helm/resizable": [
+        "./src/app/libs/ui/resizable/src/index.ts"
+      ],
+      "@spartan-ng/helm/toggle-group": [
+        "./src/app/libs/ui/toggle-group/src/index.ts"
+      ],
+      "@spartan-ng/helm/toggle": ["./src/app/libs/ui/toggle/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

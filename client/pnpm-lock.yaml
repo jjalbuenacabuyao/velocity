@@ -52,6 +52,9 @@ importers:
       '@ng-icons/lucide':
         specifier: '>=32.0.0 <34.0.0'
         version: 33.2.2
+      '@ng-icons/material-icons':
+        specifier: ^33.3.0
+        version: 33.3.0
       '@signality/core':
         specifier: ^0.2.0
         version: 0.2.0(aaae0d5edf78395fd40e470624fba31c)
@@ -73,6 +76,9 @@ importers:
       luxon:
         specifier: ^3.7.2
         version: 3.7.2
+      outline:
+        specifier: link:@ng-icons/material-icons/outline
+        version: link:@ng-icons/material-icons/outline
       rxjs:
         specifier: ~7.8.0
         version: 7.8.2
@@ -3129,6 +3135,12 @@ packages:
     resolution:
       {
         integrity: sha512-/jse2Z6fnk4WbW3HDH+jSfE/ihBskVr+RHltk5KfxohgQRhqqQ2FOxTP0IhU3xYV1pMwpziH3WpIR+gKkGcryg==,
+      }
+
+  '@ng-icons/material-icons@33.3.0':
+    resolution:
+      {
+        integrity: sha512-Urdu2Df3kJuuCu+bCKhrkfAfQfSzxKlhSq86nP3VIAc3wlWFLu3lCp2nDB7YpthTaxoYDOURsT/L4LTvW45+/w==,
       }
 
   '@noble/hashes@1.4.0':
@@ -13429,6 +13441,10 @@ snapshots:
       tslib: 2.8.1
 
   '@ng-icons/lucide@33.2.2':
+    dependencies:
+      tslib: 2.8.1
+
+  '@ng-icons/material-icons@33.3.0':
     dependencies:
       tslib: 2.8.1
 

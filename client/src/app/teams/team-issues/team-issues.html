@@ -1,1 +1,8 @@
-<vel-status-group-accordion />
+<div class="flex items-center justify-end px-4 pt-2">
+  <vel-team-issues-view-settings [(settings)]="viewSettings" />
+</div>
+@if (viewSettings().viewMode === 'board') {
+  <vel-board [settings]="viewSettings()" />
+} @else {
+  <vel-issue-group [settings]="viewSettings()" />
+}

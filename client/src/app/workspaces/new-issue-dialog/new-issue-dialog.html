@@ -45,15 +45,23 @@
             placeholder="Describe the issue"
             [formField]="newIssueForm.description"
           />
-          <hlm-field-description>Highlight the text to toggle formatting</hlm-field-description>
+          <hlm-field-description
+            >Highlight the text to toggle formatting</hlm-field-description
+          >
         </hlm-field>
         <div class="flex gap-2 items-center flex-wrap">
           <vel-status-selection
             [statusId]="defaultStatusId()"
             [formField]="newIssueForm.statusId"
           />
-          <vel-priority-level-selection [formField]="newIssueForm.priorityLevelId" />
-          <vel-assignee-selection [formField]="newIssueForm.assigneeId" />
+          <vel-priority-level-selection
+            [priorityLevelId]="defaultPriorityLevelId()"
+            [formField]="newIssueForm.priorityLevelId"
+          />
+          <vel-assignee-selection
+            [assigneeId]="defaultAssigneeId()"
+            [formField]="newIssueForm.assigneeId"
+          />
           <vel-date-selection
             label="Start date"
             iconType="calendarPlus"
@@ -88,7 +96,11 @@
         hlmBtn
         type="submit"
         form="new-issue-form"
-        [disabled]="newIssueForm().invalid() || !newIssueForm().dirty || mutation.isPending()"
+        [disabled]="
+          newIssueForm().invalid() ||
+          !newIssueForm().dirty ||
+          mutation.isPending()
+        "
       >
         Create issue
       </button>

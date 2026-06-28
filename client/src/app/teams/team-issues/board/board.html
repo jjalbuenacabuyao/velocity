@@ -1,0 +1,127 @@
+@if (isPending()) {
+  <div class="p-4 text-sm text-muted-foreground">Loading board...</div>
+} @else {
+  <div
+    class="flex min-h-[calc(100dvh-9rem)] w-full max-w-full gap-4 overflow-x-auto px-4 py-3"
+  >
+    @for (lane of lanes(); track lane.grouping + ':' + lane.id) {
+      <section
+        class="flex w-80 shrink-0 flex-col"
+      >
+        <header class="flex items-center gap-2 px-2">
+          <h3 class="truncate text-sm font-medium">
+            {{ lane.label }}
+          </h3>
+          <span class="grow text-xs text-muted-foreground">{{
+            lane.issues.length
+          }}</span>
+          <button
+            hlmBtn
+            size="icon-xs"
+            variant="ghost"
+            type="button"
+            (click)="newIssueDialog.open()"
+          >
+            <ng-icon name="lucidePlus" />
+            <span class="sr-only">New issue</span>
+          </button>
+        </header>
+
+        <div class="min-h-0 flex-1 overflow-y-auto py-2">
+          @if (lane.children.length > 0) {
+            <div
+              ngAccordionGroup
+              class="grid gap-3"
+              [multiExpandable]="true"
+            >
+              @for (
+                subGroup of lane.children;
+                track subGroup.grouping + ':' + subGroup.id
+              ) {
+                <section class="grid gap-1.5">
+                  <header class="flex items-center gap-2 px-1">
+                    <h4
+                      #subTrigger="ngAccordionTrigger"
+                      ngAccordionTrigger
+                      class="min-w-0 grow truncate text-xs font-medium text-muted-foreground"
+                      [panel]="subPanel"
+                      [expanded]="true"
+                    >
+                      <ng-icon
+                        name="matArrowDropDownOutline"
+                        class="transition-all"
+                        [class]="{
+                          '-rotate-90': !subTrigger.expanded(),
+                        }"
+                      />
+                      {{ subGroup.label }}
+                    </h4>
+                    <span class="text-xs text-muted-foreground">{{
+                      subGroup.issues.length
+                    }}</span>
+                    <button
+                      hlmBtn
+                      size="icon-xs"
+                      variant="ghost"
+                      type="button"
+                      (click)="newSubIssueDialog.open()"
+                    >
+                      <ng-icon name="lucidePlus" />
+                      <span class="sr-only">New issue</span>
+                    </button>
+                  </header>
+
+                  <div
+                    #subPanel="ngAccordionPanel"
+                    ngAccordionPanel
+                  >
+                    <ng-template ngAccordionContent>
+                      <div class="grid gap-1">
+                        @for (issue of subGroup.issues; track issue.id) {
+                          <vel-issue-card
+                            class="min-w-0"
+                            [issue]="issue"
+                          />
+                        }
+                      </div>
+                    </ng-template>
+                  </div>
+
+                  <vel-new-issue-dialog
+                    #newSubIssueDialog
+                    [defaultStatusId]="
+                      subGroup.defaultStatusId ?? lane.defaultStatusId
+                    "
+                    [defaultPriorityLevelId]="
+                      subGroup.defaultPriorityLevelId ??
+                      lane.defaultPriorityLevelId
+                    "
+                    [defaultAssigneeId]="
+                      subGroup.defaultAssigneeId ?? lane.defaultAssigneeId
+                    "
+                  />
+                </section>
+              }
+            </div>
+          } @else {
+            <div class="grid gap-1">
+              @for (issue of lane.issues; track issue.id) {
+                <vel-issue-card
+                  class="min-w-0"
+                  [issue]="issue"
+                />
+              }
+            </div>
+          }
+        </div>
+
+        <vel-new-issue-dialog
+          #newIssueDialog
+          [defaultStatusId]="lane.defaultStatusId"
+          [defaultPriorityLevelId]="lane.defaultPriorityLevelId"
+          [defaultAssigneeId]="lane.defaultAssigneeId"
+        />
+      </section>
+    }
+  </div>
+}

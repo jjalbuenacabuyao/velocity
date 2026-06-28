@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { StatusGroupAccordion } from './status-group-accordion';
+import { IssueGroup } from './issue-group';
 
-describe('StatusGroupAccordion', () => {
-  let component: StatusGroupAccordion;
-  let fixture: ComponentFixture<StatusGroupAccordion>;
+describe('IssueGroup', () => {
+  let component: IssueGroup;
+  let fixture: ComponentFixture<IssueGroup>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StatusGroupAccordion],
+      imports: [IssueGroup],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(StatusGroupAccordion);
+    fixture = TestBed.createComponent(IssueGroup);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

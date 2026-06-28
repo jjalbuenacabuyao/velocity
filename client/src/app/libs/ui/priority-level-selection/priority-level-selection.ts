@@ -16,7 +16,7 @@ import { PriorityLevelQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { PriorityLevel } from '../../types';
 import { NgIcon } from '@ng-icons/core';
-import { lucideChevronsUpDown, lucideEllipsis } from '@ng-icons/lucide';
+import { lucideChevronsUpDown, lucideMinus } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { RouteParams } from '../../store';
 import { priorityLevelIconMapping } from '../../utils';
@@ -37,7 +37,7 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
   private priorityLevelQueryService = inject(PriorityLevelQuery);
 
   private readonly workspaceId = this.routeParams.workspaceId;
-  protected readonly noPriorityIcon = lucideEllipsis;
+  protected readonly noPriorityIcon = lucideMinus;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
     ...this.priorityLevelQueryService.getWorkspacePriorityLevels(this.workspaceId() ?? ''),
