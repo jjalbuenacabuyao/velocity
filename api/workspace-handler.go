@@ -3,8 +3,10 @@ package api
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
@@ -77,6 +79,8 @@ func CreateWorkspace(c *gin.Context) {
 	}
 	workspaceModel.CreatedByID = currentUser.ID
 	workspaceModel.Members = append(workspaceModel.Members, currentUser)
+	workspaceModel.Statuses = defaultStatuses(currentUser.ID)
+	workspaceModel.PriorityLevels = defaultPriorityLevels(currentUser.ID)
 
 	workspace, err := repo.CreateWorkspace(c.Request.Context(), workspaceModel)
 	if err != nil {
@@ -85,4 +89,43 @@ func CreateWorkspace(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, workspace)
+}
+
+func defaultStatuses(createdByID uuid.UUID) []models.Status {
+	statuses := make([]models.Status, 0, len(models.AllStatusTypes))
+	for _, st := range models.AllStatusTypes {
+		s := models.Status{
+			Name:       st.String(),
+			StatusType: st,
+		}
+		s.CreatedByID = createdByID
+		statuses = append(statuses, s)
+	}
+
+	return statuses
+}
+
+func defaultPriorityLevels(createdByID uuid.UUID) []models.PriorityLevel {
+	levels := []struct {
+		Name string
+		Icon string
+	}{
+		{"Immediate", "circle-alert"},
+		{"High", "chevrons-up"},
+		{"Medium", "chevron-up"},
+		{"Low", "chevron-down"},
+	}
+
+	priorityLevels := make([]models.PriorityLevel, 0, len(levels))
+	for i, l := range levels {
+		pl := models.PriorityLevel{
+			Name:  l.Name,
+			Order: strconv.Itoa(i + 1),
+			Icon:  l.Icon,
+		}
+		pl.CreatedByID = createdByID
+		priorityLevels = append(priorityLevels, pl)
+	}
+
+	return priorityLevels
 }

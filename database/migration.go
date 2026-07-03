@@ -13,10 +13,10 @@ func runMigration(db *gorm.DB) error {
 		&models.Project{},
 		&models.SprintStatus{},
 		&models.Sprint{},
-		&models.StatusType{},
 		&models.Status{},
 		&models.Tag{},
 		&models.Team{},
 		&models.Issue{},
+		&models.Activity{},
 	)
 }

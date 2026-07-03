@@ -60,7 +60,7 @@ func GetIssueByIDWithPreload(ctx context.Context, id uuid.UUID, details ...Issue
 }
 
 func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, error) {
-	i, err := gorm.G[models.Issue](database.DB).Preload("Tags", nil).Where("team_id = ?", teamID).Find(ctx)
+	i, err := gorm.G[models.Issue](database.DB).Preload("Tags", nil).Where("team_id = ? AND parent_issue_id IS NULL", teamID).Find(ctx)
 	if err != nil {
 		return []models.Issue{}, err
 	}

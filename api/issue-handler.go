@@ -3,8 +3,10 @@ package api
 import (
 	"encoding/json"
 	"errors"
+	"log"
 	"net/http"
 	"strings"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -227,6 +229,17 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
+	createdActivity := models.Activity{
+		Message:       "created this issue",
+		ActivityField: models.ActivityFieldCreated,
+		IssueID:       issue.ID,
+	}
+	createdActivity.CreatedByID = currentUser.ID
+
+	if _, err := repo.CreateActivities(c.Request.Context(), []models.Activity{createdActivity}); err != nil {
+		log.Printf("failed to create issue activity for issue %s: %v", issue.ID, err)
+	}
+
 	c.JSON(http.StatusCreated, issue)
 }
 
@@ -243,7 +256,7 @@ func UpdateIssue(c *gin.Context) {
 		return
 	}
 
-	issue, err := repo.GetIssueByID(c.Request.Context(), issueID)
+	issue, err := repo.GetIssueByIDWithPreload(c.Request.Context(), issueID, repo.IssueDetailTags)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
@@ -259,6 +272,12 @@ func UpdateIssue(c *gin.Context) {
 		return
 	}
 
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
 	var req map[string]json.RawMessage
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
@@ -266,6 +285,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	updates := map[string]any{}
+	activityCtx := helpers.IssueActivityContext{}
 
 	if raw, ok := req["title"]; ok {
 		title, err := parseRequiredStringJSON(raw)
@@ -274,6 +294,8 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 		updates["title"] = title
+		activityCtx.TitlePresent = true
+		activityCtx.NewTitle = title
 	}
 
 	if raw, ok := req["description"]; ok {
@@ -283,6 +305,8 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 		updates["description"] = description
+		activityCtx.DescriptionPresent = true
+		activityCtx.NewDescription = description
 	}
 
 	if raw, ok := req["order"]; ok {
@@ -301,6 +325,8 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 		updates["start_date"] = startDate
+		activityCtx.StartDatePresent = true
+		activityCtx.NewStartDate, _ = startDate.(*time.Time)
 	}
 
 	if raw, ok := req["dueDate"]; ok {
@@ -310,6 +336,8 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 		updates["due_date"] = dueDate
+		activityCtx.DueDatePresent = true
+		activityCtx.NewDueDate, _ = dueDate.(*time.Time)
 	}
 
 	if raw, ok := req["assigneeId"]; ok {
@@ -319,6 +347,7 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 
+		activityCtx.AssigneePresent = true
 		if assigneeID != nil {
 			u, err := helpers.ValidateWorkspaceMembership(c.Request.Context(), issue.WorkspaceID, assigneeID.String())
 			if err != nil {
@@ -326,8 +355,10 @@ func UpdateIssue(c *gin.Context) {
 				return
 			}
 			assigneeID = &u.ID
+			activityCtx.NewAssignee = &u
 		}
 		updates["assignee_id"] = assigneeID
+		activityCtx.NewAssigneeID = assigneeID
 	}
 
 	if raw, ok := req["priorityLevelId"]; ok {
@@ -337,6 +368,7 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 
+		activityCtx.PriorityLevelPresent = true
 		if priorityLevelID != nil {
 			pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), priorityLevelID.String())
 			if err != nil || pl.WorkspaceID != issue.WorkspaceID {
@@ -344,8 +376,10 @@ func UpdateIssue(c *gin.Context) {
 				return
 			}
 			priorityLevelID = &pl.ID
+			activityCtx.NewPriorityLevel = &pl
 		}
 		updates["priority_level_id"] = priorityLevelID
+		activityCtx.NewPriorityLevelID = priorityLevelID
 	}
 
 	if raw, ok := req["projectId"]; ok {
@@ -355,6 +389,7 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 
+		activityCtx.ProjectPresent = true
 		if projectID != nil {
 			p, err := helpers.ValidateProjectExistence(c.Request.Context(), projectID.String())
 			if err != nil || p.WorkspaceID != issue.WorkspaceID {
@@ -362,8 +397,10 @@ func UpdateIssue(c *gin.Context) {
 				return
 			}
 			projectID = &p.ID
+			activityCtx.NewProject = &p
 		}
 		updates["project_id"] = projectID
+		activityCtx.NewProjectID = projectID
 	}
 
 	if raw, ok := req["sprintId"]; ok {
@@ -373,6 +410,7 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 
+		activityCtx.SprintPresent = true
 		if sprintID != nil {
 			s, err := helpers.ValidateSprintExistence(c.Request.Context(), sprintID.String())
 			if err != nil || s.WorkspaceID != issue.WorkspaceID {
@@ -380,8 +418,10 @@ func UpdateIssue(c *gin.Context) {
 				return
 			}
 			sprintID = &s.ID
+			activityCtx.NewSprint = &s
 		}
 		updates["sprint_id"] = sprintID
+		activityCtx.NewSprintID = sprintID
 	}
 
 	if raw, ok := req["statusId"]; ok {
@@ -397,6 +437,8 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 		updates["status_id"] = status.ID
+		activityCtx.StatusPresent = true
+		activityCtx.NewStatus = status
 	}
 
 	if raw, ok := req["teamId"]; ok {
@@ -412,6 +454,8 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 		updates["team_id"] = team.ID
+		activityCtx.TeamPresent = true
+		activityCtx.NewTeam = team
 	}
 
 	var tags []models.Tag
@@ -431,7 +475,11 @@ func UpdateIssue(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
+
+		activityCtx.AddedTags, activityCtx.RemovedTags = diffTags(issue.Tags, tags)
 	}
+
+	activities := helpers.BuildIssueActivities(issue, activityCtx, currentUser.ID)
 
 	updatedIssue, err := repo.UpdateIssue(c.Request.Context(), issueID, updates)
 	if err != nil {
@@ -452,7 +500,37 @@ func UpdateIssue(c *gin.Context) {
 		}
 	}
 
+	if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
+		log.Printf("failed to create issue activities for issue %s: %v", issueID, err)
+	}
+
 	c.JSON(http.StatusOK, updatedIssue)
+}
+
+func diffTags(oldTags, newTags []models.Tag) (added []models.Tag, removed []models.Tag) {
+	oldByID := make(map[uuid.UUID]models.Tag, len(oldTags))
+	for _, t := range oldTags {
+		oldByID[t.ID] = t
+	}
+
+	newByID := make(map[uuid.UUID]models.Tag, len(newTags))
+	for _, t := range newTags {
+		newByID[t.ID] = t
+	}
+
+	for id, t := range newByID {
+		if _, ok := oldByID[id]; !ok {
+			added = append(added, t)
+		}
+	}
+
+	for id, t := range oldByID {
+		if _, ok := newByID[id]; !ok {
+			removed = append(removed, t)
+		}
+	}
+
+	return added, removed
 }
 
 func DeleteIssue(c *gin.Context) {

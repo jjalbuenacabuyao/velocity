@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
@@ -29,8 +28,8 @@ func GetStatusesByWorkspaceID(c *gin.Context) {
 
 func CreateStatus(c *gin.Context) {
 	type CreateStatusRequest struct {
-		Name         string `json:"name" binding:"required"`
-		StatusTypeID string `json:"statusTypeId" binding:"required"`
+		Name       string `json:"name" binding:"required"`
+		StatusType int    `json:"statusType" binding:"required"`
 	}
 
 	var req CreateStatusRequest
@@ -39,14 +38,7 @@ func CreateStatus(c *gin.Context) {
 		return
 	}
 
-	statusTypeID, err := uuid.Parse(req.StatusTypeID)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	_, err = repo.GetStatusTypeById(c.Request.Context(), statusTypeID)
-	if err != nil {
+	if req.StatusType < int(models.StatusTypeBacklog) || req.StatusType > int(models.StatusTypeDuplicate) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
@@ -70,8 +62,8 @@ func CreateStatus(c *gin.Context) {
 	}
 
 	model := models.Status{
-		Name:         req.Name,
-		StatusTypeID: statusTypeID,
+		Name:       req.Name,
+		StatusType: models.StatusType(req.StatusType),
 	}
 	model.CreatedByID = currentUser.ID
 	model.WorkspaceID = wId

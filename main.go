@@ -52,7 +52,6 @@ func registerPrivateRoutes(rg *gin.RouterGroup) {
 	registerMeRoutes(rg.Group("/me"))
 	registerUserRoutes(rg.Group("/users"))
 	registerWorkspaceRoutes(rg.Group("/workspaces"))
-	registerStatusTypeRoutes(rg.Group("/status-types"))
 }
 
 func registerMeRoutes(rg *gin.RouterGroup) {
@@ -74,6 +73,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.GET("/teams/:teamId/issues", api.GetIssuesByTeamID)
 	workspace.GET("/issues/:issueId", api.GetIssueByID)
 	workspace.GET("/issues/:issueId/sub-issues", api.GetSubIssues)
+	workspace.GET("/issues/:issueId/activities", api.GetIssueActivities)
 	workspace.POST("/issues", api.CreateIssue)
 	workspace.PATCH("/issues/:issueId", api.UpdateIssue)
 	workspace.DELETE("/issues/:issueId", api.DeleteIssue)
@@ -96,8 +96,4 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 
 	workspace.GET("/teams", api.GetTeamsByWorkspaceID)
 	workspace.POST("/teams", api.Createteam)
-}
-
-func registerStatusTypeRoutes(rg *gin.RouterGroup) {
-	rg.GET("", api.GetStatusTypes)
 }

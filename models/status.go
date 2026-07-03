@@ -4,14 +4,12 @@ import "github.com/google/uuid"
 
 type Status struct {
 	Base
-	Name  string `json:"name"`
-	Order string `json:"order"`
+	Name       string     `json:"name"`
+	Order      string     `json:"order"`
+	StatusType StatusType `json:"statusType"`
 
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
-
-	StatusTypeID uuid.UUID  `gorm:"type:uuid" json:"statusTypeId"`
-	StatusType   StatusType `gorm:"foreignKey:StatusTypeID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	Issues []Issue `gorm:"foreignKey:StatusID" json:"issues,omitempty"`
 }
