@@ -23,12 +23,6 @@ func GetIssueByID(c *gin.Context) {
 		return
 	}
 
-	_, err := helpers.ValidateWorkspaceExistence(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	iUuid, err := uuid.Parse(id)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
@@ -70,12 +64,6 @@ func GetIssuesByTeamID(c *gin.Context) {
 func GetSubIssues(c *gin.Context) {
 	id := c.Param("issueId")
 	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	_, err := helpers.ValidateWorkspaceExistence(c)
-	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}

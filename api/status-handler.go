@@ -49,12 +49,6 @@ func CreateStatus(c *gin.Context) {
 		return
 	}
 
-	_, err = repo.GetWorkspaceById(c.Request.Context(), wId)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
@@ -100,12 +94,6 @@ func UpdateStatus(c *gin.Context) {
 		return
 	}
 
-	_, err = helpers.ValidateWorkspaceExistence(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	updates := map[string]any{}
 	if req.Name != "" {
 		updates["name"] = req.Name
@@ -128,12 +116,6 @@ func DeleteStatus(c *gin.Context) {
 	}
 
 	s, err := helpers.ValidateStatusExistence(c.Request.Context(), statusId)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	_, err = helpers.ValidateWorkspaceExistence(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

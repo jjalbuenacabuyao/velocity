@@ -40,8 +40,7 @@ func CreatePriorityLevel(c *gin.Context) {
 	}
 
 	wId, err := utils.GetParamByKey(c, "workspaceID")
-	_, wErr := repo.GetWorkspaceById(c.Request.Context(), wId)
-	if err != nil || wErr != nil {
+	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
 	}
@@ -93,12 +92,6 @@ func UpdatePriorityLevel(c *gin.Context) {
 		return
 	}
 
-	_, err = helpers.ValidateWorkspaceExistence(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	updates := map[string]any{}
 
 	if req.Name != "" {
@@ -125,12 +118,6 @@ func DeletePriorityLevel(c *gin.Context) {
 	}
 
 	pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), plID)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	_, err = helpers.ValidateWorkspaceExistence(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

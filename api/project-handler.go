@@ -117,12 +117,6 @@ func UpdateProject(c *gin.Context) {
 		return
 	}
 
-	_, err = helpers.ValidateWorkspaceExistence(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	updates := map[string]any{}
 
 	if raw, ok := body["name"]; ok {
@@ -187,12 +181,6 @@ func DeleteProject(c *gin.Context) {
 	}
 
 	p, err := helpers.ValidateProjectExistence(c.Request.Context(), projectId)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	_, err = helpers.ValidateWorkspaceExistence(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

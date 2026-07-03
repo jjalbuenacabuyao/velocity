@@ -44,12 +44,6 @@ func CreateTag(c *gin.Context) {
 		return
 	}
 
-	_, err = repo.GetWorkspaceById(c.Request.Context(), wId)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
@@ -96,12 +90,6 @@ func UpdateTag(c *gin.Context) {
 		return
 	}
 
-	_, err = helpers.ValidateWorkspaceExistence(c)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	updates := map[string]any{}
 	if req.Name != "" {
 		updates["name"] = req.Name
@@ -127,12 +115,6 @@ func DeleteTag(c *gin.Context) {
 	}
 
 	t, err := helpers.ValidateTagExistence(c.Request.Context(), tagId)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	_, err = helpers.ValidateWorkspaceExistence(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

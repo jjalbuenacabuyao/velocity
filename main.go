@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -33,15 +34,48 @@ func main() {
 	}
 
 	r := gin.Default()
+	// No reverse proxy in front; keeps X-Forwarded-For from spoofing IP-keyed
+	// rate limit buckets. Trust the proxy's address here if one is ever added.
+	r.SetTrustedProxies(nil)
+
+	rps := envFloat("RATE_LIMIT_RPS", 10)
+	burst := envInt("RATE_LIMIT_BURST", 20)
 
 	public := r.Group("/api")
+	public.Use(middleware.RateLimit(rps, burst, middleware.RateLimitKeyByIP))
 	registerPublicRoutes(public)
 
 	private := r.Group("/api")
-	private.Use(middleware.SupabaseAuth(jwksURL))
+	private.Use(middleware.SupabaseAuth(jwksURL), middleware.RateLimit(rps, burst, middleware.RateLimitKeyByUserOrIP))
 	registerPrivateRoutes(private)
 
 	r.Run(":5101")
+}
+
+func envFloat(key string, fallback float64) float64 {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback
+	}
+	value, err := strconv.ParseFloat(raw, 64)
+	if err != nil || value <= 0 {
+		log.Printf("invalid %s=%q, using default %v", key, raw, fallback)
+		return fallback
+	}
+	return value
+}
+
+func envInt(key string, fallback int) int {
+	raw := os.Getenv(key)
+	if raw == "" {
+		return fallback
+	}
+	value, err := strconv.Atoi(raw)
+	if err != nil || value <= 0 {
+		log.Printf("invalid %s=%q, using default %v", key, raw, fallback)
+		return fallback
+	}
+	return value
 }
 
 func registerPublicRoutes(rg *gin.RouterGroup) {
