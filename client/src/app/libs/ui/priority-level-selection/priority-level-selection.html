@@ -16,6 +16,7 @@
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
+        'border-0 shadow-none': plain(),
       }"
       [attr.data-icon-only]="iconOnly()"
       [hlmTooltip]="`${selectedPriority() ? selectedPriority()?.name : 'Set priority'}`"
@@ -26,7 +27,7 @@
           [svg]="noPriorityIcon"
         />
         @if (!iconOnly()) {
-          <span class="text-xs">No priority</span>
+          <span class="text-xs">Set priority</span>
         }
       </hlm-combobox-placeholder>
       <ng-template

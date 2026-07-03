@@ -16,7 +16,10 @@ import {
   lucideCalendarX,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDatePickerImports, provideHlmDatePickerConfig } from '@spartan-ng/helm/date-picker';
+import {
+  HlmDatePickerImports,
+  provideHlmDatePickerConfig,
+} from '@spartan-ng/helm/date-picker';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmLabel } from '@spartan-ng/helm/label';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
@@ -39,7 +42,8 @@ type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideHlmDatePickerConfig({
-      formatDate: (date: Date) => DateTime.fromJSDate(date).toFormat('MM/dd/yyyy'),
+      formatDate: (date: Date) =>
+        DateTime.fromJSDate(date).toFormat('MM/dd/yyyy'),
     }),
   ],
 })
@@ -51,6 +55,8 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly maxDate = input<string | null | undefined>();
   readonly iconOnly = input(false);
   readonly tooltipMessage = input('');
+  readonly placeholder = input('');
+  readonly plain = input(false);
 
   protected readonly calendarIcon = lucideCalendar;
   protected readonly calendarPlusIcon = lucideCalendarPlus;
@@ -86,7 +92,9 @@ export class DateSelection implements FormValueControl<string | null> {
 
   selectDate(date: Date | null | undefined) {
     const selectedDate = date ?? undefined;
-    const selectedDateValue = selectedDate ? DateTime.fromJSDate(selectedDate).toISODate() : null;
+    const selectedDateValue = selectedDate
+      ? DateTime.fromJSDate(selectedDate).toISODate()
+      : null;
 
     this.selectedDate.set(selectedDate);
     this.value.set(selectedDateValue);

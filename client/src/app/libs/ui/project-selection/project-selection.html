@@ -12,7 +12,10 @@
   >
     <hlm-combobox-trigger
       buttonId="project"
-      class="justify-between font-normal h-7"
+      [class]="{
+        'justify-between font-normal h-7': true,
+        'border-0 shadow-none': plain(),
+      }"
       [hideIcon]="true"
     >
       <hlm-combobox-placeholder>
@@ -20,7 +23,7 @@
           class="text-muted-foreground"
           [svg]="projectIcon"
         />
-        <span class="text-xs">Project</span>
+        <span class="text-xs">Add to project</span>
       </hlm-combobox-placeholder>
       <ng-template
         let-value

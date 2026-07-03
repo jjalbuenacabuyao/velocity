@@ -1,4 +1,12 @@
-import { Component, computed, inject, input, linkedSignal, model, output } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  model,
+  output,
+} from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { TagQuery } from '../../queries';
@@ -18,6 +26,7 @@ import { params } from '@signality/core';
 })
 export class TagSelection implements FormValueControl<string[]> {
   readonly iconOnly = input(false);
+  readonly plain = input(false);
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
 

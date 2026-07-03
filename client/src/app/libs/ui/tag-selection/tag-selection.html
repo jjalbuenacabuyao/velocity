@@ -16,11 +16,15 @@
       [hideIcon]="true"
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
-        'h-6 border-transparent! shadow-none aria-expanded:border-neutral-200!': iconOnly(),
+        'h-6 border-transparent! shadow-none aria-expanded:border-neutral-200!':
+          iconOnly(),
         'size-6': iconOnly() && selectedTags().length < 1,
-        'border-neutral-200!': selectedTags().length > 0,
+        'border-neutral-200!': selectedTags().length > 0 && !plain(),
+        'border-0 shadow-none': plain(),
       }"
-      [hlmTooltip]="selectedTags().length === 0 ? tooltipMessage() : selectedTagNames()"
+      [hlmTooltip]="
+        selectedTags().length === 0 ? tooltipMessage() : selectedTagNames()
+      "
     >
       <hlm-combobox-placeholder>
         <ng-icon
@@ -28,7 +32,7 @@
           [svg]="tagIcon"
         />
         @if (!iconOnly()) {
-          <span class="text-xs">Tags</span>
+          <span class="text-xs">Set tags</span>
         }
       </hlm-combobox-placeholder>
       <ng-template

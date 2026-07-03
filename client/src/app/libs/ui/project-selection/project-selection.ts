@@ -28,6 +28,7 @@ import { params } from '@signality/core';
 })
 export class ProjectSelection implements FormValueControl<string | null> {
   readonly projectId = input<string | null>(null);
+  readonly plain = input(false);
 
   private projectQueryService = inject(ProjectQuery);
 

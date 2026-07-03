@@ -17,6 +17,7 @@
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
+        'border-0 shadow-none': plain(),
       }"
       [hlmTooltip]="`${selectedMember() ? selectedMember()?.firstName + ' ' + selectedMember()?.lastName : 'Set assignee'}`"
     >
@@ -39,7 +40,9 @@
         />
         @if (!iconOnly()) {
           <div class="flex items-center gap-1">
-            <span class="text-xs">{{ `${value.firstName} ${value.lastName}` }}</span>
+            <span class="text-xs">{{
+              `${value.firstName} ${value.lastName}`
+            }}</span>
           </div>
         }
       </ng-template>

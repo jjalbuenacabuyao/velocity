@@ -24,7 +24,13 @@ import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-assignee-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon, HlmTooltipImports],
+  imports: [
+    HlmComboboxImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    NgIcon,
+    HlmTooltipImports,
+  ],
   templateUrl: './assignee-selection.html',
   styleUrl: './assignee-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,9 +38,10 @@ import { params } from '@signality/core';
 export class AssigneeSelection implements FormValueControl<string | null> {
   readonly assigneeId = input<string | null>(null);
   readonly iconOnly = input(false);
+  readonly plain = input(false);
 
   private userQuery = inject(UserQuery);
-  
+
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly noAssigneeIcon = lucideUserCircle;

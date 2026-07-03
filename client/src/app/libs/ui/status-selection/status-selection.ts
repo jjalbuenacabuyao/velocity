@@ -24,13 +24,20 @@ import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-status-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon, HlmTooltipImports],
+  imports: [
+    HlmComboboxImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    NgIcon,
+    HlmTooltipImports,
+  ],
   templateUrl: './status-selection.html',
   styleUrl: './status-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusSelection implements FormValueControl<string> {
   readonly iconOnly = input(false);
+  readonly plain = input(false);
   readonly statusId = input<string | null>(null);
 
   private statusQueryService = inject(StatusQuery);

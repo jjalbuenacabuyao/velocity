@@ -25,7 +25,13 @@ import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-priority-level-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon, HlmTooltipImports],
+  imports: [
+    HlmComboboxImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    NgIcon,
+    HlmTooltipImports,
+  ],
   templateUrl: './priority-level-selection.html',
   styleUrl: './priority-level-selection.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -33,15 +39,18 @@ import { params } from '@signality/core';
 export class PriorityLevelSelection implements FormValueControl<string | null> {
   readonly priorityLevelId = input<string | null>(null);
   readonly iconOnly = input(false);
+  readonly plain = input(false);
 
   private priorityLevelQueryService = inject(PriorityLevelQuery);
-  
+
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly noPriorityIcon = lucideMinus;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
-    ...this.priorityLevelQueryService.getWorkspacePriorityLevels(this.workspaceId() ?? ''),
+    ...this.priorityLevelQueryService.getWorkspacePriorityLevels(
+      this.workspaceId() ?? '',
+    ),
     enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;

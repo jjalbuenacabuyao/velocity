@@ -8,10 +8,11 @@
   <hlm-date-picker
     buttonId="date"
     [class]="{
-      'w-auto text-xs h-7': !iconOnly(),
+      'w-auto text-xs h-7 px-2.5': !iconOnly(),
       'w-auto px-1 h-6 border-transparent shadow-none aria-expanded:border-neutral-200 text-xs':
         iconOnly(),
-      'border-neutral-200': selectedDate(),
+      'border-neutral-200': selectedDate() && !plain(),
+      'border-transparent shadow-none': plain(),
     }"
     [align]="iconOnly() ? 'end' : 'center'"
     [autoCloseOnSelect]="true"
@@ -27,6 +28,13 @@
       class="text-muted-foreground text-sm"
       [svg]="icon()"
     />
+    @if (!selectedDate() && placeholder()) {
+      <span
+        hlmDatePickerPrefix
+        class="text-muted-foreground truncate text-xs"
+        >{{ placeholder() }}</span
+      >
+    }
     <button
       hlmDatePickerActions
       hlmBtn
