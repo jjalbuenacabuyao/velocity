@@ -1,0 +1,57 @@
+<div class="grid gap-3 p-4">
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs text-muted-foreground">Status</span>
+    <vel-status-selection
+      [statusId]="issue().statusId"
+      (statusIdChanged)="updateIssue({ statusId: $event })"
+    />
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs text-muted-foreground">Assignee</span>
+    <vel-assignee-selection
+      [assigneeId]="issue().assigneeId"
+      (memberIdChanged)="updateIssue({ assigneeId: $event })"
+    />
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs text-muted-foreground">Priority</span>
+    <vel-priority-level-selection
+      [priorityLevelId]="issue().priorityLevelId"
+      (priorityLevelIdChanged)="updateIssue({ priorityLevelId: $event })"
+    />
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs text-muted-foreground">Start date</span>
+    <vel-date-selection
+      label="Start date"
+      iconType="calendarPlus"
+      [date]="issue().startDate"
+      [maxDate]="issue().dueDate"
+      (dateChanged)="updateIssue({ startDate: $event })"
+    />
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs text-muted-foreground">Due date</span>
+    <vel-date-selection
+      label="Due date"
+      iconType="calendarX"
+      [date]="issue().dueDate"
+      [minDate]="issue().startDate"
+      (dateChanged)="updateIssue({ dueDate: $event })"
+    />
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs text-muted-foreground">Project</span>
+    <vel-project-selection
+      [projectId]="issue().projectId"
+      (projectIdChanged)="updateIssue({ projectId: $event })"
+    />
+  </div>
+  <div class="flex items-center justify-between gap-2">
+    <span class="text-xs text-muted-foreground">Tags</span>
+    <vel-tag-selection
+      [tagIds]="issue().tagIds"
+      (tagIdsChanged)="updateIssue({ tagIds: $event })"
+    />
+  </div>
+</div>

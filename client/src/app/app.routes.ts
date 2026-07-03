@@ -1,7 +1,17 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './libs/guards';
+import {
+  authGuard,
+  guestGuard,
+  onboardingGuard,
+  workspaceRedirectGuard,
+} from './libs/guards';
 
 export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    redirectTo: 'workspaces',
+  },
   {
     path: 'signup',
     title: 'Sign up',
@@ -15,20 +25,39 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
+    path: 'onboarding',
+    title: 'Get started',
+    canActivate: [authGuard, onboardingGuard],
+    loadComponent: () =>
+      import('./onboarding/onboarding').then((m) => m.Onboarding),
+  },
+  {
+    path: 'workspaces',
+    pathMatch: 'full',
+    canActivate: [authGuard, workspaceRedirectGuard],
+    // The guard always redirects; this component is never rendered.
+    loadComponent: () =>
+      import('./workspaces/workspaces').then((m) => m.Workspaces),
+  },
+  {
     path: 'workspaces/:workspaceId',
     canActivate: [authGuard],
-    loadComponent: () => import('./workspaces/workspaces').then((m) => m.Workspaces),
+    loadComponent: () =>
+      import('./workspaces/workspaces').then((m) => m.Workspaces),
     children: [
       {
         path: 'projects',
         data: { breadcrumb: 'Projects' },
-        loadComponent: () => import('./projects/projects').then((m) => m.Projects),
+        loadComponent: () =>
+          import('./projects/projects').then((m) => m.Projects),
       },
       {
         path: 'settings',
         data: { breadcrumb: 'Settings' },
         loadComponent: () =>
-          import('./workspace-settings/workspace-settings').then((m) => m.WorkspaceSettings),
+          import('./workspace-settings/workspace-settings').then(
+            (m) => m.WorkspaceSettings,
+          ),
       },
       {
         path: 'teams/:teamId',
@@ -40,16 +69,23 @@ export const routes: Routes = [
               {
                 path: '',
                 loadComponent: () =>
-                  import('./teams/team-issues/team-issues').then((m) => m.TeamIssues),
+                  import('./teams/team-issues/team-issues').then(
+                    (m) => m.TeamIssues,
+                  ),
               },
               {
                 path: ':issueId',
-                loadComponent: () => import('./teams/issue/issue').then((m) => m.Issue),
+                loadComponent: () =>
+                  import('./teams/issue/issue').then((m) => m.Issue),
               },
             ],
           },
         ],
       },
     ],
+  },
+  {
+    path: '**',
+    redirectTo: 'workspaces',
   },
 ];

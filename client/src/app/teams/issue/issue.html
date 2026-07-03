@@ -28,6 +28,7 @@
               "
             />
             <vel-sub-issues />
+            <vel-issue-activity-feed />
           </div>
         </div>
       </hlm-resizable-panel>
@@ -36,7 +37,7 @@
         maxSize="40"
         minSize="25"
       >
-        <div></div>
+        <vel-issue-properties [issue]="issue()!" />
       </hlm-resizable-panel>
     </hlm-resizable-group>
   }

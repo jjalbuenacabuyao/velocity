@@ -1,4 +1,14 @@
-import { Component, computed, effect, inject, model, output, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ProjectQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
@@ -17,8 +27,10 @@ import { params } from '@signality/core';
   styleUrl: './project-selection.css',
 })
 export class ProjectSelection implements FormValueControl<string | null> {
+  readonly projectId = input<string | null>(null);
+
   private projectQueryService = inject(ProjectQuery);
-  
+
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
@@ -34,9 +46,32 @@ export class ProjectSelection implements FormValueControl<string | null> {
   readonly value = model<string | null>(null); // for signal form
   readonly projectIdChanged = output<string | null>();
 
-  private emitProjectId = effect(() => {
-    const selectedProjectId = this.selectedProject() ? this.selectedProject()!.id : null;
-    this.value.update(() => selectedProjectId);
-    this.projectIdChanged.emit(selectedProjectId);
+  private readonly setDefaultProject = effect(() => {
+    const projectId = this.projectId();
+    if (!projectId) {
+      this.selectedProject.set(null);
+      this.value.set(null);
+      return;
+    }
+
+    if (this.projectQuery.isPending()) return;
+
+    const projects = this.projects();
+    if (!projects) return;
+
+    const project = projects.find((p) => p.id === projectId);
+    if (!project || untracked(this.selectedProject)?.id === project.id) return;
+
+    this.selectedProject.set(project);
+    this.value.set(project.id);
   });
+
+  selectProject(project: Project | null | undefined) {
+    const selectedProjectId = project?.id ?? null;
+    const selectedProject = project ?? null;
+
+    this.selectedProject.set(selectedProject);
+    this.value.set(selectedProjectId);
+    this.projectIdChanged.emit(selectedProjectId);
+  }
 }

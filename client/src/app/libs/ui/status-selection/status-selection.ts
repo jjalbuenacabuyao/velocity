@@ -12,9 +12,9 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
-import { StatusQuery, StatusTypeQuery } from '../../queries';
+import { StatusQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { Status } from '../../types';
+import { Status, StatusType } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCircleDashed } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
@@ -34,8 +34,7 @@ export class StatusSelection implements FormValueControl<string> {
   readonly statusId = input<string | null>(null);
 
   private statusQueryService = inject(StatusQuery);
-  private statusTypeQueryService = inject(StatusTypeQuery);
-  
+
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
@@ -45,46 +44,11 @@ export class StatusSelection implements FormValueControl<string> {
   }));
   readonly statuses = this.statusQuery.data;
 
-  readonly statusTypeQuery = injectQuery(() => ({
-    ...this.statusTypeQueryService.get(),
-  }));
-  readonly statustypes = this.statusTypeQuery.data;
-
-  readonly statusIdMatching = computed(() => {
-    const types = this.statustypes();
-    if (!types) return null;
-
-    const backlogId = types.find((t) => t.name.toLocaleLowerCase() === 'backlog')?.id;
-    const doneId = types.find((t) => t.name.toLocaleLowerCase() === 'done')?.id;
-    const inProgressId = types.find((t) => t.name.toLocaleLowerCase() === 'in progress')?.id;
-    const cancelledId = types.find((t) => t.name.toLocaleLowerCase() === 'cancelled')?.id;
-
-    return {
-      backlog: backlogId,
-      inProgress: inProgressId,
-      done: doneId,
-      cancelled: cancelledId,
-    };
-  });
   readonly orderedStatuses = computed(() => {
     const statuses = this.statuses();
-    const matching = this.statusIdMatching();
+    if (!statuses) return statuses;
 
-    if (!statuses || !matching) return statuses;
-
-    const statusTypeOrder = new Map<string, number>();
-    [matching.backlog, matching.inProgress, matching.done, matching.cancelled].forEach(
-      (statusTypeId, index) => {
-        if (statusTypeId) statusTypeOrder.set(statusTypeId, index);
-      },
-    );
-
-    return [...statuses].sort((a, b) => {
-      const aOrder = statusTypeOrder.get(a.statusTypeId) ?? Number.MAX_SAFE_INTEGER;
-      const bOrder = statusTypeOrder.get(b.statusTypeId) ?? Number.MAX_SAFE_INTEGER;
-
-      return aOrder - bOrder;
-    });
+    return [...statuses].sort((a, b) => a.statusType - b.statusType);
   });
 
   readonly selectedStatus = signal<Status | null>(null);
@@ -115,21 +79,7 @@ export class StatusSelection implements FormValueControl<string> {
     }
   });
 
-  getIcon(statusTypeId: string) {
-    const matching = this.statusIdMatching();
-    if (!matching) return lucideCircleDashed;
-
-    switch (statusTypeId) {
-      case matching.backlog:
-        return statusIconMapping['backlog'];
-      case matching.inProgress:
-        return statusIconMapping['inProgress'];
-      case matching.done:
-        return statusIconMapping['done'];
-      case matching.cancelled:
-        return statusIconMapping['cancelled'];
-      default:
-        return lucideCircleDashed;
-    }
+  getIcon(statusType: StatusType) {
+    return statusIconMapping[statusType] ?? lucideCircleDashed;
   }
 }

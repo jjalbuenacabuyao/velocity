@@ -17,6 +17,7 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { StatusMutation } from '../../libs/mutations';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { params } from '@signality/core';
+import { StatusType } from '../../libs/types';
 
 @Component({
   selector: 'vel-new-status-popover',
@@ -37,7 +38,7 @@ export class NewStatusPopover {
   private statusMutationService = inject(StatusMutation);
 
   readonly statusTypeName = input.required<string>();
-  readonly statusTypeId = input.required<string>();
+  readonly statusType = input.required<StatusType>();
 
   readonly EMPTY_MODEL = {
     name: '',
@@ -62,17 +63,12 @@ export class NewStatusPopover {
     {
       submission: {
         action: async () => {
-          if (
-            this.statusTypeId() === null ||
-            this.statusTypeId() === '' ||
-            this.form().invalid()
-          )
-            return;
+          if (this.form().invalid()) return;
 
           this.statusMutation.mutate(
             {
               name: this.form.name().value(),
-              statusTypeId: this.statusTypeId(),
+              statusType: this.statusType(),
             },
             {
               onSuccess: () => {

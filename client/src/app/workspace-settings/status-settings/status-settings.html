@@ -6,17 +6,17 @@
 
   @if (statuses() && !statusQuery.isPending()) {
     <div class="border p-4 rounded-md">
-      @for (type of statusByType(); track type.id) {
+      @for (type of statusByType(); track type.value) {
         <div class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100">
           <div class="flex items-center gap-2">
             <ng-icon
               size="18"
-              [svg]="getIcon(type.id)"
+              [svg]="getIcon(type.value)"
             />
             <h3>{{ type.name }}</h3>
           </div>
           <vel-new-status-popover
-            [statusTypeId]="type.id"
+            [statusType]="type.value"
             [statusTypeName]="type.name"
           />
         </div>

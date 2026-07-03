@@ -8,6 +8,8 @@ import { IssueDescriptionInput } from './issue-description-input/issue-descripti
 import { IssueMutation } from '../../libs/mutations';
 import { UpdateIssueRequest } from '../../libs/types';
 import { SubIssues } from "./sub-issues/sub-issues";
+import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
+import { IssueProperties } from './issue-properties/issue-properties';
 import { params } from '@signality/core';
 
 @Component({
@@ -17,6 +19,8 @@ import { params } from '@signality/core';
     HlmResizableImports,
     IssueDescriptionInput,
     SubIssues,
+    IssueActivityFeed,
+    IssueProperties,
   ],
   templateUrl: './issue.html',
   styleUrl: './issue.css',

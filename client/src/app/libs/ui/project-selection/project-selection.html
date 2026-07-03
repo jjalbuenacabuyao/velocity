@@ -7,7 +7,8 @@
   >
   <hlm-combobox
     autoFocus="first-tabbable"
-    [(value)]="selectedProject"
+    [value]="selectedProject()"
+    (valueChange)="selectProject($event)"
   >
     <hlm-combobox-trigger
       buttonId="project"

@@ -1,0 +1,44 @@
+<div class="grid gap-3">
+  <div class="flex items-center justify-between">
+    <h3 class="text-sm font-medium text-muted-foreground">Activity</h3>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      [hlmTooltip]="sortDirection() === 'desc' ? 'Newest first' : 'Oldest first'"
+      (click)="toggleSortDirection()"
+    >
+      <ng-icon
+        class="text-muted-foreground"
+        [name]="sortDirection() === 'desc' ? 'lucideArrowDownWideNarrow' : 'lucideArrowUpWideNarrow'"
+      />
+    </button>
+  </div>
+
+  @if (issueActivitiesQuery.isPending()) {
+    <!-- Loading -->
+  }
+
+  @if (activities() && !issueActivitiesQuery.isPending()) {
+    @if (activities()!.length === 0) {
+      <p class="text-xs text-muted-foreground">No activity yet</p>
+    } @else {
+      <ul class="grid gap-3">
+        @for (activity of activities(); track activity.id) {
+          <li class="flex items-start gap-2 text-xs">
+            <ng-icon
+              class="text-muted-foreground mt-0.5"
+              [svg]="getIcon(activity)"
+            />
+            <span>
+              <span class="font-medium">{{ getActorName(activity) }}</span>
+              {{ ' ' + activity.message }}
+              <span class="text-muted-foreground">&middot; {{ getRelativeTime(activity) }}</span>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>
