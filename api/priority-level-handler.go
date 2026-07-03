@@ -72,6 +72,7 @@ func CreatePriorityLevel(c *gin.Context) {
 func UpdatePriorityLevel(c *gin.Context) {
 	type UpdatePriorityLevelRequest struct {
 		Name string `json:"name"`
+		Icon string `json:"icon"`
 	}
 
 	var req UpdatePriorityLevelRequest
@@ -102,6 +103,9 @@ func UpdatePriorityLevel(c *gin.Context) {
 
 	if req.Name != "" {
 		updates["name"] = req.Name
+	}
+	if req.Icon != "" {
+		updates["icon"] = req.Icon
 	}
 
 	p, err := repo.UpdatePriorityLevel(c.Request.Context(), pl.ID, updates)

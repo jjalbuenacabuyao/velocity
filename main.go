@@ -91,8 +91,14 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.GET("/members", api.GetMembersByWorkspaceID)
 
 	workspace.GET("/projects", api.GetProjectsByWorkspaceID)
+	workspace.POST("/projects", api.CreateProject)
+	workspace.PATCH("/projects/:projectId", api.UpdateProject)
+	workspace.DELETE("/projects/:projectId", api.DeleteProject)
 
 	workspace.GET("/tags", api.GetTagsByWorkspaceID)
+	workspace.POST("/tags", api.CreateTag)
+	workspace.PATCH("/tags/:tagId", api.UpdateTag)
+	workspace.DELETE("/tags/:tagId", api.DeleteTag)
 
 	workspace.GET("/teams", api.GetTeamsByWorkspaceID)
 	workspace.POST("/teams", api.Createteam)

@@ -1,6 +1,7 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
 
@@ -48,11 +49,18 @@ func CreateProject(c *gin.Context) {
 		return
 	}
 
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
 	model := models.Project{
 		Name:        req.Name,
 		Description: req.Description,
 		WorkspaceID: w.ID,
 	}
+	model.CreatedByID = currentUser.ID
 
 	if req.TargetDate != nil && *req.TargetDate != "" {
 		parsedTargetDate, err := time.Parse(time.RFC3339, *req.TargetDate)
@@ -88,4 +96,113 @@ func CreateProject(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusCreated, p)
+}
+
+func UpdateProject(c *gin.Context) {
+	var body map[string]json.RawMessage
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	projectId := c.Param("projectId")
+	if projectId == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	p, err := helpers.ValidateProjectExistence(c.Request.Context(), projectId)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err = helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	updates := map[string]any{}
+
+	if raw, ok := body["name"]; ok {
+		name, err := parseRequiredStringJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		updates["name"] = name
+	}
+
+	if raw, ok := body["description"]; ok {
+		description, err := parseRequiredStringJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		updates["description"] = description
+	}
+
+	if raw, ok := body["targetDate"]; ok {
+		targetDate, err := parseOptionalDateJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		updates["target_date"] = targetDate
+	}
+
+	if raw, ok := body["priorityLevelId"]; ok {
+		priorityLevelID, err := parseOptionalUUIDJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+
+		if priorityLevelID != nil {
+			_, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), priorityLevelID.String())
+			if err != nil {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+				return
+			}
+		}
+
+		updates["priority_level_id"] = priorityLevelID
+	}
+
+	updatedProject, err := repo.UpdateProject(c.Request.Context(), p.ID, updates)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, updatedProject)
+}
+
+func DeleteProject(c *gin.Context) {
+	projectId := c.Param("projectId")
+	if projectId == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	p, err := helpers.ValidateProjectExistence(c.Request.Context(), projectId)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	_, err = helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	err = repo.DeleteProject(c.Request.Context(), p.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
 }
