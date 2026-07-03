@@ -1,9 +1,21 @@
 import {
+  lucideArrowDown,
+  lucideArrowUp,
   lucideChevronDown,
   lucideChevronsUp,
   lucideChevronsUpDown,
   lucideChevronUp,
   lucideCircleAlert,
+  lucideEqual,
+  lucideFlag,
+  lucideFlagTriangleRight,
+  lucideGauge,
+  lucideSignalHigh,
+  lucideSignalLow,
+  lucideSignalMedium,
+  lucideStar,
+  lucideTriangleAlert,
+  lucideZap,
 } from '@ng-icons/lucide';
 
 export const priorityLevelIconMapping: Record<string, string> = {
@@ -12,4 +24,16 @@ export const priorityLevelIconMapping: Record<string, string> = {
   'chevron-up': lucideChevronUp,
   'chevrons-up': lucideChevronsUp,
   'circle-alert': lucideCircleAlert,
+  'signal-high': lucideSignalHigh,
+  'signal-medium': lucideSignalMedium,
+  'signal-low': lucideSignalLow,
+  zap: lucideZap,
+  flag: lucideFlag,
+  'flag-triangle-right': lucideFlagTriangleRight,
+  'triangle-alert': lucideTriangleAlert,
+  gauge: lucideGauge,
+  star: lucideStar,
+  'arrow-up': lucideArrowUp,
+  'arrow-down': lucideArrowDown,
+  equal: lucideEqual,
 };

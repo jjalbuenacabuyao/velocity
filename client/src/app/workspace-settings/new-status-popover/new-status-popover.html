@@ -39,7 +39,9 @@
           placeholder="Name"
           [formField]="form.name"
         />
-        <hlm-field-description>{{ `e.g. ${statusTypeName()}` }}</hlm-field-description>
+        <hlm-field-description>{{
+          `e.g. ${statusTypeName()}`
+        }}</hlm-field-description>
         @if (form.name().invalid() && form.name().touched()) {
           @for (error of form.name().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
@@ -64,7 +66,9 @@
         <button
           hlmBtn
           type="submit"
-          [disabled]="statusMutation.isPending() || form().invalid() || !form().dirty()"
+          [disabled]="
+            statusMutation.isPending() || form().invalid() || !form().dirty()
+          "
         >
           Create
         </button>

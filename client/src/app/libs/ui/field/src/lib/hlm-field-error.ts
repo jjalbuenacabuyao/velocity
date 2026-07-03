@@ -33,7 +33,10 @@ export class HlmFieldError implements OnDestroy {
   private static _id = 0;
 
   private readonly _field = inject(BrnField, { optional: true });
-  private readonly _a11y = inject(BrnFieldA11yService, { optional: true, host: true });
+  private readonly _a11y = inject(BrnFieldA11yService, {
+    optional: true,
+    host: true,
+  });
 
   private _registeredId?: string;
 
@@ -52,7 +55,9 @@ export class HlmFieldError implements OnDestroy {
   public readonly validator = input<string>();
 
   /** Forces the error message to be visible regardless of the control's validation state. */
-  public readonly forceShow = input<boolean, BooleanInput>(false, { transform: booleanAttribute });
+  public readonly forceShow = input<boolean, BooleanInput>(false, {
+    transform: booleanAttribute,
+  });
 
   protected readonly _display = computed(
     () => !this._hasParentField || this.forceShow() || this._hasError(),

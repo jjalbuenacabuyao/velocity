@@ -38,12 +38,12 @@ import { lucideMoveRight } from '@ng-icons/lucide';
     Editor,
     FormField,
     FormRoot,
-    NgIcon
+    NgIcon,
   ],
   templateUrl: './onboarding.html',
   styleUrl: './onboarding.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  viewProviders: [provideIcons({ lucideMoveRight })]
+  viewProviders: [provideIcons({ lucideMoveRight })],
 })
 export class Onboarding {
   private readonly router = inject(Router);

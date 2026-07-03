@@ -13,7 +13,13 @@ import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-status-settings',
-  imports: [HlmButtonImports, NgIcon, NewStatusPopover, EditStatusPopover, DeleteStatusAlertDialog],
+  imports: [
+    HlmButtonImports,
+    NgIcon,
+    NewStatusPopover,
+    EditStatusPopover,
+    DeleteStatusAlertDialog,
+  ],
   templateUrl: './status-settings.html',
   styleUrl: './status-settings.css',
   viewProviders: [provideIcons({ lucidePlus })],

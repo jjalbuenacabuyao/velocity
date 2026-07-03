@@ -11,8 +11,13 @@ const defaultConfig: HlmIconConfig = {
 
 const HlmIconConfigToken = new InjectionToken<HlmIconConfig>('HlmIconConfig');
 
-export function provideHlmIconConfig(config: Partial<HlmIconConfig>): ValueProvider {
-  return { provide: HlmIconConfigToken, useValue: { ...defaultConfig, ...config } };
+export function provideHlmIconConfig(
+  config: Partial<HlmIconConfig>,
+): ValueProvider {
+  return {
+    provide: HlmIconConfigToken,
+    useValue: { ...defaultConfig, ...config },
+  };
 }
 
 export function injectHlmIconConfig(): HlmIconConfig {

@@ -1,5 +1,17 @@
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
-import { form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+} from '@angular/core';
+import {
+  form,
+  FormField,
+  FormRoot,
+  minLength,
+  required,
+} from '@angular/forms/signals';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil } from '@ng-icons/lucide';
@@ -10,6 +22,8 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { PriorityLevelMutation } from '../../libs/mutations';
 import { whitespace } from '../../libs/validators';
 import { params } from '@signality/core';
+import { PriorityIconSelect } from '../priority-icon-select/priority-icon-select';
+import { UpdatePriorityLevelRequest } from '../../libs/types';
 
 @Component({
   selector: 'vel-edit-priority-popover',
@@ -21,6 +35,7 @@ import { params } from '@signality/core';
     FormField,
     FormRoot,
     HlmInput,
+    PriorityIconSelect,
   ],
   templateUrl: './edit-priority-popover.html',
   styleUrl: './edit-priority-popover.css',
@@ -31,9 +46,11 @@ export class EditPriorityPopover {
 
   readonly priorityLevelId = input.required<string>();
   readonly priorityLevelName = input.required<string>();
+  readonly priorityLevelIcon = input.required<string>();
 
   readonly model = linkedSignal(() => ({
     name: this.priorityLevelName(),
+    icon: this.priorityLevelIcon(),
   }));
 
   form = form(
@@ -48,30 +65,50 @@ export class EditPriorityPopover {
       whitespace(schemaPath.name, {
         message: 'Must not be a whitespace',
       });
+      required(schemaPath.icon, {
+        message: 'Icon is required',
+      });
     },
     {
       submission: {
         action: async () => {
-          if (!this.priorityLevelId() || this.priorityLevelId() === '' || this.form().invalid()) {
+          if (
+            !this.priorityLevelId() ||
+            this.priorityLevelId() === '' ||
+            this.form().invalid()
+          ) {
             return;
           }
 
-          this.priorityLevelMutation.mutate({
-            name: this.form.name().value(),
-          });
+          const payload: UpdatePriorityLevelRequest = {};
+          if (this.nameChanged()) payload.name = this.form.name().value();
+          if (this.iconChanged()) payload.icon = this.form.icon().value();
+
+          if (Object.keys(payload).length === 0) return;
+
+          this.priorityLevelMutation.mutate(payload);
         },
       },
     },
   );
 
-  readonly valueChanged = computed(() => {
+  readonly nameChanged = computed(() => {
     return this.form.name().value() !== this.priorityLevelName().trim();
+  });
+  readonly iconChanged = computed(() => {
+    return this.form.icon().value() !== this.priorityLevelIcon();
+  });
+  readonly valueChanged = computed(() => {
+    return this.nameChanged() || this.iconChanged();
   });
 
   private readonly routeParams = params<{ workspaceId: string }>();
   readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly priorityLevelMutation = injectMutation(() => ({
-    ...this.priorityLevelMutationService.update(this.workspaceId()!, this.priorityLevelId()),
+    ...this.priorityLevelMutationService.update(
+      this.workspaceId()!,
+      this.priorityLevelId(),
+    ),
   }));
 }

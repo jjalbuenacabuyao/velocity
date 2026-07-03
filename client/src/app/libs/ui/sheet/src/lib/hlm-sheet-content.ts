@@ -12,7 +12,10 @@ import {
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
-import { injectExposedSideProvider, injectExposesStateProvider } from '@spartan-ng/brain/core';
+import {
+  injectExposedSideProvider,
+  injectExposesStateProvider,
+} from '@spartan-ng/brain/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { classes } from '@spartan-ng/helm/utils';
@@ -51,7 +54,13 @@ export const sheetVariants = cva(
     <ng-content />
 
     @if (showCloseButton()) {
-      <button hlmBtn variant="ghost" size="icon-sm" class="absolute end-4 top-4" hlmSheetClose>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        class="absolute end-4 top-4"
+        hlmSheetClose
+      >
         <span class="sr-only">Close</span>
         <ng-icon hlm size="sm" name="lucideX" />
       </button>
@@ -72,7 +81,11 @@ export class HlmSheetContent {
   constructor() {
     classes(() => sheetVariants({ side: this._sideProvider.side() }));
     effect(() => {
-      this._renderer.setAttribute(this._element.nativeElement, 'data-state', this.state());
+      this._renderer.setAttribute(
+        this._element.nativeElement,
+        'data-state',
+        this.state(),
+      );
     });
   }
 }

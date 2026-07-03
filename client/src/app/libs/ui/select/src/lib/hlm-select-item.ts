@@ -9,7 +9,9 @@ import { classes } from '@spartan-ng/helm/utils';
   imports: [NgIcon],
   providers: [provideIcons({ lucideCheck })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  hostDirectives: [{ directive: BrnSelectItem, inputs: ['id', 'disabled', 'value'] }],
+  hostDirectives: [
+    { directive: BrnSelectItem, inputs: ['id', 'disabled', 'value'] },
+  ],
   host: {
     'data-slot': 'select-item',
   },

@@ -1,7 +1,10 @@
 import { inject, Service } from '@angular/core';
 import { TeamRepo } from '../api/team-repo';
 import { CreateTeamRequest } from '../types';
-import { mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
+import {
+  mutationOptions,
+  QueryClient,
+} from '@tanstack/angular-query-experimental';
 import { TeamQuery } from '../queries/team-query';
 import { CurrentUserQuery } from '../queries';
 
@@ -19,7 +22,8 @@ export class TeamMutation {
   create(workspaceId: string) {
     return mutationOptions({
       mutationKey: this.keys.create,
-      mutationFn: (req: CreateTeamRequest) => this.teamRepo.createTeam(workspaceId, req),
+      mutationFn: (req: CreateTeamRequest) =>
+        this.teamRepo.createTeam(workspaceId, req),
       onSuccess: () => {
         this.queryClient.invalidateQueries({
           queryKey: this.teamQuery.keys.workspaceTeams(workspaceId),

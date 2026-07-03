@@ -110,7 +110,9 @@ export class HlmTh {
 })
 export class HlmTd {
   constructor() {
-    classes(() => 'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0');
+    classes(
+      () => 'p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+    );
   }
 }
 

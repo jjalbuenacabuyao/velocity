@@ -31,7 +31,9 @@ export type FieldVariants = VariantProps<typeof fieldVariants>;
 
 @Directive({
   selector: '[hlmField],hlm-field',
-  hostDirectives: [{ directive: BrnField, inputs: ['data-invalid', 'forceInvalid'] }],
+  hostDirectives: [
+    { directive: BrnField, inputs: ['data-invalid', 'forceInvalid'] },
+  ],
   host: {
     role: 'group',
     'data-slot': 'field',

@@ -1,4 +1,11 @@
-import { Directive, effect, EffectRef, inject, input, OnDestroy } from '@angular/core';
+import {
+  Directive,
+  effect,
+  EffectRef,
+  inject,
+  input,
+  OnDestroy,
+} from '@angular/core';
 import { BrnFieldA11yService } from '@spartan-ng/brain/field';
 import { classes } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'clsx';
@@ -13,10 +20,15 @@ import type { ClassValue } from 'clsx';
 export class HlmFieldDescription implements OnDestroy {
   private static _id = 0;
 
-  private readonly _a11y = inject(BrnFieldA11yService, { optional: true, host: true });
+  private readonly _a11y = inject(BrnFieldA11yService, {
+    optional: true,
+    host: true,
+  });
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
-  public readonly id = input<string>(`hlm-field-description-${HlmFieldDescription._id++}`);
+  public readonly id = input<string>(
+    `hlm-field-description-${HlmFieldDescription._id++}`,
+  );
 
   private _registeredId?: string;
 

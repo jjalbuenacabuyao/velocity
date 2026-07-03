@@ -7,7 +7,9 @@
   @if (statuses() && !statusQuery.isPending()) {
     <div class="border p-4 rounded-md">
       @for (type of statusByType(); track type.value) {
-        <div class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100">
+        <div
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100"
+        >
           <div class="flex items-center gap-2">
             <ng-icon
               size="18"
@@ -22,7 +24,9 @@
         </div>
         <ul>
           @for (status of type.statuses; track status.id) {
-            <li class="group h-10 px-2 flex items-center justify-between hover:bg-neutral-50/50">
+            <li
+              class="group h-10 px-2 flex items-center justify-between hover:bg-neutral-50/50"
+            >
               {{ status.name }}
               <div
                 class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"

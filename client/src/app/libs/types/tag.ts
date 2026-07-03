@@ -5,3 +5,6 @@ export type Tag = Base & {
   color: string;
   workspaceId: string;
 };
+
+export type CreateTagRequest = Pick<Tag, 'name' | 'color'>;
+export type UpdateTagRequest = Partial<Pick<Tag, 'name' | 'color'>>;

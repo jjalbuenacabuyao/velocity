@@ -9,7 +9,9 @@ export class ActivityRepo {
 
   getIssueActivities(workspaceId: string, issueId: string) {
     return lastValueFrom(
-      this.http.get<Activity[]>(`/api/workspaces/${workspaceId}/issues/${issueId}/activities`),
+      this.http.get<Activity[]>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/activities`,
+      ),
     );
   }
 }

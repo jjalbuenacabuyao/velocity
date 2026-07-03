@@ -1,0 +1,88 @@
+<hlm-popover
+  #popover
+  align="end"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event); clearForm()"
+>
+  <button
+    hlmPopoverTrigger
+    hlmBtn
+    type="button"
+  >
+    <ng-icon name="lucidePlus" />
+    <span>New Tag</span>
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="w-72 grid gap-4"
+  >
+    <h1 class="font-medium">New tag</h1>
+    <form [formRoot]="form">
+      <div
+        hlmField
+        class="pb-4"
+      >
+        <label
+          hlmFieldLabel
+          for="tag-name"
+          class="sr-only"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="tag-name"
+          type="text"
+          placeholder="Name"
+          [formField]="form.name"
+        />
+        @if (form.name().invalid() && form.name().touched()) {
+          @for (error of form.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div
+        hlmField
+        class="pb-4"
+      >
+        <span
+          hlmFieldLabel
+          class="text-xs"
+          >Color</span
+        >
+        <vel-tag-color-select [formField]="form.color" />
+        @if (form.color().invalid() && form.color().touched()) {
+          @for (error of form.color().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div
+        hlmField
+        orientation="horizontal"
+        class="justify-end"
+      >
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="tagMutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="
+            tagMutation.isPending() || form().invalid() || !form().dirty()
+          "
+        >
+          Create
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

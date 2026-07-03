@@ -1,7 +1,11 @@
 import { CdkMenuTrigger } from '@angular/cdk/menu';
 import { computed, Directive, effect, inject, input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { createMenuPosition, type MenuAlign, type MenuSide } from '@spartan-ng/brain/core';
+import {
+  createMenuPosition,
+  type MenuAlign,
+  type MenuSide,
+} from '@spartan-ng/brain/core';
 import { injectHlmDropdownMenuConfig } from './hlm-dropdown-menu-token';
 
 @Directive({
@@ -13,7 +17,10 @@ import { injectHlmDropdownMenuConfig } from './hlm-dropdown-menu-token';
         'cdkMenuTriggerFor: hlmDropdownMenuTrigger',
         'cdkMenuTriggerData: hlmDropdownMenuTriggerData',
       ],
-      outputs: ['cdkMenuOpened: hlmDropdownMenuOpened', 'cdkMenuClosed: hlmDropdownMenuClosed'],
+      outputs: [
+        'cdkMenuOpened: hlmDropdownMenuOpened',
+        'cdkMenuClosed: hlmDropdownMenuClosed',
+      ],
     },
   ],
   host: {
@@ -27,7 +34,9 @@ export class HlmDropdownMenuTrigger {
   public readonly align = input<MenuAlign>(this._config.align);
   public readonly side = input<MenuSide>(this._config.side);
 
-  private readonly _menuPosition = computed(() => createMenuPosition(this.align(), this.side()));
+  private readonly _menuPosition = computed(() =>
+    createMenuPosition(this.align(), this.side()),
+  );
 
   constructor() {
     // once the trigger opens we wait until the next tick and then grab the last position
@@ -38,7 +47,9 @@ export class HlmDropdownMenuTrigger {
         () =>
           // eslint-disable-next-line
           ((this._cdkTrigger as any)._spartanLastPosition = // eslint-disable-next-line
-            (this._cdkTrigger as any).overlayRef._positionStrategy._lastPosition),
+            (
+              this._cdkTrigger as any
+            ).overlayRef._positionStrategy._lastPosition),
       ),
     );
 

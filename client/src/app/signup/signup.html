@@ -3,7 +3,9 @@
     <hlm-card>
       <hlm-card-header>
         <h3 hlmCardTitle>Create an account</h3>
-        <p hlmCardDescription>Enter your information below to create your account</p>
+        <p hlmCardDescription>
+          Enter your information below to create your account
+        </p>
       </hlm-card-header>
       <div hlmCardContent>
         <form (submit)="signup($event)">
@@ -23,7 +25,10 @@
                 [formField]="registrationForm.firstName"
               />
               @if (registrationForm.firstName().invalid()) {
-                @for (error of registrationForm.firstName().errors(); track error) {
+                @for (
+                  error of registrationForm.firstName().errors();
+                  track error
+                ) {
                   <hlm-field-error>{{ error.message }}</hlm-field-error>
                 }
               }
@@ -43,7 +48,10 @@
                 [formField]="registrationForm.lastName"
               />
               @if (registrationForm.lastName().invalid()) {
-                @for (error of registrationForm.lastName().errors(); track error) {
+                @for (
+                  error of registrationForm.lastName().errors();
+                  track error
+                ) {
                   <hlm-field-error>{{ error.message }}</hlm-field-error>
                 }
               }
@@ -83,7 +91,10 @@
                 [formField]="registrationForm.password"
               />
               @if (registrationForm.password().invalid()) {
-                @for (error of registrationForm.password().errors(); track error) {
+                @for (
+                  error of registrationForm.password().errors();
+                  track error
+                ) {
                   <hlm-field-error>{{ error.message }}</hlm-field-error>
                 }
               }
@@ -102,7 +113,10 @@
                 [formField]="registrationForm.confirmPassword"
               />
               @if (registrationForm.confirmPassword().invalid()) {
-                @for (error of registrationForm.confirmPassword().errors(); track error) {
+                @for (
+                  error of registrationForm.confirmPassword().errors();
+                  track error
+                ) {
                   <hlm-field-error>{{ error.message }}</hlm-field-error>
                 }
               }

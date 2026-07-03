@@ -39,7 +39,12 @@ let nextId = 0;
 
 @Component({
   selector: 'hlm-date-range-picker',
-  imports: [HlmIconImports, HlmPopoverImports, HlmCalendarRange, BrnFieldControlDescribedBy],
+  imports: [
+    HlmIconImports,
+    HlmPopoverImports,
+    HlmCalendarRange,
+    BrnFieldControlDescribedBy,
+  ],
   providers: [
     HLM_DATE_RANGE_PICKER_VALUE_ACCESSOR,
     provideIcons({ lucideChevronDown }),
@@ -66,7 +71,9 @@ let nextId = 0;
         [attr.data-invalid]="_ariaInvalid()"
         [attr.data-touched]="_touched?.() ? 'true' : null"
         [attr.data-dirty]="_dirty?.() ? 'true' : null"
-        [attr.data-matches-spartan-invalid]="_spartanInvalid?.() ? 'true' : null"
+        [attr.data-matches-spartan-invalid]="
+          _spartanInvalid?.() ? 'true' : null
+        "
         hlmPopoverTrigger
         brnFieldControlDescribedBy
       >
@@ -111,7 +118,9 @@ export class HlmDateRangePicker<T> implements ControlValueAccessor {
       ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40'
       : '',
   );
-  protected readonly _ariaInvalid = computed(() => (this._invalid?.() ? 'true' : null));
+  protected readonly _ariaInvalid = computed(() =>
+    this._invalid?.() ? 'true' : null,
+  );
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>
@@ -161,12 +170,14 @@ export class HlmDateRangePicker<T> implements ControlValueAccessor {
   );
 
   /** Defines how the date should be displayed in the UI.  */
-  public readonly formatDates = input<(dates: [T | undefined, T | undefined]) => string>(
-    this._config.formatDates,
-  );
+  public readonly formatDates = input<
+    (dates: [T | undefined, T | undefined]) => string
+  >(this._config.formatDates);
 
   /** Defines how the date should be transformed before saving to model/form. */
-  public readonly transformDates = input<(date: [T, T]) => [T, T]>(this._config.transformDates);
+  public readonly transformDates = input<(date: [T, T]) => [T, T]>(
+    this._config.transformDates,
+  );
 
   protected readonly _popoverState = signal<BrnDialogState | null>(null);
 

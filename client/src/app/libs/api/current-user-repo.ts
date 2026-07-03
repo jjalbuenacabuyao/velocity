@@ -16,6 +16,8 @@ export class CurrentUserRepo {
   }
 
   getMyTeams(workspaceId: string) {
-    return lastValueFrom(this.http.get<Team[]>(`/api/me/teams?workspaceId=${workspaceId}`));
+    return lastValueFrom(
+      this.http.get<Team[]>(`/api/me/teams?workspaceId=${workspaceId}`),
+    );
   }
 }

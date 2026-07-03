@@ -8,10 +8,14 @@ export class TeamRepo {
   private http = inject(HttpClient);
 
   getWorkspaceTeams(workspaceId: string) {
-    return lastValueFrom(this.http.get<Team[]>(`/api/workspaces/${workspaceId}/teams`));
+    return lastValueFrom(
+      this.http.get<Team[]>(`/api/workspaces/${workspaceId}/teams`),
+    );
   }
 
   createTeam(workspaceId: string, req: CreateTeamRequest) {
-    return lastValueFrom(this.http.post<Team>(`/api/workspaces/${workspaceId}/teams`, req));
+    return lastValueFrom(
+      this.http.post<Team>(`/api/workspaces/${workspaceId}/teams`, req),
+    );
   }
 }

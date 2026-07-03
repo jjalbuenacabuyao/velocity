@@ -16,9 +16,9 @@ import { params } from '@signality/core';
 })
 export class DeleteStatusAlertDialog {
   private statusMutationService = inject(StatusMutation);
-  
+
   readonly statusId = input.required<string>();
-  
+
   private routeParams = params<{ workspaceId: string }>();
   private workspaceId = computed(() => this.routeParams().workspaceId);
 

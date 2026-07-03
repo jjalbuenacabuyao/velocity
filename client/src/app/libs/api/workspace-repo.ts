@@ -8,7 +8,9 @@ export class WorkspaceRepo {
   private http = inject(HttpClient);
 
   getWorkspaceById(workspaceId: string) {
-    return lastValueFrom(this.http.get<Workspace>(`api/workspaces/${workspaceId}`));
+    return lastValueFrom(
+      this.http.get<Workspace>(`api/workspaces/${workspaceId}`),
+    );
   }
 
   createWorkspace(req: CreateWorkspaceRequest) {

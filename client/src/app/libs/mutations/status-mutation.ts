@@ -1,6 +1,9 @@
 import { inject, Service } from '@angular/core';
 import { StatusRepo } from '../api/status-repo';
-import { MutationFunctionContext, mutationOptions } from '@tanstack/angular-query-experimental';
+import {
+  MutationFunctionContext,
+  mutationOptions,
+} from '@tanstack/angular-query-experimental';
 import { CreateStatusRequest, Status, UpdateStatusRequest } from '../types';
 import { StatusQuery } from '../queries';
 
@@ -18,7 +21,8 @@ export class StatusMutation {
   create(workspaceId: string) {
     return mutationOptions({
       mutationKey: this.keys.create,
-      mutationFn: (req: CreateStatusRequest) => this.statusRepo.createStatus(workspaceId, req),
+      mutationFn: (req: CreateStatusRequest) =>
+        this.statusRepo.createStatus(workspaceId, req),
       onSuccess: (data, vars, onMutateResult, context) => {
         this.invalidateWorkspaceStatusQuery(workspaceId, context);
       },
@@ -31,7 +35,8 @@ export class StatusMutation {
       mutationFn: (req: UpdateStatusRequest) =>
         this.statusRepo.updateStatus(workspaceId, statusId, req),
       onMutate: (updateStatusReq, context) => {
-        const workspaceStatusKey = this.statusQuery.keys.workspaceStatuses(workspaceId);
+        const workspaceStatusKey =
+          this.statusQuery.keys.workspaceStatuses(workspaceId);
         const prevStatus = context.client.getQueryData(workspaceStatusKey);
 
         context.client.setQueryData(workspaceStatusKey, (old: Status[]) => {
@@ -51,7 +56,11 @@ export class StatusMutation {
         return { prevStatus };
       },
       onError: (err, vars, onMutateResult, context) => {
-        this.undoOptimisticUpdate(workspaceId, context, onMutateResult?.prevStatus);
+        this.undoOptimisticUpdate(
+          workspaceId,
+          context,
+          onMutateResult?.prevStatus,
+        );
       },
       onSettled: (data, error, variables, onMutateResult, context) => {
         this.invalidateWorkspaceStatusQuery(workspaceId, context);
@@ -64,7 +73,8 @@ export class StatusMutation {
       mutationKey: this.keys.delete(statusId),
       mutationFn: () => this.statusRepo.deleteStatus(workspaceId, statusId),
       onMutate: (vars, context) => {
-        const workspaceStatusKey = this.statusQuery.keys.workspaceStatuses(workspaceId);
+        const workspaceStatusKey =
+          this.statusQuery.keys.workspaceStatuses(workspaceId);
         const prevStatus = context.client.getQueryData(workspaceStatusKey);
 
         context.client.setQueryData(workspaceStatusKey, (old: Status[]) =>
@@ -74,7 +84,11 @@ export class StatusMutation {
         return { prevStatus };
       },
       onError: (error, vars, onMutateResult, context) => {
-        this.undoOptimisticUpdate(workspaceId, context, onMutateResult?.prevStatus);
+        this.undoOptimisticUpdate(
+          workspaceId,
+          context,
+          onMutateResult?.prevStatus,
+        );
       },
       onSettled: (data, error, variables, onMutateResult, context) => {
         this.invalidateWorkspaceStatusQuery(workspaceId, context);
@@ -87,10 +101,16 @@ export class StatusMutation {
     context: MutationFunctionContext,
     prevValue: unknown,
   ) {
-    context.client.setQueryData(this.getWorkspaceStatusKey(workspaceId), prevValue);
+    context.client.setQueryData(
+      this.getWorkspaceStatusKey(workspaceId),
+      prevValue,
+    );
   }
 
-  private invalidateWorkspaceStatusQuery(workspaceId: string, context: MutationFunctionContext) {
+  private invalidateWorkspaceStatusQuery(
+    workspaceId: string,
+    context: MutationFunctionContext,
+  ) {
     context.client.invalidateQueries({
       queryKey: this.getWorkspaceStatusKey(workspaceId),
     });

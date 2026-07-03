@@ -1,7 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { CreatePriorityLevelRequest, PriorityLevel, UpdatePriorityLevelRequest } from '../types';
+import {
+  CreatePriorityLevelRequest,
+  PriorityLevel,
+  UpdatePriorityLevelRequest,
+} from '../types';
 
 @Service()
 export class PriorityLevelRepo {
@@ -9,13 +13,18 @@ export class PriorityLevelRepo {
 
   getWorkspacePriotityLevels(workspaceId: string) {
     return lastValueFrom(
-      this.http.get<PriorityLevel[]>(`/api/workspaces/${workspaceId}/priority-levels`),
+      this.http.get<PriorityLevel[]>(
+        `/api/workspaces/${workspaceId}/priority-levels`,
+      ),
     );
   }
 
   createPriorityLevel(workspaceId: string, req: CreatePriorityLevelRequest) {
     return lastValueFrom(
-      this.http.post<PriorityLevel>(`/api/workspaces/${workspaceId}/priority-levels`, req),
+      this.http.post<PriorityLevel>(
+        `/api/workspaces/${workspaceId}/priority-levels`,
+        req,
+      ),
     );
   }
 
@@ -34,7 +43,9 @@ export class PriorityLevelRepo {
 
   deletePriorityLevel(workspaceId: string, priorityLevelId: string) {
     return lastValueFrom(
-      this.http.delete(`/api/workspaces/${workspaceId}/priority-levels/${priorityLevelId}`),
+      this.http.delete(
+        `/api/workspaces/${workspaceId}/priority-levels/${priorityLevelId}`,
+      ),
     );
   }
 }

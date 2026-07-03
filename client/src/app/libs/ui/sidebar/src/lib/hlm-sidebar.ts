@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+} from '@angular/core';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { classes, hlm } from '@spartan-ng/helm/utils';
 import type { ClassValue } from 'clsx';
@@ -46,7 +53,10 @@ import { injectHlmSidebarConfig } from './hlm-sidebar.token';
     } @else {
       <!-- Sidebar gap on desktop -->
       <div data-slot="sidebar-gap" [class]="_sidebarGapComputedClass()"></div>
-      <div data-slot="sidebar-container" [class]="_sidebarContainerComputedClass()">
+      <div
+        data-slot="sidebar-container"
+        [class]="_sidebarContainerComputedClass()"
+      >
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
@@ -61,11 +71,17 @@ import { injectHlmSidebarConfig } from './hlm-sidebar.token';
 export class HlmSidebar {
   protected readonly _sidebarService = inject(HlmSidebarService);
   private readonly _config = injectHlmSidebarConfig();
-  public readonly sidebarWidthMobile = input<string>(this._config.sidebarWidthMobile);
+  public readonly sidebarWidthMobile = input<string>(
+    this._config.sidebarWidthMobile,
+  );
 
   public readonly side = input<'left' | 'right'>('left');
-  public readonly variant = input<SidebarVariant>(this._sidebarService.variant());
-  public readonly collapsible = input<'offcanvas' | 'icon' | 'none'>('offcanvas');
+  public readonly variant = input<SidebarVariant>(
+    this._sidebarService.variant(),
+  );
+  public readonly collapsible = input<'offcanvas' | 'icon' | 'none'>(
+    'offcanvas',
+  );
 
   protected readonly _sidebarGapComputedClass = computed(() =>
     hlm(
@@ -101,12 +117,16 @@ export class HlmSidebar {
   });
 
   protected readonly _dataState = computed(() => {
-    return this._collapsibleAndNonMobile() ? this._sidebarService.state() : undefined;
+    return this._collapsibleAndNonMobile()
+      ? this._sidebarService.state()
+      : undefined;
   });
 
   protected readonly _dataCollapsible = computed(() => {
     if (this._collapsibleAndNonMobile()) {
-      return this._sidebarService.state() === 'collapsed' ? this.collapsible() : '';
+      return this._sidebarService.state() === 'collapsed'
+        ? this.collapsible()
+        : '';
     }
     return undefined;
   });

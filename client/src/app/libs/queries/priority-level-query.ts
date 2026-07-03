@@ -18,7 +18,8 @@ export class PriorityLevelQuery {
   getWorkspacePriorityLevels(workspaceId: string) {
     return queryOptions({
       queryKey: this.keys.workspacePriorityLevels(workspaceId),
-      queryFn: () => this.priorityLevelRepo.getWorkspacePriotityLevels(workspaceId),
+      queryFn: () =>
+        this.priorityLevelRepo.getWorkspacePriotityLevels(workspaceId),
       staleTime: STALE_TIME,
     });
   }

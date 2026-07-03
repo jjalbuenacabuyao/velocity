@@ -10,7 +10,11 @@
     />
     <nav hlmBreadcrumb>
       <ol hlmBreadcrumbList>
-        @for (breadcrumb of breadcrumbs(); track breadcrumb.link; let last = $last) {
+        @for (
+          breadcrumb of breadcrumbs();
+          track breadcrumb.link;
+          let last = $last
+        ) {
           <li
             hlmBreadcrumbItem
             [class]="last ? '' : 'hidden sm:block'"

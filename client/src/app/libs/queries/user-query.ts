@@ -8,7 +8,11 @@ export class UserQuery {
   private userRepo = inject(UserRepo);
 
   readonly keys = {
-    workspaceMembers: (workspaceId: string) => ['workspaces', workspaceId, 'members'],
+    workspaceMembers: (workspaceId: string) => [
+      'workspaces',
+      workspaceId,
+      'members',
+    ],
   };
 
   getWorkspaceMembers(workspaceId: string) {

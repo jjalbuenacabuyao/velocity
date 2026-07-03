@@ -1,6 +1,12 @@
 import { type NumberInput } from '@angular/cdk/coercion';
 import { CdkMenu } from '@angular/cdk/menu';
-import { Directive, inject, input, numberAttribute, signal } from '@angular/core';
+import {
+  Directive,
+  inject,
+  input,
+  numberAttribute,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -20,7 +26,9 @@ export class HlmDropdownMenu {
   protected readonly _state = signal('open');
   protected readonly _side = signal('top');
 
-  public readonly sideOffset = input<number, NumberInput>(1, { transform: numberAttribute });
+  public readonly sideOffset = input<number, NumberInput>(1, {
+    transform: numberAttribute,
+  });
 
   constructor() {
     classes(
@@ -31,7 +39,9 @@ export class HlmDropdownMenu {
     this.setSideWithDarkMagic();
     // this is a best effort, but does not seem to work currently
     // TODO: figure out a way for us to know the host is about to be closed. might not be possible with CDK
-    this._host.closed.pipe(takeUntilDestroyed()).subscribe(() => this._state.set('closed'));
+    this._host.closed
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this._state.set('closed'));
   }
 
   private setSideWithDarkMagic() {
@@ -55,7 +65,11 @@ export class HlmDropdownMenu {
         this._side.set(isRoot ? 'top' : 'left');
         return;
       }
-      const side = isRoot ? ps.originY : ps.originX === 'end' ? 'right' : 'left';
+      const side = isRoot
+        ? ps.originY
+        : ps.originX === 'end'
+          ? 'right'
+          : 'left';
       this._side.set(side);
     });
   }

@@ -9,7 +9,10 @@ import type { ClassValue } from 'clsx';
   hostDirectives: [BrnAlertDialogOverlay],
 })
 export class HlmAlertDialogOverlay {
-  private readonly _classSettable = injectCustomClassSettable({ optional: true, host: true });
+  private readonly _classSettable = injectCustomClassSettable({
+    optional: true,
+    host: true,
+  });
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>

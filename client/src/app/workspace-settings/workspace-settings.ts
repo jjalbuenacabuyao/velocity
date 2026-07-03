@@ -4,11 +4,17 @@ import { WorkspaceQuery } from '../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { StatusSettings } from './status-settings/status-settings';
 import { PrioritySettings } from './priority-settings/priority-settings';
+import { TagSettings } from './tag-settings/tag-settings';
 import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-workspace-settings',
-  imports: [WorkspaceNameSettingGroup, StatusSettings, PrioritySettings],
+  imports: [
+    WorkspaceNameSettingGroup,
+    StatusSettings,
+    PrioritySettings,
+    TagSettings,
+  ],
   templateUrl: './workspace-settings.html',
   styleUrl: './workspace-settings.css',
 })

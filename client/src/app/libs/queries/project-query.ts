@@ -8,7 +8,11 @@ export class ProjectQuery {
   private projectRepo = inject(ProjectRepo);
 
   readonly keys = {
-    workspaceProjects: (workspaceId: string) => ['workspaces', workspaceId, 'projects'],
+    workspaceProjects: (workspaceId: string) => [
+      'workspaces',
+      workspaceId,
+      'projects',
+    ],
   };
 
   getWorkspaceProjects(workspaceId: string) {

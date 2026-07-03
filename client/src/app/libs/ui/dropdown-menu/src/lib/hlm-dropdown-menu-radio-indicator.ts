@@ -8,7 +8,9 @@ import { classes } from '@spartan-ng/helm/utils';
   imports: [NgIcon],
   providers: [provideIcons({ lucideCircle })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ` <ng-icon name="lucideCircle" class="text-[0.5rem] *:[svg]:fill-current" /> `,
+  template: `
+    <ng-icon name="lucideCircle" class="text-[0.5rem] *:[svg]:fill-current" />
+  `,
 })
 export class HlmDropdownMenuRadioIndicator {
   constructor() {

@@ -8,7 +8,11 @@ export class StatusQuery {
   private statusRepo = inject(StatusRepo);
 
   readonly keys = {
-    workspaceStatuses: (workspaceId: string) => ['workspaces', workspaceId, 'statuses'],
+    workspaceStatuses: (workspaceId: string) => [
+      'workspaces',
+      workspaceId,
+      'statuses',
+    ],
   };
 
   getWorkspaceStatuses(workspaceId: string) {

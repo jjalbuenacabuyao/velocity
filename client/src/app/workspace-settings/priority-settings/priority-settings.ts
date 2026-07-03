@@ -5,10 +5,18 @@ import { EditPriorityPopover } from '../edit-priority-popover/edit-priority-popo
 import { DeletePriorityAlertDialog } from '../delete-priority-alert-dialog/delete-priority-alert-dialog';
 import { NewPriorityPopover } from '../new-priority-popover/new-priority-popover';
 import { params } from '@signality/core';
+import { NgIcon } from '@ng-icons/core';
+import { lucideChevronsUpDown } from '@ng-icons/lucide';
+import { priorityLevelIconMapping } from '../../libs/utils';
 
 @Component({
   selector: 'vel-priority-settings',
-  imports: [EditPriorityPopover, DeletePriorityAlertDialog, NewPriorityPopover],
+  imports: [
+    EditPriorityPopover,
+    DeletePriorityAlertDialog,
+    NewPriorityPopover,
+    NgIcon,
+  ],
   templateUrl: './priority-settings.html',
   styleUrl: './priority-settings.css',
 })
@@ -25,4 +33,10 @@ export class PrioritySettings {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityQuery.data;
+
+  getIcon(icon: string) {
+    if (!icon || icon === '') return lucideChevronsUpDown;
+
+    return priorityLevelIconMapping[icon] ?? lucideChevronsUpDown;
+  }
 }

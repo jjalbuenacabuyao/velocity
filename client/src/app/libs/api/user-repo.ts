@@ -12,6 +12,8 @@ export class UserRepo {
   }
 
   getWorkspaceMembers(workspaceId: string) {
-    return lastValueFrom(this.http.get<User[]>(`/api/workspaces/${workspaceId}/members`));
+    return lastValueFrom(
+      this.http.get<User[]>(`/api/workspaces/${workspaceId}/members`),
+    );
   }
 }

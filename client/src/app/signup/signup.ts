@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  signal,
+} from '@angular/core';
 import {
   disabled,
   email,
@@ -132,7 +137,10 @@ export class Signup {
       password: this.registrationModel().password,
       options: {
         data: {
-          full_name: this.registrationModel().firstName + ' ' + this.registrationModel().lastName,
+          full_name:
+            this.registrationModel().firstName +
+            ' ' +
+            this.registrationModel().lastName,
         },
       },
     });

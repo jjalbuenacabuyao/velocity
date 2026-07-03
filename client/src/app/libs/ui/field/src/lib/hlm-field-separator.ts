@@ -21,6 +21,9 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmFieldSeparator {
   constructor() {
-    classes(() => 'relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2');
+    classes(
+      () =>
+        'relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2',
+    );
   }
 }

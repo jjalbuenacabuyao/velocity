@@ -17,6 +17,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { PriorityLevelMutation } from '../../libs/mutations';
 import { whitespace } from '../../libs/validators';
 import { params } from '@signality/core';
+import { PriorityIconSelect } from '../priority-icon-select/priority-icon-select';
 
 @Component({
   selector: 'vel-new-priority-popover',
@@ -28,6 +29,7 @@ import { params } from '@signality/core';
     NgIcon,
     FormField,
     FormRoot,
+    PriorityIconSelect,
   ],
   templateUrl: './new-priority-popover.html',
   styleUrl: './new-priority-popover.css',
@@ -40,6 +42,7 @@ export class NewPriorityPopover {
 
   readonly EMPTY_MODEL = {
     name: '',
+    icon: 'chevrons-up-down',
   };
 
   readonly model = signal({ ...this.EMPTY_MODEL });
@@ -57,6 +60,9 @@ export class NewPriorityPopover {
       whitespace(schemaPath.name, {
         message: 'Name must not be whitespaces',
       });
+      required(schemaPath.icon, {
+        message: 'Icon is required',
+      });
     },
     {
       submission: {
@@ -66,7 +72,7 @@ export class NewPriorityPopover {
           this.priorityLevelMutation.mutate(
             {
               name: this.form.name().value(),
-              icon: 'chevrons-up-down',
+              icon: this.form.icon().value(),
               order: `${this.priorityLevelCount() + 1}`,
             },
             {

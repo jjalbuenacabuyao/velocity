@@ -39,7 +39,12 @@ let nextId = 0;
 
 @Component({
   selector: 'hlm-date-picker-multi',
-  imports: [HlmIconImports, HlmPopoverImports, HlmCalendarMulti, BrnFieldControlDescribedBy],
+  imports: [
+    HlmIconImports,
+    HlmPopoverImports,
+    HlmCalendarMulti,
+    BrnFieldControlDescribedBy,
+  ],
   providers: [
     HLM_DATE_PICKER_MUTLI_VALUE_ACCESSOR,
     provideIcons({ lucideChevronDown }),
@@ -66,7 +71,9 @@ let nextId = 0;
         [attr.data-invalid]="_ariaInvalid()"
         [attr.data-dirty]="_dirty?.() ? 'true' : null"
         [attr.data-touched]="_touched?.() ? 'true' : null"
-        [attr.data-matches-spartan-invalid]="_spartanInvalid?.() ? 'true' : null"
+        [attr.data-matches-spartan-invalid]="
+          _spartanInvalid?.() ? 'true' : null
+        "
         hlmPopoverTrigger
         brnFieldControlDescribedBy
       >
@@ -111,7 +118,9 @@ export class HlmDatePickerMulti<T> implements ControlValueAccessor {
       ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40'
       : '',
   );
-  protected readonly _ariaInvalid = computed(() => (this._invalid?.() ? 'true' : null));
+  protected readonly _ariaInvalid = computed(() =>
+    this._invalid?.() ? 'true' : null,
+  );
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>
@@ -168,10 +177,14 @@ export class HlmDatePickerMulti<T> implements ControlValueAccessor {
   );
 
   /** Defines how the date should be displayed in the UI.  */
-  public readonly formatDates = input<(date: T[]) => string>(this._config.formatDates);
+  public readonly formatDates = input<(date: T[]) => string>(
+    this._config.formatDates,
+  );
 
   /** Defines how the date should be transformed before saving to model/form. */
-  public readonly transformDates = input<(date: T[]) => T[]>(this._config.transformDates);
+  public readonly transformDates = input<(date: T[]) => T[]>(
+    this._config.transformDates,
+  );
 
   protected readonly _popoverState = signal<BrnDialogState | null>(null);
 
@@ -193,13 +206,17 @@ export class HlmDatePickerMulti<T> implements ControlValueAccessor {
     if (value === undefined) return;
 
     if (this._mutableDisabled()) return;
-    const transformedDate = value !== undefined ? this.transformDates()(value) : value;
+    const transformedDate =
+      value !== undefined ? this.transformDates()(value) : value;
 
     this._mutableDate.set(transformedDate);
     this._onChange?.(transformedDate);
     this.dateChange.emit(transformedDate);
 
-    if (this.autoCloseOnMaxSelection() && this._mutableDate()?.length === this.maxSelection()) {
+    if (
+      this.autoCloseOnMaxSelection() &&
+      this._mutableDate()?.length === this.maxSelection()
+    ) {
       this._popoverState.set('closed');
     }
   }

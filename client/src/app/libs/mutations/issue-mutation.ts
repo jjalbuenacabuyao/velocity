@@ -37,21 +37,24 @@ export class IssueMutation {
           return data;
         });
 
-        context.client.setQueryData(subIssuesQueryKey, (old: Issue[] | undefined) => {
-          if (!old) return old;
-          return old.map((i) => {
-            if (i.id !== data.id) return i;
-            return data;
-          });
-        });
+        context.client.setQueryData(
+          subIssuesQueryKey,
+          (old: Issue[] | undefined) => {
+            if (!old) return old;
+            return old.map((i) => {
+              if (i.id !== data.id) return i;
+              return data;
+            });
+          },
+        );
 
-        context.client.setQueryData(teamIssuesQuery, (old: Issue[] | undefined) => {
-          if (!old) return old;
-          return [
-            ...old,
-            data
-          ]
-        })
+        context.client.setQueryData(
+          teamIssuesQuery,
+          (old: Issue[] | undefined) => {
+            if (!old) return old;
+            return [...old, data];
+          },
+        );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({

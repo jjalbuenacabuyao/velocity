@@ -1,4 +1,10 @@
-import { lucideBan, lucideCircleCheck, lucideCircleDashed, lucideContrast, lucideCopy } from '@ng-icons/lucide';
+import {
+  lucideBan,
+  lucideCircleCheck,
+  lucideCircleDashed,
+  lucideContrast,
+  lucideCopy,
+} from '@ng-icons/lucide';
 import { StatusType } from '../types';
 
 export const statusIconMapping: Record<StatusType, string> = {

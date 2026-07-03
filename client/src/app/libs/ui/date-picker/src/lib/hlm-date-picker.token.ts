@@ -25,23 +25,29 @@ export interface HlmDatePickerConfig<T> {
 
 function getDefaultConfig<T>(): HlmDatePickerConfig<T> {
   return {
-    formatDate: (date) => (date instanceof Date ? date.toDateString() : `${date}`),
+    formatDate: (date) =>
+      date instanceof Date ? date.toDateString() : `${date}`,
     transformDate: (date) => date,
     autoCloseOnSelect: false,
   };
 }
 
-const HlmDatePickerConfigToken = new InjectionToken<HlmDatePickerConfig<unknown>>(
-  'HlmDatePickerConfig',
-);
+const HlmDatePickerConfigToken = new InjectionToken<
+  HlmDatePickerConfig<unknown>
+>('HlmDatePickerConfig');
 
 export function provideHlmDatePickerConfig<T>(
   config: Partial<HlmDatePickerConfig<T>>,
 ): ValueProvider {
-  return { provide: HlmDatePickerConfigToken, useValue: { ...getDefaultConfig(), ...config } };
+  return {
+    provide: HlmDatePickerConfigToken,
+    useValue: { ...getDefaultConfig(), ...config },
+  };
 }
 
 export function injectHlmDatePickerConfig<T>(): HlmDatePickerConfig<T> {
   const injectedConfig = inject(HlmDatePickerConfigToken, { optional: true });
-  return injectedConfig ? (injectedConfig as HlmDatePickerConfig<T>) : getDefaultConfig();
+  return injectedConfig
+    ? (injectedConfig as HlmDatePickerConfig<T>)
+    : getDefaultConfig();
 }

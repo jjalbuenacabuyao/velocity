@@ -44,9 +44,7 @@ export function coerceIssueGroupingOptionValue(
   return 'none';
 }
 
-export function normalizeIssueViewSettings(
-  value: unknown,
-): IssueViewSettings {
+export function normalizeIssueViewSettings(value: unknown): IssueViewSettings {
   const settings =
     value && typeof value === 'object'
       ? (value as Partial<Record<keyof IssueViewSettings, unknown>>)

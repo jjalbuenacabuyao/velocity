@@ -22,7 +22,9 @@ export class HlmDropdownMenuSub {
     this.setSideWithDarkMagic();
     // this is a best effort, but does not seem to work currently
     // TODO: figure out a way for us to know the host is about to be closed. might not be possible with CDK
-    this._host.closed.pipe(takeUntilDestroyed()).subscribe(() => this._state.set('closed'));
+    this._host.closed
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this._state.set('closed'));
 
     classes(
       () =>
@@ -51,7 +53,11 @@ export class HlmDropdownMenuSub {
         this._side.set(isRoot ? 'top' : 'left');
         return;
       }
-      const side = isRoot ? ps.originY : ps.originX === 'end' ? 'right' : 'left';
+      const side = isRoot
+        ? ps.originY
+        : ps.originX === 'end'
+          ? 'right'
+          : 'left';
       this._side.set(side);
     });
   }

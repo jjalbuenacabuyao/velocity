@@ -45,7 +45,9 @@ export class HlmSidebarService {
       if (!this._window) return;
 
       // Initialize MediaQueryList
-      this._mediaQuery = this._window.matchMedia(`(max-width: ${this._config.mobileBreakpoint})`);
+      this._mediaQuery = this._window.matchMedia(
+        `(max-width: ${this._config.mobileBreakpoint})`,
+      );
       this._isMobile.set(this._mediaQuery.matches);
 
       // Add media query listener
@@ -84,7 +86,8 @@ export class HlmSidebarService {
       destroyRef.onDestroy(() => {
         if (!this._window) return;
 
-        if (this._mediaQuery) this._mediaQuery.removeEventListener('change', mediaQueryHandler);
+        if (this._mediaQuery)
+          this._mediaQuery.removeEventListener('change', mediaQueryHandler);
         this._window.removeEventListener('keydown', keydownHandler);
         this._window.removeEventListener('resize', resizeHandler);
         if (resizeTimeout) this._window.clearTimeout(resizeTimeout);

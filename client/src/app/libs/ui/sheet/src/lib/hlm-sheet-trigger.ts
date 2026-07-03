@@ -3,7 +3,9 @@ import { BrnSheetTrigger } from '@spartan-ng/brain/sheet';
 
 @Directive({
   selector: 'button[hlmSheetTrigger]',
-  hostDirectives: [{ directive: BrnSheetTrigger, inputs: ['id', 'side', 'type'] }],
+  hostDirectives: [
+    { directive: BrnSheetTrigger, inputs: ['id', 'side', 'type'] },
+  ],
   host: {
     'data-slot': 'sheet-trigger',
   },

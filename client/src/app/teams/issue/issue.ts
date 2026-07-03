@@ -1,13 +1,16 @@
 import { Component, computed, inject } from '@angular/core';
 import { IssueQuery } from '../../libs/queries';
-import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
 import { IssueTitleInput } from './issue-title-input/issue-title-input';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { storage } from '@signality/core/browser/storage';
 import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
 import { IssueMutation } from '../../libs/mutations';
 import { UpdateIssueRequest } from '../../libs/types';
-import { SubIssues } from "./sub-issues/sub-issues";
+import { SubIssues } from './sub-issues/sub-issues';
 import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
 import { params } from '@signality/core';

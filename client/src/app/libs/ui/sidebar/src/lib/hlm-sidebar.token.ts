@@ -22,10 +22,17 @@ const defaultConfig: HlmSidebarConfig = {
   closeMobileSidebarOnMenuButtonClick: false,
 };
 
-const HlmSidebarConfigToken = new InjectionToken<HlmSidebarConfig>('HlmSidebarConfig');
+const HlmSidebarConfigToken = new InjectionToken<HlmSidebarConfig>(
+  'HlmSidebarConfig',
+);
 
-export function provideHlmSidebarConfig(config: Partial<HlmSidebarConfig>): ValueProvider {
-  return { provide: HlmSidebarConfigToken, useValue: { ...defaultConfig, ...config } };
+export function provideHlmSidebarConfig(
+  config: Partial<HlmSidebarConfig>,
+): ValueProvider {
+  return {
+    provide: HlmSidebarConfigToken,
+    useValue: { ...defaultConfig, ...config },
+  };
 }
 
 export function injectHlmSidebarConfig(): HlmSidebarConfig {

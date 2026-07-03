@@ -1,4 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  signal,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import {
@@ -52,7 +58,9 @@ export class HlmComboboxTrigger {
     hlm('data-placeholder:text-muted-foreground', this.userClass()),
   );
 
-  public readonly buttonId = input<string>(`hlm-combobox-trigger-${HlmComboboxTrigger._id++}`);
+  public readonly buttonId = input<string>(
+    `hlm-combobox-trigger-${HlmComboboxTrigger._id++}`,
+  );
 
   public readonly variant = input<ButtonVariants['variant']>('outline');
 

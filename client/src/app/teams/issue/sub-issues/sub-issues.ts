@@ -3,7 +3,7 @@ import { IssueQuery } from '../../../libs/queries';
 import { params } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { NewSubIssuePopover } from './new-sub-issue-popover/new-sub-issue-popover';
-import { SubIssueAccordion } from "./sub-issue-accordion/sub-issue-accordion";
+import { SubIssueAccordion } from './sub-issue-accordion/sub-issue-accordion';
 
 @Component({
   selector: 'vel-sub-issues',

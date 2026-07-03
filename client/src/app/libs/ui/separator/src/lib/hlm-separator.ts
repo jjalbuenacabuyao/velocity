@@ -7,7 +7,9 @@ export const hlmSeparatorClass =
 
 @Directive({
   selector: '[hlmSeparator],hlm-separator',
-  hostDirectives: [{ directive: BrnSeparator, inputs: ['orientation', 'decorative'] }],
+  hostDirectives: [
+    { directive: BrnSeparator, inputs: ['orientation', 'decorative'] },
+  ],
   host: {
     'data-slot': 'separator',
   },

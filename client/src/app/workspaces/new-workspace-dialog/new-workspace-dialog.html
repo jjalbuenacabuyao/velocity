@@ -43,7 +43,10 @@
           placeholder="e.g. Q3 Momentum Build"
           [formField]="workspaceForm.workspaceName"
         />
-        @if (workspaceForm.workspaceName().invalid() && workspaceForm.workspaceName().touched()) {
+        @if (
+          workspaceForm.workspaceName().invalid() &&
+          workspaceForm.workspaceName().touched()
+        ) {
           @for (error of workspaceForm.workspaceName().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
           }
@@ -62,7 +65,10 @@
           placeholder="Describe the workspace"
           [formField]="workspaceForm.description"
         />
-        @if (workspaceForm.description().invalid() && workspaceForm.description().touched()) {
+        @if (
+          workspaceForm.description().invalid() &&
+          workspaceForm.description().touched()
+        ) {
           @for (error of workspaceForm.description().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
           }

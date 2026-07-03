@@ -8,26 +8,39 @@ export class IssueRepo {
   private http = inject(HttpClient);
 
   getIssueById(workspaceId: string, issueId: string) {
-    return lastValueFrom(this.http.get<Issue>(`/api/workspaces/${workspaceId}/issues/${issueId}`));
+    return lastValueFrom(
+      this.http.get<Issue>(`/api/workspaces/${workspaceId}/issues/${issueId}`),
+    );
   }
 
   getTeamIssues(workspaceId: string, teamId: string) {
     return lastValueFrom(
-      this.http.get<Issue[]>(`/api/workspaces/${workspaceId}/teams/${teamId}/issues`),
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/issues`,
+      ),
     );
   }
 
   getSubIssues(workspaceId: string, issueId: string) {
     return lastValueFrom(
-      this.http.get<Issue[]>(`/api/workspaces/${workspaceId}/issues/${issueId}/sub-issues`),
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/sub-issues`,
+      ),
     );
   }
 
   createIssue(workspaceId: string, issue: CreateIssueRequest) {
-    return lastValueFrom(this.http.post<Issue>(`/api/workspaces/${workspaceId}/issues`, issue));
+    return lastValueFrom(
+      this.http.post<Issue>(`/api/workspaces/${workspaceId}/issues`, issue),
+    );
   }
 
-  updateIssue(workspaceId: string, issueId: string, req: UpdateIssueRequest, signal?: AbortSignal) {
+  updateIssue(
+    workspaceId: string,
+    issueId: string,
+    req: UpdateIssueRequest,
+    signal?: AbortSignal,
+  ) {
     return abortableLastValueFrom(
       this.http.patch(`/api/workspaces/${workspaceId}/issues/${issueId}`, req),
       signal,
@@ -35,11 +48,16 @@ export class IssueRepo {
   }
 
   deleteIssue(workspaceId: string, issueId: string) {
-    return lastValueFrom(this.http.delete(`/api/workspaces/${workspaceId}/issues/${issueId}`));
+    return lastValueFrom(
+      this.http.delete(`/api/workspaces/${workspaceId}/issues/${issueId}`),
+    );
   }
 }
 
-function abortableLastValueFrom<T>(source: Observable<T>, signal?: AbortSignal) {
+function abortableLastValueFrom<T>(
+  source: Observable<T>,
+  signal?: AbortSignal,
+) {
   if (!signal) return lastValueFrom(source);
 
   return new Promise<T>((resolve, reject) => {

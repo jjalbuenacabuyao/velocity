@@ -1,4 +1,11 @@
-import { Directive, ElementRef, Renderer2, effect, inject, signal } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  Renderer2,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { injectExposesStateProvider } from '@spartan-ng/brain/core';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -13,7 +20,11 @@ export class HlmPopoverContent {
 
   constructor() {
     effect(() => {
-      this._renderer.setAttribute(this._element.nativeElement, 'data-state', this.state());
+      this._renderer.setAttribute(
+        this._element.nativeElement,
+        'data-state',
+        this.state(),
+      );
     });
 
     classes(

@@ -10,8 +10,13 @@ const defaultConfig: HlmCardConfig = {
 
 const HlmCardConfigToken = new InjectionToken<HlmCardConfig>('HlmCardConfig');
 
-export function provideHlmCardConfig(config: Partial<HlmCardConfig>): ValueProvider {
-  return { provide: HlmCardConfigToken, useValue: { ...defaultConfig, ...config } };
+export function provideHlmCardConfig(
+  config: Partial<HlmCardConfig>,
+): ValueProvider {
+  return {
+    provide: HlmCardConfigToken,
+    useValue: { ...defaultConfig, ...config },
+  };
 }
 
 export function injectHlmCardConfig(): HlmCardConfig {

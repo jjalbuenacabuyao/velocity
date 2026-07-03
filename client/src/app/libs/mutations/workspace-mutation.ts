@@ -1,6 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { WorkspaceRepo } from '../api/workspace-repo';
-import { mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
+import {
+  mutationOptions,
+  QueryClient,
+} from '@tanstack/angular-query-experimental';
 import { CreateWorkspaceRequest } from '../types';
 import { CurrentUserQuery } from '../queries';
 
@@ -15,7 +18,8 @@ export class WorkspaceMutation {
   create() {
     return mutationOptions({
       mutationKey: ['workspace', 'create'],
-      mutationFn: (req: CreateWorkspaceRequest) => this.workspaceRepo.createWorkspace(req),
+      mutationFn: (req: CreateWorkspaceRequest) =>
+        this.workspaceRepo.createWorkspace(req),
       onSuccess: () =>
         this.queryClient.invalidateQueries({
           queryKey: this.currentUserQuery.keys.myWorkspaces,

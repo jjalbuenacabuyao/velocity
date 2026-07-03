@@ -1,0 +1,107 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+    [showCloseButton]="false"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="absolute inset-e-4 top-4"
+      (click)="close()"
+    >
+      <span class="sr-only">Close</span>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
+    </button>
+
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>New project</h3>
+    </hlm-dialog-header>
+
+    <form
+      id="new-project-form"
+      class="grid gap-4"
+      [formRoot]="projectForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="project-name"
+          class="text-right"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="project-name"
+          placeholder="e.g. Website Redesign"
+          [formField]="projectForm.name"
+        />
+        @if (
+          projectForm.name().invalid() &&
+          projectForm.name().touched()
+        ) {
+          @for (error of projectForm.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="project-description"
+          class="text-right"
+          >Description</label
+        >
+        <input
+          hlmInput
+          id="project-description"
+          placeholder="Describe the project"
+          [formField]="projectForm.description"
+        />
+        @if (
+          projectForm.description().invalid() &&
+          projectForm.description().touched()
+        ) {
+          @for (error of projectForm.description().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <div class="flex gap-2">
+        <vel-priority-level-selection [formField]="projectForm.priorityLevelId" />
+        <vel-date-selection
+          label="Target date"
+          [placeholder]="'Set target date'"
+          [formField]="projectForm.targetDate"
+        />
+      </div>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="new-project-form"
+        [disabled]="projectForm().invalid() || mutation.isPending()"
+      >
+        Save
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

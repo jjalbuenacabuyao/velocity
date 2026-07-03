@@ -12,10 +12,15 @@ export const hlmDialogOverlayClass =
   hostDirectives: [BrnDialogOverlay],
 })
 export class HlmDialogOverlay {
-  private readonly _classSettable = injectCustomClassSettable({ optional: true, host: true });
+  private readonly _classSettable = injectCustomClassSettable({
+    optional: true,
+    host: true,
+  });
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
-  protected readonly _computedClass = computed(() => hlm(hlmDialogOverlayClass, this.userClass()));
+  protected readonly _computedClass = computed(() =>
+    hlm(hlmDialogOverlayClass, this.userClass()),
+  );
 
   constructor() {
     effect(() => {

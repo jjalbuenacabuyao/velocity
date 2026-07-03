@@ -18,7 +18,8 @@ export const tooltipPositionVariants = cva('hidden', {
       top: 'bottom-0 left-[calc(50%-5px)] translate-y-full',
       bottom: '-top-2.5 left-[calc(50%-5px)] translate-y-0 rotate-180',
       left: '-end-2.5 top-[calc(50%-5px)] translate-y-0 rotate-270 rtl:-rotate-270',
-      right: '-start-2.5 top-[calc(50%-5px)] translate-y-0 rotate-90 rtl:-rotate-90',
+      right:
+        '-start-2.5 top-[calc(50%-5px)] translate-y-0 rotate-90 rtl:-rotate-90',
     },
   },
 });
@@ -29,13 +30,20 @@ export const tooltipPositionVariants = cva('hidden', {
     provideBrnTooltipDefaultOptions({
       svgClasses: DEFAULT_TOOLTIP_SVG_CLASS,
       tooltipContentClasses: DEFAULT_TOOLTIP_CONTENT_CLASSES,
-      arrowClasses: (position: BrnTooltipPosition) => hlm(tooltipPositionVariants({ position })),
+      arrowClasses: (position: BrnTooltipPosition) =>
+        hlm(tooltipPositionVariants({ position })),
     }),
   ],
   hostDirectives: [
     {
       directive: BrnTooltip,
-      inputs: ['brnTooltip: hlmTooltip', 'position', 'hideDelay', 'showDelay', 'tooltipDisabled'],
+      inputs: [
+        'brnTooltip: hlmTooltip',
+        'position',
+        'hideDelay',
+        'showDelay',
+        'tooltipDisabled',
+      ],
     },
   ],
 })

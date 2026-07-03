@@ -40,6 +40,22 @@
       </div>
       <div
         hlmField
+        class="pb-4"
+      >
+        <span
+          hlmFieldLabel
+          class="text-xs"
+          >Icon</span
+        >
+        <vel-priority-icon-select [formField]="form.icon" />
+        @if (form.icon().invalid() && form.icon().touched()) {
+          @for (error of form.icon().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div
+        hlmField
         orientation="horizontal"
         class="justify-end"
       >

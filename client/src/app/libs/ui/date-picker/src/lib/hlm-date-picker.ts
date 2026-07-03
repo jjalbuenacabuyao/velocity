@@ -39,7 +39,13 @@ let nextId = 0;
 
 @Component({
   selector: 'hlm-date-picker',
-  imports: [NgIcon, HlmIcon, BrnFieldControlDescribedBy, HlmPopoverImports, HlmCalendar],
+  imports: [
+    NgIcon,
+    HlmIcon,
+    BrnFieldControlDescribedBy,
+    HlmPopoverImports,
+    HlmCalendar,
+  ],
   providers: [
     HLM_DATE_PICKER_VALUE_ACCESSOR,
     provideIcons({ lucideChevronDown }),
@@ -67,7 +73,9 @@ let nextId = 0;
         [attr.data-invalid]="_ariaInvalid()"
         [attr.data-touched]="_touched?.() ? 'true' : null"
         [attr.data-dirty]="_dirty?.() ? 'true' : null"
-        [attr.data-matches-spartan-invalid]="_spartanInvalid?.() ? 'true' : null"
+        [attr.data-matches-spartan-invalid]="
+          _spartanInvalid?.() ? 'true' : null
+        "
         hlmPopoverTrigger
         brnFieldControlDescribedBy
       >
@@ -118,7 +126,9 @@ export class HlmDatePicker<T> implements ControlValueAccessor {
       ? 'border-destructive focus-visible:border-destructive focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40'
       : '',
   );
-  protected readonly _ariaInvalid = computed(() => (this._invalid?.() ? 'true' : null));
+  protected readonly _ariaInvalid = computed(() =>
+    this._invalid?.() ? 'true' : null,
+  );
 
   public readonly userClass = input<ClassValue>('', { alias: 'class' });
   protected readonly _computedClass = computed(() =>
@@ -157,15 +167,22 @@ export class HlmDatePicker<T> implements ControlValueAccessor {
   protected readonly _mutableDate = linkedSignal(this.date);
 
   /** If true, the date picker will close when a date is selected. */
-  public readonly autoCloseOnSelect = input<boolean, BooleanInput>(this._config.autoCloseOnSelect, {
-    transform: booleanAttribute,
-  });
+  public readonly autoCloseOnSelect = input<boolean, BooleanInput>(
+    this._config.autoCloseOnSelect,
+    {
+      transform: booleanAttribute,
+    },
+  );
 
   /** Defines how the date should be displayed in the UI.  */
-  public readonly formatDate = input<(date: T) => string>(this._config.formatDate);
+  public readonly formatDate = input<(date: T) => string>(
+    this._config.formatDate,
+  );
 
   /** Defines how the date should be transformed before saving to model/form. */
-  public readonly transformDate = input<(date: T) => T>(this._config.transformDate);
+  public readonly transformDate = input<(date: T) => T>(
+    this._config.transformDate,
+  );
 
   public readonly showIcon = input(true);
 
@@ -189,7 +206,8 @@ export class HlmDatePicker<T> implements ControlValueAccessor {
 
   protected _handleChange(value: T) {
     if (this._mutableDisabled()) return;
-    const transformedDate = value !== undefined ? this.transformDate()(value) : value;
+    const transformedDate =
+      value !== undefined ? this.transformDate()(value) : value;
 
     this._mutableDate.set(transformedDate);
     this._onChange?.(transformedDate);

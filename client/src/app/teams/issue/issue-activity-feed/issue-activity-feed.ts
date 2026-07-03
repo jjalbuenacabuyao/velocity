@@ -3,7 +3,10 @@ import { params } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { DateTime } from 'luxon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowDownWideNarrow, lucideArrowUpWideNarrow } from '@ng-icons/lucide';
+import {
+  lucideArrowDownWideNarrow,
+  lucideArrowUpWideNarrow,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { ActivityQuery } from '../../../libs/queries';
@@ -17,7 +20,9 @@ type SortDirection = 'asc' | 'desc';
   imports: [NgIcon, HlmButtonImports, HlmTooltipImports],
   templateUrl: './issue-activity-feed.html',
   styleUrl: './issue-activity-feed.css',
-  viewProviders: [provideIcons({ lucideArrowDownWideNarrow, lucideArrowUpWideNarrow })],
+  viewProviders: [
+    provideIcons({ lucideArrowDownWideNarrow, lucideArrowUpWideNarrow }),
+  ],
 })
 export class IssueActivityFeed {
   private activityQuery = inject(ActivityQuery);
@@ -27,7 +32,10 @@ export class IssueActivityFeed {
   readonly issueId = computed(() => this.routeParams().issueId);
 
   readonly issueActivitiesQuery = injectQuery(() => ({
-    ...this.activityQuery.getIssueActivities(this.workspaceId() ?? '', this.issueId() ?? ''),
+    ...this.activityQuery.getIssueActivities(
+      this.workspaceId() ?? '',
+      this.issueId() ?? '',
+    ),
     enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
 
@@ -38,11 +46,15 @@ export class IssueActivityFeed {
     const activities = this.issueActivitiesQuery.data();
     if (!activities) return activities;
 
-    return this.sortDirection() === 'desc' ? activities : [...activities].reverse();
+    return this.sortDirection() === 'desc'
+      ? activities
+      : [...activities].reverse();
   });
 
   toggleSortDirection() {
-    this.sortDirection.update((direction) => (direction === 'desc' ? 'asc' : 'desc'));
+    this.sortDirection.update((direction) =>
+      direction === 'desc' ? 'asc' : 'desc',
+    );
   }
 
   getIcon(activity: Activity) {

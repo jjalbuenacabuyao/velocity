@@ -21,6 +21,13 @@ export type Issue = Base & {
 
 export type CreateIssueRequest = Omit<
   Issue,
-  'id' | 'createdAt' | 'updatedAt' | 'deletedAt' | 'createdById' | 'issueKey' | 'workspaceId' | 'subIssueIds'
+  | 'id'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'deletedAt'
+  | 'createdById'
+  | 'issueKey'
+  | 'workspaceId'
+  | 'subIssueIds'
 >;
 export type UpdateIssueRequest = Partial<CreateIssueRequest>;

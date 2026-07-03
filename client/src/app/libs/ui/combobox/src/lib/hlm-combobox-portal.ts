@@ -3,6 +3,8 @@ import { BrnPopoverContent } from '@spartan-ng/brain/popover';
 
 @Directive({
   selector: '[hlmComboboxPortal]',
-  hostDirectives: [{ directive: BrnPopoverContent, inputs: ['context', 'class'] }],
+  hostDirectives: [
+    { directive: BrnPopoverContent, inputs: ['context', 'class'] },
+  ],
 })
 export class HlmComboboxPortal {}

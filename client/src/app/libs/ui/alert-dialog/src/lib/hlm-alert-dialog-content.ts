@@ -10,7 +10,10 @@ import { classes } from '@spartan-ng/helm/utils';
   },
 })
 export class HlmAlertDialogContent {
-  private readonly _stateProvider = injectExposesStateProvider({ optional: true, host: true });
+  private readonly _stateProvider = injectExposesStateProvider({
+    optional: true,
+    host: true,
+  });
   public readonly state = this._stateProvider?.state ?? signal('closed');
 
   constructor() {

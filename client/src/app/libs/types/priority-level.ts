@@ -7,5 +7,10 @@ export type PriorityLevel = Base & {
   icon: string;
 };
 
-export type CreatePriorityLevelRequest = Pick<PriorityLevel, 'name' | 'icon' | 'order'>;
-export type UpdatePriorityLevelRequest = Partial<Pick<PriorityLevel, 'name' | 'icon'>>;
+export type CreatePriorityLevelRequest = Pick<
+  PriorityLevel,
+  'name' | 'icon' | 'order'
+>;
+export type UpdatePriorityLevelRequest = Partial<
+  Pick<PriorityLevel, 'name' | 'icon'>
+>;

@@ -1,0 +1,124 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { provideIcons } from '@ng-icons/core';
+import { lucideX } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import {
+  form,
+  FormField,
+  FormRoot,
+  minLength,
+  required,
+} from '@angular/forms/signals';
+import { whitespace } from '../../libs/validators';
+import { ProjectMutation } from '../../libs/mutations';
+import { injectMutation } from '@tanstack/angular-query-experimental';
+import { params } from '@signality/core';
+import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
+import { DateSelection } from '../../libs/ui/date-selection/date-selection';
+
+const EMPTY_PROJECT: {
+  name: string;
+  description: string;
+  priorityLevelId: string | null;
+  targetDate: string | null;
+} = {
+  name: '',
+  description: '',
+  priorityLevelId: null,
+  targetDate: null,
+};
+
+@Component({
+  selector: 'vel-new-project-dialog',
+  imports: [
+    HlmButtonImports,
+    HlmDialogImports,
+    HlmIconImports,
+    HlmInputImports,
+    HlmLabelImports,
+    HlmFieldImports,
+    FormField,
+    FormRoot,
+    PriorityLevelSelection,
+    DateSelection,
+  ],
+  templateUrl: './new-project-dialog.html',
+  styleUrl: './new-project-dialog.css',
+  providers: [provideIcons({ lucideX })],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class NewProjectDialog {
+  private readonly projectMutationService = inject(ProjectMutation);
+
+  private readonly dialog = viewChild.required(HlmDialog);
+
+  readonly projectModel = signal({ ...EMPTY_PROJECT });
+
+  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+
+  readonly mutation = injectMutation(() => ({
+    ...this.projectMutationService.create(this.workspaceId() ?? ''),
+  }));
+
+  readonly projectForm = form(this.projectModel, (schemaPath) => {
+    required(schemaPath.name, {
+      message: 'Name is required',
+    });
+    minLength(schemaPath.name, 3, {
+      message: 'Name must be at least 3 characters',
+    });
+    whitespace(schemaPath.name, {
+      message: 'Name cannot be an empty space',
+    });
+
+    required(schemaPath.description, {
+      message: 'Description is required',
+    });
+    minLength(schemaPath.description, 3, {
+      message: 'Description must be at least 3 characters',
+    });
+    whitespace(schemaPath.description, {
+      message: 'Description cannot be an empty space',
+    });
+  });
+
+  open() {
+    this.dialog().open();
+  }
+
+  close() {
+    this.dialog().close(undefined, 0);
+  }
+
+  submit(event: SubmitEvent) {
+    event.preventDefault();
+
+    this.mutation.mutate(
+      {
+        name: this.projectModel().name,
+        description: this.projectModel().description,
+        priorityLevelId: this.projectModel().priorityLevelId,
+        targetDate: this.projectModel().targetDate,
+      },
+      {
+        onSuccess: () => {
+          this.close();
+          this.projectForm().reset({ ...EMPTY_PROJECT });
+        },
+      },
+    );
+  }
+}

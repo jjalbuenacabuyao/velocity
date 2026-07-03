@@ -20,12 +20,18 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDropdownMenuRadio {
   private readonly _cdkMenuItem = inject(CdkMenuItemRadio);
-  public readonly checked = input<boolean, BooleanInput>(this._cdkMenuItem.checked, {
-    transform: booleanAttribute,
-  });
-  public readonly disabled = input<boolean, BooleanInput>(this._cdkMenuItem.disabled, {
-    transform: booleanAttribute,
-  });
+  public readonly checked = input<boolean, BooleanInput>(
+    this._cdkMenuItem.checked,
+    {
+      transform: booleanAttribute,
+    },
+  );
+  public readonly disabled = input<boolean, BooleanInput>(
+    this._cdkMenuItem.disabled,
+    {
+      transform: booleanAttribute,
+    },
+  );
 
   constructor() {
     classes(

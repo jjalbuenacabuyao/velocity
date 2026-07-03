@@ -27,7 +27,13 @@ import type { ClassValue } from 'clsx';
 
 @Component({
   selector: 'hlm-calendar-range',
-  imports: [BrnCalendarImports, NgIcon, HlmIcon, HlmSelectImports, NgTemplateOutlet],
+  imports: [
+    BrnCalendarImports,
+    NgIcon,
+    HlmIcon,
+    HlmSelectImports,
+    NgTemplateOutlet,
+  ],
   viewProviders: [provideIcons({ lucideChevronLeft, lucideChevronRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -56,7 +62,9 @@ import type { ClassValue } from 'clsx';
                   <hlm-select-content *hlmSelectPortal class="max-h-80">
                     <hlm-select-group>
                       @for (month of _i18n.config().months(); track month) {
-                        <hlm-select-item [value]="month">{{ month }}</hlm-select-item>
+                        <hlm-select-item [value]="month">{{
+                          month
+                        }}</hlm-select-item>
                       }
                     </hlm-select-group>
                   </hlm-select-content>
@@ -70,7 +78,9 @@ import type { ClassValue } from 'clsx';
                   <hlm-select-content *hlmSelectPortal class="max-h-80">
                     <hlm-select-group>
                       @for (year of _i18n.config().years(); track year) {
-                        <hlm-select-item [value]="year">{{ year }}</hlm-select-item>
+                        <hlm-select-item [value]="year">{{
+                          year
+                        }}</hlm-select-item>
                       }
                     </hlm-select-group>
                   </hlm-select-content>
@@ -84,14 +94,20 @@ import type { ClassValue } from 'clsx';
                 }
                 @case ('dropdown-months') {
                   <ng-container [ngTemplateOutlet]="month" />
-                  <div brnCalendarHeader class="text-sm font-medium">{{ heading.year }}</div>
+                  <div brnCalendarHeader class="text-sm font-medium">
+                    {{ heading.year }}
+                  </div>
                 }
                 @case ('dropdown-years') {
-                  <div brnCalendarHeader class="text-sm font-medium">{{ heading.month }}</div>
+                  <div brnCalendarHeader class="text-sm font-medium">
+                    {{ heading.month }}
+                  </div>
                   <ng-container [ngTemplateOutlet]="year" />
                 }
                 @case ('label') {
-                  <div brnCalendarHeader class="text-sm font-medium">{{ heading.header }}</div>
+                  <div brnCalendarHeader class="text-sm font-medium">
+                    {{ heading.header }}
+                  </div>
                 }
               }
             </div>
@@ -135,7 +151,11 @@ import type { ClassValue } from 'clsx';
                   brnCalendarCell
                   class="data-[selected]:data-[outside]:bg-accent/50 data-[selected]:bg-accent relative h-8 w-8 p-0 text-center text-sm focus-within:relative focus-within:z-20 first:data-[selected]:rounded-l-md last:data-[selected]:rounded-r-md [&:has([aria-selected].day-range-end)]:rounded-r-md"
                 >
-                  <button brnCalendarCellButton [date]="date" [class]="_btnClass">
+                  <button
+                    brnCalendarCellButton
+                    [date]="date"
+                    [class]="_btnClass"
+                  >
                     {{ _dateAdapter.getDate(date) }}
                   </button>
                 </td>

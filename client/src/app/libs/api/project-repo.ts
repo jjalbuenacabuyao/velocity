@@ -1,13 +1,36 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { Project } from '../types';
+import { CreateProjectRequest, Project, UpdateProjectRequest } from '../types';
 
 @Service()
 export class ProjectRepo {
   private http = inject(HttpClient);
 
   getWorkspaceProjects(workspaceId: string) {
-    return lastValueFrom(this.http.get<Project[]>(`api/workspaces/${workspaceId}/projects`));
+    return lastValueFrom(
+      this.http.get<Project[]>(`api/workspaces/${workspaceId}/projects`),
+    );
+  }
+
+  createProject(workspaceId: string, req: CreateProjectRequest) {
+    return lastValueFrom(
+      this.http.post<Project>(`/api/workspaces/${workspaceId}/projects`, req),
+    );
+  }
+
+  updateProject(workspaceId: string, projectId: string, req: UpdateProjectRequest) {
+    return lastValueFrom(
+      this.http.patch<Project>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}`,
+        req,
+      ),
+    );
+  }
+
+  deleteProject(workspaceId: string, projectId: string) {
+    return lastValueFrom(
+      this.http.delete(`/api/workspaces/${workspaceId}/projects/${projectId}`),
+    );
   }
 }

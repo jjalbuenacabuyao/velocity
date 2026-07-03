@@ -15,6 +15,6 @@ export class IssueDescriptionInput {
 
   emitDescriptionChanged(value: string) {
     if (value === this.description()) return;
-    this.descriptionChanged.emit(value)
+    this.descriptionChanged.emit(value);
   }
 }

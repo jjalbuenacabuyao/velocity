@@ -17,6 +17,7 @@ import { lucideTag } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
+import { tagColorMapping } from '../../utils';
 
 @Component({
   selector: 'vel-tag-selection',
@@ -35,6 +36,7 @@ export class TagSelection implements FormValueControl<string[]> {
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly tagIcon = lucideTag;
+  protected readonly colorClass = tagColorMapping;
 
   readonly tagQuery = injectQuery(() => ({
     ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),

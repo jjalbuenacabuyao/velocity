@@ -58,7 +58,9 @@
             placeholder="e.g. Develops and maintains the codebase"
             [formField]="form.description"
           />
-          <hlm-field-description>A short summary of what the team does.</hlm-field-description>
+          <hlm-field-description
+            >A short summary of what the team does.</hlm-field-description
+          >
           @if (form.description().touched()) {
             @for (error of form.description().errors(); track error) {
               <hlm-field-error>{{ error.message }}</hlm-field-error>

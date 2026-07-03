@@ -8,20 +8,33 @@ export class StatusRepo {
   private http = inject(HttpClient);
 
   getWorkspaceStatuses(workspaceId: string) {
-    return lastValueFrom(this.http.get<Status[]>(`/api/workspaces/${workspaceId}/statuses`));
+    return lastValueFrom(
+      this.http.get<Status[]>(`/api/workspaces/${workspaceId}/statuses`),
+    );
   }
 
   createStatus(workspaceId: string, req: CreateStatusRequest) {
-    return lastValueFrom(this.http.post<Status>(`/api/workspaces/${workspaceId}/statuses`, req));
+    return lastValueFrom(
+      this.http.post<Status>(`/api/workspaces/${workspaceId}/statuses`, req),
+    );
   }
 
-  updateStatus(workspaceId: string, statusId: string, req: UpdateStatusRequest) {
+  updateStatus(
+    workspaceId: string,
+    statusId: string,
+    req: UpdateStatusRequest,
+  ) {
     return lastValueFrom(
-      this.http.patch<Status>(`/api/workspaces/${workspaceId}/statuses/${statusId}`, req),
+      this.http.patch<Status>(
+        `/api/workspaces/${workspaceId}/statuses/${statusId}`,
+        req,
+      ),
     );
   }
 
   deleteStatus(workspaceId: string, statusId: string) {
-    return lastValueFrom(this.http.delete(`/api/workspaces/${workspaceId}/statuses/${statusId}`));
+    return lastValueFrom(
+      this.http.delete(`/api/workspaces/${workspaceId}/statuses/${statusId}`),
+    );
   }
 }

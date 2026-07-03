@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
@@ -40,7 +45,9 @@ export class HlmSelectTrigger {
     ),
   );
 
-  public readonly buttonId = input<string>(`hlm-select-trigger-${HlmSelectTrigger._id++}`);
+  public readonly buttonId = input<string>(
+    `hlm-select-trigger-${HlmSelectTrigger._id++}`,
+  );
 
   public readonly size = input<'default' | 'sm'>('default');
 }

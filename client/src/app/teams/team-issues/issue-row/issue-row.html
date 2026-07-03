@@ -20,9 +20,17 @@
         })
       "
     />
-    <a class="shrink-0 text-muted-foreground" [routerLink]="issue().id">{{ issue().issueKey }}</a>
+    <a
+      class="shrink-0 text-muted-foreground"
+      [routerLink]="issue().id"
+      >{{ issue().issueKey }}</a
+    >
     <h4 class="min-w-0 flex-1">
-      <a class="block w-full truncate" [routerLink]="issue().id">{{ issue().title }}</a>
+      <a
+        class="block w-full truncate"
+        [routerLink]="issue().id"
+        >{{ issue().title }}</a
+      >
     </h4>
   </div>
   <div class="flex shrink-0 items-center gap-0.5">

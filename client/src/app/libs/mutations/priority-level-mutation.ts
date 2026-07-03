@@ -1,7 +1,11 @@
 import { inject, Service } from '@angular/core';
 import { PriorityLevelRepo } from '../api/priority-level-repo';
 import { mutationOptions } from '@tanstack/angular-query-experimental';
-import { CreatePriorityLevelRequest, PriorityLevel, UpdatePriorityLevelRequest } from '../types';
+import {
+  CreatePriorityLevelRequest,
+  PriorityLevel,
+  UpdatePriorityLevelRequest,
+} from '../types';
 import { PriorityLevelQuery } from '../queries';
 
 @Service()
@@ -29,7 +33,10 @@ export class PriorityLevelMutation {
       onSuccess: (data, vars, onMutationResult, context) => {
         const workspacePlKey = this.getWorkspacePlQueryKey(workspaceId);
 
-        context.client.setQueryData(workspacePlKey, (old: PriorityLevel[]) => [...old, data]);
+        context.client.setQueryData(workspacePlKey, (old: PriorityLevel[]) => [
+          ...old,
+          data,
+        ]);
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
@@ -69,7 +76,10 @@ export class PriorityLevelMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
-        context.client.setQueryData(this.getWorkspacePlQueryKey(workspaceId), onMutateResult?.prev);
+        context.client.setQueryData(
+          this.getWorkspacePlQueryKey(workspaceId),
+          onMutateResult?.prev,
+        );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
@@ -82,7 +92,8 @@ export class PriorityLevelMutation {
   delete(workspaceId: string, plId: string) {
     return mutationOptions({
       mutationKey: this.keys.delete(plId),
-      mutationFn: () => this.priorityLevelRepo.deletePriorityLevel(workspaceId, plId),
+      mutationFn: () =>
+        this.priorityLevelRepo.deletePriorityLevel(workspaceId, plId),
       onMutate: (vars, context) => {
         const workspacePlKey = this.getWorkspacePlQueryKey(workspaceId);
         const prev = context.client.getQueryData(workspacePlKey);
@@ -94,7 +105,10 @@ export class PriorityLevelMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
-        context.client.setQueryData(this.getWorkspacePlQueryKey(workspaceId), onMutateResult?.prev);
+        context.client.setQueryData(
+          this.getWorkspacePlQueryKey(workspaceId),
+          onMutateResult?.prev,
+        );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({

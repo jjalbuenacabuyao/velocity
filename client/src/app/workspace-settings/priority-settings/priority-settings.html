@@ -1,7 +1,9 @@
 <div class="grid gap-4">
   <div class="flex items-center justify-between gap-3 px-4">
     <h2 class="font-medium text-lg">Priority Levels</h2>
-    <vel-new-priority-popover [priorityLevelCount]="priorityLevels()?.length ?? 0" />
+    <vel-new-priority-popover
+      [priorityLevelCount]="priorityLevels()?.length ?? 0"
+    />
   </div>
   @if (priorityQuery.isPending()) {
     <!-- Loading -->
@@ -12,13 +14,24 @@
       <li
         class="group h-12 px-4 flex items-center justify-between hover:bg-neutral-50/50 not-last:border-b"
       >
-        <span>{{ priorityLevel.name }}</span>
-        <div class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all">
+        <span class="flex items-center gap-2">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="getIcon(priorityLevel.icon)"
+          />
+          {{ priorityLevel.name }}
+        </span>
+        <div
+          class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"
+        >
           <vel-edit-priority-popover
             [priorityLevelId]="priorityLevel.id"
             [priorityLevelName]="priorityLevel.name"
+            [priorityLevelIcon]="priorityLevel.icon"
           />
-          <vel-delete-priority-alert-dialog [priorityLevelId]="priorityLevel.id" />
+          <vel-delete-priority-alert-dialog
+            [priorityLevelId]="priorityLevel.id"
+          />
         </div>
       </li>
     }

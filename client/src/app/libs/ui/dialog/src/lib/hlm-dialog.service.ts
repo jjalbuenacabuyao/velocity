@@ -26,9 +26,13 @@ export class HlmDialogService {
   ) {
     const mergedOptions = {
       ...(options ?? {}),
-      backdropClass: cssClassesToArray(`${hlmDialogOverlayClass} ${options?.backdropClass ?? ''}`),
+      backdropClass: cssClassesToArray(
+        `${hlmDialogOverlayClass} ${options?.backdropClass ?? ''}`,
+      ),
       context: {
-        ...(options?.context && typeof options.context === 'object' ? options.context : {}),
+        ...(options?.context && typeof options.context === 'object'
+          ? options.context
+          : {}),
         $component: component,
         $dynamicComponentClass: options?.contentClass,
         $showCloseButton: options?.showCloseButton,

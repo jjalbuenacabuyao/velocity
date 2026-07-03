@@ -68,7 +68,10 @@ export class IssueGroup {
   private readonly userQueryService = inject(UserQuery);
   private readonly issueQueryService = inject(IssueQuery);
 
-  private readonly routeParams = params<{ workspaceId: string; teamId: string }>();
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId: string;
+  }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId);
 
