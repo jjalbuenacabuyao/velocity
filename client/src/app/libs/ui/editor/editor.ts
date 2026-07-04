@@ -26,6 +26,7 @@ import {
   lucideItalic,
   lucideLink,
   lucideList,
+  lucideListChecks,
   lucideListOrdered,
   lucideStrikethrough,
   lucideUnderline,
@@ -36,7 +37,7 @@ import { HlmButton } from '@spartan-ng/helm/button';
 
 type EditorCommand = 'bold' | 'italic' | 'underline' | 'strikeThrough';
 type BlockType = 'p' | 'h1' | 'h2' | 'h3' | 'h4';
-type ListType = 'ul' | 'ol';
+type ListType = 'ul' | 'ol' | 'checklist';
 type NormalizeMode = 'editing' | 'output';
 type ActiveState = keyof ActiveStates;
 
@@ -47,6 +48,7 @@ type ActiveStates = {
   strikeThrough: boolean;
   orderedList: boolean;
   unorderedList: boolean;
+  checklist: boolean;
   link: boolean;
 };
 
@@ -55,6 +57,14 @@ type FloatingMenuPosition = {
   left: number;
   transform: string;
 };
+
+type SlashCommand = {
+  label: string;
+  icon: string;
+  apply: () => void;
+};
+
+const EMPTY_EDITOR_HTML = '<p><br></p>';
 
 @Component({
   selector: 'vel-editor',
@@ -72,6 +82,7 @@ type FloatingMenuPosition = {
       lucideItalic,
       lucideLink,
       lucideList,
+      lucideListChecks,
       lucideListOrdered,
       lucideStrikethrough,
       lucideALargeSmall,
@@ -115,8 +126,18 @@ export class Editor
     strikeThrough: false,
     orderedList: false,
     unorderedList: false,
+    checklist: false,
     link: false,
   });
+
+  protected readonly slashMenuOpen = signal(false);
+  protected readonly slashMenuActiveIndex = signal(0);
+  protected readonly slashMenuPosition = signal<FloatingMenuPosition>({
+    top: 0,
+    left: 0,
+    transform: 'none',
+  });
+  private slashMenuTriggerRange: Range | null = null;
   protected readonly activeBlockIcon = computed(
     () =>
       this.textTypes.find((type) => type.label === this.activeBlockLabel())
@@ -145,6 +166,18 @@ export class Editor
   }[] = [
     { value: 'ul', label: 'Bullet list', icon: 'lucideList' },
     { value: 'ol', label: 'Number list', icon: 'lucideListOrdered' },
+    { value: 'checklist', label: 'Checklist', icon: 'lucideListChecks' },
+  ];
+
+  protected readonly slashCommands: readonly SlashCommand[] = [
+    { label: 'Paragraph', icon: 'lucideALargeSmall', apply: () => this.setBlockType('p') },
+    { label: 'Heading 1', icon: 'lucideHeading1', apply: () => this.setBlockType('h1') },
+    { label: 'Heading 2', icon: 'lucideHeading2', apply: () => this.setBlockType('h2') },
+    { label: 'Heading 3', icon: 'lucideHeading3', apply: () => this.setBlockType('h3') },
+    { label: 'Heading 4', icon: 'lucideHeading4', apply: () => this.setBlockType('h4') },
+    { label: 'Bullet list', icon: 'lucideList', apply: () => this.setListType('ul') },
+    { label: 'Numbered list', icon: 'lucideListOrdered', apply: () => this.setListType('ol') },
+    { label: 'Checklist', icon: 'lucideListChecks', apply: () => this.setListType('checklist') },
   ];
 
   private readonly editor =
@@ -154,6 +187,7 @@ export class Editor
   private readonly linkInput =
     viewChild<ElementRef<HTMLInputElement>>('linkInput');
   private savedRange: Range | null = null;
+  private readonly taskGutterWidth = 26;
   private readonly onSelectionChange = () => {
     this.saveSelection();
     this.updateActiveBlock();
@@ -188,16 +222,40 @@ export class Editor
 
   protected onEditorInput(): void {
     this.clearEmptyEditor();
+    this.normalizeChecklists();
     this.saveSelection();
     this.emitHtml();
     this.updateActiveBlock();
     this.refreshActiveStates();
+    this.updateSlashMenu();
   }
 
   protected onEditorKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       this.closeMenus();
       return;
+    }
+
+    if (this.slashMenuOpen()) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        this.slashMenuActiveIndex.update(
+          (i) => (i + 1) % this.slashCommands.length,
+        );
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        this.slashMenuActiveIndex.update(
+          (i) => (i - 1 + this.slashCommands.length) % this.slashCommands.length,
+        );
+        return;
+      }
+      if (event.key === 'Enter' || event.key === 'Tab') {
+        event.preventDefault();
+        this.applySlashCommand(this.slashCommands[this.slashMenuActiveIndex()]);
+        return;
+      }
     }
 
     if ((event.metaKey || event.ctrlKey) && !event.shiftKey) {
@@ -216,6 +274,72 @@ export class Editor
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.updateSelectionMenu();
+
+    if (this.slashMenuOpen() && !this.isCaretAtSlashTrigger()) {
+      this.closeSlashMenu();
+    }
+  }
+
+  protected onEditorMouseDown(event: MouseEvent): void {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+
+    const item = target.closest('li.task-item');
+    if (!item) {
+      return;
+    }
+
+    const rect = item.getBoundingClientRect();
+    if (event.clientX - rect.left > this.taskGutterWidth) {
+      return;
+    }
+
+    event.preventDefault();
+    const checked = item.getAttribute('data-checked') === 'true';
+    item.setAttribute('data-checked', String(!checked));
+    this.emitHtml();
+  }
+
+  protected onSlashMenuMouseDown(event: MouseEvent): void {
+    event.preventDefault();
+  }
+
+  protected applySlashCommand(command: SlashCommand): void {
+    const range = this.slashMenuTriggerRange;
+    if (!range) {
+      this.closeSlashMenu();
+      return;
+    }
+
+    const block = this.getBlockAncestor(range.startContainer);
+    range.deleteContents();
+
+    // `Range.deleteContents()` only empties the text node's data — it doesn't
+    // insert the `<br>` placeholder browsers expect for a blank line, which
+    // makes `execCommand('insertUnorderedList'/'insertOrderedList')` silently
+    // no-op. Normalize back to the canonical empty-block shape before
+    // applying the command.
+    if (block && this.isEditorEmpty(block)) {
+      block.replaceChildren(document.createElement('br'));
+    }
+
+    const newRange = document.createRange();
+    if (block) {
+      newRange.selectNodeContents(block);
+      newRange.collapse(true);
+    } else {
+      newRange.setStart(range.startContainer, range.startOffset);
+      newRange.collapse(true);
+    }
+
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(newRange);
+    this.savedRange = newRange.cloneRange();
+
+    command.apply();
   }
 
   protected onEditorBlur(event: FocusEvent): void {
@@ -255,9 +379,16 @@ export class Editor
 
   protected setListType(type: ListType): void {
     this.restoreSelection();
-    document.execCommand(
-      type === 'ul' ? 'insertUnorderedList' : 'insertOrderedList',
-    );
+
+    if (type === 'checklist') {
+      this.toggleChecklist();
+    } else {
+      document.execCommand(
+        type === 'ul' ? 'insertUnorderedList' : 'insertOrderedList',
+      );
+      this.stripChecklistMarkup();
+    }
+
     this.listMenuOpen.set(false);
     this.afterFormatting();
   }
@@ -446,6 +577,91 @@ export class Editor
     };
   }
 
+  private updateSlashMenu(): void {
+    const trigger = this.getSlashTrigger();
+    if (!trigger) {
+      if (this.slashMenuOpen()) {
+        this.closeSlashMenu();
+      }
+      return;
+    }
+
+    this.slashMenuTriggerRange = trigger;
+    this.slashMenuActiveIndex.set(0);
+    const position = this.getCaretFloatingPosition();
+    if (position) {
+      this.slashMenuPosition.set(position);
+    }
+    this.slashMenuOpen.set(true);
+  }
+
+  private getSlashTrigger(): Range | null {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) {
+      return null;
+    }
+
+    const range = selection.getRangeAt(0);
+    const container = range.startContainer;
+    const offset = range.startOffset;
+
+    if (
+      container.nodeType !== Node.TEXT_NODE ||
+      offset === 0 ||
+      !this.editor().nativeElement.contains(container)
+    ) {
+      return null;
+    }
+
+    const text = container.textContent ?? '';
+    if (text[offset - 1] !== '/') {
+      return null;
+    }
+
+    const slashRange = document.createRange();
+    slashRange.setStart(container, offset - 1);
+    slashRange.setEnd(container, offset);
+    return slashRange;
+  }
+
+  private isCaretAtSlashTrigger(): boolean {
+    const trigger = this.slashMenuTriggerRange;
+    const selection = window.getSelection();
+    if (!trigger || !selection || selection.rangeCount === 0 || !selection.isCollapsed) {
+      return false;
+    }
+
+    const current = selection.getRangeAt(0);
+    return (
+      current.startContainer === trigger.endContainer &&
+      current.startOffset === trigger.endOffset
+    );
+  }
+
+  private getCaretFloatingPosition(): FloatingMenuPosition | null {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return null;
+    }
+
+    const range = selection.getRangeAt(0);
+    let rect = range.getBoundingClientRect();
+
+    if (rect.width === 0 && rect.height === 0) {
+      const block = this.getBlockAncestor(range.startContainer);
+      if (!block) {
+        return null;
+      }
+      rect = block.getBoundingClientRect();
+    }
+
+    return {
+      top: rect.bottom + 4,
+      left: rect.left,
+      transform: 'none',
+    };
+  }
+
   private focusFirstMenuItem(containerSelector?: string): void {
     const menu = this.floatingMenu()?.nativeElement;
     const container = containerSelector
@@ -519,20 +735,83 @@ export class Editor
         strikeThrough: false,
         orderedList: false,
         unorderedList: false,
+        checklist: false,
         link: false,
       });
       return;
     }
 
+    const checklist = this.isChecklistActive();
     this.activeStates.set({
       bold: this.queryCommandState('bold'),
       italic: this.queryCommandState('italic'),
       underline: this.queryCommandState('underline'),
       strikeThrough: this.queryCommandState('strikeThrough'),
       orderedList: this.queryCommandState('insertOrderedList'),
-      unorderedList: this.queryCommandState('insertUnorderedList'),
+      unorderedList: this.queryCommandState('insertUnorderedList') && !checklist,
+      checklist,
       link: !!this.findClosestLink(),
     });
+  }
+
+  private isChecklistActive(): boolean {
+    return !!this.getCurrentBlock()?.closest('li.task-item');
+  }
+
+  private toggleChecklist(): void {
+    const block = this.getCurrentBlock();
+    const list = block?.closest('ul, ol');
+    const isTaskItem = !!block?.closest('li.task-item');
+
+    if (list instanceof HTMLUListElement && !isTaskItem) {
+      this.markChecklist(list);
+      return;
+    }
+
+    document.execCommand('insertUnorderedList');
+    if (isTaskItem) {
+      return;
+    }
+
+    const newList = this.getCurrentBlock()?.closest('ul');
+    if (newList instanceof HTMLUListElement) {
+      this.markChecklist(newList);
+    }
+  }
+
+  private markChecklist(list: HTMLUListElement): void {
+    list.classList.add('task-list');
+    for (const item of Array.from(list.querySelectorAll('li'))) {
+      item.classList.add('task-item');
+      if (!item.hasAttribute('data-checked')) {
+        item.setAttribute('data-checked', 'false');
+      }
+    }
+  }
+
+  private stripChecklistMarkup(): void {
+    const list = this.getCurrentBlock()?.closest('ul.task-list, ol');
+    if (!list) {
+      return;
+    }
+
+    list.classList.remove('task-list');
+    for (const item of Array.from(list.querySelectorAll('li.task-item'))) {
+      item.classList.remove('task-item');
+      item.removeAttribute('data-checked');
+    }
+  }
+
+  private normalizeChecklists(): void {
+    const editor = this.editor().nativeElement;
+    for (const list of Array.from(editor.querySelectorAll('ul.task-list'))) {
+      for (const item of Array.from(list.querySelectorAll('li'))) {
+        item.classList.add('task-item');
+        if (!item.hasAttribute('data-checked') || this.isEditorEmpty(item)) {
+          item.setAttribute('data-checked', 'false');
+        }
+      }
+    }
   }
 
   private queryCommandState(command: string): boolean {
@@ -701,6 +980,12 @@ export class Editor
   private closeMenus(): void {
     this.selectionMenuOpen.set(false);
     this.closeNestedMenus();
+    this.closeSlashMenu();
+  }
+
+  private closeSlashMenu(): void {
+    this.slashMenuOpen.set(false);
+    this.slashMenuTriggerRange = null;
   }
 
   private focusEditor(): void {
@@ -709,18 +994,18 @@ export class Editor
 
   private clearEmptyEditor(): void {
     const editor = this.editor().nativeElement;
-    const isEmpty = this.isEditorEmpty(editor);
-    this.contentEmpty.set(isEmpty);
+    const isBlank = this.isEditorVisuallyBlank(editor);
+    this.contentEmpty.set(isBlank);
 
-    if (isEmpty && editor.innerHTML !== '') {
-      editor.innerHTML = '';
+    if (isBlank && editor.innerHTML !== EMPTY_EDITOR_HTML) {
+      editor.innerHTML = EMPTY_EDITOR_HTML;
     }
   }
 
   private getNormalizedHtml(): string {
     const editor = this.editor().nativeElement;
     const isEmpty = this.isEditorEmpty(editor);
-    this.contentEmpty.set(isEmpty);
+    this.contentEmpty.set(this.isEditorVisuallyBlank(editor));
 
     if (isEmpty) {
       return '';
@@ -809,6 +1094,11 @@ export class Editor
     }
 
     flushParagraph();
+
+    if (mode === 'editing' && normalized.childNodes.length === 0) {
+      normalized.appendChild(this.createEmptyParagraph());
+    }
+
     return normalized;
   }
 
@@ -875,6 +1165,15 @@ export class Editor
       element.querySelector('img, video, iframe, svg, canvas') !== null;
 
     return !hasText && !hasMedia;
+  }
+
+  // execCommand('insertUnorderedList'/'insertOrderedList') fires a native
+  // input event synchronously, reentering onEditorInput() before the new
+  // list has any text — this keeps clearEmptyEditor() from wiping it out.
+  private isEditorVisuallyBlank(element: HTMLElement): boolean {
+    return (
+      this.isEditorEmpty(element) && element.querySelector('ul, ol') === null
+    );
   }
 
   private getEditorElement(): HTMLDivElement | null {

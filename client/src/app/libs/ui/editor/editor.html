@@ -19,6 +19,7 @@
     (input)="onEditorInput()"
     (keyup)="onEditorSelectionChange()"
     (mouseup)="onEditorSelectionChange()"
+    (mousedown)="onEditorMouseDown($event)"
     (keydown)="onEditorKeydown($event)"
     (blur)="onEditorBlur($event)"
   ></div>
@@ -149,10 +150,10 @@
           aria-haspopup="menu"
           aria-label="List type"
           [class.toolbar-button-active]="
-            isActive('orderedList') || isActive('unorderedList')
+            isActive('orderedList') || isActive('unorderedList') || isActive('checklist')
           "
           [attr.aria-pressed]="
-            isActive('orderedList') || isActive('unorderedList')
+            isActive('orderedList') || isActive('unorderedList') || isActive('checklist')
           "
           [attr.aria-expanded]="listMenuOpen()"
           (click)="toggleListMenu()"
@@ -227,6 +228,35 @@
             Apply
           </button>
         </form>
+      }
+    </div>
+  }
+
+  @if (slashMenuOpen()) {
+    <div
+      class="slash-menu"
+      role="listbox"
+      aria-label="Insert block"
+      tabindex="-1"
+      [style.top.px]="slashMenuPosition().top"
+      [style.left.px]="slashMenuPosition().left"
+      [style.transform]="slashMenuPosition().transform"
+      (mousedown)="onSlashMenuMouseDown($event)"
+    >
+      @for (command of slashCommands; track command.label; let i = $index) {
+        <button
+          type="button"
+          role="option"
+          tabindex="-1"
+          class="slash-menu-item"
+          [class.slash-menu-item-active]="slashMenuActiveIndex() === i"
+          [attr.aria-selected]="slashMenuActiveIndex() === i"
+          (mouseenter)="slashMenuActiveIndex.set(i)"
+          (click)="applySlashCommand(command)"
+        >
+          <ng-icon [name]="command.icon" />
+          <span>{{ command.label }}</span>
+        </button>
       }
     </div>
   }
