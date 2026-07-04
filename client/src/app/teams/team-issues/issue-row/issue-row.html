@@ -60,6 +60,16 @@
         })
       "
     />
+    <vel-sprint-selection
+      [iconOnly]="true"
+      [sprintId]="issue().sprintId"
+      (sprintIdChanged)="
+        update({
+          key: 'sprintId',
+          value: $event,
+        })
+      "
+    />
     <vel-date-selection
       [label]="'Start'"
       [iconType]="'calendarPlus'"

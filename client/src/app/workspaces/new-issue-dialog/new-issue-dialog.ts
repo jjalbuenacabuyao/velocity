@@ -22,6 +22,7 @@ import { AssigneeSelection } from '../../libs/ui/assignee-selection/assignee-sel
 import { DateSelection } from '../../libs/ui/date-selection/date-selection';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { ProjectSelection } from '../../libs/ui/project-selection/project-selection';
+import { SprintSelection } from '../../libs/ui/sprint-selection/sprint-selection';
 import { TagSelection } from '../../libs/ui/tag-selection/tag-selection';
 import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
 import { lucideChevronRight } from '@ng-icons/lucide';
@@ -50,6 +51,7 @@ import { params } from '@signality/core';
     DateSelection,
     HlmTooltipImports,
     ProjectSelection,
+    SprintSelection,
     TagSelection,
     TeamSelection,
     NgIcon,
@@ -62,6 +64,7 @@ export class NewIssueDialog {
   readonly defaultStatusId = input<string | null>(null);
   readonly defaultPriorityLevelId = input<string | null>(null);
   readonly defaultAssigneeId = input<string | null>(null);
+  readonly defaultSprintId = input<string | null>(null);
 
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);
@@ -147,7 +150,7 @@ export class NewIssueDialog {
       startDate: null,
       dueDate: null,
       projectId: null,
-      sprintId: null,
+      sprintId: this.defaultSprintId(),
       teamId: this.teamId() ?? '',
       tagIds: [],
       parentIssueId: null,

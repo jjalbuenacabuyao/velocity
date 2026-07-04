@@ -8,3 +8,4 @@ export * from './status-query';
 export * from './user-query';
 export * from './tag-query';
 export * from './team-query';
+export * from './sprint-query';

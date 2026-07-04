@@ -1,0 +1,20 @@
+<div class="flex items-center justify-end gap-2 px-4 pt-2">
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    size="sm"
+    (click)="newSprintDialog.open()"
+  >
+    <ng-icon
+      hlm
+      size="sm"
+      name="lucidePlus"
+    />
+    <span>New sprint</span>
+  </button>
+  <vel-team-sprints-view-settings [(settings)]="viewSettings" />
+</div>
+<vel-sprint-group [settings]="viewSettings()" />
+
+<vel-new-sprint-dialog #newSprintDialog />

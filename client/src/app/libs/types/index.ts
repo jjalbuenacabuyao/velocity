@@ -9,3 +9,4 @@ export * from './tag';
 export * from './team';
 export * from './user';
 export * from './workspace';
+export * from './sprint';

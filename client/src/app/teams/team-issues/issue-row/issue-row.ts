@@ -4,6 +4,7 @@ import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selectio
 import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
 import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
+import { SprintSelection } from '../../../libs/ui/sprint-selection/sprint-selection';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { SubIssueSelection } from '../../../libs/ui/sub-issue-selection/sub-issue-selection';
 import { IssueMutation } from '../../../libs/mutations';
@@ -26,6 +27,7 @@ type IssueUpdate<
     StatusSelection,
     AssigneeSelection,
     TagSelection,
+    SprintSelection,
     DateSelection,
     SubIssueSelection,
     IssueContextMenu,

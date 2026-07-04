@@ -1,0 +1,79 @@
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  model,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
+import { SprintQuery } from '../../queries';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { lucideCircleDashed, lucideOrbit } from '@ng-icons/lucide';
+import { NgIcon } from '@ng-icons/core';
+import { Sprint } from '../../types';
+import { FormValueControl } from '@angular/forms/signals';
+import { params } from '@signality/core';
+
+@Component({
+  selector: 'vel-sprint-selection',
+  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
+  templateUrl: './sprint-selection.html',
+  styleUrl: './sprint-selection.css',
+})
+export class SprintSelection implements FormValueControl<string | null> {
+  readonly sprintId = input<string | null>(null);
+  readonly plain = input(false);
+  readonly iconOnly = input(false);
+
+  private sprintQueryService = inject(SprintQuery);
+
+  private routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+
+  readonly sprintQuery = injectQuery(() => ({
+    ...this.sprintQueryService.getWorkspaceSprints(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  readonly sprints = this.sprintQuery.data;
+
+  protected readonly noSprintIcon = lucideCircleDashed;
+  protected readonly sprintIcon = lucideOrbit;
+  readonly selectedSprint = signal<Sprint | null>(null);
+  readonly value = model<string | null>(null); // for signal form
+  readonly sprintIdChanged = output<string | null>();
+
+  private readonly setDefaultSprint = effect(() => {
+    const sprintId = this.sprintId();
+    if (!sprintId) {
+      this.selectedSprint.set(null);
+      this.value.set(null);
+      return;
+    }
+
+    if (this.sprintQuery.isPending()) return;
+
+    const sprints = this.sprints();
+    if (!sprints) return;
+
+    const sprint = sprints.find((s) => s.id === sprintId);
+    if (!sprint || untracked(this.selectedSprint)?.id === sprint.id) return;
+
+    this.selectedSprint.set(sprint);
+    this.value.set(sprint.id);
+  });
+
+  selectSprint(sprint: Sprint | null | undefined) {
+    const selectedSprintId = sprint?.id ?? null;
+    const selectedSprint = sprint ?? null;
+
+    this.selectedSprint.set(selectedSprint);
+    this.value.set(selectedSprintId);
+    this.sprintIdChanged.emit(selectedSprintId);
+  }
+}

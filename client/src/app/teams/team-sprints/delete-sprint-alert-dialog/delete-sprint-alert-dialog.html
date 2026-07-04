@@ -1,0 +1,41 @@
+<hlm-alert-dialog>
+  <button
+    hlmBtn
+    hlmAlertDialogTrigger
+    type="button"
+    variant="ghost"
+    size="icon-xs"
+  >
+    <ng-icon name="lucideTrash" />
+    <span class="sr-only">Delete</span>
+  </button>
+
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-72!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Delete sprint?</h2>
+      <p hlmAlertDialogDescription>
+        This action cannot be undone. Issues in this sprint are not deleted —
+        they will be moved to "No sprint".
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="sprintMutation.mutate(); ctx.close()"
+      >
+        Delete
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

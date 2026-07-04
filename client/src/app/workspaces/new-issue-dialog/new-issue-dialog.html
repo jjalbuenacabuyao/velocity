@@ -77,6 +77,10 @@
             [formField]="newIssueForm.dueDate"
           />
           <vel-project-selection [formField]="newIssueForm.projectId" />
+          <vel-sprint-selection
+            [sprintId]="defaultSprintId()"
+            [formField]="newIssueForm.sprintId"
+          />
           <vel-tag-selection [formField]="newIssueForm.tagIds" />
         </div>
       </hlm-field-group>
