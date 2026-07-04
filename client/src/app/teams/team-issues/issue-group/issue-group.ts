@@ -64,6 +64,7 @@ type GroupOption = {
 })
 export class IssueGroup {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
+  readonly search = input<string>('');
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -107,8 +108,18 @@ export class IssueGroup {
   readonly teamIssues = this.issueQuery.data;
 
   readonly issueGroups = computed(() => {
-    const issues = this.teamIssues();
-    if (!issues) return [];
+    const rawIssues = this.teamIssues();
+    if (!rawIssues) return [];
+
+    const searchTerm = this.search().trim().toLowerCase();
+    const issues =
+      searchTerm === ''
+        ? rawIssues
+        : rawIssues.filter(
+            (issue) =>
+              issue.title.toLowerCase().includes(searchTerm) ||
+              issue.issueKey.toLowerCase().includes(searchTerm),
+          );
 
     const grouping = this.settings().grouping;
     if (grouping === 'none') {

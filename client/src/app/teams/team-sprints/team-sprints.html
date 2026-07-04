@@ -1,20 +1,41 @@
-<div class="flex items-center justify-end gap-2 px-4 pt-2">
-  <button
-    hlmBtn
-    type="button"
-    variant="outline"
-    size="sm"
-    (click)="newSprintDialog.open()"
-  >
-    <ng-icon
-      hlm
-      size="sm"
-      name="lucidePlus"
+<div class="flex items-center justify-between gap-3 px-4 pt-2">
+  <hlm-input-group class="w-64">
+    <hlm-input-group-addon>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideSearch"
+      />
+    </hlm-input-group-addon>
+    <input
+      hlmInputGroupInput
+      type="text"
+      placeholder="Search sprints"
+      [value]="search()"
+      (input)="updateSearch($any($event.target).value)"
     />
-    <span>New sprint</span>
-  </button>
-  <vel-team-sprints-view-settings [(settings)]="viewSettings" />
+  </hlm-input-group>
+  <div class="flex items-center gap-2">
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      (click)="newSprintDialog.open()"
+    >
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucidePlus"
+      />
+      <span>New sprint</span>
+    </button>
+    <vel-team-sprints-view-settings [(settings)]="viewSettings" />
+  </div>
 </div>
-<vel-sprint-group [settings]="viewSettings()" />
+<vel-sprint-group
+  [settings]="viewSettings()"
+  [search]="search()"
+/>
 
 <vel-new-sprint-dialog #newSprintDialog />

@@ -80,6 +80,7 @@ type SprintGroupItem = {
 })
 export class SprintGroup {
   readonly settings = input<SprintViewSettings>(DEFAULT_SPRINT_VIEW_SETTINGS);
+  readonly search = input<string>('');
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -172,14 +173,28 @@ export class SprintGroup {
       });
     }
 
-    const subGrouping = this.settings().subGrouping;
-    if (subGrouping === 'none') return groups;
+    const searchTerm = this.search().trim().toLowerCase();
+    const filteredGroups =
+      searchTerm === ''
+        ? groups
+        : groups.filter((group) =>
+            group.label.toLowerCase().includes(searchTerm),
+          );
 
-    return groups.map((group) => ({
+    const subGrouping = this.settings().subGrouping;
+    if (subGrouping === 'none') return filteredGroups;
+
+    return filteredGroups.map((group) => ({
       ...group,
       children: this.groupIssues(group.issues, subGrouping),
     }));
   });
+
+  readonly emptyStateMessage = computed(() =>
+    (this.sprints() ?? []).length > 0
+      ? 'No sprints match your search.'
+      : 'No sprints yet. Create one to start planning.',
+  );
 
   readonly isPending = computed(
     () =>

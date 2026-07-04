@@ -1,10 +1,16 @@
-import { Component, effect, inject, untracked } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { Board } from './board/board';
 import { IssueGroup } from './issue-group/issue-group';
 import { TeamIssuesViewSettings } from './team-issues-view-settings/team-issues-view-settings';
+import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dialog';
 import {
   coerceIssueViewMode,
   DEFAULT_ISSUE_VIEW_SETTINGS,
@@ -14,9 +20,19 @@ import {
 
 @Component({
   selector: 'vel-team-issues',
-  imports: [Board, IssueGroup, TeamIssuesViewSettings],
+  imports: [
+    Board,
+    IssueGroup,
+    TeamIssuesViewSettings,
+    NewIssueDialog,
+    HlmButtonImports,
+    HlmIconImports,
+    HlmInputGroupImports,
+    NgIcon,
+  ],
   templateUrl: './team-issues.html',
   styleUrl: './team-issues.css',
+  providers: [provideIcons({ lucidePlus, lucideSearch })],
 })
 export class TeamIssues {
   private readonly router = inject(Router);
@@ -30,6 +46,12 @@ export class TeamIssues {
       mergeResolver: (storedValue) => normalizeIssueViewSettings(storedValue),
     },
   );
+
+  readonly search = signal('');
+
+  updateSearch(value: string) {
+    this.search.set(value);
+  }
 
   constructor() {
     this.viewSettings.set(this.viewSettings());

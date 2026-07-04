@@ -137,6 +137,10 @@
           [defaultAssigneeId]="lane.defaultAssigneeId"
         />
       </section>
+    } @empty {
+      <p class="text-muted-foreground px-4 py-3">
+        No issues match your search.
+      </p>
     }
   </div>
 }

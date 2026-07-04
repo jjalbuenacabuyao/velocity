@@ -1,8 +1,48 @@
-<div class="flex items-center justify-end px-4 pt-2">
-  <vel-team-issues-view-settings [(settings)]="viewSettings" />
+<div class="flex items-center justify-between gap-3 px-4 pt-2">
+  <hlm-input-group class="w-64">
+    <hlm-input-group-addon>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideSearch"
+      />
+    </hlm-input-group-addon>
+    <input
+      hlmInputGroupInput
+      type="text"
+      placeholder="Search issues"
+      [value]="search()"
+      (input)="updateSearch($any($event.target).value)"
+    />
+  </hlm-input-group>
+  <div class="flex items-center gap-2">
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      (click)="newIssueDialog.open()"
+    >
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucidePlus"
+      />
+      <span>New issue</span>
+    </button>
+    <vel-team-issues-view-settings [(settings)]="viewSettings" />
+  </div>
 </div>
 @if (viewSettings().viewMode === 'kanban') {
-  <vel-board [settings]="viewSettings()" />
+  <vel-board
+    [settings]="viewSettings()"
+    [search]="search()"
+  />
 } @else {
-  <vel-issue-group [settings]="viewSettings()" />
+  <vel-issue-group
+    [settings]="viewSettings()"
+    [search]="search()"
+  />
 }
+
+<vel-new-issue-dialog #newIssueDialog />

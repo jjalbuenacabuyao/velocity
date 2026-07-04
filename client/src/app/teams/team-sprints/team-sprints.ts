@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus } from '@ng-icons/lucide';
+import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { storage } from '@signality/core/browser/storage';
 import { NewSprintDialog } from './new-sprint-dialog/new-sprint-dialog';
 import { SprintGroup } from './sprint-group/sprint-group';
@@ -18,6 +19,7 @@ import {
   imports: [
     HlmButtonImports,
     HlmIconImports,
+    HlmInputGroupImports,
     NgIcon,
     NewSprintDialog,
     SprintGroup,
@@ -25,7 +27,7 @@ import {
   ],
   templateUrl: './team-sprints.html',
   styleUrl: './team-sprints.css',
-  providers: [provideIcons({ lucidePlus })],
+  providers: [provideIcons({ lucidePlus, lucideSearch })],
 })
 export class TeamSprints {
   readonly viewSettings = storage<SprintViewSettings>(
@@ -35,4 +37,10 @@ export class TeamSprints {
       mergeResolver: (storedValue) => normalizeSprintViewSettings(storedValue),
     },
   );
+
+  readonly search = signal('');
+
+  updateSearch(value: string) {
+    this.search.set(value);
+  }
 }
