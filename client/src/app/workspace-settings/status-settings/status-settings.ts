@@ -10,6 +10,7 @@ import { NewStatusPopover } from '../new-status-popover/new-status-popover';
 import { EditStatusPopover } from '../edit-status-popover/edit-status-popover';
 import { DeleteStatusAlertDialog } from '../delete-status-alert-dialog/delete-status-alert-dialog';
 import { params } from '@signality/core';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({
   selector: 'vel-status-settings',
@@ -19,6 +20,7 @@ import { params } from '@signality/core';
     NewStatusPopover,
     EditStatusPopover,
     DeleteStatusAlertDialog,
+    HlmSkeletonImports,
   ],
   templateUrl: './status-settings.html',
   styleUrl: './status-settings.css',
@@ -43,6 +45,9 @@ export class StatusSettings {
     { value: StatusType.Cancelled, name: 'Cancelled' },
     { value: StatusType.Duplicate, name: 'Duplicate' },
   ];
+
+  protected readonly skeletonGroups = [0, 1, 2];
+  protected readonly skeletonRows = [0, 1];
 
   readonly statusByType = computed(() => {
     if (this.statusQuery.isPending()) return null;

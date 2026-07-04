@@ -10,6 +10,7 @@
       ngAccordionTrigger
       class="group/subIssue grow flex items-center gap-1"
       [panel]="subIssuesPanel"
+      [expanded]="true"
     >
       <span
         class="font-medium text-muted-foreground group-hover/subIssue:text-foreground"
@@ -48,6 +49,7 @@
                 subIssue.id,
               ]"
             >
+              <span class="text-muted-foreground mr-2">{{ subIssue.issueKey }}</span>
               {{ subIssue.title }}
             </a>
           </li>

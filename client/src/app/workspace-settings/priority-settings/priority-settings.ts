@@ -8,6 +8,7 @@ import { params } from '@signality/core';
 import { NgIcon } from '@ng-icons/core';
 import { lucideChevronsUpDown } from '@ng-icons/lucide';
 import { priorityLevelIconMapping } from '../../libs/utils';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({
   selector: 'vel-priority-settings',
@@ -16,6 +17,7 @@ import { priorityLevelIconMapping } from '../../libs/utils';
     DeletePriorityAlertDialog,
     NewPriorityPopover,
     NgIcon,
+    HlmSkeletonImports,
   ],
   templateUrl: './priority-settings.html',
   styleUrl: './priority-settings.css',
@@ -33,6 +35,8 @@ export class PrioritySettings {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityQuery.data;
+
+  protected readonly skeletonRows = [0, 1, 2];
 
   getIcon(icon: string) {
     if (!icon || icon === '') return lucideChevronsUpDown;

@@ -9,6 +9,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { ActivityQuery } from '../../../libs/queries';
 import { activityFieldIconMapping } from '../../../libs/utils';
 import { Activity } from '../../../libs/types';
@@ -17,7 +18,7 @@ type SortDirection = 'asc' | 'desc';
 
 @Component({
   selector: 'vel-issue-activity-feed',
-  imports: [NgIcon, HlmButtonImports, HlmTooltipImports],
+  imports: [NgIcon, HlmButtonImports, HlmTooltipImports, HlmSkeletonImports],
   templateUrl: './issue-activity-feed.html',
   styleUrl: './issue-activity-feed.css',
   viewProviders: [
@@ -41,6 +42,8 @@ export class IssueActivityFeed {
 
   // Activities are fetched newest-first from the backend.
   readonly sortDirection = signal<SortDirection>('desc');
+
+  protected readonly skeletonRows = [0, 1, 2];
 
   readonly activities = computed(() => {
     const activities = this.issueActivitiesQuery.data();

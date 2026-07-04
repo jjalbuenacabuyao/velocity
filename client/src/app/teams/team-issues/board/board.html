@@ -1,5 +1,20 @@
 @if (isPending()) {
-  <div class="p-4 text-sm text-muted-foreground">Loading board...</div>
+  <div
+    class="flex min-h-[calc(100dvh-9rem)] w-full max-w-full gap-5 overflow-x-auto px-4 py-3"
+  >
+    @for (i of skeletonLanes; track i) {
+      <section class="flex w-80 shrink-0 flex-col gap-3">
+        <header class="flex items-center gap-2 pl-2 px-1">
+          <hlm-skeleton class="h-4 w-24" />
+        </header>
+        <div class="grid gap-2 py-2">
+          @for (j of skeletonCards; track j) {
+            <hlm-skeleton class="h-20 w-full rounded-md" />
+          }
+        </div>
+      </section>
+    }
+  </div>
 } @else {
   <div
     class="flex min-h-[calc(100dvh-9rem)] w-full max-w-full gap-5 overflow-x-auto px-4 py-3"

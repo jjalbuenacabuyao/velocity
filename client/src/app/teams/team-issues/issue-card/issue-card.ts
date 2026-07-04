@@ -7,6 +7,7 @@ import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selection/priority-level-selection';
 import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
+import { SubIssueSelection } from '../../../libs/ui/sub-issue-selection/sub-issue-selection';
 import { IssueMutation } from '../../../libs/mutations';
 import { params } from '@signality/core';
 
@@ -26,6 +27,7 @@ type IssueUpdate<
     RouterLink,
     StatusSelection,
     TagSelection,
+    SubIssueSelection,
   ],
   templateUrl: './issue-card.html',
   styleUrl: './issue-card.css',
@@ -49,6 +51,10 @@ export class IssueCard {
       this.teamId(),
     ),
   }));
+
+  protected readonly hasSubIssues = computed(
+    () => (this.issue().subIssueIds?.length ?? 0) > 0,
+  );
 
   update<K extends keyof UpdateIssueRequest>(req: IssueUpdate<K>) {
     if (this.issue()[req.key] === req.value) return;

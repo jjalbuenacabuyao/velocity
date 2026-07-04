@@ -4,10 +4,11 @@ import { params } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { NewSubIssuePopover } from './new-sub-issue-popover/new-sub-issue-popover';
 import { SubIssueAccordion } from './sub-issue-accordion/sub-issue-accordion';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({
   selector: 'vel-sub-issues',
-  imports: [NewSubIssuePopover, SubIssueAccordion],
+  imports: [NewSubIssuePopover, SubIssueAccordion, HlmSkeletonImports],
   templateUrl: './sub-issues.html',
   styleUrl: './sub-issues.css',
 })
@@ -23,4 +24,6 @@ export class SubIssues {
     enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
   readonly subIssues = this.subIssueQuery.data;
+
+  protected readonly skeletonRows = [0, 1];
 }

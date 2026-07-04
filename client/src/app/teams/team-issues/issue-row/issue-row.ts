@@ -5,6 +5,7 @@ import { StatusSelection } from '../../../libs/ui/status-selection/status-select
 import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
+import { SubIssueSelection } from '../../../libs/ui/sub-issue-selection/sub-issue-selection';
 import { IssueMutation } from '../../../libs/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
@@ -26,6 +27,7 @@ type IssueUpdate<
     AssigneeSelection,
     TagSelection,
     DateSelection,
+    SubIssueSelection,
     IssueContextMenu,
     RouterLink,
   ],
@@ -48,6 +50,10 @@ export class IssueRow {
       this.teamId(),
     ),
   }));
+
+  protected readonly hasSubIssues = computed(
+    () => (this.issue().subIssueIds?.length ?? 0) > 0,
+  );
 
   update<K extends keyof UpdateIssueRequest>(req: IssueUpdate<K>) {
     if (this.issue()[req.key] === req.value) return;

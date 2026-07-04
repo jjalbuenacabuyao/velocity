@@ -1,0 +1,49 @@
+<hlm-popover
+  align="end"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event)"
+>
+  <button
+    hlmBtn
+    hlmPopoverTrigger
+    type="button"
+    variant="ghost"
+    size="sm"
+    class="h-6 gap-1 px-1.5 text-muted-foreground"
+    [hlmTooltip]="
+      subIssueCount() + (subIssueCount() === 1 ? ' sub-issue' : ' sub-issues')
+    "
+  >
+    <ng-icon [svg]="workflowIcon" />
+    <span class="text-xs">{{ subIssueCount() }}</span>
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal
+    class="w-64 gap-1 p-1"
+  >
+    @if (subIssueQuery.isPending()) {
+      <div class="grid gap-1">
+        @for (i of [0, 1]; track i) {
+          <hlm-skeleton class="h-8 w-full rounded-sm" />
+        }
+      </div>
+    } @else {
+      <ul class="grid max-h-64 gap-0.5 overflow-y-auto">
+        @for (subIssue of subIssues(); track subIssue.id) {
+          <li>
+            <a
+              class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
+              [routerLink]="issueRoute(subIssue.id)"
+            >
+              <span class="shrink-0 text-xs text-muted-foreground">{{
+                subIssue.issueKey
+              }}</span>
+              <span class="truncate">{{ subIssue.title }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    }
+  </hlm-popover-content>
+</hlm-popover>

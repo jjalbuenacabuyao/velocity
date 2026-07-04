@@ -1,12 +1,20 @@
 <article
   class="grid min-h-36 gap-1 rounded-md border bg-background p-3 shadow-xs"
 >
-  <a
-    class="w-fit text-xs font-medium text-muted-foreground hover:text-foreground"
-    [routerLink]="issue().id"
-  >
-    {{ issue().issueKey }}
-  </a>
+  <div class="flex items-center justify-between">
+    <a
+      class="w-fit text-xs font-medium text-muted-foreground hover:text-foreground"
+      [routerLink]="issue().id"
+    >
+      {{ issue().issueKey }}
+    </a>
+    @if (hasSubIssues()) {
+      <vel-sub-issue-selection 
+        [subIssueCount]="issue().subIssueIds.length"
+        [issueId]="issue().id"
+      />
+    }
+  </div>
 
   <div class="flex min-w-0 items-start gap-1.5">
     <vel-status-selection

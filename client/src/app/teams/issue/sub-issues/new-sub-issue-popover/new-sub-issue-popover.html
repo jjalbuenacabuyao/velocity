@@ -63,7 +63,7 @@
 
       <div class="flex flex-wrap items-center gap-2">
         <vel-status-selection
-          [statusId]="defaultStatusId()"
+          [statusId]="resolvedDefaultStatusId()"
           [formField]="newSubIssueForm.statusId"
         />
         <vel-priority-level-selection
@@ -100,11 +100,7 @@
         <button
           hlmBtn
           type="submit"
-          [disabled]="
-            newSubIssueForm().invalid() ||
-            !newSubIssueForm().dirty() ||
-            mutation.isPending()
-          "
+          [disabled]="newSubIssueForm().invalid() || mutation.isPending()"
         >
           Create sub-issue
         </button>

@@ -5,6 +5,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { StatusSettings } from './status-settings/status-settings';
 import { PrioritySettings } from './priority-settings/priority-settings';
 import { TagSettings } from './tag-settings/tag-settings';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { params } from '@signality/core';
 
 @Component({
@@ -14,6 +15,7 @@ import { params } from '@signality/core';
     StatusSettings,
     PrioritySettings,
     TagSettings,
+    HlmSkeletonImports,
   ],
   templateUrl: './workspace-settings.html',
   styleUrl: './workspace-settings.css',

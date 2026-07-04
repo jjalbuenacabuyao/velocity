@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { PriorityLevelQuery, ProjectQuery } from '../libs/queries';
 import { HlmTableImports } from '@spartan-ng/helm/table';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { params } from '@signality/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
@@ -21,6 +22,7 @@ import { DateTime } from 'luxon';
     HlmButtonImports,
     HlmInputGroupImports,
     HlmIconImports,
+    HlmSkeletonImports,
     NewProjectDialog,
     EditProjectDialog,
     DeleteProjectAlertDialog,
@@ -50,6 +52,11 @@ export class Projects {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
+
+  readonly isPending = computed(
+    () => this.projectQuery.isPending() || this.priorityLevelsQuery.isPending(),
+  );
+  protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
 
   readonly search = signal('');
 

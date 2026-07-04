@@ -6,10 +6,16 @@ import { DeleteTagAlertDialog } from '../delete-tag-alert-dialog/delete-tag-aler
 import { NewTagPopover } from '../new-tag-popover/new-tag-popover';
 import { params } from '@signality/core';
 import { tagColorMapping } from '../../libs/utils';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({
   selector: 'vel-tag-settings',
-  imports: [EditTagPopover, DeleteTagAlertDialog, NewTagPopover],
+  imports: [
+    EditTagPopover,
+    DeleteTagAlertDialog,
+    NewTagPopover,
+    HlmSkeletonImports,
+  ],
   templateUrl: './tag-settings.html',
   styleUrl: './tag-settings.css',
 })
@@ -26,4 +32,6 @@ export class TagSettings {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly tags = this.tagQuery.data;
+
+  protected readonly skeletonRows = [0, 1, 2];
 }

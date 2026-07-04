@@ -1,6 +1,38 @@
+
 <div class="h-full">
   @if (issueQuery.isPending()) {
-    <!-- Loading -->
+    <div class="flex h-full">
+      <div class="grow basis-[70%] min-w-0 overflow-y-auto">
+        <div class="max-w-[75ch] mx-auto pt-10">
+          <div class="mx-4 grid gap-6">
+            <hlm-skeleton class="h-8 w-3/4" />
+            <div class="grid gap-2">
+              <hlm-skeleton class="h-4 w-full" />
+              <hlm-skeleton class="h-4 w-11/12" />
+              <hlm-skeleton class="h-4 w-2/3" />
+            </div>
+            <div class="grid gap-2 pt-2">
+              <hlm-skeleton class="h-4 w-24" />
+              <hlm-skeleton class="h-6 w-full" />
+              <hlm-skeleton class="h-6 w-full" />
+            </div>
+            <div class="grid gap-3 pt-4 border-t">
+              <hlm-skeleton class="h-4 w-16" />
+              <hlm-skeleton class="h-4 w-full" />
+              <hlm-skeleton class="h-4 w-5/6" />
+              <hlm-skeleton class="h-4 w-2/3" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="w-px bg-border shrink-0"></div>
+      <div class="max-w-[40%] min-w-[25%] flex flex-col gap-4 p-4">
+        <hlm-skeleton class="h-4 w-20 mt-4" />
+        @for (i of skeletonPropertyRows; track i) {
+          <hlm-skeleton class="h-5 w-24" />
+        }
+      </div>
+    </div>
   }
 
   @if (issue() && !issueQuery.isPending()) {

@@ -45,7 +45,7 @@ export class TagSelection implements FormValueControl<string[]> {
   readonly tags = this.tagQuery.data;
 
   readonly selectedTags = linkedSignal(() => {
-    const selectedTagIds = this.tagIds();
+    const selectedTagIds = this.tagIds() ?? [];
     if (selectedTagIds.length == 0) return [];
 
     const tags = this.tags();

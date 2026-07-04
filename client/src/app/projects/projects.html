@@ -58,50 +58,75 @@
       </thead>
 
       <tbody hlmTableBody>
-        @for (project of filteredProjects(); track project.id) {
-          <tr
-            hlmTableRow
-            class="group h-12"
-          >
-            <td
-              hlmTableCell
-              class="font-medium"
+        @if (isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-12"
             >
-              <div class="flex items-center gap-2 min-w-0">
-                <ng-icon
-                  class="text-muted-foreground shrink-0 text-lg"
-                  [svg]="getPriorityIcon(project.priorityLevelId)"
-                />
-                <span class="truncate">{{ project.name }}</span>
-              </div>
-            </td>
-            <td
-              hlmTableCell
-              class="text-muted-foreground"
+              <td hlmTableCell>
+                <div class="flex items-center gap-2 min-w-0">
+                  <hlm-skeleton class="size-4 rounded-sm shrink-0" />
+                  <hlm-skeleton class="h-4 w-40" />
+                </div>
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-56" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-20" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-8" />
+              </td>
+            </tr>
+          }
+        } @else {
+          @for (project of filteredProjects(); track project.id) {
+            <tr
+              hlmTableRow
+              class="group h-12"
             >
-              <span class="block truncate">{{ project.description }}</span>
-            </td>
-            <td
-              hlmTableCell
-              class="text-muted-foreground"
-            >
-              {{ formatTargetDate(project.targetDate) }}
-            </td>
-            <td hlmTableCell>
-              <div
-                class="flex items-center invisible group-hover:visible has-aria-expanded:visible"
+              <td
+                hlmTableCell
+                class="font-medium"
               >
-                <vel-edit-project-dialog
-                  [projectId]="project.id"
-                  [projectName]="project.name"
-                  [projectDescription]="project.description"
-                  [projectPriorityLevelId]="project.priorityLevelId"
-                  [projectTargetDate]="project.targetDate"
-                />
-                <vel-delete-project-alert-dialog [projectId]="project.id" />
-              </div>
-            </td>
-          </tr>
+                <div class="flex items-center gap-2 min-w-0">
+                  <ng-icon
+                    class="text-muted-foreground shrink-0 text-lg"
+                    [svg]="getPriorityIcon(project.priorityLevelId)"
+                  />
+                  <span class="truncate">{{ project.name }}</span>
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                <span class="block truncate">{{ project.description }}</span>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                {{ formatTargetDate(project.targetDate) }}
+              </td>
+              <td hlmTableCell>
+                <div
+                  class="flex items-center invisible group-hover:visible has-aria-expanded:visible"
+                >
+                  <vel-edit-project-dialog
+                    [projectId]="project.id"
+                    [projectName]="project.name"
+                    [projectDescription]="project.description"
+                    [projectPriorityLevelId]="project.priorityLevelId"
+                    [projectTargetDate]="project.targetDate"
+                  />
+                  <vel-delete-project-alert-dialog [projectId]="project.id" />
+                </div>
+              </td>
+            </tr>
+          }
         }
       </tbody>
     </table>

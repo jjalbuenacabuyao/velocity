@@ -5,35 +5,42 @@
       [priorityLevelCount]="priorityLevels()?.length ?? 0"
     />
   </div>
-  @if (priorityQuery.isPending()) {
-    <!-- Loading -->
-  }
-
   <ul class="border rounded-md">
-    @for (priorityLevel of priorityLevels(); track priorityLevel.id) {
-      <li
-        class="group h-12 px-4 flex items-center justify-between hover:bg-neutral-50/50 not-last:border-b"
-      >
-        <span class="flex items-center gap-2">
-          <ng-icon
-            class="text-muted-foreground"
-            [svg]="getIcon(priorityLevel.icon)"
-          />
-          {{ priorityLevel.name }}
-        </span>
-        <div
-          class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"
+    @if (priorityQuery.isPending()) {
+      @for (i of skeletonRows; track i) {
+        <li
+          class="h-12 px-4 flex items-center gap-2 not-last:border-b"
         >
-          <vel-edit-priority-popover
-            [priorityLevelId]="priorityLevel.id"
-            [priorityLevelName]="priorityLevel.name"
-            [priorityLevelIcon]="priorityLevel.icon"
-          />
-          <vel-delete-priority-alert-dialog
-            [priorityLevelId]="priorityLevel.id"
-          />
-        </div>
-      </li>
+          <hlm-skeleton class="size-4 rounded-sm" />
+          <hlm-skeleton class="h-4 w-32" />
+        </li>
+      }
+    } @else {
+      @for (priorityLevel of priorityLevels(); track priorityLevel.id) {
+        <li
+          class="group h-12 px-4 flex items-center justify-between hover:bg-neutral-50/50 not-last:border-b"
+        >
+          <span class="flex items-center gap-2">
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="getIcon(priorityLevel.icon)"
+            />
+            {{ priorityLevel.name }}
+          </span>
+          <div
+            class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"
+          >
+            <vel-edit-priority-popover
+              [priorityLevelId]="priorityLevel.id"
+              [priorityLevelName]="priorityLevel.name"
+              [priorityLevelIcon]="priorityLevel.icon"
+            />
+            <vel-delete-priority-alert-dialog
+              [priorityLevelId]="priorityLevel.id"
+            />
+          </div>
+        </li>
+      }
     }
   </ul>
 </div>

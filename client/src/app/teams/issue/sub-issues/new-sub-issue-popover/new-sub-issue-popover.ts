@@ -1,15 +1,27 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+  untracked,
+} from '@angular/core';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { IssueMutation } from '../../../../libs/mutations';
+import { StatusQuery } from '../../../../libs/queries';
 import { CreateIssueRequest } from '../../../../libs/types';
 import { Editor } from '../../../../libs/ui/editor/editor';
 import { AssigneeSelection } from '../../../../libs/ui/assignee-selection/assignee-selection';
@@ -48,6 +60,7 @@ import { params } from '@signality/core';
 })
 export class NewSubIssuePopover {
   private issueMutation = inject(IssueMutation);
+  private statusQueryService = inject(StatusQuery);
 
   readonly iconOnly = input(false);
   readonly alignMent = input<'start' | 'end'>('start');
@@ -62,10 +75,41 @@ export class NewSubIssuePopover {
   private readonly teamId = computed(() => this.routeParams().teamId);
   private readonly issueId = computed(() => this.routeParams().issueId);
 
+  readonly statusQuery = injectQuery(() => ({
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+
+  // Mirrors vel-status-selection's own ordering so the auto-picked default
+  // matches whatever it displays as the first item in its dropdown.
+  private readonly orderedStatuses = computed(() => {
+    const statuses = this.statusQuery.data();
+    if (!statuses) return statuses;
+
+    return [...statuses].sort((a, b) => a.statusType - b.statusType);
+  });
+
+  // Falls back to the first available status when no explicit default is
+  // given, so the form is valid without requiring the user to touch Status.
+  protected readonly resolvedDefaultStatusId = computed(
+    () => this.defaultStatusId() ?? this.orderedStatuses()?.[0]?.id ?? null,
+  );
+
   readonly popoverState = signal<BrnDialogState | null>(null);
   readonly newSubIssueModel = signal<CreateIssueRequest>(
     this.createEmptyModel(),
   );
+
+  private readonly applyResolvedDefaultStatus = effect(() => {
+    const statusId = this.resolvedDefaultStatusId();
+    if (!statusId) return;
+
+    untracked(() => {
+      if (this.newSubIssueModel().statusId === '') {
+        this.newSubIssueModel.update((model) => ({ ...model, statusId }));
+      }
+    });
+  });
 
   readonly newSubIssueForm = form(
     this.newSubIssueModel,
@@ -123,7 +167,7 @@ export class NewSubIssuePopover {
       title: '',
       description: '',
       order: 'm',
-      statusId: this.defaultStatusId() ?? '',
+      statusId: this.resolvedDefaultStatusId() ?? '',
       priorityLevelId: null,
       assigneeId: null,
       startDate: null,

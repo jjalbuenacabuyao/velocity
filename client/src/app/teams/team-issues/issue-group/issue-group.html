@@ -1,5 +1,20 @@
 @if (isPending()) {
-  <div class="p-4 text-sm text-muted-foreground">Loading issues...</div>
+  <div class="grid gap-0.5 p-4">
+    @for (i of skeletonGroups; track i) {
+      <div class="flex items-center px-3 py-1.5 bg-gray-100 rounded-sm">
+        <hlm-skeleton class="h-4 w-32" />
+      </div>
+      <div class="grid gap-1 py-1 pl-3">
+        @for (j of skeletonItemsPerGroup; track j) {
+          <div class="flex items-center gap-2 px-3 py-1">
+            <hlm-skeleton class="size-4 rounded-sm shrink-0" />
+            <hlm-skeleton class="h-4 flex-1" />
+            <hlm-skeleton class="h-4 w-16 shrink-0" />
+          </div>
+        }
+      </div>
+    }
+  </div>
 } @else {
   <div
     ngAccordionGroup

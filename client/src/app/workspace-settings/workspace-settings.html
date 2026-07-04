@@ -1,6 +1,9 @@
 <div class="my-8 max-w-2xl mx-auto">
   @if (workspaceQuery.isPending()) {
-    Loading ...
+    <div class="grid gap-2 pl-4">
+      <hlm-skeleton class="h-4 w-16" />
+      <hlm-skeleton class="h-9 w-full max-w-sm" />
+    </div>
   }
 
   <div class="grid gap-10">

@@ -10,6 +10,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { matArrowDropDownOutline } from '@ng-icons/material-icons/outline';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
   PriorityLevelQuery,
@@ -54,6 +55,7 @@ type GroupOption = {
     AccordionTrigger,
     NgIcon,
     HlmButtonImports,
+    HlmSkeletonImports,
     IssueCard,
     NewIssueDialog,
   ],
@@ -140,6 +142,9 @@ export class Board {
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending(),
   );
+
+  protected readonly skeletonLanes = [0, 1, 2, 3];
+  protected readonly skeletonCards = [0, 1, 2];
 
   private getSubGroups(issues: Issue[]) {
     const { grouping, subGrouping } = this.settings();

@@ -1,7 +1,22 @@
 <div class="grid gap-4">
   <h2 class="font-medium text-lg pl-4">Statuses</h2>
   @if (statusQuery.isPending()) {
-    <!-- Loading -->
+    <div class="border p-4 rounded-md grid gap-2">
+      @for (i of skeletonGroups; track i) {
+        <div
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100"
+        >
+          <hlm-skeleton class="h-4 w-24" />
+        </div>
+        <ul class="grid gap-1">
+          @for (j of skeletonRows; track j) {
+            <li class="h-10 px-2 flex items-center">
+              <hlm-skeleton class="h-4 w-40" />
+            </li>
+          }
+        </ul>
+      }
+    </div>
   }
 
   @if (statuses() && !statusQuery.isPending()) {

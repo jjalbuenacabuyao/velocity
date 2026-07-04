@@ -34,6 +34,12 @@
     </h4>
   </div>
   <div class="flex shrink-0 items-center gap-0.5">
+    @if (hasSubIssues()) {
+      <vel-sub-issue-selection 
+        [issueId]="issue().id"
+        [subIssueCount]="issue().subIssueIds.length"
+      />
+    }
     <vel-assignee-selection
       [iconOnly]="true"
       [assigneeId]="issue().assigneeId"

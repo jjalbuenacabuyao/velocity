@@ -6,6 +6,7 @@ import {
 } from '@tanstack/angular-query-experimental';
 import { IssueTitleInput } from './issue-title-input/issue-title-input';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { storage } from '@signality/core/browser/storage';
 import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
 import { IssueMutation } from '../../libs/mutations';
@@ -24,6 +25,7 @@ import { params } from '@signality/core';
     SubIssues,
     IssueActivityFeed,
     IssueProperties,
+    HlmSkeletonImports,
   ],
   templateUrl: './issue.html',
   styleUrl: './issue.css',
@@ -48,6 +50,8 @@ export class Issue {
   }));
   readonly issue = this.issueQuery.data;
   readonly panelLayout = storage('velocity:issue-panel-layout', [70, 30]);
+
+  protected readonly skeletonPropertyRows = [0, 1, 2, 3, 4];
 
   readonly issueMutation = injectMutation(() => ({
     ...this.issueMutationService.update(this.workspaceId()!, this.issueId()!),

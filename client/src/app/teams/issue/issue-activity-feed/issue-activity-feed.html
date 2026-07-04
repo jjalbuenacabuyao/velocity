@@ -23,7 +23,14 @@
   </div>
 
   @if (issueActivitiesQuery.isPending()) {
-    <!-- Loading -->
+    <ul class="grid gap-4 pl-1">
+      @for (i of skeletonRows; track i) {
+        <li class="flex items-start gap-2">
+          <hlm-skeleton class="size-4 rounded-sm mt-0.5 shrink-0" />
+          <hlm-skeleton class="h-3.5 w-48" />
+        </li>
+      }
+    </ul>
   }
 
   @if (activities() && !issueActivitiesQuery.isPending()) {

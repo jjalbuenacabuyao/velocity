@@ -9,6 +9,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
   PriorityLevelQuery,
@@ -53,6 +54,7 @@ type GroupOption = {
     AccordionContent,
     NgIcon,
     HlmButtonImports,
+    HlmSkeletonImports,
     IssueRow,
     NewIssueDialog,
   ],
@@ -144,6 +146,9 @@ export class IssueGroup {
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending(),
   );
+
+  protected readonly skeletonGroups = [0, 1, 2];
+  protected readonly skeletonItemsPerGroup = [0, 1, 2];
 
   private groupIssues(
     issues: Issue[],

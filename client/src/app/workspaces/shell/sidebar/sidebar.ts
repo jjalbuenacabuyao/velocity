@@ -62,6 +62,9 @@ export class Sidebar {
 
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
+  readonly teamsLoading = input<boolean>(false);
+
+  protected readonly skeletonRows = [0, 1, 2];
 
   readonly workspaceQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMyWorkspaces(),

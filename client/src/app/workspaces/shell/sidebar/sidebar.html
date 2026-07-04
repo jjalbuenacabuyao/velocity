@@ -99,8 +99,15 @@
         </button>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
-            @for (team of teams(); track team.id) {
-              <hlm-collapsible
+            @if (teamsLoading()) {
+              @for (i of skeletonRows; track i) {
+                <li hlmSidebarMenuItem>
+                  <hlm-sidebar-menu-skeleton />
+                </li>
+              }
+            } @else {
+              @for (team of teams(); track team.id) {
+                <hlm-collapsible
                 #teamRla="routerLinkActive"
                 routerLinkActive
                 class="group/collapsible"
@@ -179,6 +186,7 @@
                   </ng-template>
                 </li>
               </hlm-collapsible>
+              }
             }
           </ul>
         </div>
