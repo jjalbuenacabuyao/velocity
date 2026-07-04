@@ -17,3 +17,65 @@ func GetSprintByID(ctx context.Context, id uuid.UUID) (models.Sprint, error) {
 
 	return s, nil
 }
+
+func GetSprintsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Sprint, error) {
+	s, err := gorm.G[models.Sprint](database.DB).Where("workspace_id = ?", wID).Order("created_at ASC").Find(ctx)
+	if err != nil {
+		return []models.Sprint{}, err
+	}
+
+	return s, nil
+}
+
+func CreateSprint(ctx context.Context, s models.Sprint) (models.Sprint, error) {
+	err := gorm.G[models.Sprint](database.DB).Create(ctx, &s)
+	if err != nil {
+		return models.Sprint{}, err
+	}
+
+	return s, nil
+}
+
+func UpdateSprint(ctx context.Context, sprintID uuid.UUID, updates map[string]any) (models.Sprint, error) {
+	result := database.DB.
+		WithContext(ctx).
+		Model(&models.Sprint{}).
+		Where("id = ?", sprintID).
+		Updates(updates)
+
+	if result.Error != nil {
+		return models.Sprint{}, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return models.Sprint{}, gorm.ErrRecordNotFound
+	}
+
+	s, err := GetSprintByID(ctx, sprintID)
+	if err != nil {
+		return models.Sprint{}, err
+	}
+
+	return s, nil
+}
+
+func DeleteSprint(ctx context.Context, sprintID uuid.UUID) error {
+	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		err := tx.Model(&models.Issue{}).
+			Where("sprint_id = ?", sprintID).
+			Update("sprint_id", nil).Error
+		if err != nil {
+			return err
+		}
+
+		result := tx.Delete(&models.Sprint{}, "id = ?", sprintID)
+		if result.Error != nil {
+			return result.Error
+		}
+
+		if result.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+
+		return nil
+	})
+}

@@ -129,6 +129,11 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.PATCH("/projects/:projectId", api.UpdateProject)
 	workspace.DELETE("/projects/:projectId", api.DeleteProject)
 
+	workspace.GET("/sprints", api.GetSprintsByWorkspaceID)
+	workspace.POST("/sprints", api.CreateSprint)
+	workspace.PATCH("/sprints/:sprintId", api.UpdateSprint)
+	workspace.DELETE("/sprints/:sprintId", api.DeleteSprint)
+
 	workspace.GET("/tags", api.GetTagsByWorkspaceID)
 	workspace.POST("/tags", api.CreateTag)
 	workspace.PATCH("/tags/:tagId", api.UpdateTag)
