@@ -8,14 +8,14 @@ import {
 } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
-import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { IssueFilterField } from '../../../types';
 import { injectIssueFilterOptions } from '../issue-filter-options';
 
 @Component({
   selector: 'vel-issue-filter-value-select',
-  imports: [NgIcon, HlmInputImports, HlmSkeletonImports],
+  imports: [NgIcon, HlmInputGroupImports, HlmSkeletonImports],
   templateUrl: './issue-filter-value-select.html',
   styleUrl: './issue-filter-value-select.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

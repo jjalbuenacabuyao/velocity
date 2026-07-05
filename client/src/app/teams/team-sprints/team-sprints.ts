@@ -16,6 +16,7 @@ import {
   SprintViewSettings,
 } from './team-sprints-view-settings/sprint-view-settings';
 import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
+import { IssueFilterAddButton } from '../../libs/ui/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
 import {
   IssueFilter,
   IssueFilterField,
@@ -26,6 +27,8 @@ import {
   decodeIssueFilters,
   encodeIssueFilters,
 } from '../../libs/utils';
+import { SprintViews } from './sprint-views/sprint-views';
+import { SprintViewPayload } from './sprint-views/sprint-view-payload';
 
 @Component({
   selector: 'vel-team-sprints',
@@ -33,7 +36,9 @@ import {
     HlmButtonImports,
     HlmIconImports,
     HlmInputGroupImports,
+    IssueFilterAddButton,
     IssueFilterBar,
+    SprintViews,
     NgIcon,
     NewSprintDialog,
     SprintGroup,
@@ -46,8 +51,11 @@ import {
 export class TeamSprints {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly queryParams =
-    queryParams<Partial<Record<IssueFilterField, string | string[]>>>();
+  private readonly queryParams = queryParams<
+    { savedView?: string | string[] } & Partial<
+      Record<IssueFilterField, string | string[]>
+    >
+  >();
 
   readonly viewSettings = storage<SprintViewSettings>(
     'velocity:sprint-view-settings',
@@ -60,6 +68,7 @@ export class TeamSprints {
   readonly search = signal('');
   readonly filters = signal<IssueFilter[]>([]);
   readonly filterFields = SPRINT_PAGE_FILTER_FIELDS;
+  readonly activeViewId = signal<string | null>(null);
 
   private readonly syncFiltersFromUrl = effect(() => {
     const urlFilters = decodeIssueFilters(
@@ -72,11 +81,31 @@ export class TeamSprints {
     }
   });
 
-  private readonly syncFiltersToUrl = effect(() => {
-    const encoded = encodeIssueFilters(this.filters());
-    const rawParams = untracked(this.queryParams);
-    const isInSync = Object.entries(encoded).every(([field, value]) => {
-      const raw = rawParams[field as IssueFilterField];
+  private readonly syncActiveViewFromUrl = effect(() => {
+    const raw = this.queryParams().savedView;
+    const savedView = (Array.isArray(raw) ? raw[0] : raw) ?? null;
+
+    if (savedView !== untracked(this.activeViewId)) {
+      this.activeViewId.set(savedView);
+    }
+  });
+
+  // Filters and the active saved view are written to the URL in one
+  // navigation: separate merge-navigations land one after the other, and
+  // the sync-from-URL effects would read the not-yet-updated params in
+  // between and revert freshly set state (e.g. switching views would
+  // require a second click).
+  private readonly syncStateToUrl = effect(() => {
+    const desired: Record<string, string | null> = {
+      ...encodeIssueFilters(this.filters()),
+      savedView: this.activeViewId(),
+    };
+
+    const rawParams = untracked(this.queryParams) as Partial<
+      Record<string, string | string[]>
+    >;
+    const isInSync = Object.entries(desired).every(([key, value]) => {
+      const raw = rawParams[key];
       const rawValue = Array.isArray(raw) ? raw[0] : raw;
       return (rawValue ?? null) === value;
     });
@@ -84,7 +113,7 @@ export class TeamSprints {
     if (!isInSync) {
       void this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: encoded,
+        queryParams: desired,
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -93,5 +122,10 @@ export class TeamSprints {
 
   updateSearch(value: string) {
     this.search.set(value);
+  }
+
+  applyView(payload: SprintViewPayload) {
+    this.filters.set(payload.filters);
+    this.viewSettings.set(payload.settings);
   }
 }

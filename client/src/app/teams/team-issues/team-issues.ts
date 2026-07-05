@@ -1,6 +1,6 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { queryParams, title } from '@signality/core';
+import { params, queryParams, title } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
@@ -18,12 +18,17 @@ import {
   normalizeIssueViewSettings,
 } from './team-issues-view-settings/issue-view-settings';
 import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
+import { IssueFilterAddButton } from '../../libs/ui/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
+import { IssueViews } from './issue-views/issue-views';
+import { IssueViewPayload } from './issue-views/issue-view-payload';
 import { IssueFilter, IssueFilterField } from '../../libs/types';
 import {
   areIssueFiltersEqual,
   decodeIssueFilters,
   encodeIssueFilters,
 } from '../../libs/utils';
+import { CurrentUserQuery } from '../../libs/queries';
+import { injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-team-issues',
@@ -35,7 +40,9 @@ import {
     HlmButtonImports,
     HlmIconImports,
     HlmInputGroupImports,
+    IssueFilterAddButton,
     IssueFilterBar,
+    IssueViews,
     NgIcon,
   ],
   templateUrl: './team-issues.html',
@@ -46,9 +53,11 @@ import {
 export class TeamIssues {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private pageTitle = title();
-  private readonly queryParams = queryParams<
-    { view?: string | string[] } & Partial<
+  private readonly meQuery = inject(CurrentUserQuery);
+  private readonly pageTitle = title();
+  private readonly routeParams = params<{ workspaceId: string; teamId: string }>();
+  private readonly routeQueryParams = queryParams<
+    { view?: string | string[]; savedView?: string | string[] } & Partial<
       Record<IssueFilterField, string | string[]>
     >
   >();
@@ -61,22 +70,60 @@ export class TeamIssues {
     },
   );
 
+  private readonly myTeamsQuery = injectQuery(() => ({
+    ...this.meQuery.getMyTeams(this.routeParams().workspaceId),
+    enabled: this.routeParams().workspaceId !== undefined && this.routeParams().workspaceId !== null
+  }));
+  private readonly myTeams = this.myTeamsQuery.data;
+  private readonly syncPageTitle = effect(() => {
+    const teamId = this.routeParams().teamId;
+
+    if (this.myTeamsQuery.isPending() || !this.myTeams() || !teamId) return;
+    const team = this.myTeams()!.find(t => t.id === teamId);
+
+    if (!team) return;
+
+    this.pageTitle.set(`${team.teamCode} | Issues`)
+  });
+
   readonly search = signal('');
   readonly filters = signal<IssueFilter[]>([]);
+  readonly activeViewId = signal<string | null>(null);
+
+  private readonly syncActiveViewFromUrl = effect(() => {
+    const raw = this.routeQueryParams().savedView;
+    const savedView = (Array.isArray(raw) ? raw[0] : raw) ?? null;
+
+    if (savedView !== untracked(this.activeViewId)) {
+      this.activeViewId.set(savedView);
+    }
+  });
 
   private readonly syncFiltersFromUrl = effect(() => {
-    const urlFilters = decodeIssueFilters(this.queryParams());
+    const urlFilters = decodeIssueFilters(this.routeQueryParams());
 
     if (!areIssueFiltersEqual(urlFilters, untracked(this.filters))) {
       this.filters.set(urlFilters);
     }
   });
 
-  private readonly syncFiltersToUrl = effect(() => {
-    const encoded = encodeIssueFilters(this.filters());
-    const rawParams = untracked(this.queryParams);
-    const isInSync = Object.entries(encoded).every(([field, value]) => {
-      const raw = rawParams[field as IssueFilterField];
+  // Filters, view mode, and the active saved view must be written to the
+  // URL in one navigation: separate merge-navigations land one after the
+  // other, and the sync-from-URL effects would read the not-yet-updated
+  // params in between and revert freshly set state (e.g. switching views
+  // required a second click).
+  private readonly syncStateToUrl = effect(() => {
+    const desired: Record<string, string | null> = {
+      ...encodeIssueFilters(this.filters()),
+      view: this.viewSettings().viewMode,
+      savedView: this.activeViewId(),
+    };
+
+    const rawParams = untracked(this.routeQueryParams) as Partial<
+      Record<string, string | string[]>
+    >;
+    const isInSync = Object.entries(desired).every(([key, value]) => {
+      const raw = rawParams[key];
       const rawValue = Array.isArray(raw) ? raw[0] : raw;
       return (rawValue ?? null) === value;
     });
@@ -84,7 +131,7 @@ export class TeamIssues {
     if (!isInSync) {
       void this.router.navigate([], {
         relativeTo: this.route,
-        queryParams: encoded,
+        queryParams: desired,
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -105,24 +152,15 @@ export class TeamIssues {
         });
       }
     });
-
-    effect(() => {
-      const viewMode = this.viewSettings().viewMode;
-      const rawView = untracked(() => this.rawViewQueryParam());
-
-      if (rawView !== viewMode) {
-        void this.router.navigate([], {
-          relativeTo: this.route,
-          queryParams: { view: viewMode },
-          queryParamsHandling: 'merge',
-          replaceUrl: true,
-        });
-      }
-    });
   }
 
   updateSearch(value: string) {
     this.search.set(value);
+  }
+
+  applyView(payload: IssueViewPayload) {
+    this.filters.set(payload.filters);
+    this.viewSettings.set(payload.settings);
   }
 
   private viewModeFromQueryParam() {
@@ -130,7 +168,7 @@ export class TeamIssues {
   }
 
   private rawViewQueryParam() {
-    const view = this.queryParams().view;
+    const view = this.routeQueryParams().view;
 
     return Array.isArray(view) ? view[0] : view;
   }

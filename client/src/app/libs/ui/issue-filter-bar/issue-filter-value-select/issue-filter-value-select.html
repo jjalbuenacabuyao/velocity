@@ -1,12 +1,15 @@
 <div class="flex w-56 flex-col">
-  <input
-    hlmInput
-    type="text"
-    class="h-8 rounded-b-none border-0 border-b focus-visible:ring-0"
-    placeholder="Search"
-    [value]="search()"
-    (input)="updateSearch($event)"
-  />
+  <hlm-input-group
+    class="border-input has-[[data-slot=input-group-control]:focus-visible]:border-input m-1 mt-2 mb-0 h-8 w-auto shadow-none has-[[data-slot=input-group-control]:focus-visible]:ring-0"
+  >
+    <input
+      hlmInputGroupInput
+      type="text"
+      placeholder="Search"
+      [value]="search()"
+      (input)="updateSearch($event)"
+    />
+  </hlm-input-group>
   <div class="max-h-64 overflow-y-auto p-1">
     @if (isPending()) {
       <div class="flex flex-col gap-1 p-1">

@@ -8,3 +8,4 @@ export * from './priority-level-mutation';
 export * from './tag-mutation';
 export * from './project-mutation';
 export * from './sprint-mutation';
+export * from './view-mutation';

@@ -1,21 +1,28 @@
 <div class="flex shrink-0 items-center justify-between gap-3 px-4 py-2">
-  <hlm-input-group class="w-64">
-    <hlm-input-group-addon>
-      <ng-icon
-        hlm
-        size="sm"
-        name="lucideSearch"
+  <vel-issue-views
+    class="min-w-0"
+    [settings]="viewSettings()"
+    [filters]="filters()"
+    [(activeViewId)]="activeViewId"
+    (applyView)="applyView($event)"
+  />
+  <div class="flex shrink-0 items-center gap-2">
+    <hlm-input-group class="w-64">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search issues"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
       />
-    </hlm-input-group-addon>
-    <input
-      hlmInputGroupInput
-      type="text"
-      placeholder="Search issues"
-      [value]="search()"
-      (input)="updateSearch($any($event.target).value)"
-    />
-  </hlm-input-group>
-  <div class="flex items-center gap-2">
+    </hlm-input-group>
     <button
       hlmBtn
       type="button"
@@ -30,13 +37,16 @@
       />
       <span>New issue</span>
     </button>
+    <vel-issue-filter-add-button [(filters)]="filters" />
     <vel-team-issues-view-settings [(settings)]="viewSettings" />
   </div>
 </div>
-<vel-issue-filter-bar
-  class="block shrink-0 px-4 pb-2"
-  [(filters)]="filters"
-/>
+@if (filters().length > 0) {
+  <vel-issue-filter-bar
+    class="block shrink-0 px-4 pb-2"
+    [(filters)]="filters"
+  />
+}
 @if (viewSettings().viewMode === 'kanban') {
   <vel-board
     class="min-h-0 flex-1"

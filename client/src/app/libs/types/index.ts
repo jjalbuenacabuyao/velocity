@@ -12,3 +12,4 @@ export * from './team';
 export * from './user';
 export * from './workspace';
 export * from './sprint';
+export * from './view';

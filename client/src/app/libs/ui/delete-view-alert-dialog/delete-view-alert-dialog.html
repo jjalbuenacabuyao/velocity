@@ -1,0 +1,30 @@
+<hlm-alert-dialog>
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-72!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Delete view?</h2>
+      <p hlmAlertDialogDescription>
+        "{{ view().name }}" will be deleted. This action cannot be undone.
+        Issues are not affected.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="confirm(); ctx.close()"
+      >
+        Delete
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

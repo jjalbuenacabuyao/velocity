@@ -10,6 +10,7 @@ import {
   decodeIssueFilters,
   encodeIssueFilters,
   filterIssues,
+  normalizeIssueFilters,
 } from './issue-filter';
 
 function createIssue(overrides: Partial<Issue> = {}): Issue {
@@ -153,6 +154,50 @@ describe('areIssueFiltersEqual', () => {
         { field: 'status', operator: 'is', values: ['a', 'b'] },
       ]),
     ).toBe(false);
+  });
+});
+
+describe('normalizeIssueFilters', () => {
+  it('returns empty for non-arrays', () => {
+    expect(normalizeIssueFilters(undefined)).toEqual([]);
+    expect(normalizeIssueFilters('x')).toEqual([]);
+  });
+
+  it('drops unknown fields and coerces bad operators', () => {
+    const result = normalizeIssueFilters([
+      { field: 'bogus', operator: 'is', values: ['a'] },
+      { field: 'status', operator: 'between', values: ['a'] },
+    ]);
+
+    expect(result).toEqual([
+      { field: 'status', operator: 'is', values: ['a'] },
+    ]);
+  });
+
+  it('dedupes values, drops non-strings, and keeps one filter per field', () => {
+    const result = normalizeIssueFilters([
+      { field: 'tag', operator: 'isNot', values: ['t1', 't1', 7, ''] },
+      { field: 'tag', operator: 'is', values: ['t2'] },
+    ]);
+
+    expect(result).toEqual([
+      { field: 'tag', operator: 'isNot', values: ['t1'] },
+    ]);
+  });
+
+  it('drops filters without usable values', () => {
+    expect(
+      normalizeIssueFilters([{ field: 'status', operator: 'is', values: [] }]),
+    ).toEqual([]);
+  });
+
+  it('drops disallowed fields', () => {
+    const result = normalizeIssueFilters(
+      [{ field: 'sprint', operator: 'is', values: ['a'] }],
+      SPRINT_PAGE_FILTER_FIELDS,
+    );
+
+    expect(result).toEqual([]);
   });
 });
 

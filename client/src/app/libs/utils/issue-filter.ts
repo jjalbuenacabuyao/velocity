@@ -135,6 +135,45 @@ export function areIssueFiltersEqual(
   });
 }
 
+export function normalizeIssueFilters(
+  value: unknown,
+  allowedFields: readonly IssueFilterField[] = ISSUE_FILTER_FIELDS,
+): IssueFilter[] {
+  if (!Array.isArray(value)) return [];
+
+  const filters: IssueFilter[] = [];
+
+  for (const field of ISSUE_FILTER_FIELDS) {
+    if (!allowedFields.includes(field)) continue;
+
+    const candidate = value.find(
+      (entry): entry is Partial<Record<keyof IssueFilter, unknown>> =>
+        !!entry &&
+        typeof entry === 'object' &&
+        Reflect.get(entry, 'field') === field,
+    );
+    if (!candidate) continue;
+
+    const values = Array.isArray(candidate.values)
+      ? [
+          ...new Set(
+            candidate.values.filter(
+              (id): id is string => typeof id === 'string' && id !== '',
+            ),
+          ),
+        ]
+      : [];
+    if (values.length === 0) continue;
+
+    const operator: IssueFilterOperator =
+      candidate.operator === 'isNot' ? 'isNot' : 'is';
+
+    filters.push({ field, operator, values });
+  }
+
+  return filters;
+}
+
 export function filterIssues(
   issues: Issue[],
   filters: IssueFilter[],
