@@ -90,6 +90,7 @@ func registerPrivateRoutes(rg *gin.RouterGroup) {
 
 func registerMeRoutes(rg *gin.RouterGroup) {
 	rg.GET("", api.GetCurrentUser)
+	rg.PATCH("", api.UpdateCurrentUser)
 	rg.GET("/workspaces", api.GetCurrentUserWorkspaces)
 	rg.GET("/teams", api.GetTeamsByWorkspaceAndUserID)
 }

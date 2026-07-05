@@ -99,3 +99,25 @@ func CreateUser(ctx context.Context, user models.User) (models.User, error) {
 
 	return user, nil
 }
+
+func UpdateUser(ctx context.Context, userID uuid.UUID, updates map[string]any) (models.User, error) {
+	result := database.DB.
+		WithContext(ctx).
+		Model(&models.User{}).
+		Where("id = ?", userID).
+		Updates(updates)
+
+	if result.Error != nil {
+		return models.User{}, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return models.User{}, gorm.ErrRecordNotFound
+	}
+
+	user, err := GetUserByID(ctx, userID)
+	if err != nil {
+		return models.User{}, err
+	}
+
+	return user, nil
+}
