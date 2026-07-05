@@ -18,5 +18,6 @@ func runMigration(db *gorm.DB) error {
 		&models.Team{},
 		&models.Issue{},
 		&models.Activity{},
+		&models.Comment{},
 	)
 }
