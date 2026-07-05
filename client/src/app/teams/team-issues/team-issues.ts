@@ -17,6 +17,13 @@ import {
   IssueViewSettings,
   normalizeIssueViewSettings,
 } from './team-issues-view-settings/issue-view-settings';
+import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
+import { IssueFilter, IssueFilterField } from '../../libs/types';
+import {
+  areIssueFiltersEqual,
+  decodeIssueFilters,
+  encodeIssueFilters,
+} from '../../libs/utils';
 
 @Component({
   selector: 'vel-team-issues',
@@ -28,6 +35,7 @@ import {
     HlmButtonImports,
     HlmIconImports,
     HlmInputGroupImports,
+    IssueFilterBar,
     NgIcon,
   ],
   templateUrl: './team-issues.html',
@@ -39,7 +47,11 @@ export class TeamIssues {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private pageTitle = title();
-  private readonly queryParams = queryParams<{ view?: string | string[] }>();
+  private readonly queryParams = queryParams<
+    { view?: string | string[] } & Partial<
+      Record<IssueFilterField, string | string[]>
+    >
+  >();
 
   readonly viewSettings = storage<IssueViewSettings>(
     'velocity:issue-view-settings',
@@ -50,6 +62,34 @@ export class TeamIssues {
   );
 
   readonly search = signal('');
+  readonly filters = signal<IssueFilter[]>([]);
+
+  private readonly syncFiltersFromUrl = effect(() => {
+    const urlFilters = decodeIssueFilters(this.queryParams());
+
+    if (!areIssueFiltersEqual(urlFilters, untracked(this.filters))) {
+      this.filters.set(urlFilters);
+    }
+  });
+
+  private readonly syncFiltersToUrl = effect(() => {
+    const encoded = encodeIssueFilters(this.filters());
+    const rawParams = untracked(this.queryParams);
+    const isInSync = Object.entries(encoded).every(([field, value]) => {
+      const raw = rawParams[field as IssueFilterField];
+      const rawValue = Array.isArray(raw) ? raw[0] : raw;
+      return (rawValue ?? null) === value;
+    });
+
+    if (!isInSync) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: encoded,
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+  });
 
   constructor() {
     this.viewSettings.set(this.viewSettings());

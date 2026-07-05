@@ -1,9 +1,11 @@
-import { Component, signal } from '@angular/core';
+import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { NewSprintDialog } from './new-sprint-dialog/new-sprint-dialog';
 import { SprintGroup } from './sprint-group/sprint-group';
@@ -13,6 +15,17 @@ import {
   normalizeSprintViewSettings,
   SprintViewSettings,
 } from './team-sprints-view-settings/sprint-view-settings';
+import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
+import {
+  IssueFilter,
+  IssueFilterField,
+  SPRINT_PAGE_FILTER_FIELDS,
+} from '../../libs/types';
+import {
+  areIssueFiltersEqual,
+  decodeIssueFilters,
+  encodeIssueFilters,
+} from '../../libs/utils';
 
 @Component({
   selector: 'vel-team-sprints',
@@ -20,6 +33,7 @@ import {
     HlmButtonImports,
     HlmIconImports,
     HlmInputGroupImports,
+    IssueFilterBar,
     NgIcon,
     NewSprintDialog,
     SprintGroup,
@@ -30,6 +44,11 @@ import {
   providers: [provideIcons({ lucidePlus, lucideSearch })],
 })
 export class TeamSprints {
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly queryParams =
+    queryParams<Partial<Record<IssueFilterField, string | string[]>>>();
+
   readonly viewSettings = storage<SprintViewSettings>(
     'velocity:sprint-view-settings',
     DEFAULT_SPRINT_VIEW_SETTINGS,
@@ -39,6 +58,38 @@ export class TeamSprints {
   );
 
   readonly search = signal('');
+  readonly filters = signal<IssueFilter[]>([]);
+  readonly filterFields = SPRINT_PAGE_FILTER_FIELDS;
+
+  private readonly syncFiltersFromUrl = effect(() => {
+    const urlFilters = decodeIssueFilters(
+      this.queryParams(),
+      SPRINT_PAGE_FILTER_FIELDS,
+    );
+
+    if (!areIssueFiltersEqual(urlFilters, untracked(this.filters))) {
+      this.filters.set(urlFilters);
+    }
+  });
+
+  private readonly syncFiltersToUrl = effect(() => {
+    const encoded = encodeIssueFilters(this.filters());
+    const rawParams = untracked(this.queryParams);
+    const isInSync = Object.entries(encoded).every(([field, value]) => {
+      const raw = rawParams[field as IssueFilterField];
+      const rawValue = Array.isArray(raw) ? raw[0] : raw;
+      return (rawValue ?? null) === value;
+    });
+
+    if (!isInSync) {
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: encoded,
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
+  });
 
   updateSearch(value: string) {
     this.search.set(value);

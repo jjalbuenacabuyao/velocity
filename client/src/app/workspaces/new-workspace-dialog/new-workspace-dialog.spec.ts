@@ -24,17 +24,26 @@ describe('NewWorkspaceDialog', () => {
   it('keeps the form invalid until the workspace name has at least 3 non-whitespace characters', () => {
     expect(component.workspaceForm().invalid()).toBe(true);
 
-    component.workspaceModel.set({ workspaceName: 'ab' });
+    component.workspaceModel.set({
+      workspaceName: 'ab',
+      description: 'A description',
+    });
     expect(component.workspaceForm.workspaceName().invalid()).toBe(true);
     expect(component.workspaceForm().invalid()).toBe(true);
 
-    component.workspaceModel.set({ workspaceName: 'abc' });
+    component.workspaceModel.set({
+      workspaceName: 'abc',
+      description: 'A description',
+    });
     expect(component.workspaceForm.workspaceName().valid()).toBe(true);
     expect(component.workspaceForm().valid()).toBe(true);
   });
 
   it('reports the custom whitespace validation error', () => {
-    component.workspaceModel.set({ workspaceName: '   ' });
+    component.workspaceModel.set({
+      workspaceName: '   ',
+      description: 'A description',
+    });
 
     expect(component.workspaceForm.workspaceName().errors()).toEqual(
       expect.arrayContaining([

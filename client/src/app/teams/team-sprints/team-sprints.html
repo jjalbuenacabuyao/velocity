@@ -33,9 +33,15 @@
     <vel-team-sprints-view-settings [(settings)]="viewSettings" />
   </div>
 </div>
+<vel-issue-filter-bar
+  class="block shrink-0 px-4 pb-2"
+  [fields]="filterFields"
+  [(filters)]="filters"
+/>
 <vel-sprint-group
   [settings]="viewSettings()"
   [search]="search()"
+  [filters]="filters()"
 />
 
 <vel-new-sprint-dialog #newSprintDialog />

@@ -1,0 +1,63 @@
+<div class="flex flex-wrap items-center gap-2 h-11">
+  @for (filter of filters(); track filter.field) {
+    <vel-issue-filter-chip
+      [filter]="filter"
+      (filterChange)="updateFilter($index, $event)"
+      (remove)="removeFilter($index)"
+    />
+  }
+  @if (availableFields().length > 0) {
+    <hlm-popover
+      sideOffset="4"
+      align="start"
+      class="contents"
+      (closed)="commitPendingFilter()"
+    >
+      <button
+        hlmBtn
+        hlmPopoverTrigger
+        type="button"
+        variant="ghost"
+        [size]="filters().length === 0 ? 'default' : 'icon-sm'"
+      >
+        @if (filters().length === 0) {
+          <ng-icon name="lucideListFilter" />
+        } @else {
+          <ng-icon name="lucidePlus" />
+        }
+        <span [class]="{
+          'sr-only': filters().length > 0,
+          'inline': filters().length === 0
+        }">Filter</span>
+      </button>
+      <hlm-popover-content
+        *hlmPopoverPortal
+        class="w-auto p-0"
+      >
+        @if (pendingField(); as field) {
+          <vel-issue-filter-value-select
+            [field]="field"
+            [values]="pendingValues()"
+            (valuesChange)="pendingValues.set($event)"
+          />
+        } @else {
+          <div class="flex w-56 flex-col p-1">
+            @for (field of availableFields(); track field) {
+              <button
+                type="button"
+                class="hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5"
+                (click)="pendingField.set(field)"
+              >
+                <ng-icon
+                  class="text-muted-foreground"
+                  [svg]="fieldMeta[field].icon"
+                />
+                <span>{{ fieldMeta[field].label }}</span>
+              </button>
+            }
+          </div>
+        }
+      </hlm-popover-content>
+    </hlm-popover>
+  }
+</div>

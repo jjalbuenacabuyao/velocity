@@ -33,17 +33,23 @@
     <vel-team-issues-view-settings [(settings)]="viewSettings" />
   </div>
 </div>
+<vel-issue-filter-bar
+  class="block shrink-0 px-4 pb-2"
+  [(filters)]="filters"
+/>
 @if (viewSettings().viewMode === 'kanban') {
   <vel-board
     class="min-h-0 flex-1"
     [settings]="viewSettings()"
     [search]="search()"
+    [filters]="filters()"
   />
 } @else {
   <vel-issue-group
     class="min-h-0 flex-1"
     [settings]="viewSettings()"
     [search]="search()"
+    [filters]="filters()"
   />
 }
 

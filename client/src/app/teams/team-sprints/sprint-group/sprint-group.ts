@@ -18,7 +18,15 @@ import {
   StatusQuery,
   UserQuery,
 } from '../../../libs/queries';
-import { Issue, PriorityLevel, Sprint, Status, User } from '../../../libs/types';
+import {
+  Issue,
+  IssueFilter,
+  PriorityLevel,
+  Sprint,
+  Status,
+  User,
+} from '../../../libs/types';
+import { filterIssues } from '../../../libs/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueRow } from '../../team-issues/issue-row/issue-row';
 import { IssueGroupingOptionValue } from '../../team-issues/team-issues-view-settings/issue-view-settings';
@@ -81,6 +89,7 @@ type SprintGroupItem = {
 export class SprintGroup {
   readonly settings = input<SprintViewSettings>(DEFAULT_SPRINT_VIEW_SETTINGS);
   readonly search = input<string>('');
+  readonly filters = input<IssueFilter[]>([]);
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -131,9 +140,11 @@ export class SprintGroup {
   readonly sprints = this.sprintQuery.data;
 
   readonly sprintGroups = computed<SprintGroupItem[]>(() => {
-    const issues = this.teamIssues();
+    const teamIssues = this.teamIssues();
     const sprints = this.sprints();
-    if (!issues || !sprints) return [];
+    if (!teamIssues || !sprints) return [];
+
+    const issues = filterIssues(teamIssues, this.filters());
 
     const orderedSprints = this.sortSprints(sprints);
     const sprintIds = new Set(orderedSprints.map((sprint) => sprint.id));

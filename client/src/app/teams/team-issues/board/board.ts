@@ -17,7 +17,14 @@ import {
   StatusQuery,
   UserQuery,
 } from '../../../libs/queries';
-import { Issue, PriorityLevel, Status, User } from '../../../libs/types';
+import {
+  Issue,
+  IssueFilter,
+  PriorityLevel,
+  Status,
+  User,
+} from '../../../libs/types';
+import { filterIssues } from '../../../libs/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueCard } from '../issue-card/issue-card';
 import {
@@ -66,6 +73,7 @@ type GroupOption = {
 export class Board {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
+  readonly filters = input<IssueFilter[]>([]);
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -109,8 +117,10 @@ export class Board {
   readonly teamIssues = this.issueQuery.data;
 
   readonly lanes = computed(() => {
-    const rawIssues = this.teamIssues();
-    if (!rawIssues) return [];
+    const teamIssues = this.teamIssues();
+    if (!teamIssues) return [];
+
+    const rawIssues = filterIssues(teamIssues, this.filters());
 
     const searchTerm = this.search().trim().toLowerCase();
     const issues =

@@ -1,0 +1,47 @@
+<div
+  class="border-border bg-background inline-flex h-7 items-stretch overflow-hidden rounded-md border text-xs"
+>
+  <span class="text-muted-foreground flex items-center gap-1.5 px-2">
+    <ng-icon [svg]="meta().icon" />
+    {{ meta().label }}
+  </span>
+  <button
+    type="button"
+    class="text-muted-foreground hover:bg-accent hover:text-accent-foreground border-l px-2"
+    (click)="toggleOperator()"
+  >
+    {{ operatorLabel() }}
+  </button>
+  <hlm-popover
+    sideOffset="4"
+    align="start"
+    class="contents"
+    (closed)="commitOnClose()"
+  >
+    <button
+      hlmPopoverTrigger
+      type="button"
+      class="hover:bg-accent hover:text-accent-foreground flex items-center border-l px-2"
+    >
+      {{ valueSummary() }}
+    </button>
+    <hlm-popover-content
+      *hlmPopoverPortal
+      class="w-auto p-0"
+    >
+      <vel-issue-filter-value-select
+        [field]="field()"
+        [values]="selectedValues()"
+        (valuesChange)="updateValues($event)"
+      />
+    </hlm-popover-content>
+  </hlm-popover>
+  <button
+    type="button"
+    class="text-muted-foreground hover:bg-accent hover:text-accent-foreground flex items-center border-l px-1.5"
+    (click)="remove.emit()"
+  >
+    <ng-icon [svg]="closeIcon" />
+    <span class="sr-only">Remove filter</span>
+  </button>
+</div>
