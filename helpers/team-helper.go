@@ -17,7 +17,7 @@ func ValidateTeamExistence (c context.Context, id string) (models.Team, error) {
 
   t, err := repo.GetTeamByID(c, uuid)
   if err != nil {
-    return models.Team{}, nil
+    return models.Team{}, err
   }
 
   return t, nil
