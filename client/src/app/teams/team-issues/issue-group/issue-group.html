@@ -1,7 +1,7 @@
 @if (isPending()) {
   <div class="h-full grid content-start gap-0.5 overflow-y-auto p-4">
     @for (i of skeletonGroups; track i) {
-      <div class="flex items-center px-3 py-1.5 bg-gray-100 rounded-sm">
+      <div class="flex items-center px-3 py-1.5 bg-foreground/10 rounded-sm">
         <hlm-skeleton class="h-4 w-32" />
       </div>
       <div class="grid gap-1 py-1 pl-3">
@@ -23,7 +23,7 @@
   >
     @for (group of issueGroups(); track group.grouping + ':' + group.id) {
       <div
-        class="flex items-center px-3 py-1.5 bg-gray-100 hover:bg-gray-200 rounded-sm cursor-pointer"
+        class="flex items-center px-3 py-1.5 bg-foreground/10 hover:bg-foreground/15 rounded-sm cursor-pointer"
       >
         <h3
           #trigger="ngAccordionTrigger"
@@ -47,7 +47,7 @@
         <button
           hlmBtn
           size="icon-xs"
-          class="hover:bg-gray-300"
+          class="hover:bg-foreground/20"
           type="button"
           [variant]="'ghost'"
           (click)="newIssueDialog.open()"
@@ -72,7 +72,7 @@
                 track subGroup.grouping + ':' + subGroup.id
               ) {
                 <div
-                  class="flex items-center px-3 py-1.5 bg-gray-50 hover:bg-gray-100 rounded-sm cursor-pointer"
+                  class="flex items-center px-3 py-1.5 bg-foreground/5 hover:bg-foreground/10 rounded-sm cursor-pointer"
                 >
                   <h4
                     #subTrigger="ngAccordionTrigger"
@@ -96,7 +96,7 @@
                   <button
                     hlmBtn
                     size="icon-xs"
-                    class="hover:bg-gray-200"
+                    class="hover:bg-foreground/15"
                     type="button"
                     [variant]="'ghost'"
                     (click)="newSubIssueDialog.open()"

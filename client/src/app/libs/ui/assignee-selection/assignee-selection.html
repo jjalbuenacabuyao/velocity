@@ -34,10 +34,7 @@
         let-value
         hlmComboboxValueTemplate
       >
-        <ng-icon
-          class="text-muted-foreground text-lg"
-          [svg]="noAssigneeIcon"
-        />
+        <vel-user-avatar [user]="value" />
         @if (!iconOnly()) {
           <div class="flex items-center gap-1">
             <span class="text-xs">{{
@@ -67,6 +64,7 @@
         </hlm-combobox-item>
         @for (member of members(); track member.id) {
           <hlm-combobox-item [value]="member">
+            <vel-user-avatar [user]="member" />
             <span>{{ `${member.firstName} ${member.lastName}` }}</span>
           </hlm-combobox-item>
         }

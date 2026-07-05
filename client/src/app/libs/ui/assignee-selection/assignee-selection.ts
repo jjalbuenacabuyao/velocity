@@ -21,6 +21,7 @@ import { lucideUserCircle } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
+import { UserAvatar } from '../user-avatar/user-avatar';
 
 @Component({
   selector: 'vel-assignee-selection',
@@ -30,6 +31,7 @@ import { params } from '@signality/core';
     HlmFieldImports,
     NgIcon,
     HlmTooltipImports,
+    UserAvatar,
   ],
   templateUrl: './assignee-selection.html',
   styleUrl: './assignee-selection.css',

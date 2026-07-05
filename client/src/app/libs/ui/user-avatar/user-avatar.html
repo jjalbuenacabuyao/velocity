@@ -1,6 +1,17 @@
-<span
-  class="user-avatar"
-  [class.user-avatar--md]="size() === 'md'"
-  [style.--avatar-hue]="hue()"
-  >{{ initials() }}</span
->
+@if (user().thumbnail; as thumbnail) {
+  <img
+    class="user-avatar"
+    alt=""
+    [class.user-avatar--md]="size() === 'md'"
+    [class.user-avatar--lg]="size() === 'lg'"
+    [src]="thumbnail"
+  />
+} @else {
+  <span
+    class="user-avatar"
+    [class.user-avatar--md]="size() === 'md'"
+    [class.user-avatar--lg]="size() === 'lg'"
+    [style.--avatar-hue]="hue()"
+    >{{ initials() }}</span
+  >
+}

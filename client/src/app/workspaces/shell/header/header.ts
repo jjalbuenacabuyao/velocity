@@ -7,12 +7,16 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
 import { Issue, Team, Workspace } from '../../../libs/types';
 import { params } from '@signality/core';
+import { ThemeStore } from '../../../libs/ui/theme/theme';
 
 type Breadcrumb = {
   label: string;
@@ -21,13 +25,27 @@ type Breadcrumb = {
 
 @Component({
   selector: 'vel-header',
-  imports: [HlmSidebarImports, HlmSeparatorImports, HlmBreadcrumbImports],
+  imports: [
+    HlmSidebarImports,
+    HlmSeparatorImports,
+    HlmBreadcrumbImports,
+    HlmButtonImports,
+    NgIcon,
+  ],
   templateUrl: './header.html',
   styleUrl: './header.css',
+  providers: [provideIcons({ lucideMoon, lucideSun })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {
   private router = inject(Router);
+  private readonly themeStore = inject(ThemeStore);
+
+  protected readonly isDark = computed(() => this.themeStore.theme() === 'dark');
+
+  protected toggleTheme() {
+    this.themeStore.theme.set(this.isDark() ? 'light' : 'dark');
+  }
 
   private routeParams = params<{ teamId: string }>();
   private readonly teamId = computed(() => this.routeParams().teamId);

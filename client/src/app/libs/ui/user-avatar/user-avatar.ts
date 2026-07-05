@@ -11,10 +11,17 @@ import {
   templateUrl: './user-avatar.html',
   styleUrl: './user-avatar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    class: 'flex items-center justify-content-center h-fit'
+  },
 })
 export class UserAvatar {
-  readonly user = input.required<{ firstName: string; lastName: string }>();
-  readonly size = input<'sm' | 'md'>('sm');
+  readonly user = input.required<{
+    firstName: string;
+    lastName: string;
+    thumbnail?: string | null;
+  }>();
+  readonly size = input<'sm' | 'md' | 'lg'>('sm');
 
   protected readonly initials = computed(() => {
     const { firstName, lastName } = this.user();

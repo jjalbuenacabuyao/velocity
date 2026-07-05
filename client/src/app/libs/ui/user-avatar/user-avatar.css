@@ -10,11 +10,18 @@
   color: oklch(0.98 0 0);
   font-size: 0.5625rem;
   font-weight: 600;
-  line-height: 1;
+  line-height: 0;
+  object-fit: cover;
 }
 
 .user-avatar--md {
   width: 1.5rem;
   height: 1.5rem;
   font-size: 0.625rem;
+}
+
+.user-avatar--lg {
+  width: 10rem;
+  height: 10rem;
+  font-size: 3rem;
 }

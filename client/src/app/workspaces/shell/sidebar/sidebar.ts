@@ -27,6 +27,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamDialog } from '../../new-team-dialog/new-team-dialog';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
+import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
+import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
 
 @Component({
   selector: 'vel-sidebar',
@@ -41,6 +43,8 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
     HlmTooltipImports,
     HlmCollapsibleImports,
     RouterLinkActive,
+    UserAvatar,
+    ChangeThumbnailDialog,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
@@ -70,6 +74,11 @@ export class Sidebar {
     ...this.currentUserQuery.getMyWorkspaces(),
   }));
   readonly workspaces = this.workspaceQuery.data;
+
+  readonly meQuery = injectQuery(() => ({
+    ...this.currentUserQuery.getMe(),
+  }));
+  readonly me = this.meQuery.data;
 
   readonly mainLinks = [
     {

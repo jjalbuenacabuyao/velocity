@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { Team, User, Workspace } from '../types';
+import { Team, UpdateCurrentUserRequest, User, Workspace } from '../types';
 
 @Service()
 export class CurrentUserRepo {
@@ -9,6 +9,10 @@ export class CurrentUserRepo {
 
   getMe() {
     return lastValueFrom(this.http.get<User>('/api/me'));
+  }
+
+  updateMe(req: UpdateCurrentUserRequest) {
+    return lastValueFrom(this.http.patch<User>('/api/me', req));
   }
 
   getMyWorkspaces() {

@@ -13,6 +13,13 @@
       type="image/x-icon"
       href="favicon.ico"
     />
+    <script>
+      try {
+        if (localStorage.getItem('velocity:theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch {}
+    </script>
     <link
       rel="preconnect"
       href="https://fonts.googleapis.com"

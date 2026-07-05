@@ -67,10 +67,10 @@
                   routerLinkActive
                   hlmSidebarMenuButton
                   [routerLink]="link.routerLink"
-                  [class.bg-neutral-200]="rla.isActive"
+                  [class.bg-sidebar-accent]="rla.isActive"
                   [class.font-medium]="rla.isActive"
-                  [class.hover:bg-neutral-200]="rla.isActive"
-                  [class.active:bg-neutral-200]="rla.isActive"
+                  [class.hover:bg-sidebar-accent]="rla.isActive"
+                  [class.active:bg-sidebar-accent]="rla.isActive"
                   [class.text-sidebar-accent-foreground]="rla.isActive"
                 >
                   <ng-icon [svg]="link.icon" />
@@ -142,9 +142,9 @@
                             ]"
                             [class.text-foreground]="teamLinkRla.isActive"
                             [class.font-medium]="teamLinkRla.isActive"
-                            [class.bg-neutral-200]="teamLinkRla.isActive"
-                            [class.hover:bg-neutral-200]="teamLinkRla.isActive"
-                            [class.active:bg-neutral-200]="teamLinkRla.isActive"
+                            [class.bg-sidebar-accent]="teamLinkRla.isActive"
+                            [class.hover:bg-sidebar-accent]="teamLinkRla.isActive"
+                            [class.active:bg-sidebar-accent]="teamLinkRla.isActive"
                           >
                             <ng-icon
                               class="text-accent-foreground/80 group-hover/link:text-foreground"
@@ -192,8 +192,55 @@
         </div>
       </div>
     </div>
+
+    <hlm-sidebar-footer>
+      <ul hlmSidebarMenu>
+        <li hlmSidebarMenuItem>
+          <button
+            hlmSidebarMenuButton
+            type="button"
+            size="lg"
+            [hlmDropdownMenuTrigger]="userMenu"
+          >
+            @if (me(); as currentUser) {
+              <vel-user-avatar
+                size="md"
+                [user]="currentUser"
+              />
+              <div class="grid flex-1 text-left text-sm leading-tight">
+                <span class="truncate font-medium"
+                  >{{ currentUser.firstName }} {{ currentUser.lastName }}</span
+                >
+                <span class="text-muted-foreground truncate text-xs">{{
+                  currentUser.email
+                }}</span>
+              </div>
+            }
+            <ng-icon
+              name="lucideChevronsUpDown"
+              class="ml-auto text-base"
+            />
+          </button>
+        </li>
+      </ul>
+
+      <ng-template #userMenu>
+        <hlm-dropdown-menu class="min-w-56">
+          <hlm-dropdown-menu-group>
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              (triggered)="changeThumbnailDialog.open()"
+            >
+              Change thumbnail
+            </button>
+          </hlm-dropdown-menu-group>
+        </hlm-dropdown-menu>
+      </ng-template>
+    </hlm-sidebar-footer>
   </hlm-sidebar>
   <ng-content />
 </div>
 
 <vel-new-team-dialog #newTeamDialog />
+<vel-change-thumbnail-dialog #changeThumbnailDialog />

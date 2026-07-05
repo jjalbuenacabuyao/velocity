@@ -1,0 +1,78 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-100"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Change thumbnail</h3>
+    </hlm-dialog-header>
+
+    <div class="flex flex-col items-center gap-4 py-2">
+      @if (previewUser(); as user) {
+        <vel-user-avatar
+          size="lg"
+          [user]="user"
+        />
+      } @else {
+        <hlm-skeleton class="size-40 rounded-full" />
+      }
+
+      <input
+        #fileInput
+        type="file"
+        accept="image/*"
+        class="hidden"
+        (change)="onFileSelected($event)"
+      />
+
+      <div class="flex items-center gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="sm"
+          [disabled]="isProcessing() || mutation.isPending()"
+          (click)="chooseFile()"
+        >
+          Choose image
+        </button>
+        @if (canRemove()) {
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="sm"
+            [disabled]="isProcessing() || mutation.isPending()"
+            (click)="removeThumbnail()"
+          >
+            Remove
+          </button>
+        }
+      </div>
+
+      @if (error(); as message) {
+        <p class="text-destructive text-xs">{{ message }}</p>
+      }
+    </div>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        [disabled]="!hasChanges() || isProcessing() || mutation.isPending()"
+        (click)="save()"
+      >
+        Save
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

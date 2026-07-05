@@ -4,7 +4,7 @@
     <div class="border p-4 rounded-md grid gap-2">
       @for (i of skeletonGroups; track i) {
         <div
-          class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100"
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-muted"
         >
           <hlm-skeleton class="h-4 w-24" />
         </div>
@@ -23,7 +23,7 @@
     <div class="border p-4 rounded-md">
       @for (type of statusByType(); track type.value) {
         <div
-          class="flex items-center justify-between py-1 px-2 rounded-md bg-neutral-100"
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-muted"
         >
           <div class="flex items-center gap-2">
             <ng-icon
@@ -40,7 +40,7 @@
         <ul>
           @for (status of type.statuses; track status.id) {
             <li
-              class="group h-10 px-2 flex items-center justify-between hover:bg-neutral-50/50"
+              class="group h-10 px-2 flex items-center justify-between hover:bg-muted/50"
             >
               {{ status.name }}
               <div
