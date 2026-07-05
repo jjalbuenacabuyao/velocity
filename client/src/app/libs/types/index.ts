@@ -1,5 +1,6 @@
 export * from './activity';
 export * from './activity-field';
+export * from './comment';
 export * from './issue';
 export * from './priority-level';
 export * from './project';

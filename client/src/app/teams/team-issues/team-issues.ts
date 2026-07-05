@@ -1,6 +1,6 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { queryParams } from '@signality/core';
+import { queryParams, title } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
@@ -33,10 +33,12 @@ import {
   templateUrl: './team-issues.html',
   styleUrl: './team-issues.css',
   providers: [provideIcons({ lucidePlus, lucideSearch })],
+  host: { class: 'flex h-full flex-col' },
 })
 export class TeamIssues {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private pageTitle = title();
   private readonly queryParams = queryParams<{ view?: string | string[] }>();
 
   readonly viewSettings = storage<IssueViewSettings>(
@@ -48,10 +50,6 @@ export class TeamIssues {
   );
 
   readonly search = signal('');
-
-  updateSearch(value: string) {
-    this.search.set(value);
-  }
 
   constructor() {
     this.viewSettings.set(this.viewSettings());
@@ -81,6 +79,10 @@ export class TeamIssues {
         });
       }
     });
+  }
+
+  updateSearch(value: string) {
+    this.search.set(value);
   }
 
   private viewModeFromQueryParam() {

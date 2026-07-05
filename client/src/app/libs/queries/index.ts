@@ -1,4 +1,5 @@
 export * from './activity-query';
+export * from './comment-query';
 export * from './current-user-query';
 export * from './issue-query';
 export * from './workspace-query';

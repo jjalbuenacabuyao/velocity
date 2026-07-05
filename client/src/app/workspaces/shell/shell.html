@@ -31,14 +31,16 @@
   >
     <main
       hlmSidebarInset
-      class="min-w-0 overflow-hidden"
+      class="min-w-0 min-h-0 overflow-hidden"
     >
       <vel-header
         [workspace]="workspace()"
         [teams]="teams()"
         [issue]="issue()"
       />
-      <router-outlet />
+      <div class="min-h-0 flex-1 overflow-y-auto">
+        <router-outlet />
+      </div>
     </main>
   </vel-sidebar>
 }

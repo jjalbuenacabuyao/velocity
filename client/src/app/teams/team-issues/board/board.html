@@ -1,6 +1,6 @@
 @if (isPending()) {
   <div
-    class="flex min-h-[calc(100dvh-9rem)] w-full max-w-full gap-5 overflow-x-auto px-4 py-3"
+    class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-3"
   >
     @for (i of skeletonLanes; track i) {
       <section class="flex w-80 shrink-0 flex-col gap-3">
@@ -17,7 +17,7 @@
   </div>
 } @else {
   <div
-    class="flex min-h-[calc(100dvh-9rem)] w-full max-w-full gap-5 overflow-x-auto px-4 py-3"
+    class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-2"
   >
     @for (lane of lanes(); track lane.grouping + ':' + lane.id) {
       <section class="flex w-80 shrink-0 flex-col">

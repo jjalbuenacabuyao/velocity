@@ -1,0 +1,37 @@
+<div class="flex gap-2">
+  @if (meQuery.data(); as me) {
+    <vel-user-avatar
+      class="mt-0.5"
+      [user]="me"
+    />
+  }
+
+  <div class="grid flex-1 min-w-0 gap-2">
+    <vel-editor
+      placeholder="Post an update or leave a comment"
+      [(value)]="draft"
+    />
+    <div class="flex justify-end gap-2">
+      @if (parentCommentId()) {
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="sm"
+          (click)="cancel()"
+        >
+          Cancel
+        </button>
+      }
+      <button
+        hlmBtn
+        type="button"
+        size="sm"
+        [disabled]="draft() === '' || createCommentMutation.isPending()"
+        (click)="post()"
+      >
+        {{ parentCommentId() ? 'Reply' : 'Post' }}
+      </button>
+    </div>
+  </div>
+</div>

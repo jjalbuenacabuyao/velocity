@@ -10,15 +10,33 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { ActivityQuery } from '../../../libs/queries';
+import { ActivityQuery, CommentQuery, CurrentUserQuery } from '../../../libs/queries';
 import { activityFieldIconMapping } from '../../../libs/utils';
-import { Activity } from '../../../libs/types';
+import { Activity, Comment } from '../../../libs/types';
+import { CommentComposer } from './comment-composer/comment-composer';
+import { CommentItem } from './comment-item/comment-item';
 
 type SortDirection = 'asc' | 'desc';
 
+type FeedEntry =
+  | { kind: 'activity'; item: Activity }
+  | { kind: 'comment'; item: Comment };
+
+type ActiveCommentAction = {
+  type: 'reply' | 'edit';
+  commentId: string;
+} | null;
+
 @Component({
   selector: 'vel-issue-activity-feed',
-  imports: [NgIcon, HlmButtonImports, HlmTooltipImports, HlmSkeletonImports],
+  imports: [
+    NgIcon,
+    HlmButtonImports,
+    HlmTooltipImports,
+    HlmSkeletonImports,
+    CommentComposer,
+    CommentItem,
+  ],
   templateUrl: './issue-activity-feed.html',
   styleUrl: './issue-activity-feed.css',
   viewProviders: [
@@ -27,6 +45,8 @@ type SortDirection = 'asc' | 'desc';
 })
 export class IssueActivityFeed {
   private activityQuery = inject(ActivityQuery);
+  private commentQuery = inject(CommentQuery);
+  private currentUserQuery = inject(CurrentUserQuery);
 
   readonly routeParams = params<{ workspaceId: string; issueId: string }>();
   readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -40,24 +60,79 @@ export class IssueActivityFeed {
     enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
 
-  // Activities are fetched newest-first from the backend.
+  readonly issueCommentsQuery = injectQuery(() => ({
+    ...this.commentQuery.getIssueComments(
+      this.workspaceId() ?? '',
+      this.issueId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+  }));
+
+  readonly meQuery = injectQuery(() => this.currentUserQuery.getMe());
+  readonly currentUserId = computed(() => this.meQuery.data()?.id);
+
+  // Activities and comments are fetched newest-first from the backend.
   readonly sortDirection = signal<SortDirection>('desc');
 
   protected readonly skeletonRows = [0, 1, 2];
 
-  readonly activities = computed(() => {
-    const activities = this.issueActivitiesQuery.data();
-    if (!activities) return activities;
+  readonly isPending = computed(
+    () => this.issueActivitiesQuery.isPending() || this.issueCommentsQuery.isPending(),
+  );
 
-    return this.sortDirection() === 'desc'
-      ? activities
-      : [...activities].reverse();
+  readonly mergedEntries = computed<FeedEntry[] | undefined>(() => {
+    const activities = this.issueActivitiesQuery.data();
+    const comments = this.issueCommentsQuery.data();
+    if (!activities || !comments) return undefined;
+
+    const entries: FeedEntry[] = [
+      ...activities.map((item): FeedEntry => ({ kind: 'activity', item })),
+      ...comments.map((item): FeedEntry => ({ kind: 'comment', item })),
+    ];
+
+    entries.sort(
+      (a, b) =>
+        Date.parse(b.item.createdAt) - Date.parse(a.item.createdAt),
+    );
+
+    return this.sortDirection() === 'desc' ? entries : entries.reverse();
   });
+
+  readonly activeAction = signal<ActiveCommentAction>(null);
+  readonly actionsLocked = computed(() => this.activeAction() !== null);
 
   toggleSortDirection() {
     this.sortDirection.update((direction) =>
       direction === 'desc' ? 'asc' : 'desc',
     );
+  }
+
+  toggleReply(commentId: string) {
+    const current = this.activeAction();
+    const alreadyOpen =
+      current?.type === 'reply' && current.commentId === commentId;
+
+    this.activeAction.set(
+      alreadyOpen ? null : { type: 'reply', commentId },
+    );
+  }
+
+  requestEdit(commentId: string) {
+    this.activeAction.set({ type: 'edit', commentId });
+  }
+
+  clearActiveAction() {
+    this.activeAction.set(null);
+  }
+
+  isEditing(commentId: string): boolean {
+    const current = this.activeAction();
+    return current?.type === 'edit' && current.commentId === commentId;
+  }
+
+  isReplyOpen(commentId: string): boolean {
+    const current = this.activeAction();
+    return current?.type === 'reply' && current.commentId === commentId;
   }
 
   getIcon(activity: Activity) {

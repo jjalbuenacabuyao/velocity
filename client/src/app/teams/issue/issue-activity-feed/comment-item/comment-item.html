@@ -1,0 +1,94 @@
+<div class="group/comment flex items-start gap-2">
+  <vel-user-avatar
+    class="mt-0.5"
+    [user]="comment().createdBy"
+  />
+
+  <div class="grid flex-1 min-w-0 gap-1">
+    <div class="flex items-center gap-2 text-xs">
+      <span class="font-medium text-foreground">{{ getActorName() }}</span>
+      <span class="text-muted-foreground">{{ getRelativeTime() }}</span>
+
+      <span
+        class="ml-auto flex h-8 items-center gap-1 opacity-0 transition-opacity group-hover/comment:opacity-100 group-focus-within/comment:opacity-100"
+      >
+        @if (!editing()) {
+          @if (!isReply()) {
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              class="text-muted-foreground"
+              hlmTooltip="Reply"
+              [disabled]="actionsDisabled()"
+              (click)="replyToggled.emit()"
+            >
+              <ng-icon name="lucideReply" />
+              <span class="sr-only">Reply</span>
+            </button>
+          }
+          @if (isOwn()) {
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              class="text-muted-foreground"
+              hlmTooltip="Edit"
+              [disabled]="actionsDisabled()"
+              (click)="startEdit()"
+            >
+              <ng-icon name="lucidePencil" />
+              <span class="sr-only">Edit</span>
+            </button>
+            <vel-delete-comment-alert-dialog
+              [commentId]="comment().id"
+              [workspaceId]="workspaceId()"
+              [issueId]="issueId()"
+              [hasReplies]="!isReply() && comment().replies.length > 0"
+              [disabled]="actionsDisabled()"
+            />
+          }
+        }
+      </span>
+    </div>
+
+    @if (!editing()) {
+      <div
+        class="comment-body text-sm text-foreground"
+        [innerHTML]="comment().content"
+      ></div>
+    }
+    @if (editing()) {
+      <div class="grid gap-2">
+        <vel-editor
+          placeholder="Post an update or leave a comment"
+          [(value)]="editDraft"
+        />
+        <div class="flex justify-end gap-2">
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="sm"
+            (click)="cancelEdit()"
+          >
+            Cancel
+          </button>
+          <button
+            hlmBtn
+            type="button"
+            size="sm"
+            [disabled]="
+              editDraft() === '' || updateCommentMutation.isPending()
+            "
+            (click)="saveEdit()"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</div>
