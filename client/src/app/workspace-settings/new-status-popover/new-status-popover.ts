@@ -18,6 +18,7 @@ import { StatusMutation } from '../../libs/mutations';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { params } from '@signality/core';
 import { StatusType } from '../../libs/types';
+import { ColorSelect } from '../../libs/ui/color-select/color-select';
 
 @Component({
   selector: 'vel-new-status-popover',
@@ -29,6 +30,7 @@ import { StatusType } from '../../libs/types';
     NgIcon,
     FormField,
     FormRoot,
+    ColorSelect,
   ],
   templateUrl: './new-status-popover.html',
   styleUrl: './new-status-popover.css',
@@ -42,6 +44,7 @@ export class NewStatusPopover {
 
   readonly EMPTY_MODEL = {
     name: '',
+    color: 'blue',
   };
 
   readonly model = signal({ ...this.EMPTY_MODEL });
@@ -59,6 +62,9 @@ export class NewStatusPopover {
       whitespace(schemaPath.name, {
         message: 'Name must not be whitespaces',
       });
+      required(schemaPath.color, {
+        message: 'Color is required',
+      });
     },
     {
       submission: {
@@ -69,6 +75,7 @@ export class NewStatusPopover {
             {
               name: this.form.name().value(),
               statusType: this.statusType(),
+              color: this.form.color().value(),
             },
             {
               onSuccess: () => {

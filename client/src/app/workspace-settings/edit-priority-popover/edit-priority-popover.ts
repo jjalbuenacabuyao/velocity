@@ -24,6 +24,7 @@ import { whitespace } from '../../libs/validators';
 import { params } from '@signality/core';
 import { PriorityIconSelect } from '../priority-icon-select/priority-icon-select';
 import { UpdatePriorityLevelRequest } from '../../libs/types';
+import { ColorSelect } from '../../libs/ui/color-select/color-select';
 
 @Component({
   selector: 'vel-edit-priority-popover',
@@ -36,6 +37,7 @@ import { UpdatePriorityLevelRequest } from '../../libs/types';
     FormRoot,
     HlmInput,
     PriorityIconSelect,
+    ColorSelect,
   ],
   templateUrl: './edit-priority-popover.html',
   styleUrl: './edit-priority-popover.css',
@@ -47,10 +49,12 @@ export class EditPriorityPopover {
   readonly priorityLevelId = input.required<string>();
   readonly priorityLevelName = input.required<string>();
   readonly priorityLevelIcon = input.required<string>();
+  readonly priorityLevelColor = input.required<string>();
 
   readonly model = linkedSignal(() => ({
     name: this.priorityLevelName(),
     icon: this.priorityLevelIcon(),
+    color: this.priorityLevelColor(),
   }));
 
   form = form(
@@ -68,6 +72,9 @@ export class EditPriorityPopover {
       required(schemaPath.icon, {
         message: 'Icon is required',
       });
+      required(schemaPath.color, {
+        message: 'Color is required',
+      });
     },
     {
       submission: {
@@ -83,6 +90,7 @@ export class EditPriorityPopover {
           const payload: UpdatePriorityLevelRequest = {};
           if (this.nameChanged()) payload.name = this.form.name().value();
           if (this.iconChanged()) payload.icon = this.form.icon().value();
+          if (this.colorChanged()) payload.color = this.form.color().value();
 
           if (Object.keys(payload).length === 0) return;
 
@@ -98,8 +106,11 @@ export class EditPriorityPopover {
   readonly iconChanged = computed(() => {
     return this.form.icon().value() !== this.priorityLevelIcon();
   });
+  readonly colorChanged = computed(() => {
+    return this.form.color().value() !== this.priorityLevelColor();
+  });
   readonly valueChanged = computed(() => {
-    return this.nameChanged() || this.iconChanged();
+    return this.nameChanged() || this.iconChanged() || this.colorChanged();
   });
 
   private readonly routeParams = params<{ workspaceId: string }>();

@@ -6,7 +6,11 @@ export type Status = Base & {
   order: string;
   workspaceId: string;
   statusType: StatusType;
+  color: string;
 };
 
-export type CreateStatusRequest = Pick<Status, 'name' | 'statusType'>;
-export type UpdateStatusRequest = Pick<Status, 'name'>;
+export type CreateStatusRequest = Pick<
+  Status,
+  'name' | 'statusType' | 'color'
+>;
+export type UpdateStatusRequest = Partial<Pick<Status, 'name' | 'color'>>;

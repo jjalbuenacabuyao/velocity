@@ -42,13 +42,20 @@
             <li
               class="group h-10 px-2 flex items-center justify-between hover:bg-muted/50"
             >
-              {{ status.name }}
+              <span class="flex items-center gap-2">
+                <span
+                  class="size-3 rounded-full"
+                  [class]="colorClass[status.color] ?? colorClass['gray']"
+                ></span>
+                {{ status.name }}
+              </span>
               <div
                 class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"
               >
                 <vel-edit-status-popover
                   [statusId]="status.id"
                   [statusName]="status.name"
+                  [statusColor]="status.color"
                 />
                 <vel-delete-status-alert-dialog [statusId]="status.id" />
               </div>

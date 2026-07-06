@@ -7,7 +7,7 @@ import { NewPriorityPopover } from '../new-priority-popover/new-priority-popover
 import { params } from '@signality/core';
 import { NgIcon } from '@ng-icons/core';
 import { lucideChevronsUpDown } from '@ng-icons/lucide';
-import { priorityLevelIconMapping } from '../../libs/utils';
+import { colorTextMapping, priorityLevelIconMapping } from '../../libs/utils';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({
@@ -24,6 +24,8 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 })
 export class PrioritySettings {
   private priorityQueryService = inject(PriorityLevelQuery);
+
+  protected readonly colorClass = colorTextMapping;
 
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

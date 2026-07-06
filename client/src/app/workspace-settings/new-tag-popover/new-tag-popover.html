@@ -52,7 +52,7 @@
           class="text-xs"
           >Color</span
         >
-        <vel-tag-color-select [formField]="form.color" />
+        <vel-color-select [formField]="form.color" />
         @if (form.color().invalid() && form.color().touched()) {
           @for (error of form.color().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>

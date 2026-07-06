@@ -15,12 +15,12 @@
       buttonId="tags"
       [hideIcon]="true"
       [class]="{
-        'justify-between font-normal h-7': !iconOnly(),
+        'justify-between font-normal h-7': !iconOnly() || chips(),
         'h-6 border-transparent! shadow-none aria-expanded:border-neutral-200!':
-          iconOnly(),
-        'size-6': iconOnly() && selectedTags().length < 1,
-        'border-neutral-200!': selectedTags().length > 0 && !plain(),
-        'border-0 shadow-none': plain(),
+          iconOnly() && !chips(),
+        'size-6': iconOnly() && !chips() && selectedTags().length < 1,
+        'border-neutral-200!': selectedTags().length > 0 && !plain() && !chips(),
+        'border-0 shadow-none': plain() || (chips() && selectedTags().length > 0),
       }"
       [hlmTooltip]="
         selectedTags().length === 0 ? tooltipMessage() : selectedTagNames()
@@ -39,24 +39,46 @@
         let-values
         hlmComboboxValues
       >
-        @if (values.length === 1) {
-          <span
-            class="size-2.5 rounded-full"
-            [class]="colorClass[values[0].color] ?? colorClass['gray']"
-          ></span>
-        } @else {
-          <ng-icon
-            class="text-muted-foreground"
-            [svg]="tagIcon"
-          />
-        }
-        <span class="text-xs">
-          @if (values.length > 1) {
-            {{ values.length }} tags
-          } @else if (values.length === 1) {
-            {{ values[0].name }}
+        @if (chips()) {
+          @for (tag of visibleChipTags(values); track tag.id) {
+            <span
+              class="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-foreground"
+              [class]="chipClass[tag.color] ?? chipClass['gray']"
+            >
+              <span
+                class="size-1.5 rounded-full"
+                [class]="colorClass[tag.color] ?? colorClass['gray']"
+              ></span>
+              {{ tag.name }}
+            </span>
           }
-        </span>
+          @if (overflowChipCount(values) > 0) {
+            <span
+              class="inline-flex items-center rounded-full border bg-muted border-border px-1.5 py-0.5 text-xs text-foreground"
+            >
+              +{{ overflowChipCount(values) }} tags
+            </span>
+          }
+        } @else {
+          @if (values.length === 1) {
+            <span
+              class="size-2.5 rounded-full"
+              [class]="colorClass[values[0].color] ?? colorClass['gray']"
+            ></span>
+          } @else {
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="tagIcon"
+            />
+          }
+          <span class="text-xs">
+            @if (values.length > 1) {
+              {{ values.length }} tags
+            } @else if (values.length === 1) {
+              {{ values[0].name }}
+            }
+          </span>
+        }
       </ng-template>
     </hlm-combobox-trigger>
     <hlm-combobox-content

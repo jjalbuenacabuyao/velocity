@@ -17,7 +17,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { TagMutation } from '../../libs/mutations';
 import { whitespace } from '../../libs/validators';
 import { params } from '@signality/core';
-import { TagColorSelect } from '../tag-color-select/tag-color-select';
+import { ColorSelect } from '../../libs/ui/color-select/color-select';
 
 @Component({
   selector: 'vel-new-tag-popover',
@@ -29,7 +29,7 @@ import { TagColorSelect } from '../tag-color-select/tag-color-select';
     NgIcon,
     FormField,
     FormRoot,
-    TagColorSelect,
+    ColorSelect,
   ],
   templateUrl: './new-tag-popover.html',
   styleUrl: './new-tag-popover.css',

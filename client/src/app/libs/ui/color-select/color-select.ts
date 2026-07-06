@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
-import { TAG_COLORS, tagColorMapping } from '../../libs/utils';
+import { COLORS, colorMapping } from '../../utils';
 
 @Component({
-  selector: 'vel-tag-color-select',
+  selector: 'vel-color-select',
   imports: [],
-  templateUrl: './tag-color-select.html',
-  styleUrl: './tag-color-select.css',
+  templateUrl: './color-select.html',
+  styleUrl: './color-select.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TagColorSelect implements FormValueControl<string> {
-  protected readonly colors = TAG_COLORS;
-  protected readonly colorClass = tagColorMapping;
+export class ColorSelect implements FormValueControl<string> {
+  protected readonly colors = COLORS;
+  protected readonly colorClass = colorMapping;
 
   readonly value = model<string>('gray'); // for signal form
 

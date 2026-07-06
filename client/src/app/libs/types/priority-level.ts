@@ -5,12 +5,13 @@ export type PriorityLevel = Base & {
   order: string;
   workspaceId: string;
   icon: string;
+  color: string;
 };
 
 export type CreatePriorityLevelRequest = Pick<
   PriorityLevel,
-  'name' | 'icon' | 'order'
+  'name' | 'icon' | 'order' | 'color'
 >;
 export type UpdatePriorityLevelRequest = Partial<
-  Pick<PriorityLevel, 'name' | 'icon'>
+  Pick<PriorityLevel, 'name' | 'icon' | 'color'>
 >;

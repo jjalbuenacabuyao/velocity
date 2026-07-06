@@ -18,7 +18,7 @@ import { Status, StatusType } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCircleDashed } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { statusIconMapping } from '../../utils';
+import { colorTextMapping, statusIconMapping } from '../../utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
@@ -50,6 +50,8 @@ export class StatusSelection implements FormValueControl<string> {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly statuses = this.statusQuery.data;
+
+  protected readonly colorClass = colorTextMapping;
 
   readonly orderedStatuses = computed(() => {
     const statuses = this.statuses();

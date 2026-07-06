@@ -18,6 +18,7 @@ import { PriorityLevelMutation } from '../../libs/mutations';
 import { whitespace } from '../../libs/validators';
 import { params } from '@signality/core';
 import { PriorityIconSelect } from '../priority-icon-select/priority-icon-select';
+import { ColorSelect } from '../../libs/ui/color-select/color-select';
 
 @Component({
   selector: 'vel-new-priority-popover',
@@ -30,6 +31,7 @@ import { PriorityIconSelect } from '../priority-icon-select/priority-icon-select
     FormField,
     FormRoot,
     PriorityIconSelect,
+    ColorSelect,
   ],
   templateUrl: './new-priority-popover.html',
   styleUrl: './new-priority-popover.css',
@@ -43,6 +45,7 @@ export class NewPriorityPopover {
   readonly EMPTY_MODEL = {
     name: '',
     icon: 'chevrons-up-down',
+    color: 'blue',
   };
 
   readonly model = signal({ ...this.EMPTY_MODEL });
@@ -63,6 +66,9 @@ export class NewPriorityPopover {
       required(schemaPath.icon, {
         message: 'Icon is required',
       });
+      required(schemaPath.color, {
+        message: 'Color is required',
+      });
     },
     {
       submission: {
@@ -73,6 +79,7 @@ export class NewPriorityPopover {
             {
               name: this.form.name().value(),
               icon: this.form.icon().value(),
+              color: this.form.color().value(),
               order: `${this.priorityLevelCount() + 1}`,
             },
             {

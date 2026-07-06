@@ -12,9 +12,9 @@ import {
 } from '../../queries';
 import { IssueFilterField, NO_VALUE_FILTER_ID } from '../../types';
 import {
+  colorMapping,
   priorityLevelIconMapping,
   statusIconMapping,
-  tagColorMapping,
 } from '../../utils';
 
 export type IssueFilterOption = {
@@ -107,7 +107,7 @@ export function injectIssueFilterOptions(
         return (tagQuery.data() ?? []).map((tag) => ({
           id: tag.id,
           label: tag.name,
-          colorClass: tagColorMapping[tag.color] ?? tagColorMapping['gray'],
+          colorClass: colorMapping[tag.color] ?? colorMapping['gray'],
         }));
       case 'project':
         return [

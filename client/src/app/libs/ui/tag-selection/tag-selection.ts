@@ -17,7 +17,7 @@ import { lucideTag } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
-import { tagColorMapping } from '../../utils';
+import { colorChipMapping, colorMapping } from '../../utils';
 
 @Component({
   selector: 'vel-tag-selection',
@@ -28,6 +28,7 @@ import { tagColorMapping } from '../../utils';
 export class TagSelection implements FormValueControl<string[]> {
   readonly iconOnly = input(false);
   readonly plain = input(false);
+  readonly chips = input(false);
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
 
@@ -36,7 +37,8 @@ export class TagSelection implements FormValueControl<string[]> {
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly tagIcon = lucideTag;
-  protected readonly colorClass = tagColorMapping;
+  protected readonly colorClass = colorMapping;
+  protected readonly chipClass = colorChipMapping;
 
   readonly tagQuery = injectQuery(() => ({
     ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
@@ -83,6 +85,14 @@ export class TagSelection implements FormValueControl<string[]> {
 
     this.value.set(selectedIds);
     this.tagIdsChanged.emit(selectedIds);
+  }
+
+  protected visibleChipTags(tags: Tag[]) {
+    return tags.length > 3 ? tags.slice(0, 2) : tags;
+  }
+
+  protected overflowChipCount(tags: Tag[]) {
+    return tags.length > 3 ? tags.length - 2 : 0;
   }
 
   private arrayEquals(a: string[], b: string[]) {

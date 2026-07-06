@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TagColorSelect } from './tag-color-select';
+import { ColorSelect } from './color-select';
 
-describe('TagColorSelect', () => {
-  let component: TagColorSelect;
-  let fixture: ComponentFixture<TagColorSelect>;
+describe('ColorSelect', () => {
+  let component: ColorSelect;
+  let fixture: ComponentFixture<ColorSelect>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TagColorSelect],
+      imports: [ColorSelect],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TagColorSelect);
+    fixture = TestBed.createComponent(ColorSelect);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

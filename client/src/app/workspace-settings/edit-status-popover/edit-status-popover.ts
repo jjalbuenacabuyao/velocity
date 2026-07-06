@@ -22,6 +22,8 @@ import { whitespace } from '../../libs/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { params } from '@signality/core';
+import { ColorSelect } from '../../libs/ui/color-select/color-select';
+import { UpdateStatusRequest } from '../../libs/types';
 
 @Component({
   selector: 'vel-edit-status-popover',
@@ -33,6 +35,7 @@ import { params } from '@signality/core';
     FormField,
     FormRoot,
     HlmInput,
+    ColorSelect,
   ],
   templateUrl: './edit-status-popover.html',
   styleUrl: './edit-status-popover.css',
@@ -43,9 +46,11 @@ export class EditStatusPopover {
 
   readonly statusName = input.required<string>();
   readonly statusId = input.required<string>();
+  readonly statusColor = input.required<string>();
 
   readonly model = linkedSignal(() => ({
     name: this.statusName(),
+    color: this.statusColor(),
   }));
 
   form = form(
@@ -60,6 +65,9 @@ export class EditStatusPopover {
       whitespace(schemaPath.name, {
         message: 'Must not be a whitespace',
       });
+      required(schemaPath.color, {
+        message: 'Color is required',
+      });
     },
     {
       submission: {
@@ -71,16 +79,26 @@ export class EditStatusPopover {
           )
             return;
 
-          this.statusMutation.mutate({
-            name: this.form.name().value(),
-          });
+          const payload: UpdateStatusRequest = {};
+          if (this.nameChanged()) payload.name = this.form.name().value();
+          if (this.colorChanged()) payload.color = this.form.color().value();
+
+          if (Object.keys(payload).length === 0) return;
+
+          this.statusMutation.mutate(payload);
         },
       },
     },
   );
 
-  readonly valueChanged = computed(() => {
+  readonly nameChanged = computed(() => {
     return this.form.name().value() !== this.statusName().trim();
+  });
+  readonly colorChanged = computed(() => {
+    return this.form.color().value() !== this.statusColor();
+  });
+  readonly valueChanged = computed(() => {
+    return this.nameChanged() || this.colorChanged();
   });
 
   private routeParams = params<{ workspaceId: string }>();

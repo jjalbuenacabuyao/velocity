@@ -56,6 +56,22 @@
       </div>
       <div
         hlmField
+        class="pb-4"
+      >
+        <span
+          hlmFieldLabel
+          class="text-xs"
+          >Color</span
+        >
+        <vel-color-select [formField]="form.color" />
+        @if (form.color().invalid() && form.color().touched()) {
+          @for (error of form.color().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div
+        hlmField
         orientation="horizontal"
         class="justify-end"
       >

@@ -5,7 +5,7 @@ import { EditTagPopover } from '../edit-tag-popover/edit-tag-popover';
 import { DeleteTagAlertDialog } from '../delete-tag-alert-dialog/delete-tag-alert-dialog';
 import { NewTagPopover } from '../new-tag-popover/new-tag-popover';
 import { params } from '@signality/core';
-import { tagColorMapping } from '../../libs/utils';
+import { colorMapping } from '../../libs/utils';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({
@@ -22,7 +22,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 export class TagSettings {
   private tagQueryService = inject(TagQuery);
 
-  protected readonly colorClass = tagColorMapping;
+  protected readonly colorClass = colorMapping;
 
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

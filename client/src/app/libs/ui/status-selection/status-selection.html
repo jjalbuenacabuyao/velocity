@@ -25,7 +25,7 @@
       >
         <div class="flex items-center gap-2">
           <ng-icon
-            class="text-muted-foreground"
+            [class]="colorClass[value.color] ?? colorClass['gray']"
             [svg]="getIcon(value.statusType)"
           />
           @if (!iconOnly()) {
@@ -48,7 +48,7 @@
         @for (status of orderedStatuses(); track status.id) {
           <hlm-combobox-item [value]="status">
             <ng-icon
-              class="text-muted-foreground"
+              [class]="colorClass[status.color] ?? colorClass['gray']"
               [svg]="getIcon(status.statusType)"
             />
             <span>{{ status.name }}</span>

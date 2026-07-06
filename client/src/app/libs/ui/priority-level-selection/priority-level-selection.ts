@@ -19,7 +19,7 @@ import { PriorityLevel } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideChevronsUpDown, lucideMinus } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { priorityLevelIconMapping } from '../../utils';
+import { colorTextMapping, priorityLevelIconMapping } from '../../utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
@@ -46,6 +46,7 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   protected readonly noPriorityIcon = lucideMinus;
+  protected readonly colorClass = colorTextMapping;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
     ...this.priorityLevelQueryService.getWorkspacePriorityLevels(

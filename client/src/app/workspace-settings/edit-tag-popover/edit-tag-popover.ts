@@ -19,7 +19,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { TagColorSelect } from '../tag-color-select/tag-color-select';
+import { ColorSelect } from '../../libs/ui/color-select/color-select';
 import { TagMutation } from '../../libs/mutations';
 import { whitespace } from '../../libs/validators';
 import { params } from '@signality/core';
@@ -35,7 +35,7 @@ import { UpdateTagRequest } from '../../libs/types';
     FormField,
     FormRoot,
     HlmInput,
-    TagColorSelect,
+    ColorSelect,
   ],
   templateUrl: './edit-tag-popover.html',
   styleUrl: './edit-tag-popover.css',

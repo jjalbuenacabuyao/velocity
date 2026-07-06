@@ -4,7 +4,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleDashed, lucidePlus } from '@ng-icons/lucide';
-import { statusIconMapping } from '../../libs/utils';
+import { colorMapping, statusIconMapping } from '../../libs/utils';
 import { StatusType } from '../../libs/types';
 import { NewStatusPopover } from '../new-status-popover/new-status-popover';
 import { EditStatusPopover } from '../edit-status-popover/edit-status-popover';
@@ -28,6 +28,8 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 })
 export class StatusSettings {
   private statusQueryService = inject(StatusQuery);
+
+  protected readonly colorClass = colorMapping;
 
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

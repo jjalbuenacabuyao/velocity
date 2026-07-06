@@ -22,7 +22,7 @@
         >
           <span class="flex items-center gap-2">
             <ng-icon
-              class="text-muted-foreground"
+              [class]="colorClass[priorityLevel.color] ?? colorClass['gray']"
               [svg]="getIcon(priorityLevel.icon)"
             />
             {{ priorityLevel.name }}
@@ -34,6 +34,7 @@
               [priorityLevelId]="priorityLevel.id"
               [priorityLevelName]="priorityLevel.name"
               [priorityLevelIcon]="priorityLevel.icon"
+              [priorityLevelColor]="priorityLevel.color"
             />
             <vel-delete-priority-alert-dialog
               [priorityLevelId]="priorityLevel.id"
