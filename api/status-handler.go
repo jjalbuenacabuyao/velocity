@@ -30,6 +30,7 @@ func CreateStatus(c *gin.Context) {
 	type CreateStatusRequest struct {
 		Name       string `json:"name" binding:"required"`
 		StatusType int    `json:"statusType" binding:"required"`
+		Color      string `json:"color" binding:"required"`
 	}
 
 	var req CreateStatusRequest
@@ -58,6 +59,7 @@ func CreateStatus(c *gin.Context) {
 	model := models.Status{
 		Name:       req.Name,
 		StatusType: models.StatusType(req.StatusType),
+		Color:      req.Color,
 	}
 	model.CreatedByID = currentUser.ID
 	model.WorkspaceID = wId
@@ -73,7 +75,8 @@ func CreateStatus(c *gin.Context) {
 
 func UpdateStatus(c *gin.Context) {
 	type UpdateStatusRequest struct {
-		Name string `json:"name"`
+		Name  string `json:"name"`
+		Color string `json:"color"`
 	}
 
 	var req UpdateStatusRequest
@@ -97,6 +100,9 @@ func UpdateStatus(c *gin.Context) {
 	updates := map[string]any{}
 	if req.Name != "" {
 		updates["name"] = req.Name
+	}
+	if req.Color != "" {
+		updates["color"] = req.Color
 	}
 
 	updatedStatus, err := repo.UpdateStatus(c.Request.Context(), s.ID, updates)

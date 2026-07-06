@@ -31,6 +31,7 @@ func CreatePriorityLevel(c *gin.Context) {
 		Name  string `json:"name" binding:"required"`
 		Order string `json:"order" binding:"required"`
 		Icon  string `json:"icon" binding:"required"`
+		Color string `json:"color" binding:"required"`
 	}
 
 	var req CreatePriorityLevelRequest
@@ -55,6 +56,7 @@ func CreatePriorityLevel(c *gin.Context) {
 		Name:  req.Name,
 		Order: req.Order,
 		Icon:  req.Icon,
+		Color: req.Color,
 	}
 	model.CreatedByID = currentUser.ID
 	model.WorkspaceID = wId
@@ -70,8 +72,9 @@ func CreatePriorityLevel(c *gin.Context) {
 
 func UpdatePriorityLevel(c *gin.Context) {
 	type UpdatePriorityLevelRequest struct {
-		Name string `json:"name"`
-		Icon string `json:"icon"`
+		Name  string `json:"name"`
+		Icon  string `json:"icon"`
+		Color string `json:"color"`
 	}
 
 	var req UpdatePriorityLevelRequest
@@ -99,6 +102,9 @@ func UpdatePriorityLevel(c *gin.Context) {
 	}
 	if req.Icon != "" {
 		updates["icon"] = req.Icon
+	}
+	if req.Color != "" {
+		updates["color"] = req.Color
 	}
 
 	p, err := repo.UpdatePriorityLevel(c.Request.Context(), pl.ID, updates)

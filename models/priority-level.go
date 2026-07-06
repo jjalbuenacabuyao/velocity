@@ -7,6 +7,7 @@ type PriorityLevel struct {
 	Name  string `json:"name"`
 	Order string `json:"order"`
 	Icon  string `json:"icon"`
+	Color string `json:"color"`
 
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`

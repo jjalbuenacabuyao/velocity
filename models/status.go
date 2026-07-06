@@ -7,6 +7,7 @@ type Status struct {
 	Name       string     `json:"name"`
 	Order      string     `json:"order"`
 	StatusType StatusType `json:"statusType"`
+	Color      string     `json:"color"`
 
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
