@@ -54,15 +54,9 @@ func SupabaseAuth(jwksURL string) gin.HandlerFunc {
 	keySet := newJWKSKeySet(jwksURL)
 
 	return func(c *gin.Context) {
-		authHeader := c.GetHeader("Authorization")
-		if authHeader == "" {
-			abortUnauthorized(c, "Missing authorization header")
-			return
-		}
-
-		tokenString, ok := strings.CutPrefix(authHeader, "Bearer ")
-		if !ok || strings.TrimSpace(tokenString) == "" {
-			abortUnauthorized(c, "Invalid authorization header")
+		tokenString, ok := bearerToken(c)
+		if !ok {
+			abortUnauthorized(c, "Missing or invalid authorization")
 			return
 		}
 
@@ -215,4 +209,24 @@ func parseES256PublicKey(rawKey jwk) (*ecdsa.PublicKey, error) {
 
 func abortUnauthorized(c *gin.Context, message string) {
 	c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": message})
+}
+
+// bearerToken reads the token from the Authorization header, falling back to
+// a "token" query param. The query param exists solely for the SSE stream
+// route: browser EventSource cannot set custom request headers.
+func bearerToken(c *gin.Context) (string, bool) {
+	if authHeader := c.GetHeader("Authorization"); authHeader != "" {
+		token, ok := strings.CutPrefix(authHeader, "Bearer ")
+		if !ok || strings.TrimSpace(token) == "" {
+			return "", false
+		}
+		return token, true
+	}
+
+	token := strings.TrimSpace(c.Query("token"))
+	if token == "" {
+		return "", false
+	}
+
+	return token, true
 }

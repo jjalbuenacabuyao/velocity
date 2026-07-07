@@ -122,6 +122,15 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.DELETE("/issues/:issueId", api.DeleteIssue)
 	workspace.DELETE("/issues/:issueId/comments/:commentId", api.DeleteComment)
 
+	workspace.GET("/issues/:issueId/subscription", api.GetIssueSubscription)
+	workspace.POST("/issues/:issueId/subscription", api.SubscribeToIssue)
+	workspace.DELETE("/issues/:issueId/subscription", api.UnsubscribeFromIssue)
+
+	workspace.GET("/notifications", api.GetNotifications)
+	workspace.GET("/notifications/stream", api.StreamNotifications)
+	workspace.PATCH("/notifications/:id/read", api.MarkNotificationRead)
+	workspace.PATCH("/notifications/read-all", api.MarkAllNotificationsRead)
+
 	workspace.GET("/priority-levels", api.GetPriorityLevelsByWorkspaceID)
 	workspace.POST("/priority-levels", api.CreatePriorityLevel)
 	workspace.PATCH("/priority-levels/:priorityId", api.UpdatePriorityLevel)

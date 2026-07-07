@@ -228,6 +228,12 @@ func CreateIssue(c *gin.Context) {
 		log.Printf("failed to create issue activity for issue %s: %v", issue.ID, err)
 	}
 
+	if assigneeID != nil {
+		if err := repo.SubscribeToIssue(c.Request.Context(), issue.ID, *assigneeID, currentUser.ID); err != nil {
+			log.Printf("failed to subscribe assignee %s to issue %s: %v", *assigneeID, issue.ID, err)
+		}
+	}
+
 	c.JSON(http.StatusCreated, issue)
 }
 
@@ -492,6 +498,16 @@ func UpdateIssue(c *gin.Context) {
 		log.Printf("failed to create issue activities for issue %s: %v", issueID, err)
 	}
 
+	if activityCtx.AssigneePresent && activityCtx.NewAssigneeID != nil {
+		if err := repo.SubscribeToIssue(c.Request.Context(), issueID, *activityCtx.NewAssigneeID, currentUser.ID); err != nil {
+			log.Printf("failed to subscribe assignee %s to issue %s: %v", *activityCtx.NewAssigneeID, issueID, err)
+		}
+	}
+
+	for _, activity := range activities {
+		helpers.NotifySubscribers(c.Request.Context(), issueID, currentUser.ID, models.NotificationTypeActivity, activity.Message)
+	}
+
 	c.JSON(http.StatusOK, updatedIssue)
 }
 
@@ -653,4 +669,84 @@ func parseUUIDSliceJSON(raw json.RawMessage) ([]uuid.UUID, error) {
 
 func isJSONNull(raw json.RawMessage) bool {
 	return strings.EqualFold(strings.TrimSpace(string(raw)), "null")
+}
+
+func GetIssueSubscription(c *gin.Context) {
+	issueID, err := uuid.Parse(c.Param("issueId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	subscribed, err := repo.IsIssueSubscribed(c.Request.Context(), issueID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"subscribed": subscribed})
+}
+
+func SubscribeToIssue(c *gin.Context) {
+	issueID, err := uuid.Parse(c.Param("issueId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	if _, err := helpers.ValidateIssueExistence(c.Request.Context(), issueID.String()); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	if err := repo.SubscribeToIssue(c.Request.Context(), issueID, currentUser.ID, currentUser.ID); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"subscribed": true})
+}
+
+func UnsubscribeFromIssue(c *gin.Context) {
+	issueID, err := uuid.Parse(c.Param("issueId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	issue, err := helpers.ValidateIssueExistence(c.Request.Context(), issueID.String())
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	if issue.AssigneeID != nil && *issue.AssigneeID == currentUser.ID {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Assignees cannot unsubscribe from an issue they are assigned to"})
+		return
+	}
+
+	if err := repo.UnsubscribeFromIssue(c.Request.Context(), issueID, currentUser.ID); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"subscribed": false})
 }

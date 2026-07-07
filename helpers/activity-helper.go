@@ -2,6 +2,7 @@ package helpers
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/google/uuid"
@@ -137,14 +138,34 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 		}
 	}
 
-	for _, t := range ctx.AddedTags {
-		add(models.ActivityFieldTags, fmt.Sprintf("added tag %q", t.Name))
+	var tagClauses []string
+	if len(ctx.AddedTags) > 0 {
+		tagClauses = append(tagClauses, "added "+tagListClause(ctx.AddedTags))
 	}
-	for _, t := range ctx.RemovedTags {
-		add(models.ActivityFieldTags, fmt.Sprintf("removed tag %q", t.Name))
+	if len(ctx.RemovedTags) > 0 {
+		tagClauses = append(tagClauses, "removed "+tagListClause(ctx.RemovedTags))
+	}
+	if len(tagClauses) > 0 {
+		add(models.ActivityFieldTags, strings.Join(tagClauses, " and "))
 	}
 
 	return activities
+}
+
+// tagListClause formats a set of tags changed in the same update as a single
+// clause, e.g. `tag bug` or `tags bug, urgent`, so a multi-tag edit produces
+// one activity entry instead of one per tag.
+func tagListClause(tags []models.Tag) string {
+	names := make([]string, len(tags))
+	for i, t := range tags {
+		names[i] = t.Name
+	}
+
+	if len(names) == 1 {
+		return fmt.Sprintf("tag %s", names[0])
+	}
+
+	return fmt.Sprintf("tags %s", strings.Join(names, ", "))
 }
 
 func uuidPtrEqual(a, b *uuid.UUID) bool {

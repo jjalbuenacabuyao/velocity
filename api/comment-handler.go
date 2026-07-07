@@ -2,6 +2,7 @@ package api
 
 import (
 	"errors"
+	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -129,6 +130,9 @@ func CreateComment(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
+
+	message := fmt.Sprintf("%s %s commented on this issue", currentUser.FirstName, currentUser.LastName)
+	helpers.NotifySubscribers(c.Request.Context(), issue.ID, currentUser.ID, models.NotificationTypeComment, message)
 
 	c.JSON(http.StatusCreated, comment)
 }
