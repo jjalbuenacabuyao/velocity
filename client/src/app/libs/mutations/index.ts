@@ -1,4 +1,6 @@
 export * from './issue-mutation';
+export * from './issue-subscription-mutation';
+export * from './notification-mutation';
 export * from './comment-mutation';
 export * from './team-mutation';
 export * from './user-mutation';

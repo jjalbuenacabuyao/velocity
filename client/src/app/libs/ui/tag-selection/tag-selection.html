@@ -14,12 +14,13 @@
     <hlm-combobox-trigger
       buttonId="tags"
       [hideIcon]="true"
+      [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{
         'justify-between font-normal h-7': !iconOnly() || chips(),
-        'h-6 border-transparent! shadow-none aria-expanded:border-neutral-200!':
+        'h-6 border-transparent! shadow-none aria-expanded:border-border!':
           iconOnly() && !chips(),
         'size-6': iconOnly() && !chips() && selectedTags().length < 1,
-        'border-neutral-200!': selectedTags().length > 0 && !plain() && !chips(),
+        'border-border!': selectedTags().length > 0 && !plain() && !chips(),
         'border-0 shadow-none': plain() || (chips() && selectedTags().length > 0),
       }"
       [hlmTooltip]="

@@ -3,7 +3,7 @@
   class="transition-all -mx-2"
 >
   <h3
-    class="flex justify-between items-center hover:bg-gray-100 py-1 px-2 rounded-md cursor-pointer"
+    class="flex justify-between items-center hover:bg-gray-100 dark:hover:bg-neutral-800 py-1 px-2 rounded-md cursor-pointer"
   >
     <div
       #trigger="ngAccordionTrigger"
@@ -39,7 +39,7 @@
         @for (subIssue of subIssues(); track subIssue.id) {
           <li class="w-full">
             <a
-              class="block w-full py-1 px-2 hover:bg-neutral-100 rounded"
+              class="block w-full py-1 px-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded"
               [routerLink]="[
                 '/workspaces',
                 workspaceId(),

@@ -2,6 +2,8 @@ export * from './activity-query';
 export * from './comment-query';
 export * from './current-user-query';
 export * from './issue-query';
+export * from './issue-subscription-query';
+export * from './notification-query';
 export * from './workspace-query';
 export * from './project-query';
 export * from './priority-level-query';

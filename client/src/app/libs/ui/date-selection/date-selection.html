@@ -9,9 +9,9 @@
     buttonId="date"
     [class]="{
       'w-auto text-xs h-7 px-2.5': !iconOnly(),
-      'w-auto px-1 h-6 border-transparent shadow-none aria-expanded:border-neutral-200 text-xs':
+      'w-auto px-1 h-6 border-transparent shadow-none aria-expanded:border-border text-xs':
         iconOnly(),
-      'border-neutral-200': selectedDate() && !plain(),
+      'border-border': selectedDate() && !plain(),
       'border-transparent shadow-none': plain(),
     }"
     [align]="iconOnly() ? 'end' : 'center'"

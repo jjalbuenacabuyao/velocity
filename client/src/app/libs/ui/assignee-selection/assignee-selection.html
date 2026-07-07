@@ -14,6 +14,7 @@
     <hlm-combobox-trigger
       buttonId="assignee"
       [hideIcon]="true"
+      [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),

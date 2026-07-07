@@ -3,6 +3,7 @@ export * from './activity-field';
 export * from './comment';
 export * from './issue';
 export * from './issue-filter';
+export * from './notification';
 export * from './priority-level';
 export * from './project';
 export * from './status';

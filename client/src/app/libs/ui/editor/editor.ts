@@ -39,6 +39,8 @@ type EditorCommand = 'bold' | 'italic' | 'underline' | 'strikeThrough';
 type BlockType = 'p' | 'h1' | 'h2' | 'h3' | 'h4';
 type ListType = 'ul' | 'ol' | 'checklist';
 type NormalizeMode = 'editing' | 'output';
+type SelectionPoint = { container: Node; offset: number };
+type SelectionSnapshot = { start: SelectionPoint; end: SelectionPoint };
 type ActiveState = keyof ActiveStates;
 
 type ActiveStates = {
@@ -186,6 +188,8 @@ export class Editor
     viewChild<ElementRef<HTMLDivElement>>('floatingMenu');
   private readonly linkInput =
     viewChild<ElementRef<HTMLInputElement>>('linkInput');
+  private readonly slashMenu =
+    viewChild<ElementRef<HTMLDivElement>>('slashMenu');
   private savedRange: Range | null = null;
   private readonly taskGutterWidth = 26;
   private readonly onSelectionChange = () => {
@@ -212,6 +216,10 @@ export class Editor
   }
 
   ngAfterViewInit(): void {
+    // Chrome otherwise creates <div> (instead of <p>) blocks on Enter —
+    // e.g. when exiting a list — which getBlockAncestor/getCurrentBlock
+    // (recognizing only p/h1-h4/li) cannot resolve as blocks.
+    document.execCommand('defaultParagraphSeparator', false, 'p');
     document.addEventListener('selectionchange', this.onSelectionChange);
     this.refreshActiveStates();
   }
@@ -242,6 +250,7 @@ export class Editor
         this.slashMenuActiveIndex.update(
           (i) => (i + 1) % this.slashCommands.length,
         );
+        this.scrollActiveSlashItemIntoView();
         return;
       }
       if (event.key === 'ArrowUp') {
@@ -249,6 +258,7 @@ export class Editor
         this.slashMenuActiveIndex.update(
           (i) => (i - 1 + this.slashCommands.length) % this.slashCommands.length,
         );
+        this.scrollActiveSlashItemIntoView();
         return;
       }
       if (event.key === 'Enter' || event.key === 'Tab') {
@@ -316,23 +326,18 @@ export class Editor
     const block = this.getBlockAncestor(range.startContainer);
     range.deleteContents();
 
-    // `Range.deleteContents()` only empties the text node's data — it doesn't
-    // insert the `<br>` placeholder browsers expect for a blank line, which
-    // makes `execCommand('insertUnorderedList'/'insertOrderedList')` silently
-    // no-op. Normalize back to the canonical empty-block shape before
-    // applying the command.
-    if (block && this.isEditorEmpty(block)) {
-      block.replaceChildren(document.createElement('br'));
-    }
-
     const newRange = document.createRange();
-    if (block) {
+    if (block && this.isEditorEmpty(block)) {
+      // `Range.deleteContents()` only empties the text node's data — it
+      // doesn't insert the `<br>` placeholder browsers expect for a blank
+      // line. Normalize back to the canonical empty-block shape so the block
+      // stays visible and list creation moves a placeholder into the `<li>`.
+      block.replaceChildren(document.createElement('br'));
       newRange.selectNodeContents(block);
-      newRange.collapse(true);
     } else {
       newRange.setStart(range.startContainer, range.startOffset);
-      newRange.collapse(true);
     }
+    newRange.collapse(true);
 
     const selection = window.getSelection();
     selection?.removeAllRanges();
@@ -377,16 +382,25 @@ export class Editor
     this.afterFormatting();
   }
 
+  // List structure is built with direct DOM manipulation instead of
+  // execCommand('insertUnorderedList'/'insertOrderedList'): Chrome's list
+  // commands merge the current block into neighboring lists (retagging all
+  // their items) and nest the created list inside the current <p>, so their
+  // output depends unpredictably on surrounding DOM.
   protected setListType(type: ListType): void {
     this.restoreSelection();
 
-    if (type === 'checklist') {
-      this.toggleChecklist();
+    const block = this.getCurrentBlock();
+    const list = this.getClosestList(block);
+
+    if (list) {
+      if (this.getEffectiveListType(list) === type) {
+        this.unwrapList(list, block);
+      } else {
+        this.convertList(list, type);
+      }
     } else {
-      document.execCommand(
-        type === 'ul' ? 'insertUnorderedList' : 'insertOrderedList',
-      );
-      this.stripChecklistMarkup();
+      this.createListFromSelection(type);
     }
 
     this.listMenuOpen.set(false);
@@ -741,42 +755,245 @@ export class Editor
       return;
     }
 
-    const checklist = this.isChecklistActive();
+    const list = this.getClosestList(this.getCurrentBlock());
+    const listType = list ? this.getEffectiveListType(list) : null;
     this.activeStates.set({
       bold: this.queryCommandState('bold'),
       italic: this.queryCommandState('italic'),
       underline: this.queryCommandState('underline'),
       strikeThrough: this.queryCommandState('strikeThrough'),
-      orderedList: this.queryCommandState('insertOrderedList'),
-      unorderedList: this.queryCommandState('insertUnorderedList') && !checklist,
-      checklist,
+      orderedList: listType === 'ol',
+      unorderedList: listType === 'ul',
+      checklist: listType === 'checklist',
       link: !!this.findClosestLink(),
     });
   }
 
-  private isChecklistActive(): boolean {
-    return !!this.getCurrentBlock()?.closest('li.task-item');
+  private getClosestList(
+    block: HTMLElement | null,
+  ): HTMLUListElement | HTMLOListElement | null {
+    const list = block?.closest('ul, ol');
+    if (
+      (list instanceof HTMLUListElement || list instanceof HTMLOListElement) &&
+      this.editor().nativeElement.contains(list)
+    ) {
+      return list;
+    }
+    return null;
   }
 
-  private toggleChecklist(): void {
-    const block = this.getCurrentBlock();
-    const list = block?.closest('ul, ol');
-    const isTaskItem = !!block?.closest('li.task-item');
+  private getEffectiveListType(
+    list: HTMLUListElement | HTMLOListElement,
+  ): ListType {
+    if (list instanceof HTMLOListElement) {
+      return 'ol';
+    }
+    return list.classList.contains('task-list') ? 'checklist' : 'ul';
+  }
 
-    if (list instanceof HTMLUListElement && !isTaskItem) {
+  // All list operations move existing nodes (never clone), so a selection
+  // anchored in text nodes stays valid across the mutation; it is re-applied
+  // afterwards rather than trusting the browser's range repair. If an
+  // endpoint sat directly on a removed element (e.g. an empty block), the
+  // selection collapses into the fallback block instead.
+  private captureSelection(): SelectionSnapshot | null {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return null;
+    }
+
+    const range = selection.getRangeAt(0);
+    return {
+      start: { container: range.startContainer, offset: range.startOffset },
+      end: { container: range.endContainer, offset: range.endOffset },
+    };
+  }
+
+  private applySelectionSnapshot(
+    snapshot: SelectionSnapshot | null,
+    fallbackBlock: HTMLElement | null,
+  ): void {
+    const editor = this.editor().nativeElement;
+    const start = snapshot && this.toValidSelectionPoint(snapshot.start);
+    const end = snapshot && this.toValidSelectionPoint(snapshot.end);
+    const range = document.createRange();
+
+    if (start) {
+      range.setStart(start.container, start.offset);
+      if (end) {
+        range.setEnd(end.container, end.offset);
+      } else {
+        range.collapse(true);
+      }
+    } else if (fallbackBlock && editor.contains(fallbackBlock)) {
+      range.selectNodeContents(fallbackBlock);
+      range.collapse(true);
+    } else {
+      return;
+    }
+
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    this.savedRange = range.cloneRange();
+  }
+
+  private toValidSelectionPoint(point: SelectionPoint): SelectionPoint | null {
+    if (
+      !point.container.isConnected ||
+      !this.editor().nativeElement.contains(point.container)
+    ) {
+      return null;
+    }
+
+    const max =
+      point.container.nodeType === Node.TEXT_NODE
+        ? (point.container.textContent ?? '').length
+        : point.container.childNodes.length;
+    return { container: point.container, offset: Math.min(point.offset, max) };
+  }
+
+  private createListFromSelection(type: ListType): void {
+    const blocks = this.getSelectedSiblingBlocks();
+    const first = blocks[0];
+    const parent = first?.parentNode;
+    if (!first || !parent) {
+      return;
+    }
+
+    const captured = this.captureSelection();
+    const list = document.createElement(type === 'ol' ? 'ol' : 'ul');
+    parent.insertBefore(list, first);
+
+    let firstItem: HTMLLIElement | null = null;
+    for (const block of blocks) {
+      const item = document.createElement('li');
+      item.append(...Array.from(block.childNodes));
+      if (this.isEditorEmpty(item) && !item.querySelector('br')) {
+        item.appendChild(document.createElement('br'));
+      }
+      list.appendChild(item);
+      block.remove();
+      firstItem ??= item;
+    }
+
+    if (type === 'checklist' && list instanceof HTMLUListElement) {
       this.markChecklist(list);
+    }
+
+    this.applySelectionSnapshot(captured, firstItem);
+  }
+
+  private getSelectedSiblingBlocks(): HTMLElement[] {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0) {
+      return [];
+    }
+
+    const range = selection.getRangeAt(0);
+    const start = this.getBlockAncestor(range.startContainer);
+    if (!start) {
+      return [];
+    }
+    if (range.collapsed) {
+      return [start];
+    }
+
+    const end = this.getBlockAncestor(range.endContainer);
+    const blocks: HTMLElement[] = [start];
+    if (!end || end === start) {
+      return blocks;
+    }
+
+    let sibling = start.nextElementSibling;
+    while (sibling) {
+      if (
+        sibling instanceof HTMLElement &&
+        /^(P|H1|H2|H3|H4)$/.test(sibling.tagName)
+      ) {
+        blocks.push(sibling);
+      }
+      if (sibling === end || sibling.contains(end)) {
+        break;
+      }
+      sibling = sibling.nextElementSibling;
+    }
+
+    return blocks;
+  }
+
+  private unwrapList(
+    list: HTMLUListElement | HTMLOListElement,
+    caretBlock: HTMLElement | null,
+  ): void {
+    const parent = list.parentNode;
+    if (!parent) {
       return;
     }
 
-    document.execCommand('insertUnorderedList');
-    if (isTaskItem) {
-      return;
+    const captured = this.captureSelection();
+    const caretItem = caretBlock?.closest('li');
+    let caretParagraph: HTMLParagraphElement | null = null;
+    let firstParagraph: HTMLParagraphElement | null = null;
+
+    for (const item of Array.from(list.children)) {
+      const paragraph = document.createElement('p');
+      const nestedLists: Element[] = [];
+
+      for (const child of Array.from(item.childNodes)) {
+        if (
+          child instanceof HTMLUListElement ||
+          child instanceof HTMLOListElement
+        ) {
+          nestedLists.push(child);
+        } else {
+          paragraph.appendChild(child);
+        }
+      }
+
+      if (this.isEditorEmpty(paragraph) && !paragraph.querySelector('br')) {
+        paragraph.appendChild(document.createElement('br'));
+      }
+
+      parent.insertBefore(paragraph, list);
+      for (const nested of nestedLists) {
+        parent.insertBefore(nested, list);
+      }
+
+      firstParagraph ??= paragraph;
+      if (item === caretItem) {
+        caretParagraph = paragraph;
+      }
     }
 
-    const newList = this.getCurrentBlock()?.closest('ul');
-    if (newList instanceof HTMLUListElement) {
-      this.markChecklist(newList);
+    list.remove();
+    this.applySelectionSnapshot(captured, caretParagraph ?? firstParagraph);
+  }
+
+  private convertList(
+    list: HTMLUListElement | HTMLOListElement,
+    type: ListType,
+  ): void {
+    const captured = this.captureSelection();
+    const targetTag = type === 'ol' ? 'ol' : 'ul';
+    let target = list;
+
+    if (list.tagName.toLowerCase() !== targetTag) {
+      const replacement = document.createElement(targetTag) as
+        | HTMLUListElement
+        | HTMLOListElement;
+      replacement.append(...Array.from(list.childNodes));
+      list.replaceWith(replacement);
+      target = replacement;
     }
+
+    if (type === 'checklist' && target instanceof HTMLUListElement) {
+      this.markChecklist(target);
+    } else {
+      this.stripChecklistMarkup(target);
+    }
+
+    this.applySelectionSnapshot(captured, target.querySelector('li'));
   }
 
   private markChecklist(list: HTMLUListElement): void {
@@ -789,15 +1006,17 @@ export class Editor
     }
   }
 
-  private stripChecklistMarkup(): void {
-    const list = this.getCurrentBlock()?.closest('ul.task-list, ol');
-    if (!list) {
-      return;
+  private stripChecklistMarkup(list: Element): void {
+    list.classList.remove('task-list');
+    if (list.className.length === 0) {
+      list.removeAttribute('class');
     }
 
-    list.classList.remove('task-list');
     for (const item of Array.from(list.querySelectorAll('li.task-item'))) {
       item.classList.remove('task-item');
+      if (item.className.length === 0) {
+        item.removeAttribute('class');
+      }
       item.removeAttribute('data-checked');
     }
   }
@@ -988,8 +1207,26 @@ export class Editor
     this.slashMenuTriggerRange = null;
   }
 
+  private scrollActiveSlashItemIntoView(): void {
+    const items = this.slashMenu()?.nativeElement.querySelectorAll<HTMLElement>(
+      '.slash-menu-item',
+    );
+    items?.[this.slashMenuActiveIndex()]?.scrollIntoView({ block: 'nearest' });
+  }
+
   private focusEditor(): void {
-    this.editor().nativeElement.focus();
+    const editor = this.editor().nativeElement;
+    editor.focus();
+
+    // The floating menu's aria widgets restore focus asynchronously while
+    // the menu is torn down, which can land focus on <body> right after a
+    // submenu action — re-assert the editor focus if that happens.
+    setTimeout(() => {
+      if (document.activeElement === document.body) {
+        editor.focus();
+        this.restoreSelection();
+      }
+    });
   }
 
   private clearEmptyEditor(): void {
@@ -1121,6 +1358,11 @@ export class Editor
       return;
     }
 
+    if (this.hasBlockChildren(block)) {
+      this.flattenMixedBlock(parent, block, mode);
+      return;
+    }
+
     if (!this.isEditorEmpty(block)) {
       parent.appendChild(block);
       return;
@@ -1129,6 +1371,51 @@ export class Editor
     if (mode === 'editing') {
       parent.appendChild(this.createEmptyParagraph());
     }
+  }
+
+  private hasBlockChildren(block: HTMLElement): boolean {
+    return Array.from(block.children).some(
+      (child) =>
+        child instanceof HTMLElement &&
+        (this.isBlockElement(child) || child instanceof HTMLDivElement),
+    );
+  }
+
+  // Legacy content produced by the old execCommand-based list handling could
+  // nest block elements inside a paragraph (e.g. <p>intro<ul>…</ul>tail</p>).
+  // Split such blocks flat: inline runs keep the source tag, block children
+  // are lifted out as siblings.
+  private flattenMixedBlock(
+    parent: HTMLElement,
+    block: HTMLElement,
+    mode: NormalizeMode,
+  ): void {
+    const tag = block.tagName.toLowerCase();
+    let run = document.createElement(tag);
+
+    const flushRun = () => {
+      if (!this.isEditorEmpty(run)) {
+        parent.appendChild(run);
+      }
+      run = document.createElement(tag);
+    };
+
+    for (const child of Array.from(block.childNodes)) {
+      if (child instanceof HTMLDivElement) {
+        flushRun();
+        const nested = this.normalizeTopLevelNodes(child, mode);
+        parent.append(...Array.from(nested.childNodes));
+        continue;
+      }
+      if (child instanceof HTMLElement && this.isBlockElement(child)) {
+        flushRun();
+        this.appendNormalizedBlock(parent, child, mode);
+        continue;
+      }
+      run.appendChild(child);
+    }
+
+    flushRun();
   }
 
   private createEmptyParagraph(): HTMLParagraphElement {
@@ -1167,9 +1454,9 @@ export class Editor
     return !hasText && !hasMedia;
   }
 
-  // execCommand('insertUnorderedList'/'insertOrderedList') fires a native
-  // input event synchronously, reentering onEditorInput() before the new
-  // list has any text — this keeps clearEmptyEditor() from wiping it out.
+  // User edits can leave a text-empty editor that still contains a list the
+  // caret sits in (e.g. select-all + Backspace inside a list) — this keeps
+  // clearEmptyEditor() from wiping that structure out from under the caret.
   private isEditorVisuallyBlank(element: HTMLElement): boolean {
     return (
       this.isEditorEmpty(element) && element.querySelector('ul, ol') === null

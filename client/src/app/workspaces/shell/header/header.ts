@@ -17,6 +17,7 @@ import { filter, map, startWith } from 'rxjs';
 import { Issue, Team, Workspace } from '../../../libs/types';
 import { params } from '@signality/core';
 import { ThemeStore } from '../../../libs/ui/theme/theme';
+import { NotificationPopover } from './notification-popover/notification-popover';
 
 type Breadcrumb = {
   label: string;
@@ -31,6 +32,7 @@ type Breadcrumb = {
     HlmBreadcrumbImports,
     HlmButtonImports,
     NgIcon,
+    NotificationPopover,
   ],
   templateUrl: './header.html',
   styleUrl: './header.css',

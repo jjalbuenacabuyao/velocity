@@ -1,18 +1,29 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
 import { DateTime } from 'luxon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowDownWideNarrow,
   lucideArrowUpWideNarrow,
+  lucideBell,
+  lucideBellOff,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { ActivityQuery, CommentQuery, CurrentUserQuery } from '../../../libs/queries';
+import {
+  ActivityQuery,
+  CommentQuery,
+  CurrentUserQuery,
+  IssueSubscriptionQuery,
+} from '../../../libs/queries';
+import { IssueSubscriptionMutation } from '../../../libs/mutations';
 import { activityFieldIconMapping } from '../../../libs/utils';
-import { Activity, Comment } from '../../../libs/types';
+import { Activity, Comment, Issue } from '../../../libs/types';
 import { CommentComposer } from './comment-composer/comment-composer';
 import { CommentItem } from './comment-item/comment-item';
 
@@ -40,13 +51,22 @@ type ActiveCommentAction = {
   templateUrl: './issue-activity-feed.html',
   styleUrl: './issue-activity-feed.css',
   viewProviders: [
-    provideIcons({ lucideArrowDownWideNarrow, lucideArrowUpWideNarrow }),
+    provideIcons({
+      lucideArrowDownWideNarrow,
+      lucideArrowUpWideNarrow,
+      lucideBell,
+      lucideBellOff,
+    }),
   ],
 })
 export class IssueActivityFeed {
+  readonly issue = input.required<Issue>();
+
   private activityQuery = inject(ActivityQuery);
   private commentQuery = inject(CommentQuery);
   private currentUserQuery = inject(CurrentUserQuery);
+  private issueSubscriptionQueryService = inject(IssueSubscriptionQuery);
+  private issueSubscriptionMutationService = inject(IssueSubscriptionMutation);
 
   readonly routeParams = params<{ workspaceId: string; issueId: string }>();
   readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -70,6 +90,45 @@ export class IssueActivityFeed {
 
   readonly meQuery = injectQuery(() => this.currentUserQuery.getMe());
   readonly currentUserId = computed(() => this.meQuery.data()?.id);
+
+  readonly isAssignee = computed(
+    () =>
+      this.issue().assigneeId !== null &&
+      this.issue().assigneeId === this.currentUserId(),
+  );
+
+  readonly subscriptionQuery = injectQuery(() => ({
+    ...this.issueSubscriptionQueryService.getSubscription(
+      this.workspaceId() ?? '',
+      this.issueId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+  }));
+  readonly subscribed = computed(
+    () => this.subscriptionQuery.data()?.subscribed ?? false,
+  );
+
+  readonly subscribeMutation = injectMutation(() => ({
+    ...this.issueSubscriptionMutationService.subscribe(
+      this.workspaceId()!,
+      this.issueId()!,
+    ),
+  }));
+  readonly unsubscribeMutation = injectMutation(() => ({
+    ...this.issueSubscriptionMutationService.unsubscribe(
+      this.workspaceId()!,
+      this.issueId()!,
+    ),
+  }));
+
+  toggleSubscription() {
+    if (this.subscribed()) {
+      if (this.isAssignee()) return;
+      this.unsubscribeMutation.mutate();
+    } else {
+      this.subscribeMutation.mutate();
+    }
+  }
 
   // Activities and comments are fetched newest-first from the backend.
   readonly sortDirection = signal<SortDirection>('desc');

@@ -1,25 +1,51 @@
 <div class="grid gap-3 pt-4 border-t">
   <div class="flex items-center justify-between">
     <h3 class="text-sm font-semibold text-muted-foreground">Activity</h3>
-    <button
-      hlmBtn
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      [hlmTooltip]="
-        sortDirection() === 'desc' ? 'Newest first' : 'Oldest first'
-      "
-      (click)="toggleSortDirection()"
-    >
-      <ng-icon
-        class="text-muted-foreground"
-        [name]="
-          sortDirection() === 'desc'
-            ? 'lucideArrowDownWideNarrow'
-            : 'lucideArrowUpWideNarrow'
+    <div class="flex items-center gap-1">
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        [disabled]="
+          subscribeMutation.isPending() ||
+          unsubscribeMutation.isPending() ||
+          (subscribed() && isAssignee())
         "
-      />
-    </button>
+        [hlmTooltip]="
+          subscribed() && isAssignee()
+            ? 'Assignees are automatically subscribed'
+            : subscribed()
+              ? 'Unsubscribe'
+              : 'Subscribe'
+        "
+        (click)="toggleSubscription()"
+      >
+        <ng-icon
+          class="text-muted-foreground"
+          [name]="subscribed() ? 'lucideBellOff' : 'lucideBell'"
+        />
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        [hlmTooltip]="
+          sortDirection() === 'desc' ? 'Newest first' : 'Oldest first'
+        "
+        (click)="toggleSortDirection()"
+      >
+        <ng-icon
+          class="text-muted-foreground"
+          [name]="
+            sortDirection() === 'desc'
+              ? 'lucideArrowDownWideNarrow'
+              : 'lucideArrowUpWideNarrow'
+          "
+        />
+      </button>
+    </div>
   </div>
 
   <vel-comment-composer
@@ -62,7 +88,7 @@
               </li>
             }
             @case ('comment') {
-              <li class="grid gap-2 py-2.5 rounded-md border border-neutral-200 px-2.5 -ml-2.5 my-2">
+              <li class="grid gap-2 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 px-2.5 -ml-2.5 my-2">
                 <vel-comment-item
                   [comment]="entry.item"
                   [isReply]="false"
