@@ -97,6 +97,7 @@ func Createteam(c *gin.Context) {
 		TeamCode:    req.TeamCode,
 		Description: req.Description,
 		WorkspaceID: wID,
+		LeaderID:    &currentUser.ID,
 		Members:     members,
 	}
 	model.CreatedByID = currentUser.ID

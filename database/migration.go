@@ -30,5 +30,13 @@ func runMigration(db *gorm.DB) error {
 		return err
 	}
 
+	// Backfill: existing teams predate the leader column; make each team's
+	// creator its leader so no team is left leaderless. Idempotent.
+	if err := db.Exec(
+		`UPDATE teams SET leader_id = created_by_id WHERE leader_id IS NULL`,
+	).Error; err != nil {
+		return err
+	}
+
 	return nil
 }
