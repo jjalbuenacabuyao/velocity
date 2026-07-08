@@ -28,6 +28,23 @@ func GetProjectsByWorkspaceID(c *gin.Context) {
 	c.JSON(http.StatusOK, p)
 }
 
+func GetProjectsByTeamID(c *gin.Context) {
+	id := c.Param("teamId")
+	t, err := helpers.ValidateTeamExistence(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	p, err := repo.GetProjectsByTeamID(c.Request.Context(), t.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, p)
+}
+
 func CreateProject(c *gin.Context) {
 	type CreateProjectRequest struct {
 		Name            string   `json:"name" binding:"required"`
@@ -164,7 +181,41 @@ func UpdateProject(c *gin.Context) {
 		updates["priority_level_id"] = priorityLevelID
 	}
 
-	updatedProject, err := repo.UpdateProject(c.Request.Context(), p.ID, updates)
+	var teams []models.Team
+	hasTeams := false
+	if raw, ok := body["teamIds"]; ok {
+		var teamIds []string
+		if err := json.Unmarshal(raw, &teamIds); err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+
+		if len(teamIds) > 0 {
+			validatedTeams, err := helpers.ValidateTeamsExixtence(c.Request.Context(), teamIds)
+			if err != nil {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+				return
+			}
+			teams = validatedTeams
+		}
+		hasTeams = true
+	}
+
+	if len(updates) > 0 {
+		if _, err := repo.UpdateProject(c.Request.Context(), p.ID, updates); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+	}
+
+	if hasTeams {
+		if err := repo.SetProjectTeams(c.Request.Context(), p.ID, teams); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+	}
+
+	updatedProject, err := repo.GetProjectById(c.Request.Context(), p.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return

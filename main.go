@@ -93,6 +93,7 @@ func registerMeRoutes(rg *gin.RouterGroup) {
 	rg.PATCH("", api.UpdateCurrentUser)
 	rg.GET("/workspaces", api.GetCurrentUserWorkspaces)
 	rg.GET("/teams", api.GetTeamsByWorkspaceAndUserID)
+	rg.GET("/issues", api.GetMyIssues)
 }
 
 func registerUserRoutes(rg *gin.RouterGroup) {
@@ -106,6 +107,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.GET("", api.GetWorkspaceByID)
 
 	workspace.GET("/teams/:teamId/issues", api.GetIssuesByTeamID)
+	workspace.GET("/teams/:teamId/projects", api.GetProjectsByTeamID)
 
 	workspace.GET("/teams/:teamId/views", api.GetViewsByTeamID)
 	workspace.POST("/teams/:teamId/views", api.CreateView)
@@ -141,7 +143,10 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.PATCH("/statuses/:statusId", api.UpdateStatus)
 	workspace.DELETE("/statuses/:statusId", api.DeleteStatus)
 
-	workspace.GET("/members", api.GetMembersByWorkspaceID)
+	workspace.GET("/members", api.GetWorkspaceMembers)
+	workspace.POST("/members", middleware.WorkspaceAdmin(), api.AddWorkspaceMember)
+	workspace.PATCH("/members/:userId", middleware.WorkspaceAdmin(), api.UpdateWorkspaceMemberRole)
+	workspace.DELETE("/members/:userId", middleware.WorkspaceAdmin(), api.RemoveWorkspaceMember)
 
 	workspace.GET("/projects", api.GetProjectsByWorkspaceID)
 	workspace.POST("/projects", api.CreateProject)

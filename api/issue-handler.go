@@ -13,6 +13,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
@@ -53,6 +54,34 @@ func GetIssuesByTeamID(c *gin.Context) {
 	}
 
 	i, err := repo.GetIssuesByTeamID(c.Request.Context(), t.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, i)
+}
+
+func GetMyIssues(c *gin.Context) {
+	wIDstr := c.Query("workspaceId")
+	if wIDstr == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return
+	}
+
+	wID, err := uuid.Parse(wIDstr)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	i, err := repo.GetIssuesByAssigneeAndWorkspaceID(c.Request.Context(), wID, currentUser.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -195,7 +224,7 @@ func CreateIssue(c *gin.Context) {
 
 	issueModel := models.Issue{
 		Title:           req.Title,
-		Description:     req.Description,
+		Description:     utils.Sanitize(req.Description),
 		IssueKey:        issueKey,
 		StartDate:       startDate,
 		DueDate:         dueDate,
@@ -298,9 +327,10 @@ func UpdateIssue(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
-		updates["description"] = description
+		sanitizedDescription := utils.Sanitize(description)
+		updates["description"] = sanitizedDescription
 		activityCtx.DescriptionPresent = true
-		activityCtx.NewDescription = description
+		activityCtx.NewDescription = sanitizedDescription
 	}
 
 	if raw, ok := req["order"]; ok {

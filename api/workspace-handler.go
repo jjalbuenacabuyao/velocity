@@ -88,6 +88,13 @@ func CreateWorkspace(c *gin.Context) {
 		return
 	}
 
+	// The creator is added to workspace_user with the default 'member' role by
+	// the many2many insert above; promote them to admin.
+	if err := repo.SetMemberRole(c.Request.Context(), workspace.ID, currentUser.ID, models.WorkspaceRoleAdmin); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
 	c.JSON(http.StatusCreated, workspace)
 }
 
