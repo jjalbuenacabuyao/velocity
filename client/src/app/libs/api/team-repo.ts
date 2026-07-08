@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { CreateTeamRequest, Team } from '../types';
+import {
+  AddTeamMemberRequest,
+  CreateTeamRequest,
+  SetTeamLeaderRequest,
+  Team,
+  TeamMember,
+} from '../types';
 
 @Service()
 export class TeamRepo {
@@ -16,6 +22,40 @@ export class TeamRepo {
   createTeam(workspaceId: string, req: CreateTeamRequest) {
     return lastValueFrom(
       this.http.post<Team>(`/api/workspaces/${workspaceId}/teams`, req),
+    );
+  }
+
+  getTeamMembers(workspaceId: string, teamId: string) {
+    return lastValueFrom(
+      this.http.get<TeamMember[]>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/members`,
+      ),
+    );
+  }
+
+  addTeamMember(workspaceId: string, teamId: string, req: AddTeamMemberRequest) {
+    return lastValueFrom(
+      this.http.post<TeamMember>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/members`,
+        req,
+      ),
+    );
+  }
+
+  removeTeamMember(workspaceId: string, teamId: string, userId: string) {
+    return lastValueFrom(
+      this.http.delete(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/members/${userId}`,
+      ),
+    );
+  }
+
+  setTeamLeader(workspaceId: string, teamId: string, req: SetTeamLeaderRequest) {
+    return lastValueFrom(
+      this.http.patch<TeamMember>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/leader`,
+        req,
+      ),
     );
   }
 }

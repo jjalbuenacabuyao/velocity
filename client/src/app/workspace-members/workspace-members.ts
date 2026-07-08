@@ -1,14 +1,15 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideTrash } from '@ng-icons/lucide';
+import { lucideSearch, lucideTrash } from '@ng-icons/lucide';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { CurrentUserQuery, UserQuery } from '../libs/queries';
 import { WorkspaceMemberMutation } from '../libs/mutations';
 import { UserAvatar } from '../libs/ui/user-avatar/user-avatar';
@@ -24,13 +25,14 @@ import { AddMemberDialog } from './add-member-dialog/add-member-dialog';
     HlmSelectImports,
     HlmAlertDialogImports,
     HlmIconImports,
+    HlmInputGroupImports,
     NgIcon,
     UserAvatar,
     AddMemberDialog,
   ],
   templateUrl: './workspace-members.html',
   styleUrl: './workspace-members.css',
-  providers: [provideIcons({ lucideTrash })],
+  providers: [provideIcons({ lucideTrash, lucideSearch })],
 })
 export class WorkspaceMembers {
   private readonly routeParams = params<{ workspaceId: string }>();
@@ -65,6 +67,22 @@ export class WorkspaceMembers {
   protected readonly skeletonRows = [0, 1, 2, 3];
   protected readonly roleOptions: WorkspaceRole[] = ['admin', 'member'];
 
+  readonly search = signal('');
+
+  readonly filteredMembers = computed(() => {
+    const members = this.members();
+    if (!members) return [];
+
+    const search = this.search().trim().toLowerCase();
+    if (search === '') return members;
+
+    return members.filter(
+      (member) =>
+        this.memberName(member).toLowerCase().includes(search) ||
+        member.email.toLowerCase().includes(search),
+    );
+  });
+
   readonly updateRoleMutation = injectMutation(() => ({
     ...this.memberMutationService.updateRole(this.workspaceId() ?? ''),
   }));
@@ -88,5 +106,9 @@ export class WorkspaceMembers {
 
   removeMember(userId: string) {
     this.removeMutation.mutate({ userId });
+  }
+
+  updateSearch(value: string) {
+    this.search.set(value);
   }
 }

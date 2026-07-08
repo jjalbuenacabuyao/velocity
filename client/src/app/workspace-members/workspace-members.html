@@ -1,11 +1,21 @@
 <div class="p-4 grid gap-4">
   <div class="flex items-center justify-between gap-3">
-    <div>
-      <h1 class="text-lg font-medium">Members</h1>
-      <p class="text-sm text-muted-foreground">
-        Manage who has access to this workspace and their roles.
-      </p>
-    </div>
+    <hlm-input-group class="w-64">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search members"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
     <div>
       @if (isAdmin()) {
         <vel-add-member-dialog />
@@ -60,7 +70,7 @@
             </tr>
           }
         } @else {
-          @for (member of members(); track member.id) {
+          @for (member of filteredMembers(); track member.id) {
             <tr
               hlmTableRow
               class="group h-14"

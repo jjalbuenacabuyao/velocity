@@ -121,6 +121,10 @@ export class Sidebar {
       label: 'Projects',
       icon: lucideBox,
     },
+    {
+      label: 'Members',
+      icon: lucideUsers,
+    },
   ];
 
   async logout() {

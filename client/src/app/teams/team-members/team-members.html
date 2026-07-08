@@ -1,0 +1,159 @@
+<div class="p-4 grid gap-4">
+  <div class="flex items-center justify-between gap-3">
+    <hlm-input-group class="w-64">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search members"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    <div>
+      @if (isManager()) {
+        <vel-add-team-member-dialog [eligibleMembers]="eligibleMembers()" />
+      }
+    </div>
+  </div>
+
+  <div hlmTableContainer>
+    <table
+      hlmTable
+      class="table-fixed"
+    >
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th hlmTableHead>Member</th>
+          <th hlmTableHead>Email</th>
+          <th
+            hlmTableHead
+            class="w-48"
+          ></th>
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @if (isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-14"
+            >
+              <td hlmTableCell>
+                <div class="flex items-center gap-2 min-w-0">
+                  <hlm-skeleton class="size-8 rounded-full shrink-0" />
+                  <hlm-skeleton class="h-4 w-40" />
+                </div>
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-56" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-24" />
+              </td>
+            </tr>
+          }
+        } @else {
+          @for (member of filteredMembers(); track member.id) {
+            <tr
+              hlmTableRow
+              class="group h-14"
+            >
+              <td
+                hlmTableCell
+                class="font-medium"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <vel-user-avatar
+                    size="md"
+                    [user]="member"
+                  />
+                  <span class="truncate">{{ memberName(member) }}</span>
+                  @if (member.isLeader) {
+                    <span
+                      class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-medium text-muted-foreground"
+                    >
+                      Leader
+                    </span>
+                  }
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                <span class="block truncate">{{ member.email }}</span>
+              </td>
+              <td hlmTableCell>
+                @if (isManager() && !member.isLeader) {
+                  <div
+                    class="flex items-center justify-end gap-1 invisible group-hover:visible has-aria-expanded:visible"
+                  >
+                    <button
+                      hlmBtn
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      (click)="makeLeader(member.id)"
+                    >
+                      Make leader
+                    </button>
+
+                    <hlm-alert-dialog>
+                      <button
+                        hlmBtn
+                        hlmAlertDialogTrigger
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                      >
+                        <ng-icon name="lucideTrash" />
+                        <span class="sr-only">Remove member</span>
+                      </button>
+
+                      <hlm-alert-dialog-content
+                        *hlmAlertDialogPortal="let ctx"
+                        class="max-w-96!"
+                      >
+                        <hlm-alert-dialog-header>
+                          <h2 hlmAlertDialogTitle>Remove member?</h2>
+                          <p hlmAlertDialogDescription>
+                            {{ memberName(member) }} will be removed from this
+                            team.
+                          </p>
+                        </hlm-alert-dialog-header>
+                        <hlm-alert-dialog-footer>
+                          <button
+                            hlmAlertDialogCancel
+                            type="button"
+                            (click)="ctx.close()"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            hlmAlertDialogAction
+                            type="button"
+                            (click)="removeMember(member.id); ctx.close()"
+                          >
+                            Remove
+                          </button>
+                        </hlm-alert-dialog-footer>
+                      </hlm-alert-dialog-content>
+                    </hlm-alert-dialog>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

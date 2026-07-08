@@ -82,6 +82,14 @@ export const routes: Routes = [
         path: 'teams/:teamId',
         children: [
           {
+            path: 'members',
+            data: { breadcrumb: 'Members' },
+            loadComponent: () =>
+              import('./teams/team-members/team-members').then(
+                (m) => m.TeamMembers,
+              ),
+          },
+          {
             path: 'projects',
             data: { breadcrumb: 'Projects' },
             loadComponent: () =>
