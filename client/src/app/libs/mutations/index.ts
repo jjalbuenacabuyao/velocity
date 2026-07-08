@@ -4,6 +4,7 @@ export * from './notification-mutation';
 export * from './comment-mutation';
 export * from './team-mutation';
 export * from './user-mutation';
+export * from './workspace-member-mutation';
 export * from './workspace-mutation';
 export * from './status-mutation';
 export * from './priority-level-mutation';

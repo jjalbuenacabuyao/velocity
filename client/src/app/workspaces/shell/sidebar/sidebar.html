@@ -83,6 +83,36 @@
       </div>
 
       <div hlmSidebarGroup>
+        <div
+          hlmSidebarGroupLabel
+        >
+          Workspace
+        </div>
+        <div hlmSidebarGroupContent>
+          <ul hlmSidebarMenu>
+            @for (link of workspaceLinks; track link.label) {
+              <li hlmSidebarMenuItem>
+                <a
+                  #rla="routerLinkActive"
+                  routerLinkActive
+                  hlmSidebarMenuButton
+                  [routerLink]="link.routerLink"
+                  [class.bg-sidebar-accent]="rla.isActive"
+                  [class.font-medium]="rla.isActive"
+                  [class.hover:bg-sidebar-accent]="rla.isActive"
+                  [class.active:bg-sidebar-accent]="rla.isActive"
+                  [class.text-sidebar-accent-foreground]="rla.isActive"
+                >
+                  <ng-icon [svg]="link.icon" />
+                  <span>{{ link.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+
+      <div hlmSidebarGroup>
         <div hlmSidebarGroupLabel>Teams</div>
         <button
           hlmSidebarGroupAction
@@ -233,6 +263,15 @@
               (triggered)="changeThumbnailDialog.open()"
             >
               Change thumbnail
+            </button>
+          </hlm-dropdown-menu-group>
+          <hlm-dropdown-menu-group>
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              (triggered)="changeThumbnailDialog.open()"
+            >
+              Log out
             </button>
           </hlm-dropdown-menu-group>
         </hlm-dropdown-menu>

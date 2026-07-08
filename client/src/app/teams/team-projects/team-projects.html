@@ -1,0 +1,147 @@
+<div class="p-6 grid gap-4">
+  <div class="flex items-center justify-between gap-3">
+    <hlm-input-group class="w-64">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search projects"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    <button
+      hlmBtn
+      type="button"
+      (click)="newProjectDialog.open()"
+    >
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucidePlus"
+      />
+      <span>New Project</span>
+    </button>
+  </div>
+
+  <div hlmTableContainer>
+    <table
+      hlmTable
+      class="table-fixed"
+    >
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th
+            hlmTableHead
+            class="w-64"
+          >
+            Name
+          </th>
+          <th hlmTableHead>Description</th>
+          <th
+            hlmTableHead
+            class="w-32"
+          >
+            Target Date
+          </th>
+          <th
+            hlmTableHead
+            class="w-20"
+          ></th>
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @if (isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-12"
+            >
+              <td hlmTableCell>
+                <div class="flex items-center gap-2 min-w-0">
+                  <hlm-skeleton class="size-4 rounded-sm shrink-0" />
+                  <hlm-skeleton class="h-4 w-40" />
+                </div>
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-56" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-20" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-8" />
+              </td>
+            </tr>
+          }
+        } @else {
+          @for (project of filteredProjects(); track project.id) {
+            <tr
+              hlmTableRow
+              class="group h-12"
+            >
+              <td
+                hlmTableCell
+                class="font-medium"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <ng-icon
+                    class="text-muted-foreground shrink-0 text-lg"
+                    [svg]="getPriorityIcon(project.priorityLevelId)"
+                  />
+                  <span class="truncate">{{ project.name }}</span>
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                <span class="block truncate">{{ project.description }}</span>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                {{ formatTargetDate(project.targetDate) }}
+              </td>
+              <td hlmTableCell>
+                <div
+                  class="flex items-center invisible group-hover:visible has-aria-expanded:visible"
+                >
+                  <vel-edit-project-dialog
+                    [projectId]="project.id"
+                    [projectName]="project.name"
+                    [projectDescription]="project.description"
+                    [projectPriorityLevelId]="project.priorityLevelId"
+                    [projectTargetDate]="project.targetDate"
+                    [projectTeamId]="project.teams?.[0]?.id ?? null"
+                  />
+                  <vel-delete-project-alert-dialog [projectId]="project.id" />
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr hlmTableRow>
+              <td
+                hlmTableCell
+                colspan="4"
+                class="h-24 text-center text-muted-foreground"
+              >
+                No projects yet.
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<vel-new-project-dialog #newProjectDialog />

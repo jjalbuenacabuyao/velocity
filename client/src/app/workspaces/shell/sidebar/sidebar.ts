@@ -15,6 +15,7 @@ import {
   lucideOrbit,
   lucidePlus,
   lucideSettings,
+  lucideUsers,
 } from '@ng-icons/lucide';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
@@ -29,6 +30,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
+import { supabase } from '../../../libs/auth';
 
 @Component({
   selector: 'vel-sidebar',
@@ -86,10 +88,18 @@ export class Sidebar {
       icon: lucideLayers2,
       routerLink: ['my-issues'],
     },
+  ];
+
+  readonly workspaceLinks = [
     {
       label: 'Projects',
       icon: lucideBox,
       routerLink: ['projects'],
+    },
+    {
+      label: 'Members',
+      icon: lucideUsers,
+      routerLink: ['members'],
     },
     {
       label: 'Settings',
@@ -112,4 +122,8 @@ export class Sidebar {
       icon: lucideBox,
     },
   ];
+
+  async logout() {
+    await supabase.auth.signOut()
+  }
 }

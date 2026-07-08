@@ -35,8 +35,18 @@
       />
     </button>
 
-    <hlm-dialog-header>
-      <h3 hlmDialogTitle>Edit project</h3>
+    <hlm-dialog-header class="shrink flex-row items-center">
+      <vel-team-selection
+        [initialTeamId]="projectTeamId()"
+        [formField]="projectForm.teamId"
+      />
+      <ng-icon name="lucideChevronRight" />
+      <h3
+        hlmDialogTitle
+        class="text-sm"
+      >
+        Edit project
+      </h3>
     </hlm-dialog-header>
 
     <form

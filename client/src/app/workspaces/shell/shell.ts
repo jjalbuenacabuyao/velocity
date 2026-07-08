@@ -4,11 +4,17 @@ import {
   computed,
   inject,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { RouterOutlet } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterOutlet,
+} from '@angular/router';
 import {
   CurrentUserQuery,
   IssueQuery,
@@ -16,6 +22,20 @@ import {
 } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
+import { filter, map, startWith } from 'rxjs';
+
+function findRouteParam(
+  route: ActivatedRouteSnapshot,
+  key: string,
+): string | undefined {
+  return (
+    route.params[key] ??
+    route.children.reduce<string | undefined>(
+      (found, child) => found ?? findRouteParam(child, key),
+      undefined,
+    )
+  );
+}
 
 @Component({
   selector: 'vel-shell',
@@ -34,13 +54,27 @@ export class Shell {
   private workspaceQueryService = inject(WorkspaceQuery);
   private currentUserQuery = inject(CurrentUserQuery);
   private issueQueryService = inject(IssueQuery);
+  private readonly router = inject(Router);
 
   protected readonly skeletonNavRows = [0, 1, 2];
   protected readonly skeletonTeamRows = [0, 1, 2];
 
-  private routeParams = params<{ workspaceId: string; issueId: string }>();
+  private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly issueId = computed(() => this.routeParams().issueId);
+
+  private readonly navigationEnd = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.router.url),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  private readonly issueId = computed(() => {
+    this.navigationEnd();
+    return findRouteParam(this.router.routerState.snapshot.root, 'issueId');
+  });
 
   readonly workspaceQuery = injectQuery(() => ({
     ...this.workspaceQueryService.getById(this.workspaceId() ?? ''),

@@ -29,10 +29,10 @@ export class ProjectMutation {
       onSuccess: (data, vars, onMutationResult, context) => {
         const workspaceProjectsKey = this.getWorkspaceProjectsQueryKey(workspaceId);
 
-        context.client.setQueryData(workspaceProjectsKey, (old: Project[]) => [
-          ...old,
-          data,
-        ]);
+        context.client.setQueryData(
+          workspaceProjectsKey,
+          (old: Project[] = []) => [...old, data],
+        );
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
@@ -57,17 +57,20 @@ export class ProjectMutation {
         const workspaceProjectsKey = this.getWorkspaceProjectsQueryKey(workspaceId);
         const prev = context.client.getQueryData(workspaceProjectsKey);
 
-        context.client.setQueryData(workspaceProjectsKey, (old: Project[]) => {
-          const updated = old.map((p) => {
-            if (p.id !== projectId) return p;
+        context.client.setQueryData(
+          workspaceProjectsKey,
+          (old: Project[] = []) => {
+            const updated = old.map((p) => {
+              if (p.id !== projectId) return p;
 
-            return {
-              ...p,
-              ...vars,
-            };
-          });
-          return updated;
-        });
+              return {
+                ...p,
+                ...vars,
+              };
+            });
+            return updated;
+          },
+        );
 
         return { prev };
       },
@@ -93,9 +96,10 @@ export class ProjectMutation {
         const workspaceProjectsKey = this.getWorkspaceProjectsQueryKey(workspaceId);
         const prev = context.client.getQueryData(workspaceProjectsKey);
 
-        context.client.setQueryData(workspaceProjectsKey, (old: Project[]) => {
-          return old.filter((p) => p.id !== projectId);
-        });
+        context.client.setQueryData(
+          workspaceProjectsKey,
+          (old: Project[] = []) => old.filter((p) => p.id !== projectId),
+        );
 
         return { prev };
       },

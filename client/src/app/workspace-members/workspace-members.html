@@ -1,0 +1,163 @@
+<div class="p-4 grid gap-4">
+  <div class="flex items-center justify-between gap-3">
+    <div>
+      <h1 class="text-lg font-medium">Members</h1>
+      <p class="text-sm text-muted-foreground">
+        Manage who has access to this workspace and their roles.
+      </p>
+    </div>
+    <div>
+      @if (isAdmin()) {
+        <vel-add-member-dialog />
+      }
+    </div>
+  </div>
+
+  <div hlmTableContainer>
+    <table
+      hlmTable
+      class="table-fixed"
+    >
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th hlmTableHead>Member</th>
+          <th hlmTableHead>Email</th>
+          <th
+            hlmTableHead
+            class="w-40"
+          >
+            Role
+          </th>
+          <th
+            hlmTableHead
+            class="w-16"
+          ></th>
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @if (isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-14"
+            >
+              <td hlmTableCell>
+                <div class="flex items-center gap-2 min-w-0">
+                  <hlm-skeleton class="size-8 rounded-full shrink-0" />
+                  <hlm-skeleton class="h-4 w-40" />
+                </div>
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-56" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-24" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-8" />
+              </td>
+            </tr>
+          }
+        } @else {
+          @for (member of members(); track member.id) {
+            <tr
+              hlmTableRow
+              class="group h-14"
+            >
+              <td
+                hlmTableCell
+                class="font-medium"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <vel-user-avatar
+                    size="md"
+                    [user]="member"
+                  />
+                  <span class="truncate">{{ memberName(member) }}</span>
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                <span class="block truncate">{{ member.email }}</span>
+              </td>
+              <td hlmTableCell>
+                @if (isAdmin()) {
+                  <hlm-select
+                    class="w-32"
+                    [value]="member.role"
+                    [disabled]="isLastAdmin(member)"
+                    (valueChange)="changeRole(member.id, $event)"
+                  >
+                    <hlm-select-trigger class="h-8!">
+                      <hlm-select-value class="capitalize text-xs" />
+                    </hlm-select-trigger>
+                    <hlm-select-content *hlmSelectPortal>
+                      <hlm-select-group>
+                        @for (role of roleOptions; track role) {
+                          <hlm-select-item [value]="role">
+                            <span class="capitalize">{{ role }}</span>
+                          </hlm-select-item>
+                        }
+                      </hlm-select-group>
+                    </hlm-select-content>
+                  </hlm-select>
+                } @else {
+                  <span class="capitalize text-sm">{{ member.role }}</span>
+                }
+              </td>
+              <td hlmTableCell>
+                @if (isAdmin() && !isLastAdmin(member)) {
+                  <hlm-alert-dialog>
+                    <button
+                      hlmBtn
+                      hlmAlertDialogTrigger
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      class="invisible group-hover:visible has-aria-expanded:visible"
+                    >
+                      <ng-icon name="lucideTrash" />
+                      <span class="sr-only">Remove member</span>
+                    </button>
+
+                    <hlm-alert-dialog-content
+                      *hlmAlertDialogPortal="let ctx"
+                      class="max-w-96!"
+                    >
+                      <hlm-alert-dialog-header>
+                        <h2 hlmAlertDialogTitle>Remove member?</h2>
+                        <p hlmAlertDialogDescription>
+                          {{ memberName(member) }} will lose access to this
+                          workspace. This action cannot be undone.
+                        </p>
+                      </hlm-alert-dialog-header>
+                      <hlm-alert-dialog-footer>
+                        <button
+                          hlmAlertDialogCancel
+                          type="button"
+                          (click)="ctx.close()"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          hlmAlertDialogAction
+                          type="button"
+                          (click)="removeMember(member.id); ctx.close()"
+                        >
+                          Remove
+                        </button>
+                      </hlm-alert-dialog-footer>
+                    </hlm-alert-dialog-content>
+                  </hlm-alert-dialog>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

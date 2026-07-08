@@ -13,12 +13,29 @@ export class ProjectQuery {
       workspaceId,
       'projects',
     ],
+    // Nested under workspaceProjects so create/update/delete mutations, which
+    // invalidate the workspaceProjects key, cascade-invalidate this list too.
+    teamProjects: (workspaceId: string, teamId: string) => [
+      'workspaces',
+      workspaceId,
+      'projects',
+      'teams',
+      teamId,
+    ],
   };
 
   getWorkspaceProjects(workspaceId: string) {
     return queryOptions({
       queryKey: this.keys.workspaceProjects(workspaceId),
       queryFn: () => this.projectRepo.getWorkspaceProjects(workspaceId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getTeamProjects(workspaceId: string, teamId: string) {
+    return queryOptions({
+      queryKey: this.keys.teamProjects(workspaceId, teamId),
+      queryFn: () => this.projectRepo.getTeamProjects(workspaceId, teamId),
       staleTime: STALE_TIME,
     });
   }

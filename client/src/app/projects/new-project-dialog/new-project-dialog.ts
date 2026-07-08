@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideX } from '@ng-icons/lucide';
+import { lucideChevronRight, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -27,17 +27,20 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
 import { DateSelection } from '../../libs/ui/date-selection/date-selection';
+import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
 
 const EMPTY_PROJECT: {
   name: string;
   description: string;
   priorityLevelId: string | null;
   targetDate: string | null;
+  teamId: string;
 } = {
   name: '',
   description: '',
   priorityLevelId: null,
   targetDate: null,
+  teamId: '',
 };
 
 @Component({
@@ -53,10 +56,11 @@ const EMPTY_PROJECT: {
     FormRoot,
     PriorityLevelSelection,
     DateSelection,
+    TeamSelection,
   ],
   templateUrl: './new-project-dialog.html',
   styleUrl: './new-project-dialog.css',
-  providers: [provideIcons({ lucideX })],
+  providers: [provideIcons({ lucideX, lucideChevronRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewProjectDialog {
@@ -93,6 +97,10 @@ export class NewProjectDialog {
     whitespace(schemaPath.description, {
       message: 'Description cannot be an empty space',
     });
+
+    required(schemaPath.teamId, {
+      message: 'Team is required',
+    });
   });
 
   open() {
@@ -112,6 +120,7 @@ export class NewProjectDialog {
         description: this.projectModel().description,
         priorityLevelId: this.projectModel().priorityLevelId,
         targetDate: this.projectModel().targetDate,
+        teamIds: [this.projectModel().teamId],
       },
       {
         onSuccess: () => {

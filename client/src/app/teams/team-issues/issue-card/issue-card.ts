@@ -56,6 +56,15 @@ export class IssueCard {
     () => (this.issue().subIssueIds?.length ?? 0) > 0,
   );
 
+  protected readonly issueRoute = computed(() => [
+    '/workspaces',
+    this.issue().workspaceId,
+    'teams',
+    this.issue().teamId,
+    'issues',
+    this.issue().id,
+  ]);
+
   update<K extends keyof UpdateIssueRequest>(req: IssueUpdate<K>) {
     if (this.issue()[req.key] === req.value) return;
 

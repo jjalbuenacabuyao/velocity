@@ -13,6 +13,10 @@ export const SPRINT_PAGE_FILTER_FIELDS = ISSUE_FILTER_FIELDS.filter(
   (field) => field !== 'sprint',
 );
 
+export const MY_ISSUES_FILTER_FIELDS = ISSUE_FILTER_FIELDS.filter(
+  (field) => field !== 'assignee',
+);
+
 export type IssueFilterOperator = 'is' | 'isNot';
 
 export type IssueFilter = {

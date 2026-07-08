@@ -46,10 +46,29 @@ export const routes: Routes = [
       import('./workspaces/workspaces').then((m) => m.Workspaces),
     children: [
       {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'my-issues',
+      },
+      {
+        path: 'my-issues',
+        data: { breadcrumb: 'My Issues' },
+        loadComponent: () =>
+          import('./teams/my-issues/my-issues').then((m) => m.MyIssues),
+      },
+      {
         path: 'projects',
         data: { breadcrumb: 'Projects' },
         loadComponent: () =>
           import('./projects/projects').then((m) => m.Projects),
+      },
+      {
+        path: 'members',
+        data: { breadcrumb: 'Members' },
+        loadComponent: () =>
+          import('./workspace-members/workspace-members').then(
+            (m) => m.WorkspaceMembers,
+          ),
       },
       {
         path: 'settings',
@@ -62,6 +81,14 @@ export const routes: Routes = [
       {
         path: 'teams/:teamId',
         children: [
+          {
+            path: 'projects',
+            data: { breadcrumb: 'Projects' },
+            loadComponent: () =>
+              import('./teams/team-projects/team-projects').then(
+                (m) => m.TeamProjects,
+              ),
+          },
           {
             path: 'sprints',
             data: { breadcrumb: 'Sprints' },

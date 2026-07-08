@@ -3,6 +3,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   linkedSignal,
   model,
   output,
@@ -28,6 +29,7 @@ export class TeamSelection implements FormValueControl<string> {
   private teamQueryService = inject(TeamQuery);
 
   protected readonly teamIcon = lucideUsers;
+  readonly initialTeamId = input<string | null>(null);
   private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId);
@@ -42,9 +44,9 @@ export class TeamSelection implements FormValueControl<string> {
     const teams = this.teams();
     if (this.teamQuery.isPending() || !teams) return null;
 
-    const teamIdFromUrl = this.teamId();
-    if (teamIdFromUrl) {
-      const team = teams.find((t) => t.id === teamIdFromUrl) ?? null;
+    const seedId = this.initialTeamId() ?? this.teamId();
+    if (seedId) {
+      const team = teams.find((t) => t.id === seedId) ?? null;
       return team;
     } else {
       const firstTeam = teams[0];

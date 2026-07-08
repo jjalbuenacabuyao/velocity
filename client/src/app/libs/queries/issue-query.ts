@@ -10,6 +10,7 @@ export class IssueQuery {
   readonly keys = {
     issue: (issueId: string) => ['issue', issueId],
     teamIssues: (teamId: string) => ['issue', 'team', teamId],
+    myIssues: (workspaceId: string) => ['issue', 'me', workspaceId],
     subIssues: (issueId: string) => ['issue', 'sub-issues', issueId],
   };
 
@@ -24,6 +25,14 @@ export class IssueQuery {
     return queryOptions({
       queryKey: this.keys.teamIssues(teamId),
       queryFn: () => this.issueRepo.getTeamIssues(workspaceId, teamId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getMyIssues(workspaceId: string) {
+    return queryOptions({
+      queryKey: this.keys.myIssues(workspaceId),
+      queryFn: () => this.issueRepo.getMyIssues(workspaceId),
       staleTime: STALE_TIME,
     });
   }

@@ -1,4 +1,4 @@
-<div class="p-6 grid gap-4">
+<div class="p-4 grid gap-4">
   <div class="flex items-center justify-between gap-3">
     <hlm-input-group class="w-64">
       <hlm-input-group-addon>
@@ -121,6 +121,7 @@
                     [projectDescription]="project.description"
                     [projectPriorityLevelId]="project.priorityLevelId"
                     [projectTargetDate]="project.targetDate"
+                    [projectTeamId]="project.teams?.[0]?.id ?? null"
                   />
                   <vel-delete-project-alert-dialog [projectId]="project.id" />
                 </div>

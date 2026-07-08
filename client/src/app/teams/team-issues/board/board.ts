@@ -74,6 +74,7 @@ export class Board {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
   readonly filters = input<IssueFilter[]>([]);
+  readonly issues = input<Issue[] | undefined>(undefined);
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -112,12 +113,16 @@ export class Board {
       this.workspaceId() ?? '',
       this.teamId() ?? '',
     ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+    enabled:
+      this.issues() === undefined &&
+      this.workspaceId() !== undefined &&
+      this.teamId() !== undefined,
   }));
   readonly teamIssues = this.issueQuery.data;
+  readonly sourceIssues = computed(() => this.issues() ?? this.teamIssues());
 
   readonly lanes = computed(() => {
-    const teamIssues = this.teamIssues();
+    const teamIssues = this.sourceIssues();
     if (!teamIssues) return [];
 
     const rawIssues = filterIssues(teamIssues, this.filters());
@@ -158,7 +163,7 @@ export class Board {
 
   readonly isPending = computed(
     () =>
-      this.issueQuery.isPending() ||
+      (this.issues() === undefined && this.issueQuery.isPending()) ||
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending(),

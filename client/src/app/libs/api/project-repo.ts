@@ -13,6 +13,14 @@ export class ProjectRepo {
     );
   }
 
+  getTeamProjects(workspaceId: string, teamId: string) {
+    return lastValueFrom(
+      this.http.get<Project[]>(
+        `api/workspaces/${workspaceId}/teams/${teamId}/projects`,
+      ),
+    );
+  }
+
   createProject(workspaceId: string, req: CreateProjectRequest) {
     return lastValueFrom(
       this.http.post<Project>(`/api/workspaces/${workspaceId}/projects`, req),

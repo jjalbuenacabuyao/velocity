@@ -20,8 +20,17 @@
       />
     </button>
 
-    <hlm-dialog-header>
-      <h3 hlmDialogTitle>New project</h3>
+    <hlm-dialog-header class="shrink flex-row items-center">
+      <vel-team-selection [formField]="projectForm.teamId" />
+      <ng-icon
+        name="lucideChevronRight"
+      />
+      <h3
+        hlmDialogTitle
+        class="text-sm"
+      >
+        New project
+      </h3>
     </hlm-dialog-header>
 
     <form

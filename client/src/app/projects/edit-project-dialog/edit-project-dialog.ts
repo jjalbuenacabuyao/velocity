@@ -8,7 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucidePencil, lucideX } from '@ng-icons/lucide';
+import { lucideChevronRight, lucidePencil, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -29,6 +29,7 @@ import { params } from '@signality/core';
 import { UpdateProjectRequest } from '../../libs/types';
 import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
 import { DateSelection } from '../../libs/ui/date-selection/date-selection';
+import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
 
 @Component({
   selector: 'vel-edit-project-dialog',
@@ -43,10 +44,11 @@ import { DateSelection } from '../../libs/ui/date-selection/date-selection';
     FormRoot,
     PriorityLevelSelection,
     DateSelection,
+    TeamSelection,
   ],
   templateUrl: './edit-project-dialog.html',
   styleUrl: './edit-project-dialog.css',
-  providers: [provideIcons({ lucidePencil, lucideX })],
+  providers: [provideIcons({ lucideChevronRight, lucidePencil, lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditProjectDialog {
@@ -59,12 +61,14 @@ export class EditProjectDialog {
   readonly projectDescription = input.required<string>();
   readonly projectPriorityLevelId = input<string | null>(null);
   readonly projectTargetDate = input<string | null>(null);
+  readonly projectTeamId = input<string | null>(null);
 
   readonly projectModel = linkedSignal(() => ({
     name: this.projectName(),
     description: this.projectDescription(),
     priorityLevelId: this.projectPriorityLevelId(),
     targetDate: this.projectTargetDate(),
+    teamId: this.projectTeamId() ?? '',
   }));
 
   private readonly routeParams = params<{ workspaceId: string }>();
@@ -97,6 +101,10 @@ export class EditProjectDialog {
     whitespace(schemaPath.description, {
       message: 'Description cannot be an empty space',
     });
+
+    required(schemaPath.teamId, {
+      message: 'Team is required',
+    });
   });
 
   readonly nameChanged = computed(() => {
@@ -117,12 +125,16 @@ export class EditProjectDialog {
   readonly targetDateChanged = computed(() => {
     return this.projectForm.targetDate().value() !== this.projectTargetDate();
   });
+  readonly teamIdChanged = computed(() => {
+    return this.projectForm.teamId().value() !== (this.projectTeamId() ?? '');
+  });
   readonly valueChanged = computed(() => {
     return (
       this.nameChanged() ||
       this.descriptionChanged() ||
       this.priorityLevelIdChanged() ||
-      this.targetDateChanged()
+      this.targetDateChanged() ||
+      this.teamIdChanged()
     );
   });
 
@@ -149,6 +161,9 @@ export class EditProjectDialog {
     }
     if (this.targetDateChanged()) {
       payload.targetDate = this.projectForm.targetDate().value();
+    }
+    if (this.teamIdChanged()) {
+      payload.teamIds = [this.projectForm.teamId().value()];
     }
 
     this.mutation.mutate(payload, {

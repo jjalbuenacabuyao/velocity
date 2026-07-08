@@ -1,0 +1,67 @@
+<div class="flex shrink-0 items-center justify-end gap-3 px-4 py-2">
+  <div class="flex shrink-0 items-center gap-2">
+    <hlm-input-group class="w-64">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search issues"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      (click)="newIssueDialog.open()"
+    >
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucidePlus"
+      />
+      <span>New issue</span>
+    </button>
+    <vel-issue-filter-add-button
+      [fields]="filterFields"
+      [(filters)]="filters"
+    />
+    <vel-team-issues-view-settings [(settings)]="viewSettings" />
+  </div>
+</div>
+@if (filters().length > 0) {
+  <vel-issue-filter-bar
+    class="block shrink-0 px-4 pb-2"
+    [(filters)]="filters"
+  />
+}
+@if (viewSettings().viewMode === 'kanban') {
+  <vel-board
+    class="min-h-0 flex-1"
+    [issues]="myIssues()"
+    [settings]="viewSettings()"
+    [search]="search()"
+    [filters]="filters()"
+  />
+} @else {
+  <vel-issue-group
+    class="min-h-0 flex-1"
+    [issues]="myIssues()"
+    [settings]="viewSettings()"
+    [search]="search()"
+    [filters]="filters()"
+  />
+}
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultAssigneeId]="me()?.id ?? null"
+/>
