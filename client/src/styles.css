@@ -109,6 +109,16 @@
   }
 }
 
+/* Icon-only combobox selection widgets (priority / status / assignee /
+   sprint / tag) use a fixed size-6 trigger. The default button padding
+   (px-2.5) shrinks the content box below the icon/avatar size, so the
+   content overflows to one side and reads as off-center (most visible on
+   the 20px assignee avatar). Zero inline padding lets the fixed-size
+   icon/avatar center within the square button. */
+[data-icon-only='true'] [data-slot='combobox-trigger'] {
+  padding-inline: 0;
+}
+
 /* Renders a stored vel-editor value (`<div class="editor">…</div>`) as
    read-only content: keep the typography rules from editor.css but drop
    the input-box chrome (border/background/padding/min-height). */

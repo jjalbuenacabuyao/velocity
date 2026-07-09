@@ -18,6 +18,7 @@
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
         'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
       }"
       [attr.data-icon-only]="iconOnly()"
       [hlmTooltip]="`${selectedPriority() ? selectedPriority()?.name : 'Set priority'}`"
@@ -28,20 +29,20 @@
           [svg]="noPriorityIcon"
         />
         @if (!iconOnly()) {
-          <span class="text-xs">Set priority</span>
+          <span class="truncate text-xs">Set priority</span>
         }
       </hlm-combobox-placeholder>
       <ng-template
         let-value
         hlmComboboxValueTemplate
       >
-        <div class="flex items-center gap-1">
+        <div class="flex min-w-0 items-center gap-1">
           <ng-icon
             [class]="colorClass[value.color] ?? colorClass['gray']"
             [svg]="getIcon(value.icon)"
           />
           @if (!iconOnly()) {
-            <span class="text-xs">{{ value.name }}</span>
+            <span class="truncate text-xs">{{ value.name }}</span>
           }
         </div>
       </ng-template>

@@ -9,11 +9,13 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { Board } from './board/board';
 import { IssueGroup } from './issue-group/issue-group';
+import { IssueTable } from './issue-table/issue-table';
 import { TeamIssuesViewSettings } from './team-issues-view-settings/team-issues-view-settings';
 import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dialog';
 import {
   coerceIssueViewMode,
   DEFAULT_ISSUE_VIEW_SETTINGS,
+  IssueColumnConfig,
   IssueViewSettings,
   normalizeIssueViewSettings,
 } from './team-issues-view-settings/issue-view-settings';
@@ -35,6 +37,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
   imports: [
     Board,
     IssueGroup,
+    IssueTable,
     TeamIssuesViewSettings,
     NewIssueDialog,
     HlmButtonImports,
@@ -156,6 +159,13 @@ export class TeamIssues {
 
   updateSearch(value: string) {
     this.search.set(value);
+  }
+
+  updateTableColumns(columns: IssueColumnConfig[]) {
+    this.viewSettings.update((settings) => ({
+      ...settings,
+      tableColumns: columns,
+    }));
   }
 
   applyView(payload: IssueViewPayload) {

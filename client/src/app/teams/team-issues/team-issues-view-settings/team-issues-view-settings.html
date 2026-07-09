@@ -46,6 +46,15 @@
         >
           <ng-icon name="lucideKanban" />
         </button>
+        <button
+          hlmToggleGroupItem
+          type="button"
+          value="table"
+          aria-label="Table view"
+          hlmTooltip="Table"
+        >
+          <ng-icon name="lucideTable" />
+        </button>
       </hlm-toggle-group>
     </div>
     <div class="flex items-center justify-between">
@@ -92,5 +101,53 @@
         </hlm-select-content>
       </hlm-select>
     </div>
+    @if (settings().viewMode === 'table') {
+      <div class="flex flex-col gap-1">
+        <span class="text-muted-foreground">Columns</span>
+        <div
+          cdkDropList
+          class="flex flex-col"
+          (cdkDropListDropped)="reorderColumns($event)"
+        >
+          @for (column of columns(); track column.id) {
+            <div
+              cdkDrag
+              class="flex items-center justify-between gap-2 rounded-md bg-popover px-1 py-0.5"
+            >
+              <div class="flex min-w-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="cursor-grab text-muted-foreground"
+                  aria-label="Reorder column"
+                >
+                  <ng-icon
+                    size="1rem"
+                    name="lucideGripVertical"
+                  />
+                </button>
+                <span class="truncate text-sm">{{
+                  columnLabel(column.id)
+                }}</span>
+              </div>
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                [attr.aria-label]="
+                  column.visible ? 'Hide column' : 'Show column'
+                "
+                (click)="toggleColumn(column.id)"
+              >
+                <ng-icon
+                  [name]="column.visible ? 'lucideEye' : 'lucideEyeOff'"
+                />
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
   </hlm-popover-content>
 </hlm-popover>

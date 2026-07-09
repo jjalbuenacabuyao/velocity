@@ -15,6 +15,7 @@
       [class]="{
         'justify-between font-normal h-7': true,
         'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
       }"
       [hideIcon]="true"
     >
@@ -23,18 +24,18 @@
           class="text-muted-foreground"
           [svg]="projectIcon"
         />
-        <span class="text-xs">Add to project</span>
+        <span class="truncate text-xs">Add to project</span>
       </hlm-combobox-placeholder>
       <ng-template
         let-value
         hlmComboboxValueTemplate
       >
-        <div class="flex items-center gap-1">
+        <div class="flex min-w-0 items-center gap-1">
           <ng-icon
             class="text-muted-foreground"
             [svg]="projectIcon"
           />
-          <span class="text-xs">{{ value.name }}</span>
+          <span class="truncate text-xs">{{ value.name }}</span>
         </div>
       </ng-template>
     </hlm-combobox-trigger>

@@ -40,5 +40,5 @@ export function areSprintViewSettingsEqual(
   a: SprintViewSettings,
   b: SprintViewSettings,
 ): boolean {
-  return a.subGrouping === b.subGrouping;
+  return a.viewMode === b.viewMode && a.subGrouping === b.subGrouping;
 }

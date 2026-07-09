@@ -17,20 +17,22 @@
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
         'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
       }"
+      [attr.data-icon-only]="iconOnly()"
       [hlmTooltip]="`${selectedStatus()?.name}`"
     >
       <ng-template
         let-value
         hlmComboboxValueTemplate
       >
-        <div class="flex items-center gap-2">
+        <div class="flex min-w-0 items-center gap-2">
           <ng-icon
             [class]="colorClass[value.color] ?? colorClass['gray']"
             [svg]="getIcon(value.statusType)"
           />
           @if (!iconOnly()) {
-            <span class="text-xs">{{ value.name }}</span>
+            <span class="truncate text-xs">{{ value.name }}</span>
           }
         </div>
       </ng-template>

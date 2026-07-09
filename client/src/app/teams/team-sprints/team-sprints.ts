@@ -9,12 +9,15 @@ import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { NewSprintDialog } from './new-sprint-dialog/new-sprint-dialog';
 import { SprintGroup } from './sprint-group/sprint-group';
+import { SprintTable } from './sprint-table/sprint-table';
 import { TeamSprintsViewSettings } from './team-sprints-view-settings/team-sprints-view-settings';
 import {
+  coerceSprintViewMode,
   DEFAULT_SPRINT_VIEW_SETTINGS,
   normalizeSprintViewSettings,
   SprintViewSettings,
 } from './team-sprints-view-settings/sprint-view-settings';
+import { IssueColumnConfig } from '../team-issues/team-issues-view-settings/issue-view-settings';
 import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
 import { IssueFilterAddButton } from '../../libs/ui/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
 import {
@@ -42,6 +45,7 @@ import { SprintViewPayload } from './sprint-views/sprint-view-payload';
     NgIcon,
     NewSprintDialog,
     SprintGroup,
+    SprintTable,
     TeamSprintsViewSettings,
   ],
   templateUrl: './team-sprints.html',
@@ -52,7 +56,7 @@ export class TeamSprints {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly queryParams = queryParams<
-    { savedView?: string | string[] } & Partial<
+    { view?: string | string[]; savedView?: string | string[] } & Partial<
       Record<IssueFilterField, string | string[]>
     >
   >();
@@ -98,6 +102,7 @@ export class TeamSprints {
   private readonly syncStateToUrl = effect(() => {
     const desired: Record<string, string | null> = {
       ...encodeIssueFilters(this.filters()),
+      view: this.viewSettings().viewMode,
       savedView: this.activeViewId(),
     };
 
@@ -120,12 +125,45 @@ export class TeamSprints {
     }
   });
 
+  constructor() {
+    this.viewSettings.set(this.viewSettings());
+
+    effect(() => {
+      const viewMode = this.viewModeFromQueryParam();
+      const settings = untracked(this.viewSettings);
+
+      if (settings.viewMode !== viewMode) {
+        this.viewSettings.set({
+          ...settings,
+          viewMode,
+        });
+      }
+    });
+  }
+
   updateSearch(value: string) {
     this.search.set(value);
+  }
+
+  updateTableColumns(columns: IssueColumnConfig[]) {
+    this.viewSettings.update((settings) => ({
+      ...settings,
+      tableColumns: columns,
+    }));
   }
 
   applyView(payload: SprintViewPayload) {
     this.filters.set(payload.filters);
     this.viewSettings.set(payload.settings);
+  }
+
+  private viewModeFromQueryParam() {
+    return coerceSprintViewMode(this.rawViewQueryParam());
+  }
+
+  private rawViewQueryParam() {
+    const view = this.queryParams().view;
+
+    return Array.isArray(view) ? view[0] : view;
   }
 }

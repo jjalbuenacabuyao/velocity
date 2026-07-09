@@ -29,6 +29,7 @@ export class TagSelection implements FormValueControl<string[]> {
   readonly iconOnly = input(false);
   readonly plain = input(false);
   readonly chips = input(false);
+  readonly block = input(false);
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
 
@@ -88,11 +89,11 @@ export class TagSelection implements FormValueControl<string[]> {
   }
 
   protected visibleChipTags(tags: Tag[]) {
-    return tags.length > 3 ? tags.slice(0, 2) : tags;
+    return tags.length > 1 ? tags.slice(0, 1) : tags;
   }
 
   protected overflowChipCount(tags: Tag[]) {
-    return tags.length > 3 ? tags.length - 2 : 0;
+    return tags.length > 1 ? tags.length - 1 : 0;
   }
 
   private arrayEquals(a: string[], b: string[]) {

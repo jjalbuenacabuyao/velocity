@@ -9,24 +9,123 @@ export type IssueGroupingOption = {
   value: IssueGroupingOptionValue;
 };
 
-export type IssueViewMode = 'list' | 'kanban';
+export type IssueViewMode = 'list' | 'kanban' | 'table';
+
+export type IssueColumnId =
+  | 'key'
+  | 'title'
+  | 'status'
+  | 'priority'
+  | 'assignee'
+  | 'tags'
+  | 'dueDate'
+  | 'startDate'
+  | 'sprint'
+  | 'project';
+
+export type IssueColumnConfig = {
+  id: IssueColumnId;
+  visible: boolean;
+  width: number;
+};
+
+// Registry of every available column, in its default order. `normalizeIssueTableColumns`
+// reconciles a persisted config against this list, so adding/removing a column here
+// migrates existing stored settings automatically.
+export const ISSUE_TABLE_COLUMNS: {
+  id: IssueColumnId;
+  label: string;
+  defaultWidth: number;
+  defaultVisible: boolean;
+  minWidth: number;
+}[] = [
+  { id: 'key', label: 'Key', defaultWidth: 88, defaultVisible: true, minWidth: 64 },
+  { id: 'title', label: 'Title', defaultWidth: 360, defaultVisible: true, minWidth: 120 },
+  { id: 'status', label: 'Status', defaultWidth: 140, defaultVisible: true, minWidth: 80 },
+  { id: 'priority', label: 'Priority', defaultWidth: 120, defaultVisible: true, minWidth: 80 },
+  { id: 'assignee', label: 'Assignee', defaultWidth: 160, defaultVisible: true, minWidth: 80 },
+  { id: 'dueDate', label: 'Due date', defaultWidth: 120, defaultVisible: true, minWidth: 80 },
+  { id: 'tags', label: 'Tags', defaultWidth: 200, defaultVisible: false, minWidth: 80 },
+  { id: 'startDate', label: 'Start date', defaultWidth: 120, defaultVisible: false, minWidth: 80 },
+  { id: 'sprint', label: 'Sprint', defaultWidth: 150, defaultVisible: false, minWidth: 80 },
+  { id: 'project', label: 'Project', defaultWidth: 170, defaultVisible: false, minWidth: 80 },
+];
+
+export const ISSUE_COLUMN_META = new Map(
+  ISSUE_TABLE_COLUMNS.map((column) => [column.id, column]),
+);
+
+export const DEFAULT_ISSUE_TABLE_COLUMNS: IssueColumnConfig[] =
+  ISSUE_TABLE_COLUMNS.map((column) => ({
+    id: column.id,
+    visible: column.defaultVisible,
+    width: column.defaultWidth,
+  }));
 
 export type IssueViewSettings = {
   viewMode: IssueViewMode;
   grouping: IssueGroupingOptionValue;
   subGrouping: IssueGroupingOptionValue;
+  tableColumns: IssueColumnConfig[];
 };
 
 export const DEFAULT_ISSUE_VIEW_SETTINGS: IssueViewSettings = {
   viewMode: 'list',
   grouping: 'status',
   subGrouping: 'none',
+  tableColumns: DEFAULT_ISSUE_TABLE_COLUMNS,
 };
 
 export function coerceIssueViewMode(value: unknown): IssueViewMode {
   if (value === 'kanban' || value === 'board') return 'kanban';
+  if (value === 'table') return 'table';
 
   return 'list';
+}
+
+export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] {
+  const stored = Array.isArray(value)
+    ? (value as Partial<IssueColumnConfig>[])
+    : [];
+
+  const byId = new Map(
+    stored
+      .filter((column) => column && ISSUE_COLUMN_META.has(column.id as IssueColumnId))
+      .map((column) => [column.id as IssueColumnId, column]),
+  );
+
+  const normalized: IssueColumnConfig[] = [];
+
+  // Preserve the stored order for known columns.
+  for (const column of stored) {
+    const id = column?.id as IssueColumnId | undefined;
+    if (!id || !ISSUE_COLUMN_META.has(id) || normalized.some((c) => c.id === id)) {
+      continue;
+    }
+
+    const meta = ISSUE_COLUMN_META.get(id)!;
+    normalized.push({
+      id,
+      visible:
+        typeof column?.visible === 'boolean' ? column.visible : meta.defaultVisible,
+      width:
+        typeof column?.width === 'number' && column.width >= meta.minWidth
+          ? column.width
+          : meta.defaultWidth,
+    });
+  }
+
+  // Append any registry columns missing from the stored blob (e.g. newly added).
+  for (const meta of ISSUE_TABLE_COLUMNS) {
+    if (byId.has(meta.id)) continue;
+    normalized.push({
+      id: meta.id,
+      visible: meta.defaultVisible,
+      width: meta.defaultWidth,
+    });
+  }
+
+  return normalized;
 }
 
 export function coerceIssueGroupingOptionValue(
@@ -58,5 +157,6 @@ export function normalizeIssueViewSettings(value: unknown): IssueViewSettings {
     subGrouping: coerceIssueGroupingOptionValue(
       settings.subGrouping ?? DEFAULT_ISSUE_VIEW_SETTINGS.subGrouping,
     ),
+    tableColumns: normalizeIssueTableColumns(settings.tableColumns),
   };
 }

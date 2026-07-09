@@ -19,7 +19,9 @@
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
         'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
       }"
+      [attr.data-icon-only]="iconOnly()"
       [hlmTooltip]="`${selectedMember() ? selectedMember()?.firstName + ' ' + selectedMember()?.lastName : 'Set assignee'}`"
     >
       <hlm-combobox-placeholder>
@@ -28,21 +30,21 @@
           [svg]="noAssigneeIcon"
         />
         @if (!iconOnly()) {
-          <span class="text-xs">No assignee</span>
+          <span class="truncate text-xs">No assignee</span>
         }
       </hlm-combobox-placeholder>
       <ng-template
         let-value
         hlmComboboxValueTemplate
       >
-        <vel-user-avatar [user]="value" />
-        @if (!iconOnly()) {
-          <div class="flex items-center gap-1">
-            <span class="text-xs">{{
+        <div class="flex min-w-0 items-center gap-2">
+          <vel-user-avatar [user]="value" />
+          @if (!iconOnly()) {
+            <span class="truncate text-xs">{{
               `${value.firstName} ${value.lastName}`
             }}</span>
-          </div>
-        }
+          }
+        </div>
       </ng-template>
     </hlm-combobox-trigger>
     <hlm-combobox-content

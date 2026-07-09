@@ -38,6 +38,7 @@ import { params } from '@signality/core';
 export class StatusSelection implements FormValueControl<string> {
   readonly iconOnly = input(false);
   readonly plain = input(false);
+  readonly block = input(false);
   readonly statusId = input<string | null>(null);
 
   private statusQueryService = inject(StatusQuery);

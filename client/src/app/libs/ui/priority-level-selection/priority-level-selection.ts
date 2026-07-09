@@ -40,6 +40,7 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
   readonly priorityLevelId = input<string | null>(null);
   readonly iconOnly = input(false);
   readonly plain = input(false);
+  readonly block = input(false);
 
   private priorityLevelQueryService = inject(PriorityLevelQuery);
 

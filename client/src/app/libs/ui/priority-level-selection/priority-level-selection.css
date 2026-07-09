@@ -1,3 +1,2 @@
-::ng-deep [data-icon-only='true'] [data-slot='combobox-trigger'] {
-  padding-inline: 0.5rem;
-}
+/* Icon-only padding is handled globally in src/styles.css via the
+   [data-icon-only='true'] rule, shared across all selection widgets. */

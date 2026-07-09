@@ -51,10 +51,22 @@
     [(filters)]="filters"
   />
 }
-<vel-sprint-group
-  [settings]="viewSettings()"
-  [search]="search()"
-  [filters]="filters()"
-/>
+@switch (viewSettings().viewMode) {
+  @case ('table') {
+    <vel-sprint-table
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+      (columnsChange)="updateTableColumns($event)"
+    />
+  }
+  @default {
+    <vel-sprint-group
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+    />
+  }
+}
 
 <vel-new-sprint-dialog #newSprintDialog />

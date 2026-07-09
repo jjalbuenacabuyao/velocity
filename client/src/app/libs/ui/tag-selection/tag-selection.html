@@ -16,13 +16,18 @@
       [hideIcon]="true"
       [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{
-        'justify-between font-normal h-7': !iconOnly() || chips(),
+        'justify-between font-normal h-7': !iconOnly(),
+        'justify-between font-normal h-6':
+          iconOnly() && chips() && selectedTags().length > 0,
         'h-6 border-transparent! shadow-none aria-expanded:border-border!':
           iconOnly() && !chips(),
-        'size-6': iconOnly() && !chips() && selectedTags().length < 1,
+        'size-6 border-0 shadow-none aria-expanded:border':
+          iconOnly() && selectedTags().length < 1,
         'border-border!': selectedTags().length > 0 && !plain() && !chips(),
         'border-0 shadow-none': plain() || (chips() && selectedTags().length > 0),
+        'w-full min-w-0 overflow-hidden': block(),
       }"
+      [attr.data-icon-only]="iconOnly()"
       [hlmTooltip]="
         selectedTags().length === 0 ? tooltipMessage() : selectedTagNames()
       "
@@ -33,7 +38,7 @@
           [svg]="tagIcon"
         />
         @if (!iconOnly()) {
-          <span class="text-xs">Set tags</span>
+          <span class="truncate text-xs">Set tags</span>
         }
       </hlm-combobox-placeholder>
       <ng-template
@@ -41,25 +46,27 @@
         hlmComboboxValues
       >
         @if (chips()) {
-          @for (tag of visibleChipTags(values); track tag.id) {
-            <span
-              class="inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-foreground"
-              [class]="chipClass[tag.color] ?? chipClass['gray']"
-            >
+          <div class="flex min-w-0 items-center gap-1 overflow-hidden">
+            @for (tag of visibleChipTags(values); track tag.id) {
               <span
-                class="size-1.5 rounded-full"
-                [class]="colorClass[tag.color] ?? colorClass['gray']"
-              ></span>
-              {{ tag.name }}
-            </span>
-          }
-          @if (overflowChipCount(values) > 0) {
-            <span
-              class="inline-flex items-center rounded-full border bg-muted border-border px-1.5 py-0.5 text-xs text-foreground"
-            >
-              +{{ overflowChipCount(values) }} tags
-            </span>
-          }
+                class="inline-flex min-w-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-foreground"
+                [class]="chipClass[tag.color] ?? chipClass['gray']"
+              >
+                <span
+                  class="size-1.5 shrink-0 rounded-full"
+                  [class]="colorClass[tag.color] ?? colorClass['gray']"
+                ></span>
+                <span class="truncate">{{ tag.name }}</span>
+              </span>
+            }
+            @if (overflowChipCount(values) > 0) {
+              <span
+                class="inline-flex shrink-0 items-center rounded-full border bg-muted border-border px-1.5 py-0.5 text-xs text-foreground"
+              >
+                +{{ overflowChipCount(values) }}
+              </span>
+            }
+          </div>
         } @else {
           @if (values.length === 1) {
             <span

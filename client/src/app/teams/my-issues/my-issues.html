@@ -43,22 +43,35 @@
     [(filters)]="filters"
   />
 }
-@if (viewSettings().viewMode === 'kanban') {
-  <vel-board
-    class="min-h-0 flex-1"
-    [issues]="myIssues()"
-    [settings]="viewSettings()"
-    [search]="search()"
-    [filters]="filters()"
-  />
-} @else {
-  <vel-issue-group
-    class="min-h-0 flex-1"
-    [issues]="myIssues()"
-    [settings]="viewSettings()"
-    [search]="search()"
-    [filters]="filters()"
-  />
+@switch (viewSettings().viewMode) {
+  @case ('kanban') {
+    <vel-board
+      class="min-h-0 flex-1"
+      [issues]="myIssues()"
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+    />
+  }
+  @case ('table') {
+    <vel-issue-table
+      class="min-h-0 flex-1"
+      [issues]="myIssues()"
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+      (columnsChange)="updateTableColumns($event)"
+    />
+  }
+  @default {
+    <vel-issue-group
+      class="min-h-0 flex-1"
+      [issues]="myIssues()"
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+    />
+  }
 }
 
 <vel-new-issue-dialog

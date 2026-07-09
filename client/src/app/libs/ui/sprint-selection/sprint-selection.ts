@@ -30,6 +30,7 @@ export class SprintSelection implements FormValueControl<string | null> {
   readonly sprintId = input<string | null>(null);
   readonly plain = input(false);
   readonly iconOnly = input(false);
+  readonly block = input(false);
 
   private sprintQueryService = inject(SprintQuery);
 
