@@ -94,6 +94,10 @@ func registerMeRoutes(rg *gin.RouterGroup) {
 	rg.GET("/workspaces", api.GetCurrentUserWorkspaces)
 	rg.GET("/teams", api.GetTeamsByWorkspaceAndUserID)
 	rg.GET("/issues", api.GetMyIssues)
+	rg.GET("/views", api.GetMyViews)
+	rg.POST("/views", api.CreateMyView)
+	rg.PATCH("/views/:viewId", api.UpdateMyView)
+	rg.DELETE("/views/:viewId", api.DeleteMyView)
 }
 
 func registerUserRoutes(rg *gin.RouterGroup) {

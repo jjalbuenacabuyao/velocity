@@ -67,7 +67,7 @@ func CreateView(c *gin.Context) {
 		Type:        req.Type,
 		IsPrivate:   req.IsPrivate,
 		Payload:     req.Payload,
-		TeamID:      t.ID,
+		TeamID:      &t.ID,
 		WorkspaceID: t.WorkspaceID,
 	}
 	model.CreatedByID = currentUser.ID
@@ -198,7 +198,7 @@ func validateViewAccess(c *gin.Context) (models.View, models.User, bool) {
 		return models.View{}, models.User{}, false
 	}
 
-	if v.WorkspaceID != w.ID || v.TeamID.String() != c.Param("teamId") {
+	if v.WorkspaceID != w.ID || v.TeamID == nil || v.TeamID.String() != c.Param("teamId") {
 		c.JSON(http.StatusNotFound, gin.H{"error": "View not found"})
 		return models.View{}, models.User{}, false
 	}
