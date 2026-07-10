@@ -80,4 +80,12 @@
       </hlm-resizable-panel>
     </hlm-resizable-group>
   }
+
+  @if (issueQuery.isError()) {
+    <vel-not-found
+      inline
+      heading="We couldn’t find that issue"
+      description="This issue may have been deleted, or the link may be wrong."
+    />
+  }
 </div>

@@ -7,7 +7,7 @@ export type View = Base & {
   type: ViewType;
   isPrivate: boolean;
   payload: string;
-  teamId: string;
+  teamId: string | null;
   workspaceId: string;
 };
 

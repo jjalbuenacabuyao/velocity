@@ -1,0 +1,72 @@
+<div
+  class="relative flex w-full flex-col items-center justify-center overflow-hidden p-6 text-center md:p-10"
+  [class.min-h-svh]="!inline()"
+  [class.min-h-full]="inline()"
+>
+  <!-- Faint oversized watermark echoing the issue id -->
+  <span
+    aria-hidden="true"
+    class="text-foreground/5 pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[40vw] font-bold leading-none tracking-tighter tabular-nums md:text-[28rem]"
+  >
+    404
+  </span>
+
+  <div class="relative flex flex-col items-center gap-6">
+    <!-- Brand mark -->
+    <div class="animate-rise flex items-center gap-2 [--rise-delay:0ms]">
+      <div
+        class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-7 items-center justify-center rounded-lg"
+      >
+        <ng-icon
+          name="lucideCommand"
+          class="text-base"
+        />
+      </div>
+      <span class="font-medium">Velocity</span>
+    </div>
+
+    <!-- Issue-style header: id eyebrow + status pill -->
+    <div class="animate-rise flex items-center gap-2.5 [--rise-delay:60ms]">
+      <span
+        class="text-muted-foreground font-mono text-xs font-medium tracking-widest"
+      >
+        VEL-404
+      </span>
+      <span class="text-border">·</span>
+      <span
+        class="text-destructive border-destructive/20 bg-destructive/10 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium"
+      >
+        <span class="bg-destructive size-1.5 rounded-full"></span>
+        Not found
+      </span>
+    </div>
+
+    <div
+      class="animate-rise flex flex-col items-center gap-2 [--rise-delay:120ms]"
+    >
+      <h1 class="text-2xl font-semibold tracking-tight">
+        {{ heading() }}
+      </h1>
+      <p class="text-muted-foreground max-w-md text-balance">
+        {{ description() }}
+      </p>
+    </div>
+
+    <div class="animate-rise flex items-center gap-3 [--rise-delay:180ms]">
+      <a
+        hlmBtn
+        routerLink="/workspaces"
+      >
+        Back to workspaces
+      </a>
+      <button
+        hlmBtn
+        variant="ghost"
+        type="button"
+        (click)="goBack()"
+      >
+        Go back
+      </button>
+    </div>
+  </div>
+</div>

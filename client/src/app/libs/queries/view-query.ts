@@ -17,12 +17,26 @@ export class ViewQuery {
       'views',
       type,
     ],
+    myViews: (workspaceId: string, type: ViewType) => [
+      'workspaces',
+      workspaceId,
+      'my-views',
+      type,
+    ],
   };
 
   getTeamViews(workspaceId: string, teamId: string, type: ViewType) {
     return queryOptions({
       queryKey: this.keys.teamViews(workspaceId, teamId, type),
       queryFn: () => this.viewRepo.getTeamViews(workspaceId, teamId, type),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getMyViews(workspaceId: string, type: ViewType) {
+    return queryOptions({
+      queryKey: this.keys.myViews(workspaceId, type),
+      queryFn: () => this.viewRepo.getMyViews(workspaceId, type),
       staleTime: STALE_TIME,
     });
   }

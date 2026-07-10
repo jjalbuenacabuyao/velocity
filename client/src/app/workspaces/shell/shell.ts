@@ -7,6 +7,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
+import { NotFound } from '../../not-found/not-found';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
@@ -45,6 +46,7 @@ function findRouteParam(
     HlmSidebarImports,
     HlmSkeletonImports,
     RouterOutlet,
+    NotFound,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.css',

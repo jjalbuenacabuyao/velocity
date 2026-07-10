@@ -49,20 +49,22 @@
           }
         }
       </hlm-field>
-      <hlm-field>
-        <label
-          hlmLabel
-          class="flex items-center gap-2"
-        >
-          <input
-            type="checkbox"
-            class="accent-primary size-4"
-            [formField]="viewForm.isPrivate"
-          />
-          Private view
-        </label>
-        <p class="text-muted-foreground text-xs">Only visible to you.</p>
-      </hlm-field>
+      @if (!isPersonal()) {
+        <hlm-field>
+          <label
+            hlmLabel
+            class="flex items-center gap-2"
+          >
+            <input
+              type="checkbox"
+              class="accent-primary size-4"
+              [formField]="viewForm.isPrivate"
+            />
+            Private view
+          </label>
+          <p class="text-muted-foreground text-xs">Only visible to you.</p>
+        </hlm-field>
+      }
     </form>
 
     <hlm-dialog-footer>

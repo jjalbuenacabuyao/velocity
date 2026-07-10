@@ -23,6 +23,7 @@ import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
 import { IssueRelations } from './issue-relations/issue-relations';
 import { params } from '@signality/core';
+import { NotFound } from '../../not-found/not-found';
 
 @Component({
   selector: 'vel-issue',
@@ -35,6 +36,7 @@ import { params } from '@signality/core';
     IssueProperties,
     IssueRelations,
     HlmSkeletonImports,
+    NotFound,
   ],
   templateUrl: './issue.html',
   styleUrl: './issue.css',

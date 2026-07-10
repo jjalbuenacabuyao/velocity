@@ -64,22 +64,31 @@ export class IssueViews {
   readonly filters = input.required<IssueFilter[]>();
   readonly activeViewId = model<string | null>(null);
   readonly applyView = output<IssueViewPayload>();
+  // Explicit `null` = personal (team-less) views for the My Issues page; omit to
+  // read the team from the route (team-scoped pages).
+  readonly teamId = input<string | null | undefined>(undefined);
 
   private readonly routeParams = params<{
     workspaceId: string;
     teamId: string;
   }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
+  readonly effectiveTeamId = computed(() => {
+    const teamId = this.teamId();
+    return teamId === undefined ? (this.routeParams().teamId ?? null) : teamId;
+  });
 
-  readonly viewsQuery = injectQuery(() => ({
-    ...this.viewQueryService.getTeamViews(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-      'issues',
-    ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
-  }));
+  readonly viewsQuery = injectQuery(() => {
+    const workspaceId = this.workspaceId() ?? '';
+    const teamId = this.effectiveTeamId();
+
+    return {
+      ...(teamId === null
+        ? this.viewQueryService.getMyViews(workspaceId, 'issues')
+        : this.viewQueryService.getTeamViews(workspaceId, teamId, 'issues')),
+      enabled: this.workspaceId() !== undefined,
+    };
+  });
   readonly views = this.viewsQuery.data;
 
   readonly activeView = computed(() => {
@@ -103,7 +112,7 @@ export class IssueViews {
   readonly updateMutation = injectMutation(() => ({
     ...this.viewMutationService.update(
       this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.effectiveTeamId(),
       'issues',
       this.activeViewId() ?? '',
     ),

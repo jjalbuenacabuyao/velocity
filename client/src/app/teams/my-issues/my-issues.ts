@@ -12,6 +12,8 @@ import { Board } from '../team-issues/board/board';
 import { IssueGroup } from '../team-issues/issue-group/issue-group';
 import { IssueTable } from '../team-issues/issue-table/issue-table';
 import { TeamIssuesViewSettings } from '../team-issues/team-issues-view-settings/team-issues-view-settings';
+import { IssueViews } from '../team-issues/issue-views/issue-views';
+import { IssueViewPayload } from '../team-issues/issue-views/issue-view-payload';
 import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dialog';
 import {
   coerceIssueViewMode,
@@ -41,6 +43,7 @@ import { CurrentUserQuery, IssueQuery } from '../../libs/queries';
     IssueGroup,
     IssueTable,
     TeamIssuesViewSettings,
+    IssueViews,
     NewIssueDialog,
     HlmButtonImports,
     HlmIconImports,
@@ -62,7 +65,7 @@ export class MyIssues {
   private readonly pageTitle = title();
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly routeQueryParams = queryParams<
-    { view?: string | string[] } & Partial<
+    { view?: string | string[]; savedView?: string | string[] } & Partial<
       Record<IssueFilterField, string | string[]>
     >
   >();
@@ -94,12 +97,22 @@ export class MyIssues {
 
   readonly search = signal('');
   readonly filters = signal<IssueFilter[]>([]);
+  readonly activeViewId = signal<string | null>(null);
 
   private readonly syncFiltersFromUrl = effect(() => {
     const urlFilters = decodeIssueFilters(this.routeQueryParams());
 
     if (!areIssueFiltersEqual(urlFilters, untracked(this.filters))) {
       this.filters.set(urlFilters);
+    }
+  });
+
+  private readonly syncActiveViewFromUrl = effect(() => {
+    const raw = this.routeQueryParams().savedView;
+    const savedView = (Array.isArray(raw) ? raw[0] : raw) ?? null;
+
+    if (savedView !== untracked(this.activeViewId)) {
+      this.activeViewId.set(savedView);
     }
   });
 
@@ -111,6 +124,7 @@ export class MyIssues {
     const desired: Record<string, string | null> = {
       ...encodeIssueFilters(this.filters()),
       view: this.viewSettings().viewMode,
+      savedView: this.activeViewId(),
     };
 
     const rawParams = untracked(this.routeQueryParams) as Partial<
@@ -150,6 +164,11 @@ export class MyIssues {
 
   updateSearch(value: string) {
     this.search.set(value);
+  }
+
+  applyView(payload: IssueViewPayload) {
+    this.filters.set(payload.filters);
+    this.viewSettings.set(payload.settings);
   }
 
   updateTableColumns(columns: IssueColumnConfig[]) {

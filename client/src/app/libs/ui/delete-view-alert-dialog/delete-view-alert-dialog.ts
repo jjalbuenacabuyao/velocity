@@ -28,18 +28,24 @@ export class DeleteViewAlertDialog {
   readonly view = input.required<View>();
   readonly viewType = input.required<ViewType>();
   readonly deleted = output<void>();
+  // Explicit `null` = personal (team-less) view; omit to read the team from the
+  // route (team-scoped pages).
+  readonly teamId = input<string | null | undefined>(undefined);
 
   private readonly routeParams = params<{
     workspaceId: string;
     teamId: string;
   }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
+  private readonly effectiveTeamId = computed(() => {
+    const teamId = this.teamId();
+    return teamId === undefined ? (this.routeParams().teamId ?? null) : teamId;
+  });
 
   readonly mutation = injectMutation(() => ({
     ...this.viewMutationService.delete(
       this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.effectiveTeamId(),
       this.viewType(),
       this.view().id,
     ),

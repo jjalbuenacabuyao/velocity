@@ -50,6 +50,9 @@ export class RenameViewDialog {
 
   readonly view = input.required<View>();
   readonly viewType = input.required<ViewType>();
+  // Explicit `null` = personal (team-less) view; omit to read the team from the
+  // route (team-scoped pages).
+  readonly teamId = input<string | null | undefined>(undefined);
 
   readonly viewModel = linkedSignal(() => ({ name: this.view().name }));
 
@@ -58,12 +61,15 @@ export class RenameViewDialog {
     teamId: string;
   }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
+  private readonly effectiveTeamId = computed(() => {
+    const teamId = this.teamId();
+    return teamId === undefined ? (this.routeParams().teamId ?? null) : teamId;
+  });
 
   readonly mutation = injectMutation(() => ({
     ...this.viewMutationService.update(
       this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.effectiveTeamId(),
       this.viewType(),
       this.view().id,
     ),

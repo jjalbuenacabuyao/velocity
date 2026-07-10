@@ -1,0 +1,11 @@
+@if (teamsQuery.isPending()) {
+  <!-- getMyTeams is normally already cached by the shell, so this is brief -->
+} @else if (teamExists()) {
+  <router-outlet />
+} @else {
+  <vel-not-found
+    inline
+    heading="We couldn’t find that team"
+    description="This team may have been removed, or you may not have access to it."
+  />
+}

@@ -80,11 +80,13 @@
         <vel-rename-view-dialog
           #renameDialog
           viewType="issues"
+          [teamId]="effectiveTeamId()"
           [view]="view"
         />
         <vel-delete-view-alert-dialog
           #deleteDialog
           viewType="issues"
+          [teamId]="effectiveTeamId()"
           [view]="view"
           (deleted)="onViewDeleted()"
         />
@@ -108,6 +110,7 @@
 
 <vel-save-view-dialog
   #saveDialog
+  [teamId]="effectiveTeamId()"
   [settings]="settings()"
   [filters]="filters()"
   (created)="onViewCreated($event)"

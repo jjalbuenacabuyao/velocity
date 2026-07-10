@@ -80,6 +80,7 @@ export const routes: Routes = [
       },
       {
         path: 'teams/:teamId',
+        loadComponent: () => import('./teams/team/team').then((m) => m.Team),
         children: [
           {
             path: 'members',
@@ -129,6 +130,7 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'workspaces',
+    title: 'Page not found',
+    loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound),
   },
 ];

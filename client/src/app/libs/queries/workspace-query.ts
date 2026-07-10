@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { WorkspaceRepo } from '../api/workspace-repo';
 import { queryOptions } from '@tanstack/angular-query-experimental';
-import { STALE_TIME } from '../config';
+import { retryExceptClientErrors, STALE_TIME } from '../config';
 
 @Injectable({
   providedIn: 'root',
@@ -18,6 +18,7 @@ export class WorkspaceQuery {
       queryKey: this.keys.workspace(workspaceId),
       queryFn: () => this.workspaceRepo.getWorkspaceById(workspaceId),
       staleTime: STALE_TIME,
+      retry: retryExceptClientErrors,
     });
   }
 }

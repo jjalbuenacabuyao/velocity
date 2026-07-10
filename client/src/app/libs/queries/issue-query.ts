@@ -1,7 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { IssueRepo } from '../api/issue-repo';
 import { queryOptions } from '@tanstack/angular-query-experimental';
-import { STALE_TIME } from '../config';
+import { retryExceptClientErrors, STALE_TIME } from '../config';
 
 @Service()
 export class IssueQuery {
@@ -26,6 +26,7 @@ export class IssueQuery {
     return queryOptions({
       queryKey: this.keys.issue(issueId),
       queryFn: () => this.issueRepo.getIssueById(workspaceId, issueId),
+      retry: retryExceptClientErrors,
     });
   }
 

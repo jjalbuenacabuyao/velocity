@@ -23,6 +23,8 @@
       </div>
     </div>
   </div>
+} @else if (workspaceQuery.isError()) {
+  <vel-not-found />
 } @else {
   <vel-sidebar
     [workspace]="workspace()!"

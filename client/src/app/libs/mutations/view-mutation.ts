@@ -20,61 +20,55 @@ export class ViewMutation {
     delete: (viewId: string) => ['view', 'delete', viewId],
   };
 
-  create(workspaceId: string, teamId: string, type: ViewType) {
+  create(workspaceId: string, teamId: string | null, type: ViewType) {
     return mutationOptions({
       mutationKey: this.keys.create,
       mutationFn: (req: CreateViewRequest) =>
-        this.viewRepo.createView(workspaceId, teamId, req),
+        teamId === null
+          ? this.viewRepo.createMyView(workspaceId, req)
+          : this.viewRepo.createView(workspaceId, teamId, req),
       onMutate: (vars, context) => {
-        const teamViewsKey = this.getTeamViewsQueryKey(
-          workspaceId,
-          teamId,
-          type,
-        );
-        const prev = context.client.getQueryData(teamViewsKey);
+        const viewsKey = this.getViewsQueryKey(workspaceId, teamId, type);
+        const prev = context.client.getQueryData(viewsKey);
 
         return { prev };
       },
       onSuccess: (data, vars, onMutationResult, context) => {
-        const teamViewsKey = this.getTeamViewsQueryKey(
-          workspaceId,
-          teamId,
-          type,
-        );
+        const viewsKey = this.getViewsQueryKey(workspaceId, teamId, type);
 
-        context.client.setQueryData(teamViewsKey, (old: View[]) => [
-          ...old,
-          data,
-        ]);
+        context.client.setQueryData(viewsKey, (old: View[]) => [...old, data]);
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
-          this.getTeamViewsQueryKey(workspaceId, teamId, type),
+          this.getViewsQueryKey(workspaceId, teamId, type),
           onMutationResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getTeamViewsQueryKey(workspaceId, teamId, type),
+          queryKey: this.getViewsQueryKey(workspaceId, teamId, type),
         });
       },
     });
   }
 
-  update(workspaceId: string, teamId: string, type: ViewType, viewId: string) {
+  update(
+    workspaceId: string,
+    teamId: string | null,
+    type: ViewType,
+    viewId: string,
+  ) {
     return mutationOptions({
       mutationKey: this.keys.update(viewId),
       mutationFn: (req: UpdateViewRequest) =>
-        this.viewRepo.updateView(workspaceId, teamId, viewId, req),
+        teamId === null
+          ? this.viewRepo.updateMyView(workspaceId, viewId, req)
+          : this.viewRepo.updateView(workspaceId, teamId, viewId, req),
       onMutate: (vars, context) => {
-        const teamViewsKey = this.getTeamViewsQueryKey(
-          workspaceId,
-          teamId,
-          type,
-        );
-        const prev = context.client.getQueryData(teamViewsKey);
+        const viewsKey = this.getViewsQueryKey(workspaceId, teamId, type);
+        const prev = context.client.getQueryData(viewsKey);
 
-        context.client.setQueryData(teamViewsKey, (old: View[]) => {
+        context.client.setQueryData(viewsKey, (old: View[]) => {
           return old.map((view) => {
             if (view.id !== viewId) return view;
 
@@ -89,31 +83,35 @@ export class ViewMutation {
       },
       onError: (error, vars, onMutateResult, context) => {
         context.client.setQueryData(
-          this.getTeamViewsQueryKey(workspaceId, teamId, type),
+          this.getViewsQueryKey(workspaceId, teamId, type),
           onMutateResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getTeamViewsQueryKey(workspaceId, teamId, type),
+          queryKey: this.getViewsQueryKey(workspaceId, teamId, type),
         });
       },
     });
   }
 
-  delete(workspaceId: string, teamId: string, type: ViewType, viewId: string) {
+  delete(
+    workspaceId: string,
+    teamId: string | null,
+    type: ViewType,
+    viewId: string,
+  ) {
     return mutationOptions({
       mutationKey: this.keys.delete(viewId),
-      mutationFn: () => this.viewRepo.deleteView(workspaceId, teamId, viewId),
+      mutationFn: () =>
+        teamId === null
+          ? this.viewRepo.deleteMyView(workspaceId, viewId)
+          : this.viewRepo.deleteView(workspaceId, teamId, viewId),
       onMutate: (vars, context) => {
-        const teamViewsKey = this.getTeamViewsQueryKey(
-          workspaceId,
-          teamId,
-          type,
-        );
-        const prev = context.client.getQueryData(teamViewsKey);
+        const viewsKey = this.getViewsQueryKey(workspaceId, teamId, type);
+        const prev = context.client.getQueryData(viewsKey);
 
-        context.client.setQueryData(teamViewsKey, (old: View[]) => {
+        context.client.setQueryData(viewsKey, (old: View[]) => {
           return old.filter((view) => view.id !== viewId);
         });
 
@@ -121,23 +119,25 @@ export class ViewMutation {
       },
       onError: (error, vars, onMutateResult, context) => {
         context.client.setQueryData(
-          this.getTeamViewsQueryKey(workspaceId, teamId, type),
+          this.getViewsQueryKey(workspaceId, teamId, type),
           onMutateResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getTeamViewsQueryKey(workspaceId, teamId, type),
+          queryKey: this.getViewsQueryKey(workspaceId, teamId, type),
         });
       },
     });
   }
 
-  private getTeamViewsQueryKey(
+  private getViewsQueryKey(
     workspaceId: string,
-    teamId: string,
+    teamId: string | null,
     type: ViewType,
   ) {
-    return this.viewQuery.keys.teamViews(workspaceId, teamId, type);
+    return teamId === null
+      ? this.viewQuery.keys.myViews(workspaceId, type)
+      : this.viewQuery.keys.teamViews(workspaceId, teamId, type);
   }
 }

@@ -46,4 +46,38 @@ export class ViewRepo {
       ),
     );
   }
+
+  // Personal, team-less views for the "My Issues" page.
+
+  getMyViews(workspaceId: string, type: ViewType) {
+    return lastValueFrom(
+      this.http.get<View[]>(`/api/me/views`, {
+        params: { workspaceId, type },
+      }),
+    );
+  }
+
+  createMyView(workspaceId: string, req: CreateViewRequest) {
+    return lastValueFrom(
+      this.http.post<View>(`/api/me/views`, req, {
+        params: { workspaceId },
+      }),
+    );
+  }
+
+  updateMyView(workspaceId: string, viewId: string, req: UpdateViewRequest) {
+    return lastValueFrom(
+      this.http.patch<View>(`/api/me/views/${viewId}`, req, {
+        params: { workspaceId },
+      }),
+    );
+  }
+
+  deleteMyView(workspaceId: string, viewId: string) {
+    return lastValueFrom(
+      this.http.delete(`/api/me/views/${viewId}`, {
+        params: { workspaceId },
+      }),
+    );
+  }
 }
