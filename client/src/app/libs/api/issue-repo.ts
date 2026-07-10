@@ -35,6 +35,30 @@ export class IssueRepo {
     );
   }
 
+  getBlockedByIssues(workspaceId: string, issueId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/blocked-by`,
+      ),
+    );
+  }
+
+  getBlockingIssues(workspaceId: string, issueId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/blocking`,
+      ),
+    );
+  }
+
+  searchWorkspaceIssues(workspaceId: string, search: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/issues?search=${encodeURIComponent(search)}`,
+      ),
+    );
+  }
+
   createIssue(workspaceId: string, issue: CreateIssueRequest) {
     return lastValueFrom(
       this.http.post<Issue>(`/api/workspaces/${workspaceId}/issues`, issue),

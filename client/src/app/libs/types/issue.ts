@@ -14,9 +14,12 @@ export type Issue = Base & {
   statusId: string;
   teamId: string;
   workspaceId: string;
+  storyPoints: number | null;
   tagIds: string[];
   parentIssueId: string | null;
   subIssueIds: string[];
+  blockedByIssueIds: string[];
+  blockingIssueIds: string[];
 };
 
 export type CreateIssueRequest = Omit<
@@ -29,5 +32,12 @@ export type CreateIssueRequest = Omit<
   | 'issueKey'
   | 'workspaceId'
   | 'subIssueIds'
+  | 'blockedByIssueIds'
+  | 'blockingIssueIds'
+  | 'storyPoints'
 >;
-export type UpdateIssueRequest = Partial<CreateIssueRequest>;
+export type UpdateIssueRequest = Partial<CreateIssueRequest> & {
+  blockedByIssueIds?: string[];
+  blockingIssueIds?: string[];
+  storyPoints?: number | null;
+};

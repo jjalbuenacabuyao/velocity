@@ -12,6 +12,14 @@ export class IssueQuery {
     teamIssues: (teamId: string) => ['issue', 'team', teamId],
     myIssues: (workspaceId: string) => ['issue', 'me', workspaceId],
     subIssues: (issueId: string) => ['issue', 'sub-issues', issueId],
+    blockedBy: (issueId: string) => ['issue', 'blocked-by', issueId],
+    blocking: (issueId: string) => ['issue', 'blocking', issueId],
+    searchIssues: (workspaceId: string, term: string) => [
+      'issue',
+      'search',
+      workspaceId,
+      term,
+    ],
   };
 
   getIssueById(workspaceId: string, issueId: string) {
@@ -41,6 +49,30 @@ export class IssueQuery {
     return queryOptions({
       queryKey: this.keys.subIssues(issueId),
       queryFn: () => this.issueRepo.getSubIssues(workspaceId, issueId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getBlockedByIssues(workspaceId: string, issueId: string) {
+    return queryOptions({
+      queryKey: this.keys.blockedBy(issueId),
+      queryFn: () => this.issueRepo.getBlockedByIssues(workspaceId, issueId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getBlockingIssues(workspaceId: string, issueId: string) {
+    return queryOptions({
+      queryKey: this.keys.blocking(issueId),
+      queryFn: () => this.issueRepo.getBlockingIssues(workspaceId, issueId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  searchWorkspaceIssues(workspaceId: string, term: string) {
+    return queryOptions({
+      queryKey: this.keys.searchIssues(workspaceId, term),
+      queryFn: () => this.issueRepo.searchWorkspaceIssues(workspaceId, term),
       staleTime: STALE_TIME,
     });
   }

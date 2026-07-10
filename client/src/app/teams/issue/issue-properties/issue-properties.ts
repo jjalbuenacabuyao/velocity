@@ -9,6 +9,7 @@ import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selectio
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { ProjectSelection } from '../../../libs/ui/project-selection/project-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
+import { StoryPointsSelection } from '../../../libs/ui/story-points-selection/story-points-selection';
 
 @Component({
   selector: 'vel-issue-properties',
@@ -19,6 +20,7 @@ import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
     DateSelection,
     ProjectSelection,
     TagSelection,
+    StoryPointsSelection,
   ],
   templateUrl: './issue-properties.html',
   styleUrl: './issue-properties.css',

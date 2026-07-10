@@ -15,6 +15,11 @@
     [priorityLevelId]="issue().priorityLevelId"
     (priorityLevelIdChanged)="updateIssue({ priorityLevelId: $event })"
   />
+  <vel-story-points-selection
+    [plain]="true"
+    [storyPoints]="issue().storyPoints"
+    (storyPointsChanged)="updateIssue({ storyPoints: $event })"
+  />
   <vel-date-selection
     label="Start date"
     iconType="calendarPlus"

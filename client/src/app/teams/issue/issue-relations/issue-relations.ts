@@ -1,0 +1,121 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { params } from '@signality/core';
+import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideOctagonMinus, lucideOctagonX, lucideX } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { IssueMutation } from '../../../libs/mutations';
+import { IssueQuery } from '../../../libs/queries';
+import { Issue, UpdateIssueRequest } from '../../../libs/types';
+import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
+
+@Component({
+  selector: 'vel-issue-relations',
+  imports: [
+    RouterLink,
+    NgIcon,
+    HlmButtonImports,
+    HlmSkeletonImports,
+    HlmTooltipImports,
+    LinkIssuePopover,
+  ],
+  templateUrl: './issue-relations.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  viewProviders: [
+    provideIcons({ lucideOctagonX, lucideOctagonMinus, lucideX }),
+  ],
+})
+export class IssueRelations {
+  readonly issue = input.required<Issue>();
+
+  private issueMutationService = inject(IssueMutation);
+  private issueQueryService = inject(IssueQuery);
+
+  private routeParams = params<{ workspaceId: string; issueId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly issueId = computed(() => this.routeParams().issueId);
+
+  readonly issueMutation = injectMutation(() => ({
+    ...this.issueMutationService.update(this.workspaceId()!, this.issueId()!),
+  }));
+
+  readonly blockedByQuery = injectQuery(() => ({
+    ...this.issueQueryService.getBlockedByIssues(
+      this.workspaceId() ?? '',
+      this.issueId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+  }));
+  readonly blockedByIssues = computed(() => this.blockedByQuery.data() ?? []);
+
+  readonly blockingQuery = injectQuery(() => ({
+    ...this.issueQueryService.getBlockingIssues(
+      this.workspaceId() ?? '',
+      this.issueId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+  }));
+  readonly blockingIssues = computed(() => this.blockingQuery.data() ?? []);
+
+  // An issue can't block/be-blocked-by itself, and can't appear in both
+  // relations at once (that would be a direct deadlock), so hide all of them.
+  readonly excludeIds = computed(() => [
+    this.issue().id,
+    ...this.issue().blockedByIssueIds,
+    ...this.issue().blockingIssueIds,
+  ]);
+
+  protected readonly skeletonRows = [0, 1];
+
+  addBlockedBy(picked: Issue) {
+    this.updateIssue({
+      blockedByIssueIds: [...this.issue().blockedByIssueIds, picked.id],
+    });
+  }
+
+  removeBlockedBy(issueId: string) {
+    this.updateIssue({
+      blockedByIssueIds: this.issue().blockedByIssueIds.filter(
+        (id) => id !== issueId,
+      ),
+    });
+  }
+
+  addBlocking(picked: Issue) {
+    this.updateIssue({
+      blockingIssueIds: [...this.issue().blockingIssueIds, picked.id],
+    });
+  }
+
+  removeBlocking(issueId: string) {
+    this.updateIssue({
+      blockingIssueIds: this.issue().blockingIssueIds.filter(
+        (id) => id !== issueId,
+      ),
+    });
+  }
+
+  protected issueRoute(issue: Issue) {
+    return [
+      '/workspaces',
+      issue.workspaceId,
+      'teams',
+      issue.teamId,
+      'issues',
+      issue.id,
+    ];
+  }
+
+  private updateIssue(req: UpdateIssueRequest) {
+    this.issueMutation.mutate(req);
+  }
+}

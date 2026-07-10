@@ -26,7 +26,7 @@
         </div>
       </div>
       <div class="w-px bg-border shrink-0"></div>
-      <div class="max-w-[40%] min-w-[25%] flex flex-col gap-4 p-4">
+      <div class="min-w-75 max-w-95 flex flex-col gap-4 p-4">
         <hlm-skeleton class="h-4 w-20 mt-4" />
         @for (i of skeletonPropertyRows; track i) {
           <hlm-skeleton class="h-5 w-24" />
@@ -37,6 +37,7 @@
 
   @if (issue() && !issueQuery.isPending()) {
     <hlm-resizable-group
+      #resizeGroup
       [layout]="panelLayout()"
       (layoutChange)="panelLayout.set($event)"
     >
@@ -68,10 +69,14 @@
       </hlm-resizable-panel>
       <hlm-resizable-handle withHandle />
       <hlm-resizable-panel
-        maxSize="40"
-        minSize="25"
+        class="min-w-75 max-w-95"
+        [minSize]="sidebarMinSize()"
+        [maxSize]="sidebarMaxSize()"
       >
-        <vel-issue-properties [issue]="issue()!" />
+        <div class="h-full overflow-y-auto">
+          <vel-issue-properties [issue]="issue()!" />
+          <vel-issue-relations [issue]="issue()!" />
+        </div>
       </hlm-resizable-panel>
     </hlm-resizable-group>
   }

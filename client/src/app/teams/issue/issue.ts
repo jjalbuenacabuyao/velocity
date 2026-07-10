@@ -1,4 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { IssueQuery } from '../../libs/queries';
 import {
   injectMutation,
@@ -8,12 +14,14 @@ import { IssueTitleInput } from './issue-title-input/issue-title-input';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { storage } from '@signality/core/browser/storage';
+import { elementSize } from '@signality/core/elements';
 import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
 import { IssueMutation } from '../../libs/mutations';
 import { UpdateIssueRequest } from '../../libs/types';
 import { SubIssues } from './sub-issues/sub-issues';
 import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
+import { IssueRelations } from './issue-relations/issue-relations';
 import { params } from '@signality/core';
 
 @Component({
@@ -25,6 +33,7 @@ import { params } from '@signality/core';
     SubIssues,
     IssueActivityFeed,
     IssueProperties,
+    IssueRelations,
     HlmSkeletonImports,
   ],
   templateUrl: './issue.html',
@@ -51,6 +60,27 @@ export class Issue {
   readonly issue = this.issueQuery.data;
   readonly panelLayout = storage('velocity:issue-panel-layout', [70, 30]);
 
+  // The spartan resizable is percentage-only, so keep the sidebar within a
+  // fixed pixel range by deriving min/max percentages from the group's
+  // measured width.
+  private static readonly SIDEBAR_MIN_PX = 300;
+  private static readonly SIDEBAR_MAX_PX = 380;
+
+  private readonly resizeGroup =
+    viewChild<ElementRef<HTMLElement>>('resizeGroup');
+  private readonly groupSize = elementSize(this.resizeGroup);
+
+  // The panel's rendered width is clamped to 300–380px by CSS min/max-width
+  // (flexbox honors it across screen sizes and live window resizes). These
+  // px-derived percentages only make the drag handle stop crisply at those
+  // bounds — the brain reads panel.minSize()/maxSize() live during a drag.
+  readonly sidebarMinSize = computed(() =>
+    this.pxToPct(Issue.SIDEBAR_MIN_PX, 25),
+  );
+  readonly sidebarMaxSize = computed(() =>
+    this.pxToPct(Issue.SIDEBAR_MAX_PX, 40),
+  );
+
   protected readonly skeletonPropertyRows = [0, 1, 2, 3, 4];
 
   readonly issueMutation = injectMutation(() => ({
@@ -59,5 +89,10 @@ export class Issue {
 
   updateIssue(req: UpdateIssueRequest) {
     this.issueMutation.mutate(req);
+  }
+
+  private pxToPct(px: number, fallback: number) {
+    const width = this.groupSize().width;
+    return width > 0 ? Math.min(100, (px / width) * 100) : fallback;
   }
 }
