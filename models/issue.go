@@ -13,6 +13,7 @@ type Issue struct {
 	IssueKey    string     `gorm:"not null;uniqueIndex:idx_issues_workspace_issue_key" json:"issueKey"`
 	StartDate   *time.Time `json:"startDate"`
 	DueDate     *time.Time `json:"dueDate"`
+	StoryPoints *int       `json:"storyPoints"`
 	Order       string     `json:"order"`
 
 	ParentIssueID *uuid.UUID  `gorm:"type:uuid" json:"parentIssueId"`
@@ -43,4 +44,13 @@ type Issue struct {
 
 	Tags   []Tag       `gorm:"many2many:issue_tag;" json:"-"`
 	TagIDs []uuid.UUID `gorm:"-" json:"tagIds"`
+
+	// Self-referential many-to-many via the issue_blocker join table.
+	// A row (issue_id, blocked_by_issue_id) means "issue_id is blocked by
+	// blocked_by_issue_id". BlockedByIssues reads that row from the blocked
+	// side; BlockingIssues reads the same table from the inverse side.
+	BlockedByIssues   []Issue     `gorm:"many2many:issue_blocker;joinForeignKey:IssueID;joinReferences:BlockedByIssueID;" json:"-"`
+	BlockedByIssueIDs []uuid.UUID `gorm:"-" json:"blockedByIssueIds"`
+	BlockingIssues    []Issue     `gorm:"many2many:issue_blocker;joinForeignKey:BlockedByIssueID;joinReferences:IssueID;" json:"-"`
+	BlockingIssueIDs  []uuid.UUID `gorm:"-" json:"blockingIssueIds"`
 }

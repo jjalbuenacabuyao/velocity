@@ -18,6 +18,8 @@ const (
 	IssueDetailTags        IssueDetail = "Tags"
 	IssueDetailParentIssue IssueDetail = "ParentIssue"
 	IssueDetailSubIssues   IssueDetail = "SubIssues"
+	IssueDetailBlockedBy   IssueDetail = "BlockedByIssues"
+	IssueDetailBlocking    IssueDetail = "BlockingIssues"
 )
 
 func GetIssueByID(ctx context.Context, id uuid.UUID) (models.Issue, error) {
@@ -35,7 +37,7 @@ func GetIssueByIDWithPreload(ctx context.Context, id uuid.UUID, details ...Issue
 
 	for _, detail := range details {
 		switch detail {
-		case IssueDetailTags, IssueDetailParentIssue, IssueDetailSubIssues:
+		case IssueDetailTags, IssueDetailParentIssue, IssueDetailSubIssues, IssueDetailBlockedBy, IssueDetailBlocking:
 			if preloadedDetails[detail] {
 				continue
 			}
@@ -54,6 +56,12 @@ func GetIssueByIDWithPreload(ctx context.Context, id uuid.UUID, details ...Issue
 	}
 	if preloadedDetails[IssueDetailSubIssues] {
 		setIssueSubIssueIDs(&i)
+	}
+	if preloadedDetails[IssueDetailBlockedBy] {
+		setIssueBlockedByIDs(&i)
+	}
+	if preloadedDetails[IssueDetailBlocking] {
+		setIssueBlockingIDs(&i)
 	}
 
 	return i, nil
@@ -100,6 +108,52 @@ func GetSubIssues(ctx context.Context, parentID uuid.UUID) ([]models.Issue, erro
 	}
 
 	return s, nil
+}
+
+func GetBlockedByIssues(ctx context.Context, issueID uuid.UUID) ([]models.Issue, error) {
+	i, err := GetIssueByIDWithPreload(ctx, issueID, IssueDetailBlockedBy)
+	if err != nil {
+		return []models.Issue{}, err
+	}
+
+	return i.BlockedByIssues, nil
+}
+
+func GetBlockingIssues(ctx context.Context, issueID uuid.UUID) ([]models.Issue, error) {
+	i, err := GetIssueByIDWithPreload(ctx, issueID, IssueDetailBlocking)
+	if err != nil {
+		return []models.Issue{}, err
+	}
+
+	return i.BlockingIssues, nil
+}
+
+func SearchWorkspaceIssues(ctx context.Context, workspaceID uuid.UUID, term string) ([]models.Issue, error) {
+	pattern := "%" + term + "%"
+	i, err := gorm.G[models.Issue](database.DB).
+		Where("workspace_id = ? AND (issue_key ILIKE ? OR title ILIKE ?)", workspaceID, pattern, pattern).
+		Limit(20).
+		Find(ctx)
+	if err != nil {
+		return []models.Issue{}, err
+	}
+
+	return i, nil
+}
+
+func GetIssuesByWorkspaceIDAndIDs(ctx context.Context, workspaceID uuid.UUID, ids []uuid.UUID) ([]models.Issue, error) {
+	if len(ids) == 0 {
+		return []models.Issue{}, nil
+	}
+
+	i, err := gorm.G[models.Issue](database.DB).
+		Where("workspace_id = ? AND id IN ?", workspaceID, ids).
+		Find(ctx)
+	if err != nil {
+		return []models.Issue{}, err
+	}
+
+	return i, nil
 }
 
 func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode string) (string, error) {
@@ -182,9 +236,43 @@ func UpdateIssueTags(ctx context.Context, issueID uuid.UUID, tags []models.Tag) 
 	return GetIssueByID(ctx, issueID)
 }
 
+func UpdateIssueBlockedBy(ctx context.Context, issueID uuid.UUID, blockers []models.Issue) (models.Issue, error) {
+	issue, err := GetIssueByID(ctx, issueID)
+	if err != nil {
+		return models.Issue{}, err
+	}
+
+	if err := database.DB.WithContext(ctx).Model(&issue).Association("BlockedByIssues").Replace(blockers); err != nil {
+		return models.Issue{}, err
+	}
+
+	return GetIssueByID(ctx, issueID)
+}
+
+func UpdateIssueBlocking(ctx context.Context, issueID uuid.UUID, blocking []models.Issue) (models.Issue, error) {
+	issue, err := GetIssueByID(ctx, issueID)
+	if err != nil {
+		return models.Issue{}, err
+	}
+
+	if err := database.DB.WithContext(ctx).Model(&issue).Association("BlockingIssues").Replace(blocking); err != nil {
+		return models.Issue{}, err
+	}
+
+	return GetIssueByID(ctx, issueID)
+}
+
 func DeleteIssue(ctx context.Context, issue models.Issue) error {
 	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Model(&issue).Association("Tags").Clear(); err != nil {
+			return err
+		}
+
+		if err := tx.Model(&issue).Association("BlockedByIssues").Clear(); err != nil {
+			return err
+		}
+
+		if err := tx.Model(&issue).Association("BlockingIssues").Clear(); err != nil {
 			return err
 		}
 
@@ -212,5 +300,19 @@ func setIssueSubIssueIDs(i *models.Issue) {
 	i.SubIssueIDs = make([]uuid.UUID, 0, len(i.SubIssues))
 	for _, subIssue := range i.SubIssues {
 		i.SubIssueIDs = append(i.SubIssueIDs, subIssue.ID)
+	}
+}
+
+func setIssueBlockedByIDs(i *models.Issue) {
+	i.BlockedByIssueIDs = make([]uuid.UUID, 0, len(i.BlockedByIssues))
+	for _, blocker := range i.BlockedByIssues {
+		i.BlockedByIssueIDs = append(i.BlockedByIssueIDs, blocker.ID)
+	}
+}
+
+func setIssueBlockingIDs(i *models.Issue) {
+	i.BlockingIssueIDs = make([]uuid.UUID, 0, len(i.BlockingIssues))
+	for _, blocking := range i.BlockingIssues {
+		i.BlockingIssueIDs = append(i.BlockingIssueIDs, blocking.ID)
 	}
 }

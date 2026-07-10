@@ -36,6 +36,8 @@ func GetIssueByID(c *gin.Context) {
 		repo.IssueDetailTags,
 		repo.IssueDetailParentIssue,
 		repo.IssueDetailSubIssues,
+		repo.IssueDetailBlockedBy,
+		repo.IssueDetailBlocking,
 	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
@@ -110,6 +112,54 @@ func GetSubIssues(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, s)
+}
+
+func GetBlockedByIssues(c *gin.Context) {
+	i, err := helpers.ValidateIssueExistence(c.Request.Context(), c.Param("issueId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	blockers, err := repo.GetBlockedByIssues(c.Request.Context(), i.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, blockers)
+}
+
+func GetBlockingIssues(c *gin.Context) {
+	i, err := helpers.ValidateIssueExistence(c.Request.Context(), c.Param("issueId"))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	blocking, err := repo.GetBlockingIssues(c.Request.Context(), i.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, blocking)
+}
+
+func SearchWorkspaceIssues(c *gin.Context) {
+	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	issues, err := repo.SearchWorkspaceIssues(c.Request.Context(), workspace.ID, c.Query("search"))
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, issues)
 }
 
 func CreateIssue(c *gin.Context) {
@@ -279,7 +329,7 @@ func UpdateIssue(c *gin.Context) {
 		return
 	}
 
-	issue, err := repo.GetIssueByIDWithPreload(c.Request.Context(), issueID, repo.IssueDetailTags)
+	issue, err := repo.GetIssueByIDWithPreload(c.Request.Context(), issueID, repo.IssueDetailTags, repo.IssueDetailBlockedBy, repo.IssueDetailBlocking)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
@@ -448,6 +498,15 @@ func UpdateIssue(c *gin.Context) {
 		activityCtx.NewSprintID = sprintID
 	}
 
+	if raw, ok := req["storyPoints"]; ok {
+		storyPoints, err := parseOptionalIntJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		updates["story_points"] = storyPoints
+	}
+
 	if raw, ok := req["statusId"]; ok {
 		statusID, err := parseRequiredUUIDJSON(raw)
 		if err != nil {
@@ -503,6 +562,26 @@ func UpdateIssue(c *gin.Context) {
 		activityCtx.AddedTags, activityCtx.RemovedTags = diffTags(issue.Tags, tags)
 	}
 
+	var blockedByIssues []models.Issue
+	shouldUpdateBlockedBy := false
+	if rawBlockedBy, ok := req["blockedByIssueIds"]; ok {
+		shouldUpdateBlockedBy = true
+		blockedByIssues, err = resolveIssueLinks(c, issue, rawBlockedBy, issue.BlockingIssueIDs)
+		if err != nil {
+			return
+		}
+	}
+
+	var blockingIssues []models.Issue
+	shouldUpdateBlocking := false
+	if rawBlocking, ok := req["blockingIssueIds"]; ok {
+		shouldUpdateBlocking = true
+		blockingIssues, err = resolveIssueLinks(c, issue, rawBlocking, issue.BlockedByIssueIDs)
+		if err != nil {
+			return
+		}
+	}
+
 	activities := helpers.BuildIssueActivities(issue, activityCtx, currentUser.ID)
 
 	updatedIssue, err := repo.UpdateIssue(c.Request.Context(), issueID, updates)
@@ -524,6 +603,22 @@ func UpdateIssue(c *gin.Context) {
 		}
 	}
 
+	if shouldUpdateBlockedBy {
+		updatedIssue, err = repo.UpdateIssueBlockedBy(c.Request.Context(), issueID, blockedByIssues)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+	}
+
+	if shouldUpdateBlocking {
+		updatedIssue, err = repo.UpdateIssueBlocking(c.Request.Context(), issueID, blockingIssues)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+	}
+
 	if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
 		log.Printf("failed to create issue activities for issue %s: %v", issueID, err)
 	}
@@ -539,6 +634,41 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, updatedIssue)
+}
+
+// resolveIssueLinks parses a `[...issueIds]` blocker payload, validates every id
+// (no self-reference, none already in the opposite relation to avoid a direct
+// deadlock, all real issues in the same workspace), and returns the matching
+// issues. On failure it writes the 400 response itself and returns an error so
+// the caller can bail out.
+func resolveIssueLinks(c *gin.Context, issue models.Issue, raw json.RawMessage, opposite []uuid.UUID) ([]models.Issue, error) {
+	ids, err := parseUUIDSliceJSON(raw)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return nil, err
+	}
+
+	oppositeSet := make(map[uuid.UUID]bool, len(opposite))
+	for _, id := range opposite {
+		oppositeSet[id] = true
+	}
+
+	unique := make(map[uuid.UUID]bool, len(ids))
+	for _, id := range ids {
+		if id == issue.ID || oppositeSet[id] {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return nil, errors.New("invalid issue link")
+		}
+		unique[id] = true
+	}
+
+	issues, err := repo.GetIssuesByWorkspaceIDAndIDs(c.Request.Context(), issue.WorkspaceID, ids)
+	if err != nil || len(issues) != len(unique) {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return nil, errors.New("invalid issue link")
+	}
+
+	return issues, nil
 }
 
 func diffTags(oldTags, newTags []models.Tag) (added []models.Tag, removed []models.Tag) {
@@ -660,6 +790,19 @@ func parseOptionalUUIDJSON(raw json.RawMessage) (*uuid.UUID, error) {
 	}
 
 	return &id, nil
+}
+
+func parseOptionalIntJSON(raw json.RawMessage) (*int, error) {
+	if isJSONNull(raw) {
+		return nil, nil
+	}
+
+	var value int
+	if err := json.Unmarshal(raw, &value); err != nil {
+		return nil, err
+	}
+
+	return &value, nil
 }
 
 func parseOptionalDateJSON(raw json.RawMessage) (any, error) {
