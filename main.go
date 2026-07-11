@@ -109,6 +109,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 
 	workspace := rg.Group("/:workspaceID", middleware.WorkspaceMember())
 	workspace.GET("", api.GetWorkspaceByID)
+	workspace.DELETE("", middleware.WorkspaceAdmin(), api.DeleteWorkspace)
 
 	workspace.GET("/teams/:teamId/issues", api.GetIssuesByTeamID)
 	workspace.GET("/teams/:teamId/projects", api.GetProjectsByTeamID)
@@ -154,6 +155,11 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.POST("/statuses", api.CreateStatus)
 	workspace.PATCH("/statuses/:statusId", api.UpdateStatus)
 	workspace.DELETE("/statuses/:statusId", api.DeleteStatus)
+
+	workspace.GET("/sprint-statuses", api.GetSprintStatusesByWorkspaceID)
+	workspace.POST("/sprint-statuses", api.CreateSprintStatus)
+	workspace.PATCH("/sprint-statuses/:sprintStatusId", api.UpdateSprintStatus)
+	workspace.DELETE("/sprint-statuses/:sprintStatusId", api.DeleteSprintStatus)
 
 	workspace.GET("/members", api.GetWorkspaceMembers)
 	workspace.POST("/members", middleware.WorkspaceAdmin(), api.AddWorkspaceMember)

@@ -29,6 +29,26 @@ func GetWorkspaceByID(c *gin.Context) {
 	c.JSON(http.StatusOK, w)
 }
 
+func DeleteWorkspace(c *gin.Context) {
+	wID, err := utils.GetParamByKey(c, "workspaceID")
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return
+	}
+
+	if err := repo.DeleteWorkspace(c.Request.Context(), wID); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Workspace not found"})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}
+
 func GetCurrentUserWorkspaces(c *gin.Context) {
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
@@ -80,6 +100,7 @@ func CreateWorkspace(c *gin.Context) {
 	workspaceModel.CreatedByID = currentUser.ID
 	workspaceModel.Members = append(workspaceModel.Members, currentUser)
 	workspaceModel.Statuses = defaultStatuses(currentUser.ID)
+	workspaceModel.SprintStatuses = defaultSprintStatuses(currentUser.ID)
 	workspaceModel.PriorityLevels = defaultPriorityLevels(currentUser.ID)
 
 	workspace, err := repo.CreateWorkspace(c.Request.Context(), workspaceModel)
@@ -110,6 +131,31 @@ func defaultStatuses(createdByID uuid.UUID) []models.Status {
 	}
 
 	return statuses
+}
+
+func defaultSprintStatuses(createdByID uuid.UUID) []models.SprintStatus {
+	defaults := []struct {
+		Name             string
+		SprintStatusType models.SprintStatusType
+		Color            string
+	}{
+		{"Draft", models.SprintStatusTypeDraft, "gray"},
+		{"Active", models.SprintStatusTypeActive, "blue"},
+		{"Done", models.SprintStatusTypeDone, "green"},
+	}
+
+	sprintStatuses := make([]models.SprintStatus, 0, len(defaults))
+	for _, d := range defaults {
+		ss := models.SprintStatus{
+			Name:             d.Name,
+			SprintStatusType: d.SprintStatusType,
+			Color:            d.Color,
+		}
+		ss.CreatedByID = createdByID
+		sprintStatuses = append(sprintStatuses, ss)
+	}
+
+	return sprintStatuses
 }
 
 func defaultPriorityLevels(createdByID uuid.UUID) []models.PriorityLevel {

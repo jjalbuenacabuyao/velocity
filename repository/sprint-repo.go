@@ -18,13 +18,26 @@ func GetSprintByID(ctx context.Context, id uuid.UUID) (models.Sprint, error) {
 	return s, nil
 }
 
-func GetSprintsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Sprint, error) {
-	s, err := gorm.G[models.Sprint](database.DB).Where("workspace_id = ?", wID).Order("created_at ASC").Find(ctx)
+// GetSprintsByWorkspaceID returns a workspace's sprints, hiding sprints whose
+// status is of type Draft from everyone except the sprint's creator.
+func GetSprintsByWorkspaceID(ctx context.Context, wID uuid.UUID, userID uuid.UUID) ([]models.Sprint, error) {
+	var sprints []models.Sprint
+
+	err := database.DB.WithContext(ctx).
+		Model(&models.Sprint{}).
+		Joins("LEFT JOIN sprint_statuses ON sprint_statuses.id = sprints.sprint_status_id AND sprint_statuses.deleted_at IS NULL").
+		Where("sprints.workspace_id = ?", wID).
+		Where(
+			"(sprints.sprint_status_id IS NULL OR sprint_statuses.sprint_status_type <> ? OR sprints.created_by_id = ?)",
+			models.SprintStatusTypeDraft, userID,
+		).
+		Order("sprints.created_at ASC").
+		Find(&sprints).Error
 	if err != nil {
 		return []models.Sprint{}, err
 	}
 
-	return s, nil
+	return sprints, nil
 }
 
 func CreateSprint(ctx context.Context, s models.Sprint) (models.Sprint, error) {

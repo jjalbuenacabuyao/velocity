@@ -10,5 +10,6 @@ type Workspace struct {
 	PriorityLevels []PriorityLevel `gorm:"foreignKey:WorkspaceID" json:"priorityLevels,omitempty"`
 	Sprints        []Sprint        `gorm:"foreignKey:WorkspaceID" json:"sprints,omitempty"`
 	Statuses       []Status        `gorm:"foreignKey:WorkspaceID" json:"statuses,omitempty"`
+	SprintStatuses []SprintStatus  `gorm:"foreignKey:WorkspaceID" json:"sprintStatuses,omitempty"`
 	Tags           []Tag           `gorm:"foreignKey:WorkspaceID" json:"tags,omitempty"`
 }

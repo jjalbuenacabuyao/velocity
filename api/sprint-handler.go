@@ -18,7 +18,13 @@ func GetSprintsByWorkspaceID(c *gin.Context) {
 		return
 	}
 
-	s, err := repo.GetSprintsByWorkspaceID(c.Request.Context(), wID)
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	s, err := repo.GetSprintsByWorkspaceID(c.Request.Context(), wID, currentUser.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -29,10 +35,11 @@ func GetSprintsByWorkspaceID(c *gin.Context) {
 
 func CreateSprint(c *gin.Context) {
 	type CreateSprintRequest struct {
-		Title       string  `json:"title" binding:"required"`
-		Description string  `json:"description"`
-		StartDate   *string `json:"startDate" binding:"omitempty"`
-		EndDate     *string `json:"endDate" binding:"omitempty"`
+		Title          string  `json:"title" binding:"required"`
+		Description    string  `json:"description"`
+		StartDate      *string `json:"startDate" binding:"omitempty"`
+		EndDate        *string `json:"endDate" binding:"omitempty"`
+		SprintStatusID *string `json:"sprintStatusId" binding:"omitempty"`
 	}
 
 	var req CreateSprintRequest
@@ -78,6 +85,20 @@ func CreateSprint(c *gin.Context) {
 		WorkspaceID: w.ID,
 	}
 	model.CreatedByID = currentUser.ID
+
+	// Assign the sprint status: an explicit one (validated to belong to the
+	// workspace) if provided, otherwise default to the workspace's first Draft
+	// status so new sprints start private to their creator.
+	if req.SprintStatusID != nil && *req.SprintStatusID != "" {
+		ss, err := helpers.ValidateSprintStatusExistence(c.Request.Context(), *req.SprintStatusID)
+		if err != nil || ss.WorkspaceID != w.ID {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		model.SprintStatusID = &ss.ID
+	} else if draft, err := repo.GetFirstSprintStatusByType(c.Request.Context(), w.ID, models.SprintStatusTypeDraft); err == nil {
+		model.SprintStatusID = &draft.ID
+	}
 
 	s, err := repo.CreateSprint(c.Request.Context(), model)
 	if err != nil {
@@ -138,6 +159,20 @@ func UpdateSprint(c *gin.Context) {
 		updates["end_date"] = endDate
 	}
 
+	if raw, ok := body["sprintStatusId"]; ok {
+		sprintStatusIdStr, err := parseRequiredStringJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		ss, err := helpers.ValidateSprintStatusExistence(c.Request.Context(), sprintStatusIdStr)
+		if err != nil || ss.WorkspaceID != s.WorkspaceID {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		updates["sprint_status_id"] = ss.ID
+	}
+
 	updatedSprint, err := repo.UpdateSprint(c.Request.Context(), s.ID, updates)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
@@ -184,6 +219,21 @@ func validateSprintOwnership(c *gin.Context) (models.Sprint, bool) {
 	if s.WorkspaceID != w.ID {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Sprint not found"})
 		return models.Sprint{}, false
+	}
+
+	// Draft sprints are only accessible to their creator; hide from others as 404.
+	if s.SprintStatusID != nil {
+		currentUser, err := repo.GetCurrentUser(c.Request.Context())
+		if err != nil {
+			c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+			return models.Sprint{}, false
+		}
+
+		ss, err := repo.GetSprintStatusByID(c.Request.Context(), *s.SprintStatusID)
+		if err == nil && ss.SprintStatusType == models.SprintStatusTypeDraft && s.CreatedByID != currentUser.ID {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Sprint not found"})
+			return models.Sprint{}, false
+		}
 	}
 
 	return s, true
