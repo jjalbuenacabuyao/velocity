@@ -40,6 +40,7 @@ func CreateSprint(c *gin.Context) {
 		StartDate      *string `json:"startDate" binding:"omitempty"`
 		EndDate        *string `json:"endDate" binding:"omitempty"`
 		SprintStatusID *string `json:"sprintStatusId" binding:"omitempty"`
+		Capacity       *int    `json:"capacity" binding:"omitempty"`
 	}
 
 	var req CreateSprintRequest
@@ -77,11 +78,17 @@ func CreateSprint(c *gin.Context) {
 		return
 	}
 
+	if req.Capacity != nil && *req.Capacity < 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Capacity must not be negative"})
+		return
+	}
+
 	model := models.Sprint{
 		Title:       req.Title,
 		Description: req.Description,
 		StartDate:   startDate,
 		EndDate:     endDate,
+		Capacity:    req.Capacity,
 		WorkspaceID: w.ID,
 	}
 	model.CreatedByID = currentUser.ID
@@ -157,6 +164,19 @@ func UpdateSprint(c *gin.Context) {
 			return
 		}
 		updates["end_date"] = endDate
+	}
+
+	if raw, ok := body["capacity"]; ok {
+		capacity, err := parseOptionalIntJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		if capacity != nil && *capacity < 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Capacity must not be negative"})
+			return
+		}
+		updates["capacity"] = capacity
 	}
 
 	if raw, ok := body["sprintStatusId"]; ok {

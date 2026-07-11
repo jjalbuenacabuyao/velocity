@@ -183,7 +183,7 @@ func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode s
 		}
 	}
 
-	return fmt.Sprintf("%s%d", teamCode, maxSequence+1), nil
+	return fmt.Sprintf("%s-%d", teamCode, maxSequence+1), nil
 }
 
 func CreateIssue(ctx context.Context, i models.Issue) (models.Issue, error) {
