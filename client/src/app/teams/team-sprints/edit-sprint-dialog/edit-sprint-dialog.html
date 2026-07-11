@@ -3,11 +3,11 @@
   type="button"
   variant="ghost"
   size="icon-xs"
+  class="hover:bg-background"
+  hlmTooltip="Edit sprint"
   (click)="open()"
 >
   <ng-icon
-    hlm
-    size="sm"
     name="lucidePencil"
   />
   <span class="sr-only">Edit</span>
@@ -99,6 +99,21 @@
           [formField]="sprintForm.endDate"
         />
       </div>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="edit-sprint-capacity"
+          class="text-right"
+          >Capacity (pts)</label
+        >
+        <input
+          hlmInput
+          id="edit-sprint-capacity"
+          type="number"
+          placeholder="e.g. 40"
+          [formField]="sprintForm.capacity"
+        />
+      </hlm-field>
     </form>
 
     <hlm-dialog-footer>

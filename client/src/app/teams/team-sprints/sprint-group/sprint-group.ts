@@ -30,6 +30,7 @@ import {
   SprintViewSettings,
 } from '../team-sprints-view-settings/sprint-view-settings';
 import { params } from '@signality/core';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'vel-sprint-group',
@@ -46,6 +47,7 @@ import { params } from '@signality/core';
     EditSprintDialog,
     DeleteSprintAlertDialog,
     SprintStatusCell,
+    HlmTooltipImports,
   ],
   templateUrl: './sprint-group.html',
   styleUrl: './sprint-group.css',

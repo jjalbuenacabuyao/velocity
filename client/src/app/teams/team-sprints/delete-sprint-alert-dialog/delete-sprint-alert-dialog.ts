@@ -6,10 +6,11 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { SprintMutation } from '../../../libs/mutations';
 import { params } from '@signality/core';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'vel-delete-sprint-alert-dialog',
-  imports: [HlmAlertDialogImports, HlmButtonImports, NgIcon],
+  imports: [HlmAlertDialogImports, HlmButtonImports, NgIcon, HlmTooltipImports, HlmTooltipImports],
   templateUrl: './delete-sprint-alert-dialog.html',
   styleUrl: './delete-sprint-alert-dialog.css',
   viewProviders: [provideIcons({ lucideTrash })],

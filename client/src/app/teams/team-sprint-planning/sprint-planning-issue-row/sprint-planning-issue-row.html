@@ -1,0 +1,88 @@
+<div
+  class="flex min-w-0 max-w-full items-center gap-4 rounded-md px-2 py-0.5 hover:bg-foreground/5"
+>
+  <div class="flex min-w-0 flex-1 items-center gap-1.5">
+    @if (isVisible('priority')) {
+      <vel-priority-level-selection
+        [iconOnly]="true"
+        [priorityLevelId]="issue().priorityLevelId"
+        (priorityLevelIdChanged)="
+          update({
+            key: 'priorityLevelId',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (isVisible('status')) {
+      <vel-status-selection
+        [iconOnly]="true"
+        [statusId]="issue().statusId"
+        (statusIdChanged)="
+          update({
+            key: 'statusId',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (isVisible('issueKey')) {
+      <a
+        class="shrink-0 text-muted-foreground"
+        [routerLink]="['issues', issue().id]"
+        >{{ issue().issueKey }}</a
+      >
+    }
+    @if (isVisible('title')) {
+      <h4 class="min-w-0 flex-1">
+        <a
+          class="block w-full truncate"
+          [routerLink]="['issues', issue().id]"
+          >{{ issue().title }}</a
+        >
+      </h4>
+    }
+  </div>
+  <div class="flex shrink-0 items-center gap-0.5">
+    @if (isVisible('assignee')) {
+      <vel-assignee-selection
+        [iconOnly]="true"
+        [assigneeId]="issue().assigneeId"
+        (memberIdChanged)="
+          update({
+            key: 'assigneeId',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (isVisible('tags')) {
+      <vel-tag-selection
+        [iconOnly]="true"
+        [chips]="true"
+        [tagIds]="issue().tagIds"
+        (tagIdsChanged)="
+          update({
+            key: 'tagIds',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (activeSprintId()) {
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        [hlmTooltip]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
+        [attr.aria-label]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
+        (click)="inSprint() ? moveToBacklog() : moveToSprint()"
+      >
+        <ng-icon
+          [name]="inSprint() ? 'lucideArrowLeftToLine' : 'lucideArrowRightToLine'"
+        />
+      </button>
+    }
+  </div>
+</div>

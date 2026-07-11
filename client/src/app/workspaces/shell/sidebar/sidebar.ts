@@ -7,6 +7,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBox,
+  lucideCalendarRange,
   lucideChevronRight,
   lucideChevronsUpDown,
   lucideCommand,
@@ -111,18 +112,27 @@ export class Sidebar {
   readonly teamLinks = [
     {
       label: 'Issues',
+      path: 'issues',
       icon: lucideLayers2,
     },
     {
       label: 'Sprints',
+      path: 'sprints',
       icon: lucideOrbit,
     },
     {
+      label: 'Sprint Planning',
+      path: 'sprint-planning',
+      icon: lucideCalendarRange,
+    },
+    {
       label: 'Projects',
+      path: 'projects',
       icon: lucideBox,
     },
     {
       label: 'Members',
+      path: 'members',
       icon: lucideUsers,
     },
   ];

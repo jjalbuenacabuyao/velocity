@@ -16,11 +16,18 @@ import { SprintStatusSelection } from '../../../libs/ui/sprint-status-selection/
   imports: [SprintStatusSelection],
   template: `
     <vel-sprint-status-selection
-      [plain]="true"
+      [iconOnly]="true"
       [sprintStatusId]="sprint().sprintStatusId"
       (sprintStatusIdChanged)="onSprintStatusIdChanged($event)"
     />
   `,
+  // Sits inside the sprint group's accordion-trigger <h3> so it can be
+  // positioned right after the chevron; block bubbling so interacting with
+  // the status combobox doesn't also toggle the accordion.
+  host: {
+    '(click)': '$event.stopPropagation()',
+    '(keydown)': '$event.stopPropagation()',
+  },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintStatusCell {

@@ -7,13 +7,19 @@ export type Sprint = Base & {
   startDate: string | null;
   endDate: string | null;
   sprintStatusId: string | null;
+  capacity: number | null;
 };
 
 export type CreateSprintRequest = Pick<Sprint, 'title'> &
-  Partial<Pick<Sprint, 'description' | 'startDate' | 'endDate'>>;
+  Partial<Pick<Sprint, 'description' | 'startDate' | 'endDate' | 'capacity'>>;
 export type UpdateSprintRequest = Partial<
   Pick<
     Sprint,
-    'title' | 'description' | 'startDate' | 'endDate' | 'sprintStatusId'
+    | 'title'
+    | 'description'
+    | 'startDate'
+    | 'endDate'
+    | 'sprintStatusId'
+    | 'capacity'
   >
 >;

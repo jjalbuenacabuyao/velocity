@@ -107,6 +107,23 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'sprint-planning',
+            data: { breadcrumb: 'Sprint Planning' },
+            loadComponent: () =>
+              import(
+                './teams/team-sprint-planning/team-sprint-planning'
+              ).then((m) => m.TeamSprintPlanning),
+            children: [
+              {
+                path: 'issues/:issueId',
+                loadComponent: () =>
+                  import(
+                    './teams/team-sprint-planning/sprint-planning-issue-dialog/sprint-planning-issue-dialog'
+                  ).then((m) => m.SprintPlanningIssueDialog),
+              },
+            ],
+          },
+          {
             path: 'issues',
             data: { breadcrumb: 'Issues' },
             children: [

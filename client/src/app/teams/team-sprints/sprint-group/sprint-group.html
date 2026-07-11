@@ -39,6 +39,12 @@
               'rotate-90': trigger.expanded(),
             }"
           />
+          @if (group.sprint; as sprint) {
+            <vel-sprint-status-cell
+              class="shrink-0"
+              [sprint]="sprint"
+            />
+          }
           <span class="font-medium">{{ group.label }}</span>
           <span class="text-muted-foreground text-xs">{{
             group.issues.length
@@ -50,10 +56,6 @@
           }
         </h3>
         @if (group.sprint; as sprint) {
-          <vel-sprint-status-cell
-            class="shrink-0"
-            [sprint]="sprint"
-          />
           <div
             class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
           >
@@ -63,6 +65,7 @@
               [sprintDescription]="sprint.description"
               [sprintStartDate]="sprint.startDate"
               [sprintEndDate]="sprint.endDate"
+              [sprintCapacity]="sprint.capacity"
             />
             <vel-delete-sprint-alert-dialog [sprintId]="sprint.id" />
           </div>
@@ -72,6 +75,7 @@
           size="icon-xs"
           class="hover:bg-background"
           type="button"
+          hlmTooltip="Add issue"
           [variant]="'ghost'"
           (click)="newIssueDialog.open()"
         >

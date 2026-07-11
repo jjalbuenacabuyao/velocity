@@ -28,6 +28,7 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { UpdateSprintRequest } from '../../../libs/types';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
+import { HlmTooltip } from "@spartan-ng/helm/tooltip";
 
 @Component({
   selector: 'vel-edit-sprint-dialog',
@@ -41,7 +42,8 @@ import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
     FormField,
     FormRoot,
     DateSelection,
-  ],
+    HlmTooltip
+],
   templateUrl: './edit-sprint-dialog.html',
   styleUrl: './edit-sprint-dialog.css',
   providers: [provideIcons({ lucidePencil, lucideX })],
@@ -57,12 +59,14 @@ export class EditSprintDialog {
   readonly sprintDescription = input.required<string>();
   readonly sprintStartDate = input<string | null>(null);
   readonly sprintEndDate = input<string | null>(null);
+  readonly sprintCapacity = input<number | null>(null);
 
   readonly sprintModel = linkedSignal(() => ({
     title: this.sprintTitle(),
     description: this.sprintDescription(),
     startDate: this.sprintStartDate(),
     endDate: this.sprintEndDate(),
+    capacity: this.sprintCapacity(),
   }));
 
   private readonly routeParams = params<{ workspaceId: string }>();
@@ -102,12 +106,16 @@ export class EditSprintDialog {
   readonly endDateChanged = computed(() => {
     return this.sprintForm.endDate().value() !== this.sprintEndDate();
   });
+  readonly capacityChanged = computed(() => {
+    return this.sprintForm.capacity().value() !== this.sprintCapacity();
+  });
   readonly valueChanged = computed(() => {
     return (
       this.titleChanged() ||
       this.descriptionChanged() ||
       this.startDateChanged() ||
-      this.endDateChanged()
+      this.endDateChanged() ||
+      this.capacityChanged()
     );
   });
 
@@ -134,6 +142,9 @@ export class EditSprintDialog {
     }
     if (this.endDateChanged()) {
       payload.endDate = this.sprintForm.endDate().value();
+    }
+    if (this.capacityChanged()) {
+      payload.capacity = this.sprintForm.capacity().value();
     }
 
     this.mutation.mutate(payload, {
