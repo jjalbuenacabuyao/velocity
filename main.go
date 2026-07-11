@@ -10,6 +10,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/api"
 	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/middleware"
+	"github.com/jjalbuenacabuyao/velocity/realtime"
 	"github.com/joho/godotenv"
 )
 
@@ -141,8 +142,9 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.POST("/issues/:issueId/subscription", api.SubscribeToIssue)
 	workspace.DELETE("/issues/:issueId/subscription", api.UnsubscribeFromIssue)
 
+	workspace.GET("/ws", realtime.DefaultHub.HandleConnection)
+
 	workspace.GET("/notifications", api.GetNotifications)
-	workspace.GET("/notifications/stream", api.StreamNotifications)
 	workspace.PATCH("/notifications/:id/read", api.MarkNotificationRead)
 	workspace.PATCH("/notifications/read-all", api.MarkAllNotificationsRead)
 
@@ -171,10 +173,10 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.PATCH("/projects/:projectId", api.UpdateProject)
 	workspace.DELETE("/projects/:projectId", api.DeleteProject)
 
-	workspace.GET("/sprints", api.GetSprintsByWorkspaceID)
-	workspace.POST("/sprints", api.CreateSprint)
-	workspace.PATCH("/sprints/:sprintId", api.UpdateSprint)
-	workspace.DELETE("/sprints/:sprintId", api.DeleteSprint)
+	workspace.GET("/teams/:teamId/sprints", api.GetSprintsByTeamID)
+	workspace.POST("/teams/:teamId/sprints", api.CreateSprint)
+	workspace.PATCH("/teams/:teamId/sprints/:sprintId", api.UpdateSprint)
+	workspace.DELETE("/teams/:teamId/sprints/:sprintId", api.DeleteSprint)
 
 	workspace.GET("/tags", api.GetTagsByWorkspaceID)
 	workspace.POST("/tags", api.CreateTag)

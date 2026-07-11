@@ -1,20 +1,51 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
+	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
-func GetSprintsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+// sprintRemoved is the realtime payload for a sprint that a client should drop
+// from its cache. It carries only the id and team (never draft sprint data), so
+// the client can locate the team-scoped sprint cache without any leak.
+type sprintRemoved struct {
+	ID     uuid.UUID `json:"id"`
+	TeamID uuid.UUID `json:"teamId"`
+}
+
+// sprintVisibleToAll reports whether a sprint is visible to every workspace
+// member. Draft sprints are private to their creator; everything else (including
+// sprints with no status) is visible, matching the GET join filter in
+// repository.GetSprintsByTeamID.
+func sprintVisibleToAll(ctx context.Context, s models.Sprint) bool {
+	if s.SprintStatusID == nil {
+		return true
+	}
+	ss, err := repo.GetSprintStatusByID(ctx, *s.SprintStatusID)
+	if err != nil {
+		return true
+	}
+	return ss.SprintStatusType != models.SprintStatusTypeDraft
+}
+
+func GetSprintsByTeamID(c *gin.Context) {
+	w, err := helpers.ValidateWorkspaceExistence(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return
+	}
+
+	team, err := helpers.ValidateTeamExistence(c.Request.Context(), c.Param("teamId"))
+	if err != nil || team.WorkspaceID != w.ID {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
@@ -24,7 +55,7 @@ func GetSprintsByWorkspaceID(c *gin.Context) {
 		return
 	}
 
-	s, err := repo.GetSprintsByWorkspaceID(c.Request.Context(), wID, currentUser.ID)
+	s, err := repo.GetSprintsByTeamID(c.Request.Context(), team.ID, currentUser.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -52,6 +83,12 @@ func CreateSprint(c *gin.Context) {
 	w, err := helpers.ValidateWorkspaceExistence(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return
+	}
+
+	team, err := helpers.ValidateTeamExistence(c.Request.Context(), c.Param("teamId"))
+	if err != nil || team.WorkspaceID != w.ID {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
@@ -90,6 +127,7 @@ func CreateSprint(c *gin.Context) {
 		EndDate:     endDate,
 		Capacity:    req.Capacity,
 		WorkspaceID: w.ID,
+		TeamID:      team.ID,
 	}
 	model.CreatedByID = currentUser.ID
 
@@ -113,6 +151,12 @@ func CreateSprint(c *gin.Context) {
 		return
 	}
 
+	// New sprints default to Draft (private to the creator, who already has it
+	// locally); only broadcast when the sprint is visible to everyone.
+	if sprintVisibleToAll(c.Request.Context(), s) {
+		realtime.DefaultHub.PublishToWorkspaceExcept(s.WorkspaceID, currentUser.ID, "sprint:upserted", s)
+	}
+
 	c.JSON(http.StatusCreated, s)
 }
 
@@ -125,6 +169,12 @@ func UpdateSprint(c *gin.Context) {
 
 	s, ok := validateSprintOwnership(c)
 	if !ok {
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
 	}
 
@@ -199,6 +249,14 @@ func UpdateSprint(c *gin.Context) {
 		return
 	}
 
+	if sprintVisibleToAll(c.Request.Context(), updatedSprint) {
+		realtime.DefaultHub.PublishToWorkspaceExcept(updatedSprint.WorkspaceID, currentUser.ID, "sprint:upserted", updatedSprint)
+	} else {
+		// Now private: hide it from everyone except its creator, who keeps it.
+		realtime.DefaultHub.PublishToWorkspaceExcept(updatedSprint.WorkspaceID, updatedSprint.CreatedByID, "sprint:removed", sprintRemoved{ID: updatedSprint.ID, TeamID: updatedSprint.TeamID})
+		realtime.DefaultHub.PublishToUser(updatedSprint.CreatedByID, "sprint:upserted", updatedSprint)
+	}
+
 	c.JSON(http.StatusOK, updatedSprint)
 }
 
@@ -208,11 +266,20 @@ func DeleteSprint(c *gin.Context) {
 		return
 	}
 
-	err := repo.DeleteSprint(c.Request.Context(), s.ID)
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	if err := repo.DeleteSprint(c.Request.Context(), s.ID); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
+
+	// Id-only removal: a no-op for anyone who couldn't see the sprint, so no
+	// draft payload leaks.
+	realtime.DefaultHub.PublishToWorkspaceExcept(s.WorkspaceID, currentUser.ID, "sprint:removed", sprintRemoved{ID: s.ID, TeamID: s.TeamID})
 
 	c.Status(http.StatusNoContent)
 }
@@ -237,6 +304,12 @@ func validateSprintOwnership(c *gin.Context) (models.Sprint, bool) {
 	}
 
 	if s.WorkspaceID != w.ID {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Sprint not found"})
+		return models.Sprint{}, false
+	}
+
+	// Sprints are team-scoped: the sprint must belong to the team in the route.
+	if teamId := c.Param("teamId"); teamId != "" && s.TeamID.String() != teamId {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Sprint not found"})
 		return models.Sprint{}, false
 	}

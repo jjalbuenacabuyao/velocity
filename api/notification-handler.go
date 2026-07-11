@@ -2,13 +2,11 @@ package api
 
 import (
 	"errors"
-	"io"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
-	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"gorm.io/gorm"
 )
@@ -94,36 +92,4 @@ func MarkAllNotificationsRead(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"success": true})
-}
-
-// StreamNotifications is a Server-Sent Events endpoint: it keeps the
-// connection open and pushes a "notification" event for every notification
-// created for the current user until the client disconnects.
-func StreamNotifications(c *gin.Context) {
-	currentUser, err := repo.GetCurrentUser(c.Request.Context())
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
-
-	ch := realtime.DefaultHub.Register(currentUser.ID)
-	defer realtime.DefaultHub.Unregister(currentUser.ID, ch)
-
-	c.Header("Content-Type", "text/event-stream")
-	c.Header("Cache-Control", "no-cache")
-	c.Header("Connection", "keep-alive")
-	c.Header("X-Accel-Buffering", "no")
-
-	c.Stream(func(w io.Writer) bool {
-		select {
-		case n, ok := <-ch:
-			if !ok {
-				return false
-			}
-			c.SSEvent("notification", n)
-			return true
-		case <-c.Request.Context().Done():
-			return false
-		}
-	})
 }

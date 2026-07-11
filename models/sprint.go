@@ -17,6 +17,9 @@ type Sprint struct {
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
+	TeamID uuid.UUID `gorm:"type:uuid" json:"teamId"`
+	Team   Team      `gorm:"foreignKey:TeamID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
+
 	SprintStatusID *uuid.UUID    `gorm:"type:uuid" json:"sprintStatusId"`
 	SprintStatus   *SprintStatus `gorm:"foreignKey:SprintStatusID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 

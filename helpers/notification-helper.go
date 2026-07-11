@@ -50,6 +50,6 @@ func NotifySubscribers(ctx context.Context, issueID uuid.UUID, actorID uuid.UUID
 	}
 
 	for _, n := range created {
-		realtime.DefaultHub.Publish(n.RecipientID, n)
+		realtime.DefaultHub.PublishToUser(n.RecipientID, "notification", n)
 	}
 }

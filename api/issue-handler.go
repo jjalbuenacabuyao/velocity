@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
+	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
@@ -312,6 +313,8 @@ func CreateIssue(c *gin.Context) {
 			log.Printf("failed to subscribe assignee %s to issue %s: %v", *assigneeID, issue.ID, err)
 		}
 	}
+
+	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:created", issue)
 
 	c.JSON(http.StatusCreated, issue)
 }
@@ -633,6 +636,8 @@ func UpdateIssue(c *gin.Context) {
 		helpers.NotifySubscribers(c.Request.Context(), issueID, currentUser.ID, models.NotificationTypeActivity, activity.Message)
 	}
 
+	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:updated", updatedIssue)
+
 	c.JSON(http.StatusOK, updatedIssue)
 }
 
@@ -735,6 +740,8 @@ func DeleteIssue(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
+
+	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:deleted", issue)
 
 	c.Status(http.StatusNoContent)
 }

@@ -18,15 +18,15 @@ func GetSprintByID(ctx context.Context, id uuid.UUID) (models.Sprint, error) {
 	return s, nil
 }
 
-// GetSprintsByWorkspaceID returns a workspace's sprints, hiding sprints whose
-// status is of type Draft from everyone except the sprint's creator.
-func GetSprintsByWorkspaceID(ctx context.Context, wID uuid.UUID, userID uuid.UUID) ([]models.Sprint, error) {
+// GetSprintsByTeamID returns a team's sprints, hiding sprints whose status is of
+// type Draft from everyone except the sprint's creator.
+func GetSprintsByTeamID(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) ([]models.Sprint, error) {
 	var sprints []models.Sprint
 
 	err := database.DB.WithContext(ctx).
 		Model(&models.Sprint{}).
 		Joins("LEFT JOIN sprint_statuses ON sprint_statuses.id = sprints.sprint_status_id AND sprint_statuses.deleted_at IS NULL").
-		Where("sprints.workspace_id = ?", wID).
+		Where("sprints.team_id = ?", teamID).
 		Where(
 			"(sprints.sprint_status_id IS NULL OR sprint_statuses.sprint_status_type <> ? OR sprints.created_by_id = ?)",
 			models.SprintStatusTypeDraft, userID,
