@@ -14,7 +14,36 @@
       </div>
     }
     <vel-status-settings />
+    <vel-sprint-status-settings />
     <vel-priority-settings />
     <vel-tag-settings />
+
+    @if (isAdmin() && workspace() && !workspaceQuery.isPending()) {
+      <vel-setting-group>
+        <h2
+          ngProjectAs="group-title"
+          class="font-medium text-lg pl-4 text-destructive"
+        >
+          Danger zone
+        </h2>
+        <div>
+          <vel-setting-item class="border-destructive/40">
+            <h3 ngProjectAs="setting-title">Delete this workspace</h3>
+            <p
+              ngProjectAs="setting-description"
+              class="text-sm text-muted-foreground"
+            >
+              Deletes {{ workspace()!.name }} and all its teams, issues, and
+              settings.
+            </p>
+            <vel-delete-workspace-alert-dialog
+              ngProjectAs="setting-fields"
+              [workspaceId]="workspace()!.id"
+              [workspaceName]="workspace()!.name"
+            />
+          </vel-setting-item>
+        </div>
+      </vel-setting-group>
+    }
   </div>
 </div>

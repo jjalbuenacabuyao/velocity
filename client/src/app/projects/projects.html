@@ -1,6 +1,6 @@
 <div class="p-4 grid gap-4">
   <div class="flex items-center justify-between gap-3">
-    <hlm-input-group class="w-64">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
       <hlm-input-group-addon>
         <ng-icon
           hlm
@@ -26,14 +26,14 @@
         size="sm"
         name="lucidePlus"
       />
-      <span>New Project</span>
+      <span class="hidden sm:inline">New Project</span>
     </button>
   </div>
 
   <div hlmTableContainer>
     <table
       hlmTable
-      class="table-fixed"
+      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1"
     >
       <thead hlmTableHeader>
         <tr hlmTableRow>
@@ -113,7 +113,7 @@
               </td>
               <td hlmTableCell>
                 <div
-                  class="flex items-center invisible group-hover:visible has-aria-expanded:visible"
+                  class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
                 >
                   <vel-edit-project-dialog
                     [projectId]="project.id"

@@ -15,6 +15,7 @@ import {
   withInterceptors,
 } from '@angular/common/http';
 import { auth } from './libs/interceptors';
+import { provideHlmSidebarConfig } from './libs/ui/sidebar/src/lib/hlm-sidebar.token';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,5 +23,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withFetch(), withInterceptors([auth])),
     provideTanStackQuery(new QueryClient()),
+    // Tapping a nav link on mobile should close the slide-in drawer.
+    provideHlmSidebarConfig({ closeMobileSidebarOnMenuButtonClick: true }),
   ],
 };

@@ -1,0 +1,68 @@
+<div class="grid gap-4">
+  <h2 class="font-medium text-lg pl-4">Sprint Statuses</h2>
+  @if (sprintStatusQuery.isPending()) {
+    <div class="border p-4 rounded-md grid gap-2">
+      @for (i of skeletonGroups; track i) {
+        <div
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-muted"
+        >
+          <hlm-skeleton class="h-4 w-24" />
+        </div>
+        <ul class="grid gap-1">
+          @for (j of skeletonRows; track j) {
+            <li class="h-10 px-2 flex items-center">
+              <hlm-skeleton class="h-4 w-40" />
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  @if (sprintStatuses() && !sprintStatusQuery.isPending()) {
+    <div class="border p-4 rounded-md">
+      @for (type of sprintStatusByType(); track type.value) {
+        <div
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-muted"
+        >
+          <div class="flex items-center gap-2">
+            <ng-icon
+              size="18"
+              [svg]="getIcon(type.value)"
+            />
+            <h3>{{ type.name }}</h3>
+          </div>
+          <vel-new-sprint-status-popover
+            [sprintStatusType]="type.value"
+            [sprintStatusTypeName]="type.name"
+          />
+        </div>
+        <ul>
+          @for (sprintStatus of type.sprintStatuses; track sprintStatus.id) {
+            <li class="group h-10 px-2 flex items-center justify-between">
+              <span class="flex items-center gap-2">
+                <span
+                  class="size-3 rounded-full"
+                  [class]="colorClass[sprintStatus.color] ?? colorClass['gray']"
+                ></span>
+                {{ sprintStatus.name }}
+              </span>
+              <div
+                class="items-center flex md:hidden md:group-hover:flex has-aria-expanded:flex transition-all"
+              >
+                <vel-edit-sprint-status-popover
+                  [sprintStatusId]="sprintStatus.id"
+                  [sprintStatusName]="sprintStatus.name"
+                  [sprintStatusColor]="sprintStatus.color"
+                />
+                <vel-delete-sprint-status-alert-dialog
+                  [sprintStatusId]="sprintStatus.id"
+                />
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+</div>

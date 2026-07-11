@@ -1,0 +1,63 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="sprint-status"
+    class="sr-only"
+    >Sprint status</label
+  >
+  <hlm-combobox
+    autoFocus="first-tabbable"
+    [(value)]="selectedSprintStatus"
+  >
+    <hlm-combobox-trigger
+      buttonId="sprint-status"
+      [hideIcon]="true"
+      [variant]="iconOnly() ? 'ghost' : 'outline'"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
+        'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
+      }"
+      [attr.data-icon-only]="iconOnly()"
+      [hlmTooltip]="`${selectedSprintStatus()?.name}`"
+    >
+      <ng-template
+        let-value
+        hlmComboboxValueTemplate
+      >
+        <div class="flex min-w-0 items-center gap-2">
+          <ng-icon
+            [class]="colorClass[value.color] ?? colorClass['gray']"
+            [svg]="getIcon(value.sprintStatusType)"
+          />
+          @if (!iconOnly()) {
+            <span class="truncate text-xs">{{ value.name }}</span>
+          }
+        </div>
+      </ng-template>
+    </hlm-combobox-trigger>
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
+      <hlm-combobox-input
+        showTrigger="false"
+        placeholder="Search"
+        showClear
+      />
+      <hlm-combobox-empty>No sprint status found.</hlm-combobox-empty>
+      <div hlmComboboxList>
+        @for (sprintStatus of orderedSprintStatuses(); track sprintStatus.id) {
+          <hlm-combobox-item [value]="sprintStatus">
+            <ng-icon
+              [class]="colorClass[sprintStatus.color] ?? colorClass['gray']"
+              [svg]="getIcon(sprintStatus.sprintStatusType)"
+            />
+            <span>{{ sprintStatus.name }}</span>
+          </hlm-combobox-item>
+        }
+      </div>
+    </hlm-combobox-content>
+  </hlm-combobox>
+</hlm-field>

@@ -6,9 +6,7 @@
   <ul class="border rounded-md">
     @if (tagQuery.isPending()) {
       @for (i of skeletonRows; track i) {
-        <li
-          class="h-12 px-4 flex items-center gap-2 not-last:border-b"
-        >
+        <li class="h-12 px-4 flex items-center gap-2 not-last:border-b">
           <hlm-skeleton class="size-3 rounded-full" />
           <hlm-skeleton class="h-4 w-28" />
         </li>
@@ -26,7 +24,7 @@
             {{ tag.name }}
           </span>
           <div
-            class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"
+            class="items-center flex md:hidden md:group-hover:flex has-aria-expanded:flex transition-all"
           >
             <vel-edit-tag-popover
               [tagId]="tag.id"

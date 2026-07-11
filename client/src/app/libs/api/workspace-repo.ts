@@ -16,4 +16,8 @@ export class WorkspaceRepo {
   createWorkspace(req: CreateWorkspaceRequest) {
     return lastValueFrom(this.http.post<Workspace>('/api/workspaces', req));
   }
+
+  deleteWorkspace(workspaceId: string) {
+    return lastValueFrom(this.http.delete(`/api/workspaces/${workspaceId}`));
+  }
 }

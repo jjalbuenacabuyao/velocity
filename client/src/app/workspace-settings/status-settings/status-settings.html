@@ -39,9 +39,7 @@
         </div>
         <ul>
           @for (status of type.statuses; track status.id) {
-            <li
-              class="group h-10 px-2 flex items-center justify-between"
-            >
+            <li class="group h-10 px-2 flex items-center justify-between">
               <span class="flex items-center gap-2">
                 <span
                   class="size-3 rounded-full"
@@ -50,7 +48,7 @@
                 {{ status.name }}
               </span>
               <div
-                class="items-center hidden group-hover:flex has-aria-expanded:flex transition-all"
+                class="items-center flex md:hidden md:group-hover:flex has-aria-expanded:flex transition-all"
               >
                 <vel-edit-status-popover
                   [statusId]="status.id"

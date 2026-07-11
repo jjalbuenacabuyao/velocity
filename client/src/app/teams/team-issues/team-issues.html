@@ -1,4 +1,6 @@
-<div class="flex shrink-0 items-center justify-between gap-3 px-4 py-2">
+<div
+  class="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2"
+>
   <vel-issue-views
     class="min-w-0"
     [settings]="viewSettings()"
@@ -6,8 +8,8 @@
     [(activeViewId)]="activeViewId"
     (applyView)="applyView($event)"
   />
-  <div class="flex shrink-0 items-center gap-2">
-    <hlm-input-group class="w-64">
+  <div class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
       <hlm-input-group-addon>
         <ng-icon
           hlm
@@ -35,7 +37,7 @@
         size="sm"
         name="lucidePlus"
       />
-      <span>New issue</span>
+      <span class="hidden sm:inline">New issue</span>
     </button>
     <vel-issue-filter-add-button [(filters)]="filters" />
     <vel-team-issues-view-settings [(settings)]="viewSettings" />

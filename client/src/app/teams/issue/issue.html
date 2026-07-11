@@ -1,4 +1,3 @@
-
 <div class="h-full">
   @if (issueQuery.isPending()) {
     <div class="flex h-full">
@@ -25,8 +24,8 @@
           </div>
         </div>
       </div>
-      <div class="w-px bg-border shrink-0"></div>
-      <div class="min-w-75 max-w-95 flex flex-col gap-4 p-4">
+      <div class="hidden md:block w-px bg-border shrink-0"></div>
+      <div class="hidden md:flex min-w-75 max-w-95 flex-col gap-4 p-4">
         <hlm-skeleton class="h-4 w-20 mt-4" />
         @for (i of skeletonPropertyRows; track i) {
           <hlm-skeleton class="h-5 w-24" />
@@ -36,15 +35,44 @@
   }
 
   @if (issue() && !issueQuery.isPending()) {
-    <hlm-resizable-group
-      #resizeGroup
-      [layout]="panelLayout()"
-      (layoutChange)="panelLayout.set($event)"
-    >
-      <hlm-resizable-panel>
-        <div class="h-full min-w-0 overflow-y-auto">
-          <div class="max-w-[75ch] mx-auto py-10">
-            <div class="mx-4 grid gap-4">
+    @if (isMobile()) {
+      <div class="flex h-full flex-col">
+        <div
+          class="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2"
+        >
+          <span class="text-muted-foreground text-sm">{{
+            issue()!.issueKey
+          }}</span>
+          <hlm-sheet side="bottom">
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              hlmSheetTrigger
+            >
+              <ng-icon
+                hlm
+                size="sm"
+                name="lucideSlidersHorizontal"
+              />
+              <span>Properties</span>
+            </button>
+            <hlm-sheet-content
+              *hlmSheetPortal
+              class="max-h-[85dvh] overflow-y-auto"
+            >
+              <hlm-sheet-header>
+                <h3 hlmSheetTitle>Properties</h3>
+              </hlm-sheet-header>
+              <vel-issue-properties [issue]="issue()!" />
+              <vel-issue-relations [issue]="issue()!" />
+            </hlm-sheet-content>
+          </hlm-sheet>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto">
+          <div class="mx-auto max-w-[75ch] px-4 py-8">
+            <div class="grid gap-4">
               <vel-issue-title-input
                 [title]="issue()!.title"
                 (titleChanged)="
@@ -66,19 +94,52 @@
             </div>
           </div>
         </div>
-      </hlm-resizable-panel>
-      <hlm-resizable-handle withHandle />
-      <hlm-resizable-panel
-        class="min-w-75 max-w-95"
-        [minSize]="sidebarMinSize()"
-        [maxSize]="sidebarMaxSize()"
+      </div>
+    } @else {
+      <hlm-resizable-group
+        #resizeGroup
+        [layout]="panelLayout()"
+        (layoutChange)="panelLayout.set($event)"
       >
-        <div class="h-full overflow-y-auto">
-          <vel-issue-properties [issue]="issue()!" />
-          <vel-issue-relations [issue]="issue()!" />
-        </div>
-      </hlm-resizable-panel>
-    </hlm-resizable-group>
+        <hlm-resizable-panel>
+          <div class="h-full min-w-0 overflow-y-auto">
+            <div class="max-w-[75ch] mx-auto py-10">
+              <div class="mx-4 grid gap-4">
+                <vel-issue-title-input
+                  [title]="issue()!.title"
+                  (titleChanged)="
+                    updateIssue({
+                      title: $event,
+                    })
+                  "
+                />
+                <vel-issue-description-input
+                  [description]="issue()!.description"
+                  (descriptionChanged)="
+                    updateIssue({
+                      description: $event,
+                    })
+                  "
+                />
+                <vel-sub-issues />
+                <vel-issue-activity-feed [issue]="issue()!" />
+              </div>
+            </div>
+          </div>
+        </hlm-resizable-panel>
+        <hlm-resizable-handle withHandle />
+        <hlm-resizable-panel
+          class="min-w-75 max-w-95"
+          [minSize]="sidebarMinSize()"
+          [maxSize]="sidebarMaxSize()"
+        >
+          <div class="h-full overflow-y-auto">
+            <vel-issue-properties [issue]="issue()!" />
+            <vel-issue-relations [issue]="issue()!" />
+          </div>
+        </hlm-resizable-panel>
+      </hlm-resizable-group>
+    }
   }
 
   @if (issueQuery.isError()) {

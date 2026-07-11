@@ -35,7 +35,7 @@
   </div>
   <div class="flex shrink-0 items-center gap-0.5">
     @if (hasSubIssues()) {
-      <vel-sub-issue-selection 
+      <vel-sub-issue-selection
         [issueId]="issue().id"
         [subIssueCount]="issue().subIssueIds.length"
       />
@@ -50,54 +50,56 @@
         })
       "
     />
-    <vel-tag-selection
-      [iconOnly]="true"
-      [chips]="true"
-      [tagIds]="issue().tagIds"
-      (tagIdsChanged)="
-        update({
-          key: 'tagIds',
-          value: $event,
-        })
-      "
-    />
-    <vel-sprint-selection
-      [iconOnly]="true"
-      [sprintId]="issue().sprintId"
-      (sprintIdChanged)="
-        update({
-          key: 'sprintId',
-          value: $event,
-        })
-      "
-    />
-    <vel-date-selection
-      [label]="'Start'"
-      [iconType]="'calendarPlus'"
-      [iconOnly]="true"
-      [tooltipMessage]="'Start date'"
-      [date]="issue().startDate"
-      [maxDate]="issue().dueDate"
-      (dateChanged)="
-        update({
-          key: 'startDate',
-          value: $event,
-        })
-      "
-    />
-    <vel-date-selection
-      [label]="'Due'"
-      [iconType]="'calendarX'"
-      [iconOnly]="true"
-      [tooltipMessage]="'Due date'"
-      [date]="issue().dueDate"
-      [minDate]="issue().startDate"
-      (dateChanged)="
-        update({
-          key: 'dueDate',
-          value: $event,
-        })
-      "
-    />
+    <div class="hidden items-center gap-0.5 md:flex">
+      <vel-tag-selection
+        [iconOnly]="true"
+        [chips]="true"
+        [tagIds]="issue().tagIds"
+        (tagIdsChanged)="
+          update({
+            key: 'tagIds',
+            value: $event,
+          })
+        "
+      />
+      <vel-sprint-selection
+        [iconOnly]="true"
+        [sprintId]="issue().sprintId"
+        (sprintIdChanged)="
+          update({
+            key: 'sprintId',
+            value: $event,
+          })
+        "
+      />
+      <vel-date-selection
+        [label]="'Start'"
+        [iconType]="'calendarPlus'"
+        [iconOnly]="true"
+        [tooltipMessage]="'Start date'"
+        [date]="issue().startDate"
+        [maxDate]="issue().dueDate"
+        (dateChanged)="
+          update({
+            key: 'startDate',
+            value: $event,
+          })
+        "
+      />
+      <vel-date-selection
+        [label]="'Due'"
+        [iconType]="'calendarX'"
+        [iconOnly]="true"
+        [tooltipMessage]="'Due date'"
+        [date]="issue().dueDate"
+        [minDate]="issue().startDate"
+        (dateChanged)="
+          update({
+            key: 'dueDate',
+            value: $event,
+          })
+        "
+      />
+    </div>
   </div>
 </vel-issue-context-menu>

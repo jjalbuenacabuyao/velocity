@@ -13,6 +13,11 @@ import {
 import { IssueTitleInput } from './issue-title-input/issue-title-input';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmSheetImports } from '@spartan-ng/helm/sheet';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideSlidersHorizontal } from '@ng-icons/lucide';
 import { storage } from '@signality/core/browser/storage';
 import { elementSize } from '@signality/core/elements';
 import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
@@ -24,6 +29,7 @@ import { IssueProperties } from './issue-properties/issue-properties';
 import { IssueRelations } from './issue-relations/issue-relations';
 import { params } from '@signality/core';
 import { NotFound } from '../../not-found/not-found';
+import { BreakpointService } from '../../libs/utils';
 
 @Component({
   selector: 'vel-issue',
@@ -36,8 +42,13 @@ import { NotFound } from '../../not-found/not-found';
     IssueProperties,
     IssueRelations,
     HlmSkeletonImports,
+    HlmSheetImports,
+    HlmButtonImports,
+    HlmIconImports,
+    NgIcon,
     NotFound,
   ],
+  providers: [provideIcons({ lucideSlidersHorizontal })],
   templateUrl: './issue.html',
   styleUrl: './issue.css',
   host: {
@@ -47,6 +58,8 @@ import { NotFound } from '../../not-found/not-found';
 export class Issue {
   private issueQueryService = inject(IssueQuery);
   private issueMutationService = inject(IssueMutation);
+  private readonly breakpoint = inject(BreakpointService);
+  readonly isMobile = this.breakpoint.isMobile;
 
   private routeParams = params<{ workspaceId: string; issueId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

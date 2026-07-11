@@ -26,4 +26,16 @@ export class WorkspaceMutation {
         }),
     });
   }
+
+  delete() {
+    return mutationOptions({
+      mutationKey: ['workspace', 'delete'],
+      mutationFn: (workspaceId: string) =>
+        this.workspaceRepo.deleteWorkspace(workspaceId),
+      onSuccess: () =>
+        this.queryClient.invalidateQueries({
+          queryKey: this.currentUserQuery.keys.myWorkspaces,
+        }),
+    });
+  }
 }

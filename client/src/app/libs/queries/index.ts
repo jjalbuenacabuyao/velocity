@@ -12,4 +12,5 @@ export * from './user-query';
 export * from './tag-query';
 export * from './team-query';
 export * from './sprint-query';
+export * from './sprint-status-query';
 export * from './view-query';

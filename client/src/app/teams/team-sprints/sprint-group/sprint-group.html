@@ -50,8 +50,12 @@
           }
         </h3>
         @if (group.sprint; as sprint) {
+          <vel-sprint-status-cell
+            class="shrink-0"
+            [sprint]="sprint"
+          />
           <div
-            class="flex items-center invisible group-hover:visible has-aria-expanded:visible"
+            class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
           >
             <vel-edit-sprint-dialog
               [sprintId]="sprint.id"

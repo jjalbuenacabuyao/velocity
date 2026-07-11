@@ -24,6 +24,7 @@ import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-d
 import { IssueRow } from '../../team-issues/issue-row/issue-row';
 import { EditSprintDialog } from '../edit-sprint-dialog/edit-sprint-dialog';
 import { DeleteSprintAlertDialog } from '../delete-sprint-alert-dialog/delete-sprint-alert-dialog';
+import { SprintStatusCell } from '../sprint-status-cell/sprint-status-cell';
 import {
   DEFAULT_SPRINT_VIEW_SETTINGS,
   SprintViewSettings,
@@ -44,6 +45,7 @@ import { params } from '@signality/core';
     NewIssueDialog,
     EditSprintDialog,
     DeleteSprintAlertDialog,
+    SprintStatusCell,
   ],
   templateUrl: './sprint-group.html',
   styleUrl: './sprint-group.css',

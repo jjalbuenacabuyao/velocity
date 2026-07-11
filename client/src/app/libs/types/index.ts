@@ -15,4 +15,6 @@ export * from './user';
 export * from './workspace';
 export * from './workspace-member';
 export * from './sprint';
+export * from './sprint-status';
+export * from './sprint-status-type';
 export * from './view';
