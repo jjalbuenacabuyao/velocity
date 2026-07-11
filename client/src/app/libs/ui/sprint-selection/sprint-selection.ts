@@ -28,18 +28,30 @@ import { params } from '@signality/core';
 })
 export class SprintSelection implements FormValueControl<string | null> {
   readonly sprintId = input<string | null>(null);
+  // Sprints are team-scoped; callers where the team differs from the route
+  // (e.g. the new-issue dialog's team picker) pass it explicitly, otherwise we
+  // fall back to the route's team.
+  readonly teamId = input<string | null>(null);
   readonly plain = input(false);
   readonly iconOnly = input(false);
   readonly block = input(false);
 
   private sprintQueryService = inject(SprintQuery);
 
-  private routeParams = params<{ workspaceId: string }>();
+  private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly effectiveTeamId = computed(
+    () => this.teamId() ?? this.routeParams().teamId,
+  );
 
   readonly sprintQuery = injectQuery(() => ({
-    ...this.sprintQueryService.getWorkspaceSprints(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.sprintQueryService.getTeamSprints(
+      this.workspaceId() ?? '',
+      this.effectiveTeamId() ?? '',
+    ),
+    enabled:
+      this.workspaceId() !== undefined &&
+      (this.effectiveTeamId() ?? '') !== '',
   }));
   readonly sprints = this.sprintQuery.data;
 

@@ -69,12 +69,17 @@ export class EditSprintDialog {
     capacity: this.sprintCapacity(),
   }));
 
-  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId: string;
+  }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly mutation = injectMutation(() => ({
     ...this.sprintMutationService.update(
       this.workspaceId() ?? '',
+      this.teamId() ?? '',
       this.sprintId(),
     ),
   }));

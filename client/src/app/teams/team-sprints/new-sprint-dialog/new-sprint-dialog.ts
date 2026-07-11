@@ -64,11 +64,18 @@ export class NewSprintDialog {
 
   readonly sprintModel = signal({ ...EMPTY_SPRINT });
 
-  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId: string;
+  }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly mutation = injectMutation(() => ({
-    ...this.sprintMutationService.create(this.workspaceId() ?? ''),
+    ...this.sprintMutationService.create(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
   }));
 
   readonly sprintForm = form(this.sprintModel, (schemaPath) => {

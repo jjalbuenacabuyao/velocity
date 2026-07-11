@@ -29,7 +29,7 @@
     class="w-80 grid gap-2 p-0"
   >
     <div class="flex items-center justify-between px-3 pt-3">
-      <h2 class="font-medium">Notifications</h2>
+      <h2 class="font-medium text-xs text-muted-foreground">Notifications</h2>
       @if (unreadCount() > 0) {
         <button
           hlmBtn
@@ -48,8 +48,8 @@
       @if (notificationsQuery.isPending()) {
         <p class="px-3 py-4 text-sm text-muted-foreground">Loading...</p>
       } @else if (notifications().length === 0) {
-        <p class="px-3 py-4 text-sm text-muted-foreground">
-          No notifications yet
+        <p class="px-3 py-2 text-sm text-muted-foreground">
+          No new notifications
         </p>
       } @else {
         <ul>

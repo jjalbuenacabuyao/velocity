@@ -4,6 +4,7 @@ export type Sprint = Base & {
   title: string;
   description: string;
   workspaceId: string;
+  teamId: string;
   startDate: string | null;
   endDate: string | null;
   sprintStatusId: string | null;

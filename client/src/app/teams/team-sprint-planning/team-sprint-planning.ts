@@ -112,8 +112,11 @@ export class TeamSprintPlanning {
   readonly issues = this.issueQuery.data;
 
   readonly sprintQuery = injectQuery(() => ({
-    ...this.sprintQueryService.getWorkspaceSprints(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.sprintQueryService.getTeamSprints(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
   readonly sprints = this.sprintQuery.data;
 

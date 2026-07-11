@@ -41,6 +41,7 @@ export class SprintStatusCell {
   readonly mutation = injectMutation(() => ({
     ...this.sprintMutationService.update(
       this.workspaceId() ?? '',
+      this.sprint().teamId,
       this.sprint().id,
     ),
   }));

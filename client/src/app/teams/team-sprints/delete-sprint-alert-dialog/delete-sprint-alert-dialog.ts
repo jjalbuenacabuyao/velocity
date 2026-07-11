@@ -20,12 +20,14 @@ export class DeleteSprintAlertDialog {
 
   readonly sprintId = input.required<string>();
 
-  private routeParams = params<{ workspaceId: string }>();
+  private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly sprintMutation = injectMutation(() => ({
     ...this.sprintMutationService.delete(
       this.workspaceId() ?? '',
+      this.teamId() ?? '',
       this.sprintId(),
     ),
   }));

@@ -1,7 +1,9 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
+  effect,
   inject,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -23,6 +25,7 @@ import {
 } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
+import { Realtime } from '../../libs/realtime/realtime';
 import { filter, map, startWith } from 'rxjs';
 
 function findRouteParam(
@@ -57,6 +60,8 @@ export class Shell {
   private currentUserQuery = inject(CurrentUserQuery);
   private issueQueryService = inject(IssueQuery);
   private readonly router = inject(Router);
+  private readonly realtime = inject(Realtime);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly skeletonNavRows = [0, 1, 2];
   protected readonly skeletonTeamRows = [0, 1, 2];
@@ -98,4 +103,17 @@ export class Shell {
     enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
   readonly issue = this.issueQuery.data;
+
+  // A single WebSocket per workspace drives live notifications and issue
+  // updates across the app.
+  private readonly syncRealtime = effect(() => {
+    const workspaceId = this.workspaceId();
+    if (!workspaceId) return;
+
+    this.realtime.connect(workspaceId);
+  });
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.realtime.disconnect());
+  }
 }

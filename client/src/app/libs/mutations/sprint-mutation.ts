@@ -15,49 +15,49 @@ export class SprintMutation {
     delete: (sprintId: string) => ['sprint', 'delete', sprintId],
   };
 
-  create(workspaceId: string) {
+  create(workspaceId: string, teamId: string) {
     return mutationOptions({
       mutationKey: this.keys.create,
       mutationFn: (req: CreateSprintRequest) =>
-        this.sprintRepo.createSprint(workspaceId, req),
+        this.sprintRepo.createSprint(workspaceId, teamId, req),
       onMutate: (vars, context) => {
-        const workspaceSprintsKey = this.getWorkspaceSprintsQueryKey(workspaceId);
-        const prev = context.client.getQueryData(workspaceSprintsKey);
+        const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
+        const prev = context.client.getQueryData(teamSprintsKey);
 
         return { prev };
       },
       onSuccess: (data, vars, onMutationResult, context) => {
-        const workspaceSprintsKey = this.getWorkspaceSprintsQueryKey(workspaceId);
+        const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
 
-        context.client.setQueryData(workspaceSprintsKey, (old: Sprint[]) => [
+        context.client.setQueryData(teamSprintsKey, (old: Sprint[]) => [
           ...old,
           data,
         ]);
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
-          this.getWorkspaceSprintsQueryKey(workspaceId),
+          this.getTeamSprintsQueryKey(workspaceId, teamId),
           onMutationResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getWorkspaceSprintsQueryKey(workspaceId),
+          queryKey: this.getTeamSprintsQueryKey(workspaceId, teamId),
         });
       },
     });
   }
 
-  update(workspaceId: string, sprintId: string) {
+  update(workspaceId: string, teamId: string, sprintId: string) {
     return mutationOptions({
       mutationKey: this.keys.update(sprintId),
       mutationFn: (req: UpdateSprintRequest) =>
-        this.sprintRepo.updateSprint(workspaceId, sprintId, req),
+        this.sprintRepo.updateSprint(workspaceId, teamId, sprintId, req),
       onMutate: (vars, context) => {
-        const workspaceSprintsKey = this.getWorkspaceSprintsQueryKey(workspaceId);
-        const prev = context.client.getQueryData(workspaceSprintsKey);
+        const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
+        const prev = context.client.getQueryData(teamSprintsKey);
 
-        context.client.setQueryData(workspaceSprintsKey, (old: Sprint[]) => {
+        context.client.setQueryData(teamSprintsKey, (old: Sprint[]) => {
           const updated = old.map((s) => {
             if (s.id !== sprintId) return s;
 
@@ -73,27 +73,28 @@ export class SprintMutation {
       },
       onError: (error, vars, onMutateResult, context) => {
         context.client.setQueryData(
-          this.getWorkspaceSprintsQueryKey(workspaceId),
+          this.getTeamSprintsQueryKey(workspaceId, teamId),
           onMutateResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getWorkspaceSprintsQueryKey(workspaceId),
+          queryKey: this.getTeamSprintsQueryKey(workspaceId, teamId),
         });
       },
     });
   }
 
-  delete(workspaceId: string, sprintId: string) {
+  delete(workspaceId: string, teamId: string, sprintId: string) {
     return mutationOptions({
       mutationKey: this.keys.delete(sprintId),
-      mutationFn: () => this.sprintRepo.deleteSprint(workspaceId, sprintId),
+      mutationFn: () =>
+        this.sprintRepo.deleteSprint(workspaceId, teamId, sprintId),
       onMutate: (vars, context) => {
-        const workspaceSprintsKey = this.getWorkspaceSprintsQueryKey(workspaceId);
-        const prev = context.client.getQueryData(workspaceSprintsKey);
+        const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
+        const prev = context.client.getQueryData(teamSprintsKey);
 
-        context.client.setQueryData(workspaceSprintsKey, (old: Sprint[]) => {
+        context.client.setQueryData(teamSprintsKey, (old: Sprint[]) => {
           return old.filter((s) => s.id !== sprintId);
         });
 
@@ -101,13 +102,13 @@ export class SprintMutation {
       },
       onError: (error, vars, onMutateResult, context) => {
         context.client.setQueryData(
-          this.getWorkspaceSprintsQueryKey(workspaceId),
+          this.getTeamSprintsQueryKey(workspaceId, teamId),
           onMutateResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.getWorkspaceSprintsQueryKey(workspaceId),
+          queryKey: this.getTeamSprintsQueryKey(workspaceId, teamId),
         });
         // Deleting a sprint moves its issues to "No sprint" server-side.
         context.client.invalidateQueries({ queryKey: ['issue'] });
@@ -115,7 +116,7 @@ export class SprintMutation {
     });
   }
 
-  private getWorkspaceSprintsQueryKey(workspaceId: string) {
-    return this.sprintQuery.keys.workspaceSprints(workspaceId);
+  private getTeamSprintsQueryKey(workspaceId: string, teamId: string) {
+    return this.sprintQuery.keys.teamSprints(workspaceId, teamId);
   }
 }

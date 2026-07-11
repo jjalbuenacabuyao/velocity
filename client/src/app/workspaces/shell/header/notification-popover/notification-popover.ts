@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideBell } from '@ng-icons/lucide';
@@ -13,7 +13,6 @@ import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { DateTime } from 'luxon';
 import { NotificationQuery } from '../../../../libs/queries';
 import { NotificationMutation } from '../../../../libs/mutations';
-import { NotificationStream } from '../../../../libs/realtime/notification-stream';
 import { Notification } from '../../../../libs/types';
 
 @Component({
@@ -25,8 +24,6 @@ import { Notification } from '../../../../libs/types';
 export class NotificationPopover {
   private notificationQueryService = inject(NotificationQuery);
   private notificationMutationService = inject(NotificationMutation);
-  private notificationStream = inject(NotificationStream);
-  private destroyRef = inject(DestroyRef);
 
   private routeParams = params<{ workspaceId: string }>();
   protected readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -52,17 +49,6 @@ export class NotificationPopover {
   protected readonly markAllReadMutation = injectMutation(() => ({
     ...this.notificationMutationService.markAllRead(this.workspaceId() ?? ''),
   }));
-
-  private readonly syncNotificationStream = effect(() => {
-    const workspaceId = this.workspaceId();
-    if (!workspaceId) return;
-
-    this.notificationStream.connect(workspaceId);
-  });
-
-  constructor() {
-    this.destroyRef.onDestroy(() => this.notificationStream.disconnect());
-  }
 
   protected markAllRead() {
     this.markAllReadMutation.mutate();

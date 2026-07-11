@@ -7,30 +7,42 @@ import { CreateSprintRequest, Sprint, UpdateSprintRequest } from '../types';
 export class SprintRepo {
   private http = inject(HttpClient);
 
-  getWorkspaceSprints(workspaceId: string) {
+  getTeamSprints(workspaceId: string, teamId: string) {
     return lastValueFrom(
-      this.http.get<Sprint[]>(`/api/workspaces/${workspaceId}/sprints`),
+      this.http.get<Sprint[]>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/sprints`,
+      ),
     );
   }
 
-  createSprint(workspaceId: string, req: CreateSprintRequest) {
+  createSprint(workspaceId: string, teamId: string, req: CreateSprintRequest) {
     return lastValueFrom(
-      this.http.post<Sprint>(`/api/workspaces/${workspaceId}/sprints`, req),
-    );
-  }
-
-  updateSprint(workspaceId: string, sprintId: string, req: UpdateSprintRequest) {
-    return lastValueFrom(
-      this.http.patch<Sprint>(
-        `/api/workspaces/${workspaceId}/sprints/${sprintId}`,
+      this.http.post<Sprint>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/sprints`,
         req,
       ),
     );
   }
 
-  deleteSprint(workspaceId: string, sprintId: string) {
+  updateSprint(
+    workspaceId: string,
+    teamId: string,
+    sprintId: string,
+    req: UpdateSprintRequest,
+  ) {
     return lastValueFrom(
-      this.http.delete(`/api/workspaces/${workspaceId}/sprints/${sprintId}`),
+      this.http.patch<Sprint>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/sprints/${sprintId}`,
+        req,
+      ),
+    );
+  }
+
+  deleteSprint(workspaceId: string, teamId: string, sprintId: string) {
+    return lastValueFrom(
+      this.http.delete(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/sprints/${sprintId}`,
+      ),
     );
   }
 }

@@ -79,6 +79,7 @@
           <vel-project-selection [formField]="newIssueForm.projectId" />
           <vel-sprint-selection
             [sprintId]="defaultSprintId()"
+            [teamId]="newIssueModel().teamId"
             [formField]="newIssueForm.sprintId"
           />
           <vel-tag-selection [formField]="newIssueForm.tagIds" />

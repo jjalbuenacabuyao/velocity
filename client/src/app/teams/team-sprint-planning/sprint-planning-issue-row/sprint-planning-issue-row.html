@@ -74,7 +74,7 @@
         hlmBtn
         type="button"
         variant="ghost"
-        size="icon-sm"
+        size="icon-xs"
         [hlmTooltip]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
         [attr.aria-label]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
         (click)="inSprint() ? moveToBacklog() : moveToSprint()"

@@ -8,17 +8,19 @@ export class SprintQuery {
   private sprintRepo = inject(SprintRepo);
 
   readonly keys = {
-    workspaceSprints: (workspaceId: string) => [
+    teamSprints: (workspaceId: string, teamId: string) => [
       'workspaces',
       workspaceId,
+      'teams',
+      teamId,
       'sprints',
     ],
   };
 
-  getWorkspaceSprints(workspaceId: string) {
+  getTeamSprints(workspaceId: string, teamId: string) {
     return queryOptions({
-      queryKey: this.keys.workspaceSprints(workspaceId),
-      queryFn: () => this.sprintRepo.getWorkspaceSprints(workspaceId),
+      queryKey: this.keys.teamSprints(workspaceId, teamId),
+      queryFn: () => this.sprintRepo.getTeamSprints(workspaceId, teamId),
       staleTime: STALE_TIME,
     });
   }
