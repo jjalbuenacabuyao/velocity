@@ -7,7 +7,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideX } from '@ng-icons/lucide';
+import { lucidePlus, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -37,7 +37,7 @@ const EMPTY_MEMBER = { email: '' };
   ],
   templateUrl: './add-member-dialog.html',
   styleUrl: './add-member-dialog.css',
-  providers: [provideIcons({ lucideX })],
+  providers: [provideIcons({ lucideX, lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddMemberDialog {

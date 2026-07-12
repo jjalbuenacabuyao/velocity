@@ -64,6 +64,7 @@ import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dial
     SprintPlanningIssueRow,
     SprintPlanningViewSettings,
     NewIssueDialog,
+    NgIcon,
   ],
   templateUrl: './team-sprint-planning.html',
   styleUrl: './team-sprint-planning.css',
