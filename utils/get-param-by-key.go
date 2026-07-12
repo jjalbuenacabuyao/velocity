@@ -13,10 +13,10 @@ func GetParamByKey(c *gin.Context, key string) (uuid.UUID, error) {
 		return uuid.UUID{}, errors.New("Invalid workspace id")
 	}
 
-	wID, err := uuid.Parse(param)
+	id, err := uuid.Parse(param)
 	if err != nil {
 		return uuid.UUID{}, err
 	}
 
-	return wID, nil
+	return id, nil
 }

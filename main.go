@@ -3,7 +3,6 @@ package main
 import (
 	"log"
 	"os"
-	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -11,6 +10,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/middleware"
 	"github.com/jjalbuenacabuyao/velocity/realtime"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"github.com/joho/godotenv"
 )
 
@@ -39,8 +39,8 @@ func main() {
 	// rate limit buckets. Trust the proxy's address here if one is ever added.
 	r.SetTrustedProxies(nil)
 
-	rps := envFloat("RATE_LIMIT_RPS", 10)
-	burst := envInt("RATE_LIMIT_BURST", 20)
+	rps := utils.GetEnvFloat("RATE_LIMIT_RPS", 10)
+	burst := utils.GetEnvInt("RATE_LIMIT_BURST", 20)
 
 	public := r.Group("/api")
 	public.Use(middleware.RateLimit(rps, burst, middleware.RateLimitKeyByIP))
@@ -51,32 +51,6 @@ func main() {
 	registerPrivateRoutes(private)
 
 	r.Run(":5101")
-}
-
-func envFloat(key string, fallback float64) float64 {
-	raw := os.Getenv(key)
-	if raw == "" {
-		return fallback
-	}
-	value, err := strconv.ParseFloat(raw, 64)
-	if err != nil || value <= 0 {
-		log.Printf("invalid %s=%q, using default %v", key, raw, fallback)
-		return fallback
-	}
-	return value
-}
-
-func envInt(key string, fallback int) int {
-	raw := os.Getenv(key)
-	if raw == "" {
-		return fallback
-	}
-	value, err := strconv.Atoi(raw)
-	if err != nil || value <= 0 {
-		log.Printf("invalid %s=%q, using default %v", key, raw, fallback)
-		return fallback
-	}
-	return value
 }
 
 func registerPublicRoutes(rg *gin.RouterGroup) {
@@ -135,6 +109,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.POST("/issues/:issueId/comments", api.CreateComment)
 	workspace.PATCH("/issues/:issueId", api.UpdateIssue)
 	workspace.PATCH("/issues/:issueId/comments/:commentId", api.UpdateComment)
+	workspace.PATCH("/issues/:issueId/dependencies", api.UpdateIssueDependencies) // updating blockers and blockings
 	workspace.DELETE("/issues/:issueId", api.DeleteIssue)
 	workspace.DELETE("/issues/:issueId/comments/:commentId", api.DeleteComment)
 

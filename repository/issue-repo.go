@@ -67,6 +67,15 @@ func GetIssueByIDWithPreload(ctx context.Context, id uuid.UUID, details ...Issue
 	return i, nil
 }
 
+func GetIssuesByIDs(ctx context.Context, ids uuid.UUIDs) ([]models.Issue, error) {
+	i, err := gorm.G[models.Issue](database.DB).Where("id IN ?", ids).Find(ctx)
+	if err != nil {
+		return []models.Issue{}, err
+	}
+
+	return i, nil
+}
+
 func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, error) {
 	i, err := gorm.G[models.Issue](database.DB).
 		Preload("Tags", nil).
@@ -108,24 +117,6 @@ func GetSubIssues(ctx context.Context, parentID uuid.UUID) ([]models.Issue, erro
 	}
 
 	return s, nil
-}
-
-func GetBlockedByIssues(ctx context.Context, issueID uuid.UUID) ([]models.Issue, error) {
-	i, err := GetIssueByIDWithPreload(ctx, issueID, IssueDetailBlockedBy)
-	if err != nil {
-		return []models.Issue{}, err
-	}
-
-	return i.BlockedByIssues, nil
-}
-
-func GetBlockingIssues(ctx context.Context, issueID uuid.UUID) ([]models.Issue, error) {
-	i, err := GetIssueByIDWithPreload(ctx, issueID, IssueDetailBlocking)
-	if err != nil {
-		return []models.Issue{}, err
-	}
-
-	return i.BlockingIssues, nil
 }
 
 func SearchWorkspaceIssues(ctx context.Context, workspaceID uuid.UUID, term string) ([]models.Issue, error) {
@@ -234,32 +225,6 @@ func UpdateIssueTags(ctx context.Context, issueID uuid.UUID, tags []models.Tag) 
 
 	err = database.DB.WithContext(ctx).Model(&issue).Association("Tags").Replace(tags)
 	if err != nil {
-		return models.Issue{}, err
-	}
-
-	return GetIssueByID(ctx, issueID)
-}
-
-func UpdateIssueBlockedBy(ctx context.Context, issueID uuid.UUID, blockers []models.Issue) (models.Issue, error) {
-	issue, err := GetIssueByID(ctx, issueID)
-	if err != nil {
-		return models.Issue{}, err
-	}
-
-	if err := database.DB.WithContext(ctx).Model(&issue).Association("BlockedByIssues").Replace(blockers); err != nil {
-		return models.Issue{}, err
-	}
-
-	return GetIssueByID(ctx, issueID)
-}
-
-func UpdateIssueBlocking(ctx context.Context, issueID uuid.UUID, blocking []models.Issue) (models.Issue, error) {
-	issue, err := GetIssueByID(ctx, issueID)
-	if err != nil {
-		return models.Issue{}, err
-	}
-
-	if err := database.DB.WithContext(ctx).Model(&issue).Association("BlockingIssues").Replace(blocking); err != nil {
 		return models.Issue{}, err
 	}
 

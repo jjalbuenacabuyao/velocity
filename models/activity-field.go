@@ -15,6 +15,7 @@ const (
 	ActivityFieldTeam
 	ActivityFieldTags
 	ActivityFieldCreated
+	ActivityFieldDependency
 )
 
 var AllActivityFields = []ActivityField{
@@ -30,6 +31,7 @@ var AllActivityFields = []ActivityField{
 	ActivityFieldTeam,
 	ActivityFieldTags,
 	ActivityFieldCreated,
+	ActivityFieldDependency,
 }
 
 func (af ActivityField) String() string {
@@ -58,6 +60,8 @@ func (af ActivityField) String() string {
 		return "Tags"
 	case ActivityFieldCreated:
 		return "Created"
+	case ActivityFieldDependency:
+		return "Dependency"
 	default:
 		return "Unknown"
 	}
