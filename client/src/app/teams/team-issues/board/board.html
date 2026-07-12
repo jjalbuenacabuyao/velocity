@@ -15,6 +15,7 @@
   </div>
 } @else {
   <div
+    cdkDropListGroup
     class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-2 max-md:snap-x max-md:snap-mandatory"
   >
     @for (lane of lanes(); track lane.grouping + ':' + lane.id) {
@@ -91,9 +92,19 @@
                     ngAccordionPanel
                   >
                     <ng-template ngAccordionContent>
-                      <div class="grid gap-1">
+                      <div
+                        cdkDropList
+                        [cdkDropListData]="subGroup.issues"
+                        [cdkDropListSortingDisabled]="!isManualSort()"
+                        (cdkDropListDropped)="
+                          onDrop($event, subGroup.fieldUpdates)
+                        "
+                        class="grid gap-1 min-h-2"
+                      >
                         @for (issue of subGroup.issues; track issue.id) {
                           <vel-issue-card
+                            cdkDrag
+                            [cdkDragData]="issue"
                             class="min-w-0"
                             [issue]="issue"
                           />
@@ -119,9 +130,17 @@
               }
             </div>
           } @else {
-            <div class="grid gap-1">
+            <div
+              cdkDropList
+              [cdkDropListData]="lane.issues"
+              [cdkDropListSortingDisabled]="!isManualSort()"
+              (cdkDropListDropped)="onDrop($event, lane.fieldUpdates)"
+              class="grid content-start gap-1 min-h-full"
+            >
               @for (issue of lane.issues; track issue.id) {
                 <vel-issue-card
+                  cdkDrag
+                  [cdkDragData]="issue"
                   class="min-w-0"
                   [issue]="issue"
                 />

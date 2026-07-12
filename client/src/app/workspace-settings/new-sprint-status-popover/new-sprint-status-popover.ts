@@ -13,6 +13,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { whitespace } from '../../libs/validators';
+import { generateLexicographicalOrder } from '../../libs/utils';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { SprintStatusMutation } from '../../libs/mutations';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
@@ -41,6 +42,8 @@ export class NewSprintStatusPopover {
 
   readonly sprintStatusTypeName = input.required<string>();
   readonly sprintStatusType = input.required<SprintStatusType>();
+  // Order of the last sprint status in this type group, so a new one appends.
+  readonly lastOrder = input<string | null>(null);
 
   readonly EMPTY_MODEL = {
     name: '',
@@ -76,6 +79,7 @@ export class NewSprintStatusPopover {
               name: this.form.name().value(),
               sprintStatusType: this.sprintStatusType(),
               color: this.form.color().value(),
+              order: generateLexicographicalOrder(this.lastOrder(), null),
             },
             {
               onSuccess: () => {

@@ -21,7 +21,11 @@ import {
   UserQuery,
 } from '../../../libs/queries';
 import { Issue, IssueFilter } from '../../../libs/types';
-import { buildSprintGroups, filterIssues } from '../../../libs/utils';
+import {
+  buildSprintGroups,
+  filterIssues,
+  sortIssues,
+} from '../../../libs/utils';
 import {
   IssueColumnConfig,
   IssueColumnId,
@@ -134,17 +138,25 @@ export class SprintTable {
     const sprints = this.sprints();
     if (!teamIssues || !sprints) return [];
 
-    const issues = filterIssues(teamIssues, this.filters());
+    const filtered = filterIssues(teamIssues, this.filters());
+    const settings = this.settings();
+    const refs = {
+      statuses: this.statuses() ?? [],
+      priorityLevels: this.priorityLevels() ?? [],
+      members: this.members() ?? [],
+    };
+    const issues = sortIssues(
+      filtered,
+      settings.sortField,
+      settings.sortDirection,
+      refs,
+    );
 
     const groups = buildSprintGroups(
       issues,
       sprints,
-      this.settings().subGrouping,
-      {
-        statuses: this.statuses() ?? [],
-        priorityLevels: this.priorityLevels() ?? [],
-        members: this.members() ?? [],
-      },
+      settings.subGrouping,
+      refs,
       this.search(),
     );
 

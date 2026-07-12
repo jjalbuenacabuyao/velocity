@@ -7,7 +7,17 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDropList,
+  CdkDropListGroup,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight } from '@ng-icons/lucide';
@@ -19,21 +29,36 @@ import {
   StatusQuery,
   UserQuery,
 } from '../../../libs/queries';
-import { Issue, IssueFilter } from '../../../libs/types';
-import { buildIssueGroups, filterIssues } from '../../../libs/utils';
+import { IssueMutation } from '../../../libs/mutations';
+import { Issue, IssueFilter, UpdateIssueRequest } from '../../../libs/types';
+import {
+  buildIssueGroups,
+  filterIssues,
+  generateLexicographicalOrder,
+  IssueGroupNode,
+  sortIssues,
+} from '../../../libs/utils';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueColumnConfig,
   IssueColumnId,
+  IssueGroupingOptionValue,
   ISSUE_COLUMN_META,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
 import { IssueTableRow } from './issue-table-row';
 import { ColumnResize } from './column-resize';
 
-type TableRow =
-  | { kind: 'group'; key: string; level: number; label: string; count: number }
-  | { kind: 'issue'; issue: Issue };
+// The table renders as a sequence of blocks: collapsible group headers and
+// per-group issue lists (each an independent, connected drop list).
+type TableBlock =
+  | { kind: 'header'; key: string; level: number; label: string; count: number }
+  | {
+      kind: 'issues';
+      key: string;
+      issues: Issue[];
+      fieldUpdates: Partial<UpdateIssueRequest>;
+    };
 
 @Component({
   selector: 'vel-issue-table',
@@ -43,6 +68,9 @@ type TableRow =
     HlmSkeletonImports,
     IssueTableRow,
     ColumnResize,
+    CdkDropListGroup,
+    CdkDropList,
+    CdkDrag,
   ],
   templateUrl: './issue-table.html',
   styleUrl: './issue-table.css',
@@ -60,6 +88,7 @@ export class IssueTable {
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
   private readonly issueQueryService = inject(IssueQuery);
+  private readonly issueMutationService = inject(IssueMutation);
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -127,21 +156,33 @@ export class IssueTable {
     const filtered = filterIssues(source, this.filters());
 
     const term = this.search().trim().toLowerCase();
-    if (term === '') return filtered;
+    const searched =
+      term === ''
+        ? filtered
+        : filtered.filter(
+            (issue) =>
+              issue.title.toLowerCase().includes(term) ||
+              issue.issueKey.toLowerCase().includes(term),
+          );
 
-    return filtered.filter(
-      (issue) =>
-        issue.title.toLowerCase().includes(term) ||
-        issue.issueKey.toLowerCase().includes(term),
-    );
+    const settings = this.settings();
+    return sortIssues(searched, settings.sortField, settings.sortDirection, {
+      statuses: this.statuses() ?? [],
+      priorityLevels: this.priorityLevels() ?? [],
+      members: this.members() ?? [],
+    });
   });
 
-  readonly rows = computed<TableRow[]>(() => {
+  // Within-group drag reorder only applies with the manual sort (it writes
+  // `order`); other sorts keep cross-group drags (field changes) only.
+  readonly isManualSort = computed(() => this.settings().sortField === 'manual');
+
+  readonly blocks = computed<TableBlock[]>(() => {
     const issues = this.processedIssues();
     const { grouping, subGrouping } = this.settings();
 
     if (grouping === 'none') {
-      return issues.map((issue) => ({ kind: 'issue', issue }) as TableRow);
+      return [{ kind: 'issues', key: 'all', issues, fieldUpdates: {} }];
     }
 
     const groups = buildIssueGroups(issues, grouping, subGrouping, {
@@ -151,12 +192,13 @@ export class IssueTable {
     });
 
     const collapsed = this.collapsed();
-    const rows: TableRow[] = [];
+    const blocks: TableBlock[] = [];
 
     for (const group of groups) {
       const groupKey = `g:${group.id}`;
-      rows.push({
-        kind: 'group',
+      const groupFields = this.groupFieldUpdates(grouping, group);
+      blocks.push({
+        kind: 'header',
         key: groupKey,
         level: 0,
         label: group.label,
@@ -167,8 +209,8 @@ export class IssueTable {
       if (group.children.length > 0) {
         for (const child of group.children) {
           const childKey = `${groupKey}/${child.id}`;
-          rows.push({
-            kind: 'group',
+          blocks.push({
+            kind: 'header',
             key: childKey,
             level: 1,
             label: child.label,
@@ -176,19 +218,76 @@ export class IssueTable {
           });
           if (collapsed.has(childKey)) continue;
 
-          for (const issue of child.issues) {
-            rows.push({ kind: 'issue', issue });
-          }
+          blocks.push({
+            kind: 'issues',
+            key: `${childKey}:issues`,
+            issues: child.issues,
+            fieldUpdates: {
+              ...groupFields,
+              ...this.groupFieldUpdates(subGrouping, child),
+            },
+          });
         }
       } else {
-        for (const issue of group.issues) {
-          rows.push({ kind: 'issue', issue });
-        }
+        blocks.push({
+          kind: 'issues',
+          key: `${groupKey}:issues`,
+          issues: group.issues,
+          fieldUpdates: groupFields,
+        });
       }
     }
 
-    return rows;
+    return blocks;
   });
+
+  private readonly reorderMutation = injectMutation(() => ({
+    ...this.issueMutationService.reorder(this.workspaceId() ?? '', this.teamId()),
+  }));
+
+  private groupFieldUpdates(
+    grouping: IssueGroupingOptionValue,
+    node: Pick<
+      IssueGroupNode,
+      'defaultStatusId' | 'defaultPriorityLevelId' | 'defaultAssigneeId'
+    >,
+  ): Partial<UpdateIssueRequest> {
+    switch (grouping) {
+      case 'status':
+        return node.defaultStatusId ? { statusId: node.defaultStatusId } : {};
+      case 'priority':
+        return { priorityLevelId: node.defaultPriorityLevelId };
+      case 'assignee':
+        return { assigneeId: node.defaultAssigneeId };
+      case 'none':
+        return {};
+    }
+  }
+
+  onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
+    const dragged = event.item.data as Issue;
+    const target = [...event.container.data];
+
+    if (event.previousContainer === event.container) {
+      if (event.previousIndex === event.currentIndex) return;
+      moveItemInArray(target, event.previousIndex, event.currentIndex);
+    } else {
+      target.splice(event.currentIndex, 0, dragged);
+    }
+
+    const i = event.currentIndex;
+    const order = generateLexicographicalOrder(
+      target[i - 1]?.order ?? null,
+      target[i + 1]?.order ?? null,
+    );
+
+    const req: UpdateIssueRequest =
+      event.previousContainer === event.container
+        ? { order }
+        : { ...fieldUpdates, order };
+
+    this.reorderMutation.mutate({ id: dragged.id, req });
+  }
 
   columnLabel(id: IssueColumnId) {
     return ISSUE_COLUMN_META.get(id)?.label ?? id;
@@ -214,8 +313,8 @@ export class IssueTable {
     });
   }
 
-  rowTrackKey(row: TableRow) {
-    return row.kind === 'group' ? row.key : `i:${row.issue.id}`;
+  blockTrackKey(block: TableBlock) {
+    return block.key;
   }
 
   resizeColumn(id: IssueColumnId, width: number) {

@@ -8,6 +8,8 @@ import {
 } from '@angular/cdk/drag-drop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideArrowDown,
+  lucideArrowUp,
   lucideEye,
   lucideEyeOff,
   lucideGripVertical,
@@ -27,6 +29,8 @@ import {
   ISSUE_COLUMN_META,
   IssueGroupingOption,
   IssueGroupingOptionValue,
+  IssueSortField,
+  IssueSortOption,
   IssueViewMode,
   IssueViewSettings,
 } from './issue-view-settings';
@@ -56,6 +60,8 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
       lucideGripVertical,
       lucideEye,
       lucideEyeOff,
+      lucideArrowUp,
+      lucideArrowDown,
     }),
   ],
 })
@@ -83,14 +89,34 @@ export class TeamIssuesViewSettings {
     },
   ];
 
+  readonly sortOptions: IssueSortOption[] = [
+    { label: 'Manual', value: 'manual' },
+    { label: 'Created', value: 'created' },
+    { label: 'Updated', value: 'updated' },
+    { label: 'Title', value: 'title' },
+    { label: 'Status', value: 'status' },
+    { label: 'Priority Level', value: 'priority' },
+    { label: 'Start date', value: 'startDate' },
+    { label: 'Due date', value: 'dueDate' },
+    { label: 'Assignee', value: 'assignee' },
+    { label: 'Story points', value: 'storyPoints' },
+  ];
+
   readonly selectedGroupingOption = computed(() =>
     this.getOption(this.settings().grouping),
   );
   readonly selectedSubGroupingOption = computed(() =>
     this.getOption(this.settings().subGrouping),
   );
+  readonly selectedSortOption = computed(
+    () =>
+      this.sortOptions.find(
+        (option) => option.value === this.settings().sortField,
+      ) ?? this.sortOptions[0],
+  );
 
   readonly optionToString = (option: IssueGroupingOption) => option.label;
+  readonly sortOptionToString = (option: IssueSortOption) => option.label;
 
   selectViewMode(viewMode: IssueViewMode | IssueViewMode[] | null | undefined) {
     if (!viewMode || Array.isArray(viewMode)) return;
@@ -119,6 +145,22 @@ export class TeamIssuesViewSettings {
     this.settings.update((settings) => ({
       ...settings,
       subGrouping: option?.value ?? 'none',
+    }));
+  }
+
+  selectSortField(option: IssueSortOption | null | undefined) {
+    const sortField: IssueSortField = option?.value ?? 'manual';
+
+    this.settings.update((settings) => ({
+      ...settings,
+      sortField,
+    }));
+  }
+
+  toggleSortDirection() {
+    this.settings.update((settings) => ({
+      ...settings,
+      sortDirection: settings.sortDirection === 'asc' ? 'desc' : 'asc',
     }));
   }
 

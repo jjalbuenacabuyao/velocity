@@ -1,5 +1,15 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDropList,
+  CdkDropListGroup,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import {
   AccordionContent,
   AccordionGroup,
@@ -16,14 +26,21 @@ import {
   StatusQuery,
   UserQuery,
 } from '../../../libs/queries';
+import { IssueMutation } from '../../../libs/mutations';
 import {
   Issue,
   IssueFilter,
   PriorityLevel,
   Status,
+  UpdateIssueRequest,
   User,
 } from '../../../libs/types';
-import { filterIssues } from '../../../libs/utils';
+import {
+  compareOrder,
+  filterIssues,
+  generateLexicographicalOrder,
+  sortIssues,
+} from '../../../libs/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueRow } from '../issue-row/issue-row';
 import {
@@ -42,6 +59,8 @@ type IssueGroupItem = {
   defaultStatusId: string | null;
   defaultPriorityLevelId: string | null;
   defaultAssigneeId: string | null;
+  // Field changes applied when an issue is dropped into this (leaf) group.
+  fieldUpdates: Partial<UpdateIssueRequest>;
 };
 
 type GroupOption = {
@@ -64,6 +83,9 @@ type GroupOption = {
     HlmSkeletonImports,
     IssueRow,
     NewIssueDialog,
+    CdkDropListGroup,
+    CdkDropList,
+    CdkDrag,
   ],
   templateUrl: './issue-group.html',
   styleUrl: './issue-group.css',
@@ -79,6 +101,7 @@ export class IssueGroup {
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
   private readonly issueQueryService = inject(IssueQuery);
+  private readonly issueMutationService = inject(IssueMutation);
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -127,7 +150,7 @@ export class IssueGroup {
     const rawIssues = filterIssues(teamIssues, this.filters());
 
     const searchTerm = this.search().trim().toLowerCase();
-    const issues =
+    const filtered =
       searchTerm === ''
         ? rawIssues
         : rawIssues.filter(
@@ -136,7 +159,14 @@ export class IssueGroup {
               issue.issueKey.toLowerCase().includes(searchTerm),
           );
 
-    const grouping = this.settings().grouping;
+    const settings = this.settings();
+    const issues = sortIssues(filtered, settings.sortField, settings.sortDirection, {
+      statuses: this.statuses() ?? [],
+      priorityLevels: this.priorityLevels() ?? [],
+      members: this.members() ?? [],
+    });
+
+    const grouping = settings.grouping;
     if (grouping === 'none') {
       if (issues.length === 0) return [];
 
@@ -150,20 +180,82 @@ export class IssueGroup {
           defaultStatusId: null,
           defaultPriorityLevelId: null,
           defaultAssigneeId: null,
+          fieldUpdates: {},
         },
       ];
     }
 
-    const groups = this.groupIssues(issues, grouping);
+    const groups = this.groupIssues(issues, grouping).map((group) => ({
+      ...group,
+      fieldUpdates: this.groupFieldUpdates(grouping, group),
+    }));
     const subGrouping = this.settings().subGrouping;
 
     if (subGrouping === 'none' || subGrouping === grouping) return groups;
 
     return groups.map((group) => ({
       ...group,
-      children: this.groupIssues(group.issues, subGrouping),
+      children: this.groupIssues(group.issues, subGrouping).map((child) => ({
+        ...child,
+        fieldUpdates: {
+          ...group.fieldUpdates,
+          ...this.groupFieldUpdates(subGrouping, child),
+        },
+      })),
     }));
   });
+
+  private readonly reorderMutation = injectMutation(() => ({
+    ...this.issueMutationService.reorder(this.workspaceId() ?? '', this.teamId()),
+  }));
+
+  // Within-group drag reorder only applies with the manual sort (it writes
+  // `order`); other sorts keep cross-group drags (field changes) only.
+  readonly isManualSort = computed(() => this.settings().sortField === 'manual');
+
+  private groupFieldUpdates(
+    grouping: IssueGroupingOptionValue,
+    node: Pick<
+      IssueGroupItem,
+      'defaultStatusId' | 'defaultPriorityLevelId' | 'defaultAssigneeId'
+    >,
+  ): Partial<UpdateIssueRequest> {
+    switch (grouping) {
+      case 'status':
+        return node.defaultStatusId ? { statusId: node.defaultStatusId } : {};
+      case 'priority':
+        return { priorityLevelId: node.defaultPriorityLevelId };
+      case 'assignee':
+        return { assigneeId: node.defaultAssigneeId };
+      case 'none':
+        return {};
+    }
+  }
+
+  onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
+    const dragged = event.item.data as Issue;
+    const target = [...event.container.data];
+
+    if (event.previousContainer === event.container) {
+      if (event.previousIndex === event.currentIndex) return;
+      moveItemInArray(target, event.previousIndex, event.currentIndex);
+    } else {
+      target.splice(event.currentIndex, 0, dragged);
+    }
+
+    const i = event.currentIndex;
+    const order = generateLexicographicalOrder(
+      target[i - 1]?.order ?? null,
+      target[i + 1]?.order ?? null,
+    );
+
+    const req: UpdateIssueRequest =
+      event.previousContainer === event.container
+        ? { order }
+        : { ...fieldUpdates, order };
+
+    this.reorderMutation.mutate({ id: dragged.id, req });
+  }
 
   readonly isPending = computed(
     () =>
@@ -205,6 +297,7 @@ export class IssueGroup {
         defaultStatusId: option.defaultStatusId,
         defaultPriorityLevelId: option.defaultPriorityLevelId,
         defaultAssigneeId: option.defaultAssigneeId,
+        fieldUpdates: {},
       }))
       .filter((group) => group.issues.length > 0);
   }
@@ -226,13 +319,19 @@ export class IssueGroup {
   }
 
   private getStatusOptions(): GroupOption[] {
-    return (this.statuses() ?? []).map((status: Status) => ({
-      id: status.id,
-      label: status.name,
-      defaultStatusId: status.id,
-      defaultPriorityLevelId: null,
-      defaultAssigneeId: null,
-    }));
+    // Order by status category (Backlog, In Progress, Done, Cancelled,
+    // Duplicate) first, then by `order` within a category.
+    return [...(this.statuses() ?? [])]
+      .sort(
+        (a, b) => a.statusType - b.statusType || compareOrder(a.order, b.order),
+      )
+      .map((status: Status) => ({
+        id: status.id,
+        label: status.name,
+        defaultStatusId: status.id,
+        defaultPriorityLevelId: null,
+        defaultAssigneeId: null,
+      }));
   }
 
   private getPriorityOptions(issues: Issue[]): GroupOption[] {

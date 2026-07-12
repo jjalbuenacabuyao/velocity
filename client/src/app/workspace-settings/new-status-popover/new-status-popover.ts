@@ -13,6 +13,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { whitespace } from '../../libs/validators';
+import { generateLexicographicalOrder } from '../../libs/utils';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { StatusMutation } from '../../libs/mutations';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
@@ -41,6 +42,8 @@ export class NewStatusPopover {
 
   readonly statusTypeName = input.required<string>();
   readonly statusType = input.required<StatusType>();
+  // Order of the last status in this type group, so a new one appends after it.
+  readonly lastOrder = input<string | null>(null);
 
   readonly EMPTY_MODEL = {
     name: '',
@@ -76,6 +79,7 @@ export class NewStatusPopover {
               name: this.form.name().value(),
               statusType: this.statusType(),
               color: this.form.color().value(),
+              order: generateLexicographicalOrder(this.lastOrder(), null),
             },
             {
               onSuccess: () => {

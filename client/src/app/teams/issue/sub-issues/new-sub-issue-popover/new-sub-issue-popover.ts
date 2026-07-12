@@ -166,7 +166,6 @@ export class NewSubIssuePopover {
     return {
       title: '',
       description: '',
-      order: 'm',
       statusId: this.resolvedDefaultStatusId() ?? '',
       priorityLevelId: null,
       assigneeId: null,

@@ -2,11 +2,11 @@ import { inject, Service } from '@angular/core';
 import { IssueRepo } from '../api/issue-repo';
 import { CreateIssueRequest, Issue, UpdateIssueRequest } from '../types';
 import {
-  MutationFunctionContext,
   mutationOptions,
   QueryClient,
 } from '@tanstack/angular-query-experimental';
 import { IssueQuery } from '../queries';
+import { compareOrder, generateLexicographicalOrder } from '../utils';
 
 @Service()
 export class IssueMutation {
@@ -25,7 +25,14 @@ export class IssueMutation {
     return mutationOptions({
       mutationKey: this.keys.create,
       mutationFn: (req: CreateIssueRequest) =>
-        this.issueRepo.createIssue(workspaceId, req),
+        this.issueRepo.createIssue(workspaceId, {
+          ...req,
+          // Append after the team's last issue.
+          order: generateLexicographicalOrder(
+            this.lastTeamIssueOrder(req.teamId),
+            null,
+          ),
+        }),
       onSuccess: (data, vars, onMutateResult, context) => {
         const issueQueryKey = this.issueQuery.keys.issue(data.id);
         const subIssuesQueryKey = this.issueQuery.keys.subIssues(data.id);
@@ -136,6 +143,47 @@ export class IssueMutation {
         this.invalidateIssueQueries();
       },
     });
+  }
+
+  // Reorder (or move across a group) an arbitrary issue: the id travels in the
+  // vars so a single injected mutation can serve any dragged card. The
+  // optimistic merge updates the cached issue's `order` (and any group field),
+  // so the view — which sorts/regroups off this cache — moves the card at once.
+  reorder(workspaceId: string, teamId?: string | null) {
+    return mutationOptions({
+      mutationFn: (vars: { id: string; req: UpdateIssueRequest }) =>
+        this.issueRepo.updateIssue(workspaceId, vars.id, vars.req),
+      onMutate: async (vars: { id: string; req: UpdateIssueRequest }) => {
+        const previousIssues = await this.getPreviousTeamIssues(teamId);
+        if (!previousIssues) return;
+
+        this.setTeamIssues(teamId, (issues) =>
+          issues?.map((issue) =>
+            issue.id === vars.id ? { ...issue, ...vars.req } : issue,
+          ),
+        );
+
+        return previousIssues;
+      },
+      onError: (_error, _vars, previousIssues) => {
+        this.restoreTeamIssues(teamId, previousIssues);
+      },
+      onSettled: () => {
+        this.invalidateIssueQueries();
+      },
+    });
+  }
+
+  private lastTeamIssueOrder(teamId: string): string | null {
+    const issues = this.queryClient.getQueryData<Issue[]>(
+      this.issueQuery.keys.teamIssues(teamId),
+    );
+    if (!issues || issues.length === 0) return null;
+
+    return issues.reduce(
+      (max, issue) => (compareOrder(issue.order, max) > 0 ? issue.order : max),
+      issues[0].order,
+    );
   }
 
   private updateAbortKey(issueId: string, req: UpdateIssueRequest) {

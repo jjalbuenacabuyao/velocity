@@ -9,13 +9,19 @@ import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideOctagonMinus, lucideOctagonX, lucideX } from '@ng-icons/lucide';
+import {
+  lucideCircleDashed,
+  lucideOctagonMinus,
+  lucideOctagonX,
+  lucideX,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { IssueMutation } from '../../../libs/mutations';
-import { IssueQuery } from '../../../libs/queries';
+import { IssueQuery, StatusQuery } from '../../../libs/queries';
 import { Issue, UpdateIssueRequest } from '../../../libs/types';
+import { colorTextMapping, statusIconMapping } from '../../../libs/utils';
 import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
 
 @Component({
@@ -39,10 +45,39 @@ export class IssueRelations {
 
   private issueMutationService = inject(IssueMutation);
   private issueQueryService = inject(IssueQuery);
+  private statusQueryService = inject(StatusQuery);
 
   private routeParams = params<{ workspaceId: string; issueId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly issueId = computed(() => this.routeParams().issueId);
+
+  protected readonly relationOptions = [
+    { id: 'blockedBy', label: 'Blocked by' },
+    { id: 'blocking', label: 'Blocking' },
+  ];
+
+  private statusQuery = injectQuery(() => ({
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+
+  private readonly statusMap = computed(
+    () => new Map((this.statusQuery.data() ?? []).map((s) => [s.id, s])),
+  );
+
+  protected statusIcon(statusId: string) {
+    const status = this.statusMap().get(statusId);
+    return status
+      ? (statusIconMapping[status.statusType] ?? lucideCircleDashed)
+      : lucideCircleDashed;
+  }
+
+  protected statusColorClass(statusId: string) {
+    const status = this.statusMap().get(statusId);
+    return (
+      colorTextMapping[status?.color ?? 'gray'] ?? colorTextMapping['gray']
+    );
+  }
 
   readonly issueMutation = injectMutation(() => ({
     ...this.issueMutationService.update(this.workspaceId()!, this.issueId()!),
@@ -66,6 +101,14 @@ export class IssueRelations {
   }));
   readonly blockingIssues = computed(() => this.blockingQuery.data() ?? []);
 
+  readonly hasNoRelations = computed(
+    () =>
+      !this.blockedByQuery.isPending() &&
+      !this.blockingQuery.isPending() &&
+      this.blockedByIssues().length === 0 &&
+      this.blockingIssues().length === 0,
+  );
+
   // An issue can't block/be-blocked-by itself, and can't appear in both
   // relations at once (that would be a direct deadlock), so hide all of them.
   readonly excludeIds = computed(() => [
@@ -75,6 +118,20 @@ export class IssueRelations {
   ]);
 
   protected readonly skeletonRows = [0, 1];
+
+  onDependencyPicked({
+    issue,
+    relationId,
+  }: {
+    issue: Issue;
+    relationId: string | null;
+  }) {
+    if (relationId === 'blocking') {
+      this.addBlocking(issue);
+    } else {
+      this.addBlockedBy(issue);
+    }
+  }
 
   addBlockedBy(picked: Issue) {
     this.updateIssue({

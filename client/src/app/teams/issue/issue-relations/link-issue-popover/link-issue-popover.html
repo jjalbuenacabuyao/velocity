@@ -3,27 +3,70 @@
   [state]="popoverState()"
   (stateChanged)="popoverState.set($event)"
 >
-  <button
-    hlmBtn
-    hlmPopoverTrigger
-    type="button"
-    variant="ghost"
-    size="icon-xs"
-    class="text-muted-foreground hover:text-foreground"
-    [hlmTooltip]="label()"
-  >
-    <ng-icon
-      name="lucidePlus"
-      size="0.875rem"
-    />
-    <span class="sr-only">{{ label() }}</span>
-  </button>
+  @if (showLabel()) {
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      type="button"
+      variant="ghost"
+      size="sm"
+      class="h-7 gap-1 text-muted-foreground hover:text-foreground"
+    >
+      <ng-icon
+        name="lucidePlus"
+        size="0.875rem"
+      />
+      <span class="text-xs">{{ label() }}</span>
+    </button>
+  } @else {
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      class="text-muted-foreground hover:text-foreground"
+      [hlmTooltip]="label()"
+    >
+      <ng-icon
+        name="lucidePlus"
+        size="0.875rem"
+      />
+      <span class="sr-only">{{ label() }}</span>
+    </button>
+  }
 
   <hlm-popover-content
     *hlmPopoverPortal
     class="w-72 p-0"
   >
-    <div class="flex items-center gap-2 border-b px-3">
+    @if (!showSearch()) {
+      <div class="grid gap-1 p-1">
+        @for (option of relationOptions(); track option.id) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-accent"
+            (click)="chooseRelation(option.id)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    } @else {
+      @if (relationOptions().length > 0) {
+        <button
+          type="button"
+          class="flex w-full items-center gap-1 border-b px-3 py-2 text-start text-xs text-muted-foreground hover:text-foreground"
+          (click)="back()"
+        >
+          <ng-icon
+            name="lucideChevronLeft"
+            size="0.875rem"
+          />
+          <span>Back</span>
+        </button>
+      }
+      <div class="flex items-center gap-2 border-b px-3">
       <ng-icon
         class="text-muted-foreground"
         name="lucideSearch"
@@ -63,6 +106,7 @@
           </p>
         }
       }
-    </div>
+      </div>
+    }
   </hlm-popover-content>
 </hlm-popover>

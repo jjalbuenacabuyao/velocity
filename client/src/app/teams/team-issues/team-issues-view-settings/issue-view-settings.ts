@@ -11,6 +11,25 @@ export type IssueGroupingOption = {
 
 export type IssueViewMode = 'list' | 'kanban' | 'table';
 
+export type IssueSortField =
+  | 'manual'
+  | 'created'
+  | 'updated'
+  | 'title'
+  | 'status'
+  | 'priority'
+  | 'startDate'
+  | 'dueDate'
+  | 'assignee'
+  | 'storyPoints';
+
+export type IssueSortDirection = 'asc' | 'desc';
+
+export type IssueSortOption = {
+  label: string;
+  value: IssueSortField;
+};
+
 export type IssueColumnId =
   | 'key'
   | 'title'
@@ -66,6 +85,8 @@ export type IssueViewSettings = {
   viewMode: IssueViewMode;
   grouping: IssueGroupingOptionValue;
   subGrouping: IssueGroupingOptionValue;
+  sortField: IssueSortField;
+  sortDirection: IssueSortDirection;
   tableColumns: IssueColumnConfig[];
 };
 
@@ -73,8 +94,33 @@ export const DEFAULT_ISSUE_VIEW_SETTINGS: IssueViewSettings = {
   viewMode: 'list',
   grouping: 'status',
   subGrouping: 'none',
+  sortField: 'created',
+  sortDirection: 'asc',
   tableColumns: DEFAULT_ISSUE_TABLE_COLUMNS,
 };
+
+const ISSUE_SORT_FIELDS: IssueSortField[] = [
+  'manual',
+  'created',
+  'updated',
+  'title',
+  'status',
+  'priority',
+  'startDate',
+  'dueDate',
+  'assignee',
+  'storyPoints',
+];
+
+export function coerceIssueSortField(value: unknown): IssueSortField {
+  return ISSUE_SORT_FIELDS.includes(value as IssueSortField)
+    ? (value as IssueSortField)
+    : 'created';
+}
+
+export function coerceIssueSortDirection(value: unknown): IssueSortDirection {
+  return value === 'desc' ? 'desc' : 'asc';
+}
 
 export function coerceIssueViewMode(value: unknown): IssueViewMode {
   if (value === 'kanban' || value === 'board') return 'kanban';
@@ -156,6 +202,12 @@ export function normalizeIssueViewSettings(value: unknown): IssueViewSettings {
     ),
     subGrouping: coerceIssueGroupingOptionValue(
       settings.subGrouping ?? DEFAULT_ISSUE_VIEW_SETTINGS.subGrouping,
+    ),
+    sortField: coerceIssueSortField(
+      settings.sortField ?? DEFAULT_ISSUE_VIEW_SETTINGS.sortField,
+    ),
+    sortDirection: coerceIssueSortDirection(
+      settings.sortDirection ?? DEFAULT_ISSUE_VIEW_SETTINGS.sortDirection,
     ),
     tableColumns: normalizeIssueTableColumns(settings.tableColumns),
   };

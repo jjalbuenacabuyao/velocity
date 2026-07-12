@@ -13,5 +13,5 @@ export type CreatePriorityLevelRequest = Pick<
   'name' | 'icon' | 'order' | 'color'
 >;
 export type UpdatePriorityLevelRequest = Partial<
-  Pick<PriorityLevel, 'name' | 'icon' | 'color'>
+  Pick<PriorityLevel, 'name' | 'order' | 'icon' | 'color'>
 >;

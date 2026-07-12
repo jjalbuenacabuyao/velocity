@@ -81,6 +81,10 @@
               </td>
             </tr>
           }
+        } @else if (projects() && projects.length === 0) {
+          <tr hlmTableRow>
+            <td hlmTableCell colspan="4">No projects yet</td>
+          </tr>
         } @else {
           @for (project of filteredProjects(); track project.id) {
             <tr

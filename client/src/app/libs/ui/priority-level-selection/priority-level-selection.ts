@@ -19,7 +19,11 @@ import { PriorityLevel } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideChevronsUpDown, lucideMinus } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { colorTextMapping, priorityLevelIconMapping } from '../../utils';
+import {
+  colorTextMapping,
+  compareOrder,
+  priorityLevelIconMapping,
+} from '../../utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
@@ -56,6 +60,13 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
+
+  readonly orderedPriorityLevels = computed(() => {
+    const priorityLevels = this.priorityLevels();
+    if (!priorityLevels) return priorityLevels;
+
+    return [...priorityLevels].sort((a, b) => compareOrder(a.order, b.order));
+  });
 
   readonly selectedPriority = signal<PriorityLevel | null>(null);
   readonly value = model<string | null>(null); // for signal form

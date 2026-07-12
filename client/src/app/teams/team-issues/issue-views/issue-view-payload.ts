@@ -43,6 +43,8 @@ export function areIssueViewSettingsEqual(
   return (
     a.viewMode === b.viewMode &&
     a.grouping === b.grouping &&
-    a.subGrouping === b.subGrouping
+    a.subGrouping === b.subGrouping &&
+    a.sortField === b.sortField &&
+    a.sortDirection === b.sortDirection
   );
 }

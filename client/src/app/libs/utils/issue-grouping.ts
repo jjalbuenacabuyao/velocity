@@ -1,5 +1,6 @@
 import { Issue, PriorityLevel, Status, User } from '../types';
 import { IssueGroupingOptionValue } from '../../teams/team-issues/team-issues-view-settings/issue-view-settings';
+import { compareOrder } from './order-generation';
 
 export type IssueGroupNode = {
   id: string;
@@ -101,13 +102,19 @@ function getGroupOptions(
 }
 
 function getStatusOptions(statuses: Status[]): GroupOption[] {
-  return statuses.map((status) => ({
-    id: status.id,
-    label: status.name,
-    defaultStatusId: status.id,
-    defaultPriorityLevelId: null,
-    defaultAssigneeId: null,
-  }));
+  // Order by status category (Backlog, In Progress, Done, Cancelled, Duplicate)
+  // first, then by `order` within a category.
+  return [...statuses]
+    .sort(
+      (a, b) => a.statusType - b.statusType || compareOrder(a.order, b.order),
+    )
+    .map((status) => ({
+      id: status.id,
+      label: status.name,
+      defaultStatusId: status.id,
+      defaultPriorityLevelId: null,
+      defaultAssigneeId: null,
+    }));
 }
 
 function getPriorityOptions(

@@ -65,7 +65,7 @@
           />
           <span>No priority</span>
         </hlm-combobox-item>
-        @for (priority of priorityLevels(); track priority.id) {
+        @for (priority of orderedPriorityLevels(); track priority.id) {
           <hlm-combobox-item [value]="priority">
             <ng-icon
               [class]="colorClass[priority.color] ?? colorClass['gray']"

@@ -18,6 +18,7 @@
 } @else {
   <div
     ngAccordionGroup
+    cdkDropListGroup
     class="h-full grid content-start gap-0.5 overflow-y-auto p-4 pt-2"
     [multiExpandable]="true"
   >
@@ -110,9 +111,19 @@
                   ngAccordionPanel
                 >
                   <ng-template ngAccordionContent>
-                    <div class="grid min-w-0 gap-1 py-1">
+                    <div
+                      cdkDropList
+                      [cdkDropListData]="subGroup.issues"
+                      [cdkDropListSortingDisabled]="!isManualSort()"
+                      (cdkDropListDropped)="
+                        onDrop($event, subGroup.fieldUpdates)
+                      "
+                      class="grid min-w-0 gap-1 py-1 min-h-2"
+                    >
                       @for (issue of subGroup.issues; track issue.id) {
                         <vel-issue-row
+                          cdkDrag
+                          [cdkDragData]="issue"
                           class="min-w-0"
                           [issue]="issue"
                         />
@@ -138,9 +149,17 @@
               }
             </div>
           } @else {
-            <div class="grid min-w-0 gap-1">
+            <div
+              cdkDropList
+              [cdkDropListData]="group.issues"
+              [cdkDropListSortingDisabled]="!isManualSort()"
+              (cdkDropListDropped)="onDrop($event, group.fieldUpdates)"
+              class="grid min-w-0 gap-1 min-h-2"
+            >
               @for (issue of group.issues; track issue.id) {
                 <vel-issue-row
+                  cdkDrag
+                  [cdkDragData]="issue"
                   class="min-w-0"
                   [issue]="issue"
                 />

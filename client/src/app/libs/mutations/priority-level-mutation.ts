@@ -89,6 +89,36 @@ export class PriorityLevelMutation {
     });
   }
 
+  reorder(workspaceId: string) {
+    return mutationOptions({
+      mutationFn: (vars: { id: string; order: string }) =>
+        this.priorityLevelRepo.updatePriorityLevel(workspaceId, vars.id, {
+          order: vars.order,
+        }),
+      onMutate: (vars, context) => {
+        const workspacePlKey = this.getWorkspacePlQueryKey(workspaceId);
+        const prev = context.client.getQueryData(workspacePlKey);
+
+        context.client.setQueryData(workspacePlKey, (old: PriorityLevel[]) =>
+          old.map((p) => (p.id === vars.id ? { ...p, order: vars.order } : p)),
+        );
+
+        return { prev };
+      },
+      onError: (error, vars, onMutateResult, context) => {
+        context.client.setQueryData(
+          this.getWorkspacePlQueryKey(workspaceId),
+          onMutateResult?.prev,
+        );
+      },
+      onSettled: (data, error, vars, onMutateResult, context) => {
+        context.client.invalidateQueries({
+          queryKey: this.getWorkspacePlQueryKey(workspaceId),
+        });
+      },
+    });
+  }
+
   delete(workspaceId: string, plId: string) {
     return mutationOptions({
       mutationKey: this.keys.delete(plId),

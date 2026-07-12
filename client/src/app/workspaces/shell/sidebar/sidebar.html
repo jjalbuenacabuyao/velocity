@@ -38,12 +38,13 @@
         <hlm-dropdown-menu class="min-w-56 max-w-64">
           <hlm-dropdown-menu-group>
             @for (workspace of workspaces(); track workspace.id) {
-              <button
+              <a
                 type="button"
                 hlmDropdownMenuItem
+                [routerLink]="['/workspaces', workspace.id]"
               >
                 {{ workspace.name }}
-              </button>
+            </a>
             }
           </hlm-dropdown-menu-group>
         </hlm-dropdown-menu>

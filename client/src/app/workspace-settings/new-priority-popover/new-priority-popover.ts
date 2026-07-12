@@ -15,6 +15,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { PriorityLevelMutation } from '../../libs/mutations';
+import { generateLexicographicalOrder } from '../../libs/utils';
 import { whitespace } from '../../libs/validators';
 import { params } from '@signality/core';
 import { PriorityIconSelect } from '../priority-icon-select/priority-icon-select';
@@ -40,7 +41,8 @@ import { ColorSelect } from '../../libs/ui/color-select/color-select';
 export class NewPriorityPopover {
   private priorityLevelMutationService = inject(PriorityLevelMutation);
 
-  readonly priorityLevelCount = input(0);
+  // Order of the last priority level, so a new one appends after it.
+  readonly lastOrder = input<string | null>(null);
 
   readonly EMPTY_MODEL = {
     name: '',
@@ -80,7 +82,7 @@ export class NewPriorityPopover {
               name: this.form.name().value(),
               icon: this.form.icon().value(),
               color: this.form.color().value(),
-              order: `${this.priorityLevelCount() + 1}`,
+              order: generateLexicographicalOrder(this.lastOrder(), null),
             },
             {
               onSuccess: () => {

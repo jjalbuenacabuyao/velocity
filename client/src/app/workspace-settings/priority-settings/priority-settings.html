@@ -1,11 +1,13 @@
 <div class="grid gap-4">
   <div class="flex items-center justify-between gap-3 px-4">
     <h2 class="font-medium text-lg">Priority Levels</h2>
-    <vel-new-priority-popover
-      [priorityLevelCount]="priorityLevels()?.length ?? 0"
-    />
+    <vel-new-priority-popover [lastOrder]="lastOrder()" />
   </div>
-  <ul class="border rounded-md">
+  <ul
+    class="border rounded-md overflow-hidden"
+    cdkDropList
+    (cdkDropListDropped)="reorder($event)"
+  >
     @if (priorityQuery.isPending()) {
       @for (i of skeletonRows; track i) {
         <li class="h-12 px-4 flex items-center gap-2 not-last:border-b">
@@ -14,12 +16,25 @@
         </li>
       }
     } @else {
-      @for (priorityLevel of priorityLevels(); track priorityLevel.id) {
+      @for (priorityLevel of orderedPriorityLevels(); track priorityLevel.id) {
         <li
-          class="group h-12 px-4 flex items-center justify-between hover:bg-muted/50 not-last:border-b"
+          cdkDrag
+          class="group h-12 px-2 flex items-center justify-between hover:bg-muted/50 not-last:border-b bg-background -ml-2"
         >
-          <span class="flex items-center gap-2">
+          <span class="flex items-center gap-1">
+            <button
+              type="button"
+              cdkDragHandle
+              class="cursor-grab text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+              aria-label="Drag to reorder"
+            >
+              <ng-icon
+                size="16"
+                [svg]="gripIcon"
+              />
+            </button>
             <ng-icon
+              class="mr-1"
               [class]="colorClass[priorityLevel.color] ?? colorClass['gray']"
               [svg]="getIcon(priorityLevel.icon)"
             />

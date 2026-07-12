@@ -143,7 +143,6 @@ export class NewIssueDialog {
     return {
       title: '',
       description: '',
-      order: 'm',
       statusId: this.defaultStatusId() ?? '',
       priorityLevelId: this.defaultPriorityLevelId(),
       assigneeId: this.defaultAssigneeId(),

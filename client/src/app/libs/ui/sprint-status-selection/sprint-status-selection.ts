@@ -18,7 +18,11 @@ import { SprintStatus, SprintStatusType } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCircleDashed } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { colorTextMapping, sprintStatusIconMapping } from '../../utils';
+import {
+  colorTextMapping,
+  compareOrder,
+  sprintStatusIconMapping,
+} from '../../utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
@@ -61,7 +65,9 @@ export class SprintStatusSelection implements FormValueControl<string> {
     if (!sprintStatuses) return sprintStatuses;
 
     return [...sprintStatuses].sort(
-      (a, b) => a.sprintStatusType - b.sprintStatusType,
+      (a, b) =>
+        a.sprintStatusType - b.sprintStatusType ||
+        compareOrder(a.order, b.order),
     );
   });
 

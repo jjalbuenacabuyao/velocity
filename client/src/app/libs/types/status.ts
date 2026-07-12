@@ -11,6 +11,8 @@ export type Status = Base & {
 
 export type CreateStatusRequest = Pick<
   Status,
-  'name' | 'statusType' | 'color'
+  'name' | 'order' | 'statusType' | 'color'
 >;
-export type UpdateStatusRequest = Partial<Pick<Status, 'name' | 'color'>>;
+export type UpdateStatusRequest = Partial<
+  Pick<Status, 'name' | 'order' | 'color'>
+>;

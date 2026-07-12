@@ -76,6 +76,36 @@ export class SprintStatusMutation {
     });
   }
 
+  reorder(workspaceId: string) {
+    return mutationOptions({
+      mutationFn: (vars: { id: string; order: string }) =>
+        this.sprintStatusRepo.updateSprintStatus(workspaceId, vars.id, {
+          order: vars.order,
+        }),
+      onMutate: (vars, context) => {
+        const key =
+          this.sprintStatusQuery.keys.workspaceSprintStatuses(workspaceId);
+        const prevSprintStatus = context.client.getQueryData(key);
+
+        context.client.setQueryData(key, (old: SprintStatus[]) =>
+          old.map((s) => (s.id === vars.id ? { ...s, order: vars.order } : s)),
+        );
+
+        return { prevSprintStatus };
+      },
+      onError: (err, vars, onMutateResult, context) => {
+        this.undoOptimisticUpdate(
+          workspaceId,
+          context,
+          onMutateResult?.prevSprintStatus,
+        );
+      },
+      onSettled: (data, error, variables, onMutateResult, context) => {
+        this.invalidateWorkspaceSprintStatusQuery(workspaceId, context);
+      },
+    });
+  }
+
   delete(workspaceId: string, sprintStatusId: string) {
     return mutationOptions({
       mutationKey: this.keys.delete(sprintStatusId),

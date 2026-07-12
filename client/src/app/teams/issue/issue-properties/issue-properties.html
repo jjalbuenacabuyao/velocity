@@ -1,51 +1,87 @@
-<div class="grid gap-3 p-4">
-  <h2 class="font-medium ml-3 mt-4">Properties</h2>
-  <vel-status-selection
-    [plain]="true"
-    [statusId]="issue().statusId"
-    (statusIdChanged)="updateIssue({ statusId: $event })"
-  />
-  <vel-assignee-selection
-    [plain]="true"
-    [assigneeId]="issue().assigneeId"
-    (memberIdChanged)="updateIssue({ assigneeId: $event })"
-  />
-  <vel-priority-level-selection
-    [plain]="true"
-    [priorityLevelId]="issue().priorityLevelId"
-    (priorityLevelIdChanged)="updateIssue({ priorityLevelId: $event })"
-  />
-  <vel-story-points-selection
-    [plain]="true"
-    [storyPoints]="issue().storyPoints"
-    (storyPointsChanged)="updateIssue({ storyPoints: $event })"
-  />
-  <vel-date-selection
-    label="Start date"
-    iconType="calendarPlus"
-    placeholder="Set start date"
-    [plain]="true"
-    [date]="issue().startDate"
-    [maxDate]="issue().dueDate"
-    (dateChanged)="updateIssue({ startDate: $event })"
-  />
-  <vel-date-selection
-    label="Due date"
-    iconType="calendarX"
-    placeholder="Set due date"
-    [plain]="true"
-    [date]="issue().dueDate"
-    [minDate]="issue().startDate"
-    (dateChanged)="updateIssue({ dueDate: $event })"
-  />
-  <vel-project-selection
-    [plain]="true"
-    [projectId]="issue().projectId"
-    (projectIdChanged)="updateIssue({ projectId: $event })"
-  />
-  <vel-tag-selection
-    [plain]="true"
-    [tagIds]="issue().tagIds"
-    (tagIdsChanged)="updateIssue({ tagIds: $event })"
-  />
+<div class="grid gap-0.5 p-3">
+  <span
+    class="px-2 pb-1 pt-2 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+    >Properties</span
+  >
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Status</span>
+    <vel-status-selection
+      [plain]="true"
+      [statusId]="issue().statusId"
+      (statusIdChanged)="updateIssue({ statusId: $event })"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Priority</span>
+    <vel-priority-level-selection
+      [plain]="true"
+      [priorityLevelId]="issue().priorityLevelId"
+      (priorityLevelIdChanged)="updateIssue({ priorityLevelId: $event })"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Assignee</span>
+    <vel-assignee-selection
+      [plain]="true"
+      [assigneeId]="issue().assigneeId"
+      (memberIdChanged)="updateIssue({ assigneeId: $event })"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Story points</span>
+    <vel-story-points-selection
+      [plain]="true"
+      [storyPoints]="issue().storyPoints"
+      (storyPointsChanged)="updateIssue({ storyPoints: $event })"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Start date</span>
+    <vel-date-selection
+      label="Start date"
+      iconType="calendarPlus"
+      placeholder="Set start date"
+      [plain]="true"
+      [date]="issue().startDate"
+      [maxDate]="issue().dueDate"
+      (dateChanged)="updateIssue({ startDate: $event })"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Due date</span>
+    <vel-date-selection
+      label="Due date"
+      iconType="calendarX"
+      placeholder="Set due date"
+      [plain]="true"
+      [date]="issue().dueDate"
+      [minDate]="issue().startDate"
+      (dateChanged)="updateIssue({ dueDate: $event })"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Project</span>
+    <vel-project-selection
+      [plain]="true"
+      [projectId]="issue().projectId"
+      (projectIdChanged)="updateIssue({ projectId: $event })"
+    />
+  </div>
+
+  <div class="flex items-start gap-2 rounded-md px-2 py-1">
+    <span class="w-20 shrink-0 pt-1 text-xs text-muted-foreground">Tags</span>
+    <vel-tag-selection
+      [plain]="true"
+      [chips]="true"
+      [tagIds]="issue().tagIds"
+      (tagIdsChanged)="updateIssue({ tagIds: $event })"
+    />
+  </div>
 </div>

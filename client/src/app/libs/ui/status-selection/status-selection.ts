@@ -18,7 +18,7 @@ import { Status, StatusType } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCircleDashed } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { colorTextMapping, statusIconMapping } from '../../utils';
+import { colorTextMapping, compareOrder, statusIconMapping } from '../../utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
@@ -58,7 +58,9 @@ export class StatusSelection implements FormValueControl<string> {
     const statuses = this.statuses();
     if (!statuses) return statuses;
 
-    return [...statuses].sort((a, b) => a.statusType - b.statusType);
+    return [...statuses].sort(
+      (a, b) => a.statusType - b.statusType || compareOrder(a.order, b.order),
+    );
   });
 
   readonly selectedStatus = signal<Status | null>(null);

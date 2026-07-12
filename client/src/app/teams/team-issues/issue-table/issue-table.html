@@ -4,6 +4,7 @@
 >
   <table
     hlmTable
+    cdkDropListGroup
     class="w-max min-w-full table-fixed"
   >
     <colgroup>
@@ -33,8 +34,8 @@
       </tr>
     </thead>
 
-    <tbody hlmTableBody>
-      @if (isPending()) {
+    @if (isPending()) {
+      <tbody hlmTableBody>
         @for (row of skeletonRows; track row) {
           <tr
             hlmTableRow
@@ -47,9 +48,11 @@
             }
           </tr>
         }
-      } @else {
-        @for (row of rows(); track rowTrackKey(row)) {
-          @if (row.kind === 'group') {
+      </tbody>
+    } @else {
+      @for (block of blocks(); track blockTrackKey(block)) {
+        @if (block.kind === 'header') {
+          <tbody hlmTableBody>
             <tr
               hlmTableRow
               class="bg-muted/40"
@@ -62,33 +65,45 @@
                 <button
                   type="button"
                   class="flex w-full items-center gap-1.5 text-start"
-                  [style.padding-inline-start.px]="row.level * 16"
-                  (click)="toggleCollapse(row.key)"
+                  [style.padding-inline-start.px]="block.level * 16"
+                  (click)="toggleCollapse(block.key)"
                 >
                   <ng-icon
                     class="text-muted-foreground transition-transform"
                     size="1rem"
                     name="lucideChevronRight"
-                    [class.rotate-90]="!isCollapsed(row.key)"
+                    [class.rotate-90]="!isCollapsed(block.key)"
                   />
-                  <span class="text-xs font-medium">{{ row.label }}</span>
+                  <span class="text-xs font-medium">{{ block.label }}</span>
                   <span class="text-xs text-muted-foreground">{{
-                    row.count
+                    block.count
                   }}</span>
                 </button>
               </td>
             </tr>
-          } @else {
-            <tr
-              velIssueTableRow
-              hlmTableRow
-              class="h-11"
-              [issue]="row.issue"
-              [columns]="visibleColumns()"
-            ></tr>
-          }
+          </tbody>
+        } @else {
+          <tbody
+            hlmTableBody
+            cdkDropList
+            [cdkDropListData]="block.issues"
+            [cdkDropListSortingDisabled]="!isManualSort()"
+            (cdkDropListDropped)="onDrop($event, block.fieldUpdates)"
+          >
+            @for (issue of block.issues; track issue.id) {
+              <tr
+                velIssueTableRow
+                hlmTableRow
+                cdkDrag
+                [cdkDragData]="issue"
+                class="h-11"
+                [issue]="issue"
+                [columns]="visibleColumns()"
+              ></tr>
+            }
+          </tbody>
         }
       }
-    </tbody>
+    }
   </table>
 </div>

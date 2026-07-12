@@ -5,7 +5,17 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from '@angular/aria/accordion';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
+import {
+  CdkDrag,
+  CdkDragDrop,
+  CdkDropList,
+  CdkDropListGroup,
+  moveItemInArray,
+} from '@angular/cdk/drag-drop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { matArrowDropDownOutline } from '@ng-icons/material-icons/outline';
@@ -17,14 +27,21 @@ import {
   StatusQuery,
   UserQuery,
 } from '../../../libs/queries';
+import { IssueMutation } from '../../../libs/mutations';
 import {
   Issue,
   IssueFilter,
   PriorityLevel,
   Status,
+  UpdateIssueRequest,
   User,
 } from '../../../libs/types';
-import { filterIssues } from '../../../libs/utils';
+import {
+  compareOrder,
+  filterIssues,
+  generateLexicographicalOrder,
+  sortIssues,
+} from '../../../libs/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueCard } from '../issue-card/issue-card';
 import {
@@ -43,6 +60,9 @@ type BoardGroup = {
   defaultStatusId: string | null;
   defaultPriorityLevelId: string | null;
   defaultAssigneeId: string | null;
+  // Field changes applied when a card is dropped into this (leaf) group from
+  // another group — e.g. { statusId } when grouping by status.
+  fieldUpdates: Partial<UpdateIssueRequest>;
 };
 
 type GroupOption = {
@@ -65,6 +85,9 @@ type GroupOption = {
     HlmSkeletonImports,
     IssueCard,
     NewIssueDialog,
+    CdkDropListGroup,
+    CdkDropList,
+    CdkDrag,
   ],
   templateUrl: './board.html',
   styleUrl: './board.css',
@@ -80,6 +103,7 @@ export class Board {
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
   private readonly issueQueryService = inject(IssueQuery);
+  private readonly issueMutationService = inject(IssueMutation);
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -128,7 +152,7 @@ export class Board {
     const rawIssues = filterIssues(teamIssues, this.filters());
 
     const searchTerm = this.search().trim().toLowerCase();
-    const issues =
+    const filtered =
       searchTerm === ''
         ? rawIssues
         : rawIssues.filter(
@@ -137,7 +161,14 @@ export class Board {
               issue.issueKey.toLowerCase().includes(searchTerm),
           );
 
-    const grouping = this.settings().grouping;
+    const settings = this.settings();
+    const issues = sortIssues(filtered, settings.sortField, settings.sortDirection, {
+      statuses: this.statuses() ?? [],
+      priorityLevels: this.priorityLevels() ?? [],
+      members: this.members() ?? [],
+    });
+
+    const { grouping, subGrouping } = settings;
     if (grouping === 'none') {
       if (issues.length === 0) return [];
 
@@ -147,19 +178,87 @@ export class Board {
           label: 'Issues',
           grouping,
           issues,
-          children: this.getSubGroups(issues),
+          children: this.getSubGroups(issues).map((child) => ({
+            ...child,
+            fieldUpdates: this.groupFieldUpdates(subGrouping, child),
+          })),
           defaultStatusId: null,
           defaultPriorityLevelId: null,
           defaultAssigneeId: null,
+          fieldUpdates: {},
         },
       ];
     }
 
-    return this.groupIssues(issues, grouping).map((lane) => ({
-      ...lane,
-      children: this.getSubGroups(lane.issues),
-    }));
+    return this.groupIssues(issues, grouping).map((lane) => {
+      const laneFields = this.groupFieldUpdates(grouping, lane);
+      return {
+        ...lane,
+        fieldUpdates: laneFields,
+        children: this.getSubGroups(lane.issues).map((child) => ({
+          ...child,
+          fieldUpdates: {
+            ...laneFields,
+            ...this.groupFieldUpdates(subGrouping, child),
+          },
+        })),
+      };
+    });
   });
+
+  private readonly reorderMutation = injectMutation(() => ({
+    ...this.issueMutationService.reorder(this.workspaceId() ?? '', this.teamId()),
+  }));
+
+  // Within-column drag reorder only makes sense with the manual sort (it writes
+  // `order`); other sorts keep cross-column drags (status/field changes) only.
+  readonly isManualSort = computed(() => this.settings().sortField === 'manual');
+
+  // Maps a leaf group to the issue field it represents, so a cross-group drop
+  // can set it (e.g. dropping into the "Done" column sets statusId=Done).
+  private groupFieldUpdates(
+    grouping: IssueGroupingOptionValue,
+    node: Pick<
+      BoardGroup,
+      'defaultStatusId' | 'defaultPriorityLevelId' | 'defaultAssigneeId'
+    >,
+  ): Partial<UpdateIssueRequest> {
+    switch (grouping) {
+      case 'status':
+        return node.defaultStatusId ? { statusId: node.defaultStatusId } : {};
+      case 'priority':
+        return { priorityLevelId: node.defaultPriorityLevelId };
+      case 'assignee':
+        return { assigneeId: node.defaultAssigneeId };
+      case 'none':
+        return {};
+    }
+  }
+
+  onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
+    const dragged = event.item.data as Issue;
+    const target = [...event.container.data];
+
+    if (event.previousContainer === event.container) {
+      if (event.previousIndex === event.currentIndex) return;
+      moveItemInArray(target, event.previousIndex, event.currentIndex);
+    } else {
+      target.splice(event.currentIndex, 0, dragged);
+    }
+
+    const i = event.currentIndex;
+    const order = generateLexicographicalOrder(
+      target[i - 1]?.order ?? null,
+      target[i + 1]?.order ?? null,
+    );
+
+    const req: UpdateIssueRequest =
+      event.previousContainer === event.container
+        ? { order }
+        : { ...fieldUpdates, order };
+
+    this.reorderMutation.mutate({ id: dragged.id, req });
+  }
 
   readonly isPending = computed(
     () =>
@@ -176,7 +275,11 @@ export class Board {
     const { grouping, subGrouping } = this.settings();
     if (subGrouping === 'none' || subGrouping === grouping) return [];
 
-    return this.groupIssues(issues, subGrouping);
+    // Sub-groups only show when they contain cards, to avoid empty accordions
+    // inside every column.
+    return this.groupIssues(issues, subGrouping).filter(
+      (group) => group.issues.length > 0,
+    );
   }
 
   private groupIssues(
@@ -198,18 +301,19 @@ export class Board {
       groupedIssues[key].push(issue);
     }
 
-    return groupOptions
-      .map((option) => ({
-        id: option.id,
-        label: option.label,
-        grouping,
-        issues: groupedIssues[option.id] ?? [],
-        children: [],
-        defaultStatusId: option.defaultStatusId,
-        defaultPriorityLevelId: option.defaultPriorityLevelId,
-        defaultAssigneeId: option.defaultAssigneeId,
-      }))
-      .filter((group) => group.issues.length > 0);
+    // Keep empty groups so every column (e.g. each status) is shown even with
+    // no cards yet — you can still drag a card into an empty column.
+    return groupOptions.map((option) => ({
+      id: option.id,
+      label: option.label,
+      grouping,
+      issues: groupedIssues[option.id] ?? [],
+      children: [],
+      defaultStatusId: option.defaultStatusId,
+      defaultPriorityLevelId: option.defaultPriorityLevelId,
+      defaultAssigneeId: option.defaultAssigneeId,
+      fieldUpdates: {},
+    }));
   }
 
   private getGroupOptions(
@@ -229,13 +333,19 @@ export class Board {
   }
 
   private getStatusOptions(): GroupOption[] {
-    return (this.statuses() ?? []).map((status: Status) => ({
-      id: status.id,
-      label: status.name,
-      defaultStatusId: status.id,
-      defaultPriorityLevelId: null,
-      defaultAssigneeId: null,
-    }));
+    // Order by status category (Backlog, In Progress, Done, Cancelled,
+    // Duplicate) first, then by `order` within a category.
+    return [...(this.statuses() ?? [])]
+      .sort(
+        (a, b) => a.statusType - b.statusType || compareOrder(a.order, b.order),
+      )
+      .map((status: Status) => ({
+        id: status.id,
+        label: status.name,
+        defaultStatusId: status.id,
+        defaultPriorityLevelId: null,
+        defaultAssigneeId: null,
+      }));
   }
 
   private getPriorityOptions(issues: Issue[]): GroupOption[] {

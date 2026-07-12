@@ -35,14 +35,32 @@
           <vel-new-sprint-status-popover
             [sprintStatusType]="type.value"
             [sprintStatusTypeName]="type.name"
+            [lastOrder]="type.sprintStatuses.at(-1)?.order ?? null"
           />
         </div>
-        <ul>
+        <ul
+          cdkDropList
+          (cdkDropListDropped)="reorder(type.sprintStatuses, $event)"
+        >
           @for (sprintStatus of type.sprintStatuses; track sprintStatus.id) {
-            <li class="group h-10 px-2 flex items-center justify-between">
-              <span class="flex items-center gap-2">
+            <li
+              cdkDrag
+              class="group h-10 flex items-center justify-between bg-background -ml-2.5"
+            >
+              <span class="flex items-center gap-1">
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="cursor-grab text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                  aria-label="Drag to reorder"
+                >
+                  <ng-icon
+                    size="16"
+                    [svg]="gripIcon"
+                  />
+                </button>
                 <span
-                  class="size-3 rounded-full"
+                  class="size-3 rounded-full mr-1"
                   [class]="colorClass[sprintStatus.color] ?? colorClass['gray']"
                 ></span>
                 {{ sprintStatus.name }}

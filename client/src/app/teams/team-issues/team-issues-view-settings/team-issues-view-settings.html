@@ -101,6 +101,52 @@
         </hlm-select-content>
       </hlm-select>
     </div>
+    <div class="flex items-center justify-between">
+      <span class="text-muted-foreground">Sort</span>
+      <div class="flex items-center gap-1">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          class="size-7!"
+          [attr.aria-label]="
+            settings().sortDirection === 'asc' ? 'Ascending' : 'Descending'
+          "
+          [hlmTooltip]="
+            settings().sortDirection === 'asc' ? 'Ascending' : 'Descending'
+          "
+          (click)="toggleSortDirection()"
+        >
+          <ng-icon
+            [name]="
+              settings().sortDirection === 'asc'
+                ? 'lucideArrowUp'
+                : 'lucideArrowDown'
+            "
+          />
+        </button>
+        <hlm-select
+          align="end"
+          [value]="selectedSortOption()"
+          [itemToString]="sortOptionToString"
+          (valueChange)="selectSortField($event)"
+        >
+          <hlm-select-trigger class="h-7!">
+            <hlm-select-value class="text-xs" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (option of sortOptions; track option.value) {
+                <hlm-select-item [value]="option">
+                  {{ option.label }}
+                </hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+    </div>
     @if (settings().viewMode === 'table') {
       <div class="flex flex-col gap-1">
         <span class="text-muted-foreground">Columns</span>

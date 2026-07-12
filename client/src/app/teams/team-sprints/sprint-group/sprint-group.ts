@@ -19,7 +19,11 @@ import {
   UserQuery,
 } from '../../../libs/queries';
 import { IssueFilter, Sprint } from '../../../libs/types';
-import { buildSprintGroups, filterIssues } from '../../../libs/utils';
+import {
+  buildSprintGroups,
+  filterIssues,
+  sortIssues,
+} from '../../../libs/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueRow } from '../../team-issues/issue-row/issue-row';
 import { EditSprintDialog } from '../edit-sprint-dialog/edit-sprint-dialog';
@@ -114,17 +118,25 @@ export class SprintGroup {
     const sprints = this.sprints();
     if (!teamIssues || !sprints) return [];
 
-    const issues = filterIssues(teamIssues, this.filters());
+    const filtered = filterIssues(teamIssues, this.filters());
+    const settings = this.settings();
+    const refs = {
+      statuses: this.statuses() ?? [],
+      priorityLevels: this.priorityLevels() ?? [],
+      members: this.members() ?? [],
+    };
+    const issues = sortIssues(
+      filtered,
+      settings.sortField,
+      settings.sortDirection,
+      refs,
+    );
 
     return buildSprintGroups(
       issues,
       sprints,
-      this.settings().subGrouping,
-      {
-        statuses: this.statuses() ?? [],
-        priorityLevels: this.priorityLevels() ?? [],
-        members: this.members() ?? [],
-      },
+      settings.subGrouping,
+      refs,
       this.search(),
     );
   });

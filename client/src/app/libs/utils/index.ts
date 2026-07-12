@@ -7,3 +7,5 @@ export * from './status-icon-mapping';
 export * from './sprint-status-icon-mapping';
 export * from './color-mapping';
 export * from './breakpoint-service';
+export * from './order-generation';
+export * from './issue-sorting';

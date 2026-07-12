@@ -35,14 +35,32 @@
           <vel-new-status-popover
             [statusType]="type.value"
             [statusTypeName]="type.name"
+            [lastOrder]="type.statuses.at(-1)?.order ?? null"
           />
         </div>
-        <ul>
+        <ul
+          cdkDropList
+          (cdkDropListDropped)="reorder(type.statuses, $event)"
+        >
           @for (status of type.statuses; track status.id) {
-            <li class="group h-10 px-2 flex items-center justify-between">
-              <span class="flex items-center gap-2">
+            <li
+              cdkDrag
+              class="group h-10 flex items-center justify-between bg-background -ml-2.5"
+            >
+              <span class="flex items-center gap-1">
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="cursor-grab text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity"
+                  aria-label="Drag to reorder"
+                >
+                  <ng-icon
+                    size="16"
+                    [svg]="gripIcon"
+                  />
+                </button>
                 <span
-                  class="size-3 rounded-full"
+                  class="size-3 rounded-full mr-1"
                   [class]="colorClass[status.color] ?? colorClass['gray']"
                 ></span>
                 {{ status.name }}
