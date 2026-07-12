@@ -47,6 +47,16 @@
             }
           </tr>
         }
+      } @else if (rows().length === 0) {
+        <tr hlmTableRow>
+          <td [attr.colspan]="visibleColumns().length">
+            <vel-empty-state
+              title="No sprints yet"
+              description="Create a sprint to plan your team's work."
+              [icon]="inboxIcon"
+            />
+          </td>
+        </tr>
       } @else {
         @for (row of rows(); track rowTrackKey(row)) {
           @if (row.kind === 'group') {

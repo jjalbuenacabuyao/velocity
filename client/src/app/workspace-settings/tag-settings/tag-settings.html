@@ -34,6 +34,10 @@
             <vel-delete-tag-alert-dialog [tagId]="tag.id" />
           </div>
         </li>
+      } @empty {
+        <li class="px-4 py-6 text-center text-sm text-muted-foreground">
+          No tags yet. Create one to label your issues.
+        </li>
       }
     }
   </ul>

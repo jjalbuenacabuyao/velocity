@@ -91,7 +91,7 @@
         </div>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
-            @for (link of workspaceLinks; track link.label) {
+            @for (link of workspaceLinks(); track link.label) {
               <li hlmSidebarMenuItem>
                 <a
                   #rla="routerLinkActive"

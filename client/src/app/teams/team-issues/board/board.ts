@@ -17,60 +17,44 @@ import {
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus } from '@ng-icons/lucide';
+import { lucideInbox, lucidePlus } from '@ng-icons/lucide';
+import { EmptyState } from '../../../libs/ui/empty-state/empty-state';
 import { matArrowDropDownOutline } from '@ng-icons/material-icons/outline';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
   PriorityLevelQuery,
+  ProjectQuery,
+  SprintQuery,
   StatusQuery,
+  TagQuery,
   UserQuery,
 } from '../../../libs/queries';
 import { IssueMutation } from '../../../libs/mutations';
+import { Issue, IssueFilter, UpdateIssueRequest } from '../../../libs/types';
 import {
-  Issue,
-  IssueFilter,
-  PriorityLevel,
-  Status,
-  UpdateIssueRequest,
-  User,
-} from '../../../libs/types';
-import {
-  compareOrder,
   filterIssues,
   generateLexicographicalOrder,
+  groupIssues,
+  groupingFieldUpdates,
+  IssueGroupingRefs,
+  IssueGroupNode,
   sortIssues,
 } from '../../../libs/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueCard } from '../issue-card/issue-card';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
-  IssueGroupingOptionValue,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
 import { params } from '@signality/core';
 
-type BoardGroup = {
-  id: string;
-  label: string;
-  grouping: IssueGroupingOptionValue;
-  issues: Issue[];
+type BoardGroup = IssueGroupNode & {
   children: BoardGroup[];
-  defaultStatusId: string | null;
-  defaultPriorityLevelId: string | null;
-  defaultAssigneeId: string | null;
   // Field changes applied when a card is dropped into this (leaf) group from
   // another group — e.g. { statusId } when grouping by status.
   fieldUpdates: Partial<UpdateIssueRequest>;
-};
-
-type GroupOption = {
-  id: string;
-  label: string;
-  defaultStatusId: string | null;
-  defaultPriorityLevelId: string | null;
-  defaultAssigneeId: string | null;
 };
 
 @Component({
@@ -85,13 +69,16 @@ type GroupOption = {
     HlmSkeletonImports,
     IssueCard,
     NewIssueDialog,
+    EmptyState,
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,
   ],
   templateUrl: './board.html',
   styleUrl: './board.css',
-  viewProviders: [provideIcons({ lucidePlus, matArrowDropDownOutline })],
+  viewProviders: [
+    provideIcons({ lucidePlus, lucideInbox, matArrowDropDownOutline }),
+  ],
 })
 export class Board {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
@@ -102,6 +89,9 @@ export class Board {
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
+  private readonly projectQueryService = inject(ProjectQuery);
+  private readonly sprintQueryService = inject(SprintQuery);
+  private readonly tagQueryService = inject(TagQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly issueMutationService = inject(IssueMutation);
 
@@ -131,6 +121,39 @@ export class Board {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly members = this.membersQuery.data;
+
+  readonly projectsQuery = injectQuery(() => ({
+    ...this.projectQueryService.getTeamProjects(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  readonly projects = this.projectsQuery.data;
+
+  readonly sprintsQuery = injectQuery(() => ({
+    ...this.sprintQueryService.getTeamSprints(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  readonly sprints = this.sprintsQuery.data;
+
+  readonly tagsQuery = injectQuery(() => ({
+    ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  readonly tags = this.tagsQuery.data;
+
+  private readonly groupingRefs = computed<IssueGroupingRefs>(() => ({
+    statuses: this.statuses() ?? [],
+    priorityLevels: this.priorityLevels() ?? [],
+    members: this.members() ?? [],
+    projects: this.projects() ?? [],
+    sprints: this.sprints() ?? [],
+    tags: this.tags() ?? [],
+  }));
 
   readonly issueQuery = injectQuery(() => ({
     ...this.issueQueryService.getTeamIssues(
@@ -162,11 +185,13 @@ export class Board {
           );
 
     const settings = this.settings();
-    const issues = sortIssues(filtered, settings.sortField, settings.sortDirection, {
-      statuses: this.statuses() ?? [],
-      priorityLevels: this.priorityLevels() ?? [],
-      members: this.members() ?? [],
-    });
+    const refs = this.groupingRefs();
+    const issues = sortIssues(
+      filtered,
+      settings.sortField,
+      settings.sortDirection,
+      refs,
+    );
 
     const { grouping, subGrouping } = settings;
     if (grouping === 'none') {
@@ -180,18 +205,22 @@ export class Board {
           issues,
           children: this.getSubGroups(issues).map((child) => ({
             ...child,
-            fieldUpdates: this.groupFieldUpdates(subGrouping, child),
+            fieldUpdates: groupingFieldUpdates(subGrouping, child),
           })),
           defaultStatusId: null,
           defaultPriorityLevelId: null,
           defaultAssigneeId: null,
+          defaultProjectId: null,
+          defaultSprintId: null,
           fieldUpdates: {},
         },
       ];
     }
 
-    return this.groupIssues(issues, grouping).map((lane) => {
-      const laneFields = this.groupFieldUpdates(grouping, lane);
+    // keepEmpty: show every column (e.g. each status) even with no cards, so a
+    // card can be dragged into an empty column.
+    return groupIssues(issues, grouping, refs, true).map((lane) => {
+      const laneFields = groupingFieldUpdates(grouping, lane);
       return {
         ...lane,
         fieldUpdates: laneFields,
@@ -199,7 +228,7 @@ export class Board {
           ...child,
           fieldUpdates: {
             ...laneFields,
-            ...this.groupFieldUpdates(subGrouping, child),
+            ...groupingFieldUpdates(subGrouping, child),
           },
         })),
       };
@@ -213,27 +242,6 @@ export class Board {
   // Within-column drag reorder only makes sense with the manual sort (it writes
   // `order`); other sorts keep cross-column drags (status/field changes) only.
   readonly isManualSort = computed(() => this.settings().sortField === 'manual');
-
-  // Maps a leaf group to the issue field it represents, so a cross-group drop
-  // can set it (e.g. dropping into the "Done" column sets statusId=Done).
-  private groupFieldUpdates(
-    grouping: IssueGroupingOptionValue,
-    node: Pick<
-      BoardGroup,
-      'defaultStatusId' | 'defaultPriorityLevelId' | 'defaultAssigneeId'
-    >,
-  ): Partial<UpdateIssueRequest> {
-    switch (grouping) {
-      case 'status':
-        return node.defaultStatusId ? { statusId: node.defaultStatusId } : {};
-      case 'priority':
-        return { priorityLevelId: node.defaultPriorityLevelId };
-      case 'assignee':
-        return { assigneeId: node.defaultAssigneeId };
-      case 'none':
-        return {};
-    }
-  }
 
   onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
     const dragged = event.item.data as Issue;
@@ -270,145 +278,17 @@ export class Board {
 
   protected readonly skeletonLanes = [0, 1, 2, 3];
   protected readonly skeletonCards = [0, 1, 2];
+  protected readonly inboxIcon = lucideInbox;
 
-  private getSubGroups(issues: Issue[]) {
+  private getSubGroups(issues: Issue[]): BoardGroup[] {
     const { grouping, subGrouping } = this.settings();
     if (subGrouping === 'none' || subGrouping === grouping) return [];
 
-    // Sub-groups only show when they contain cards, to avoid empty accordions
-    // inside every column.
-    return this.groupIssues(issues, subGrouping).filter(
-      (group) => group.issues.length > 0,
-    );
-  }
-
-  private groupIssues(
-    issues: Issue[],
-    grouping: IssueGroupingOptionValue,
-  ): BoardGroup[] {
-    const groupOptions = this.getGroupOptions(issues, grouping);
-    const groupedIssues = groupOptions.reduce<Record<string, Issue[]>>(
-      (groups, option) => {
-        groups[option.id] = [];
-        return groups;
-      },
-      {},
-    );
-
-    for (const issue of issues) {
-      const key = this.getIssueGroupKey(issue, grouping);
-      groupedIssues[key] ??= [];
-      groupedIssues[key].push(issue);
-    }
-
-    // Keep empty groups so every column (e.g. each status) is shown even with
-    // no cards yet — you can still drag a card into an empty column.
-    return groupOptions.map((option) => ({
-      id: option.id,
-      label: option.label,
-      grouping,
-      issues: groupedIssues[option.id] ?? [],
+    // Sub-groups only show when they contain cards (keepEmpty=false).
+    return groupIssues(issues, subGrouping, this.groupingRefs()).map((group) => ({
+      ...group,
       children: [],
-      defaultStatusId: option.defaultStatusId,
-      defaultPriorityLevelId: option.defaultPriorityLevelId,
-      defaultAssigneeId: option.defaultAssigneeId,
       fieldUpdates: {},
     }));
-  }
-
-  private getGroupOptions(
-    issues: Issue[],
-    grouping: IssueGroupingOptionValue,
-  ): GroupOption[] {
-    switch (grouping) {
-      case 'status':
-        return this.getStatusOptions();
-      case 'priority':
-        return this.getPriorityOptions(issues);
-      case 'assignee':
-        return this.getAssigneeOptions(issues);
-      case 'none':
-        return [];
-    }
-  }
-
-  private getStatusOptions(): GroupOption[] {
-    // Order by status category (Backlog, In Progress, Done, Cancelled,
-    // Duplicate) first, then by `order` within a category.
-    return [...(this.statuses() ?? [])]
-      .sort(
-        (a, b) => a.statusType - b.statusType || compareOrder(a.order, b.order),
-      )
-      .map((status: Status) => ({
-        id: status.id,
-        label: status.name,
-        defaultStatusId: status.id,
-        defaultPriorityLevelId: null,
-        defaultAssigneeId: null,
-      }));
-  }
-
-  private getPriorityOptions(issues: Issue[]): GroupOption[] {
-    const options: GroupOption[] = (this.priorityLevels() ?? []).map(
-      (priorityLevel: PriorityLevel) => ({
-        id: priorityLevel.id,
-        label: priorityLevel.name,
-        defaultStatusId: null,
-        defaultPriorityLevelId: priorityLevel.id,
-        defaultAssigneeId: null,
-      }),
-    );
-
-    if (issues.some((issue) => issue.priorityLevelId === null)) {
-      options.push({
-        id: 'priority:none',
-        label: 'No priority',
-        defaultStatusId: null,
-        defaultPriorityLevelId: null,
-        defaultAssigneeId: null,
-      });
-    }
-
-    return options;
-  }
-
-  private getAssigneeOptions(issues: Issue[]): GroupOption[] {
-    const assigneeIds = new Set(
-      issues.map((issue) => issue.assigneeId).filter((id) => id !== null),
-    );
-    const options: GroupOption[] = (this.members() ?? [])
-      .filter((member: User) => assigneeIds.has(member.id))
-      .map((member: User) => ({
-        id: member.id,
-        label: `${member.firstName} ${member.lastName}`.trim() || member.email,
-        defaultStatusId: null,
-        defaultPriorityLevelId: null,
-        defaultAssigneeId: member.id,
-      }));
-
-    if (issues.some((issue) => issue.assigneeId === null)) {
-      options.push({
-        id: 'assignee:none',
-        label: 'Unassigned',
-        defaultStatusId: null,
-        defaultPriorityLevelId: null,
-        defaultAssigneeId: null,
-      });
-    }
-
-    return options;
-  }
-
-  private getIssueGroupKey(issue: Issue, grouping: IssueGroupingOptionValue) {
-    switch (grouping) {
-      case 'status':
-        return issue.statusId;
-      case 'priority':
-        return issue.priorityLevelId ?? 'priority:none';
-      case 'assignee':
-        return issue.assigneeId ?? 'assignee:none';
-      case 'none':
-        return 'all';
-    }
   }
 }

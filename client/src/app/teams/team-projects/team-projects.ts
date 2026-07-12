@@ -14,7 +14,13 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { provideIcons } from '@ng-icons/core';
-import { lucideMinus, lucidePlus, lucideSearch } from '@ng-icons/lucide';
+import {
+  lucideFolder,
+  lucideMinus,
+  lucidePlus,
+  lucideSearch,
+} from '@ng-icons/lucide';
+import { EmptyState } from '../../libs/ui/empty-state/empty-state';
 import { NewProjectDialog } from '../../projects/new-project-dialog/new-project-dialog';
 import { EditProjectDialog } from '../../projects/edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from '../../projects/delete-project-alert-dialog/delete-project-alert-dialog';
@@ -29,6 +35,7 @@ import { DateTime } from 'luxon';
     HlmInputGroupImports,
     HlmIconImports,
     HlmSkeletonImports,
+    EmptyState,
     NewProjectDialog,
     EditProjectDialog,
     DeleteProjectAlertDialog,
@@ -46,6 +53,7 @@ export class TeamProjects {
   readonly workspaceId = computed(() => this.routeParams().workspaceId);
   readonly teamId = computed(() => this.routeParams().teamId);
   private readonly noPriorityIcon = lucideMinus;
+  protected readonly folderIcon = lucideFolder;
 
   readonly projectQuery = injectQuery(() => ({
     ...this.projectQueryService.getTeamProjects(

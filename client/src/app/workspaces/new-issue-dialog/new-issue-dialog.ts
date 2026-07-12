@@ -65,6 +65,7 @@ export class NewIssueDialog {
   readonly defaultPriorityLevelId = input<string | null>(null);
   readonly defaultAssigneeId = input<string | null>(null);
   readonly defaultSprintId = input<string | null>(null);
+  readonly defaultProjectId = input<string | null>(null);
 
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);
@@ -148,7 +149,7 @@ export class NewIssueDialog {
       assigneeId: this.defaultAssigneeId(),
       startDate: null,
       dueDate: null,
-      projectId: null,
+      projectId: this.defaultProjectId(),
       sprintId: this.defaultSprintId(),
       teamId: this.teamId() ?? '',
       tagIds: [],

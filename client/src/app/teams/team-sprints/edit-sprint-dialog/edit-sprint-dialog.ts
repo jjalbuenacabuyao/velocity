@@ -28,6 +28,7 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { UpdateSprintRequest } from '../../../libs/types';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
+import { SprintStatusSelection } from '../../../libs/ui/sprint-status-selection/sprint-status-selection';
 import { HlmTooltip } from "@spartan-ng/helm/tooltip";
 
 @Component({
@@ -42,6 +43,7 @@ import { HlmTooltip } from "@spartan-ng/helm/tooltip";
     FormField,
     FormRoot,
     DateSelection,
+    SprintStatusSelection,
     HlmTooltip
 ],
   templateUrl: './edit-sprint-dialog.html',
@@ -60,6 +62,7 @@ export class EditSprintDialog {
   readonly sprintStartDate = input<string | null>(null);
   readonly sprintEndDate = input<string | null>(null);
   readonly sprintCapacity = input<number | null>(null);
+  readonly sprintStatusId = input<string | null>(null);
 
   readonly sprintModel = linkedSignal(() => ({
     title: this.sprintTitle(),
@@ -68,6 +71,9 @@ export class EditSprintDialog {
     endDate: this.sprintEndDate(),
     capacity: this.sprintCapacity(),
   }));
+  // Sprint status is managed via the controlled sprint-status-selection
+  // (its default-status effect fights signal-forms), not through the form.
+  readonly selectedSprintStatusId = linkedSignal(() => this.sprintStatusId());
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -114,13 +120,17 @@ export class EditSprintDialog {
   readonly capacityChanged = computed(() => {
     return this.sprintForm.capacity().value() !== this.sprintCapacity();
   });
+  readonly sprintStatusChanged = computed(() => {
+    return this.selectedSprintStatusId() !== this.sprintStatusId();
+  });
   readonly valueChanged = computed(() => {
     return (
       this.titleChanged() ||
       this.descriptionChanged() ||
       this.startDateChanged() ||
       this.endDateChanged() ||
-      this.capacityChanged()
+      this.capacityChanged() ||
+      this.sprintStatusChanged()
     );
   });
 
@@ -150,6 +160,9 @@ export class EditSprintDialog {
     }
     if (this.capacityChanged()) {
       payload.capacity = this.sprintForm.capacity().value();
+    }
+    if (this.sprintStatusChanged() && this.selectedSprintStatusId()) {
+      payload.sprintStatusId = this.selectedSprintStatusId()!;
     }
 
     this.mutation.mutate(payload, {

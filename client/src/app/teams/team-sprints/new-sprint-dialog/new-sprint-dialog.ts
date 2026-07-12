@@ -26,17 +26,20 @@ import { SprintMutation } from '../../../libs/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
+import { SprintStatusSelection } from '../../../libs/ui/sprint-status-selection/sprint-status-selection';
 
 const EMPTY_SPRINT: {
   title: string;
   description: string;
   startDate: string | null;
   endDate: string | null;
+  capacity: number | null;
 } = {
   title: '',
   description: '',
   startDate: null,
   endDate: null,
+  capacity: null,
 };
 
 @Component({
@@ -51,6 +54,7 @@ const EMPTY_SPRINT: {
     FormField,
     FormRoot,
     DateSelection,
+    SprintStatusSelection,
   ],
   templateUrl: './new-sprint-dialog.html',
   styleUrl: './new-sprint-dialog.css',
@@ -63,6 +67,7 @@ export class NewSprintDialog {
   private readonly dialog = viewChild.required(HlmDialog);
 
   readonly sprintModel = signal({ ...EMPTY_SPRINT });
+  readonly selectedSprintStatusId = signal<string | null>(null);
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -107,11 +112,14 @@ export class NewSprintDialog {
         description: this.sprintModel().description,
         startDate: this.sprintModel().startDate,
         endDate: this.sprintModel().endDate,
+        capacity: this.sprintModel().capacity,
+        sprintStatusId: this.selectedSprintStatusId() ?? undefined,
       },
       {
         onSuccess: () => {
           this.close();
           this.sprintForm().reset({ ...EMPTY_SPRINT });
+          this.selectedSprintStatusId.set(null);
         },
       },
     );

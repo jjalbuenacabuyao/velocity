@@ -10,14 +10,17 @@ import {
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronRight } from '@ng-icons/lucide';
+import { lucideChevronRight, lucideInbox } from '@ng-icons/lucide';
+import { EmptyState } from '../../../libs/ui/empty-state/empty-state';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
   PriorityLevelQuery,
+  ProjectQuery,
   SprintQuery,
   StatusQuery,
+  TagQuery,
   UserQuery,
 } from '../../../libs/queries';
 import { Issue, IssueFilter } from '../../../libs/types';
@@ -50,6 +53,7 @@ type TableRow =
     HlmSkeletonImports,
     IssueTableRow,
     ColumnResize,
+    EmptyState,
   ],
   templateUrl: './sprint-table.html',
   styleUrl: './sprint-table.css',
@@ -65,6 +69,8 @@ export class SprintTable {
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
+  private readonly projectQueryService = inject(ProjectQuery);
+  private readonly tagQueryService = inject(TagQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly sprintQueryService = inject(SprintQuery);
 
@@ -94,6 +100,21 @@ export class SprintTable {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly members = this.membersQuery.data;
+
+  readonly projectsQuery = injectQuery(() => ({
+    ...this.projectQueryService.getTeamProjects(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  readonly projects = this.projectsQuery.data;
+
+  readonly tagsQuery = injectQuery(() => ({
+    ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  readonly tags = this.tagsQuery.data;
 
   readonly issueQuery = injectQuery(() => ({
     ...this.issueQueryService.getTeamIssues(
@@ -128,10 +149,13 @@ export class SprintTable {
       this.sprintQuery.isPending() ||
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
-      this.membersQuery.isPending(),
+      this.membersQuery.isPending() ||
+      this.projectsQuery.isPending() ||
+      this.tagsQuery.isPending(),
   );
 
   protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
+  protected readonly inboxIcon = lucideInbox;
 
   readonly rows = computed<TableRow[]>(() => {
     const teamIssues = this.teamIssues();
@@ -144,6 +168,8 @@ export class SprintTable {
       statuses: this.statuses() ?? [],
       priorityLevels: this.priorityLevels() ?? [],
       members: this.members() ?? [],
+      projects: this.projects() ?? [],
+      tags: this.tags() ?? [],
     };
     const issues = sortIssues(
       filtered,

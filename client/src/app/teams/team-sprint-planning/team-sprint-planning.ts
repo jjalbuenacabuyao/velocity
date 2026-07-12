@@ -8,7 +8,11 @@ import {
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { params } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
-import { injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+  QueryClient,
+} from '@tanstack/angular-query-experimental';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown, lucidePlus, lucideSearch } from '@ng-icons/lucide';
@@ -30,7 +34,9 @@ import {
   StatusQuery,
 } from '../../libs/queries';
 import { IssueRepo } from '../../libs/api/issue-repo';
+import { SprintMutation } from '../../libs/mutations';
 import { Issue, Sprint, SprintStatusType } from '../../libs/types';
+import { SprintStatusSelection } from '../../libs/ui/sprint-status-selection/sprint-status-selection';
 import {
   BreakpointService,
   buildIssueGroups,
@@ -64,6 +70,7 @@ import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dial
     SprintPlanningIssueRow,
     SprintPlanningViewSettings,
     NewIssueDialog,
+    SprintStatusSelection,
     NgIcon,
   ],
   templateUrl: './team-sprint-planning.html',
@@ -78,6 +85,7 @@ export class TeamSprintPlanning {
   private readonly sprintStatusQueryService = inject(SprintStatusQuery);
   private readonly statusQueryService = inject(StatusQuery);
   private readonly issueRepo = inject(IssueRepo);
+  private readonly sprintMutationService = inject(SprintMutation);
   private readonly queryClient = inject(QueryClient);
   private readonly breakpoint = inject(BreakpointService);
   protected readonly isMobile = this.breakpoint.isMobile;
@@ -294,6 +302,25 @@ export class TeamSprintPlanning {
 
   selectSprint(sprint: Sprint | null | undefined) {
     this.selectedSprintId.set(sprint?.id ?? null);
+  }
+
+  private readonly activeSprintId = computed(() => this.activeSprint()?.id ?? '');
+
+  readonly sprintStatusMutation = injectMutation(() => ({
+    ...this.sprintMutationService.update(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+      this.activeSprintId(),
+    ),
+  }));
+
+  onSprintStatusChange(sprintStatusId: string) {
+    const active = this.activeSprint();
+    // The select echoes its current value when the active sprint (re)binds;
+    // skip the no-op to avoid a mutate loop (see sprint-status-cell).
+    if (!active || active.sprintStatusId === sprintStatusId) return;
+
+    this.sprintStatusMutation.mutate({ sprintStatusId });
   }
 
   protected readonly sprintToString = (sprint: Sprint) => sprint.title;

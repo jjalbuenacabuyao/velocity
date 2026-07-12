@@ -81,9 +81,29 @@
               </td>
             </tr>
           }
-        } @else if (projects() && projects.length === 0) {
+        } @else if (filteredProjects().length === 0) {
           <tr hlmTableRow>
-            <td hlmTableCell colspan="4">No projects yet</td>
+            <td colspan="4">
+              <vel-empty-state
+                title="No projects yet"
+                description="Create a project to organize your team's work."
+                [icon]="folderIcon"
+              >
+                <button
+                  hlmBtn
+                  type="button"
+                  size="sm"
+                  (click)="newProjectDialog.open()"
+                >
+                  <ng-icon
+                    hlm
+                    size="sm"
+                    name="lucidePlus"
+                  />
+                  New project
+                </button>
+              </vel-empty-state>
+            </td>
           </tr>
         } @else {
           @for (project of filteredProjects(); track project.id) {

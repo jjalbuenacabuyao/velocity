@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import {
+  adminGuard,
   authGuard,
   guestGuard,
   onboardingGuard,
@@ -73,6 +74,7 @@ export const routes: Routes = [
       {
         path: 'settings',
         data: { breadcrumb: 'Settings' },
+        canActivate: [adminGuard],
         loadComponent: () =>
           import('./workspace-settings/workspace-settings').then(
             (m) => m.WorkspaceSettings,

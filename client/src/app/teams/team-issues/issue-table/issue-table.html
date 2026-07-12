@@ -49,6 +49,32 @@
           </tr>
         }
       </tbody>
+    } @else if (isEmpty()) {
+      <tbody hlmTableBody>
+        <tr hlmTableRow>
+          <td [attr.colspan]="visibleColumns().length">
+            <vel-empty-state
+              title="No issues yet"
+              description="Create your first issue to get started."
+              [icon]="inboxIcon"
+            >
+              <button
+                hlmBtn
+                type="button"
+                size="sm"
+                (click)="tableEmptyDialog.open()"
+              >
+                <ng-icon
+                  hlm
+                  size="sm"
+                  name="lucidePlus"
+                />
+                New issue
+              </button>
+            </vel-empty-state>
+          </td>
+        </tr>
+      </tbody>
     } @else {
       @for (block of blocks(); track blockTrackKey(block)) {
         @if (block.kind === 'header') {
@@ -95,8 +121,8 @@
                 velIssueTableRow
                 hlmTableRow
                 cdkDrag
-                [cdkDragData]="issue"
                 class="h-11"
+                [cdkDragData]="issue"
                 [issue]="issue"
                 [columns]="visibleColumns()"
               ></tr>
@@ -107,3 +133,5 @@
     }
   </table>
 </div>
+
+<vel-new-issue-dialog #tableEmptyDialog />

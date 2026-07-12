@@ -114,6 +114,17 @@
           [formField]="sprintForm.capacity"
         />
       </hlm-field>
+      <hlm-field>
+        <span
+          hlmFieldLabel
+          class="text-right"
+          >Status</span
+        >
+        <vel-sprint-status-selection
+          [sprintStatusId]="selectedSprintStatusId()"
+          (sprintStatusIdChanged)="selectedSprintStatusId.set($event)"
+        />
+      </hlm-field>
     </form>
 
     <hlm-dialog-footer>

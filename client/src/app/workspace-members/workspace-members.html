@@ -165,6 +165,16 @@
                 }
               </td>
             </tr>
+          } @empty {
+            <tr hlmTableRow>
+              <td colspan="6">
+                <vel-empty-state
+                  title="No members found"
+                  description="Invite people to this workspace to collaborate."
+                  [icon]="usersIcon"
+                />
+              </td>
+            </tr>
           }
         }
       </tbody>

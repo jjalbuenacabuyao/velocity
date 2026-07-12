@@ -151,6 +151,16 @@
                 }
               </td>
             </tr>
+          } @empty {
+            <tr hlmTableRow>
+              <td colspan="6">
+                <vel-empty-state
+                  title="No members found"
+                  description="Add members to this team to assign work."
+                  [icon]="usersIcon"
+                />
+              </td>
+            </tr>
           }
         }
       </tbody>

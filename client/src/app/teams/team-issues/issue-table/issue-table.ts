@@ -20,13 +20,17 @@ import {
 } from '@angular/cdk/drag-drop';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronRight } from '@ng-icons/lucide';
+import { lucideChevronRight, lucideInbox, lucidePlus } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
   PriorityLevelQuery,
+  ProjectQuery,
+  SprintQuery,
   StatusQuery,
+  TagQuery,
   UserQuery,
 } from '../../../libs/queries';
 import { IssueMutation } from '../../../libs/mutations';
@@ -35,19 +39,21 @@ import {
   buildIssueGroups,
   filterIssues,
   generateLexicographicalOrder,
-  IssueGroupNode,
+  groupingFieldUpdates,
+  IssueGroupingRefs,
   sortIssues,
 } from '../../../libs/utils';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueColumnConfig,
   IssueColumnId,
-  IssueGroupingOptionValue,
   ISSUE_COLUMN_META,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
 import { IssueTableRow } from './issue-table-row';
 import { ColumnResize } from './column-resize';
+import { EmptyState } from '../../../libs/ui/empty-state/empty-state';
+import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 
 // The table renders as a sequence of blocks: collapsible group headers and
 // per-group issue lists (each an independent, connected drop list).
@@ -64,17 +70,22 @@ type TableBlock =
   selector: 'vel-issue-table',
   imports: [
     NgIcon,
+    HlmButtonImports,
     HlmTableImports,
     HlmSkeletonImports,
     IssueTableRow,
     ColumnResize,
+    EmptyState,
+    NewIssueDialog,
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,
   ],
   templateUrl: './issue-table.html',
   styleUrl: './issue-table.css',
-  viewProviders: [provideIcons({ lucideChevronRight })],
+  viewProviders: [
+    provideIcons({ lucideChevronRight, lucideInbox, lucidePlus }),
+  ],
 })
 export class IssueTable {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
@@ -87,6 +98,9 @@ export class IssueTable {
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
+  private readonly projectQueryService = inject(ProjectQuery);
+  private readonly sprintQueryService = inject(SprintQuery);
+  private readonly tagQueryService = inject(TagQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly issueMutationService = inject(IssueMutation);
 
@@ -116,6 +130,39 @@ export class IssueTable {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly members = this.membersQuery.data;
+
+  readonly projectsQuery = injectQuery(() => ({
+    ...this.projectQueryService.getTeamProjects(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  readonly projects = this.projectsQuery.data;
+
+  readonly sprintsQuery = injectQuery(() => ({
+    ...this.sprintQueryService.getTeamSprints(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  readonly sprints = this.sprintsQuery.data;
+
+  readonly tagsQuery = injectQuery(() => ({
+    ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  readonly tags = this.tagsQuery.data;
+
+  private readonly groupingRefs = computed<IssueGroupingRefs>(() => ({
+    statuses: this.statuses() ?? [],
+    priorityLevels: this.priorityLevels() ?? [],
+    members: this.members() ?? [],
+    projects: this.projects() ?? [],
+    sprints: this.sprints() ?? [],
+    tags: this.tags() ?? [],
+  }));
 
   readonly issueQuery = injectQuery(() => ({
     ...this.issueQueryService.getTeamIssues(
@@ -148,6 +195,7 @@ export class IssueTable {
   );
 
   protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
+  protected readonly inboxIcon = lucideInbox;
 
   private readonly processedIssues = computed(() => {
     const source = this.sourceIssues();
@@ -166,12 +214,15 @@ export class IssueTable {
           );
 
     const settings = this.settings();
-    return sortIssues(searched, settings.sortField, settings.sortDirection, {
-      statuses: this.statuses() ?? [],
-      priorityLevels: this.priorityLevels() ?? [],
-      members: this.members() ?? [],
-    });
+    return sortIssues(
+      searched,
+      settings.sortField,
+      settings.sortDirection,
+      this.groupingRefs(),
+    );
   });
+
+  readonly isEmpty = computed(() => this.processedIssues().length === 0);
 
   // Within-group drag reorder only applies with the manual sort (it writes
   // `order`); other sorts keep cross-group drags (field changes) only.
@@ -185,18 +236,19 @@ export class IssueTable {
       return [{ kind: 'issues', key: 'all', issues, fieldUpdates: {} }];
     }
 
-    const groups = buildIssueGroups(issues, grouping, subGrouping, {
-      statuses: this.statuses() ?? [],
-      priorityLevels: this.priorityLevels() ?? [],
-      members: this.members() ?? [],
-    });
+    const groups = buildIssueGroups(
+      issues,
+      grouping,
+      subGrouping,
+      this.groupingRefs(),
+    );
 
     const collapsed = this.collapsed();
     const blocks: TableBlock[] = [];
 
     for (const group of groups) {
       const groupKey = `g:${group.id}`;
-      const groupFields = this.groupFieldUpdates(grouping, group);
+      const groupFields = groupingFieldUpdates(grouping, group);
       blocks.push({
         kind: 'header',
         key: groupKey,
@@ -224,7 +276,7 @@ export class IssueTable {
             issues: child.issues,
             fieldUpdates: {
               ...groupFields,
-              ...this.groupFieldUpdates(subGrouping, child),
+              ...groupingFieldUpdates(subGrouping, child),
             },
           });
         }
@@ -244,25 +296,6 @@ export class IssueTable {
   private readonly reorderMutation = injectMutation(() => ({
     ...this.issueMutationService.reorder(this.workspaceId() ?? '', this.teamId()),
   }));
-
-  private groupFieldUpdates(
-    grouping: IssueGroupingOptionValue,
-    node: Pick<
-      IssueGroupNode,
-      'defaultStatusId' | 'defaultPriorityLevelId' | 'defaultAssigneeId'
-    >,
-  ): Partial<UpdateIssueRequest> {
-    switch (grouping) {
-      case 'status':
-        return node.defaultStatusId ? { statusId: node.defaultStatusId } : {};
-      case 'priority':
-        return { priorityLevelId: node.defaultPriorityLevelId };
-      case 'assignee':
-        return { assigneeId: node.defaultAssigneeId };
-      case 'none':
-        return {};
-    }
-  }
 
   onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
     const dragged = event.item.data as Issue;

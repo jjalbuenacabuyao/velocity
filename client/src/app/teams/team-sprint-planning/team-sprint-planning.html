@@ -130,6 +130,10 @@
           </div>
         </div>
       }
+      <vel-sprint-status-selection
+        [sprintStatusId]="activeSprint()!.sprintStatusId"
+        (sprintStatusIdChanged)="onSprintStatusChange($event)"
+      />
     </div>
   </div>
 

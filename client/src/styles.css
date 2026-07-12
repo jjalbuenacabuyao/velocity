@@ -119,12 +119,23 @@
   padding-inline: 0;
 }
 
-/* Issue sidebar property fields: each plain selection widget fills the
+/* Issue sidebar property fields: each single-value selection widget fills the
    remaining row width (left-aligned value, full-width click target) and
    drops the default outline-button chrome — the `dark:bg-input/30`
    background in particular reads as a noticeable box against the sidebar.
-   Row-level hover (hover:bg-accent/50) provides the interaction feedback. */
-vel-issue-properties [data-slot='combobox-trigger'],
+   Row-level hover (hover:bg-accent/50) provides the interaction feedback.
+   `vel-tag-selection` is deliberately excluded: its chips variant renders
+   multiple colored chip triggers that must keep their own width and color. */
+vel-issue-properties
+  :is(
+    vel-status-selection,
+    vel-priority-level-selection,
+    vel-assignee-selection,
+    vel-story-points-selection,
+    vel-project-selection,
+    vel-date-selection
+  )
+  [data-slot='combobox-trigger'],
 vel-issue-properties hlm-date-picker button {
   width: 100% !important;
   min-width: 0;

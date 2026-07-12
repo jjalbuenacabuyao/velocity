@@ -1,115 +1,122 @@
-<hlm-field>
-  <label
-    hlmFieldLabel
-    for="tags"
-    class="sr-only"
-    >Tags</label
-  >
-  <hlm-combobox-multiple
-    [align]="iconOnly() ? 'end' : 'start'"
-    [value]="selectedTags()"
-    (valueChange)="selectTags($event)"
-    (closed)="commitTagIds()"
-  >
-    <hlm-combobox-trigger
-      buttonId="tags"
-      [hideIcon]="true"
-      [variant]="iconOnly() ? 'ghost' : 'outline'"
-      [class]="{
-        'justify-between font-normal h-7': !iconOnly(),
-        'justify-between font-normal h-6':
-          iconOnly() && chips() && selectedTags().length > 0,
-        'h-6 border-transparent! shadow-none aria-expanded:border-border!':
-          iconOnly() && !chips(),
-        'size-6 border-0 shadow-none aria-expanded:border':
-          iconOnly() && selectedTags().length < 1,
-        'border-border!': selectedTags().length > 0 && !plain() && !chips(),
-        'border-0 shadow-none': plain() || (chips() && selectedTags().length > 0),
-        'w-full min-w-0 overflow-hidden': block(),
-      }"
-      [attr.data-icon-only]="iconOnly()"
-      [hlmTooltip]="
-        selectedTags().length === 0 ? tooltipMessage() : selectedTagNames()
-      "
-    >
-      <hlm-combobox-placeholder>
+@switch (variant()) {
+  @case ('chips') {
+    <div class="flex min-w-0 flex-wrap items-center gap-1">
+      <span class="sr-only">Tags</span>
+
+      @for (tag of chipTags(); track tag.id) {
+        <vel-tag-picker
+          [tags]="tags() ?? []"
+          [selected]="selectedTags()"
+          [triggerClass]="chipTriggerClass(tag)"
+          (valueChange)="selectTags($event)"
+          (closed)="commitTagIds()"
+        >
+          <span
+            class="size-1.5 shrink-0 rounded-full"
+            [class]="colorClass[tag.color] ?? colorClass['gray']"
+          ></span>
+          <span class="truncate">{{ tag.name }}</span>
+        </vel-tag-picker>
+      }
+
+      @if (overflowCount() > 0) {
+        <vel-tag-picker
+          triggerClass="h-auto rounded-full border bg-muted border-border px-1.5 py-0.5 text-xs font-normal text-foreground"
+          [tags]="tags() ?? []"
+          [selected]="selectedTags()"
+          (valueChange)="selectTags($event)"
+          (closed)="commitTagIds()"
+        >
+          +{{ overflowCount() }}
+        </vel-tag-picker>
+      }
+
+      <vel-tag-picker
+        align="end"
+        triggerClass="size-6"
+        [iconOnly]="true"
+        [tags]="tags() ?? []"
+        [selected]="selectedTags()"
+        (valueChange)="selectTags($event)"
+        (closed)="commitTagIds()"
+      >
         <ng-icon
           class="text-muted-foreground"
           [svg]="tagIcon"
         />
-        @if (!iconOnly()) {
-          <span class="truncate text-xs">Set tags</span>
-        }
-      </hlm-combobox-placeholder>
-      <ng-template
-        let-values
-        hlmComboboxValues
-      >
-        @if (chips()) {
-          <div class="flex min-w-0 items-center gap-1 overflow-hidden">
-            @for (tag of visibleChipTags(values); track tag.id) {
-              <span
-                class="inline-flex min-w-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-foreground"
-                [class]="chipClass[tag.color] ?? chipClass['gray']"
-              >
-                <span
-                  class="size-1.5 shrink-0 rounded-full"
-                  [class]="colorClass[tag.color] ?? colorClass['gray']"
-                ></span>
-                <span class="truncate">{{ tag.name }}</span>
-              </span>
-            }
-            @if (overflowChipCount(values) > 0) {
-              <span
-                class="inline-flex shrink-0 items-center rounded-full border bg-muted border-border px-1.5 py-0.5 text-xs text-foreground"
-              >
-                +{{ overflowChipCount(values) }}
-              </span>
-            }
-          </div>
-        } @else {
-          @if (values.length === 1) {
-            <span
-              class="size-2.5 rounded-full"
-              [class]="colorClass[values[0].color] ?? colorClass['gray']"
-            ></span>
-          } @else {
-            <ng-icon
-              class="text-muted-foreground"
-              [svg]="tagIcon"
-            />
-          }
-          <span class="text-xs">
-            @if (values.length > 1) {
-              {{ values.length }} tags
-            } @else if (values.length === 1) {
-              {{ values[0].name }}
-            }
-          </span>
-        }
-      </ng-template>
-    </hlm-combobox-trigger>
-    <hlm-combobox-content
-      *hlmComboboxPortal
-      class="w-56"
+      </vel-tag-picker>
+    </div>
+  }
+
+  @case ('icon') {
+    <vel-tag-picker
+      align="end"
+      [iconOnly]="selectedTags().length === 0"
+      [triggerClass]="iconTriggerClass()"
+      [tags]="tags() ?? []"
+      [selected]="selectedTags()"
+      (valueChange)="selectTags($event)"
+      (closed)="commitTagIds()"
     >
-      <hlm-combobox-input
-        showTrigger="false"
-        placeholder="Search"
-        showClear
-      />
-      <hlm-combobox-empty>No tags found.</hlm-combobox-empty>
-      <div hlmComboboxList>
-        @for (tag of tags(); track tag.id) {
-          <hlm-combobox-item [value]="tag">
-            <span
-              class="size-2.5 rounded-full"
-              [class]="colorClass[tag.color] ?? colorClass['gray']"
-            ></span>
-            {{ tag.name }}
-          </hlm-combobox-item>
+      @if (selectedTags().length === 0) {
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="tagIcon"
+        />
+      } @else {
+        <span
+          class="inline-flex min-w-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-foreground"
+          [class]="chipClass[selectedTags()[0].color] ?? chipClass['gray']"
+        >
+          <span
+            class="size-1.5 shrink-0 rounded-full"
+            [class]="colorClass[selectedTags()[0].color] ?? colorClass['gray']"
+          ></span>
+          <span class="truncate">{{ selectedTags()[0].name }}</span>
+        </span>
+        @if (selectedTags().length > 1) {
+          <span class="text-xs text-muted-foreground"
+            >+{{ selectedTags().length - 1 }}</span
+          >
         }
-      </div>
-    </hlm-combobox-content>
-  </hlm-combobox-multiple>
-</hlm-field>
+      }
+    </vel-tag-picker>
+  }
+
+  @default {
+    <vel-tag-picker
+      variant="outline"
+      triggerClass="h-7 w-full min-w-0 justify-between gap-2 font-normal"
+      [tags]="tags() ?? []"
+      [selected]="selectedTags()"
+      (valueChange)="selectTags($event)"
+      (closed)="commitTagIds()"
+    >
+      @if (selectedTags().length === 0) {
+        <span class="flex min-w-0 items-center gap-2">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="tagIcon"
+          />
+          <span class="truncate text-xs">Set tags</span>
+        </span>
+      } @else if (selectedTags().length === 1) {
+        <span class="flex min-w-0 items-center gap-2">
+          <span
+            class="size-2.5 shrink-0 rounded-full"
+            [class]="colorClass[selectedTags()[0].color] ?? colorClass['gray']"
+          ></span>
+          <span class="truncate text-xs">{{ selectedTags()[0].name }}</span>
+        </span>
+      } @else {
+        <span class="flex min-w-0 items-center gap-2">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="tagIcon"
+          />
+          <span class="truncate text-xs">{{ selectedTags().length }} tags</span>
+        </span>
+      }
+    </vel-tag-picker>
+  }
+}

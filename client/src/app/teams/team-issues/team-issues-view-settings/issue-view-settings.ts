@@ -2,7 +2,12 @@ export type IssueGroupingOptionValue =
   | 'none'
   | 'status'
   | 'priority'
-  | 'assignee';
+  | 'assignee'
+  | 'project'
+  | 'sprint'
+  | 'tag'
+  | 'dueDate'
+  | 'startDate';
 
 export type IssueGroupingOption = {
   label: string;
@@ -174,19 +179,24 @@ export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] 
   return normalized;
 }
 
+const ISSUE_GROUPING_OPTION_VALUES: IssueGroupingOptionValue[] = [
+  'none',
+  'status',
+  'priority',
+  'assignee',
+  'project',
+  'sprint',
+  'tag',
+  'dueDate',
+  'startDate',
+];
+
 export function coerceIssueGroupingOptionValue(
   value: unknown,
 ): IssueGroupingOptionValue {
-  if (
-    value === 'none' ||
-    value === 'status' ||
-    value === 'priority' ||
-    value === 'assignee'
-  ) {
-    return value;
-  }
-
-  return 'none';
+  return ISSUE_GROUPING_OPTION_VALUES.includes(value as IssueGroupingOptionValue)
+    ? (value as IssueGroupingOptionValue)
+    : 'none';
 }
 
 export function normalizeIssueViewSettings(value: unknown): IssueViewSettings {

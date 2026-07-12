@@ -71,22 +71,15 @@ export class TeamIssuesViewSettings {
   readonly columns = computed(() => this.settings().tableColumns);
 
   readonly options: IssueGroupingOption[] = [
-    {
-      label: 'None',
-      value: 'none',
-    },
-    {
-      label: 'Status',
-      value: 'status',
-    },
-    {
-      label: 'Priority Level',
-      value: 'priority',
-    },
-    {
-      label: 'Assignee',
-      value: 'assignee',
-    },
+    { label: 'None', value: 'none' },
+    { label: 'Status', value: 'status' },
+    { label: 'Priority Level', value: 'priority' },
+    { label: 'Assignee', value: 'assignee' },
+    { label: 'Project', value: 'project' },
+    { label: 'Sprint', value: 'sprint' },
+    { label: 'Tag', value: 'tag' },
+    { label: 'Due date', value: 'dueDate' },
+    { label: 'Start date', value: 'startDate' },
   ];
 
   readonly sortOptions: IssueSortOption[] = [

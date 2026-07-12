@@ -94,18 +94,18 @@
                     <ng-template ngAccordionContent>
                       <div
                         cdkDropList
+                        class="grid gap-1 min-h-2"
                         [cdkDropListData]="subGroup.issues"
                         [cdkDropListSortingDisabled]="!isManualSort()"
                         (cdkDropListDropped)="
                           onDrop($event, subGroup.fieldUpdates)
                         "
-                        class="grid gap-1 min-h-2"
                       >
                         @for (issue of subGroup.issues; track issue.id) {
                           <vel-issue-card
                             cdkDrag
-                            [cdkDragData]="issue"
                             class="min-w-0"
+                            [cdkDragData]="issue"
                             [issue]="issue"
                           />
                         }
@@ -125,6 +125,12 @@
                     [defaultAssigneeId]="
                       subGroup.defaultAssigneeId ?? lane.defaultAssigneeId
                     "
+                    [defaultSprintId]="
+                      subGroup.defaultSprintId ?? lane.defaultSprintId
+                    "
+                    [defaultProjectId]="
+                      subGroup.defaultProjectId ?? lane.defaultProjectId
+                    "
                   />
                 </section>
               }
@@ -132,16 +138,16 @@
           } @else {
             <div
               cdkDropList
+              class="grid content-start gap-1 min-h-full"
               [cdkDropListData]="lane.issues"
               [cdkDropListSortingDisabled]="!isManualSort()"
               (cdkDropListDropped)="onDrop($event, lane.fieldUpdates)"
-              class="grid content-start gap-1 min-h-full"
             >
               @for (issue of lane.issues; track issue.id) {
                 <vel-issue-card
                   cdkDrag
-                  [cdkDragData]="issue"
                   class="min-w-0"
+                  [cdkDragData]="issue"
                   [issue]="issue"
                 />
               }
@@ -154,12 +160,27 @@
           [defaultStatusId]="lane.defaultStatusId"
           [defaultPriorityLevelId]="lane.defaultPriorityLevelId"
           [defaultAssigneeId]="lane.defaultAssigneeId"
+          [defaultSprintId]="lane.defaultSprintId"
+          [defaultProjectId]="lane.defaultProjectId"
         />
       </section>
     } @empty {
-      <p class="text-muted-foreground px-4 py-3">
-        No issues match your search.
-      </p>
+      <vel-empty-state
+        title="No issues yet"
+        description="Create your first issue to get started."
+        [icon]="inboxIcon"
+      >
+        <button
+          hlmBtn
+          type="button"
+          size="sm"
+          (click)="boardEmptyDialog.open()"
+        >
+          <ng-icon name="lucidePlus" />
+          New issue
+        </button>
+      </vel-empty-state>
+      <vel-new-issue-dialog #boardEmptyDialog />
     }
   </div>
 }

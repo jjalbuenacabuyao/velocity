@@ -2,7 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideSearch, lucideTrash } from '@ng-icons/lucide';
+import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
+import { EmptyState } from '../../libs/ui/empty-state/empty-state';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -27,12 +28,14 @@ import { AddTeamMemberDialog } from './add-team-member-dialog/add-team-member-di
     NgIcon,
     UserAvatar,
     AddTeamMemberDialog,
+    EmptyState,
   ],
   templateUrl: './team-members.html',
   styleUrl: './team-members.css',
   providers: [provideIcons({ lucideTrash, lucideSearch })],
 })
 export class TeamMembers {
+  protected readonly usersIcon = lucideUsers;
   private readonly routeParams = params<{
     workspaceId: string;
     teamId: string;

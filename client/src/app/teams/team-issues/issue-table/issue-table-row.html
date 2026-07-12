@@ -44,9 +44,8 @@
       }
       @case ('tags') {
         <vel-tag-selection
-          [chips]="true"
-          [plain]="true"
-          [block]="true"
+          variant="chips"
+          [maxChips]="2"
           [tagIds]="issue().tagIds"
           (tagIdsChanged)="update({ key: 'tagIds', value: $event })"
         />

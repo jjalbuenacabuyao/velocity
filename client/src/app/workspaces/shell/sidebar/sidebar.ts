@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   input,
 } from '@angular/core';
@@ -21,7 +22,7 @@ import {
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
-import { CurrentUserQuery } from '../../../libs/queries';
+import { CurrentUserQuery, UserQuery } from '../../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { Team, Workspace } from '../../../libs/types';
@@ -29,6 +30,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamDialog } from '../../new-team-dialog/new-team-dialog';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
+import { params } from '@signality/core';
 import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
 import { supabase } from '../../../libs/auth';
@@ -66,6 +68,7 @@ import { supabase } from '../../../libs/auth';
 })
 export class Sidebar {
   private currentUserQuery = inject(CurrentUserQuery);
+  private userQuery = inject(UserQuery);
 
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
@@ -83,6 +86,21 @@ export class Sidebar {
   }));
   readonly me = this.meQuery.data;
 
+  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+
+  readonly membersQuery = injectQuery(() => ({
+    ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  private readonly members = this.membersQuery.data;
+
+  readonly isAdmin = computed(
+    () =>
+      this.members()?.find((member) => member.id === this.me()?.id)?.role ===
+      'admin',
+  );
+
   readonly mainLinks = [
     {
       label: 'My Issues',
@@ -91,7 +109,8 @@ export class Sidebar {
     },
   ];
 
-  readonly workspaceLinks = [
+  // Settings is admin-only; it's hidden for members (and the route is guarded).
+  readonly workspaceLinks = computed(() => [
     {
       label: 'Projects',
       icon: lucideBox,
@@ -102,12 +121,16 @@ export class Sidebar {
       icon: lucideUsers,
       routerLink: ['members'],
     },
-    {
-      label: 'Settings',
-      icon: lucideSettings,
-      routerLink: ['settings'],
-    },
-  ];
+    ...(this.isAdmin()
+      ? [
+          {
+            label: 'Settings',
+            icon: lucideSettings,
+            routerLink: ['settings'],
+          },
+        ]
+      : []),
+  ]);
 
   readonly teamLinks = [
     {

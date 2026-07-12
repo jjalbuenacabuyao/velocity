@@ -86,8 +86,7 @@
     <span class="w-20 shrink-0 pt-1 text-xs text-muted-foreground">Tags</span>
     <vel-tag-selection
       class="min-w-0 flex-1"
-      [plain]="true"
-      [chips]="true"
+      variant="chips"
       [tagIds]="issue().tagIds"
       (tagIdsChanged)="updateIssue({ tagIds: $event })"
     />

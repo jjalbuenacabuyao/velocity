@@ -7,29 +7,31 @@ import {
   model,
   output,
 } from '@angular/core';
-import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
-import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { TagQuery } from '../../queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
-import { Tag } from '../../types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideTag } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { TagQuery } from '../../queries';
+import { Tag } from '../../types';
 import { colorChipMapping, colorMapping } from '../../utils';
+import { TagPicker } from './tag-picker/tag-picker';
+
+export type TagSelectionVariant = 'summary' | 'icon' | 'chips';
 
 @Component({
   selector: 'vel-tag-selection',
-  imports: [HlmComboboxImports, HlmFieldImports, NgIcon, HlmTooltipImports],
+  imports: [TagPicker, NgIcon],
   templateUrl: './tag-selection.html',
   styleUrl: './tag-selection.css',
 })
 export class TagSelection implements FormValueControl<string[]> {
-  readonly iconOnly = input(false);
-  readonly plain = input(false);
-  readonly chips = input(false);
-  readonly block = input(false);
+  readonly variant = input<TagSelectionVariant>('summary');
+  /**
+   * chips variant: max chips to show before collapsing the rest into a `+N`
+   * chip. `null` shows all selected tags.
+   */
+  readonly maxChips = input<number | null>(null);
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
 
@@ -62,9 +64,21 @@ export class TagSelection implements FormValueControl<string[]> {
     const selected = this.selectedTags();
     if (selected.length === 0) return '';
 
-    const names = selected.map((t) => t.name).join(', ');
-    return names;
+    return selected.map((t) => t.name).join(', ');
   });
+
+  // chips variant: which chips to render, and how many are hidden behind `+N`.
+  readonly chipTags = computed(() => {
+    const tags = this.selectedTags();
+    const max = this.maxChips();
+    return max == null ? tags : tags.slice(0, max);
+  });
+  readonly overflowCount = computed(() => {
+    const max = this.maxChips();
+    const length = this.selectedTags().length;
+    return max != null && length > max ? length - max : 0;
+  });
+
   readonly value = model<string[]>([]); // for signal form
   readonly tagIdsChanged = output<string[]>();
 
@@ -88,12 +102,14 @@ export class TagSelection implements FormValueControl<string[]> {
     this.tagIdsChanged.emit(selectedIds);
   }
 
-  protected visibleChipTags(tags: Tag[]) {
-    return tags.length > 1 ? tags.slice(0, 1) : tags;
+  protected chipTriggerClass(tag: Tag) {
+    return `h-auto gap-1 rounded-full border px-1.5 py-0.5 text-xs font-normal ${
+      this.chipClass[tag.color] ?? this.chipClass['gray']
+    }`;
   }
 
-  protected overflowChipCount(tags: Tag[]) {
-    return tags.length > 1 ? tags.length - 1 : 0;
+  protected iconTriggerClass() {
+    return this.selectedTags().length === 0 ? 'size-6' : 'h-6 gap-1';
   }
 
   private arrayEquals(a: string[], b: string[]) {

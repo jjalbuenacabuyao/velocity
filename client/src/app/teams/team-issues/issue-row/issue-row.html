@@ -52,8 +52,8 @@
     />
     <div class="hidden items-center gap-0.5 md:flex">
       <vel-tag-selection
-        [iconOnly]="true"
-        [chips]="true"
+        variant="chips"
+        [maxChips]="2"
         [tagIds]="issue().tagIds"
         (tagIdsChanged)="
           update({

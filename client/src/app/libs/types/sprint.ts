@@ -12,7 +12,12 @@ export type Sprint = Base & {
 };
 
 export type CreateSprintRequest = Pick<Sprint, 'title'> &
-  Partial<Pick<Sprint, 'description' | 'startDate' | 'endDate' | 'capacity'>>;
+  Partial<
+    Pick<
+      Sprint,
+      'description' | 'startDate' | 'endDate' | 'capacity' | 'sprintStatusId'
+    >
+  >;
 export type UpdateSprintRequest = Partial<
   Pick<
     Sprint,

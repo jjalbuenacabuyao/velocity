@@ -14,8 +14,10 @@ import { DateTime } from 'luxon';
 import {
   IssueQuery,
   PriorityLevelQuery,
+  ProjectQuery,
   SprintQuery,
   StatusQuery,
+  TagQuery,
   UserQuery,
 } from '../../../libs/queries';
 import { IssueFilter, Sprint } from '../../../libs/types';
@@ -65,6 +67,8 @@ export class SprintGroup {
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
+  private readonly projectQueryService = inject(ProjectQuery);
+  private readonly tagQueryService = inject(TagQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly sprintQueryService = inject(SprintQuery);
 
@@ -95,6 +99,21 @@ export class SprintGroup {
   }));
   readonly members = this.membersQuery.data;
 
+  readonly projectsQuery = injectQuery(() => ({
+    ...this.projectQueryService.getTeamProjects(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  readonly projects = this.projectsQuery.data;
+
+  readonly tagsQuery = injectQuery(() => ({
+    ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  readonly tags = this.tagsQuery.data;
+
   readonly issueQuery = injectQuery(() => ({
     ...this.issueQueryService.getTeamIssues(
       this.workspaceId() ?? '',
@@ -124,6 +143,8 @@ export class SprintGroup {
       statuses: this.statuses() ?? [],
       priorityLevels: this.priorityLevels() ?? [],
       members: this.members() ?? [],
+      projects: this.projects() ?? [],
+      tags: this.tags() ?? [],
     };
     const issues = sortIssues(
       filtered,
@@ -153,7 +174,9 @@ export class SprintGroup {
       this.sprintQuery.isPending() ||
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
-      this.membersQuery.isPending(),
+      this.membersQuery.isPending() ||
+      this.projectsQuery.isPending() ||
+      this.tagsQuery.isPending(),
   );
 
   protected readonly skeletonGroups = [0, 1, 2];
