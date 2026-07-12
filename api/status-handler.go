@@ -29,6 +29,7 @@ func GetStatusesByWorkspaceID(c *gin.Context) {
 func CreateStatus(c *gin.Context) {
 	type CreateStatusRequest struct {
 		Name       string `json:"name" binding:"required"`
+		Order      string `json:"order" binding:"required"`
 		StatusType int    `json:"statusType" binding:"required"`
 		Color      string `json:"color" binding:"required"`
 	}
@@ -58,6 +59,7 @@ func CreateStatus(c *gin.Context) {
 
 	model := models.Status{
 		Name:       req.Name,
+		Order:      req.Order,
 		StatusType: models.StatusType(req.StatusType),
 		Color:      req.Color,
 	}
@@ -76,6 +78,7 @@ func CreateStatus(c *gin.Context) {
 func UpdateStatus(c *gin.Context) {
 	type UpdateStatusRequest struct {
 		Name  string `json:"name"`
+		Order string `json:"order"`
 		Color string `json:"color"`
 	}
 
@@ -100,6 +103,9 @@ func UpdateStatus(c *gin.Context) {
 	updates := map[string]any{}
 	if req.Name != "" {
 		updates["name"] = req.Name
+	}
+	if req.Order != "" {
+		updates["order"] = req.Order
 	}
 	if req.Color != "" {
 		updates["color"] = req.Color

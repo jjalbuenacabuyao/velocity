@@ -19,7 +19,7 @@ func GetPriorityLevelByID(ctx context.Context, id uuid.UUID) (models.PriorityLev
 }
 
 func GetPriorityLevelsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.PriorityLevel, error) {
-  priorityLevels, err := gorm.G[models.PriorityLevel](database.DB).Where("workspace_id = ?", wID).Find(ctx)
+  priorityLevels, err := gorm.G[models.PriorityLevel](database.DB).Where("workspace_id = ?", wID).Order("\"order\" ASC").Find(ctx)
   if err != nil {
     return []models.PriorityLevel{}, err
   }

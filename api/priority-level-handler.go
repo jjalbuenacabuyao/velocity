@@ -73,6 +73,7 @@ func CreatePriorityLevel(c *gin.Context) {
 func UpdatePriorityLevel(c *gin.Context) {
 	type UpdatePriorityLevelRequest struct {
 		Name  string `json:"name"`
+		Order string `json:"order"`
 		Icon  string `json:"icon"`
 		Color string `json:"color"`
 	}
@@ -99,6 +100,9 @@ func UpdatePriorityLevel(c *gin.Context) {
 
 	if req.Name != "" {
 		updates["name"] = req.Name
+	}
+	if req.Order != "" {
+		updates["order"] = req.Order
 	}
 	if req.Icon != "" {
 		updates["icon"] = req.Icon

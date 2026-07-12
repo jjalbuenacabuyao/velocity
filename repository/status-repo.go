@@ -19,7 +19,7 @@ func GetStatusByID(ctx context.Context, id uuid.UUID) (models.Status, error) {
 }
 
 func GetStatusesByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Status, error) {
-	statuses, err := gorm.G[models.Status](database.DB).Where("workspace_id = ?", wID).Find(ctx)
+	statuses, err := gorm.G[models.Status](database.DB).Where("workspace_id = ?", wID).Order("\"order\" ASC").Find(ctx)
 	if err != nil {
 		return []models.Status{}, err
 	}

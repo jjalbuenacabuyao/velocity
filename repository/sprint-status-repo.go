@@ -19,7 +19,7 @@ func GetSprintStatusByID(ctx context.Context, id uuid.UUID) (models.SprintStatus
 }
 
 func GetSprintStatusesByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.SprintStatus, error) {
-	sprintStatuses, err := gorm.G[models.SprintStatus](database.DB).Where("workspace_id = ?", wID).Find(ctx)
+	sprintStatuses, err := gorm.G[models.SprintStatus](database.DB).Where("workspace_id = ?", wID).Order("\"order\" ASC").Find(ctx)
 	if err != nil {
 		return []models.SprintStatus{}, err
 	}

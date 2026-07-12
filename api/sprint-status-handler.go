@@ -31,6 +31,7 @@ func CreateSprintStatus(c *gin.Context) {
 	// fail Gin's required check. The range is validated manually below.
 	type CreateSprintStatusRequest struct {
 		Name             string `json:"name" binding:"required"`
+		Order            string `json:"order" binding:"required"`
 		SprintStatusType int    `json:"sprintStatusType"`
 		Color            string `json:"color" binding:"required"`
 	}
@@ -60,6 +61,7 @@ func CreateSprintStatus(c *gin.Context) {
 
 	model := models.SprintStatus{
 		Name:             req.Name,
+		Order:            req.Order,
 		SprintStatusType: models.SprintStatusType(req.SprintStatusType),
 		Color:            req.Color,
 	}
@@ -78,6 +80,7 @@ func CreateSprintStatus(c *gin.Context) {
 func UpdateSprintStatus(c *gin.Context) {
 	type UpdateSprintStatusRequest struct {
 		Name  string `json:"name"`
+		Order string `json:"order"`
 		Color string `json:"color"`
 	}
 
@@ -102,6 +105,9 @@ func UpdateSprintStatus(c *gin.Context) {
 	updates := map[string]any{}
 	if req.Name != "" {
 		updates["name"] = req.Name
+	}
+	if req.Order != "" {
+		updates["order"] = req.Order
 	}
 	if req.Color != "" {
 		updates["color"] = req.Color

@@ -121,9 +121,10 @@ func CreateWorkspace(c *gin.Context) {
 
 func defaultStatuses(createdByID uuid.UUID) []models.Status {
 	statuses := make([]models.Status, 0, len(models.AllStatusTypes))
-	for _, st := range models.AllStatusTypes {
+	for i, st := range models.AllStatusTypes {
 		s := models.Status{
 			Name:       st.String(),
+			Order:      strconv.Itoa(i + 1),
 			StatusType: st,
 		}
 		s.CreatedByID = createdByID
@@ -145,9 +146,10 @@ func defaultSprintStatuses(createdByID uuid.UUID) []models.SprintStatus {
 	}
 
 	sprintStatuses := make([]models.SprintStatus, 0, len(defaults))
-	for _, d := range defaults {
+	for i, d := range defaults {
 		ss := models.SprintStatus{
 			Name:             d.Name,
+			Order:            strconv.Itoa(i + 1),
 			SprintStatusType: d.SprintStatusType,
 			Color:            d.Color,
 		}

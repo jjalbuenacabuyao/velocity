@@ -167,13 +167,17 @@ func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode s
 		return "", err
 	}
 
+	// Keys are formatted as "<teamCode>-<n>", so strip the full "<teamCode>-"
+	// prefix before parsing — trimming only teamCode leaves "-n", which Atoi
+	// reads as a negative number and never advances maxSequence.
+	prefix := teamCode + "-"
 	maxSequence := 0
 	for _, issueKey := range issueKeys {
-		if !strings.HasPrefix(issueKey, teamCode) {
+		if !strings.HasPrefix(issueKey, prefix) {
 			continue
 		}
 
-		sequence, err := strconv.Atoi(strings.TrimPrefix(issueKey, teamCode))
+		sequence, err := strconv.Atoi(strings.TrimPrefix(issueKey, prefix))
 		if err != nil {
 			continue
 		}

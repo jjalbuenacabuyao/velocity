@@ -5,6 +5,7 @@ import "github.com/google/uuid"
 type SprintStatus struct {
 	Base
 	Name             string           `json:"name"`
+	Order            string           `json:"order"`
 	SprintStatusType SprintStatusType `json:"sprintStatusType"`
 	Color            string           `json:"color"`
 
