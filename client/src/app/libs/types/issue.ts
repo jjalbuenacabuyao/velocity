@@ -40,7 +40,12 @@ export type CreateIssueRequest = Omit<
 >;
 export type UpdateIssueRequest = Partial<CreateIssueRequest> & {
   order?: string;
+  storyPoints?: number | null;
+};
+
+// Dependencies are updated through the dedicated
+// `PATCH /issues/:id/dependencies` endpoint, not the generic issue update.
+export type UpdateIssueDependenciesRequest = {
   blockedByIssueIds?: string[];
   blockingIssueIds?: string[];
-  storyPoints?: number | null;
 };

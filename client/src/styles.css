@@ -119,6 +119,18 @@
   padding-inline: 0;
 }
 
+/* Issue sidebar property fields: each plain selection widget fills the
+   remaining row width (left-aligned value, full-width click target) and
+   drops the default outline-button chrome — the `dark:bg-input/30`
+   background in particular reads as a noticeable box against the sidebar.
+   Row-level hover (hover:bg-accent/50) provides the interaction feedback. */
+vel-issue-properties [data-slot='combobox-trigger'],
+vel-issue-properties hlm-date-picker button {
+  width: 100% !important;
+  min-width: 0;
+  background-color: transparent !important;
+}
+
 /* Renders a stored vel-editor value (`<div class="editor">…</div>`) as
    read-only content: keep the typography rules from editor.css but drop
    the input-box chrome (border/background/padding/min-height). */

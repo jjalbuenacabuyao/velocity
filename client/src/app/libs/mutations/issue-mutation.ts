@@ -1,6 +1,11 @@
 import { inject, Service } from '@angular/core';
 import { IssueRepo } from '../api/issue-repo';
-import { CreateIssueRequest, Issue, UpdateIssueRequest } from '../types';
+import {
+  CreateIssueRequest,
+  Issue,
+  UpdateIssueDependenciesRequest,
+  UpdateIssueRequest,
+} from '../types';
 import {
   mutationOptions,
   QueryClient,
@@ -18,6 +23,7 @@ export class IssueMutation {
   readonly keys = {
     create: ['issue', 'create'],
     update: ['issue', 'update'],
+    updateDependencies: ['issue', 'update-dependencies'],
     delete: ['issue', 'delete'],
   };
 
@@ -116,6 +122,41 @@ export class IssueMutation {
       onSettled: (_data, error) => {
         if (this.isAbortError(error)) return;
 
+        this.invalidateIssueQueries();
+      },
+    });
+  }
+
+  // Dependencies go through the dedicated dependencies endpoint. The optimistic
+  // patch updates the single-issue cache so `excludeIds` (self + already-linked)
+  // reflects the change immediately; the blocked-by/blocking list queries and
+  // the activity feed refresh on settle via the broad `['issue']` invalidation.
+  updateDependencies(workspaceId: string, issueId: string) {
+    return mutationOptions({
+      mutationKey: this.keys.updateDependencies,
+      mutationFn: (req: UpdateIssueDependenciesRequest) =>
+        this.issueRepo.updateIssueDependencies(workspaceId, issueId, req),
+      onMutate: async (req: UpdateIssueDependenciesRequest) => {
+        const queryKey = this.issueQuery.keys.issue(issueId);
+
+        await this.queryClient.cancelQueries({ queryKey });
+        const previousIssue = this.queryClient.getQueryData<Issue>(queryKey);
+
+        this.queryClient.setQueryData<Issue>(queryKey, (issue) =>
+          issue ? { ...issue, ...req } : issue,
+        );
+
+        return previousIssue;
+      },
+      onError: (_error, _req, previousIssue) => {
+        if (!previousIssue) return;
+
+        this.queryClient.setQueryData(
+          this.issueQuery.keys.issue(issueId),
+          previousIssue,
+        );
+      },
+      onSettled: () => {
         this.invalidateIssueQueries();
       },
     });

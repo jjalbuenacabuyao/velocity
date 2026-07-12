@@ -11,4 +11,5 @@ export enum ActivityField {
   Team = 9,
   Tags = 10,
   Created = 11,
+  Dependency = 12,
 }

@@ -20,7 +20,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { IssueMutation } from '../../../libs/mutations';
 import { IssueQuery, StatusQuery } from '../../../libs/queries';
-import { Issue, UpdateIssueRequest } from '../../../libs/types';
+import { Issue, UpdateIssueDependenciesRequest } from '../../../libs/types';
 import { colorTextMapping, statusIconMapping } from '../../../libs/utils';
 import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
 
@@ -79,8 +79,11 @@ export class IssueRelations {
     );
   }
 
-  readonly issueMutation = injectMutation(() => ({
-    ...this.issueMutationService.update(this.workspaceId()!, this.issueId()!),
+  readonly dependencyMutation = injectMutation(() => ({
+    ...this.issueMutationService.updateDependencies(
+      this.workspaceId()!,
+      this.issueId()!,
+    ),
   }));
 
   readonly blockedByQuery = injectQuery(() => ({
@@ -134,13 +137,13 @@ export class IssueRelations {
   }
 
   addBlockedBy(picked: Issue) {
-    this.updateIssue({
+    this.updateDependencies({
       blockedByIssueIds: [...this.issue().blockedByIssueIds, picked.id],
     });
   }
 
   removeBlockedBy(issueId: string) {
-    this.updateIssue({
+    this.updateDependencies({
       blockedByIssueIds: this.issue().blockedByIssueIds.filter(
         (id) => id !== issueId,
       ),
@@ -148,13 +151,13 @@ export class IssueRelations {
   }
 
   addBlocking(picked: Issue) {
-    this.updateIssue({
+    this.updateDependencies({
       blockingIssueIds: [...this.issue().blockingIssueIds, picked.id],
     });
   }
 
   removeBlocking(issueId: string) {
-    this.updateIssue({
+    this.updateDependencies({
       blockingIssueIds: this.issue().blockingIssueIds.filter(
         (id) => id !== issueId,
       ),
@@ -172,7 +175,7 @@ export class IssueRelations {
     ];
   }
 
-  private updateIssue(req: UpdateIssueRequest) {
-    this.issueMutation.mutate(req);
+  private updateDependencies(req: UpdateIssueDependenciesRequest) {
+    this.dependencyMutation.mutate(req);
   }
 }

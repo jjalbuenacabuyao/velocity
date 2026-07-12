@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom, Observable } from 'rxjs';
-import { CreateIssueRequest, Issue, UpdateIssueRequest } from '../types';
+import {
+  CreateIssueRequest,
+  Issue,
+  UpdateIssueDependenciesRequest,
+  UpdateIssueRequest,
+} from '../types';
 
 @Service()
 export class IssueRepo {
@@ -76,6 +81,21 @@ export class IssueRepo {
   ) {
     return abortableLastValueFrom(
       this.http.patch(`/api/workspaces/${workspaceId}/issues/${issueId}`, req),
+      signal,
+    );
+  }
+
+  updateIssueDependencies(
+    workspaceId: string,
+    issueId: string,
+    req: UpdateIssueDependenciesRequest,
+    signal?: AbortSignal,
+  ) {
+    return abortableLastValueFrom(
+      this.http.patch<Issue>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/dependencies`,
+        req,
+      ),
       signal,
     );
   }

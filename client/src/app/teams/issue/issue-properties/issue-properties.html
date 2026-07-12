@@ -7,6 +7,7 @@
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Status</span>
     <vel-status-selection
+      class="min-w-0 flex-1"
       [plain]="true"
       [statusId]="issue().statusId"
       (statusIdChanged)="updateIssue({ statusId: $event })"
@@ -16,6 +17,7 @@
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Priority</span>
     <vel-priority-level-selection
+      class="min-w-0 flex-1"
       [plain]="true"
       [priorityLevelId]="issue().priorityLevelId"
       (priorityLevelIdChanged)="updateIssue({ priorityLevelId: $event })"
@@ -25,6 +27,7 @@
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Assignee</span>
     <vel-assignee-selection
+      class="min-w-0 flex-1"
       [plain]="true"
       [assigneeId]="issue().assigneeId"
       (memberIdChanged)="updateIssue({ assigneeId: $event })"
@@ -34,6 +37,7 @@
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Story points</span>
     <vel-story-points-selection
+      class="min-w-0 flex-1"
       [plain]="true"
       [storyPoints]="issue().storyPoints"
       (storyPointsChanged)="updateIssue({ storyPoints: $event })"
@@ -43,6 +47,7 @@
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Start date</span>
     <vel-date-selection
+      class="min-w-0 flex-1"
       label="Start date"
       iconType="calendarPlus"
       placeholder="Set start date"
@@ -56,6 +61,7 @@
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Due date</span>
     <vel-date-selection
+      class="min-w-0 flex-1"
       label="Due date"
       iconType="calendarX"
       placeholder="Set due date"
@@ -69,6 +75,7 @@
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Project</span>
     <vel-project-selection
+      class="min-w-0 flex-1"
       [plain]="true"
       [projectId]="issue().projectId"
       (projectIdChanged)="updateIssue({ projectId: $event })"
@@ -78,6 +85,7 @@
   <div class="flex items-start gap-2 rounded-md px-2 py-1">
     <span class="w-20 shrink-0 pt-1 text-xs text-muted-foreground">Tags</span>
     <vel-tag-selection
+      class="min-w-0 flex-1"
       [plain]="true"
       [chips]="true"
       [tagIds]="issue().tagIds"
