@@ -94,7 +94,7 @@ func UpdateStatus(c *gin.Context) {
 		return
 	}
 
-	s, err := helpers.ValidateStatusExistence(c.Request.Context(), statusId)
+	s, err := helpers.ValidateStatusExist(c.Request.Context(), statusId)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -127,7 +127,7 @@ func DeleteStatus(c *gin.Context) {
 		return
 	}
 
-	s, err := helpers.ValidateStatusExistence(c.Request.Context(), statusId)
+	s, err := helpers.ValidateStatusExist(c.Request.Context(), statusId)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

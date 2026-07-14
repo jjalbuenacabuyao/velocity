@@ -94,8 +94,8 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.PriorityLevelPresent && !uuidPtrEqual(oldIssue.PriorityLevelID, ctx.NewPriorityLevelID) {
-		switch {
-		case ctx.NewPriorityLevelID == nil:
+		switch  ctx.NewPriorityLevelID{
+		case nil:
 			add(models.ActivityFieldPriorityLevel, "removed priority")
 		default:
 			add(models.ActivityFieldPriorityLevel, fmt.Sprintf("changed priority to %s", ctx.NewPriorityLevel.Name))
@@ -103,8 +103,8 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.ProjectPresent && !uuidPtrEqual(oldIssue.ProjectID, ctx.NewProjectID) {
-		switch {
-		case ctx.NewProjectID == nil:
+		switch  ctx.NewProjectID{
+		case nil:
 			add(models.ActivityFieldProject, "removed from project")
 		default:
 			add(models.ActivityFieldProject, fmt.Sprintf("moved to project %q", ctx.NewProject.Name))
@@ -112,8 +112,8 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.SprintPresent && !uuidPtrEqual(oldIssue.SprintID, ctx.NewSprintID) {
-		switch {
-		case ctx.NewSprintID == nil:
+		switch  ctx.NewSprintID{
+		case nil:
 			add(models.ActivityFieldSprint, "removed from sprint")
 		default:
 			add(models.ActivityFieldSprint, fmt.Sprintf("added to sprint %q", ctx.NewSprint.Title))
@@ -121,8 +121,8 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.StartDatePresent && !timePtrEqual(oldIssue.StartDate, ctx.NewStartDate) {
-		switch {
-		case ctx.NewStartDate == nil:
+		switch  ctx.NewStartDate{
+		case nil:
 			add(models.ActivityFieldStartDate, "removed start date")
 		default:
 			add(models.ActivityFieldStartDate, fmt.Sprintf("set start date to %s", ctx.NewStartDate.Format(activityDateFormat)))
@@ -130,8 +130,8 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.DueDatePresent && !timePtrEqual(oldIssue.DueDate, ctx.NewDueDate) {
-		switch {
-		case ctx.NewDueDate == nil:
+		switch  ctx.NewDueDate{
+		case nil:
 			add(models.ActivityFieldDueDate, "removed due date")
 		default:
 			add(models.ActivityFieldDueDate, fmt.Sprintf("set due date to %s", ctx.NewDueDate.Format(activityDateFormat)))

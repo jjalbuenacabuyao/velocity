@@ -8,7 +8,7 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func ValidateCommentExistence(c context.Context, id string) (models.Comment, error) {
+func ValidateCommentExist(c context.Context, id string) (models.Comment, error) {
 	commentID, err := uuid.Parse(id)
 	if err != nil {
 		return models.Comment{}, err

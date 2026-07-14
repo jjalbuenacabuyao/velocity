@@ -9,7 +9,7 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func ValidateIssueExistence(c context.Context, id string) (models.Issue, error) {
+func ValidateIssueExist(c context.Context, id string) (models.Issue, error) {
 	issueID, err := uuid.Parse(id)
 	if err != nil {
 		return models.Issue{}, err
@@ -23,7 +23,7 @@ func ValidateIssueExistence(c context.Context, id string) (models.Issue, error) 
 	return i, nil
 }
 
-func ValidateIssuesExistence(c context.Context, ids []string) ([]models.Issue, error) {
+func ValidateIssuesExist(c context.Context, ids []string) ([]models.Issue, error) {
 	uuids := make(uuid.UUIDs, 0, len(ids))
 
 	for _, i := range ids {

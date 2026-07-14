@@ -43,6 +43,24 @@ func CreateWorkspace(ctx context.Context, workspace models.Workspace) (models.Wo
 	return workspace, nil
 }
 
+func UpdateWorkspace(ctx context.Context, id uuid.UUID, updates map[string]any) (models.Workspace, error) {
+	result := database.DB.
+		WithContext(ctx).
+		Model(&models.Workspace{}).
+		Where("id = ?", id).
+		Updates(updates)
+
+	if result.Error != nil {
+		return models.Workspace{}, result.Error
+	}
+
+	if result.RowsAffected == 0 {
+		return models.Workspace{}, gorm.ErrRecordNotFound
+	}
+
+	return GetWorkspaceById(ctx, id)
+}
+
 // DeleteWorkspace soft-deletes a workspace together with all of its
 // workspace-scoped children, in a single transaction. The workspace and its
 // children all embed Base (soft-delete), so they drop out of every query once

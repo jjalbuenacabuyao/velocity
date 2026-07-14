@@ -96,7 +96,7 @@ func UpdateSprintStatus(c *gin.Context) {
 		return
 	}
 
-	s, err := helpers.ValidateSprintStatusExistence(c.Request.Context(), sprintStatusId)
+	s, err := helpers.ValidateSprintStatusExist(c.Request.Context(), sprintStatusId)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -129,7 +129,7 @@ func DeleteSprintStatus(c *gin.Context) {
 		return
 	}
 
-	s, err := helpers.ValidateSprintStatusExistence(c.Request.Context(), sprintStatusId)
+	s, err := helpers.ValidateSprintStatusExist(c.Request.Context(), sprintStatusId)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

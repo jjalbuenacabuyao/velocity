@@ -11,7 +11,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
-func ValidateWorkspaceExistence(c *gin.Context) (models.Workspace, error) {
+func ValidateWorkspaceExist(c *gin.Context) (models.Workspace, error) {
 	wID, err := utils.GetParamByKey(c, "workspaceID")
 	if err != nil {
 		return models.Workspace{}, err
@@ -26,7 +26,7 @@ func ValidateWorkspaceExistence(c *gin.Context) (models.Workspace, error) {
 }
 
 func ValidateWorkspaceMembership(c context.Context, wID uuid.UUID, userID string) (models.User, error) {
-	user, err := ValidateUserExistence(c, userID)
+	user, err := ValidateUserExist(c, userID)
 	if err != nil {
 		return models.User{}, err
 	}

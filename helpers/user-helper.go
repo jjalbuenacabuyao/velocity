@@ -8,16 +8,16 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func ValidateUserExistence(c context.Context, id string) (models.User, error) {
-  uID, err := uuid.Parse(id)
-  if err != nil {
-    return models.User{}, err
-  }
+func ValidateUserExist(c context.Context, id string) (models.User, error) {
+	uID, err := uuid.Parse(id)
+	if err != nil {
+		return models.User{}, err
+	}
 
-  u, err := repo.GetUserByID(c, uID)
-  if err != nil {
-    return models.User{}, err
-  }
+	u, err := repo.GetUserByID(c, uID)
+	if err != nil {
+		return models.User{}, err
+	}
 
-  return u, nil
+	return u, nil
 }

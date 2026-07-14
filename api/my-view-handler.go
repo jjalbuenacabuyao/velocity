@@ -166,7 +166,7 @@ func validateMyViewAccess(c *gin.Context) (models.View, bool) {
 		return models.View{}, false
 	}
 
-	v, err := helpers.ValidateViewExistence(c.Request.Context(), viewId)
+	v, err := helpers.ValidateViewExist(c.Request.Context(), viewId)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "View not found"})
 		return models.View{}, false

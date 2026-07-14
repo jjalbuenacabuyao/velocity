@@ -90,7 +90,7 @@ func UpdatePriorityLevel(c *gin.Context) {
 		return
 	}
 
-	pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), plID)
+	pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), plID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -127,7 +127,7 @@ func DeletePriorityLevel(c *gin.Context) {
 		return
 	}
 
-	pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), plID)
+	pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), plID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

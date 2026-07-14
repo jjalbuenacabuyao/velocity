@@ -8,7 +8,7 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func ValidateTagExistence(c context.Context, id string) (models.Tag, error) {
+func ValidateTagExist(c context.Context, id string) (models.Tag, error) {
 	tagID, err := uuid.Parse(id)
 	if err != nil {
 		return models.Tag{}, err

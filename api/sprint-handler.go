@@ -37,13 +37,13 @@ func sprintVisibleToAll(ctx context.Context, s models.Sprint) bool {
 }
 
 func GetSprintsByTeamID(c *gin.Context) {
-	w, err := helpers.ValidateWorkspaceExistence(c)
+	w, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
 	}
 
-	team, err := helpers.ValidateTeamExistence(c.Request.Context(), c.Param("teamId"))
+	team, err := helpers.ValidateTeamExist(c.Request.Context(), c.Param("teamId"))
 	if err != nil || team.WorkspaceID != w.ID {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -80,13 +80,13 @@ func CreateSprint(c *gin.Context) {
 		return
 	}
 
-	w, err := helpers.ValidateWorkspaceExistence(c)
+	w, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return
 	}
 
-	team, err := helpers.ValidateTeamExistence(c.Request.Context(), c.Param("teamId"))
+	team, err := helpers.ValidateTeamExist(c.Request.Context(), c.Param("teamId"))
 	if err != nil || team.WorkspaceID != w.ID {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -135,7 +135,7 @@ func CreateSprint(c *gin.Context) {
 	// workspace) if provided, otherwise default to the workspace's first Draft
 	// status so new sprints start private to their creator.
 	if req.SprintStatusID != nil && *req.SprintStatusID != "" {
-		ss, err := helpers.ValidateSprintStatusExistence(c.Request.Context(), *req.SprintStatusID)
+		ss, err := helpers.ValidateSprintStatusExist(c.Request.Context(), *req.SprintStatusID)
 		if err != nil || ss.WorkspaceID != w.ID {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -235,7 +235,7 @@ func UpdateSprint(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
-		ss, err := helpers.ValidateSprintStatusExistence(c.Request.Context(), sprintStatusIdStr)
+		ss, err := helpers.ValidateSprintStatusExist(c.Request.Context(), sprintStatusIdStr)
 		if err != nil || ss.WorkspaceID != s.WorkspaceID {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -291,13 +291,13 @@ func validateSprintOwnership(c *gin.Context) (models.Sprint, bool) {
 		return models.Sprint{}, false
 	}
 
-	s, err := helpers.ValidateSprintExistence(c.Request.Context(), sprintId)
+	s, err := helpers.ValidateSprintExist(c.Request.Context(), sprintId)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Sprint not found"})
 		return models.Sprint{}, false
 	}
 
-	w, err := helpers.ValidateWorkspaceExistence(c)
+	w, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return models.Sprint{}, false

@@ -159,13 +159,13 @@ func validateTeamInWorkspace(c *gin.Context) (models.Team, bool) {
 		return models.Team{}, false
 	}
 
-	t, err := helpers.ValidateTeamExistence(c.Request.Context(), teamId)
+	t, err := helpers.ValidateTeamExist(c.Request.Context(), teamId)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
 		return models.Team{}, false
 	}
 
-	w, err := helpers.ValidateWorkspaceExistence(c)
+	w, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return models.Team{}, false
@@ -186,13 +186,13 @@ func validateViewAccess(c *gin.Context) (models.View, models.User, bool) {
 		return models.View{}, models.User{}, false
 	}
 
-	v, err := helpers.ValidateViewExistence(c.Request.Context(), viewId)
+	v, err := helpers.ValidateViewExist(c.Request.Context(), viewId)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "View not found"})
 		return models.View{}, models.User{}, false
 	}
 
-	w, err := helpers.ValidateWorkspaceExistence(c)
+	w, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 		return models.View{}, models.User{}, false

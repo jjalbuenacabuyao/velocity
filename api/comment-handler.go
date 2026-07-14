@@ -20,7 +20,7 @@ func GetIssueComments(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -63,7 +63,7 @@ func CreateComment(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -99,7 +99,7 @@ func CreateComment(c *gin.Context) {
 
 	var parentCommentID *uuid.UUID
 	if req.ParentCommentID != nil {
-		parent, err := helpers.ValidateCommentExistence(c.Request.Context(), *req.ParentCommentID)
+		parent, err := helpers.ValidateCommentExist(c.Request.Context(), *req.ParentCommentID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -148,7 +148,7 @@ func UpdateComment(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -170,7 +170,7 @@ func UpdateComment(c *gin.Context) {
 		return
 	}
 
-	comment, err := helpers.ValidateCommentExistence(c.Request.Context(), c.Param("commentId"))
+	comment, err := helpers.ValidateCommentExist(c.Request.Context(), c.Param("commentId"))
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Comment not found"})
 		return
@@ -219,7 +219,7 @@ func DeleteComment(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -241,7 +241,7 @@ func DeleteComment(c *gin.Context) {
 		return
 	}
 
-	comment, err := helpers.ValidateCommentExistence(c.Request.Context(), c.Param("commentId"))
+	comment, err := helpers.ValidateCommentExist(c.Request.Context(), c.Param("commentId"))
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Comment not found"})
 		return

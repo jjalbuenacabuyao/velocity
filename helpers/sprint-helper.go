@@ -8,7 +8,7 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func ValidateSprintExistence(c context.Context, id string) (models.Sprint, error) {
+func ValidateSprintExist(c context.Context, id string) (models.Sprint, error) {
 	sprintID, err := uuid.Parse(id)
 	if err != nil {
 		return models.Sprint{}, err

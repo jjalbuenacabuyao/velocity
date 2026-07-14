@@ -17,7 +17,7 @@ import (
 )
 
 func GetBlockedByIssues(c *gin.Context) {
-	i, err := helpers.ValidateIssueExistence(c.Request.Context(), c.Param("issueId"))
+	i, err := helpers.ValidateIssueExist(c.Request.Context(), c.Param("issueId"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -33,7 +33,7 @@ func GetBlockedByIssues(c *gin.Context) {
 }
 
 func GetBlockingIssues(c *gin.Context) {
-	i, err := helpers.ValidateIssueExistence(c.Request.Context(), c.Param("issueId"))
+	i, err := helpers.ValidateIssueExist(c.Request.Context(), c.Param("issueId"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -60,7 +60,7 @@ func UpdateIssueDependencies(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -169,7 +169,7 @@ func UpdateIssueDependencies(c *gin.Context) {
 // issues. An empty id list is valid and clears the relation. On failure it
 // returns an error so the caller can respond with 400.
 func resolveIssueLinks(c *gin.Context, issue models.Issue, ids []string, opposite []uuid.UUID) ([]models.Issue, error) {
-	i, err := helpers.ValidateIssuesExistence(c.Request.Context(), ids)
+	i, err := helpers.ValidateIssuesExist(c.Request.Context(), ids)
 	if err != nil {
 		return nil, err
 	}

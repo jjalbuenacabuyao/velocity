@@ -8,7 +8,7 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func ValidateViewExistence(c context.Context, id string) (models.View, error) {
+func ValidateViewExist(c context.Context, id string) (models.View, error) {
 	viewID, err := uuid.Parse(id)
 	if err != nil {
 		return models.View{}, err

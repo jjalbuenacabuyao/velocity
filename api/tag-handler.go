@@ -84,7 +84,7 @@ func UpdateTag(c *gin.Context) {
 		return
 	}
 
-	t, err := helpers.ValidateTagExistence(c.Request.Context(), tagId)
+	t, err := helpers.ValidateTagExist(c.Request.Context(), tagId)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -114,7 +114,7 @@ func DeleteTag(c *gin.Context) {
 		return
 	}
 
-	t, err := helpers.ValidateTagExistence(c.Request.Context(), tagId)
+	t, err := helpers.ValidateTagExist(c.Request.Context(), tagId)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return

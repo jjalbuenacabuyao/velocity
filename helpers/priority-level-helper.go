@@ -8,16 +8,16 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func ValidatePriorityLevelExistence(c context.Context, id string) (models.PriorityLevel, error) {
-  priorityID, err := uuid.Parse(id)
+func ValidatePriorityLevelExist(c context.Context, id string) (models.PriorityLevel, error) {
+	priorityID, err := uuid.Parse(id)
 	if err != nil {
 		return models.PriorityLevel{}, err
 	}
 
-  pl, err := repo.GetPriorityLevelByID(c, priorityID)
+	pl, err := repo.GetPriorityLevelByID(c, priorityID)
 	if err != nil {
 		return models.PriorityLevel{}, err
 	}
 
-  return pl, nil
+	return pl, nil
 }

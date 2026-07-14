@@ -84,6 +84,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 
 	workspace := rg.Group("/:workspaceID", middleware.WorkspaceMember())
 	workspace.GET("", api.GetWorkspaceByID)
+	workspace.PATCH("", middleware.WorkspaceAdmin(), api.UpdateWorkspace)
 	workspace.DELETE("", middleware.WorkspaceAdmin(), api.DeleteWorkspace)
 
 	workspace.GET("/teams/:teamId/issues", api.GetIssuesByTeamID)
@@ -124,19 +125,19 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.PATCH("/notifications/read-all", api.MarkAllNotificationsRead)
 
 	workspace.GET("/priority-levels", api.GetPriorityLevelsByWorkspaceID)
-	workspace.POST("/priority-levels", api.CreatePriorityLevel)
-	workspace.PATCH("/priority-levels/:priorityId", api.UpdatePriorityLevel)
-	workspace.DELETE("/priority-levels/:priorityId", api.DeletePriorityLevel)
+	workspace.POST("/priority-levels", middleware.WorkspaceAdmin(), api.CreatePriorityLevel)
+	workspace.PATCH("/priority-levels/:priorityId", middleware.WorkspaceAdmin(), api.UpdatePriorityLevel)
+	workspace.DELETE("/priority-levels/:priorityId", middleware.WorkspaceAdmin(), api.DeletePriorityLevel)
 
 	workspace.GET("/statuses", api.GetStatusesByWorkspaceID)
-	workspace.POST("/statuses", api.CreateStatus)
-	workspace.PATCH("/statuses/:statusId", api.UpdateStatus)
-	workspace.DELETE("/statuses/:statusId", api.DeleteStatus)
+	workspace.POST("/statuses", middleware.WorkspaceAdmin(), api.CreateStatus)
+	workspace.PATCH("/statuses/:statusId", middleware.WorkspaceAdmin(), api.UpdateStatus)
+	workspace.DELETE("/statuses/:statusId", middleware.WorkspaceAdmin(), api.DeleteStatus)
 
 	workspace.GET("/sprint-statuses", api.GetSprintStatusesByWorkspaceID)
-	workspace.POST("/sprint-statuses", api.CreateSprintStatus)
-	workspace.PATCH("/sprint-statuses/:sprintStatusId", api.UpdateSprintStatus)
-	workspace.DELETE("/sprint-statuses/:sprintStatusId", api.DeleteSprintStatus)
+	workspace.POST("/sprint-statuses", middleware.WorkspaceAdmin(), api.CreateSprintStatus)
+	workspace.PATCH("/sprint-statuses/:sprintStatusId", middleware.WorkspaceAdmin(), api.UpdateSprintStatus)
+	workspace.DELETE("/sprint-statuses/:sprintStatusId", middleware.WorkspaceAdmin(), api.DeleteSprintStatus)
 
 	workspace.GET("/members", api.GetWorkspaceMembers)
 	workspace.POST("/members", middleware.WorkspaceAdmin(), api.AddWorkspaceMember)
@@ -154,9 +155,9 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.DELETE("/teams/:teamId/sprints/:sprintId", api.DeleteSprint)
 
 	workspace.GET("/tags", api.GetTagsByWorkspaceID)
-	workspace.POST("/tags", api.CreateTag)
-	workspace.PATCH("/tags/:tagId", api.UpdateTag)
-	workspace.DELETE("/tags/:tagId", api.DeleteTag)
+	workspace.POST("/tags", middleware.WorkspaceAdmin(), api.CreateTag)
+	workspace.PATCH("/tags/:tagId", middleware.WorkspaceAdmin(), api.UpdateTag)
+	workspace.DELETE("/tags/:tagId", middleware.WorkspaceAdmin(), api.DeleteTag)
 
 	workspace.GET("/teams", api.GetTeamsByWorkspaceID)
 	workspace.POST("/teams", api.Createteam)

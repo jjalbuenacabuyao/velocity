@@ -50,7 +50,7 @@ func GetIssueByID(c *gin.Context) {
 
 func GetIssuesByTeamID(c *gin.Context) {
 	id := c.Param("teamId")
-	t, err := helpers.ValidateTeamExistence(c.Request.Context(), id)
+	t, err := helpers.ValidateTeamExist(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -100,7 +100,7 @@ func GetSubIssues(c *gin.Context) {
 		return
 	}
 
-	i, err := helpers.ValidateIssueExistence(c.Request.Context(), id)
+	i, err := helpers.ValidateIssueExist(c.Request.Context(), id)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -116,7 +116,7 @@ func GetSubIssues(c *gin.Context) {
 }
 
 func SearchWorkspaceIssues(c *gin.Context) {
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -153,13 +153,13 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
-	status, err := helpers.ValidateStatusExistence(c.Request.Context(), req.StatusID)
+	status, err := helpers.ValidateStatusExist(c.Request.Context(), req.StatusID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -189,7 +189,7 @@ func CreateIssue(c *gin.Context) {
 
 	var priorityLevelID *uuid.UUID
 	if req.PriorityLevelID != nil {
-		pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), *req.PriorityLevelID)
+		pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), *req.PriorityLevelID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -199,7 +199,7 @@ func CreateIssue(c *gin.Context) {
 
 	var projectID *uuid.UUID
 	if req.ProjectID != nil {
-		p, err := helpers.ValidateProjectExistence(c.Request.Context(), *req.ProjectID)
+		p, err := helpers.ValidateProjectExist(c.Request.Context(), *req.ProjectID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -209,7 +209,7 @@ func CreateIssue(c *gin.Context) {
 
 	var parentIssueID *uuid.UUID
 	if req.ParentIssueID != nil {
-		parentIssue, err := helpers.ValidateIssueExistence(c.Request.Context(), *req.ParentIssueID)
+		parentIssue, err := helpers.ValidateIssueExist(c.Request.Context(), *req.ParentIssueID)
 		if err != nil || parentIssue.WorkspaceID != workspace.ID {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -223,7 +223,7 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
-	team, err := helpers.ValidateTeamExistence(c.Request.Context(), req.TeamID)
+	team, err := helpers.ValidateTeamExist(c.Request.Context(), req.TeamID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -294,7 +294,7 @@ func UpdateIssue(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -415,7 +415,7 @@ func UpdateIssue(c *gin.Context) {
 
 		activityCtx.PriorityLevelPresent = true
 		if priorityLevelID != nil {
-			pl, err := helpers.ValidatePriorityLevelExistence(c.Request.Context(), priorityLevelID.String())
+			pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), priorityLevelID.String())
 			if err != nil || pl.WorkspaceID != issue.WorkspaceID {
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 				return
@@ -436,7 +436,7 @@ func UpdateIssue(c *gin.Context) {
 
 		activityCtx.ProjectPresent = true
 		if projectID != nil {
-			p, err := helpers.ValidateProjectExistence(c.Request.Context(), projectID.String())
+			p, err := helpers.ValidateProjectExist(c.Request.Context(), projectID.String())
 			if err != nil || p.WorkspaceID != issue.WorkspaceID {
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 				return
@@ -457,7 +457,7 @@ func UpdateIssue(c *gin.Context) {
 
 		activityCtx.SprintPresent = true
 		if sprintID != nil {
-			s, err := helpers.ValidateSprintExistence(c.Request.Context(), sprintID.String())
+			s, err := helpers.ValidateSprintExist(c.Request.Context(), sprintID.String())
 			if err != nil || s.WorkspaceID != issue.WorkspaceID {
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 				return
@@ -485,7 +485,7 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 
-		status, err := helpers.ValidateStatusExistence(c.Request.Context(), statusID.String())
+		status, err := helpers.ValidateStatusExist(c.Request.Context(), statusID.String())
 		if err != nil || status.WorkspaceID != issue.WorkspaceID {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -502,7 +502,7 @@ func UpdateIssue(c *gin.Context) {
 			return
 		}
 
-		team, err := helpers.ValidateTeamExistence(c.Request.Context(), teamID.String())
+		team, err := helpers.ValidateTeamExist(c.Request.Context(), teamID.String())
 		if err != nil || team.WorkspaceID != issue.WorkspaceID {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -606,7 +606,7 @@ func DeleteIssue(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExistence(c)
+	workspace, err := helpers.ValidateWorkspaceExist(c)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -777,7 +777,7 @@ func SubscribeToIssue(c *gin.Context) {
 		return
 	}
 
-	if _, err := helpers.ValidateIssueExistence(c.Request.Context(), issueID.String()); err != nil {
+	if _, err := helpers.ValidateIssueExist(c.Request.Context(), issueID.String()); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
@@ -803,7 +803,7 @@ func UnsubscribeFromIssue(c *gin.Context) {
 		return
 	}
 
-	issue, err := helpers.ValidateIssueExistence(c.Request.Context(), issueID.String())
+	issue, err := helpers.ValidateIssueExist(c.Request.Context(), issueID.String())
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
