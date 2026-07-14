@@ -27,6 +27,7 @@ export class IssueQuery {
       queryKey: this.keys.issue(issueId),
       queryFn: () => this.issueRepo.getIssueById(workspaceId, issueId),
       retry: retryExceptClientErrors,
+      staleTime: STALE_TIME,
     });
   }
 

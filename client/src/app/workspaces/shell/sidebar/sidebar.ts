@@ -24,7 +24,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
 import { CurrentUserQuery, UserQuery } from '../../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Team, Workspace } from '../../../libs/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamDialog } from '../../new-team-dialog/new-team-dialog';
@@ -69,6 +69,7 @@ import { supabase } from '../../../libs/auth';
 export class Sidebar {
   private currentUserQuery = inject(CurrentUserQuery);
   private userQuery = inject(UserQuery);
+  private router = inject(Router);
 
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
@@ -161,6 +162,7 @@ export class Sidebar {
   ];
 
   async logout() {
-    await supabase.auth.signOut()
+    await supabase.auth.signOut();
+    await this.router.navigate(['/login']);
   }
 }

@@ -8,6 +8,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -67,29 +68,29 @@ export class StatusSelection implements FormValueControl<string> {
   readonly value = model<string>(''); // for signal form
   readonly statusIdChanged = output<string>();
 
-  private emitStatusId = effect(() => {
-    const selectedStatus = this.selectedStatus();
-    if (!selectedStatus) return;
-    this.value.update(() => selectedStatus.id);
-    this.statusIdChanged.emit(selectedStatus.id);
-  });
-
   private setDefaultStatus = effect(() => {
     const statuses = this.orderedStatuses();
     const statusId = this.statusId();
 
     if (!statuses) return;
 
-    if (statusId) {
-      const status = statuses.find((s) => s.id === statusId) ?? null;
-      this.selectedStatus.set(status);
-      this.value.update(() => status!.id);
-    } else if (statuses.length) {
-      const firstStatus = statuses[0];
-      this.selectedStatus.set(firstStatus);
-      this.value.update(() => firstStatus.id);
-    }
+    const status = statusId
+      ? (statuses.find((s) => s.id === statusId) ?? null)
+      : (statuses[0] ?? null);
+
+    if (!status || untracked(this.selectedStatus)?.id === status.id) return;
+
+    this.selectedStatus.set(status);
+    this.value.set(status.id);
   });
+
+  selectStatus(status: Status | null | undefined) {
+    if (!status) return;
+
+    this.selectedStatus.set(status);
+    this.value.set(status.id);
+    this.statusIdChanged.emit(status.id);
+  }
 
   getIcon(statusType: StatusType) {
     return statusIconMapping[statusType] ?? lucideCircleDashed;
