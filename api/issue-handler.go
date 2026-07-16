@@ -259,7 +259,7 @@ func CreateIssue(c *gin.Context) {
 	}
 	issueModel.CreatedByID = currentUser.ID
 
-	issue, err := repo.CreateIssue(c.Request.Context(), issueModel)
+	issue, updatedAncestors, err := repo.CreateIssue(c.Request.Context(), issueModel)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -283,6 +283,7 @@ func CreateIssue(c *gin.Context) {
 	}
 
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:created", issue)
+	publishUpdatedIssues(workspace.ID, updatedAncestors)
 
 	c.JSON(http.StatusCreated, issue)
 }
@@ -478,6 +479,15 @@ func UpdateIssue(c *gin.Context) {
 		updates["story_points"] = storyPoints
 	}
 
+	if raw, ok := req["donePercentage"]; ok {
+		donePercentage, err := parseDonePercentageJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		updates["done_percentage"] = donePercentage
+	}
+
 	if raw, ok := req["statusId"]; ok {
 		statusID, err := parseRequiredUUIDJSON(raw)
 		if err != nil {
@@ -535,8 +545,12 @@ func UpdateIssue(c *gin.Context) {
 
 	activities := helpers.BuildIssueActivities(issue, activityCtx, currentUser.ID)
 
-	updatedIssue, err := repo.UpdateIssue(c.Request.Context(), issueID, updates)
+	updatedIssue, updatedAncestors, err := repo.UpdateIssue(c.Request.Context(), issueID, updates)
 	if err != nil {
+		if errors.Is(err, repo.ErrIssueHasSubIssues) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Done percentage is calculated from sub-issues"})
+			return
+		}
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 			return
@@ -569,6 +583,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:updated", updatedIssue)
+	publishUpdatedIssues(workspace.ID, updatedAncestors)
 
 	c.JSON(http.StatusOK, updatedIssue)
 }
@@ -628,7 +643,8 @@ func DeleteIssue(c *gin.Context) {
 		return
 	}
 
-	if err := repo.DeleteIssue(c.Request.Context(), issue); err != nil {
+	updatedAncestors, err := repo.DeleteIssue(c.Request.Context(), issue)
+	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 			return
@@ -639,6 +655,7 @@ func DeleteIssue(c *gin.Context) {
 	}
 
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:deleted", issue)
+	publishUpdatedIssues(workspace.ID, updatedAncestors)
 
 	c.Status(http.StatusNoContent)
 }
@@ -707,6 +724,37 @@ func parseOptionalIntJSON(raw json.RawMessage) (*int, error) {
 	}
 
 	return &value, nil
+}
+
+func parseRequiredIntJSON(raw json.RawMessage) (int, error) {
+	if isJSONNull(raw) {
+		return 0, errors.New("field cannot be null")
+	}
+
+	var value int
+	if err := json.Unmarshal(raw, &value); err != nil {
+		return 0, err
+	}
+
+	return value, nil
+}
+
+func parseDonePercentageJSON(raw json.RawMessage) (int, error) {
+	value, err := parseRequiredIntJSON(raw)
+	if err != nil {
+		return 0, err
+	}
+	if value < 0 || value > 100 {
+		return 0, errors.New("done percentage must be between 0 and 100")
+	}
+
+	return value, nil
+}
+
+func publishUpdatedIssues(workspaceID uuid.UUID, issues []models.Issue) {
+	for _, issue := range issues {
+		realtime.DefaultHub.PublishToWorkspace(workspaceID, "issue:updated", issue)
+	}
 }
 
 func parseOptionalDateJSON(raw json.RawMessage) (any, error) {

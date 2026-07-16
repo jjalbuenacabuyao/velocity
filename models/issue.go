@@ -8,13 +8,14 @@ import (
 
 type Issue struct {
 	Base
-	Title       string     `json:"title"`
-	Description string     `json:"description"`
-	IssueKey    string     `gorm:"not null;uniqueIndex:idx_issues_workspace_issue_key" json:"issueKey"`
-	StartDate   *time.Time `json:"startDate"`
-	DueDate     *time.Time `json:"dueDate"`
-	StoryPoints *int       `json:"storyPoints"`
-	Order       string     `json:"order"`
+	Title          string     `json:"title"`
+	Description    string     `json:"description"`
+	IssueKey       string     `gorm:"not null;uniqueIndex:idx_issues_workspace_issue_key" json:"issueKey"`
+	StartDate      *time.Time `json:"startDate"`
+	DueDate        *time.Time `json:"dueDate"`
+	StoryPoints    *int       `json:"storyPoints"`
+	DonePercentage int        `gorm:"not null;default:0;check:done_percentage >= 0 AND done_percentage <= 100" json:"donePercentage"`
+	Order          string     `json:"order"`
 
 	ParentIssueID *uuid.UUID  `gorm:"type:uuid" json:"parentIssueId"`
 	ParentIssue   *Issue      `gorm:"foreignKey:ParentIssueID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`

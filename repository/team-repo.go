@@ -61,3 +61,25 @@ func CreateTeam(ctx context.Context, t models.Team) (models.Team, error) {
 
 	return t, nil
 }
+
+func UpdateTeam(ctx context.Context, teamID uuid.UUID, updates map[string]any) (models.Team, error) {
+	result := database.DB.
+		WithContext(ctx).
+		Model(&models.Team{}).
+		Where("id = ?", teamID).
+		Updates(updates)
+
+	if result.Error != nil {
+		return models.Team{}, result.Error
+	}
+	if result.RowsAffected == 0 {
+		return models.Team{}, gorm.ErrRecordNotFound
+	}
+
+	t, err := GetTeamByID(ctx, teamID)
+	if err != nil {
+		return models.Team{}, err
+	}
+
+	return t, nil
+}

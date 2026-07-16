@@ -45,6 +45,23 @@ func GetProjectsByTeamID(c *gin.Context) {
 	c.JSON(http.StatusOK, p)
 }
 
+func GetProjectsWithDoneAndIssueCountByTeamID(c *gin.Context) {
+	id := c.Param("teamId")
+	t, err := helpers.ValidateTeamExist(c.Request.Context(), id)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	p, err := repo.GetProjectsWithDoneAndIssueCountByTeamID(c.Request.Context(), t.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, p)
+}
+
 func CreateProject(c *gin.Context) {
 	type CreateProjectRequest struct {
 		Name            string   `json:"name" binding:"required"`

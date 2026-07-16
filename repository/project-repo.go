@@ -2,10 +2,12 @@ package repo
 
 import (
 	"context"
+	"math"
 
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/models"
+	viewmodels "github.com/jjalbuenacabuyao/velocity/view-models"
 	"gorm.io/gorm"
 )
 
@@ -42,6 +44,53 @@ func GetProjectsByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Projec
 	}
 
 	return projects, nil
+}
+
+func GetProjectsWithDoneAndIssueCountByTeamID(ctx context.Context, teamID uuid.UUID) ([]viewmodels.ProjectWithDoneAndIssueCount, error) {
+	var projects []viewmodels.ProjectWithDoneAndIssueCount
+
+	// Counts every issue of the project, not just the requesting team's, so a
+	// shared project reads the same everywhere it appears.
+	const projectIssueCountsSelect = `projects.*,
+	(SELECT COUNT(*)
+	   FROM issues
+	  WHERE issues.project_id = projects.id
+	    AND issues.deleted_at IS NULL) AS issue_count,
+	(SELECT COUNT(*)
+	   FROM issues
+	   JOIN statuses ON statuses.id = issues.status_id
+	    AND statuses.deleted_at IS NULL
+	  WHERE issues.project_id = projects.id
+	    AND issues.deleted_at IS NULL
+	    AND statuses.status_type = ?) AS done_issue_count`
+
+	err := database.DB.WithContext(ctx).
+		Model(&models.Project{}).
+		Select(projectIssueCountsSelect, models.StatusTypeDone).
+		Joins("JOIN project_team ON project_team.project_id = projects.id").
+		Where("project_team.team_id = ?", teamID).
+		Find(&projects).Error
+
+	if err != nil {
+		return []viewmodels.ProjectWithDoneAndIssueCount{}, err
+	}
+
+	for i := range projects {
+		projects[i].DonePercentage = donePercentage(
+			projects[i].DoneIssueCount,
+			projects[i].IssueCount,
+		)
+	}
+
+	return projects, nil
+}
+
+func donePercentage(done int, total int) int {
+	if total <= 0 {
+		return 0
+	}
+
+	return int(math.Round(float64(done) / float64(total) * 100))
 }
 
 func CreateProject(ctx context.Context, p models.Project) (models.Project, error) {
