@@ -10,6 +10,14 @@ export type Project = Base & {
   teams?: Team[];
 };
 
+// The team-projects endpoint returns each project with the progress of its
+// issues, counted across every team the project belongs to.
+export type TeamProject = Project & {
+  issueCount: number;
+  doneIssueCount: number;
+  donePercentage: number;
+};
+
 export type CreateProjectRequest = Pick<Project, 'name' | 'description'> &
   Partial<Pick<Project, 'targetDate' | 'priorityLevelId'>> & {
     teamIds?: string[];

@@ -21,7 +21,7 @@ import { colorMapping } from '../../../utils';
 export class TagPicker {
   readonly tags = input<Tag[]>([]);
   readonly selected = input<Tag[]>([]);
-  readonly align = input<'start' | 'end'>('start');
+  readonly align = input<'start' | 'end'>('end');
   readonly triggerClass = input<ClassValue>('');
   readonly variant = input<'outline' | 'ghost'>('ghost');
   readonly iconOnly = input(false);

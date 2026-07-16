@@ -11,15 +11,16 @@ import {
   lucideCalendarRange,
   lucideChevronRight,
   lucideChevronsUpDown,
-  lucideCommand,
-  lucideEllipsis,
+  lucideHouse,
   lucideLayers2,
   lucideOrbit,
   lucidePlus,
   lucideSettings,
   lucideUsers,
 } from '@ng-icons/lucide';
+import { matWorkspacesOutline } from '@ng-icons/material-icons/outline';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
 import { CurrentUserQuery, UserQuery } from '../../../libs/queries';
@@ -40,6 +41,7 @@ import { supabase } from '../../../libs/auth';
   imports: [
     HlmSidebarImports,
     NgIcon,
+    HlmComboboxImports,
     HlmDropdownMenuImports,
     Fab,
     RouterLink,
@@ -55,13 +57,11 @@ import { supabase } from '../../../libs/auth';
   styleUrl: './sidebar.css',
   providers: [
     provideIcons({
-      lucideCommand,
       lucideChevronsUpDown,
       lucidePlus,
       lucideChevronRight,
       lucideLayers2,
       lucideBox,
-      lucideEllipsis,
     }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +74,26 @@ export class Sidebar {
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
   readonly teamsLoading = input<boolean>(false);
+
+  protected readonly workspaceIcon = matWorkspacesOutline;
+
+  // Without this the combobox falls back to JSON.stringify-ing the workspace,
+  // so searching would match ids and timestamps rather than the name.
+  protected readonly workspaceName = (workspace: Workspace) => workspace.name;
+
+  // The selected workspace comes from the shell while the list comes from
+  // getMyWorkspaces, so they are never the same object — compare by id instead
+  // of the default identity check.
+  protected readonly isSameWorkspace = (
+    a: Workspace,
+    b: Workspace | null | undefined,
+  ) => a?.id === b?.id;
+
+  protected goToWorkspace(workspace: Workspace | null | undefined) {
+    if (!workspace || workspace.id === this.workspace().id) return;
+
+    this.router.navigate(['/workspaces', workspace.id]);
+  }
 
   protected readonly skeletonRows = [0, 1, 2];
 
@@ -133,6 +153,8 @@ export class Sidebar {
       : []),
   ]);
 
+  protected readonly homeIcon = lucideHouse;
+
   readonly teamLinks = [
     {
       label: 'Issues',
@@ -148,16 +170,6 @@ export class Sidebar {
       label: 'Sprint Planning',
       path: 'sprint-planning',
       icon: lucideCalendarRange,
-    },
-    {
-      label: 'Projects',
-      path: 'projects',
-      icon: lucideBox,
-    },
-    {
-      label: 'Members',
-      path: 'members',
-      icon: lucideUsers,
     },
   ];
 

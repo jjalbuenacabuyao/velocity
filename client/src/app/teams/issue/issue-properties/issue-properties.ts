@@ -10,6 +10,7 @@ import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { ProjectSelection } from '../../../libs/ui/project-selection/project-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
 import { StoryPointsSelection } from '../../../libs/ui/story-points-selection/story-points-selection';
+import { DonePercentageInput } from '../../../libs/ui/done-percentage-input/done-percentage-input';
 
 @Component({
   selector: 'vel-issue-properties',
@@ -21,6 +22,7 @@ import { StoryPointsSelection } from '../../../libs/ui/story-points-selection/st
     ProjectSelection,
     TagSelection,
     StoryPointsSelection,
+    DonePercentageInput,
   ],
   templateUrl: './issue-properties.html',
   styleUrl: './issue-properties.css',

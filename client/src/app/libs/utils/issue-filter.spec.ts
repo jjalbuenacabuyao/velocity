@@ -32,9 +32,13 @@ function createIssue(overrides: Partial<Issue> = {}): Issue {
     statusId: 'status-1',
     teamId: 'team-1',
     workspaceId: 'workspace-1',
+    storyPoints: null,
+    donePercentage: 0,
     tagIds: [],
     parentIssueId: null,
     subIssueIds: [],
+    blockedByIssueIds: [],
+    blockingIssueIds: [],
     ...overrides,
   };
 }

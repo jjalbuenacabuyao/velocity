@@ -8,3 +8,4 @@ export type Team = Base & {
 };
 
 export type CreateTeamRequest = Pick<Team, 'name' | 'teamCode' | 'description'>;
+export type UpdateTeamRequest = Partial<Pick<Team, 'name' | 'description'>>;

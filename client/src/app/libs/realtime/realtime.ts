@@ -174,6 +174,12 @@ export class Realtime {
       if (old.some((i) => i.id === issue.id)) {
         return old.map((i) => (i.id === issue.id ? issue : i));
       }
+
+      // Team issue lists contain only top-level issues. Realtime create/update
+      // events for sub-issues should refresh their detail cache without adding
+      // them as standalone cards or rows.
+      if (issue.parentIssueId !== null) return old;
+
       return [...old, issue];
     });
 

@@ -7,6 +7,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { injectQuery } from '@tanstack/angular-query-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
@@ -14,8 +15,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Issue, Team, Workspace } from '../../../libs/types';
-import { params } from '@signality/core';
+import { Issue } from '../../../libs/types';
+import { TeamQuery } from '../../../libs/queries';
 import { ThemeStore } from '../../../libs/ui/theme/theme';
 import { NotificationPopover } from './notification-popover/notification-popover';
 
@@ -41,6 +42,7 @@ type Breadcrumb = {
 })
 export class Header {
   private router = inject(Router);
+  private readonly teamQueryService = inject(TeamQuery);
   private readonly themeStore = inject(ThemeStore);
 
   protected readonly isDark = computed(() => this.themeStore.theme() === 'dark');
@@ -49,11 +51,6 @@ export class Header {
     this.themeStore.theme.set(this.isDark() ? 'light' : 'dark');
   }
 
-  private routeParams = params<{ teamId: string }>();
-  private readonly teamId = computed(() => this.routeParams().teamId);
-
-  readonly workspace = input<Workspace | undefined>();
-  readonly teams = input<Team[] | undefined>();
   readonly issue = input<Issue | undefined>();
 
   private readonly navigationEnd = toSignal(
@@ -64,6 +61,40 @@ export class Header {
     ),
     { initialValue: this.router.url },
   );
+
+  // The header renders above the team route, so its own params never carry a
+  // teamId — walk the snapshot for it, on the same trigger as breadcrumbs().
+  private readonly teamRouteParams = computed(() => {
+    this.navigationEnd();
+    return this.findTeamRouteParams(this.router.routerState.snapshot.root);
+  });
+
+  private readonly teamQuery = injectQuery(() => ({
+    ...this.teamQueryService.getTeamById(
+      this.teamRouteParams()?.workspaceId ?? '',
+      this.teamRouteParams()?.teamId ?? '',
+    ),
+    enabled: this.teamRouteParams() !== undefined,
+  }));
+  private readonly team = this.teamQuery.data;
+
+  private findTeamRouteParams(
+    route: ActivatedRouteSnapshot,
+  ): { workspaceId: string; teamId: string } | undefined {
+    if (route.routeConfig?.path === 'teams/:teamId') {
+      const { workspaceId } = route.parent?.params ?? {};
+      const { teamId } = route.params;
+
+      if (workspaceId && teamId) return { workspaceId, teamId };
+    }
+
+    for (const child of route.children) {
+      const found = this.findTeamRouteParams(child);
+      if (found) return found;
+    }
+
+    return undefined;
+  }
 
   protected readonly breadcrumbs = computed(() => {
     this.navigationEnd();
@@ -102,14 +133,8 @@ export class Header {
       | string
       | undefined;
 
-    if (route.routeConfig?.path === ':workspaceId') {
-      return this.workspace()?.name ?? 'Workspace';
-    }
-
     if (route.routeConfig?.path === 'teams/:teamId') {
-      const team = this.teams()?.find((team) => team.id === this.teamId());
-
-      return team?.teamCode ?? breadcrumb;
+      return this.team()?.teamCode ?? breadcrumb;
     }
 
     if (route.routeConfig?.path === ':issueId') {

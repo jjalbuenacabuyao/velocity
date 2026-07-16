@@ -81,26 +81,43 @@
           <tbody hlmTableBody>
             <tr
               hlmTableRow
-              class="bg-muted/40"
+              [class]="{
+                'bg-muted/40': block.level === 0,
+              }"
             >
               <td
                 hlmTableCell
-                class="py-1"
                 [attr.colspan]="visibleColumns().length"
+                [class]="{
+                  'py-1.5': block.level === 0,
+                  'py-1': block.level > 0,
+                }"
               >
                 <button
                   type="button"
-                  class="flex w-full items-center gap-1.5 text-start"
+                  class="flex w-full items-center text-start"
+                  [class]="{
+                    'gap-2': block.level === 0,
+                    'min-h-6': block.level === 0,
+                    'gap-1.5': block.level > 0,
+                  }"
                   [style.padding-inline-start.px]="block.level * 16"
                   (click)="toggleCollapse(block.key)"
                 >
                   <ng-icon
                     class="text-muted-foreground transition-transform"
-                    size="1rem"
                     name="lucideChevronRight"
+                    [size]="block.level === 0 ? '1em' : '1rem'"
                     [class.rotate-90]="!isCollapsed(block.key)"
                   />
-                  <span class="text-xs font-medium">{{ block.label }}</span>
+                  <span
+                    class="font-medium"
+                    [class]="{
+                      'text-sm': block.level === 0,
+                      'text-xs': block.level > 0,
+                    }"
+                    >{{ block.label }}</span
+                  >
                   <span class="text-xs text-muted-foreground">{{
                     block.count
                   }}</span>

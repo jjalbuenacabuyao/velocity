@@ -7,11 +7,18 @@ import {
   SetTeamLeaderRequest,
   Team,
   TeamMember,
+  UpdateTeamRequest,
 } from '../types';
 
 @Service()
 export class TeamRepo {
   private http = inject(HttpClient);
+
+  getTeamById(workspaceId: string, teamId: string) {
+    return lastValueFrom(
+      this.http.get<Team>(`/api/workspaces/${workspaceId}/teams/${teamId}`),
+    );
+  }
 
   getWorkspaceTeams(workspaceId: string) {
     return lastValueFrom(
@@ -22,6 +29,15 @@ export class TeamRepo {
   createTeam(workspaceId: string, req: CreateTeamRequest) {
     return lastValueFrom(
       this.http.post<Team>(`/api/workspaces/${workspaceId}/teams`, req),
+    );
+  }
+
+  updateTeam(workspaceId: string, teamId: string, req: UpdateTeamRequest) {
+    return lastValueFrom(
+      this.http.patch<Team>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}`,
+        req,
+      ),
     );
   }
 

@@ -5,6 +5,7 @@ import { HlmPopoverTrigger } from './lib/hlm-popover-trigger';
 
 export * from './lib/hlm-popover';
 export * from './lib/hlm-popover-content';
+export * from './lib/hlm-popover-flexible-align';
 export * from './lib/hlm-popover-portal';
 export * from './lib/hlm-popover-trigger';
 

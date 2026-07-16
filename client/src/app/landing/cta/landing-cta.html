@@ -1,0 +1,45 @@
+<section
+  aria-labelledby="cta-heading"
+  class="mx-auto w-full max-w-6xl px-5 py-16 sm:px-6 md:py-24 lg:px-8"
+>
+  <div
+    velReveal
+    class="border-(--landing-glass-border) bg-(--landing-glass) cta-glow relative overflow-hidden rounded-2xl border p-8 text-center backdrop-blur-xl sm:p-14"
+  >
+    <h2
+      id="cta-heading"
+      class="font-(family-name:--landing-display) relative text-3xl font-bold tracking-tight sm:text-4xl"
+    >
+      Start with one issue.
+    </h2>
+    <p
+      class="text-muted-foreground relative mx-auto mt-3 max-w-xl text-balance sm:text-lg"
+    >
+      Create a workspace, add your first team, and see whether it fits how you
+      already work.
+    </p>
+
+    <div
+      class="relative mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row"
+    >
+      <a
+        hlmBtn
+        size="lg"
+        routerLink="/signup"
+        class="min-h-11 w-full gap-2 sm:w-auto"
+      >
+        Get started
+        <ng-icon name="lucideArrowRight" />
+      </a>
+      <a
+        hlmBtn
+        size="lg"
+        variant="outline"
+        routerLink="/login"
+        class="min-h-11 w-full sm:w-auto"
+      >
+        Log in
+      </a>
+    </div>
+  </div>
+</section>

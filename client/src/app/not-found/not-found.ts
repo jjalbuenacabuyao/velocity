@@ -5,14 +5,12 @@ import {
   input,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCommand } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { Logo } from '../libs/ui/logo/logo';
 
 @Component({
   selector: 'vel-not-found',
-  imports: [HlmButtonImports, RouterLink, NgIcon],
-  providers: [provideIcons({ lucideCommand })],
+  imports: [HlmButtonImports, RouterLink, Logo],
   templateUrl: './not-found.html',
   styleUrl: './not-found.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

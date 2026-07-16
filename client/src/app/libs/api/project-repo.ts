@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { CreateProjectRequest, Project, UpdateProjectRequest } from '../types';
+import {
+  CreateProjectRequest,
+  Project,
+  TeamProject,
+  UpdateProjectRequest,
+} from '../types';
 
 @Service()
 export class ProjectRepo {
@@ -21,13 +26,27 @@ export class ProjectRepo {
     );
   }
 
+  // Only for callers that render the progress — the counts cost a per-project
+  // aggregate on the server.
+  getTeamProjectsWithProgress(workspaceId: string, teamId: string) {
+    return lastValueFrom(
+      this.http.get<TeamProject[]>(
+        `api/workspaces/${workspaceId}/teams/${teamId}/projects/progress`,
+      ),
+    );
+  }
+
   createProject(workspaceId: string, req: CreateProjectRequest) {
     return lastValueFrom(
       this.http.post<Project>(`/api/workspaces/${workspaceId}/projects`, req),
     );
   }
 
-  updateProject(workspaceId: string, projectId: string, req: UpdateProjectRequest) {
+  updateProject(
+    workspaceId: string,
+    projectId: string,
+    req: UpdateProjectRequest,
+  ) {
     return lastValueFrom(
       this.http.patch<Project>(
         `/api/workspaces/${workspaceId}/projects/${projectId}`,

@@ -1,5 +1,6 @@
 import { Directive } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover';
+import { HlmPopoverFlexibleAlign } from './hlm-popover-flexible-align';
 
 @Directive({
   selector: '[hlmPopover],hlm-popover',
@@ -19,6 +20,8 @@ import { BrnPopover } from '@spartan-ng/brain/popover';
       ],
       outputs: ['stateChanged', 'closed'],
     },
+    // Must stay after BrnPopover — see HlmPopoverFlexibleAlign.
+    HlmPopoverFlexibleAlign,
   ],
 })
 export class HlmPopover {}

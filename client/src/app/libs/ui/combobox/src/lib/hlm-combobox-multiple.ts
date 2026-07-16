@@ -2,6 +2,7 @@ import { Directive } from '@angular/core';
 import { BrnComboboxMultiple } from '@spartan-ng/brain/combobox';
 import { provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
 import { BrnPopover, provideBrnPopoverConfig } from '@spartan-ng/brain/popover';
+import { HlmPopoverFlexibleAlign } from '@spartan-ng/helm/popover';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
@@ -44,6 +45,8 @@ import { classes } from '@spartan-ng/helm/utils';
       ],
       outputs: ['stateChanged', 'closed'],
     },
+    // Must stay after BrnPopover — see HlmPopoverFlexibleAlign.
+    HlmPopoverFlexibleAlign,
   ],
   host: {
     'data-slot': 'combobox',

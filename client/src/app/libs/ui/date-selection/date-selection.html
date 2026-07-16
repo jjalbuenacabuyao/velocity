@@ -6,6 +6,7 @@
     >{{ label() }}</label
   >
   <hlm-date-picker
+    align="end"
     buttonId="date"
     [class]="{
       'w-auto text-xs h-7 px-2.5': !iconOnly(),
@@ -14,7 +15,6 @@
       'border-border': selectedDate() && !plain(),
       'border-transparent shadow-none': plain(),
     }"
-    [align]="iconOnly() ? 'end' : 'center'"
     [autoCloseOnSelect]="true"
     [showIcon]="false"
     [date]="selectedDate()"

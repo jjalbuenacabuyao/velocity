@@ -1,19 +1,21 @@
-<article
-  class="grid min-h-36 gap-1 rounded-md border bg-background p-3 shadow-xs"
->
-  <div class="flex items-center justify-between">
+<article class="grid gap-2 rounded-md border bg-background p-3 shadow-xs">
+  <div class="flex items-center justify-between gap-2">
     <a
       class="w-fit text-xs font-medium text-muted-foreground hover:text-foreground"
       [routerLink]="issueRoute()"
     >
       {{ issue().issueKey }}
     </a>
-    @if (hasSubIssues()) {
-      <vel-sub-issue-selection 
-        [subIssueCount]="issue().subIssueIds.length"
-        [issueId]="issue().id"
-      />
-    }
+    <vel-assignee-selection
+      [iconOnly]="true"
+      [assigneeId]="issue().assigneeId"
+      (memberIdChanged)="
+        update({
+          key: 'assigneeId',
+          value: $event,
+        })
+      "
+    />
   </div>
 
   <div class="flex min-w-0 items-start gap-1.5">
@@ -29,7 +31,7 @@
     />
     <h4 class="min-w-0 flex-1 text-sm font-medium leading-5">
       <a
-        class="block line-clamp-3"
+        class="line-clamp-3"
         [routerLink]="issueRoute()"
       >
         {{ issue().title }}
@@ -37,67 +39,15 @@
     </h4>
   </div>
 
-  <div class="flex min-w-0 flex-wrap items-center gap-0.5">
-    <vel-priority-level-selection
-      [iconOnly]="true"
-      [priorityLevelId]="issue().priorityLevelId"
-      (valueChange)="
-        update({
-          key: 'priorityLevelId',
-          value: $event,
-        })
-      "
-    />
-    <vel-tag-selection
-      variant="icon"
-      [tagIds]="issue().tagIds"
-      (tagIdsChanged)="
-        update({
-          key: 'tagIds',
-          value: $event,
-        })
-      "
-    />
-    <vel-date-selection
-      [label]="'Start'"
-      [iconType]="'calendarPlus'"
-      [iconOnly]="true"
-      [tooltipMessage]="'Start date'"
-      [date]="issue().startDate"
-      [maxDate]="issue().dueDate"
-      (dateChanged)="
-        update({
-          key: 'startDate',
-          value: $event,
-        })
-      "
-    />
-    <vel-date-selection
-      [label]="'Due'"
-      [iconType]="'calendarX'"
-      [iconOnly]="true"
-      [tooltipMessage]="'Due date'"
-      [date]="issue().dueDate"
-      [minDate]="issue().startDate"
-      (dateChanged)="
-        update({
-          key: 'dueDate',
-          value: $event,
-        })
-      "
-    />
-  </div>
-
-  <div class="flex">
-    <vel-assignee-selection
-      [plain]="true"
-      [assigneeId]="issue().assigneeId"
-      (memberIdChanged)="
-        update({
-          key: 'assigneeId',
-          value: $event,
-        })
-      "
-    />
-  </div>
+  <vel-tag-selection
+    variant="chips"
+    [maxChips]="5"
+    [tagIds]="issue().tagIds"
+    (tagIdsChanged)="
+      update({
+        key: 'tagIds',
+        value: $event,
+      })
+    "
+  />
 </article>

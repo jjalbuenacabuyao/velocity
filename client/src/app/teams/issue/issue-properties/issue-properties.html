@@ -25,6 +25,16 @@
   </div>
 
   <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Done %</span>
+    <vel-done-percentage-input
+      class="min-w-0 flex-1"
+      [donePercentage]="issue().donePercentage"
+      [readOnly]="issue().subIssueIds.length > 0"
+      (donePercentageChanged)="updateIssue({ donePercentage: $event })"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
     <span class="w-20 shrink-0 text-xs text-muted-foreground">Assignee</span>
     <vel-assignee-selection
       class="min-w-0 flex-1"

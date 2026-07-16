@@ -95,7 +95,7 @@ export class HlmTh {
   constructor() {
     classes(
       () =>
-        'text-foreground h-10 px-2 text-start align-middle font-medium whitespace-nowrap [&:has([role=checkbox])]:pe-0',
+        'text-foreground text-xs tracking-[0.4px] font-normal h-7 px-2 text-start align-middle whitespace-nowrap [&:has([role=checkbox])]:pe-0',
     );
   }
 }

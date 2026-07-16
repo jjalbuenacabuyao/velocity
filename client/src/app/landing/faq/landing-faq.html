@@ -1,0 +1,51 @@
+<section
+  id="faq"
+  aria-labelledby="faq-heading"
+  class="mx-auto w-full max-w-3xl px-5 py-16 sm:px-6 md:py-24 lg:px-8"
+>
+  <h2
+    velReveal
+    id="faq-heading"
+    class="font-(family-name:--landing-display) text-3xl font-bold tracking-tight sm:text-4xl"
+  >
+    Questions.
+  </h2>
+
+  <div
+    velReveal
+    ngAccordionGroup
+    class="mt-8 divide-y border-y"
+  >
+    @for (faq of faqs; track faq.question) {
+      <div>
+        <h3>
+          <button
+            #trigger="ngAccordionTrigger"
+            ngAccordionTrigger
+            type="button"
+            class="hover:text-foreground focus-visible:ring-ring group flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 py-4 text-left font-medium transition-colors focus-visible:outline-none focus-visible:ring-2"
+            [panel]="panel"
+          >
+            {{ faq.question }}
+            <ng-icon
+              name="lucideChevronDown"
+              class="text-muted-foreground shrink-0 transition-transform"
+              [class]="{ 'rotate-180': trigger.expanded() }"
+            />
+          </button>
+        </h3>
+
+        <div
+          #panel="ngAccordionPanel"
+          ngAccordionPanel
+        >
+          <ng-template ngAccordionContent>
+            <p class="text-muted-foreground pb-4 pr-8 leading-relaxed">
+              {{ faq.answer }}
+            </p>
+          </ng-template>
+        </div>
+      </div>
+    }
+  </div>
+</section>

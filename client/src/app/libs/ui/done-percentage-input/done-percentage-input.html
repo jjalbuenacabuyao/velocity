@@ -1,0 +1,33 @@
+@if (readOnly()) {
+  <div
+    class="flex min-w-0 items-center gap-2 px-3 py-1.5 text-xs"
+    title="Calculated from sub-issues"
+  >
+    <span>{{ donePercentage() }}%</span>
+    <span class="truncate text-muted-foreground">Calculated</span>
+  </div>
+} @else {
+  <div
+    hlmInputGroup
+    class="h-7 border-0 shadow-none"
+  >
+    <input
+      hlmInputGroupInput
+      type="number"
+      min="0"
+      max="100"
+      step="1"
+      inputmode="numeric"
+      aria-label="Done percentage"
+      [value]="draft()"
+      (input)="updateDraft($event)"
+      (blur)="commit()"
+      (keydown.enter)="commitAndBlur($event)"
+    />
+    <span
+      hlmInputGroupAddon
+      align="inline-end"
+      >%</span
+    >
+  </div>
+}

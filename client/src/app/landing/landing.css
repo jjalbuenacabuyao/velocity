@@ -1,0 +1,33 @@
+/* Landing-only design tokens. These live on :host so they cascade to the
+   sections but never reach the app's global :root — the product UI keeps its
+   palette and Google Sans untouched.
+
+   The page is monochrome: anything that needs a colour uses the app's own
+   semantic tokens (--primary, --muted, --ring), which already hold Tailwind's
+   neutral scale and already flip for dark mode. Only the surface treatments
+   below have no semantic equivalent, so only they are defined here. */
+:host {
+  --landing-display: 'Space Grotesk', var(--font-sans);
+
+  /* The header is transparent, so the hero is pulled up underneath it by
+     exactly this much to let the grid and glow run behind it. Both sides read
+     the same token, so the two can't drift apart. */
+  --landing-nav-h: 4.25rem;
+
+  /* neutral-950 at low alpha, so the glass/grid read as tints of the page
+     rather than a separate hue. */
+  --landing-glass: oklch(1 0 0 / 0.6);
+  --landing-glass-border: oklch(0.145 0 0 / 0.08);
+  --landing-glow: oklch(0.145 0 0 / 0.05);
+  --landing-grid: oklch(0.145 0 0 / 0.045);
+}
+
+/* `dark:` is a Tailwind utility-layer variant, so it can't flip hand-written
+   custom properties — :host-context matches the .dark class on <html>. */
+:host-context(.dark) {
+  /* Inverted: neutral-50 at low alpha lifts off the dark background. */
+  --landing-glass: oklch(0.205 0 0 / 0.55);
+  --landing-glass-border: oklch(1 0 0 / 0.1);
+  --landing-glow: oklch(1 0 0 / 0.07);
+  --landing-grid: oklch(1 0 0 / 0.05);
+}

@@ -29,7 +29,7 @@ import {
   decodeIssueFilters,
   encodeIssueFilters,
 } from '../../libs/utils';
-import { CurrentUserQuery } from '../../libs/queries';
+import { TeamQuery } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
@@ -56,7 +56,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 export class TeamIssues {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  private readonly meQuery = inject(CurrentUserQuery);
+  private readonly teamQueryService = inject(TeamQuery);
   private readonly pageTitle = title();
   private readonly routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly routeQueryParams = queryParams<
@@ -73,20 +73,21 @@ export class TeamIssues {
     },
   );
 
-  private readonly myTeamsQuery = injectQuery(() => ({
-    ...this.meQuery.getMyTeams(this.routeParams().workspaceId),
-    enabled: this.routeParams().workspaceId !== undefined && this.routeParams().workspaceId !== null
+  private readonly teamQuery = injectQuery(() => ({
+    ...this.teamQueryService.getTeamById(
+      this.routeParams().workspaceId ?? '',
+      this.routeParams().teamId ?? '',
+    ),
+    enabled:
+      this.routeParams().workspaceId !== undefined &&
+      this.routeParams().teamId !== undefined,
   }));
-  private readonly myTeams = this.myTeamsQuery.data;
+  private readonly team = this.teamQuery.data;
   private readonly syncPageTitle = effect(() => {
-    const teamId = this.routeParams().teamId;
-
-    if (this.myTeamsQuery.isPending() || !this.myTeams() || !teamId) return;
-    const team = this.myTeams()!.find(t => t.id === teamId);
-
+    const team = this.team();
     if (!team) return;
 
-    this.pageTitle.set(`${team.teamCode} | Issues`)
+    this.pageTitle.set(`${team.teamCode} | Issues`);
   });
 
   readonly search = signal('');

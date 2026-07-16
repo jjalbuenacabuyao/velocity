@@ -2,24 +2,24 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   model,
   output,
 } from '@angular/core';
-import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
-import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  lucideChevronDown,
-  lucideLock,
-  lucidePlus,
-} from '@ng-icons/lucide';
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronDown, lucideLock, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import { params } from '@signality/core';
-import { ViewQuery } from '../../../libs/queries';
+import { params, title } from '@signality/core';
+import { TeamQuery, ViewQuery } from '../../../libs/queries';
 import { ViewMutation } from '../../../libs/mutations';
 import { IssueFilter, View } from '../../../libs/types';
 import { areIssueFiltersEqual } from '../../../libs/utils';
@@ -51,13 +51,12 @@ import { SaveSprintViewDialog } from './save-sprint-view-dialog/save-sprint-view
   ],
   templateUrl: './sprint-views.html',
   styleUrl: './sprint-views.css',
-  viewProviders: [
-    provideIcons({ lucideChevronDown, lucideLock, lucidePlus }),
-  ],
+  viewProviders: [provideIcons({ lucideChevronDown, lucideLock, lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintViews {
   private readonly viewQueryService = inject(ViewQuery);
+  private readonly teamQueryService = inject(TeamQuery);
   private readonly viewMutationService = inject(ViewMutation);
 
   readonly settings = input.required<SprintViewSettings>();
@@ -71,6 +70,12 @@ export class SprintViews {
   }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId);
+
+  readonly teamQuery = injectQuery(() => ({
+    ...this.teamQueryService.getTeamById(this.workspaceId(), this.teamId()),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  readonly team = this.teamQuery.data;
 
   readonly viewsQuery = injectQuery(() => ({
     ...this.viewQueryService.getTeamViews(
@@ -108,6 +113,13 @@ export class SprintViews {
       this.activeViewId() ?? '',
     ),
   }));
+
+  private readonly pageTitle = title();
+  private readonly syncPageTitle = effect(() => {
+    const team = this.team();
+    if (!team) return;
+    this.pageTitle.set(`${team.teamCode} | Sprints`);
+  });
 
   selectAllSprints() {
     this.activeViewId.set(null);

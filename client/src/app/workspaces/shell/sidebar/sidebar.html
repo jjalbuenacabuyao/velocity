@@ -4,51 +4,62 @@
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
           <div class="flex items-center gap-2">
-            <button
-              hlmSidebarMenuButton
-              type="button"
-              size="default"
-              [hlmDropdownMenuTrigger]="workspaceMenu"
+            <hlm-combobox
+              class="min-w-0 flex-1"
+              [value]="workspace()"
+              [itemToString]="workspaceName"
+              [isItemEqualToValue]="isSameWorkspace"
+              (valueChange)="goToWorkspace($event)"
             >
-              <div
-                class="bg-sidebar-primary text-sidebar-primary-foreground flex aspect-square size-7 items-center justify-center rounded-lg"
+              <hlm-combobox-trigger
+                variant="ghost"
+                class="h-8 w-full justify-start gap-2 p-2 text-sm font-normal hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+                [hideIcon]="true"
               >
+                <ng-template
+                  let-value
+                  hlmComboboxValueTemplate
+                >
+                  <ng-icon
+                    class="shrink-0 text-base"
+                    [svg]="workspaceIcon"
+                  />
+                  <span class="truncate font-medium">{{ value.name }}</span>
+                </ng-template>
                 <ng-icon
-                  name="lucideCommand"
-                  class="text-base"
+                  name="lucideChevronsUpDown"
+                  class="ml-auto shrink-0 text-base"
                 />
-              </div>
-              <div class="grid flex-1 text-left text-sm leading-tight">
-                <span class="truncate font-medium">{{
-                  workspace() ? workspace().name : ''
-                }}</span>
-              </div>
-              <ng-icon
-                name="lucideChevronsUpDown"
-                class="ml-auto text-base"
-              />
-            </button>
+              </hlm-combobox-trigger>
+
+              <hlm-combobox-content
+                *hlmComboboxPortal
+                class="w-56"
+              >
+                <hlm-combobox-input
+                  showTrigger="false"
+                  placeholder="Search"
+                  showClear
+                />
+                <hlm-combobox-empty>No workspaces found.</hlm-combobox-empty>
+                <div hlmComboboxList>
+                  @for (workspace of workspaces(); track workspace.id) {
+                    <hlm-combobox-item [value]="workspace">
+                      <ng-icon
+                        class="text-muted-foreground"
+                        [svg]="workspaceIcon"
+                      />
+                      <span class="truncate">{{ workspace.name }}</span>
+                    </hlm-combobox-item>
+                  }
+                </div>
+              </hlm-combobox-content>
+            </hlm-combobox>
 
             <vel-fab />
           </div>
         </li>
       </ul>
-
-      <ng-template #workspaceMenu>
-        <hlm-dropdown-menu class="min-w-56 max-w-64">
-          <hlm-dropdown-menu-group>
-            @for (workspace of workspaces(); track workspace.id) {
-              <a
-                type="button"
-                hlmDropdownMenuItem
-                [routerLink]="['/workspaces', workspace.id]"
-              >
-                {{ workspace.name }}
-            </a>
-            }
-          </hlm-dropdown-menu-group>
-        </hlm-dropdown-menu>
-      </ng-template>
     </hlm-sidebar-header>
 
     <div hlmSidebarContent>
@@ -84,11 +95,7 @@
       </div>
 
       <div hlmSidebarGroup>
-        <div
-          hlmSidebarGroupLabel
-        >
-          Workspace
-        </div>
+        <div hlmSidebarGroupLabel>Workspace</div>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
             @for (link of workspaceLinks(); track link.label) {
@@ -139,80 +146,83 @@
             } @else {
               @for (team of teams(); track team.id) {
                 <hlm-collapsible
-                #teamRla="routerLinkActive"
-                routerLinkActive
-                class="group/collapsible"
-                [expanded]="teamRla.isActive"
-              >
-                <li hlmSidebarMenuItem>
-                  <button
-                    hlmCollapsibleTrigger
-                    hlmSidebarMenuButton
-                    type="button"
-                    class="flex w-full items-center"
-                  >
-                    <span>{{ team.name }}</span>
-                    <ng-icon
-                      name="lucideChevronRight"
-                      class="hidden! group-hover/collapsible:block! group-data-[state=open]/collapsible:block! size-3! transition-transform group-data-[state=open]/collapsible:rotate-90"
-                    />
-                  </button>
-                  <hlm-collapsible-content>
-                    <ul hlmSidebarMenuSub>
-                      @for (item of teamLinks; track item.label) {
+                  #teamRla="routerLinkActive"
+                  routerLinkActive
+                  class="group/collapsible"
+                  [expanded]="teamRla.isActive"
+                >
+                  <li hlmSidebarMenuItem>
+                    <!-- The name toggles the collapsible; the first sub-item
+                       (Home) navigates to the team page. -->
+                    <button
+                      hlmCollapsibleTrigger
+                      hlmSidebarMenuButton
+                      type="button"
+                      class="flex w-full items-center"
+                    >
+                      <span class="truncate">{{ team.name }}</span>
+                      <ng-icon
+                        name="lucideChevronRight"
+                        class="ml-auto hidden! size-3! shrink-0 transition-transform group-hover/collapsible:block! group-data-[state=open]/collapsible:block! group-data-[state=open]/collapsible:rotate-90"
+                      />
+                    </button>
+                    <hlm-collapsible-content>
+                      <ul hlmSidebarMenuSub>
                         <li hlmSidebarMenuSubItem>
                           <a
-                            #teamLinkRla="routerLinkActive"
+                            #teamHomeRla="routerLinkActive"
                             routerLinkActive
                             hlmSidebarMenuSubButton
                             class="group/link w-full text-accent-foreground/80"
-                            [routerLink]="['teams', team.id, item.path]"
-                            [class.text-foreground]="teamLinkRla.isActive"
-                            [class.font-medium]="teamLinkRla.isActive"
-                            [class.bg-sidebar-accent]="teamLinkRla.isActive"
-                            [class.hover:bg-sidebar-accent]="teamLinkRla.isActive"
-                            [class.active:bg-sidebar-accent]="teamLinkRla.isActive"
+                            [routerLink]="['teams', team.id]"
+                            [routerLinkActiveOptions]="{ exact: true }"
+                            [class.text-foreground]="teamHomeRla.isActive"
+                            [class.font-medium]="teamHomeRla.isActive"
+                            [class.bg-sidebar-accent]="teamHomeRla.isActive"
+                            [class.hover:bg-sidebar-accent]="
+                              teamHomeRla.isActive
+                            "
+                            [class.active:bg-sidebar-accent]="
+                              teamHomeRla.isActive
+                            "
                           >
                             <ng-icon
                               class="text-accent-foreground/80 group-hover/link:text-foreground"
-                              [svg]="item.icon"
+                              [svg]="homeIcon"
                             />
-                            <span>{{ item.label }}</span>
+                            <span>Home</span>
                           </a>
                         </li>
-                      }
-                    </ul>
-                  </hlm-collapsible-content>
-                  <button
-                    hlmSidebarMenuAction
-                    class="hidden group-hover/collapsible:block"
-                    type="button"
-                    [hlmDropdownMenuTrigger]="menu"
-                  >
-                    <ng-icon
-                      hlm
-                      name="lucideEllipsis"
-                    />
-                    <span class="sr-only">More</span>
-                  </button>
-                  <ng-template #menu>
-                    <hlm-dropdown-menu class="w-56">
-                      <button
-                        hlmDropdownMenuItem
-                        type="button"
-                      >
-                        Settings
-                      </button>
-                      <button
-                        hlmDropdownMenuItem
-                        type="button"
-                      >
-                        Delete Team...
-                      </button>
-                    </hlm-dropdown-menu>
-                  </ng-template>
-                </li>
-              </hlm-collapsible>
+                        @for (item of teamLinks; track item.label) {
+                          <li hlmSidebarMenuSubItem>
+                            <a
+                              #teamLinkRla="routerLinkActive"
+                              routerLinkActive
+                              hlmSidebarMenuSubButton
+                              class="group/link w-full text-accent-foreground/80"
+                              [routerLink]="['teams', team.id, item.path]"
+                              [class.text-foreground]="teamLinkRla.isActive"
+                              [class.font-medium]="teamLinkRla.isActive"
+                              [class.bg-sidebar-accent]="teamLinkRla.isActive"
+                              [class.hover:bg-sidebar-accent]="
+                                teamLinkRla.isActive
+                              "
+                              [class.active:bg-sidebar-accent]="
+                                teamLinkRla.isActive
+                              "
+                            >
+                              <ng-icon
+                                class="text-accent-foreground/80 group-hover/link:text-foreground"
+                                [svg]="item.icon"
+                              />
+                              <span>{{ item.label }}</span>
+                            </a>
+                          </li>
+                        }
+                      </ul>
+                    </hlm-collapsible-content>
+                  </li>
+                </hlm-collapsible>
               }
             }
           </ul>

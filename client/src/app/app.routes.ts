@@ -3,6 +3,7 @@ import {
   adminGuard,
   authGuard,
   guestGuard,
+  landingGuard,
   onboardingGuard,
   workspaceRedirectGuard,
 } from './libs/guards';
@@ -11,7 +12,9 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'workspaces',
+    title: 'Velocity | Issue tracking that stays out of the way',
+    canActivate: [landingGuard],
+    loadComponent: () => import('./landing/landing').then((m) => m.Landing),
   },
   {
     path: 'signup',
@@ -85,19 +88,14 @@ export const routes: Routes = [
         loadComponent: () => import('./teams/team/team').then((m) => m.Team),
         children: [
           {
-            path: 'members',
-            data: { breadcrumb: 'Members' },
+            // No `breadcrumb` data key: this route's url is empty, so it would
+            // emit a duplicate of the team-code breadcrumb (same link) and the
+            // header tracks breadcrumbs by link.
+            path: '',
+            pathMatch: 'full',
             loadComponent: () =>
-              import('./teams/team-members/team-members').then(
-                (m) => m.TeamMembers,
-              ),
-          },
-          {
-            path: 'projects',
-            data: { breadcrumb: 'Projects' },
-            loadComponent: () =>
-              import('./teams/team-projects/team-projects').then(
-                (m) => m.TeamProjects,
+              import('./teams/team-overview/team-overview').then(
+                (m) => m.TeamOverview,
               ),
           },
           {
@@ -112,16 +110,16 @@ export const routes: Routes = [
             path: 'sprint-planning',
             data: { breadcrumb: 'Sprint Planning' },
             loadComponent: () =>
-              import(
-                './teams/team-sprint-planning/team-sprint-planning'
-              ).then((m) => m.TeamSprintPlanning),
+              import('./teams/team-sprint-planning/team-sprint-planning').then(
+                (m) => m.TeamSprintPlanning,
+              ),
             children: [
               {
                 path: 'issues/:issueId',
                 loadComponent: () =>
-                  import(
-                    './teams/team-sprint-planning/sprint-planning-issue-dialog/sprint-planning-issue-dialog'
-                  ).then((m) => m.SprintPlanningIssueDialog),
+                  import('./teams/team-sprint-planning/sprint-planning-issue-dialog/sprint-planning-issue-dialog').then(
+                    (m) => m.SprintPlanningIssueDialog,
+                  ),
               },
             ],
           },
@@ -150,6 +148,7 @@ export const routes: Routes = [
   {
     path: '**',
     title: 'Page not found',
-    loadComponent: () => import('./not-found/not-found').then((m) => m.NotFound),
+    loadComponent: () =>
+      import('./not-found/not-found').then((m) => m.NotFound),
   },
 ];

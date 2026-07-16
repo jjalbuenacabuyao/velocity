@@ -22,6 +22,16 @@ export class ProjectQuery {
       'teams',
       teamId,
     ],
+    // Nested under teamProjects for the same reason — it is the same list, with
+    // the issue counts the server computes for it.
+    teamProjectsWithProgress: (workspaceId: string, teamId: string) => [
+      'workspaces',
+      workspaceId,
+      'projects',
+      'teams',
+      teamId,
+      'progress',
+    ],
   };
 
   getWorkspaceProjects(workspaceId: string) {
@@ -36,6 +46,15 @@ export class ProjectQuery {
     return queryOptions({
       queryKey: this.keys.teamProjects(workspaceId, teamId),
       queryFn: () => this.projectRepo.getTeamProjects(workspaceId, teamId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getTeamProjectsWithProgress(workspaceId: string, teamId: string) {
+    return queryOptions({
+      queryKey: this.keys.teamProjectsWithProgress(workspaceId, teamId),
+      queryFn: () =>
+        this.projectRepo.getTeamProjectsWithProgress(workspaceId, teamId),
       staleTime: STALE_TIME,
     });
   }

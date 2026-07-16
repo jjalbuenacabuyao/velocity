@@ -1,0 +1,214 @@
+@if (isPending()) {
+  <div class="grid gap-6 p-8">
+    <hlm-skeleton class="h-8 w-64" />
+    <hlm-skeleton class="h-4 w-96" />
+    <hlm-skeleton class="h-24 w-full" />
+  </div>
+} @else if (team(); as team) {
+  <div class="flex flex-1 flex-col px-8 py-6">
+    <div
+      class="mx-auto flex w-full max-w-5xl flex-col gap-7 lg:flex-row lg:items-start"
+    >
+      <main class="flex min-w-0 flex-1 flex-col gap-7">
+        <!-- Team header: name + description edit directly like the issue page -->
+        <div class="flex flex-col gap-1">
+          <div class="flex items-center gap-2.5">
+            @if (canEdit()) {
+              <vel-team-name-input
+                class="min-w-0 flex-1"
+                [name]="team.name"
+                (nameChanged)="saveName($event)"
+              />
+            } @else {
+              <h1 class="min-w-0 flex-1 truncate text-2xl font-bold">
+                {{ team.name }}
+              </h1>
+            }
+          </div>
+          <vel-team-description-input
+            [description]="team.description"
+            [disabled]="!canEdit()"
+            (descriptionChanged)="saveDescription($event)"
+          />
+        </div>
+
+        <!-- Active cycle -->
+        <section>
+          <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
+            Active cycle
+          </h2>
+
+          @if (activeSprint(); as sprint) {
+            <div
+              class="flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-baseline gap-2.5">
+                  <span class="text-base font-semibold">{{
+                    sprint.title
+                  }}</span>
+                  @if (sprint.startDate && sprint.endDate) {
+                    <span class="text-xs text-muted-foreground">
+                      {{ sprint.startDate | date: 'MMM d' }} –
+                      {{ sprint.endDate | date: 'MMM d' }}
+                    </span>
+                  }
+                </div>
+                @if (daysLeft() !== null) {
+                  <span class="text-xs font-semibold text-primary"
+                    >{{ daysLeft() }} days left</span
+                  >
+                }
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-xs text-muted-foreground">
+                  <span>Scope completed</span>
+                  <span
+                    >{{ sprintPoints().completed }} /
+                    {{ sprintPoints().total }} pts</span
+                  >
+                </div>
+                <div class="h-1.5 overflow-hidden rounded-full bg-muted">
+                  <div
+                    class="h-full rounded-full bg-primary transition-all"
+                    [style.width.%]="sprintPoints().pct"
+                  ></div>
+                </div>
+              </div>
+
+              @if (sprintBreakdown().length > 0) {
+                <div class="flex flex-wrap gap-4">
+                  @for (item of sprintBreakdown(); track item.label) {
+                    <div class="flex items-center gap-1.5">
+                      <span
+                        class="size-2 shrink-0 rounded-full"
+                        [class]="item.colorClass"
+                      ></span>
+                      <span class="text-xs text-muted-foreground">{{
+                        item.label
+                      }}</span>
+                      <span class="text-xs text-muted-foreground/70">{{
+                        item.count
+                      }}</span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <p
+              class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+            >
+              No active sprint.
+            </p>
+          }
+        </section>
+
+        <!-- Projects -->
+        <section>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-muted-foreground">
+              Projects
+            </h2>
+            <vel-new-project-popover />
+          </div>
+          <div class="flex flex-col gap-0.5">
+            @for (project of projects(); track project.id) {
+              <a
+                class="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-2.5 hover:bg-muted"
+                [routerLink]="[
+                  '/workspaces',
+                  workspaceId(),
+                  'projects',
+                  project.id,
+                ]"
+              >
+                <ng-icon
+                  class="shrink-0 text-lg"
+                  [class]="priorityColorClass(project.priorityLevelId)"
+                  [svg]="priorityIcon(project.priorityLevelId)"
+                />
+                <span class="min-w-0 flex-1 truncate text-sm font-medium">{{
+                  project.name
+                }}</span>
+                <div class="flex shrink-0 items-center gap-2">
+                  <div
+                    class="w-24"
+                    hlmProgress
+                    [value]="project.donePercentage"
+                  >
+                    <div hlmProgressIndicator></div>
+                  </div>
+                  <span
+                    class="w-8 text-right text-xs tabular-nums text-muted-foreground"
+                    >{{ project.donePercentage }}%</span
+                  >
+                </div>
+                <span
+                  class="w-16 shrink-0 text-right text-xs text-muted-foreground"
+                >
+                  {{ issueCountLabel(project.issueCount) }}
+                </span>
+                @if (project.targetDate) {
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    project.targetDate | date: 'MMM d'
+                  }}</span>
+                }
+              </a>
+            } @empty {
+              <p
+                class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+              >
+                No projects yet.
+              </p>
+            }
+          </div>
+        </section>
+      </main>
+
+      <!-- Members -->
+      <aside class="w-full shrink-0 lg:w-56">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-muted-foreground">Members</h2>
+          @if (canEdit()) {
+            <vel-add-team-member-popover
+              [eligibleMembers]="eligibleMembers()"
+            />
+          } @else {
+            <span class="text-xs text-muted-foreground">{{
+              members().length
+            }}</span>
+          }
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          @for (member of members(); track member.id) {
+            <div
+              class="flex items-center gap-2.5 rounded-md px-1.5 py-2 hover:bg-muted"
+            >
+              <vel-user-avatar
+                size="md"
+                [user]="member"
+              />
+              <div class="flex min-w-0 flex-1 flex-col">
+                <span class="truncate text-sm font-medium">
+                  {{ member.firstName }} {{ member.lastName }}
+                </span>
+                @if (member.isLeader) {
+                  <span class="text-xs text-muted-foreground">Team leader</span>
+                }
+              </div>
+              <span
+                class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                >{{ assignedCount(member.id) }}</span
+              >
+            </div>
+          } @empty {
+            <p class="text-sm text-muted-foreground">No members yet.</p>
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+}

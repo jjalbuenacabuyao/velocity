@@ -1,5 +1,5 @@
-@if (teamsQuery.isPending()) {
-  <!-- getMyTeams is normally already cached by the shell, so this is brief -->
+@if (teamQuery.isPending()) {
+  <!-- Seeded from the team list the shell caches, so this is brief -->
 } @else if (teamExists()) {
   <router-outlet />
 } @else {
