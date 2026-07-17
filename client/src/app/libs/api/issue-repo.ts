@@ -26,6 +26,14 @@ export class IssueRepo {
     );
   }
 
+  getProjectIssues(workspaceId: string, projectId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/issues`,
+      ),
+    );
+  }
+
   getMyIssues(workspaceId: string) {
     return lastValueFrom(
       this.http.get<Issue[]>(`/api/me/issues?workspaceId=${workspaceId}`),

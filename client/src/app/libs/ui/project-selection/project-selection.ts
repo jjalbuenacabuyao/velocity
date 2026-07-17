@@ -28,17 +28,25 @@ import { params } from '@signality/core';
 })
 export class ProjectSelection implements FormValueControl<string | null> {
   readonly projectId = input<string | null>(null);
+  readonly teamId = input<string | null>(null);
   readonly plain = input(false);
   readonly block = input(false);
 
   private projectQueryService = inject(ProjectQuery);
 
-  private routeParams = params<{ workspaceId: string }>();
+  private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly effectiveTeamId = computed(
+    () => this.teamId() ?? this.routeParams().teamId,
+  );
 
   readonly projectQuery = injectQuery(() => ({
-    ...this.projectQueryService.getWorkspaceProjects(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.projectQueryService.getTeamProjects(
+      this.workspaceId() ?? '',
+      this.effectiveTeamId() ?? '',
+    ),
+    enabled:
+      this.workspaceId() !== undefined && (this.effectiveTeamId() ?? '') !== '',
   }));
   readonly projects = this.projectQuery.data;
 

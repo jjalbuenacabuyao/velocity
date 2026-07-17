@@ -82,7 +82,10 @@
           [minDate]="newSubIssueModel().startDate"
           [formField]="newSubIssueForm.dueDate"
         />
-        <vel-project-selection [formField]="newSubIssueForm.projectId" />
+        <vel-project-selection
+          [teamId]="newSubIssueModel().teamId"
+          [formField]="newSubIssueForm.projectId"
+        />
         <vel-tag-selection [formField]="newSubIssueForm.tagIds" />
       </div>
 

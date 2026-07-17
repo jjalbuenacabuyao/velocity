@@ -35,6 +35,7 @@ import {
   encodeIssueFilters,
 } from '../../libs/utils';
 import { CurrentUserQuery, IssueQuery } from '../../libs/queries';
+import { injectIssueRealtime } from '../../libs/realtime';
 
 @Component({
   selector: 'vel-my-issues',
@@ -62,6 +63,7 @@ export class MyIssues {
   private readonly route = inject(ActivatedRoute);
   private readonly meQuery = inject(CurrentUserQuery);
   private readonly issueQueryService = inject(IssueQuery);
+  private readonly realtimeIssues = injectIssueRealtime();
   private readonly pageTitle = title();
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly routeQueryParams = queryParams<

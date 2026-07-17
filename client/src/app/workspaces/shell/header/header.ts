@@ -15,7 +15,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Issue } from '../../../libs/types';
+import { Issue, Project } from '../../../libs/types';
 import { TeamQuery } from '../../../libs/queries';
 import { ThemeStore } from '../../../libs/ui/theme/theme';
 import { NotificationPopover } from './notification-popover/notification-popover';
@@ -52,6 +52,7 @@ export class Header {
   }
 
   readonly issue = input<Issue | undefined>();
+  readonly project = input<Project | undefined>();
 
   private readonly navigationEnd = toSignal(
     this.router.events.pipe(
@@ -139,6 +140,10 @@ export class Header {
 
     if (route.routeConfig?.path === ':issueId') {
       return this.issue()?.issueKey ?? 'Issue';
+    }
+
+    if (route.routeConfig?.path === ':projectId') {
+      return this.project()?.name ?? 'Project';
     }
 
     return breadcrumb;

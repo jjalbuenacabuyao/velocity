@@ -33,6 +33,7 @@ import {
   SprintStatusQuery,
   StatusQuery,
 } from '../../libs/queries';
+import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
 import { IssueRepo } from '../../libs/api/issue-repo';
 import { SprintMutation } from '../../libs/mutations';
 import { Issue, Sprint, SprintStatusType } from '../../libs/types';
@@ -80,6 +81,8 @@ import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dial
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamSprintPlanning {
+  private readonly realtimeIssues = injectIssueRealtime();
+  private readonly realtimeSprints = injectSprintRealtime();
   private readonly issueQueryService = inject(IssueQuery);
   private readonly sprintQueryService = inject(SprintQuery);
   private readonly sprintStatusQueryService = inject(SprintStatusQuery);

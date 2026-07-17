@@ -55,7 +55,9 @@ export class ProjectMutation {
         this.projectRepo.updateProject(workspaceId, projectId, req),
       onMutate: (vars, context) => {
         const workspaceProjectsKey = this.getWorkspaceProjectsQueryKey(workspaceId);
+        const projectKey = this.getProjectQueryKey(workspaceId, projectId);
         const prev = context.client.getQueryData(workspaceProjectsKey);
+        const prevProject = context.client.getQueryData(projectKey);
 
         context.client.setQueryData(
           workspaceProjectsKey,
@@ -72,12 +74,28 @@ export class ProjectMutation {
           },
         );
 
-        return { prev };
+        context.client.setQueryData(projectKey, (old?: Project) =>
+          old ? { ...old, ...vars } : old,
+        );
+
+        return { prev, prevProject };
+      },
+      onSuccess: (data, vars, onMutateResult, context) => {
+        // The PATCH returns the updated project, teams included — authoritative
+        // where the optimistic `...vars` merge is only an approximation.
+        context.client.setQueryData(
+          this.getProjectQueryKey(workspaceId, projectId),
+          data,
+        );
       },
       onError: (error, vars, onMutateResult, context) => {
         context.client.setQueryData(
           this.getWorkspaceProjectsQueryKey(workspaceId),
           onMutateResult?.prev,
+        );
+        context.client.setQueryData(
+          this.getProjectQueryKey(workspaceId, projectId),
+          onMutateResult?.prevProject,
         );
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
@@ -119,5 +137,9 @@ export class ProjectMutation {
 
   private getWorkspaceProjectsQueryKey(workspaceId: string) {
     return this.projectQuery.keys.workspaceProjects(workspaceId);
+  }
+
+  private getProjectQueryKey(workspaceId: string, projectId: string) {
+    return this.projectQuery.keys.project(workspaceId, projectId);
   }
 }

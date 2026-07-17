@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { PriorityLevelQuery, ProjectQuery } from '../libs/queries';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -24,6 +25,7 @@ import { DateTime } from 'luxon';
 @Component({
   selector: 'vel-projects',
   imports: [
+    RouterLink,
     HlmTableImports,
     HlmButtonImports,
     HlmInputGroupImports,
@@ -43,7 +45,9 @@ export class Projects {
   private projectQueryService = inject(ProjectQuery);
   private priorityLevelQueryService = inject(PriorityLevelQuery);
 
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  protected readonly workspaceId = computed(
+    () => this.routeParams().workspaceId,
+  );
   private readonly noPriorityIcon = lucideMinus;
   protected readonly folderIcon = lucideFolder;
 

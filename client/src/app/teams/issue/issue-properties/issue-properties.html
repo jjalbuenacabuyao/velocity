@@ -87,6 +87,7 @@
     <vel-project-selection
       class="min-w-0 flex-1"
       [plain]="true"
+      [teamId]="issue().teamId"
       [projectId]="issue().projectId"
       (projectIdChanged)="updateIssue({ projectId: $event })"
     />

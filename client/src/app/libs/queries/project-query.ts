@@ -1,11 +1,16 @@
 import { inject, Service } from '@angular/core';
 import { ProjectRepo } from '../api/project-repo';
-import { queryOptions } from '@tanstack/angular-query-experimental';
-import { STALE_TIME } from '../config';
+import {
+  queryOptions,
+  QueryClient,
+} from '@tanstack/angular-query-experimental';
+import { retryExceptClientErrors, STALE_TIME } from '../config';
+import { Project } from '../types';
 
 @Service()
 export class ProjectQuery {
   private projectRepo = inject(ProjectRepo);
+  private queryClient = inject(QueryClient);
 
   readonly keys = {
     workspaceProjects: (workspaceId: string) => [
@@ -13,8 +18,12 @@ export class ProjectQuery {
       workspaceId,
       'projects',
     ],
-    // Nested under workspaceProjects so create/update/delete mutations, which
-    // invalidate the workspaceProjects key, cascade-invalidate this list too.
+    project: (workspaceId: string, projectId: string) => [
+      'workspaces',
+      workspaceId,
+      'projects',
+      projectId,
+    ],
     teamProjects: (workspaceId: string, teamId: string) => [
       'workspaces',
       workspaceId,
@@ -22,8 +31,6 @@ export class ProjectQuery {
       'teams',
       teamId,
     ],
-    // Nested under teamProjects for the same reason — it is the same list, with
-    // the issue counts the server computes for it.
     teamProjectsWithProgress: (workspaceId: string, teamId: string) => [
       'workspaces',
       workspaceId,
@@ -33,6 +40,40 @@ export class ProjectQuery {
       'progress',
     ],
   };
+
+  getProjectById(workspaceId: string, projectId: string) {
+    return queryOptions({
+      queryKey: this.keys.project(workspaceId, projectId),
+      queryFn: () => this.projectRepo.getProjectById(workspaceId, projectId),
+      retry: retryExceptClientErrors,
+      staleTime: STALE_TIME,
+      initialData: () =>
+        this.seedFromProjectLists(workspaceId, projectId)?.project,
+      initialDataUpdatedAt: () =>
+        this.seedFromProjectLists(workspaceId, projectId)?.updatedAt,
+    });
+  }
+
+  private seedFromProjectLists(workspaceId: string, projectId: string) {
+    const lists = this.queryClient.getQueriesData<Project[]>({
+      queryKey: this.keys.workspaceProjects(workspaceId),
+    });
+
+    for (const [queryKey, data] of lists) {
+      // The prefix also matches this very query, whose data is a lone Project.
+      if (!Array.isArray(data)) continue;
+
+      const project = data.find((project) => project.id === projectId);
+      if (!project) continue;
+
+      return {
+        project,
+        updatedAt: this.queryClient.getQueryState(queryKey)?.dataUpdatedAt,
+      };
+    }
+
+    return undefined;
+  }
 
   getWorkspaceProjects(workspaceId: string) {
     return queryOptions({

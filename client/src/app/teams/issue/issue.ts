@@ -6,6 +6,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { IssueQuery } from '../../libs/queries';
+import { injectIssueRealtime } from '../../libs/realtime';
 import {
   injectMutation,
   injectQuery,
@@ -58,6 +59,7 @@ import { BreakpointService } from '../../libs/utils';
 export class Issue {
   private issueQueryService = inject(IssueQuery);
   private issueMutationService = inject(IssueMutation);
+  private readonly realtimeIssues = injectIssueRealtime();
   private readonly breakpoint = inject(BreakpointService);
   readonly isMobile = this.breakpoint.isMobile;
 

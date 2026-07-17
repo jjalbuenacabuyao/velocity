@@ -12,6 +12,14 @@ import {
 export class ProjectRepo {
   private http = inject(HttpClient);
 
+  getProjectById(workspaceId: string, projectId: string) {
+    return lastValueFrom(
+      this.http.get<Project>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}`,
+      ),
+    );
+  }
+
   getWorkspaceProjects(workspaceId: string) {
     return lastValueFrom(
       this.http.get<Project[]>(`api/workspaces/${workspaceId}/projects`),

@@ -64,6 +64,7 @@
       />
       <vel-sprint-selection
         [iconOnly]="true"
+        [teamId]="issue().teamId"
         [sprintId]="issue().sprintId"
         (sprintIdChanged)="
           update({

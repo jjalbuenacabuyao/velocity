@@ -63,8 +63,21 @@ export const routes: Routes = [
       {
         path: 'projects',
         data: { breadcrumb: 'Projects' },
-        loadComponent: () =>
-          import('./projects/projects').then((m) => m.Projects),
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./projects/projects').then((m) => m.Projects),
+          },
+          {
+            path: ':projectId',
+            loadComponent: () =>
+              import('./projects/project-overview/project-overview').then(
+                (m) => m.ProjectOverview,
+              ),
+          },
+        ],
       },
       {
         path: 'members',

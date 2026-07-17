@@ -7,6 +7,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
+import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
 import { NewSprintDialog } from './new-sprint-dialog/new-sprint-dialog';
 import { SprintGroup } from './sprint-group/sprint-group';
 import { SprintTable } from './sprint-table/sprint-table';
@@ -55,6 +56,9 @@ import { SprintViewPayload } from './sprint-views/sprint-view-payload';
 export class TeamSprints {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  // Subscribing here covers both view children, which read issues and sprints.
+  private readonly realtimeIssues = injectIssueRealtime();
+  private readonly realtimeSprints = injectSprintRealtime();
   private readonly queryParams = queryParams<
     { view?: string | string[]; savedView?: string | string[] } & Partial<
       Record<IssueFilterField, string | string[]>

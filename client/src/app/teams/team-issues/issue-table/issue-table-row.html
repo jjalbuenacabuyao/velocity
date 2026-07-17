@@ -54,6 +54,7 @@
         <vel-sprint-selection
           [plain]="true"
           [block]="true"
+          [teamId]="issue().teamId"
           [sprintId]="issue().sprintId"
           (sprintIdChanged)="update({ key: 'sprintId', value: $event })"
         />
@@ -86,6 +87,7 @@
         <vel-project-selection
           [plain]="true"
           [block]="true"
+          [teamId]="issue().teamId"
           [projectId]="issue().projectId"
           (projectIdChanged)="update({ key: 'projectId', value: $event })"
         />

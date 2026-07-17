@@ -13,7 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { NgIcon } from '@ng-icons/core';
-import { TeamQuery } from '../../queries';
+import { CurrentUserQuery } from '../../queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { FormValueControl } from '@angular/forms/signals';
 import { Team } from '../../types';
@@ -26,7 +26,7 @@ import { params } from '@signality/core';
   styleUrl: './team-selection.css',
 })
 export class TeamSelection implements FormValueControl<string> {
-  private teamQueryService = inject(TeamQuery);
+  private currentUserQuery = inject(CurrentUserQuery);
 
   protected readonly teamIcon = lucideUsers;
   readonly initialTeamId = input<string | null>(null);
@@ -35,7 +35,7 @@ export class TeamSelection implements FormValueControl<string> {
   private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly teamQuery = injectQuery(() => ({
-    ...this.teamQueryService.getWorkspaceTeams(this.workspaceId() ?? ''),
+    ...this.currentUserQuery.getMyTeams(this.workspaceId() ?? ''),
     enabled: this.workspaceId() !== undefined,
   }));
   readonly teams = this.teamQuery.data;

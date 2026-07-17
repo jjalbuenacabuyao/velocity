@@ -76,7 +76,10 @@
             [minDate]="newIssueModel().startDate"
             [formField]="newIssueForm.dueDate"
           />
-          <vel-project-selection [formField]="newIssueForm.projectId" />
+          <vel-project-selection
+            [teamId]="newIssueModel().teamId"
+            [formField]="newIssueForm.projectId"
+          />
           <vel-sprint-selection
             [sprintId]="defaultSprintId()"
             [teamId]="newIssueModel().teamId"

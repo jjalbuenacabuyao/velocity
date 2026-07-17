@@ -30,6 +30,7 @@ import {
   encodeIssueFilters,
 } from '../../libs/utils';
 import { TeamQuery } from '../../libs/queries';
+import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({
@@ -57,6 +58,9 @@ export class TeamIssues {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly teamQueryService = inject(TeamQuery);
+  // The view children read both caches — they group issues by sprint.
+  private readonly realtimeIssues = injectIssueRealtime();
+  private readonly realtimeSprints = injectSprintRealtime();
   private readonly pageTitle = title();
   private readonly routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly routeQueryParams = queryParams<

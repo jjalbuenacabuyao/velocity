@@ -109,7 +109,13 @@
           @for (project of filteredProjects(); track project.id) {
             <tr
               hlmTableRow
-              class="group h-12"
+              class="group h-12 cursor-pointer"
+              [routerLink]="[
+                '/workspaces',
+                workspaceId(),
+                'projects',
+                project.id,
+              ]"
             >
               <td
                 hlmTableCell
@@ -120,7 +126,18 @@
                     class="text-muted-foreground shrink-0 text-lg"
                     [svg]="getPriorityIcon(project.priorityLevelId)"
                   />
-                  <span class="truncate">{{ project.name }}</span>
+                  <!-- Also a link, so the row is keyboard-reachable and can be
+                       opened in a new tab; the duplicate navigation is a no-op. -->
+                  <a
+                    class="truncate"
+                    [routerLink]="[
+                      '/workspaces',
+                      workspaceId(),
+                      'projects',
+                      project.id,
+                    ]"
+                    >{{ project.name }}</a
+                  >
                 </div>
               </td>
               <td
@@ -135,7 +152,12 @@
               >
                 {{ formatTargetDate(project.targetDate) }}
               </td>
-              <td hlmTableCell>
+              <!-- Swallows the click so the dialog triggers don't also
+                   navigate the row's routerLink. -->
+              <td
+                hlmTableCell
+                (click)="$event.stopPropagation()"
+              >
                 <div
                   class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
                 >

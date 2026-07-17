@@ -27,6 +27,7 @@ import {
   TeamQuery,
   UserQuery,
 } from '../../libs/queries';
+import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
 import { colorTextMapping, priorityLevelIconMapping } from '../../libs/utils';
 import { TeamMutation } from '../../libs/mutations';
 import {
@@ -92,6 +93,9 @@ const STATUS_TYPE_ORDER: StatusType[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamOverview {
+  // Reads both caches: assigned-issue counts per member, and the active cycle.
+  private readonly realtimeIssues = injectIssueRealtime();
+  private readonly realtimeSprints = injectSprintRealtime();
   private readonly currentUserQuery = inject(CurrentUserQuery);
   private readonly teamQueryService = inject(TeamQuery);
   private readonly userQueryService = inject(UserQuery);
@@ -144,8 +148,6 @@ export class TeamOverview {
     enabled: this.workspaceId() !== undefined,
   }));
 
-  // Name/description are editable only by the team leader or a workspace admin,
-  // matching the TeamManager() gate on the PATCH endpoint.
   protected readonly canEdit = computed(() => {
     const meId = this.meQuery.data()?.id;
     if (!meId) return false;

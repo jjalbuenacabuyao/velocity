@@ -21,11 +21,12 @@ import {
 import {
   CurrentUserQuery,
   IssueQuery,
+  ProjectQuery,
   WorkspaceQuery,
 } from '../../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { Realtime } from '../../libs/realtime/realtime';
+import { NotificationRealtime } from '../../libs/realtime';
 import { filter, map, startWith } from 'rxjs';
 
 function findRouteParam(
@@ -59,8 +60,9 @@ export class Shell {
   private workspaceQueryService = inject(WorkspaceQuery);
   private currentUserQuery = inject(CurrentUserQuery);
   private issueQueryService = inject(IssueQuery);
+  private projectQueryService = inject(ProjectQuery);
   private readonly router = inject(Router);
-  private readonly realtime = inject(Realtime);
+  private readonly notificationRealtime = inject(NotificationRealtime);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly skeletonNavRows = [0, 1, 2];
@@ -81,6 +83,11 @@ export class Shell {
   private readonly issueId = computed(() => {
     this.navigationEnd();
     return findRouteParam(this.router.routerState.snapshot.root, 'issueId');
+  });
+
+  private readonly projectId = computed(() => {
+    this.navigationEnd();
+    return findRouteParam(this.router.routerState.snapshot.root, 'projectId');
   });
 
   readonly workspaceQuery = injectQuery(() => ({
@@ -104,16 +111,23 @@ export class Shell {
   }));
   readonly issue = this.issueQuery.data;
 
-  // A single WebSocket per workspace drives live notifications and issue
-  // updates across the app.
+  readonly projectQuery = injectQuery(() => ({
+    ...this.projectQueryService.getProjectById(
+      this.workspaceId()!,
+      this.projectId()!,
+    ),
+    enabled: this.workspaceId() !== undefined && this.projectId() !== undefined,
+  }));
+  readonly project = this.projectQuery.data;
+
   private readonly syncRealtime = effect(() => {
     const workspaceId = this.workspaceId();
     if (!workspaceId) return;
 
-    this.realtime.connect(workspaceId);
+    this.notificationRealtime.connect(workspaceId);
   });
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.realtime.disconnect());
+    this.destroyRef.onDestroy(() => this.notificationRealtime.disconnect());
   }
 }
