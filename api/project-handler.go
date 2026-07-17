@@ -9,17 +9,34 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
-func GetProjectsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+func GetProjectByID(c *gin.Context) {
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	p, err := repo.GetProjectsByWorkspaceID(c.Request.Context(), wID)
+	// Resolves the project and confirms the workspace in one step, so a project
+	// in another workspace is indistinguishable from a missing one.
+	p, err := helpers.ValidateProjectInWorkspace(c.Request.Context(), c.Param("projectId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Project not found"})
+		return
+	}
+
+	c.JSON(http.StatusOK, p)
+}
+
+func GetProjectsByWorkspaceID(c *gin.Context) {
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	p, err := repo.GetProjectsByWorkspaceID(c.Request.Context(), w.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -29,10 +46,15 @@ func GetProjectsByWorkspaceID(c *gin.Context) {
 }
 
 func GetProjectsByTeamID(c *gin.Context) {
-	id := c.Param("teamId")
-	t, err := helpers.ValidateTeamExist(c.Request.Context(), id)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	t, err := helpers.ValidateTeamInWorkspace(c.Request.Context(), c.Param("teamId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
 		return
 	}
 
@@ -46,10 +68,15 @@ func GetProjectsByTeamID(c *gin.Context) {
 }
 
 func GetProjectsWithDoneAndIssueCountByTeamID(c *gin.Context) {
-	id := c.Param("teamId")
-	t, err := helpers.ValidateTeamExist(c.Request.Context(), id)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	t, err := helpers.ValidateTeamInWorkspace(c.Request.Context(), c.Param("teamId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
 		return
 	}
 
@@ -77,9 +104,9 @@ func CreateProject(c *gin.Context) {
 		return
 	}
 
-	w, err := helpers.ValidateWorkspaceExist(c)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -106,7 +133,7 @@ func CreateProject(c *gin.Context) {
 	}
 
 	if req.PriorityLevelID != nil && *req.PriorityLevelID != "" {
-		pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), *req.PriorityLevelID)
+		pl, err := helpers.ValidatePriorityLevelInWorkspace(c.Request.Context(), *req.PriorityLevelID, w.ID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -115,7 +142,7 @@ func CreateProject(c *gin.Context) {
 	}
 
 	if len(req.TeamIDs) > 0 {
-		t, err := helpers.ValidateTeamsExist(c.Request.Context(), req.TeamIDs)
+		t, err := helpers.ValidateTeamsInWorkspace(c.Request.Context(), req.TeamIDs, w.ID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -139,15 +166,15 @@ func UpdateProject(c *gin.Context) {
 		return
 	}
 
-	projectId := c.Param("projectId")
-	if projectId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	p, err := helpers.ValidateProjectExist(c.Request.Context(), projectId)
+	p, err := helpers.ValidateProjectInWorkspace(c.Request.Context(), c.Param("projectId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Project not found"})
 		return
 	}
 
@@ -188,7 +215,7 @@ func UpdateProject(c *gin.Context) {
 		}
 
 		if priorityLevelID != nil {
-			_, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), priorityLevelID.String())
+			_, err := helpers.ValidatePriorityLevelInWorkspace(c.Request.Context(), priorityLevelID.String(), w.ID)
 			if err != nil {
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 				return
@@ -208,7 +235,7 @@ func UpdateProject(c *gin.Context) {
 		}
 
 		if len(teamIds) > 0 {
-			validatedTeams, err := helpers.ValidateTeamsExist(c.Request.Context(), teamIds)
+			validatedTeams, err := helpers.ValidateTeamsInWorkspace(c.Request.Context(), teamIds, w.ID)
 			if err != nil {
 				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 				return
@@ -242,15 +269,15 @@ func UpdateProject(c *gin.Context) {
 }
 
 func DeleteProject(c *gin.Context) {
-	projectId := c.Param("projectId")
-	if projectId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	p, err := helpers.ValidateProjectExist(c.Request.Context(), projectId)
+	p, err := helpers.ValidateProjectInWorkspace(c.Request.Context(), c.Param("projectId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Project not found"})
 		return
 	}
 

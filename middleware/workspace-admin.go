@@ -1,53 +1,31 @@
 package middleware
 
 import (
-	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
-	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/models"
-	"gorm.io/gorm"
+	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
 // WorkspaceAdmin ensures the current user is an admin of the workspace. It runs
-// after WorkspaceMember (which already confirmed membership), so it only checks
-// the role on the workspace_user join row.
+// after WorkspaceMember (which already confirmed the workspace exists and that
+// the caller belongs to it), so it only checks the role on the join row.
 func WorkspaceAdmin() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		workspaceID, err := uuid.Parse(c.Param("workspaceID"))
+		workspaceID, err := utils.GetParamByKey(c, "workspaceID")
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 			return
 		}
 
-		email, ok := c.Request.Context().Value(SupabaseEmailContextKey).(string)
-		if !ok || email == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		currentUser, ok := currentUserOrAbort(c)
+		if !ok {
 			return
 		}
 
-		var currentUser models.User
-		err = database.DB.WithContext(c.Request.Context()).
-			Where("email = ?", email).
-			First(&currentUser).Error
-		if err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-				return
-			}
-
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-			return
-		}
-
-		var role models.WorkspaceRole
-		err = database.DB.WithContext(c.Request.Context()).
-			Table("workspace_user").
-			Select("role").
-			Where("workspace_id = ? AND user_id = ?", workspaceID, currentUser.ID).
-			Scan(&role).Error
+		role, err := repo.GetMemberRole(c.Request.Context(), workspaceID, currentUser.ID)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 			return

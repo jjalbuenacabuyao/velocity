@@ -5,33 +5,29 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
-	"github.com/jjalbuenacabuyao/velocity/database"
-	"github.com/jjalbuenacabuyao/velocity/models"
+	"github.com/jjalbuenacabuyao/velocity/ctxkeys"
+	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
 func WorkspaceMember() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		workspaceID, err := uuid.Parse(c.Param("workspaceID"))
+		workspaceID, err := utils.GetParamByKey(c, "workspaceID")
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 			return
 		}
 
-		email, ok := c.Request.Context().Value(SupabaseEmailContextKey).(string)
-		if !ok || email == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		currentUser, ok := currentUserOrAbort(c)
+		if !ok {
 			return
 		}
 
-		var currentUser models.User
-		err = database.DB.WithContext(c.Request.Context()).
-			Where("email = ?", email).
-			First(&currentUser).Error
+		workspace, err := repo.GetWorkspaceForMember(c.Request.Context(), workspaceID, currentUser.ID)
 		if err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+				c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"error": "Workspace not found"})
 				return
 			}
 
@@ -39,20 +35,7 @@ func WorkspaceMember() gin.HandlerFunc {
 			return
 		}
 
-		var membershipCount int64
-		err = database.DB.WithContext(c.Request.Context()).
-			Table("workspace_user").
-			Where("workspace_id = ? AND user_id = ?", workspaceID, currentUser.ID).
-			Count(&membershipCount).Error
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-			return
-		}
-
-		if membershipCount == 0 {
-			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
-			return
-		}
+		c.Set(ctxkeys.Workspace, workspace)
 
 		c.Next()
 	}

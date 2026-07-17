@@ -9,29 +9,29 @@ import (
 )
 
 func Signup(c *gin.Context) {
-  type CreateUserRequest struct {
+	type CreateUserRequest struct {
 		FirstName string `json:"firstName" binding:"required"`
 		LastName  string `json:"lastName" binding:"required"`
 		Email     string `json:"email" binding:"required,email"`
 	}
 
-  var req CreateUserRequest
-  if err := c.ShouldBindJSON(&req); err != nil {
-    c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-    return
-  }
-
-  userModel := models.User{
-    FirstName: req.FirstName,
-    LastName: req.LastName,
-    Email: req.Email,
-  }
-
-  user, err := repo.CreateUser(c.Request.Context(), userModel)
-  if err != nil {
-    c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+	var req CreateUserRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
-  }
+	}
 
-  c.JSON(http.StatusOK, user)
+	userModel := models.User{
+		FirstName: req.FirstName,
+		LastName:  req.LastName,
+		Email:     req.Email,
+	}
+
+	user, err := repo.CreateUser(c.Request.Context(), userModel)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, user)
 }

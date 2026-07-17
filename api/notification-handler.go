@@ -11,7 +11,10 @@ import (
 	"gorm.io/gorm"
 )
 
-const defaultNotificationLimit = 30
+const (
+	defaultNotificationLimit = 30
+	maxNotificationLimit     = 100
+)
 
 func GetNotifications(c *gin.Context) {
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
@@ -23,7 +26,7 @@ func GetNotifications(c *gin.Context) {
 	limit := defaultNotificationLimit
 	if raw := c.Query("limit"); raw != "" {
 		if parsed, err := strconv.Atoi(raw); err == nil && parsed > 0 {
-			limit = parsed
+			limit = min(parsed, maxNotificationLimit)
 		}
 	}
 

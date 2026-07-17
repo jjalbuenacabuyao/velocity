@@ -6,13 +6,6 @@ import (
 	"github.com/google/uuid"
 )
 
-type NotificationType string
-
-const (
-	NotificationTypeComment  NotificationType = "comment"
-	NotificationTypeActivity NotificationType = "activity"
-)
-
 type Notification struct {
 	Base
 

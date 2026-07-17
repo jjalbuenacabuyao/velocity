@@ -21,3 +21,18 @@ func ValidateProjectExist(c context.Context, pID string) (models.Project, error)
 
 	return p, nil
 }
+
+// ValidateProjectInWorkspace resolves a project and confirms it belongs to wID,
+// returning ErrNotInWorkspace if it does not.
+func ValidateProjectInWorkspace(c context.Context, pID string, wID uuid.UUID) (models.Project, error) {
+	p, err := ValidateProjectExist(c, pID)
+	if err != nil {
+		return models.Project{}, err
+	}
+
+	if p.WorkspaceID != wID {
+		return models.Project{}, ErrNotInWorkspace
+	}
+
+	return p, nil
+}

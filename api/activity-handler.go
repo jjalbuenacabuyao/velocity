@@ -18,9 +18,9 @@ func GetIssueActivities(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExist(c)
+	workspace, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 

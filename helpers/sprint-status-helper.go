@@ -21,3 +21,18 @@ func ValidateSprintStatusExist(c context.Context, id string) (models.SprintStatu
 
 	return s, nil
 }
+
+// ValidateSprintStatusInWorkspace resolves a sprint status and confirms it
+// belongs to wID, returning ErrNotInWorkspace if it does not.
+func ValidateSprintStatusInWorkspace(c context.Context, id string, wID uuid.UUID) (models.SprintStatus, error) {
+	s, err := ValidateSprintStatusExist(c, id)
+	if err != nil {
+		return models.SprintStatus{}, err
+	}
+
+	if s.WorkspaceID != wID {
+		return models.SprintStatus{}, ErrNotInWorkspace
+	}
+
+	return s, nil
+}

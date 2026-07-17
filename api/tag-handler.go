@@ -7,17 +7,16 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
 func GetTagsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	t, err := repo.GetTagsByWorkspaceID(c.Request.Context(), wID)
+	t, err := repo.GetTagsByWorkspaceID(c.Request.Context(), w.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -38,9 +37,9 @@ func CreateTag(c *gin.Context) {
 		return
 	}
 
-	wId, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -55,7 +54,7 @@ func CreateTag(c *gin.Context) {
 		Color: req.Color,
 	}
 	model.CreatedByID = currentUser.ID
-	model.WorkspaceID = wId
+	model.WorkspaceID = w.ID
 
 	t, err := repo.CreateTag(c.Request.Context(), model)
 	if err != nil {
@@ -78,15 +77,15 @@ func UpdateTag(c *gin.Context) {
 		return
 	}
 
-	tagId := c.Param("tagId")
-	if tagId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	t, err := helpers.ValidateTagExist(c.Request.Context(), tagId)
+	t, err := helpers.ValidateTagInWorkspace(c.Request.Context(), c.Param("tagId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Tag not found"})
 		return
 	}
 
@@ -108,15 +107,15 @@ func UpdateTag(c *gin.Context) {
 }
 
 func DeleteTag(c *gin.Context) {
-	tagId := c.Param("tagId")
-	if tagId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	t, err := helpers.ValidateTagExist(c.Request.Context(), tagId)
+	t, err := helpers.ValidateTagInWorkspace(c.Request.Context(), c.Param("tagId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Tag not found"})
 		return
 	}
 

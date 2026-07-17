@@ -8,20 +8,16 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
+// The WorkspaceMember middleware already loaded and vetted this workspace, so
+// there is nothing left to fetch.
 func GetWorkspaceByID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
-		return
-	}
-
-	w, err := repo.GetWorkspaceById(c.Request.Context(), wID)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -31,13 +27,13 @@ func GetWorkspaceByID(c *gin.Context) {
 }
 
 func DeleteWorkspace(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	if err := repo.DeleteWorkspace(c.Request.Context(), wID); err != nil {
+	if err := repo.DeleteWorkspace(c.Request.Context(), w.ID); err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Workspace not found"})
 			return
@@ -51,9 +47,9 @@ func DeleteWorkspace(c *gin.Context) {
 }
 
 func UpdateWorkspace(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -88,7 +84,7 @@ func UpdateWorkspace(c *gin.Context) {
 		return
 	}
 
-	workspace, err := repo.UpdateWorkspace(c.Request.Context(), wID, updates)
+	workspace, err := repo.UpdateWorkspace(c.Request.Context(), w.ID, updates)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Workspace not found"})

@@ -97,6 +97,23 @@ func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, e
 	return i, nil
 }
 
+func GetIssuesByProjectID(ctx context.Context, projectID uuid.UUID) ([]models.Issue, error) {
+	i, err := gorm.G[models.Issue](database.DB).
+		Preload("Tags", nil).
+		Preload("SubIssues", nil).
+		Where("project_id = ? AND parent_issue_id IS NULL", projectID).
+		Find(ctx)
+	if err != nil {
+		return []models.Issue{}, err
+	}
+
+	for index := range i {
+		setIssueTagIDs(&i[index])
+		setIssueSubIssueIDs(&i[index])
+	}
+	return i, nil
+}
+
 func GetIssuesByAssigneeAndWorkspaceID(ctx context.Context, workspaceID uuid.UUID, userID uuid.UUID) ([]models.Issue, error) {
 	i, err := gorm.G[models.Issue](database.DB).
 		Preload("Tags", nil).

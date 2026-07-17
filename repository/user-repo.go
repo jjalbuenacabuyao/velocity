@@ -5,8 +5,8 @@ import (
 	"errors"
 
 	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/ctxkeys"
 	"github.com/jjalbuenacabuyao/velocity/database"
-	"github.com/jjalbuenacabuyao/velocity/middleware"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	"gorm.io/gorm"
 )
@@ -29,10 +29,12 @@ func GetUserByEmail(ctx context.Context, email string) (models.User, error) {
 	return user, nil
 }
 
+var ErrNoCurrentUser = errors.New("current user not found")
+
 func GetCurrentUser(ctx context.Context) (models.User, error) {
-	email, ok := ctx.Value(middleware.SupabaseEmailContextKey).(string)
+	email, ok := ctx.Value(ctxkeys.SupabaseEmail).(string)
 	if !ok || email == "" {
-		return models.User{}, errors.New("current user not found")
+		return models.User{}, ErrNoCurrentUser
 	}
 
 	user, err := GetUserByEmail(ctx, email)
@@ -66,22 +68,6 @@ func GetMembersByWorkspaceID(ctx context.Context, wID uuid.UUID, uIDs []uuid.UUI
 		Model(&models.User{}).
 		Joins("JOIN workspace_user ON workspace_user.user_id = users.id").
 		Where("workspace_user.workspace_id = ? AND users.id IN ?", wID, uIDs).
-		Find(&members).Error
-
-	if err != nil {
-		return []models.User{}, err
-	}
-
-	return members, nil
-}
-
-func GetAllMembersByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.User, error) {
-	var members []models.User
-
-	err := database.DB.WithContext(ctx).
-		Model(&models.User{}).
-		Joins("JOIN workspace_user ON workspace_user.user_id = users.id").
-		Where("workspace_user.workspace_id = ?", wID).
 		Find(&members).Error
 
 	if err != nil {

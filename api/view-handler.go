@@ -165,9 +165,9 @@ func validateTeamInWorkspace(c *gin.Context) (models.Team, bool) {
 		return models.Team{}, false
 	}
 
-	w, err := helpers.ValidateWorkspaceExist(c)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return models.Team{}, false
 	}
 
@@ -192,9 +192,9 @@ func validateViewAccess(c *gin.Context) (models.View, models.User, bool) {
 		return models.View{}, models.User{}, false
 	}
 
-	w, err := helpers.ValidateWorkspaceExist(c)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return models.View{}, models.User{}, false
 	}
 

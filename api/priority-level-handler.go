@@ -7,17 +7,16 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
 func GetPriorityLevelsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	pls, err := repo.GetPriorityLevelsByWorkspaceID(c.Request.Context(), wID)
+	pls, err := repo.GetPriorityLevelsByWorkspaceID(c.Request.Context(), w.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -40,9 +39,9 @@ func CreatePriorityLevel(c *gin.Context) {
 		return
 	}
 
-	wId, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -59,7 +58,7 @@ func CreatePriorityLevel(c *gin.Context) {
 		Color: req.Color,
 	}
 	model.CreatedByID = currentUser.ID
-	model.WorkspaceID = wId
+	model.WorkspaceID = w.ID
 
 	pl, err := repo.CreatePriorityLevel(c.Request.Context(), model)
 	if err != nil {
@@ -84,15 +83,15 @@ func UpdatePriorityLevel(c *gin.Context) {
 		return
 	}
 
-	plID := c.Param("priorityId")
-	if plID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), plID)
+	pl, err := helpers.ValidatePriorityLevelInWorkspace(c.Request.Context(), c.Param("priorityId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Priority level not found"})
 		return
 	}
 
@@ -121,15 +120,15 @@ func UpdatePriorityLevel(c *gin.Context) {
 }
 
 func DeletePriorityLevel(c *gin.Context) {
-	plID := c.Param("priorityId")
-	if plID == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), plID)
+	pl, err := helpers.ValidatePriorityLevelInWorkspace(c.Request.Context(), c.Param("priorityId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Priority level not found"})
 		return
 	}
 

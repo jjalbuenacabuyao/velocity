@@ -6,23 +6,43 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/ctxkeys"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
+	"gorm.io/gorm"
 )
 
-func ValidateWorkspaceExist(c *gin.Context) (models.Workspace, error) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
-	if err != nil {
-		return models.Workspace{}, err
+var ErrNotInWorkspace = errors.New("entity does not belong to this workspace")
+
+var ErrNoWorkspaceInContext = errors.New("no workspace in request context")
+
+func WorkspaceFromContext(c *gin.Context) (models.Workspace, error) {
+	value, ok := c.Get(ctxkeys.Workspace)
+	if !ok {
+		return models.Workspace{}, ErrNoWorkspaceInContext
 	}
 
-	w, err := repo.GetWorkspaceById(c.Request.Context(), wID)
-	if err != nil {
-		return models.Workspace{}, err
+	w, ok := value.(models.Workspace)
+	if !ok {
+		return models.Workspace{}, ErrNoWorkspaceInContext
 	}
 
 	return w, nil
+}
+
+var ErrNotAWorkspaceMember = errors.New("caller is not a member of this workspace")
+
+func RequireWorkspaceMembership(c context.Context, wID uuid.UUID, userID uuid.UUID) error {
+	_, err := repo.GetWorkspaceForMember(c, wID, userID)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrNotAWorkspaceMember
+		}
+
+		return err
+	}
+
+	return nil
 }
 
 func ValidateWorkspaceMembership(c context.Context, wID uuid.UUID, userID string) (models.User, error) {

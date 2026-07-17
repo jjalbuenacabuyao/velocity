@@ -138,6 +138,9 @@ func DeleteMyView(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
+// parseWorkspaceQuery reads the ?workspaceId= param and confirms the caller is a
+// member of it. The /me routes sit outside the WorkspaceMember middleware, so
+// they must prove membership themselves rather than trust the query param.
 func parseWorkspaceQuery(c *gin.Context) (uuid.UUID, bool) {
 	wIDstr := c.Query("workspaceId")
 	if wIDstr == "" {
@@ -148,6 +151,17 @@ func parseWorkspaceQuery(c *gin.Context) (uuid.UUID, bool) {
 	wID, err := uuid.Parse(wIDstr)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		return uuid.UUID{}, false
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return uuid.UUID{}, false
+	}
+
+	if err := helpers.RequireWorkspaceMembership(c.Request.Context(), wID, currentUser.ID); err != nil {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
 		return uuid.UUID{}, false
 	}
 

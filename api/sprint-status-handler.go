@@ -7,17 +7,16 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
 func GetSprintStatusesByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	sts, err := repo.GetSprintStatusesByWorkspaceID(c.Request.Context(), wID)
+	sts, err := repo.GetSprintStatusesByWorkspaceID(c.Request.Context(), w.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -47,9 +46,9 @@ func CreateSprintStatus(c *gin.Context) {
 		return
 	}
 
-	wId, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -66,7 +65,7 @@ func CreateSprintStatus(c *gin.Context) {
 		Color:            req.Color,
 	}
 	model.CreatedByID = currentUser.ID
-	model.WorkspaceID = wId
+	model.WorkspaceID = w.ID
 
 	s, err := repo.CreateSprintStatus(c.Request.Context(), model)
 	if err != nil {
@@ -90,15 +89,15 @@ func UpdateSprintStatus(c *gin.Context) {
 		return
 	}
 
-	sprintStatusId := c.Param("sprintStatusId")
-	if sprintStatusId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	s, err := helpers.ValidateSprintStatusExist(c.Request.Context(), sprintStatusId)
+	s, err := helpers.ValidateSprintStatusInWorkspace(c.Request.Context(), c.Param("sprintStatusId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Sprint status not found"})
 		return
 	}
 
@@ -123,15 +122,15 @@ func UpdateSprintStatus(c *gin.Context) {
 }
 
 func DeleteSprintStatus(c *gin.Context) {
-	sprintStatusId := c.Param("sprintStatusId")
-	if sprintStatusId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	s, err := helpers.ValidateSprintStatusExist(c.Request.Context(), sprintStatusId)
+	s, err := helpers.ValidateSprintStatusInWorkspace(c.Request.Context(), c.Param("sprintStatusId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Sprint status not found"})
 		return
 	}
 

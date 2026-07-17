@@ -19,21 +19,21 @@ import (
 )
 
 func GetIssueByID(c *gin.Context) {
-	id := c.Param("issueId")
-	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	iUuid, err := uuid.Parse(id)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	i, err := repo.GetIssueByIDWithPreload(
+	i, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return
+	}
+
+	i, err = repo.GetIssueByIDWithPreload(
 		c.Request.Context(),
-		iUuid,
+		i.ID,
 		repo.IssueDetailTags,
 		repo.IssueDetailParentIssue,
 		repo.IssueDetailSubIssues,
@@ -49,10 +49,15 @@ func GetIssueByID(c *gin.Context) {
 }
 
 func GetIssuesByTeamID(c *gin.Context) {
-	id := c.Param("teamId")
-	t, err := helpers.ValidateTeamExist(c.Request.Context(), id)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	t, err := helpers.ValidateTeamInWorkspace(c.Request.Context(), c.Param("teamId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
 		return
 	}
 
@@ -65,16 +70,31 @@ func GetIssuesByTeamID(c *gin.Context) {
 	c.JSON(http.StatusOK, i)
 }
 
-func GetMyIssues(c *gin.Context) {
-	wIDstr := c.Query("workspaceId")
-	if wIDstr == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+func GetIssuesByProjectID(c *gin.Context) {
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	wID, err := uuid.Parse(wIDstr)
+	p, err := helpers.ValidateProjectInWorkspace(c.Request.Context(), c.Param("projectId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Project not found"})
+		return
+	}
+
+	i, err := repo.GetIssuesByProjectID(c.Request.Context(), p.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, i)
+}
+
+func GetMyIssues(c *gin.Context) {
+	wID, ok := parseWorkspaceQuery(c)
+	if !ok {
 		return
 	}
 
@@ -94,15 +114,15 @@ func GetMyIssues(c *gin.Context) {
 }
 
 func GetSubIssues(c *gin.Context) {
-	id := c.Param("issueId")
-	if id == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	i, err := helpers.ValidateIssueExist(c.Request.Context(), id)
+	i, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 		return
 	}
 
@@ -116,9 +136,9 @@ func GetSubIssues(c *gin.Context) {
 }
 
 func SearchWorkspaceIssues(c *gin.Context) {
-	workspace, err := helpers.ValidateWorkspaceExist(c)
+	workspace, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -144,7 +164,7 @@ func CreateIssue(c *gin.Context) {
 		PriorityLevelID *string `json:"priorityLevelId" binding:"omitempty"`
 		ProjectID       *string `json:"projectId" binding:"omitempty"`
 		SprintID        *string `json:"sprintId"`
-		TeamID          string  `json:"teamId"`
+		TeamID          string  `json:"teamId" binding:"required"`
 	}
 
 	var req CreateIssueRequest
@@ -153,13 +173,13 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExist(c)
+	workspace, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	status, err := helpers.ValidateStatusExist(c.Request.Context(), req.StatusID)
+	status, err := helpers.ValidateStatusInWorkspace(c.Request.Context(), req.StatusID, workspace.ID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
@@ -189,7 +209,7 @@ func CreateIssue(c *gin.Context) {
 
 	var priorityLevelID *uuid.UUID
 	if req.PriorityLevelID != nil {
-		pl, err := helpers.ValidatePriorityLevelExist(c.Request.Context(), *req.PriorityLevelID)
+		pl, err := helpers.ValidatePriorityLevelInWorkspace(c.Request.Context(), *req.PriorityLevelID, workspace.ID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -199,7 +219,7 @@ func CreateIssue(c *gin.Context) {
 
 	var projectID *uuid.UUID
 	if req.ProjectID != nil {
-		p, err := helpers.ValidateProjectExist(c.Request.Context(), *req.ProjectID)
+		p, err := helpers.ValidateProjectInWorkspace(c.Request.Context(), *req.ProjectID, workspace.ID)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -209,35 +229,50 @@ func CreateIssue(c *gin.Context) {
 
 	var parentIssueID *uuid.UUID
 	if req.ParentIssueID != nil {
-		parentIssue, err := helpers.ValidateIssueExist(c.Request.Context(), *req.ParentIssueID)
-		if err != nil || parentIssue.WorkspaceID != workspace.ID {
+		parentIssue, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), *req.ParentIssueID, workspace.ID)
+		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
 		parentIssueID = &parentIssue.ID
 	}
 
-	sprintID, err := parseOptionalIssueUUID(req.SprintID)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
+	var sprintID *uuid.UUID
+	if req.SprintID != nil && *req.SprintID != "" {
+		s, err := helpers.ValidateSprintInWorkspace(c.Request.Context(), *req.SprintID, workspace.ID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		sprintID = &s.ID
 	}
 
-	team, err := helpers.ValidateTeamExist(c.Request.Context(), req.TeamID)
+	team, err := helpers.ValidateTeamInWorkspace(c.Request.Context(), req.TeamID, workspace.ID)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	issueKey, err := repo.GenerateNextIssueKey(c.Request.Context(), workspace.ID, team.TeamCode)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	// Workspace membership alone is not enough to file against a team.
+	if err := helpers.ValidateTeamMembership(c.Request.Context(), team.ID, currentUser.ID, workspace.ID); err != nil {
+		if errors.Is(err, helpers.ErrNotATeamMember) {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
+			return
+		}
+
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	issueKey, err := repo.GenerateNextIssueKey(c.Request.Context(), workspace.ID, team.TeamCode)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -295,9 +330,9 @@ func UpdateIssue(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExist(c)
+	workspace, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -517,6 +552,21 @@ func UpdateIssue(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
+
+		// Moving an issue takes it off one team and puts it on another, so the
+		// caller must belong to both sides.
+		for _, id := range []uuid.UUID{issue.TeamID, team.ID} {
+			if err := helpers.ValidateTeamMembership(c.Request.Context(), id, currentUser.ID, workspace.ID); err != nil {
+				if errors.Is(err, helpers.ErrNotATeamMember) {
+					c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
+					return
+				}
+
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+				return
+			}
+		}
+
 		updates["team_id"] = team.ID
 		activityCtx.TeamPresent = true
 		activityCtx.NewTeam = team
@@ -621,9 +671,9 @@ func DeleteIssue(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExist(c)
+	workspace, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -658,19 +708,6 @@ func DeleteIssue(c *gin.Context) {
 	publishUpdatedIssues(workspace.ID, updatedAncestors)
 
 	c.Status(http.StatusNoContent)
-}
-
-func parseOptionalIssueUUID(value *string) (*uuid.UUID, error) {
-	if value == nil {
-		return nil, nil
-	}
-
-	id, err := uuid.Parse(*value)
-	if err != nil {
-		return nil, err
-	}
-
-	return &id, nil
 }
 
 func parseRequiredStringJSON(raw json.RawMessage) (string, error) {
@@ -797,9 +834,15 @@ func isJSONNull(raw json.RawMessage) bool {
 }
 
 func GetIssueSubscription(c *gin.Context) {
-	issueID, err := uuid.Parse(c.Param("issueId"))
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	issue, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 		return
 	}
 
@@ -809,7 +852,7 @@ func GetIssueSubscription(c *gin.Context) {
 		return
 	}
 
-	subscribed, err := repo.IsIssueSubscribed(c.Request.Context(), issueID, currentUser.ID)
+	subscribed, err := repo.IsIssueSubscribed(c.Request.Context(), issue.ID, currentUser.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -819,14 +862,15 @@ func GetIssueSubscription(c *gin.Context) {
 }
 
 func SubscribeToIssue(c *gin.Context) {
-	issueID, err := uuid.Parse(c.Param("issueId"))
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	if _, err := helpers.ValidateIssueExist(c.Request.Context(), issueID.String()); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	issue, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 		return
 	}
 
@@ -836,7 +880,7 @@ func SubscribeToIssue(c *gin.Context) {
 		return
 	}
 
-	if err := repo.SubscribeToIssue(c.Request.Context(), issueID, currentUser.ID, currentUser.ID); err != nil {
+	if err := repo.SubscribeToIssue(c.Request.Context(), issue.ID, currentUser.ID, currentUser.ID); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
@@ -845,15 +889,15 @@ func SubscribeToIssue(c *gin.Context) {
 }
 
 func UnsubscribeFromIssue(c *gin.Context) {
-	issueID, err := uuid.Parse(c.Param("issueId"))
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	issue, err := helpers.ValidateIssueExist(c.Request.Context(), issueID.String())
+	issue, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 		return
 	}
 
@@ -868,7 +912,7 @@ func UnsubscribeFromIssue(c *gin.Context) {
 		return
 	}
 
-	if err := repo.UnsubscribeFromIssue(c.Request.Context(), issueID, currentUser.ID); err != nil {
+	if err := repo.UnsubscribeFromIssue(c.Request.Context(), issue.ID, currentUser.ID); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}

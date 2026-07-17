@@ -7,7 +7,6 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
@@ -16,9 +15,9 @@ import (
 )
 
 func GetTeamByID(c *gin.Context) {
-	w, err := helpers.ValidateWorkspaceExist(c)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -48,13 +47,13 @@ func GetTeamByID(c *gin.Context) {
 }
 
 func GetTeamsByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	t, err := repo.GetTeamsByWorkspaceID(c.Request.Context(), wID)
+	t, err := repo.GetTeamsByWorkspaceID(c.Request.Context(), w.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -64,15 +63,8 @@ func GetTeamsByWorkspaceID(c *gin.Context) {
 }
 
 func GetTeamsByWorkspaceAndUserID(c *gin.Context) {
-	wIDstr := c.Query("workspaceId")
-	if wIDstr == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
-		return
-	}
-
-	wID, err := uuid.Parse(wIDstr)
-	if wIDstr == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+	wID, ok := parseWorkspaceQuery(c)
+	if !ok {
 		return
 	}
 
@@ -105,9 +97,9 @@ func Createteam(c *gin.Context) {
 		return
 	}
 
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -119,7 +111,7 @@ func Createteam(c *gin.Context) {
 
 	var members []models.User
 	if len(req.MemberIDs) > 0 {
-		m, err := helpers.ValidateWorkspaceMemberships(c.Request.Context(), wID, req.MemberIDs)
+		m, err := helpers.ValidateWorkspaceMemberships(c.Request.Context(), w.ID, req.MemberIDs)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -132,7 +124,7 @@ func Createteam(c *gin.Context) {
 		Name:        req.Name,
 		TeamCode:    req.TeamCode,
 		Description: req.Description,
-		WorkspaceID: wID,
+		WorkspaceID: w.ID,
 		LeaderID:    &currentUser.ID,
 		Members:     members,
 	}
@@ -154,9 +146,9 @@ func UpdateTeam(c *gin.Context) {
 		return
 	}
 
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -166,7 +158,7 @@ func UpdateTeam(c *gin.Context) {
 		return
 	}
 
-	if t.WorkspaceID != wID {
+	if t.WorkspaceID != w.ID {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
 		return
 	}

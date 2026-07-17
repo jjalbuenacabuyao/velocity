@@ -37,9 +37,9 @@ func sprintVisibleToAll(ctx context.Context, s models.Sprint) bool {
 }
 
 func GetSprintsByTeamID(c *gin.Context) {
-	w, err := helpers.ValidateWorkspaceExist(c)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -80,9 +80,9 @@ func CreateSprint(c *gin.Context) {
 		return
 	}
 
-	w, err := helpers.ValidateWorkspaceExist(c)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -297,9 +297,9 @@ func validateSprintOwnership(c *gin.Context) (models.Sprint, bool) {
 		return models.Sprint{}, false
 	}
 
-	w, err := helpers.ValidateWorkspaceExist(c)
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return models.Sprint{}, false
 	}
 

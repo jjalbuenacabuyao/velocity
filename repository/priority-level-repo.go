@@ -10,44 +10,44 @@ import (
 )
 
 func GetPriorityLevelByID(ctx context.Context, id uuid.UUID) (models.PriorityLevel, error) {
-  pl, err := gorm.G[models.PriorityLevel](database.DB).Where("id = ?", id).First(ctx)
-  if err != nil {
-    return models.PriorityLevel{}, err
-  }
+	pl, err := gorm.G[models.PriorityLevel](database.DB).Where("id = ?", id).First(ctx)
+	if err != nil {
+		return models.PriorityLevel{}, err
+	}
 
-  return pl, nil
+	return pl, nil
 }
 
 func GetPriorityLevelsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.PriorityLevel, error) {
-  priorityLevels, err := gorm.G[models.PriorityLevel](database.DB).Where("workspace_id = ?", wID).Order("\"order\" ASC").Find(ctx)
-  if err != nil {
-    return []models.PriorityLevel{}, err
-  }
+	priorityLevels, err := gorm.G[models.PriorityLevel](database.DB).Where("workspace_id = ?", wID).Order("\"order\" ASC").Find(ctx)
+	if err != nil {
+		return []models.PriorityLevel{}, err
+	}
 
-  return priorityLevels, nil
+	return priorityLevels, nil
 }
 
 func CreatePriorityLevel(ctx context.Context, pl models.PriorityLevel) (models.PriorityLevel, error) {
-  err := gorm.G[models.PriorityLevel](database.DB).Create(ctx, &pl)
-  if err != nil {
-    return models.PriorityLevel{}, err
-  }
+	err := gorm.G[models.PriorityLevel](database.DB).Create(ctx, &pl)
+	if err != nil {
+		return models.PriorityLevel{}, err
+	}
 
-  return pl, err
+	return pl, err
 }
 
 func UpdatePriorityLevel(ctx context.Context, plID uuid.UUID, updates map[string]any) (models.PriorityLevel, error) {
-  result := database.DB.
-    WithContext(ctx).
-    Model(&models.PriorityLevel{}).
-    Where("id = ?", plID).
-    Updates(updates)
+	result := database.DB.
+		WithContext(ctx).
+		Model(&models.PriorityLevel{}).
+		Where("id = ?", plID).
+		Updates(updates)
 
-  if result.Error != nil {
-    return models.PriorityLevel{}, nil
-  }
+	if result.Error != nil {
+		return models.PriorityLevel{}, nil
+	}
 
-  if result.RowsAffected == 0 {
+	if result.RowsAffected == 0 {
 		return models.PriorityLevel{}, gorm.ErrRecordNotFound
 	}
 
@@ -59,11 +59,11 @@ func UpdatePriorityLevel(ctx context.Context, plID uuid.UUID, updates map[string
 	return pl, nil
 }
 
-func DeletePriorityLevel(ctx context.Context, plID uuid.UUID) (error) {
-  _, err := gorm.G[models.PriorityLevel](database.DB).Where("id = ?", plID).Delete(ctx)
-  if err != nil {
-    return err
-  }
+func DeletePriorityLevel(ctx context.Context, plID uuid.UUID) error {
+	_, err := gorm.G[models.PriorityLevel](database.DB).Where("id = ?", plID).Delete(ctx)
+	if err != nil {
+		return err
+	}
 
-  return nil
+	return nil
 }

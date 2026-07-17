@@ -17,9 +17,15 @@ import (
 )
 
 func GetBlockedByIssues(c *gin.Context) {
-	i, err := helpers.ValidateIssueExist(c.Request.Context(), c.Param("issueId"))
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	i, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 		return
 	}
 
@@ -33,9 +39,15 @@ func GetBlockedByIssues(c *gin.Context) {
 }
 
 func GetBlockingIssues(c *gin.Context) {
-	i, err := helpers.ValidateIssueExist(c.Request.Context(), c.Param("issueId"))
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	i, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 		return
 	}
 
@@ -60,9 +72,9 @@ func UpdateIssueDependencies(c *gin.Context) {
 		return
 	}
 
-	workspace, err := helpers.ValidateWorkspaceExist(c)
+	workspace, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 

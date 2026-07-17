@@ -6,17 +6,36 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
+	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-func GetTeamMembers(c *gin.Context) {
-	teamID, err := uuid.Parse(c.Param("teamId"))
+// validateTeamMemberRoute resolves the route's team and confirms it belongs to
+// the route's workspace, so a team can only ever be managed through the URL of
+// the workspace that owns it.
+func validateTeamMemberRoute(c *gin.Context) (models.Team, uuid.UUID, bool) {
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return models.Team{}, uuid.Nil, false
+	}
+
+	t, err := helpers.ValidateTeamInWorkspace(c.Request.Context(), c.Param("teamId"), w.ID)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
+		return models.Team{}, uuid.Nil, false
+	}
+
+	return t, w.ID, true
+}
+
+func GetTeamMembers(c *gin.Context) {
+	team, _, ok := validateTeamMemberRoute(c)
+	if !ok {
 		return
 	}
 
-	members, err := repo.GetTeamMembers(c.Request.Context(), teamID)
+	members, err := repo.GetTeamMembers(c.Request.Context(), team.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -26,17 +45,11 @@ func GetTeamMembers(c *gin.Context) {
 }
 
 func AddTeamMember(c *gin.Context) {
-	wID, err := uuid.Parse(c.Param("workspaceID"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+	team, wID, ok := validateTeamMemberRoute(c)
+	if !ok {
 		return
 	}
-
-	teamID, err := uuid.Parse(c.Param("teamId"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team id"})
-		return
-	}
+	teamID := team.ID
 
 	var req struct {
 		UserID string `json:"userId" binding:"required"`
@@ -78,11 +91,11 @@ func AddTeamMember(c *gin.Context) {
 }
 
 func RemoveTeamMember(c *gin.Context) {
-	teamID, err := uuid.Parse(c.Param("teamId"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team id"})
+	team, _, ok := validateTeamMemberRoute(c)
+	if !ok {
 		return
 	}
+	teamID := team.ID
 
 	userID, err := uuid.Parse(c.Param("userId"))
 	if err != nil {
@@ -119,11 +132,11 @@ func RemoveTeamMember(c *gin.Context) {
 }
 
 func SetTeamLeader(c *gin.Context) {
-	teamID, err := uuid.Parse(c.Param("teamId"))
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid team id"})
+	team, _, ok := validateTeamMemberRoute(c)
+	if !ok {
 		return
 	}
+	teamID := team.ID
 
 	var req struct {
 		UserID string `json:"userId" binding:"required"`

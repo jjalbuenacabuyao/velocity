@@ -5,9 +5,9 @@ import (
 	"net/http"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
-	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/models"
+	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
@@ -16,31 +16,27 @@ import (
 // which already confirmed workspace membership.
 func TeamManager() gin.HandlerFunc {
 	return func(c *gin.Context) {
-		workspaceID, err := uuid.Parse(c.Param("workspaceID"))
+		workspaceID, err := utils.GetParamByKey(c, "workspaceID")
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
 			return
 		}
 
-		teamID, err := uuid.Parse(c.Param("teamId"))
+		teamID, err := utils.GetParamByKey(c, "teamId")
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusBadRequest, gin.H{"error": "Invalid team id"})
 			return
 		}
 
-		email, ok := c.Request.Context().Value(SupabaseEmailContextKey).(string)
-		if !ok || email == "" {
-			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		currentUser, ok := currentUserOrAbort(c)
+		if !ok {
 			return
 		}
 
-		var currentUser models.User
-		err = database.DB.WithContext(c.Request.Context()).
-			Where("email = ?", email).
-			First(&currentUser).Error
+		team, err := repo.GetTeamInWorkspace(c.Request.Context(), teamID, workspaceID)
 		if err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
-				c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+				c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"error": "Team not found"})
 				return
 			}
 
@@ -48,28 +44,12 @@ func TeamManager() gin.HandlerFunc {
 			return
 		}
 
-		var leaderID *uuid.UUID
-		err = database.DB.WithContext(c.Request.Context()).
-			Table("teams").
-			Select("leader_id").
-			Where("id = ?", teamID).
-			Scan(&leaderID).Error
-		if err != nil {
-			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-			return
-		}
-
-		if leaderID != nil && *leaderID == currentUser.ID {
+		if team.LeaderID != nil && *team.LeaderID == currentUser.ID {
 			c.Next()
 			return
 		}
 
-		var role models.WorkspaceRole
-		err = database.DB.WithContext(c.Request.Context()).
-			Table("workspace_user").
-			Select("role").
-			Where("workspace_id = ? AND user_id = ?", workspaceID, currentUser.ID).
-			Scan(&role).Error
+		role, err := repo.GetMemberRole(c.Request.Context(), workspaceID, currentUser.ID)
 		if err != nil {
 			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 			return

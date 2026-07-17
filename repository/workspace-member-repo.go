@@ -15,6 +15,21 @@ type WorkspaceMemberRow struct {
 	Role models.WorkspaceRole `json:"role"`
 }
 
+func GetWorkspaceForMember(ctx context.Context, wID uuid.UUID, uID uuid.UUID) (models.Workspace, error) {
+	var w models.Workspace
+
+	err := database.DB.WithContext(ctx).
+		Model(&models.Workspace{}).
+		Joins("JOIN workspace_user ON workspace_user.workspace_id = workspaces.id").
+		Where("workspaces.id = ? AND workspace_user.user_id = ?", wID, uID).
+		First(&w).Error
+	if err != nil {
+		return models.Workspace{}, err
+	}
+
+	return w, nil
+}
+
 func GetWorkspaceMembersWithRoles(ctx context.Context, wID uuid.UUID) ([]WorkspaceMemberRow, error) {
 	var members []WorkspaceMemberRow
 
@@ -62,7 +77,7 @@ func GetMemberRole(ctx context.Context, wID uuid.UUID, uID uuid.UUID) (models.Wo
 	return role, nil
 }
 
-func IsMember(ctx context.Context, wID uuid.UUID, uID uuid.UUID) (bool, error) {
+func IsUserWorkspaceMember(ctx context.Context, wID uuid.UUID, uID uuid.UUID) (bool, error) {
 	var count int64
 
 	err := database.DB.WithContext(ctx).

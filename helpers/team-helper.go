@@ -23,6 +23,58 @@ func ValidateTeamExist(c context.Context, id string) (models.Team, error) {
 	return t, nil
 }
 
+func ValidateTeamInWorkspace(c context.Context, id string, wID uuid.UUID) (models.Team, error) {
+	t, err := ValidateTeamExist(c, id)
+	if err != nil {
+		return models.Team{}, err
+	}
+
+	if t.WorkspaceID != wID {
+		return models.Team{}, ErrNotInWorkspace
+	}
+
+	return t, nil
+}
+
+var ErrNotATeamMember = errors.New("caller is not a member of this team")
+
+func ValidateTeamMembership(c context.Context, teamID uuid.UUID, userID uuid.UUID, wID uuid.UUID) error {
+	isMember, err := repo.IsTeamMember(c, teamID, userID)
+	if err != nil {
+		return err
+	}
+
+	if isMember {
+		return nil
+	}
+
+	role, err := repo.GetMemberRole(c, wID, userID)
+	if err != nil {
+		return err
+	}
+
+	if role == models.WorkspaceRoleAdmin {
+		return nil
+	}
+
+	return ErrNotATeamMember
+}
+
+func ValidateTeamsInWorkspace(c context.Context, ids []string, wID uuid.UUID) ([]models.Team, error) {
+	teams, err := ValidateTeamsExist(c, ids)
+	if err != nil {
+		return []models.Team{}, err
+	}
+
+	for _, t := range teams {
+		if t.WorkspaceID != wID {
+			return []models.Team{}, ErrNotInWorkspace
+		}
+	}
+
+	return teams, nil
+}
+
 func ValidateTeamsExist(c context.Context, ids []string) ([]models.Team, error) {
 	uuids := make([]uuid.UUID, 0, len(ids))
 	for _, id := range ids {

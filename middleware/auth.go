@@ -16,17 +16,20 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/jjalbuenacabuyao/velocity/ctxkeys"
+)
+
+// The canonical keys live in ctxkeys, which depends on nothing — that is what
+// lets repository read the email claim without importing this package.
+const (
+	SupabaseUserIDKey = ctxkeys.SupabaseUserID
+	SupabaseEmailKey  = ctxkeys.SupabaseEmail
+	SupabaseClaimsKey = ctxkeys.SupabaseClaims
 )
 
 const (
-	SupabaseUserIDKey = "supabase_user_id"
-	SupabaseEmailKey  = "supabase_email"
-	SupabaseClaimsKey = "supabase_claims"
-)
-
-const (
-	SupabaseUserIDContextKey = SupabaseUserIDKey
-	SupabaseEmailContextKey  = SupabaseEmailKey
+	SupabaseUserIDContextKey = ctxkeys.SupabaseUserID
+	SupabaseEmailContextKey  = ctxkeys.SupabaseEmail
 )
 
 type jwksKeySet struct {

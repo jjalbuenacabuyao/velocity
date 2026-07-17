@@ -6,17 +6,6 @@ import (
 	"github.com/google/uuid"
 )
 
-type WorkspaceRole string
-
-const (
-	WorkspaceRoleAdmin  WorkspaceRole = "admin"
-	WorkspaceRoleMember WorkspaceRole = "member"
-)
-
-func (r WorkspaceRole) IsValid() bool {
-	return r == WorkspaceRoleAdmin || r == WorkspaceRoleMember
-}
-
 type WorkspaceUser struct {
 	WorkspaceID uuid.UUID     `gorm:"type:uuid;primaryKey" json:"workspaceId"`
 	UserID      uuid.UUID     `gorm:"type:uuid;primaryKey" json:"userId"`

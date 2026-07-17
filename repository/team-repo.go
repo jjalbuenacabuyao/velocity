@@ -18,6 +18,17 @@ func GetTeamByID(ctx context.Context, id uuid.UUID) (models.Team, error) {
 	return t, nil
 }
 
+func GetTeamInWorkspace(ctx context.Context, id uuid.UUID, wID uuid.UUID) (models.Team, error) {
+	t, err := gorm.G[models.Team](database.DB).
+		Where("id = ? AND workspace_id = ?", id, wID).
+		First(ctx)
+	if err != nil {
+		return models.Team{}, err
+	}
+
+	return t, nil
+}
+
 func GetTeamsByIDs(ctx context.Context, ids []uuid.UUID) ([]models.Team, error) {
 	t, err := gorm.G[models.Team](database.DB).Where("id IN ?", ids).Find(ctx)
 	if err != nil {
@@ -28,12 +39,12 @@ func GetTeamsByIDs(ctx context.Context, ids []uuid.UUID) ([]models.Team, error) 
 }
 
 func GetTeamsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Team, error) {
-  t, err := gorm.G[models.Team](database.DB).Where("workspace_id = ?", wID).Find(ctx)
-  if err != nil {
-    return []models.Team{}, err
-  }
+	t, err := gorm.G[models.Team](database.DB).Where("workspace_id = ?", wID).Find(ctx)
+	if err != nil {
+		return []models.Team{}, err
+	}
 
-  return t, nil
+	return t, nil
 }
 
 func GetTeamsByWorkspaceAndUserID(ctx context.Context, wID uuid.UUID, userId uuid.UUID) ([]models.Team, error) {

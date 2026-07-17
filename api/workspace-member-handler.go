@@ -6,20 +6,20 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
 func GetWorkspaceMembers(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	members, err := repo.GetWorkspaceMembersWithRoles(c.Request.Context(), wID)
+	members, err := repo.GetWorkspaceMembersWithRoles(c.Request.Context(), w.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -29,9 +29,9 @@ func GetWorkspaceMembers(c *gin.Context) {
 }
 
 func AddWorkspaceMember(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -54,7 +54,7 @@ func AddWorkspaceMember(c *gin.Context) {
 		return
 	}
 
-	isMember, err := repo.IsMember(c.Request.Context(), wID, user.ID)
+	isMember, err := repo.IsUserWorkspaceMember(c.Request.Context(), w.ID, user.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -64,12 +64,12 @@ func AddWorkspaceMember(c *gin.Context) {
 		return
 	}
 
-	if err := repo.AddMember(c.Request.Context(), wID, user.ID, models.WorkspaceRoleMember); err != nil {
+	if err := repo.AddMember(c.Request.Context(), w.ID, user.ID, models.WorkspaceRoleMember); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	member, err := repo.GetMemberWithRole(c.Request.Context(), wID, user.ID)
+	member, err := repo.GetMemberWithRole(c.Request.Context(), w.ID, user.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -79,9 +79,9 @@ func AddWorkspaceMember(c *gin.Context) {
 }
 
 func UpdateWorkspaceMemberRole(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -103,7 +103,7 @@ func UpdateWorkspaceMemberRole(c *gin.Context) {
 		return
 	}
 
-	isMember, err := repo.IsMember(c.Request.Context(), wID, uID)
+	isMember, err := repo.IsUserWorkspaceMember(c.Request.Context(), w.ID, uID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -113,7 +113,7 @@ func UpdateWorkspaceMemberRole(c *gin.Context) {
 		return
 	}
 
-	currentRole, err := repo.GetMemberRole(c.Request.Context(), wID, uID)
+	currentRole, err := repo.GetMemberRole(c.Request.Context(), w.ID, uID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -121,7 +121,7 @@ func UpdateWorkspaceMemberRole(c *gin.Context) {
 
 	// Prevent demoting the last remaining admin.
 	if currentRole == models.WorkspaceRoleAdmin && req.Role != models.WorkspaceRoleAdmin {
-		adminCount, err := repo.CountAdmins(c.Request.Context(), wID)
+		adminCount, err := repo.CountAdmins(c.Request.Context(), w.ID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 			return
@@ -132,12 +132,12 @@ func UpdateWorkspaceMemberRole(c *gin.Context) {
 		}
 	}
 
-	if err := repo.SetMemberRole(c.Request.Context(), wID, uID, req.Role); err != nil {
+	if err := repo.SetMemberRole(c.Request.Context(), w.ID, uID, req.Role); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	member, err := repo.GetMemberWithRole(c.Request.Context(), wID, uID)
+	member, err := repo.GetMemberWithRole(c.Request.Context(), w.ID, uID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -147,9 +147,9 @@ func UpdateWorkspaceMemberRole(c *gin.Context) {
 }
 
 func RemoveWorkspaceMember(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -159,7 +159,7 @@ func RemoveWorkspaceMember(c *gin.Context) {
 		return
 	}
 
-	isMember, err := repo.IsMember(c.Request.Context(), wID, uID)
+	isMember, err := repo.IsUserWorkspaceMember(c.Request.Context(), w.ID, uID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -169,7 +169,7 @@ func RemoveWorkspaceMember(c *gin.Context) {
 		return
 	}
 
-	currentRole, err := repo.GetMemberRole(c.Request.Context(), wID, uID)
+	currentRole, err := repo.GetMemberRole(c.Request.Context(), w.ID, uID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -177,7 +177,7 @@ func RemoveWorkspaceMember(c *gin.Context) {
 
 	// Prevent removing the last remaining admin.
 	if currentRole == models.WorkspaceRoleAdmin {
-		adminCount, err := repo.CountAdmins(c.Request.Context(), wID)
+		adminCount, err := repo.CountAdmins(c.Request.Context(), w.ID)
 		if err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 			return
@@ -188,7 +188,7 @@ func RemoveWorkspaceMember(c *gin.Context) {
 		}
 	}
 
-	if err := repo.RemoveMember(c.Request.Context(), wID, uID); err != nil {
+	if err := repo.RemoveMember(c.Request.Context(), w.ID, uID); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}

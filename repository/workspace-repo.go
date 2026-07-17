@@ -61,11 +61,6 @@ func UpdateWorkspace(ctx context.Context, id uuid.UUID, updates map[string]any) 
 	return GetWorkspaceById(ctx, id)
 }
 
-// DeleteWorkspace soft-deletes a workspace together with all of its
-// workspace-scoped children, in a single transaction. The workspace and its
-// children all embed Base (soft-delete), so they drop out of every query once
-// deleted_at is set. Membership rows in workspace_user are intentionally left
-// intact.
 func DeleteWorkspace(ctx context.Context, workspaceID uuid.UUID) error {
 	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		children := []any{
@@ -84,6 +79,11 @@ func DeleteWorkspace(ctx context.Context, workspaceID uuid.UUID) error {
 			if err := tx.Where("workspace_id = ?", workspaceID).Delete(child).Error; err != nil {
 				return err
 			}
+		}
+
+		// Raw SQL: workspace_user is a bare join table with no model to Delete.
+		if err := tx.Exec("DELETE FROM workspace_user WHERE workspace_id = ?", workspaceID).Error; err != nil {
+			return err
 		}
 
 		result := tx.Where("id = ?", workspaceID).Delete(&models.Workspace{})

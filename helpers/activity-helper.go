@@ -94,7 +94,7 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.PriorityLevelPresent && !uuidPtrEqual(oldIssue.PriorityLevelID, ctx.NewPriorityLevelID) {
-		switch  ctx.NewPriorityLevelID{
+		switch ctx.NewPriorityLevelID {
 		case nil:
 			add(models.ActivityFieldPriorityLevel, "removed priority")
 		default:
@@ -103,7 +103,7 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.ProjectPresent && !uuidPtrEqual(oldIssue.ProjectID, ctx.NewProjectID) {
-		switch  ctx.NewProjectID{
+		switch ctx.NewProjectID {
 		case nil:
 			add(models.ActivityFieldProject, "removed from project")
 		default:
@@ -112,7 +112,7 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.SprintPresent && !uuidPtrEqual(oldIssue.SprintID, ctx.NewSprintID) {
-		switch  ctx.NewSprintID{
+		switch ctx.NewSprintID {
 		case nil:
 			add(models.ActivityFieldSprint, "removed from sprint")
 		default:
@@ -121,7 +121,7 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.StartDatePresent && !timePtrEqual(oldIssue.StartDate, ctx.NewStartDate) {
-		switch  ctx.NewStartDate{
+		switch ctx.NewStartDate {
 		case nil:
 			add(models.ActivityFieldStartDate, "removed start date")
 		default:
@@ -130,7 +130,7 @@ func BuildIssueActivities(oldIssue models.Issue, ctx IssueActivityContext, creat
 	}
 
 	if ctx.DueDatePresent && !timePtrEqual(oldIssue.DueDate, ctx.NewDueDate) {
-		switch  ctx.NewDueDate{
+		switch ctx.NewDueDate {
 		case nil:
 			add(models.ActivityFieldDueDate, "removed due date")
 		default:

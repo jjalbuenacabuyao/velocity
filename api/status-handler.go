@@ -7,17 +7,16 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
-	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
 func GetStatusesByWorkspaceID(c *gin.Context) {
-	wID, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid workspace id"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	sts, err := repo.GetStatusesByWorkspaceID(c.Request.Context(), wID)
+	sts, err := repo.GetStatusesByWorkspaceID(c.Request.Context(), w.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -27,10 +26,12 @@ func GetStatusesByWorkspaceID(c *gin.Context) {
 }
 
 func CreateStatus(c *gin.Context) {
+	// Note: no `binding:"required"` on StatusType — Backlog is 0, which would
+	// fail Gin's required check. The range is validated manually below.
 	type CreateStatusRequest struct {
 		Name       string `json:"name" binding:"required"`
 		Order      string `json:"order" binding:"required"`
-		StatusType int    `json:"statusType" binding:"required"`
+		StatusType int    `json:"statusType"`
 		Color      string `json:"color" binding:"required"`
 	}
 
@@ -45,9 +46,9 @@ func CreateStatus(c *gin.Context) {
 		return
 	}
 
-	wId, err := utils.GetParamByKey(c, "workspaceID")
+	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
@@ -64,7 +65,7 @@ func CreateStatus(c *gin.Context) {
 		Color:      req.Color,
 	}
 	model.CreatedByID = currentUser.ID
-	model.WorkspaceID = wId
+	model.WorkspaceID = w.ID
 
 	s, err := repo.CreateStatus(c.Request.Context(), model)
 	if err != nil {
@@ -88,15 +89,15 @@ func UpdateStatus(c *gin.Context) {
 		return
 	}
 
-	statusId := c.Param("statusId")
-	if statusId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	s, err := helpers.ValidateStatusExist(c.Request.Context(), statusId)
+	s, err := helpers.ValidateStatusInWorkspace(c.Request.Context(), c.Param("statusId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Status not found"})
 		return
 	}
 
@@ -121,15 +122,15 @@ func UpdateStatus(c *gin.Context) {
 }
 
 func DeleteStatus(c *gin.Context) {
-	statusId := c.Param("statusId")
-	if statusId == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	s, err := helpers.ValidateStatusExist(c.Request.Context(), statusId)
+	s, err := helpers.ValidateStatusInWorkspace(c.Request.Context(), c.Param("statusId"), w.ID)
 	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Status not found"})
 		return
 	}
 
