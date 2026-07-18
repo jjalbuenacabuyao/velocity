@@ -90,9 +90,6 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.GET("/teams", api.GetTeamsByWorkspaceID)
 	workspace.POST("/teams", api.Createteam)
 
-	// Team-scoped routes: TeamMember() restricts access to teams the caller
-	// belongs to (workspace admins bypass). TeamManager() further limits
-	// management actions to team leads and workspace admins.
 	team := workspace.Group("/teams/:teamId", middleware.TeamMember())
 	team.GET("", api.GetTeamByID)
 	team.GET("/members", api.GetTeamMembers)
