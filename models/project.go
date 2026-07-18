@@ -10,7 +10,8 @@ type Project struct {
 	Base
 	Name        string     `json:"name"`
 	Description string     `json:"description"`
-	TargetDate  *time.Time `json:"targetDate"`
+	StartDate   *time.Time `json:"startDate"`
+	DueDate     *time.Time `json:"dueDate"`
 
 	PriorityLevelID *uuid.UUID     `gorm:"type:uuid" json:"priorityLevelId"`
 	PriorityLevel   *PriorityLevel `gorm:"foreignKey:PriorityLevelID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
@@ -18,7 +19,9 @@ type Project struct {
 	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	Teams []Team `gorm:"many2many:project_team;" json:"teams,omitempty"`
+	// A project belongs to exactly one team; a team has many projects.
+	TeamID uuid.UUID `gorm:"type:uuid" json:"teamId"`
+	Team   *Team     `gorm:"foreignKey:TeamID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"team,omitempty"`
 
 	Issues []Issue `gorm:"foreignKey:ProjectID" json:"issues,omitempty"`
 }

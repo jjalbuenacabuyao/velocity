@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
@@ -112,6 +113,41 @@ func GetTeamsByWorkspaceAndUserID(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, t)
+}
+
+// GetMyTeamRoles returns the current user's role in each team of the workspace
+// they belong to, so the client can tell whether they lead a given team without
+// querying every team's members (which it isn't allowed to do for teams it's
+// not in).
+func GetMyTeamRoles(c *gin.Context) {
+	wID, ok := parseWorkspaceQuery(c)
+	if !ok {
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	roles, err := repo.GetTeamRolesForUser(c.Request.Context(), wID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	type teamRole struct {
+		TeamID uuid.UUID       `json:"teamId"`
+		Role   models.TeamRole `json:"role"`
+	}
+
+	result := make([]teamRole, 0, len(roles))
+	for teamID, role := range roles {
+		result = append(result, teamRole{TeamID: teamID, Role: role})
+	}
+
+	c.JSON(http.StatusOK, result)
 }
 
 func Createteam(c *gin.Context) {

@@ -13,18 +13,11 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-// sprintRemoved is the realtime payload for a sprint that a client should drop
-// from its cache. It carries only the id and team (never draft sprint data), so
-// the client can locate the team-scoped sprint cache without any leak.
 type sprintRemoved struct {
 	ID     uuid.UUID `json:"id"`
 	TeamID uuid.UUID `json:"teamId"`
 }
 
-// sprintVisibleToAll reports whether a sprint is visible to every workspace
-// member. Draft sprints are private to their creator; everything else (including
-// sprints with no status) is visible, matching the GET join filter in
-// repository.GetSprintsByTeamID.
 func sprintVisibleToAll(ctx context.Context, s models.Sprint) bool {
 	if s.SprintStatusID == nil {
 		return true

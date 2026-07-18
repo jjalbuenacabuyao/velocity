@@ -12,7 +12,7 @@ import (
 )
 
 func GetProjectById(ctx context.Context, id uuid.UUID) (models.Project, error) {
-	p, err := gorm.G[models.Project](database.DB).Preload("Teams", nil).Where("id = ?", id).First(ctx)
+	p, err := gorm.G[models.Project](database.DB).Preload("Team", nil).Where("id = ?", id).First(ctx)
 	if err != nil {
 		return models.Project{}, err
 	}
@@ -21,7 +21,7 @@ func GetProjectById(ctx context.Context, id uuid.UUID) (models.Project, error) {
 }
 
 func GetProjectsByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]models.Project, error) {
-	p, err := gorm.G[models.Project](database.DB).Preload("Teams", nil).Where("workspace_id = ?", wID).Find(ctx)
+	p, err := gorm.G[models.Project](database.DB).Preload("Team", nil).Where("workspace_id = ?", wID).Find(ctx)
 	if err != nil {
 		return []models.Project{}, err
 	}
@@ -34,9 +34,8 @@ func GetProjectsByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Projec
 
 	err := database.DB.WithContext(ctx).
 		Model(&models.Project{}).
-		Preload("Teams").
-		Joins("JOIN project_team ON project_team.project_id = projects.id").
-		Where("project_team.team_id = ?", teamID).
+		Preload("Team").
+		Where("team_id = ?", teamID).
 		Find(&projects).Error
 
 	if err != nil {
@@ -49,8 +48,6 @@ func GetProjectsByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Projec
 func GetProjectsWithDoneAndIssueCountByTeamID(ctx context.Context, teamID uuid.UUID) ([]viewmodels.ProjectWithDoneAndIssueCount, error) {
 	var projects []viewmodels.ProjectWithDoneAndIssueCount
 
-	// Counts every issue of the project, not just the requesting team's, so a
-	// shared project reads the same everywhere it appears.
 	const projectIssueCountsSelect = `projects.*,
 	(SELECT COUNT(*)
 	   FROM issues
@@ -67,8 +64,7 @@ func GetProjectsWithDoneAndIssueCountByTeamID(ctx context.Context, teamID uuid.U
 	err := database.DB.WithContext(ctx).
 		Model(&models.Project{}).
 		Select(projectIssueCountsSelect, models.StatusTypeDone).
-		Joins("JOIN project_team ON project_team.project_id = projects.id").
-		Where("project_team.team_id = ?", teamID).
+		Where("projects.team_id = ?", teamID).
 		Find(&projects).Error
 
 	if err != nil {
@@ -122,14 +118,6 @@ func UpdateProject(ctx context.Context, projectID uuid.UUID, updates map[string]
 	}
 
 	return p, nil
-}
-
-func SetProjectTeams(ctx context.Context, projectID uuid.UUID, teams []models.Team) error {
-	return database.DB.
-		WithContext(ctx).
-		Model(&models.Project{Base: models.Base{ID: projectID}}).
-		Association("Teams").
-		Replace(&teams)
 }
 
 func DeleteProject(ctx context.Context, projectID uuid.UUID) error {

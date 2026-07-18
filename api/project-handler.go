@@ -93,9 +93,10 @@ func CreateProject(c *gin.Context) {
 	type CreateProjectRequest struct {
 		Name            string   `json:"name" binding:"required"`
 		Description     string   `json:"description" binding:"required"`
-		TargetDate      *string  `json:"targetDate" binding:"omitempty"`
-		PriorityLevelID *string  `json:"priorityLevelId" binding:"omitempty"`
-		TeamIDs         []string `json:"teamIds"`
+		StartDate       *string `json:"startDate" binding:"omitempty"`
+		DueDate         *string `json:"dueDate" binding:"omitempty"`
+		PriorityLevelID *string `json:"priorityLevelId" binding:"omitempty"`
+		TeamID          string  `json:"teamId" binding:"required"`
 	}
 
 	var req CreateProjectRequest
@@ -116,20 +117,46 @@ func CreateProject(c *gin.Context) {
 		return
 	}
 
+	team, err := helpers.ValidateTeamInWorkspace(c.Request.Context(), req.TeamID, w.ID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	canManage, err := helpers.UserCanManageProjectTeam(c.Request.Context(), w.ID, currentUser.ID, team.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	if !canManage {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
+		return
+	}
+
 	model := models.Project{
 		Name:        req.Name,
 		Description: req.Description,
 		WorkspaceID: w.ID,
+		TeamID:      team.ID,
 	}
 	model.CreatedByID = currentUser.ID
 
-	if req.TargetDate != nil && *req.TargetDate != "" {
-		parsedTargetDate, err := time.Parse(time.RFC3339, *req.TargetDate)
+	if req.StartDate != nil && *req.StartDate != "" {
+		parsedStartDate, err := time.Parse(time.RFC3339, *req.StartDate)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
-		model.TargetDate = &parsedTargetDate
+		model.StartDate = &parsedStartDate
+	}
+
+	if req.DueDate != nil && *req.DueDate != "" {
+		parsedDueDate, err := time.Parse(time.RFC3339, *req.DueDate)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		model.DueDate = &parsedDueDate
 	}
 
 	if req.PriorityLevelID != nil && *req.PriorityLevelID != "" {
@@ -139,15 +166,6 @@ func CreateProject(c *gin.Context) {
 			return
 		}
 		model.PriorityLevelID = &pl.ID
-	}
-
-	if len(req.TeamIDs) > 0 {
-		t, err := helpers.ValidateTeamsInWorkspace(c.Request.Context(), req.TeamIDs, w.ID)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-			return
-		}
-		model.Teams = t
 	}
 
 	p, err := repo.CreateProject(c.Request.Context(), model)
@@ -160,12 +178,6 @@ func CreateProject(c *gin.Context) {
 }
 
 func UpdateProject(c *gin.Context) {
-	var body map[string]json.RawMessage
-	if err := c.ShouldBindJSON(&body); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
 	w, err := helpers.WorkspaceFromContext(c)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
@@ -175,6 +187,28 @@ func UpdateProject(c *gin.Context) {
 	p, err := helpers.ValidateProjectInWorkspace(c.Request.Context(), c.Param("projectId"), w.ID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Project not found"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+	
+	canManage, err := helpers.UserCanManageProjectTeam(c.Request.Context(), w.ID, currentUser.ID, p.TeamID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	if !canManage {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
+		return
+	}
+
+	var body map[string]json.RawMessage
+	if err := c.ShouldBindJSON(&body); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
 	}
 
@@ -198,13 +232,22 @@ func UpdateProject(c *gin.Context) {
 		updates["description"] = description
 	}
 
-	if raw, ok := body["targetDate"]; ok {
-		targetDate, err := parseOptionalDateJSON(raw)
+	if raw, ok := body["startDate"]; ok {
+		startDate, err := parseOptionalDateJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
-		updates["target_date"] = targetDate
+		updates["start_date"] = startDate
+	}
+
+	if raw, ok := body["dueDate"]; ok {
+		dueDate, err := parseOptionalDateJSON(raw)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+		updates["due_date"] = dueDate
 	}
 
 	if raw, ok := body["priorityLevelId"]; ok {
@@ -225,35 +268,36 @@ func UpdateProject(c *gin.Context) {
 		updates["priority_level_id"] = priorityLevelID
 	}
 
-	var teams []models.Team
-	hasTeams := false
-	if raw, ok := body["teamIds"]; ok {
-		var teamIds []string
-		if err := json.Unmarshal(raw, &teamIds); err != nil {
+	if raw, ok := body["teamId"]; ok {
+		teamID, err := parseRequiredStringJSON(raw)
+		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
 
-		if len(teamIds) > 0 {
-			validatedTeams, err := helpers.ValidateTeamsInWorkspace(c.Request.Context(), teamIds, w.ID)
-			if err != nil {
-				c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-				return
-			}
-			teams = validatedTeams
+		team, err := helpers.ValidateTeamInWorkspace(c.Request.Context(), teamID, w.ID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
 		}
-		hasTeams = true
+
+		// Reassigning a project: the caller must also lead the destination team,
+		// so a lead can't hand a project to a team they don't lead.
+		canManageNew, err := helpers.UserCanManageProjectTeam(c.Request.Context(), w.ID, currentUser.ID, team.ID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+		if !canManageNew {
+			c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
+			return
+		}
+
+		updates["team_id"] = team.ID
 	}
 
 	if len(updates) > 0 {
 		if _, err := repo.UpdateProject(c.Request.Context(), p.ID, updates); err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-			return
-		}
-	}
-
-	if hasTeams {
-		if err := repo.SetProjectTeams(c.Request.Context(), p.ID, teams); err != nil {
 			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 			return
 		}
@@ -278,6 +322,22 @@ func DeleteProject(c *gin.Context) {
 	p, err := helpers.ValidateProjectInWorkspace(c.Request.Context(), c.Param("projectId"), w.ID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Project not found"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	canManage, err := helpers.UserCanManageProjectTeam(c.Request.Context(), w.ID, currentUser.ID, p.TeamID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	if !canManage {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
 		return
 	}
 
