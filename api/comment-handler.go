@@ -42,6 +42,10 @@ func GetIssueComments(c *gin.Context) {
 		return
 	}
 
+	if ok := requireIssueView(c, workspace.ID, issue); !ok {
+		return
+	}
+
 	comments, err := repo.GetCommentsByIssueID(c.Request.Context(), issueID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
@@ -49,6 +53,30 @@ func GetIssueComments(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, comments)
+}
+
+// requireIssueView aborts with the right status unless the current user may see
+// the issue (reporters only see issues they created). Returns ok=false after
+// writing a response.
+func requireIssueView(c *gin.Context, workspaceID uuid.UUID, issue models.Issue) bool {
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return false
+	}
+
+	access, err := helpers.ResolveTeamAccess(c.Request.Context(), workspaceID, issue.TeamID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return false
+	}
+
+	if !access.CanViewIssue(issue, currentUser.ID) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return false
+	}
+
+	return true
 }
 
 func CreateComment(c *gin.Context) {
@@ -82,6 +110,10 @@ func CreateComment(c *gin.Context) {
 
 	if issue.WorkspaceID != workspace.ID {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return
+	}
+
+	if ok := requireIssueView(c, workspace.ID, issue); !ok {
 		return
 	}
 

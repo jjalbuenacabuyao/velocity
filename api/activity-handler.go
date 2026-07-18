@@ -40,6 +40,10 @@ func GetIssueActivities(c *gin.Context) {
 		return
 	}
 
+	if ok := requireIssueView(c, workspace.ID, issue); !ok {
+		return
+	}
+
 	activities, err := repo.GetActivitiesByIssueID(c.Request.Context(), issueID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})

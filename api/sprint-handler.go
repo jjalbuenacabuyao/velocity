@@ -64,6 +64,34 @@ func GetSprintsByTeamID(c *gin.Context) {
 	c.JSON(http.StatusOK, s)
 }
 
+func GetSprintsWithDoneAndIssueCountByTeamID(c *gin.Context) {
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	team, err := helpers.ValidateTeamExist(c.Request.Context(), c.Param("teamId"))
+	if err != nil || team.WorkspaceID != w.ID {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	s, err := repo.GetSprintsWithDoneAndIssueCountByTeamID(c.Request.Context(), team.ID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, s)
+}
+
 func CreateSprint(c *gin.Context) {
 	type CreateSprintRequest struct {
 		Title          string  `json:"title" binding:"required"`
@@ -140,6 +168,20 @@ func CreateSprint(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
+
+		// A team may have at most one active sprint at a time.
+		if ss.SprintStatusType == models.SprintStatusTypeActive {
+			hasActive, err := repo.TeamHasActiveSprintExcept(c.Request.Context(), team.ID, uuid.Nil)
+			if err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+				return
+			}
+			if hasActive {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "This team already has an active sprint"})
+				return
+			}
+		}
+
 		model.SprintStatusID = &ss.ID
 	} else if draft, err := repo.GetFirstSprintStatusByType(c.Request.Context(), w.ID, models.SprintStatusTypeDraft); err == nil {
 		model.SprintStatusID = &draft.ID
@@ -240,6 +282,20 @@ func UpdateSprint(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
+
+		// A team may have at most one active sprint at a time (excluding this one).
+		if ss.SprintStatusType == models.SprintStatusTypeActive {
+			hasActive, err := repo.TeamHasActiveSprintExcept(c.Request.Context(), s.TeamID, s.ID)
+			if err != nil {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+				return
+			}
+			if hasActive {
+				c.JSON(http.StatusBadRequest, gin.H{"error": "This team already has an active sprint"})
+				return
+			}
+		}
+
 		updates["sprint_status_id"] = ss.ID
 	}
 

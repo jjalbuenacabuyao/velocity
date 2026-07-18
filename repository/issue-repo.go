@@ -84,6 +84,8 @@ func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, e
 	i, err := gorm.G[models.Issue](database.DB).
 		Preload("Tags", nil).
 		Preload("SubIssues", nil).
+		Preload("BlockedByIssues", nil).
+		Preload("BlockingIssues", nil).
 		Where("team_id = ? AND parent_issue_id IS NULL", teamID).
 		Find(ctx)
 	if err != nil {
@@ -93,6 +95,8 @@ func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, e
 	for index := range i {
 		setIssueTagIDs(&i[index])
 		setIssueSubIssueIDs(&i[index])
+		setIssueBlockedByIDs(&i[index])
+		setIssueBlockingIDs(&i[index])
 	}
 	return i, nil
 }
@@ -118,6 +122,8 @@ func GetIssuesByAssigneeAndWorkspaceID(ctx context.Context, workspaceID uuid.UUI
 	i, err := gorm.G[models.Issue](database.DB).
 		Preload("Tags", nil).
 		Preload("SubIssues", nil).
+		Preload("BlockedByIssues", nil).
+		Preload("BlockingIssues", nil).
 		Where("assignee_id = ? AND workspace_id = ? AND parent_issue_id IS NULL", userID, workspaceID).
 		Find(ctx)
 	if err != nil {
@@ -127,6 +133,8 @@ func GetIssuesByAssigneeAndWorkspaceID(ctx context.Context, workspaceID uuid.UUI
 	for index := range i {
 		setIssueTagIDs(&i[index])
 		setIssueSubIssueIDs(&i[index])
+		setIssueBlockedByIDs(&i[index])
+		setIssueBlockingIDs(&i[index])
 	}
 	return i, nil
 }

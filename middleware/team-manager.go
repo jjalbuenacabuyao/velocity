@@ -11,9 +11,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// TeamManager allows the request only if the current user is the team's leader
-// or an admin of the workspace. It runs after WorkspaceMember (group-level),
-// which already confirmed workspace membership.
 func TeamManager() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		workspaceID, err := utils.GetParamByKey(c, "workspaceID")
@@ -33,8 +30,7 @@ func TeamManager() gin.HandlerFunc {
 			return
 		}
 
-		team, err := repo.GetTeamInWorkspace(c.Request.Context(), teamID, workspaceID)
-		if err != nil {
+		if _, err := repo.GetTeamInWorkspace(c.Request.Context(), teamID, workspaceID); err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"error": "Team not found"})
 				return
@@ -44,7 +40,13 @@ func TeamManager() gin.HandlerFunc {
 			return
 		}
 
-		if team.LeaderID != nil && *team.LeaderID == currentUser.ID {
+		teamRole, err := repo.GetTeamMemberRole(c.Request.Context(), teamID, currentUser.ID)
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+
+		if teamRole == models.TeamRoleLead {
 			c.Next()
 			return
 		}

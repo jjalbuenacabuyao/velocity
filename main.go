@@ -87,22 +87,35 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.PATCH("", middleware.WorkspaceAdmin(), api.UpdateWorkspace)
 	workspace.DELETE("", middleware.WorkspaceAdmin(), api.DeleteWorkspace)
 
-	workspace.GET("/teams/:teamId/issues", api.GetIssuesByTeamID)
-	workspace.GET("/teams/:teamId/projects", api.GetProjectsByTeamID)
-	workspace.GET("/teams/:teamId/projects/progress", api.GetProjectsWithDoneAndIssueCountByTeamID)
+	workspace.GET("/teams", api.GetTeamsByWorkspaceID)
+	workspace.POST("/teams", api.Createteam)
 
-	workspace.GET("/teams/:teamId", api.GetTeamByID)
-	workspace.GET("/teams/:teamId/members", api.GetTeamMembers)
-	workspace.POST("/teams/:teamId/members", middleware.TeamManager(), api.AddTeamMember)
-	workspace.DELETE("/teams/:teamId/members/:userId", middleware.TeamManager(), api.RemoveTeamMember)
-	workspace.PATCH("/teams/:teamId", middleware.TeamManager(), api.UpdateTeam)
-	workspace.PATCH("/teams/:teamId/leader", middleware.TeamManager(), api.SetTeamLeader)
+	// Team-scoped routes: TeamMember() restricts access to teams the caller
+	// belongs to (workspace admins bypass). TeamManager() further limits
+	// management actions to team leads and workspace admins.
+	team := workspace.Group("/teams/:teamId", middleware.TeamMember())
+	team.GET("", api.GetTeamByID)
+	team.GET("/members", api.GetTeamMembers)
+	team.POST("/members", middleware.TeamManager(), api.AddTeamMember)
+	team.PATCH("/members/:userId/role", middleware.TeamManager(), api.SetTeamMemberRole)
+	team.DELETE("/members/:userId", middleware.TeamManager(), api.RemoveTeamMember)
+	team.PATCH("", middleware.TeamManager(), api.UpdateTeam)
 
-	workspace.GET("/teams/:teamId/views", api.GetViewsByTeamID)
-	workspace.POST("/teams/:teamId/views", api.CreateView)
-	workspace.PATCH("/teams/:teamId/views/:viewId", api.UpdateView)
-	workspace.DELETE("/teams/:teamId/views/:viewId", api.DeleteView)
-	
+	team.GET("/issues", api.GetIssuesByTeamID)
+	team.GET("/projects", api.GetProjectsByTeamID)
+	team.GET("/projects/progress", api.GetProjectsWithDoneAndIssueCountByTeamID)
+
+	team.GET("/views", api.GetViewsByTeamID)
+	team.POST("/views", api.CreateView)
+	team.PATCH("/views/:viewId", api.UpdateView)
+	team.DELETE("/views/:viewId", api.DeleteView)
+
+	team.GET("/sprints", api.GetSprintsByTeamID)
+	team.GET("/sprints/progress", api.GetSprintsWithDoneAndIssueCountByTeamID)
+	team.POST("/sprints", middleware.TeamManager(), api.CreateSprint)
+	team.PATCH("/sprints/:sprintId", middleware.TeamManager(), api.UpdateSprint)
+	team.DELETE("/sprints/:sprintId", middleware.TeamManager(), api.DeleteSprint)
+
 	workspace.GET("/issues", api.SearchWorkspaceIssues)
 	workspace.GET("/issues/:issueId", api.GetIssueByID)
 	workspace.GET("/issues/:issueId/sub-issues", api.GetSubIssues)
@@ -155,16 +168,8 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	workspace.PATCH("/projects/:projectId", middleware.WorkspaceAdmin(), api.UpdateProject)
 	workspace.DELETE("/projects/:projectId", middleware.WorkspaceAdmin(), api.DeleteProject)
 
-	workspace.GET("/teams/:teamId/sprints", api.GetSprintsByTeamID)
-	workspace.POST("/teams/:teamId/sprints", api.CreateSprint)
-	workspace.PATCH("/teams/:teamId/sprints/:sprintId", api.UpdateSprint)
-	workspace.DELETE("/teams/:teamId/sprints/:sprintId", api.DeleteSprint)
-
 	workspace.GET("/tags", api.GetTagsByWorkspaceID)
 	workspace.POST("/tags", middleware.WorkspaceAdmin(), api.CreateTag)
 	workspace.PATCH("/tags/:tagId", middleware.WorkspaceAdmin(), api.UpdateTag)
 	workspace.DELETE("/tags/:tagId", middleware.WorkspaceAdmin(), api.DeleteTag)
-
-	workspace.GET("/teams", api.GetTeamsByWorkspaceID)
-	workspace.POST("/teams", api.Createteam)
 }

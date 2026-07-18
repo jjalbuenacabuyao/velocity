@@ -6,6 +6,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/database"
 	"github.com/jjalbuenacabuyao/velocity/models"
+	viewmodels "github.com/jjalbuenacabuyao/velocity/view-models"
 	"gorm.io/gorm"
 )
 
@@ -18,8 +19,6 @@ func GetSprintByID(ctx context.Context, id uuid.UUID) (models.Sprint, error) {
 	return s, nil
 }
 
-// GetSprintsByTeamID returns a team's sprints, hiding sprints whose status is of
-// type Draft from everyone except the sprint's creator.
 func GetSprintsByTeamID(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) ([]models.Sprint, error) {
 	var sprints []models.Sprint
 
@@ -38,6 +37,65 @@ func GetSprintsByTeamID(ctx context.Context, teamID uuid.UUID, userID uuid.UUID)
 	}
 
 	return sprints, nil
+}
+
+func GetSprintsWithDoneAndIssueCountByTeamID(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) ([]viewmodels.SprintWithDoneAndIssueCount, error) {
+	var sprints []viewmodels.SprintWithDoneAndIssueCount
+
+	// Task counts are per-sprint (issues.sprint_id), so each sprint reads its own
+	// progress; done is bucketed by the issue's status type.
+	const sprintIssueCountsSelect = `sprints.*,
+	(SELECT COUNT(*)
+	   FROM issues
+	  WHERE issues.sprint_id = sprints.id
+	    AND issues.deleted_at IS NULL) AS issue_count,
+	(SELECT COUNT(*)
+	   FROM issues
+	   JOIN statuses ON statuses.id = issues.status_id
+	    AND statuses.deleted_at IS NULL
+	  WHERE issues.sprint_id = sprints.id
+	    AND issues.deleted_at IS NULL
+	    AND statuses.status_type = ?) AS done_issue_count`
+
+	err := database.DB.WithContext(ctx).
+		Model(&models.Sprint{}).
+		Select(sprintIssueCountsSelect, models.StatusTypeDone).
+		Joins("LEFT JOIN sprint_statuses ON sprint_statuses.id = sprints.sprint_status_id AND sprint_statuses.deleted_at IS NULL").
+		Where("sprints.team_id = ?", teamID).
+		Where(
+			"(sprints.sprint_status_id IS NULL OR sprint_statuses.sprint_status_type <> ? OR sprints.created_by_id = ?)",
+			models.SprintStatusTypeDraft, userID,
+		).
+		Order("sprints.created_at ASC").
+		Find(&sprints).Error
+	if err != nil {
+		return []viewmodels.SprintWithDoneAndIssueCount{}, err
+	}
+
+	for i := range sprints {
+		sprints[i].DonePercentage = donePercentage(
+			sprints[i].DoneIssueCount,
+			sprints[i].IssueCount,
+		)
+	}
+
+	return sprints, nil
+}
+
+func TeamHasActiveSprintExcept(ctx context.Context, teamID uuid.UUID, excludeID uuid.UUID) (bool, error) {
+	var count int64
+	err := database.DB.WithContext(ctx).
+		Model(&models.Sprint{}).
+		Joins("JOIN sprint_statuses ON sprint_statuses.id = sprints.sprint_status_id AND sprint_statuses.deleted_at IS NULL").
+		Where("sprints.team_id = ?", teamID).
+		Where("sprints.id <> ?", excludeID).
+		Where("sprint_statuses.sprint_status_type = ?", models.SprintStatusTypeActive).
+		Count(&count).Error
+	if err != nil {
+		return false, err
+	}
+
+	return count > 0, nil
 }
 
 func CreateSprint(ctx context.Context, s models.Sprint) (models.Sprint, error) {

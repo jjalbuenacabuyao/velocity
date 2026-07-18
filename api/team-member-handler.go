@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -8,6 +9,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"gorm.io/gorm"
 )
 
 // validateTeamMemberRoute resolves the route's team and confirms it belongs to
@@ -52,10 +54,15 @@ func AddTeamMember(c *gin.Context) {
 	teamID := team.ID
 
 	var req struct {
-		UserID string `json:"userId" binding:"required"`
+		UserID string          `json:"userId" binding:"required"`
+		Role   models.TeamRole `json:"role" binding:"required"`
 	}
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+	if !req.Role.IsValid() {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid role"})
 		return
 	}
 
@@ -76,12 +83,12 @@ func AddTeamMember(c *gin.Context) {
 		return
 	}
 
-	if err := repo.AddTeamMember(c.Request.Context(), teamID, user.ID); err != nil {
+	if err := repo.AddTeamMember(c.Request.Context(), teamID, user.ID, req.Role); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	member, err := repo.GetTeamMemberWithLeader(c.Request.Context(), teamID, user.ID)
+	member, err := repo.GetTeamMemberWithRole(c.Request.Context(), teamID, user.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -103,24 +110,27 @@ func RemoveTeamMember(c *gin.Context) {
 		return
 	}
 
-	isMember, err := repo.IsTeamMember(c.Request.Context(), teamID, userID)
+	role, err := repo.GetTeamMemberRole(c.Request.Context(), teamID, userID)
 	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Member not found"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-	if !isMember {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Member not found"})
 		return
 	}
 
-	leaderID, err := repo.GetTeamLeaderID(c.Request.Context(), teamID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-	if leaderID != nil && *leaderID == userID {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Reassign the team leader before removing them"})
-		return
+	// Never let a team lose its last lead.
+	if role == models.TeamRoleLead {
+		leads, err := repo.CountTeamLeads(c.Request.Context(), teamID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+		if leads <= 1 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Assign another lead before removing the last one"})
+			return
+		}
 	}
 
 	if err := repo.RemoveTeamMember(c.Request.Context(), teamID, userID); err != nil {
@@ -131,44 +141,60 @@ func RemoveTeamMember(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-func SetTeamLeader(c *gin.Context) {
+func SetTeamMemberRole(c *gin.Context) {
 	team, _, ok := validateTeamMemberRoute(c)
 	if !ok {
 		return
 	}
 	teamID := team.ID
 
-	var req struct {
-		UserID string `json:"userId" binding:"required"`
-	}
-	if err := c.ShouldBindJSON(&req); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-		return
-	}
-
-	userID, err := uuid.Parse(req.UserID)
+	userID, err := uuid.Parse(c.Param("userId"))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid user id"})
 		return
 	}
 
-	// The new leader must be a member of the team.
-	isMember, err := repo.IsTeamMember(c.Request.Context(), teamID, userID)
+	var req struct {
+		Role models.TeamRole `json:"role" binding:"required"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+	if !req.Role.IsValid() {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid role"})
+		return
+	}
+
+	current, err := repo.GetTeamMemberRole(c.Request.Context(), teamID, userID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-	if !isMember {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "The leader must be a team member"})
-		return
-	}
-
-	if err := repo.SetTeamLeader(c.Request.Context(), teamID, userID); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "The user must be a team member"})
+			return
+		}
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	member, err := repo.GetTeamMemberWithLeader(c.Request.Context(), teamID, userID)
+	// Demoting the current member away from lead must not orphan the team.
+	if current == models.TeamRoleLead && req.Role != models.TeamRoleLead {
+		leads, err := repo.CountTeamLeads(c.Request.Context(), teamID)
+		if err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
+		if leads <= 1 {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "A team must have at least one lead"})
+			return
+		}
+	}
+
+	if err := repo.SetTeamMemberRole(c.Request.Context(), teamID, userID, req.Role); err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	member, err := repo.GetTeamMemberWithRole(c.Request.Context(), teamID, userID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return

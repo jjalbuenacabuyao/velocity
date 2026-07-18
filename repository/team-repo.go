@@ -64,6 +64,34 @@ func GetTeamsByWorkspaceAndUserID(ctx context.Context, wID uuid.UUID, userId uui
 	return teams, nil
 }
 
+// GetTeamRolesForUser returns the user's role in every team of a workspace they
+// belong to, keyed by team id. Used to scope which issues a user may see.
+func GetTeamRolesForUser(ctx context.Context, wID uuid.UUID, userID uuid.UUID) (map[uuid.UUID]models.TeamRole, error) {
+	type row struct {
+		TeamID uuid.UUID
+		Role   models.TeamRole
+	}
+
+	var rows []row
+	err := database.DB.WithContext(ctx).
+		Table("team_user").
+		Select("team_user.team_id AS team_id, team_user.role AS role").
+		Joins("JOIN teams ON teams.id = team_user.team_id").
+		Where("teams.workspace_id = ? AND team_user.user_id = ?", wID, userID).
+		Where("teams.deleted_at IS NULL").
+		Scan(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+
+	roles := make(map[uuid.UUID]models.TeamRole, len(rows))
+	for _, r := range rows {
+		roles[r.TeamID] = r.Role
+	}
+
+	return roles, nil
+}
+
 func CreateTeam(ctx context.Context, t models.Team) (models.Team, error) {
 	err := gorm.G[models.Team](database.DB).Create(ctx, &t)
 	if err != nil {

@@ -6,10 +6,6 @@ import (
 )
 
 func runMigration(db *gorm.DB) error {
-	if err := db.SetupJoinTable(&models.Workspace{}, "Members", &models.WorkspaceUser{}); err != nil {
-		return err
-	}
-
 	if err := db.AutoMigrate(
 		&models.User{},
 		&models.Workspace{},
@@ -20,6 +16,7 @@ func runMigration(db *gorm.DB) error {
 		&models.Status{},
 		&models.Tag{},
 		&models.Team{},
+		&models.TeamUser{},
 		&models.Issue{},
 		&models.Activity{},
 		&models.Comment{},

@@ -53,7 +53,25 @@ func GetTeamsByWorkspaceID(c *gin.Context) {
 		return
 	}
 
-	t, err := repo.GetTeamsByWorkspaceID(c.Request.Context(), w.ID)
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	role, err := repo.GetMemberRole(c.Request.Context(), w.ID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	// Admins see every team; everyone else only the teams they belong to.
+	var t []models.Team
+	if role == models.WorkspaceRoleAdmin {
+		t, err = repo.GetTeamsByWorkspaceID(c.Request.Context(), w.ID)
+	} else {
+		t, err = repo.GetTeamsByWorkspaceAndUserID(c.Request.Context(), w.ID, currentUser.ID)
+	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -74,7 +92,20 @@ func GetTeamsByWorkspaceAndUserID(c *gin.Context) {
 		return
 	}
 
-	t, err := repo.GetTeamsByWorkspaceAndUserID(c.Request.Context(), wID, currentUser.ID)
+	role, err := repo.GetMemberRole(c.Request.Context(), wID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	// Admins have no team boundaries: their "my teams" is every team in the
+	// workspace, so navigation and team pickers reach all of them.
+	var t []models.Team
+	if role == models.WorkspaceRoleAdmin {
+		t, err = repo.GetTeamsByWorkspaceID(c.Request.Context(), wID)
+	} else {
+		t, err = repo.GetTeamsByWorkspaceAndUserID(c.Request.Context(), wID, currentUser.ID)
+	}
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
@@ -125,13 +156,19 @@ func Createteam(c *gin.Context) {
 		TeamCode:    req.TeamCode,
 		Description: req.Description,
 		WorkspaceID: w.ID,
-		LeaderID:    &currentUser.ID,
 		Members:     members,
 	}
 	model.CreatedByID = currentUser.ID
 
 	team, err := repo.CreateTeam(c.Request.Context(), model)
 	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	// The Members association seeds every row with the default "member" role;
+	// promote the creator to lead.
+	if err := repo.SetTeamMemberRole(c.Request.Context(), team.ID, currentUser.ID, models.TeamRoleLead); err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}

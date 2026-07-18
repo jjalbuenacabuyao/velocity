@@ -29,6 +29,10 @@ func GetBlockedByIssues(c *gin.Context) {
 		return
 	}
 
+	if ok := requireIssueView(c, w.ID, i); !ok {
+		return
+	}
+
 	blockers, err := repo.GetBlockedByIssues(c.Request.Context(), i.ID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
@@ -48,6 +52,10 @@ func GetBlockingIssues(c *gin.Context) {
 	i, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return
+	}
+
+	if ok := requireIssueView(c, w.ID, i); !ok {
 		return
 	}
 
@@ -105,6 +113,21 @@ func UpdateIssueDependencies(c *gin.Context) {
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	access, err := helpers.ResolveTeamAccess(c.Request.Context(), workspace.ID, i.TeamID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	// Reporters may never touch dependencies, even on issues they created.
+	if !access.CanEditIssueDependencies() {
+		if !access.IsMember {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+			return
+		}
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
 		return
 	}
 

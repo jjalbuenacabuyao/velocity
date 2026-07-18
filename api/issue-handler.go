@@ -31,6 +31,23 @@ func GetIssueByID(c *gin.Context) {
 		return
 	}
 
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	access, err := helpers.ResolveTeamAccess(c.Request.Context(), w.ID, i.TeamID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	
+	if !access.CanViewIssue(i, currentUser.ID) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return
+	}
+
 	i, err = repo.GetIssueByIDWithPreload(
 		c.Request.Context(),
 		i.ID,
@@ -67,7 +84,30 @@ func GetIssuesByTeamID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, i)
+	visibility, ok := loadIssueVisibility(c, w.ID)
+	if !ok {
+		return
+	}
+
+	c.JSON(http.StatusOK, visibility.Filter(i))
+}
+
+// loadIssueVisibility resolves the current user's issue-read reach in a
+// workspace, writing an error response and returning ok=false on failure.
+func loadIssueVisibility(c *gin.Context, workspaceID uuid.UUID) (helpers.IssueVisibility, bool) {
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return helpers.IssueVisibility{}, false
+	}
+
+	visibility, err := helpers.LoadIssueVisibility(c.Request.Context(), workspaceID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return helpers.IssueVisibility{}, false
+	}
+
+	return visibility, true
 }
 
 func GetIssuesByProjectID(c *gin.Context) {
@@ -89,7 +129,12 @@ func GetIssuesByProjectID(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, i)
+	visibility, ok := loadIssueVisibility(c, w.ID)
+	if !ok {
+		return
+	}
+
+	c.JSON(http.StatusOK, visibility.Filter(i))
 }
 
 func GetMyIssues(c *gin.Context) {
@@ -110,7 +155,13 @@ func GetMyIssues(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, i)
+	visibility, err := helpers.LoadIssueVisibility(c.Request.Context(), wID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.JSON(http.StatusOK, visibility.Filter(i))
 }
 
 func GetSubIssues(c *gin.Context) {
@@ -132,7 +183,12 @@ func GetSubIssues(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, s)
+	visibility, ok := loadIssueVisibility(c, w.ID)
+	if !ok {
+		return
+	}
+
+	c.JSON(http.StatusOK, visibility.Filter(s))
 }
 
 func SearchWorkspaceIssues(c *gin.Context) {
@@ -148,7 +204,12 @@ func SearchWorkspaceIssues(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, issues)
+	visibility, ok := loadIssueVisibility(c, workspace.ID)
+	if !ok {
+		return
+	}
+
+	c.JSON(http.StatusOK, visibility.Filter(issues))
 }
 
 func CreateIssue(c *gin.Context) {
@@ -355,6 +416,21 @@ func UpdateIssue(c *gin.Context) {
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	access, err := helpers.ResolveTeamAccess(c.Request.Context(), workspace.ID, issue.TeamID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	if !access.CanEditIssue(issue, currentUser.ID) {
+		// Non-members must not learn the issue exists; others get a clear 403.
+		if !access.IsMember {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+			return
+		}
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
 		return
 	}
 
@@ -690,6 +766,26 @@ func DeleteIssue(c *gin.Context) {
 
 	if issue.WorkspaceID != workspace.ID {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+		return
+	}
+
+	currentUser, err := repo.GetCurrentUser(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
+		return
+	}
+
+	access, err := helpers.ResolveTeamAccess(c.Request.Context(), workspace.ID, issue.TeamID, currentUser.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+	if !access.CanEditIssue(issue, currentUser.ID) {
+		if !access.IsMember {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
+			return
+		}
+		c.JSON(http.StatusForbidden, gin.H{"error": "Forbidden"})
 		return
 	}
 
