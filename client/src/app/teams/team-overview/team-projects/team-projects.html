@@ -40,9 +40,9 @@
         >
           {{ issueCountLabel(project.issueCount) }}
         </span>
-        @if (project.targetDate) {
+        @if (project.dueDate) {
           <span class="shrink-0 text-xs text-muted-foreground">{{
-            project.targetDate | date: 'MMM d'
+            project.dueDate | date: 'MMM d'
           }}</span>
         }
       </a>

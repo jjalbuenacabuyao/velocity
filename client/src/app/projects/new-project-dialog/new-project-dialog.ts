@@ -33,13 +33,15 @@ const EMPTY_PROJECT: {
   name: string;
   description: string;
   priorityLevelId: string | null;
-  targetDate: string | null;
+  startDate: string | null;
+  dueDate: string | null;
   teamId: string;
 } = {
   name: '',
   description: '',
   priorityLevelId: null,
-  targetDate: null,
+  startDate: null,
+  dueDate: null,
   teamId: '',
 };
 
@@ -119,8 +121,9 @@ export class NewProjectDialog {
         name: this.projectModel().name,
         description: this.projectModel().description,
         priorityLevelId: this.projectModel().priorityLevelId,
-        targetDate: this.projectModel().targetDate,
-        teamIds: [this.projectModel().teamId],
+        startDate: this.projectModel().startDate,
+        dueDate: this.projectModel().dueDate,
+        teamId: this.projectModel().teamId,
       },
       {
         onSuccess: () => {

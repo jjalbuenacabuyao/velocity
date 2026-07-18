@@ -60,14 +60,16 @@ export class EditProjectDialog {
   readonly projectName = input.required<string>();
   readonly projectDescription = input.required<string>();
   readonly projectPriorityLevelId = input<string | null>(null);
-  readonly projectTargetDate = input<string | null>(null);
+  readonly projectStartDate = input<string | null>(null);
+  readonly projectDueDate = input<string | null>(null);
   readonly projectTeamId = input<string | null>(null);
 
   readonly projectModel = linkedSignal(() => ({
     name: this.projectName(),
     description: this.projectDescription(),
     priorityLevelId: this.projectPriorityLevelId(),
-    targetDate: this.projectTargetDate(),
+    startDate: this.projectStartDate(),
+    dueDate: this.projectDueDate(),
     teamId: this.projectTeamId() ?? '',
   }));
 
@@ -122,8 +124,11 @@ export class EditProjectDialog {
       this.projectPriorityLevelId()
     );
   });
-  readonly targetDateChanged = computed(() => {
-    return this.projectForm.targetDate().value() !== this.projectTargetDate();
+  readonly startDateChanged = computed(() => {
+    return this.projectForm.startDate().value() !== this.projectStartDate();
+  });
+  readonly dueDateChanged = computed(() => {
+    return this.projectForm.dueDate().value() !== this.projectDueDate();
   });
   readonly teamIdChanged = computed(() => {
     return this.projectForm.teamId().value() !== (this.projectTeamId() ?? '');
@@ -133,7 +138,8 @@ export class EditProjectDialog {
       this.nameChanged() ||
       this.descriptionChanged() ||
       this.priorityLevelIdChanged() ||
-      this.targetDateChanged() ||
+      this.startDateChanged() ||
+      this.dueDateChanged() ||
       this.teamIdChanged()
     );
   });
@@ -159,11 +165,14 @@ export class EditProjectDialog {
     if (this.priorityLevelIdChanged()) {
       payload.priorityLevelId = this.projectForm.priorityLevelId().value();
     }
-    if (this.targetDateChanged()) {
-      payload.targetDate = this.projectForm.targetDate().value();
+    if (this.startDateChanged()) {
+      payload.startDate = this.projectForm.startDate().value();
+    }
+    if (this.dueDateChanged()) {
+      payload.dueDate = this.projectForm.dueDate().value();
     }
     if (this.teamIdChanged()) {
-      payload.teamIds = [this.projectForm.teamId().value()];
+      payload.teamId = this.projectForm.teamId().value();
     }
 
     this.mutation.mutate(payload, {

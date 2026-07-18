@@ -13,11 +13,6 @@
         <!-- Project header: name + description edit inline, like the team page -->
         <div class="flex flex-col gap-1">
           <div class="flex items-center gap-2.5">
-            <ng-icon
-              class="shrink-0 text-2xl"
-              [class]="priorityColorClass(project.priorityLevelId)"
-              [svg]="priorityIcon(project.priorityLevelId)"
-            />
             @if (canEdit()) {
               <vel-project-name-input
                 class="min-w-0 flex-1"
@@ -53,11 +48,6 @@
                   {{ progress().done }} / {{ progress().total }} issues done
                 </span>
               </div>
-              @if (project.targetDate) {
-                <span class="text-xs text-muted-foreground">
-                  Target {{ project.targetDate | date: 'MMM d, yyyy' }}
-                </span>
-              }
             </div>
 
             <div
@@ -139,17 +129,110 @@
         </section>
       </main>
 
-      <!-- Teams -->
+      <!-- Sidebar: editable properties, then the teams the project involves -->
       <aside class="w-full shrink-0 lg:w-72">
+        <!-- Properties -->
+        <section class="mb-6">
+          <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
+            Properties
+          </h2>
+
+          <div class="flex flex-col gap-0.5">
+            <div
+              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+            >
+              <span class="w-20 shrink-0 text-xs text-muted-foreground"
+                >Priority</span
+              >
+              @if (canEdit()) {
+                <vel-priority-level-selection
+                  class="min-w-0 flex-1"
+                  [plain]="true"
+                  [block]="true"
+                  [priorityLevelId]="project.priorityLevelId"
+                  (priorityLevelIdChanged)="savePriorityLevel($event)"
+                />
+              } @else {
+                <span
+                  class="flex min-w-0 flex-1 items-center gap-1.5 text-sm"
+                >
+                  <ng-icon
+                    class="shrink-0 text-base"
+                    [class]="priorityColorClass(project.priorityLevelId)"
+                    [svg]="priorityIcon(project.priorityLevelId)"
+                  />
+                  {{ priorityLabel(project.priorityLevelId) }}
+                </span>
+              }
+            </div>
+
+            <div
+              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+            >
+              <span class="w-20 shrink-0 text-xs text-muted-foreground"
+                >Start date</span
+              >
+              @if (canEdit()) {
+                <vel-date-selection
+                  class="min-w-0 flex-1"
+                  label="Start date"
+                  iconType="calendarPlus"
+                  placeholder="Set start date"
+                  [plain]="true"
+                  [block]="true"
+                  [date]="project.startDate"
+                  [maxDate]="project.dueDate"
+                  (dateChanged)="saveStartDate($event)"
+                />
+              } @else {
+                <span class="min-w-0 flex-1 text-sm">
+                  {{
+                    project.startDate
+                      ? (project.startDate | date: 'MMM d, yyyy')
+                      : 'No start date'
+                  }}
+                </span>
+              }
+            </div>
+
+            <div
+              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+            >
+              <span class="w-20 shrink-0 text-xs text-muted-foreground"
+                >Due date</span
+              >
+              @if (canEdit()) {
+                <vel-date-selection
+                  class="min-w-0 flex-1"
+                  label="Due date"
+                  iconType="calendarX"
+                  placeholder="Set due date"
+                  [plain]="true"
+                  [block]="true"
+                  [date]="project.dueDate"
+                  [minDate]="project.startDate"
+                  (dateChanged)="saveDueDate($event)"
+                />
+              } @else {
+                <span class="min-w-0 flex-1 text-sm">
+                  {{
+                    project.dueDate
+                      ? (project.dueDate | date: 'MMM d, yyyy')
+                      : 'No due date'
+                  }}
+                </span>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Team -->
         <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-muted-foreground">Teams</h2>
-          <span class="text-xs text-muted-foreground">{{
-            teams().length
-          }}</span>
+          <h2 class="text-sm font-semibold text-muted-foreground">Team</h2>
         </div>
 
         <div class="flex flex-col gap-0.5">
-          @for (team of teams(); track team.id) {
+          @if (team(); as team) {
             <a
               class="flex items-center gap-2.5 rounded-md px-1.5 py-2 hover:bg-muted"
               [routerLink]="['/workspaces', workspaceId(), 'teams', team.id]"
@@ -162,8 +245,8 @@
                 team.name
               }}</span>
             </a>
-          } @empty {
-            <p class="text-sm text-muted-foreground">No teams yet.</p>
+          } @else {
+            <p class="text-sm text-muted-foreground">No team assigned.</p>
           }
         </div>
       </aside>

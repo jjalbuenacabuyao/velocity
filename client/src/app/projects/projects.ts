@@ -99,9 +99,9 @@ export class Projects {
     return priorityLevelIconMapping[priorityLevel.icon] ?? this.noPriorityIcon;
   }
 
-  formatTargetDate(targetDate: string | null) {
-    if (!targetDate) return '—';
+  formatDueDate(dueDate: string | null) {
+    if (!dueDate) return '—';
 
-    return DateTime.fromISO(targetDate).toFormat('MMM d, yyyy');
+    return DateTime.fromISO(dueDate).toFormat('MMM d, yyyy');
   }
 }

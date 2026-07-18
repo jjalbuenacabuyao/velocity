@@ -9,9 +9,12 @@
     align="end"
     buttonId="date"
     [class]="{
-      'w-auto text-xs h-7 px-2.5': !iconOnly(),
-      'w-auto px-1 h-6 border-transparent shadow-none aria-expanded:border-border text-xs':
+      'text-xs h-7 px-2.5': !iconOnly(),
+      'px-1 h-6 border-transparent shadow-none aria-expanded:border-border text-xs':
         iconOnly(),
+      'w-full min-w-0 justify-start bg-transparent! dark:bg-transparent!':
+        block(),
+      'w-auto': !block(),
       'border-border': selectedDate() && !plain(),
       'border-transparent shadow-none': plain(),
     }"

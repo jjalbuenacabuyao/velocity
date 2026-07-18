@@ -57,6 +57,7 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly tooltipMessage = input('');
   readonly placeholder = input('');
   readonly plain = input(false);
+  readonly block = input(false);
 
   protected readonly calendarIcon = lucideCalendar;
   protected readonly calendarPlusIcon = lucideCalendarPlus;

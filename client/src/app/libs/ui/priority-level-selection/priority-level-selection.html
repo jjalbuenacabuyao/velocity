@@ -19,7 +19,7 @@
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
         'border-0 shadow-none': plain(),
-        'w-full min-w-0': block(),
+        'w-full min-w-0 bg-transparent! dark:bg-transparent!': block(),
       }"
       [attr.data-icon-only]="iconOnly()"
       [hlmTooltip]="`${selectedPriority() ? selectedPriority()?.name : 'Set priority'}`"

@@ -13,6 +13,7 @@ export class CurrentUserQuery {
     me: ['me'],
     myWorkspaces: ['me', 'workspaces'],
     myTeams: (workspaceId: string) => ['me', 'teams', workspaceId],
+    myTeamRoles: (workspaceId: string) => ['me', 'team-roles', workspaceId],
   };
 
   getMe() {
@@ -35,6 +36,14 @@ export class CurrentUserQuery {
     return queryOptions({
       queryKey: this.keys.myTeams(workspaceId),
       queryFn: () => this.currentUserRepo.getMyTeams(workspaceId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getMyTeamRoles(workspaceId: string) {
+    return queryOptions({
+      queryKey: this.keys.myTeamRoles(workspaceId),
+      queryFn: () => this.currentUserRepo.getMyTeamRoles(workspaceId),
       staleTime: STALE_TIME,
     });
   }

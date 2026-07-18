@@ -11,19 +11,14 @@ import {
 } from '@tanstack/angular-query-experimental';
 import { params, title } from '@signality/core';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import {
-  IssueQuery,
-  TeamQuery,
-  UserQuery,
-} from '../../libs/queries';
+import { IssueQuery, TeamQuery } from '../../libs/queries';
 import { injectIssueRealtime } from '../../libs/realtime';
-import { TeamMutation, TeamMemberMutation } from '../../libs/mutations';
+import { TeamMutation } from '../../libs/mutations';
 import { injectTeamPermissions } from '../../libs/permissions/team-permission';
-import { TeamMember, TeamRole, WorkspaceMember } from '../../libs/types';
+import { TeamMember, TeamRole } from '../../libs/types';
 import { UserAvatar } from '../../libs/ui/user-avatar/user-avatar';
 import { ActiveSprints } from './active-sprints/active-sprints';
 import { TeamProjects } from './team-projects/team-projects';
-import { AddTeamMemberPopover } from './add-team-member-popover/add-team-member-popover';
 import { TeamNameInput } from './team-name-input/team-name-input';
 import { TeamDescriptionInput } from './team-description-input/team-description-input';
 
@@ -36,7 +31,6 @@ import { TeamDescriptionInput } from './team-description-input/team-description-
     TeamProjects,
     TeamNameInput,
     TeamDescriptionInput,
-    AddTeamMemberPopover,
   ],
   templateUrl: './team-overview.html',
   styleUrl: './team-overview.css',
@@ -49,10 +43,8 @@ export class TeamOverview {
   // Reads the issue cache for per-member assigned-issue counts.
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly teamQueryService = inject(TeamQuery);
-  private readonly userQueryService = inject(UserQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly teamMutationService = inject(TeamMutation);
-  private readonly teamMemberMutationService = inject(TeamMemberMutation);
 
   private readonly permissions = injectTeamPermissions();
 
@@ -86,39 +78,17 @@ export class TeamOverview {
     enabled: this.enabled(),
   }));
 
-  private readonly workspaceMembersQuery = injectQuery(() => ({
-    ...this.userQueryService.getWorkspaceMembers(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
-  }));
-
   protected readonly canEdit = this.permissions.canManageTeam;
 
-  protected readonly roleLabels: Record<TeamRole, string> = {
-    lead: 'Lead',
-    member: 'Member',
-    reporter: 'Reporter',
+  // The sidebar is view-only and grouped by role (member CRUD lives on the
+  // dedicated Members page); these drive the group headers in lead → member →
+  // reporter order.
+  private readonly roleOrder: TeamRole[] = ['lead', 'member', 'reporter'];
+  private readonly groupLabels: Record<TeamRole, string> = {
+    lead: 'Leads',
+    member: 'Members',
+    reporter: 'Reporters',
   };
-  protected readonly roleValues: TeamRole[] = ['lead', 'member', 'reporter'];
-
-  private readonly setRoleMutation = injectMutation(() =>
-    this.teamMemberMutationService.setRole(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-  );
-
-  protected changeRole(userId: string, role: TeamRole) {
-    this.setRoleMutation.mutate({ userId, role });
-  }
-
-  // Workspace members not already on the team — candidates for the add popover.
-  protected readonly eligibleMembers = computed<WorkspaceMember[]>(() => {
-    const workspaceMembers = this.workspaceMembersQuery.data() ?? [];
-    const memberIds = new Set(
-      (this.membersQuery.data() ?? []).map((m) => m.id),
-    );
-    return workspaceMembers.filter((m) => !memberIds.has(m.id));
-  });
 
   private readonly teamMutation = injectMutation(() =>
     this.teamMutationService.update(
@@ -164,6 +134,20 @@ export class TeamOverview {
         `${b.firstName} ${b.lastName}`,
       );
     });
+  });
+
+  // Members split into non-empty role groups (already alphabetical within each,
+  // from the sort above) for the read-only sidebar.
+  protected readonly memberGroups = computed(() => {
+    const members = this.members();
+
+    return this.roleOrder
+      .map((role) => ({
+        role,
+        label: this.groupLabels[role],
+        members: members.filter((member) => member.role === role),
+      }))
+      .filter((group) => group.members.length > 0);
   });
 
   private readonly assignedCounts = computed(() => {

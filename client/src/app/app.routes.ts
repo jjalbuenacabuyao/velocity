@@ -154,6 +154,14 @@ export const routes: Routes = [
               },
             ],
           },
+          {
+            path: 'members',
+            data: { breadcrumb: 'Members' },
+            loadComponent: () =>
+              import('./teams/team-members/team-members').then(
+                (m) => m.TeamMembers,
+              ),
+          },
         ],
       },
     ],

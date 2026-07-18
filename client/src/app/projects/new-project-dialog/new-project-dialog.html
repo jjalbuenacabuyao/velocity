@@ -83,12 +83,21 @@
           }
         }
       </hlm-field>
-      <div class="flex gap-2">
+      <div class="flex flex-wrap gap-2">
         <vel-priority-level-selection [formField]="projectForm.priorityLevelId" />
         <vel-date-selection
-          label="Target date"
-          [placeholder]="'Set target date'"
-          [formField]="projectForm.targetDate"
+          label="Start date"
+          iconType="calendarPlus"
+          [placeholder]="'Set start date'"
+          [maxDate]="projectForm.dueDate().value()"
+          [formField]="projectForm.startDate"
+        />
+        <vel-date-selection
+          label="Due date"
+          iconType="calendarX"
+          [placeholder]="'Set due date'"
+          [minDate]="projectForm.startDate().value()"
+          [formField]="projectForm.dueDate"
         />
       </div>
     </form>

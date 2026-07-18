@@ -1,7 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { Team, UpdateCurrentUserRequest, User, Workspace } from '../types';
+import {
+  MyTeamRole,
+  Team,
+  UpdateCurrentUserRequest,
+  User,
+  Workspace,
+} from '../types';
 
 @Service()
 export class CurrentUserRepo {
@@ -22,6 +28,14 @@ export class CurrentUserRepo {
   getMyTeams(workspaceId: string) {
     return lastValueFrom(
       this.http.get<Team[]>(`/api/me/teams?workspaceId=${workspaceId}`),
+    );
+  }
+
+  getMyTeamRoles(workspaceId: string) {
+    return lastValueFrom(
+      this.http.get<MyTeamRole[]>(
+        `/api/me/team-roles?workspaceId=${workspaceId}`,
+      ),
     );
   }
 }

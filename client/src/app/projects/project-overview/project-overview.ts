@@ -33,6 +33,8 @@ import {
 } from '../../libs/utils';
 import { StatusType, WorkspaceMember } from '../../libs/types';
 import { UserAvatar } from '../../libs/ui/user-avatar/user-avatar';
+import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
+import { DateSelection } from '../../libs/ui/date-selection/date-selection';
 import { NotFound } from '../../not-found/not-found';
 import { ProjectNameInput } from './project-name-input/project-name-input';
 import { ProjectDescriptionInput } from './project-description-input/project-description-input';
@@ -46,6 +48,8 @@ import { ProjectDescriptionInput } from './project-description-input/project-des
     HlmProgressImports,
     HlmSkeletonImports,
     UserAvatar,
+    PriorityLevelSelection,
+    DateSelection,
     NotFound,
     ProjectNameInput,
     ProjectDescriptionInput,
@@ -119,9 +123,18 @@ export class ProjectOverview {
     enabled: this.workspaceId() !== undefined,
   }));
 
-  // Admin is the whole gate: PATCH /projects/:projectId is WorkspaceAdmin()-only
-  // and, unlike a team, a project has no leader.
-  protected readonly canEdit = computed(() => {
+  private readonly myTeamRolesQuery = injectQuery(() => ({
+    ...this.currentUserQuery.getMyTeamRoles(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+
+  // teamId -> my role, so we can tell which of the project's teams I lead.
+  private readonly myTeamRoles = computed(() => {
+    const roles = this.myTeamRolesQuery.data() ?? [];
+    return new Map(roles.map((r) => [r.teamId, r.role]));
+  });
+
+  private readonly isAdmin = computed(() => {
     const meId = this.meQuery.data()?.id;
     if (!meId) return false;
 
@@ -129,6 +142,15 @@ export class ProjectOverview {
       this.workspaceMembersQuery.data()?.find((member) => member.id === meId)
         ?.role === 'admin'
     );
+  });
+
+  // PATCH /projects/:projectId now accepts a workspace admin OR a lead of one of
+  // the project's teams, so the editors follow the same rule.
+  protected readonly canEdit = computed(() => {
+    if (this.isAdmin()) return true;
+
+    const teamId = this.project()?.teamId;
+    return !!teamId && this.myTeamRoles().get(teamId) === 'lead';
   });
 
   private readonly projectMutation = injectMutation(() =>
@@ -146,8 +168,20 @@ export class ProjectOverview {
     this.projectMutation.mutate({ description });
   }
 
+  protected savePriorityLevel(priorityLevelId: string | null) {
+    this.projectMutation.mutate({ priorityLevelId });
+  }
+
+  protected saveStartDate(startDate: string | null) {
+    this.projectMutation.mutate({ startDate });
+  }
+
+  protected saveDueDate(dueDate: string | null) {
+    this.projectMutation.mutate({ dueDate });
+  }
+
   protected readonly isPending = computed(() => this.projectQuery.isPending());
-  protected readonly teams = computed(() => this.project()?.teams ?? []);
+  protected readonly team = computed(() => this.project()?.team ?? null);
 
   // statusId -> StatusType, so issues can be bucketed by type.
   private readonly statusTypeById = computed(() => {

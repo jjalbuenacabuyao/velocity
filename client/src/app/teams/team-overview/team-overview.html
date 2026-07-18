@@ -43,59 +43,49 @@
         />
       </main>
 
-      <!-- Members -->
+      <!-- Members (view-only, grouped by role; CRUD lives on the Members page) -->
       <aside class="w-full shrink-0 lg:w-72">
         <div class="mb-3 flex items-center justify-between">
           <h2 class="text-sm font-semibold text-muted-foreground">Members</h2>
-          @if (canEdit()) {
-            <vel-add-team-member-popover
-              [eligibleMembers]="eligibleMembers()"
-            />
-          } @else {
-            <span class="text-xs text-muted-foreground">{{
-              members().length
-            }}</span>
-          }
+          <span class="text-xs text-muted-foreground">{{
+            members().length
+          }}</span>
         </div>
 
-        <div class="flex flex-col gap-0.5">
-          @for (member of members(); track member.id) {
-            <div
-              class="flex items-center gap-2.5 rounded-md px-1.5 py-2 hover:bg-muted"
+        @for (group of memberGroups(); track group.role) {
+          <div class="mb-4">
+            <h3
+              class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
             >
-              <vel-user-avatar
-                size="md"
-                [user]="member"
-              />
-              <div class="flex min-w-0 flex-1 flex-col">
-                <span class="truncate text-sm font-medium">
-                  {{ member.firstName }} {{ member.lastName }}
-                </span>
-                @if (canEdit()) {
-                  <select
-                    class="mt-0.5 w-fit rounded border bg-transparent py-0.5 pr-4 text-xs text-muted-foreground"
-                    [value]="member.role"
-                    (change)="changeRole(member.id, $any($event.target).value)"
+              {{ group.label }}
+              <span class="text-muted-foreground/70">{{
+                group.members.length
+              }}</span>
+            </h3>
+
+            <div class="flex flex-col gap-0.5">
+              @for (member of group.members; track member.id) {
+                <div
+                  class="flex items-center gap-2.5 rounded-md px-1.5 py-2 hover:bg-muted"
+                >
+                  <vel-user-avatar
+                    size="md"
+                    [user]="member"
+                  />
+                  <span class="min-w-0 flex-1 truncate text-sm font-medium">
+                    {{ member.firstName }} {{ member.lastName }}
+                  </span>
+                  <span
+                    class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
+                    >{{ assignedCount(member.id) }}</span
                   >
-                    @for (role of roleValues; track role) {
-                      <option [value]="role">{{ roleLabels[role] }}</option>
-                    }
-                  </select>
-                } @else {
-                  <span class="text-xs text-muted-foreground">{{
-                    roleLabels[member.role]
-                  }}</span>
-                }
-              </div>
-              <span
-                class="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
-                >{{ assignedCount(member.id) }}</span
-              >
+                </div>
+              }
             </div>
-          } @empty {
-            <p class="text-sm text-muted-foreground">No members yet.</p>
-          }
-        </div>
+          </div>
+        } @empty {
+          <p class="text-sm text-muted-foreground">No members yet.</p>
+        }
       </aside>
     </div>
   </div>

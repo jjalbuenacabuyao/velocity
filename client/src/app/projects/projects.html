@@ -48,7 +48,7 @@
             hlmTableHead
             class="w-32"
           >
-            Target Date
+            Due Date
           </th>
           <th
             hlmTableHead
@@ -150,7 +150,7 @@
                 hlmTableCell
                 class="text-muted-foreground"
               >
-                {{ formatTargetDate(project.targetDate) }}
+                {{ formatDueDate(project.dueDate) }}
               </td>
               <!-- Swallows the click so the dialog triggers don't also
                    navigate the row's routerLink. -->
@@ -166,8 +166,9 @@
                     [projectName]="project.name"
                     [projectDescription]="project.description"
                     [projectPriorityLevelId]="project.priorityLevelId"
-                    [projectTargetDate]="project.targetDate"
-                    [projectTeamId]="project.teams?.[0]?.id ?? null"
+                    [projectStartDate]="project.startDate"
+                    [projectDueDate]="project.dueDate"
+                    [projectTeamId]="project.teamId"
                   />
                   <vel-delete-project-alert-dialog [projectId]="project.id" />
                 </div>

@@ -5,9 +5,11 @@ export type Project = Base & {
   name: string;
   description: string;
   workspaceId: string;
-  targetDate: string | null;
+  startDate: string | null;
+  dueDate: string | null;
   priorityLevelId: string | null;
-  teams?: Team[];
+  teamId: string;
+  team?: Team;
 };
 
 // The team-projects endpoint returns each project with the progress of its
@@ -18,12 +20,19 @@ export type TeamProject = Project & {
   donePercentage: number;
 };
 
-export type CreateProjectRequest = Pick<Project, 'name' | 'description'> &
-  Partial<Pick<Project, 'targetDate' | 'priorityLevelId'>> & {
-    teamIds?: string[];
-  };
+export type CreateProjectRequest = Pick<
+  Project,
+  'name' | 'description' | 'teamId'
+> &
+  Partial<Pick<Project, 'startDate' | 'dueDate' | 'priorityLevelId'>>;
 export type UpdateProjectRequest = Partial<
-  Pick<Project, 'name' | 'description' | 'targetDate' | 'priorityLevelId'>
-> & {
-  teamIds?: string[];
-};
+  Pick<
+    Project,
+    | 'name'
+    | 'description'
+    | 'startDate'
+    | 'dueDate'
+    | 'priorityLevelId'
+    | 'teamId'
+  >
+>;

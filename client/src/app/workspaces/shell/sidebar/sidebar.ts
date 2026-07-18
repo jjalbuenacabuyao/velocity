@@ -171,6 +171,11 @@ export class Sidebar {
       path: 'sprint-planning',
       icon: lucideCalendarRange,
     },
+    {
+      label: 'Members',
+      path: 'members',
+      icon: lucideUsers,
+    },
   ];
 
   async logout() {
