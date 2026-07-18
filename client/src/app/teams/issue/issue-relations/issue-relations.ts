@@ -20,6 +20,7 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { IssueMutation } from '../../../libs/mutations';
 import { IssueQuery, StatusQuery } from '../../../libs/queries';
+import { injectTeamPermissions } from '../../../libs/permissions/team-permission';
 import { Issue, UpdateIssueDependenciesRequest } from '../../../libs/types';
 import { colorTextMapping, statusIconMapping } from '../../../libs/utils';
 import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
@@ -46,6 +47,9 @@ export class IssueRelations {
   private issueMutationService = inject(IssueMutation);
   private issueQueryService = inject(IssueQuery);
   private statusQueryService = inject(StatusQuery);
+
+  private readonly permissions = injectTeamPermissions();
+  protected readonly canEditDependencies = this.permissions.canEditDependencies;
 
   private routeParams = params<{ workspaceId: string; issueId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

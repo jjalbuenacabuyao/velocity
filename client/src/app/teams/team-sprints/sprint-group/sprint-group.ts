@@ -21,6 +21,7 @@ import {
   UserQuery,
 } from '../../../libs/queries';
 import { IssueFilter, Sprint } from '../../../libs/types';
+import { injectTeamPermissions } from '../../../libs/permissions/team-permission';
 import {
   buildSprintGroups,
   filterIssues,
@@ -71,6 +72,9 @@ export class SprintGroup {
   private readonly tagQueryService = inject(TagQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly sprintQueryService = inject(SprintQuery);
+
+  private readonly permissions = injectTeamPermissions();
+  protected readonly canManageSprints = this.permissions.canManageSprints;
 
   private readonly routeParams = params<{
     workspaceId: string;

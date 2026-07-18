@@ -43,6 +43,7 @@
             <vel-sprint-status-cell
               class="shrink-0"
               [sprint]="sprint"
+              [readonly]="!canManageSprints()"
             />
           }
           <span class="font-medium">{{ group.label }}</span>
@@ -56,20 +57,22 @@
           }
         </h3>
         @if (group.sprint; as sprint) {
-          <div
-            class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
-          >
-            <vel-edit-sprint-dialog
-              [sprintId]="sprint.id"
-              [sprintTitle]="sprint.title"
-              [sprintDescription]="sprint.description"
-              [sprintStartDate]="sprint.startDate"
-              [sprintEndDate]="sprint.endDate"
-              [sprintCapacity]="sprint.capacity"
-              [sprintStatusId]="sprint.sprintStatusId"
-            />
-            <vel-delete-sprint-alert-dialog [sprintId]="sprint.id" />
-          </div>
+          @if (canManageSprints()) {
+            <div
+              class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
+            >
+              <vel-edit-sprint-dialog
+                [sprintId]="sprint.id"
+                [sprintTitle]="sprint.title"
+                [sprintDescription]="sprint.description"
+                [sprintStartDate]="sprint.startDate"
+                [sprintEndDate]="sprint.endDate"
+                [sprintCapacity]="sprint.capacity"
+                [sprintStatusId]="sprint.sprintStatusId"
+              />
+              <vel-delete-sprint-alert-dialog [sprintId]="sprint.id" />
+            </div>
+          }
         }
         <button
           hlmBtn

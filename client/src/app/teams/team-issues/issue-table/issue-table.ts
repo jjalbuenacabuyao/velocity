@@ -24,6 +24,7 @@ import { lucideChevronRight, lucideInbox, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { toast } from '@spartan-ng/brain/sonner';
 import {
   IssueQuery,
   PriorityLevelQuery,
@@ -298,6 +299,14 @@ export class IssueTable {
   }));
 
   onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
+    // Reordering within a group writes `order`, which only the Manual sort
+    // respects. Under any other sort the list is sorting-disabled, so a
+    // same-group drag can't reposition anything — tell the user why.
+    if (event.previousContainer === event.container && !this.isManualSort()) {
+      toast.info('Switch sorting to Manual to reorder issues.');
+      return;
+    }
+
     const dragged = event.item.data as Issue;
     const target = [...event.container.data];
 

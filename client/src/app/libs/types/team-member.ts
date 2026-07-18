@@ -1,13 +1,17 @@
 import { User } from './user';
 
+export type TeamRole = 'lead' | 'member' | 'reporter';
+
 export type TeamMember = User & {
+  role: TeamRole;
   isLeader: boolean;
 };
 
 export type AddTeamMemberRequest = {
   userId: string;
+  role: TeamRole;
 };
 
-export type SetTeamLeaderRequest = {
-  userId: string;
+export type SetTeamMemberRoleRequest = {
+  role: TeamRole;
 };

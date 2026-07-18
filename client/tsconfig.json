@@ -62,7 +62,8 @@
         "./src/app/libs/ui/toggle-group/src/index.ts"
       ],
       "@spartan-ng/helm/toggle": ["./src/app/libs/ui/toggle/src/index.ts"],
-      "@spartan-ng/helm/progress": ["./src/app/libs/ui/progress/src/index.ts"]
+      "@spartan-ng/helm/progress": ["./src/app/libs/ui/progress/src/index.ts"],
+      "@spartan-ng/helm/sonner": ["./src/app/libs/ui/sonner/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

@@ -12,8 +12,31 @@ import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { TeamMemberMutation } from '../../../libs/mutations';
-import { WorkspaceMember } from '../../../libs/types';
+import { TeamRole, WorkspaceMember } from '../../../libs/types';
 import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
+
+type RoleOption = { value: TeamRole; label: string; description: string };
+
+// The role assigned to members added through this popover. Descriptions are
+// shown so the person adding understands what access each grant confers.
+export const TEAM_ROLE_OPTIONS: RoleOption[] = [
+  {
+    value: 'member',
+    label: 'Member',
+    description: 'Full access to this team’s issues, including dependencies.',
+  },
+  {
+    value: 'lead',
+    label: 'Lead',
+    description: 'Everything a member can do, plus manage the team and sprints.',
+  },
+  {
+    value: 'reporter',
+    label: 'Reporter',
+    description:
+      'Can only view and edit issues they create; no dependency edits.',
+  },
+];
 
 // A + button that opens a multi-select popover to add several workspace members
 // to the team at once. Selection is committed on close (like vel-tag-picker).
@@ -38,6 +61,13 @@ export class AddTeamMemberPopover {
 
   readonly selected = signal<WorkspaceMember[]>([]);
 
+  protected readonly roleOptions = TEAM_ROLE_OPTIONS;
+  readonly selectedRole = signal<TeamRole>('member');
+
+  protected setRole(role: TeamRole) {
+    this.selectedRole.set(role);
+  }
+
   readonly mutation = injectMutation(() => ({
     ...this.teamMemberMutationService.add(
       this.workspaceId() ?? '',
@@ -58,14 +88,19 @@ export class AddTeamMemberPopover {
     this.selected.set(members ?? []);
   }
 
-  // The endpoint adds one member per call, so add each selected member.
+  // The endpoint adds one member per call, so add each selected member with the
+  // chosen role.
   protected async commit() {
     const toAdd = this.selected();
     if (toAdd.length === 0) return;
 
+    const role = this.selectedRole();
     this.selected.set([]);
+    this.selectedRole.set('member');
     await Promise.all(
-      toAdd.map((member) => this.mutation.mutateAsync({ userId: member.id })),
+      toAdd.map((member) =>
+        this.mutation.mutateAsync({ userId: member.id, role }),
+      ),
     );
   }
 }

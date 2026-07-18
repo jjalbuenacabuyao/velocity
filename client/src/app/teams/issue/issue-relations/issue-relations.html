@@ -4,13 +4,15 @@
       class="text-xs font-medium text-muted-foreground"
       >Dependencies</span
     >
-    <vel-link-issue-popover
-      label="Add"
-      [showLabel]="true"
-      [relationOptions]="relationOptions"
-      [excludeIds]="excludeIds()"
-      (picked)="onDependencyPicked($event)"
-    />
+    @if (canEditDependencies()) {
+      <vel-link-issue-popover
+        label="Add"
+        [showLabel]="true"
+        [relationOptions]="relationOptions"
+        [excludeIds]="excludeIds()"
+        (picked)="onDependencyPicked($event)"
+      />
+    }
   </header>
 
   <!-- Blocked by: issues that must be resolved before this one can proceed. -->
@@ -50,21 +52,23 @@
               >
               <span class="truncate text-sm">{{ issue.title }}</span>
             </a>
-            <button
-              hlmBtn
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              class="invisible shrink-0 text-muted-foreground hover:text-foreground group-hover/row:visible"
-              hlmTooltip="Remove blocker"
-              (click)="removeBlockedBy(issue.id)"
-            >
-              <ng-icon
-                name="lucideX"
-                size="0.875rem"
-              />
-              <span class="sr-only">Remove blocker</span>
-            </button>
+            @if (canEditDependencies()) {
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                class="invisible shrink-0 text-muted-foreground hover:text-foreground group-hover/row:visible"
+                hlmTooltip="Remove blocker"
+                (click)="removeBlockedBy(issue.id)"
+              >
+                <ng-icon
+                  name="lucideX"
+                  size="0.875rem"
+                />
+                <span class="sr-only">Remove blocker</span>
+              </button>
+            }
           </div>
         }
       }
@@ -108,21 +112,23 @@
               >
               <span class="truncate text-sm">{{ issue.title }}</span>
             </a>
-            <button
-              hlmBtn
-              type="button"
-              variant="ghost"
-              size="icon-xs"
-              class="invisible shrink-0 text-muted-foreground hover:text-foreground group-hover/row:visible"
-              hlmTooltip="Remove"
-              (click)="removeBlocking(issue.id)"
-            >
-              <ng-icon
-                name="lucideX"
-                size="0.875rem"
-              />
-              <span class="sr-only">Remove</span>
-            </button>
+            @if (canEditDependencies()) {
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                class="invisible shrink-0 text-muted-foreground hover:text-foreground group-hover/row:visible"
+                hlmTooltip="Remove"
+                (click)="removeBlocking(issue.id)"
+              >
+                <ng-icon
+                  name="lucideX"
+                  size="0.875rem"
+                />
+                <span class="sr-only">Remove</span>
+              </button>
+            }
           </div>
         }
       }

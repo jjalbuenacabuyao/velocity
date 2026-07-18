@@ -153,3 +153,26 @@ vel-issue-properties hlm-date-picker button {
   font-size: inherit;
   line-height: 1.55;
 }
+
+/* CDK renders the drag preview as a `[popover]` element (top layer). The UA
+   stylesheet for popovers defaults to `overflow: auto`, and CDK's reset only
+   clears background/border/padding/color/inset — not overflow. Because CDK
+   sizes the preview to the source's fractional getBoundingClientRect(), the
+   cloned content overflows by a sub-pixel and the UA rule paints scrollbars.
+   Clip the preview so the drag snapshot renders without them. */
+.cdk-drag-preview {
+  overflow: hidden;
+}
+
+/* A table row (<tr>) dragged via cdkDrag is cloned into a position:fixed popover
+   on <body>, outside its <table>/<colgroup> — so its cells lose the table
+   formatting context and collapse. Re-establish a fixed table box on the
+   floating row and pair it with the per-<td> widths (set in issue-table-row.html)
+   so the preview keeps the column layout. A solid background keeps it legible
+   over the page (the CDK popover reset clears it). Scoped to <tr> previews only;
+   board/list card previews are not table rows. */
+tr.cdk-drag-preview {
+  display: table;
+  table-layout: fixed;
+  background: var(--background);
+}

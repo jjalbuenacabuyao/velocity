@@ -23,20 +23,22 @@
         (input)="updateSearch($any($event.target).value)"
       />
     </hlm-input-group>
-    <button
-      hlmBtn
-      type="button"
-      variant="outline"
-      size="sm"
-      (click)="newSprintDialog.open()"
-    >
-      <ng-icon
-        hlm
+    @if (canManageSprints()) {
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
         size="sm"
-        name="lucidePlus"
-      />
-      <span class="hidden sm:inline">New sprint</span>
-    </button>
+        (click)="newSprintDialog.open()"
+      >
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucidePlus"
+        />
+        <span class="hidden sm:inline">New sprint</span>
+      </button>
+    }
     <vel-issue-filter-add-button
       [fields]="filterFields"
       [(filters)]="filters"

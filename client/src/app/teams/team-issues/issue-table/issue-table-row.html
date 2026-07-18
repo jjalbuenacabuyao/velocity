@@ -2,6 +2,7 @@
   <td
     hlmTableCell
     class="overflow-hidden"
+    [style.width.px]="column.width"
   >
     @switch (column.id) {
       @case ('key') {

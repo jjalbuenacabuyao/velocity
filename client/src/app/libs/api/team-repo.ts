@@ -4,7 +4,7 @@ import { lastValueFrom } from 'rxjs';
 import {
   AddTeamMemberRequest,
   CreateTeamRequest,
-  SetTeamLeaderRequest,
+  SetTeamMemberRoleRequest,
   Team,
   TeamMember,
   UpdateTeamRequest,
@@ -66,10 +66,15 @@ export class TeamRepo {
     );
   }
 
-  setTeamLeader(workspaceId: string, teamId: string, req: SetTeamLeaderRequest) {
+  setTeamMemberRole(
+    workspaceId: string,
+    teamId: string,
+    userId: string,
+    req: SetTeamMemberRoleRequest,
+  ) {
     return lastValueFrom(
       this.http.patch<TeamMember>(
-        `/api/workspaces/${workspaceId}/teams/${teamId}/leader`,
+        `/api/workspaces/${workspaceId}/teams/${teamId}/members/${userId}/role`,
         req,
       ),
     );

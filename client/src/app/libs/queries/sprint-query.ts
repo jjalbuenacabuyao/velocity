@@ -15,12 +15,29 @@ export class SprintQuery {
       teamId,
       'sprints',
     ],
+    teamSprintsWithProgress: (workspaceId: string, teamId: string) => [
+      'workspaces',
+      workspaceId,
+      'teams',
+      teamId,
+      'sprints',
+      'progress',
+    ],
   };
 
   getTeamSprints(workspaceId: string, teamId: string) {
     return queryOptions({
       queryKey: this.keys.teamSprints(workspaceId, teamId),
       queryFn: () => this.sprintRepo.getTeamSprints(workspaceId, teamId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getTeamSprintsWithProgress(workspaceId: string, teamId: string) {
+    return queryOptions({
+      queryKey: this.keys.teamSprintsWithProgress(workspaceId, teamId),
+      queryFn: () =>
+        this.sprintRepo.getTeamSprintsWithProgress(workspaceId, teamId),
       staleTime: STALE_TIME,
     });
   }

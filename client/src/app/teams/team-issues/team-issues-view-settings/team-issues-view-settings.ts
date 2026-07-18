@@ -10,6 +10,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowDown,
   lucideArrowUp,
+  lucideChartGantt,
   lucideEye,
   lucideEyeOff,
   lucideGripVertical,
@@ -57,6 +58,7 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
       lucideList,
       lucideKanban,
       lucideTable,
+      lucideChartGantt,
       lucideGripVertical,
       lucideEye,
       lucideEyeOff,

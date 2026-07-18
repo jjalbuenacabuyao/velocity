@@ -14,7 +14,7 @@ export type IssueGroupingOption = {
   value: IssueGroupingOptionValue;
 };
 
-export type IssueViewMode = 'list' | 'kanban' | 'table';
+export type IssueViewMode = 'list' | 'kanban' | 'table' | 'gantt';
 
 export type IssueSortField =
   | 'manual'
@@ -130,6 +130,7 @@ export function coerceIssueSortDirection(value: unknown): IssueSortDirection {
 export function coerceIssueViewMode(value: unknown): IssueViewMode {
   if (value === 'kanban' || value === 'board') return 'kanban';
   if (value === 'table') return 'table';
+  if (value === 'gantt') return 'gantt';
 
   return 'list';
 }

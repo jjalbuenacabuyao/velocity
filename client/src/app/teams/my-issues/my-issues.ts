@@ -9,6 +9,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { Board } from '../team-issues/board/board';
+import { Gantt } from '../team-issues/gantt/gantt';
 import { IssueGroup } from '../team-issues/issue-group/issue-group';
 import { IssueTable } from '../team-issues/issue-table/issue-table';
 import { TeamIssuesViewSettings } from '../team-issues/team-issues-view-settings/team-issues-view-settings';
@@ -41,6 +42,7 @@ import { injectIssueRealtime } from '../../libs/realtime';
   selector: 'vel-my-issues',
   imports: [
     Board,
+    Gantt,
     IssueGroup,
     IssueTable,
     TeamIssuesViewSettings,

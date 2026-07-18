@@ -8,6 +8,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { Board } from './board/board';
+import { Gantt } from './gantt/gantt';
 import { IssueGroup } from './issue-group/issue-group';
 import { IssueTable } from './issue-table/issue-table';
 import { TeamIssuesViewSettings } from './team-issues-view-settings/team-issues-view-settings';
@@ -37,6 +38,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
   selector: 'vel-team-issues',
   imports: [
     Board,
+    Gantt,
     IssueGroup,
     IssueTable,
     TeamIssuesViewSettings,

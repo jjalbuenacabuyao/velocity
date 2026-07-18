@@ -8,6 +8,7 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
+import { injectTeamPermissions } from '../../libs/permissions/team-permission';
 import { NewSprintDialog } from './new-sprint-dialog/new-sprint-dialog';
 import { SprintGroup } from './sprint-group/sprint-group';
 import { SprintTable } from './sprint-table/sprint-table';
@@ -59,6 +60,8 @@ export class TeamSprints {
   // Subscribing here covers both view children, which read issues and sprints.
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly realtimeSprints = injectSprintRealtime();
+  private readonly permissions = injectTeamPermissions();
+  protected readonly canManageSprints = this.permissions.canManageSprints;
   private readonly queryParams = queryParams<
     { view?: string | string[]; savedView?: string | string[] } & Partial<
       Record<IssueFilterField, string | string[]>

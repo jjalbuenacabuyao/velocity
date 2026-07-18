@@ -48,6 +48,7 @@ import {
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
 import { params } from '@signality/core';
+import { toast } from '@spartan-ng/brain/sonner';
 
 type IssueGroupItem = IssueGroupNode & {
   children: IssueGroupItem[];
@@ -245,6 +246,14 @@ export class IssueGroup {
   readonly isManualSort = computed(() => this.settings().sortField === 'manual');
 
   onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
+    // Reordering within a group writes `order`, which only the Manual sort
+    // respects. Under any other sort the list is sorting-disabled, so a
+    // same-group drag can't reposition anything — tell the user why.
+    if (event.previousContainer === event.container && !this.isManualSort()) {
+      toast.info('Switch sorting to Manual to reorder issues.');
+      return;
+    }
+
     const dragged = event.item.data as Issue;
     const target = [...event.container.data];
 

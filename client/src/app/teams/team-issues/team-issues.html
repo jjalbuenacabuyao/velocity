@@ -67,6 +67,14 @@
       (columnsChange)="updateTableColumns($event)"
     />
   }
+  @case ('gantt') {
+    <vel-gantt
+      class="min-h-0 flex-1"
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+    />
+  }
   @default {
     <vel-issue-group
       class="min-h-0 flex-1"

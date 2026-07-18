@@ -81,24 +81,6 @@
           [formField]="sprintForm.description"
         />
       </hlm-field>
-      <div class="flex gap-2">
-        <vel-date-selection
-          label="Start date"
-          iconType="calendarPlus"
-          [placeholder]="'Set start date'"
-          [date]="sprintStartDate()"
-          [maxDate]="sprintModel().endDate"
-          [formField]="sprintForm.startDate"
-        />
-        <vel-date-selection
-          label="End date"
-          iconType="calendarX"
-          [placeholder]="'Set end date'"
-          [date]="sprintEndDate()"
-          [minDate]="sprintModel().startDate"
-          [formField]="sprintForm.endDate"
-        />
-      </div>
       <hlm-field>
         <label
           hlmFieldLabel
@@ -114,17 +96,28 @@
           [formField]="sprintForm.capacity"
         />
       </hlm-field>
-      <hlm-field>
-        <span
-          hlmFieldLabel
-          class="text-right"
-          >Status</span
-        >
+      <div class="flex flex-wrap items-center gap-2">
+        <vel-date-selection
+          label="Start date"
+          iconType="calendarPlus"
+          [placeholder]="'Set start date'"
+          [date]="sprintStartDate()"
+          [maxDate]="sprintModel().endDate"
+          [formField]="sprintForm.startDate"
+        />
+        <vel-date-selection
+          label="Due date"
+          iconType="calendarX"
+          [placeholder]="'Set due date'"
+          [date]="sprintEndDate()"
+          [minDate]="sprintModel().startDate"
+          [formField]="sprintForm.endDate"
+        />
         <vel-sprint-status-selection
           [sprintStatusId]="selectedSprintStatusId()"
           (sprintStatusIdChanged)="selectedSprintStatusId.set($event)"
         />
-      </hlm-field>
+      </div>
     </form>
 
     <hlm-dialog-footer>

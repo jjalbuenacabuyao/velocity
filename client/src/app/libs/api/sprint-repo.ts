@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { CreateSprintRequest, Sprint, UpdateSprintRequest } from '../types';
+import {
+  CreateSprintRequest,
+  Sprint,
+  SprintWithProgress,
+  UpdateSprintRequest,
+} from '../types';
 
 @Service()
 export class SprintRepo {
@@ -11,6 +16,16 @@ export class SprintRepo {
     return lastValueFrom(
       this.http.get<Sprint[]>(
         `/api/workspaces/${workspaceId}/teams/${teamId}/sprints`,
+      ),
+    );
+  }
+
+  // Only for callers that render sprint progress — the counts cost a per-sprint
+  // aggregate on the server.
+  getTeamSprintsWithProgress(workspaceId: string, teamId: string) {
+    return lastValueFrom(
+      this.http.get<SprintWithProgress[]>(
+        `api/workspaces/${workspaceId}/teams/${teamId}/sprints/progress`,
       ),
     );
   }

@@ -1,0 +1,57 @@
+<section>
+  <div class="mb-3 flex items-center justify-between gap-2">
+    <h2 class="text-sm font-semibold text-muted-foreground">Projects</h2>
+    <vel-new-project-popover />
+  </div>
+  <div class="flex flex-col gap-0.5">
+    @for (project of projects(); track project.id) {
+      <a
+        class="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-2.5 hover:bg-muted"
+        [routerLink]="[
+          '/workspaces',
+          workspaceId(),
+          'projects',
+          project.id,
+        ]"
+      >
+        <ng-icon
+          class="shrink-0 text-lg"
+          [class]="priorityColorClass(project.priorityLevelId)"
+          [svg]="priorityIcon(project.priorityLevelId)"
+        />
+        <span class="min-w-0 flex-1 truncate text-sm font-medium">{{
+          project.name
+        }}</span>
+        <div class="flex shrink-0 items-center gap-2">
+          <div
+            class="w-24"
+            hlmProgress
+            [value]="project.donePercentage"
+          >
+            <div hlmProgressIndicator></div>
+          </div>
+          <span
+            class="w-8 text-right text-xs tabular-nums text-muted-foreground"
+            >{{ project.donePercentage }}%</span
+          >
+        </div>
+        <span
+          class="w-16 shrink-0 text-right text-xs text-muted-foreground"
+        >
+          {{ issueCountLabel(project.issueCount) }}
+        </span>
+        @if (project.targetDate) {
+          <span class="shrink-0 text-xs text-muted-foreground">{{
+            project.targetDate | date: 'MMM d'
+          }}</span>
+        }
+      </a>
+    } @empty {
+      <p
+        class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+      >
+        No projects yet.
+      </p>
+    }
+  </div>
+</section>

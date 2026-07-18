@@ -15,11 +15,16 @@ import { SprintStatusSelection } from '../../../libs/ui/sprint-status-selection/
   selector: 'vel-sprint-status-cell',
   imports: [SprintStatusSelection],
   template: `
-    <vel-sprint-status-selection
-      [iconOnly]="true"
-      [sprintStatusId]="sprint().sprintStatusId"
-      (sprintStatusIdChanged)="onSprintStatusIdChanged($event)"
-    />
+    <span
+      class="contents"
+      [class.pointer-events-none]="readonly()"
+    >
+      <vel-sprint-status-selection
+        [iconOnly]="true"
+        [sprintStatusId]="sprint().sprintStatusId"
+        (sprintStatusIdChanged)="onSprintStatusIdChanged($event)"
+      />
+    </span>
   `,
   // Sits inside the sprint group's accordion-trigger <h3> so it can be
   // positioned right after the chevron; block bubbling so interacting with
@@ -34,6 +39,7 @@ export class SprintStatusCell {
   private readonly sprintMutationService = inject(SprintMutation);
 
   readonly sprint = input.required<Sprint>();
+  readonly readonly = input(false);
 
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -47,6 +53,7 @@ export class SprintStatusCell {
   }));
 
   onSprintStatusIdChanged(sprintStatusId: string) {
+    if (this.readonly()) return;
     // The selection emits the current status on load; only persist real changes.
     if (this.sprint().sprintStatusId === sprintStatusId) return;
 
