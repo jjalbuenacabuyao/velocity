@@ -42,7 +42,7 @@ func GetIssueByID(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
-	
+
 	if !access.CanViewIssue(i, currentUser.ID) {
 		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
 		return
@@ -259,6 +259,7 @@ func CreateIssue(c *gin.Context) {
 	}
 
 	var assigneeID *uuid.UUID
+	var assignee *models.User
 	if req.AssigneeID != nil {
 		u, err := helpers.ValidateWorkspaceMembership(c.Request.Context(), workspace.ID, *req.AssigneeID)
 		if err != nil {
@@ -266,6 +267,7 @@ func CreateIssue(c *gin.Context) {
 			return
 		}
 		assigneeID = &u.ID
+		assignee = &u
 	}
 
 	var priorityLevelID *uuid.UUID
@@ -370,12 +372,17 @@ func CreateIssue(c *gin.Context) {
 
 	if _, err := repo.CreateActivities(c.Request.Context(), []models.Activity{createdActivity}); err != nil {
 		log.Printf("failed to create issue activity for issue %s: %v", issue.ID, err)
+	} else {
+		realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
 	}
 
 	if assigneeID != nil {
 		if err := repo.SubscribeToIssue(c.Request.Context(), issue.ID, *assigneeID, currentUser.ID); err != nil {
 			log.Printf("failed to subscribe assignee %s to issue %s: %v", *assigneeID, issue.ID, err)
 		}
+	}
+	if assignee != nil {
+		helpers.NotifyAssignee(c.Request.Context(), issue, currentUser, *assignee)
 	}
 
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:created", issue)
@@ -694,8 +701,11 @@ func UpdateIssue(c *gin.Context) {
 		}
 	}
 
+	activitiesCreated := false
 	if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
 		log.Printf("failed to create issue activities for issue %s: %v", issueID, err)
+	} else if len(activities) > 0 {
+		activitiesCreated = true
 	}
 
 	if activityCtx.AssigneePresent && activityCtx.NewAssigneeID != nil {
@@ -704,8 +714,19 @@ func UpdateIssue(c *gin.Context) {
 		}
 	}
 
+	assigneeChanged := false
 	for _, activity := range activities {
-		helpers.NotifySubscribers(c.Request.Context(), issueID, currentUser.ID, models.NotificationTypeActivity, activity.Message)
+		if activity.ActivityField == models.ActivityFieldAssignee {
+			assigneeChanged = true
+			continue
+		}
+		helpers.NotifySubscribers(c.Request.Context(), updatedIssue, currentUser, models.NotificationTypeActivity, activity.Message)
+	}
+	if assigneeChanged && activityCtx.NewAssignee != nil {
+		helpers.NotifyAssignee(c.Request.Context(), updatedIssue, currentUser, *activityCtx.NewAssignee)
+	}
+	if activitiesCreated {
+		realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
 	}
 
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:updated", updatedIssue)
