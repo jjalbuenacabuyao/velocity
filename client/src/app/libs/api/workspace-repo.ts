@@ -9,7 +9,7 @@ export class WorkspaceRepo {
 
   getWorkspaceById(workspaceId: string) {
     return lastValueFrom(
-      this.http.get<Workspace>(`api/workspaces/${workspaceId}`),
+      this.http.get<Workspace>(`/api/workspaces/${workspaceId}`),
     );
   }
 

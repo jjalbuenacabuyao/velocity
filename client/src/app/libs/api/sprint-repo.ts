@@ -25,7 +25,7 @@ export class SprintRepo {
   getTeamSprintsWithProgress(workspaceId: string, teamId: string) {
     return lastValueFrom(
       this.http.get<SprintWithProgress[]>(
-        `api/workspaces/${workspaceId}/teams/${teamId}/sprints/progress`,
+        `/api/workspaces/${workspaceId}/teams/${teamId}/sprints/progress`,
       ),
     );
   }

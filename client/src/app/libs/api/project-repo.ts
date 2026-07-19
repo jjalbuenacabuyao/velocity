@@ -22,14 +22,14 @@ export class ProjectRepo {
 
   getWorkspaceProjects(workspaceId: string) {
     return lastValueFrom(
-      this.http.get<Project[]>(`api/workspaces/${workspaceId}/projects`),
+      this.http.get<Project[]>(`/api/workspaces/${workspaceId}/projects`),
     );
   }
 
   getTeamProjects(workspaceId: string, teamId: string) {
     return lastValueFrom(
       this.http.get<Project[]>(
-        `api/workspaces/${workspaceId}/teams/${teamId}/projects`,
+        `/api/workspaces/${workspaceId}/teams/${teamId}/projects`,
       ),
     );
   }
@@ -39,7 +39,7 @@ export class ProjectRepo {
   getTeamProjectsWithProgress(workspaceId: string, teamId: string) {
     return lastValueFrom(
       this.http.get<TeamProject[]>(
-        `api/workspaces/${workspaceId}/teams/${teamId}/projects/progress`,
+        `/api/workspaces/${workspaceId}/teams/${teamId}/projects/progress`,
       ),
     );
   }
