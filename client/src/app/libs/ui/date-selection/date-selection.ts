@@ -1,0 +1,128 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  model,
+  output,
+} from '@angular/core';
+import { FormValueControl } from '@angular/forms/signals';
+import { NgIcon } from '@ng-icons/core';
+import {
+  lucideCalendar,
+  lucideCalendarOff,
+  lucideCalendarPlus,
+  lucideCalendarX,
+} from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import {
+  HlmDatePickerImports,
+  provideHlmDatePickerConfig,
+} from '@spartan-ng/helm/date-picker';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmLabel } from '@spartan-ng/helm/label';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { DateTime } from 'luxon';
+
+type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
+
+@Component({
+  selector: 'vel-date-selection',
+  imports: [
+    HlmDatePickerImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    HlmLabel,
+    NgIcon,
+    HlmTooltipImports,
+  ],
+  templateUrl: './date-selection.html',
+  styleUrl: './date-selection.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [
+    provideHlmDatePickerConfig({
+      formatDate: (date: Date) =>
+        DateTime.fromJSDate(date).toFormat('MM/dd/yyyy'),
+    }),
+  ],
+})
+export class DateSelection implements FormValueControl<string | null> {
+  readonly label = input.required<string>();
+  readonly date = input<string | null | undefined>(undefined);
+  readonly iconType = input<IconType>('calendar');
+  readonly minDate = input<string | null | undefined>();
+  readonly maxDate = input<string | null | undefined>();
+  readonly iconOnly = input(false);
+  readonly tooltipMessage = input('');
+  readonly align = input<'start' | 'end'>('end');
+  readonly placeholder = input('');
+  readonly plain = input(false);
+  readonly block = input(false);
+
+  protected readonly calendarIcon = lucideCalendar;
+  protected readonly calendarPlusIcon = lucideCalendarPlus;
+  protected readonly calendarXIcon = lucideCalendarX;
+  protected readonly clearIcon = lucideCalendarOff;
+
+  readonly value = model<string | null>(null); // for signal form
+  readonly dateChanged = output<string | null>();
+
+  private readonly dateValue = computed(() => {
+    const date = this.date();
+    const value = this.value();
+
+    return date !== undefined ? date : value;
+  });
+
+  readonly selectedDate = linkedSignal(() => this.createDate(this.dateValue()));
+  readonly minBoundary = computed(() => this.createDate(this.minDate()));
+  readonly maxBoundary = computed(() => this.createDate(this.maxDate()));
+
+  // Tooltip shows the selected date, or the `tooltipMessage` (e.g. "Set due
+  // date") when empty.
+  readonly tooltipText = computed(() => {
+    const date = this.selectedDate();
+    return date
+      ? DateTime.fromJSDate(date).toFormat('MM/dd/yyyy')
+      : this.tooltipMessage();
+  });
+
+  readonly icon = computed(() => {
+    const iconType = this.iconType();
+
+    switch (iconType) {
+      case 'calendarPlus':
+        return this.calendarPlusIcon;
+      case 'calendarX':
+        return this.calendarXIcon;
+      default:
+        return this.calendarIcon;
+    }
+  });
+
+  selectDate(date: Date | null | undefined) {
+    const selectedDate = date ?? undefined;
+    const selectedDateValue = selectedDate
+      ? DateTime.fromJSDate(selectedDate).toISODate()
+      : null;
+
+    this.selectedDate.set(selectedDate);
+    this.value.set(selectedDateValue);
+    this.dateChanged.emit(selectedDateValue);
+  }
+
+  clearDate() {
+    if (!this.selectedDate()) return;
+
+    this.selectedDate.set(undefined);
+    this.value.set(null);
+    this.dateChanged.emit(null);
+  }
+
+  createDate(date: string | Date | null | undefined) {
+    if (!date) return undefined;
+    if (date instanceof Date) return date;
+    return new Date(date);
+  }
+}

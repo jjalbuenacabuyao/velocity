@@ -1,0 +1,116 @@
+<hlm-popover
+  align="end"
+  sideOffset="4"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event); reset()"
+>
+  <button
+    hlmPopoverTrigger
+    hlmBtn
+    type="button"
+  >
+    <ng-icon
+      hlm
+      size="sm"
+      name="lucidePlus"
+    />
+    New project
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="grid w-96 gap-4"
+  >
+    <div class="flex items-center gap-2">
+      <vel-team-selection [formField]="projectForm.teamId" />
+      <ng-icon name="lucideChevronRight" />
+      <h3 class="text-sm font-medium">New project</h3>
+    </div>
+
+    <form
+      id="new-project-popover-form"
+      class="grid gap-4"
+      [formRoot]="projectForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="popover-project-name"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="popover-project-name"
+          placeholder="e.g. Website Redesign"
+          [formField]="projectForm.name"
+        />
+        @if (projectForm.name().invalid() && projectForm.name().touched()) {
+          @for (error of projectForm.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="popover-project-description"
+          >Description</label
+        >
+        <input
+          hlmInput
+          id="popover-project-description"
+          placeholder="Describe the project"
+          [formField]="projectForm.description"
+        />
+        @if (
+          projectForm.description().invalid() &&
+          projectForm.description().touched()
+        ) {
+          @for (error of projectForm.description().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <div class="flex flex-wrap gap-2">
+        <vel-priority-level-selection
+          [formField]="projectForm.priorityLevelId"
+        />
+        <vel-date-selection
+          label="Start date"
+          iconType="calendarPlus"
+          [placeholder]="'Set start date'"
+          [maxDate]="projectForm.dueDate().value()"
+          [formField]="projectForm.startDate"
+        />
+        <vel-date-selection
+          label="Due date"
+          iconType="calendarX"
+          [placeholder]="'Set due date'"
+          [minDate]="projectForm.startDate().value()"
+          [formField]="projectForm.dueDate"
+        />
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="mutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="projectForm().invalid() || mutation.isPending()"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

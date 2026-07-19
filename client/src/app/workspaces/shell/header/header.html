@@ -1,0 +1,56 @@
+<header class="flex h-11 shrink-0 items-center justify-between gap-2 border-b">
+  <div class="flex items-center gap-2 px-2">
+    <button
+      type="button"
+      hlmSidebarTrigger
+    ></button>
+    <hlm-separator
+      orientation="vertical"
+      class="mr-2 mt-1 data-[orientation=vertical]:h-5"
+    />
+    <nav hlmBreadcrumb>
+      <ol hlmBreadcrumbList>
+        @for (
+          breadcrumb of breadcrumbs();
+          track breadcrumb.link;
+          let last = $last
+        ) {
+          <li
+            hlmBreadcrumbItem
+            [class]="last ? '' : 'hidden sm:block'"
+          >
+            @if (last) {
+              <a hlmBreadcrumbPage>{{ breadcrumb.label }}</a>
+            } @else {
+              <a
+                hlmBreadcrumbLink
+                [link]="breadcrumb.link"
+                >{{ breadcrumb.label }}</a
+              >
+            }
+          </li>
+
+          @if (!last) {
+            <li
+              hlmBreadcrumbSeparator
+              class="hidden sm:block"
+            ></li>
+          }
+        }
+      </ol>
+    </nav>
+  </div>
+  <div class="flex items-center gap-2 px-2">
+    <vel-notification-popover />
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      (click)="toggleTheme()"
+    >
+      <ng-icon [name]="isDark() ? 'lucideSun' : 'lucideMoon'" />
+      <span class="sr-only">Toggle theme</span>
+    </button>
+  </div>
+</header>

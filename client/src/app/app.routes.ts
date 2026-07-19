@@ -1,83 +1,208 @@
 import { Routes } from '@angular/router';
-import { authGuardGuard, guestGuardGuard } from './core/guards';
+import {
+  adminGuard,
+  authGuard,
+  guestGuard,
+  landingGuard,
+  onboardingGuard,
+  workspaceRedirectGuard,
+} from './libs/guards';
 
 export const routes: Routes = [
   {
-    path: 'login',
-    canActivate: [guestGuardGuard],
-    loadComponent: () => import('./login/login').then((m) => m.Login),
+    path: '',
+    pathMatch: 'full',
+    title: 'Velocity | Issue tracking that stays out of the way',
+    canActivate: [landingGuard],
+    loadComponent: () => import('./landing/landing').then((m) => m.Landing),
   },
   {
     path: 'signup',
-    canActivate: [guestGuardGuard],
+    title: 'Sign up',
+    canActivate: [guestGuard],
     loadComponent: () => import('./signup/signup').then((m) => m.Signup),
   },
   {
-    path: 'home',
-    canActivate: [authGuardGuard],
-    loadComponent: () => import('./home/home').then((m) => m.Home),
-    children: [
-      {
-        // Temporarily redirect to scrumsheet until a proper dashboard was implemented
-        path: '',
-        pathMatch: 'full',
-        redirectTo: 'scrumsheet',
-      },
-      {
-        path: 'scrumsheet',
-        title: 'Scrum Sheet',
-        canActivate: [authGuardGuard],
-        loadComponent: () => import('./scrumsheet/scrumsheet').then((m) => m.Scrumsheet),
-      },
-    ],
+    path: 'login',
+    title: 'Login',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
-    path: 'workspaces/:id',
-    canActivate: [authGuardGuard],
-    loadComponent: () => import('./workspaces/workspaces').then((m) => m.Workspaces),
+    path: 'onboarding',
+    title: 'Get started',
+    canActivate: [authGuard, onboardingGuard],
+    loadComponent: () =>
+      import('./onboarding/onboarding').then((m) => m.Onboarding),
+  },
+  {
+    path: 'workspaces',
+    pathMatch: 'full',
+    canActivate: [authGuard, workspaceRedirectGuard],
+    // The guard always redirects; this component is never rendered.
+    loadComponent: () =>
+      import('./workspaces/workspaces').then((m) => m.Workspaces),
+  },
+  {
+    path: 'workspaces/:workspaceId',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./workspaces/workspaces').then((m) => m.Workspaces),
     children: [
       {
-        path: 'members',
-        canActivate: [authGuardGuard],
+        path: '',
+        pathMatch: 'full',
+        redirectTo: 'my-issues',
+      },
+      {
+        path: 'my-issues',
+        data: { breadcrumb: 'My Issues' },
         loadComponent: () =>
-          import('./workspace-members/workspace-members').then((m) => m.WorkspaceMembers),
+          import('./teams/my-issues/my-issues').then((m) => m.MyIssues),
       },
       {
-        path: 'scrum',
-        canActivate: [authGuardGuard],
-        loadComponent: () => import('./scrum/scrum').then((m) => m.Scrum),
+        path: 'projects',
+        data: { breadcrumb: 'Projects' },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./projects/projects').then((m) => m.Projects),
+          },
+          {
+            path: ':projectId',
+            loadComponent: () =>
+              import('./projects/project-overview/project-overview').then(
+                (m) => m.ProjectOverview,
+              ),
+          },
+        ],
       },
       {
-        path: 'sprints',
-        canActivate: [authGuardGuard],
-        loadComponent: () => import('./sprints/sprints').then((m) => m.Sprints),
-      },
-      {
-        path: 'projects/:projectId/issues',
-        canActivate: [authGuardGuard],
-        loadComponent: () => import('./team-issues/issues').then((m) => m.Issues),
-      },
-      {
-        path: 'teams/:teamId/issues',
-        canActivate: [authGuardGuard],
-        loadComponent: () => import('./team-issues/issues').then((m) => m.Issues),
-      },
-      {
-        path: 'teams/:teamId/sprints',
-        canActivate: [authGuardGuard],
-        loadComponent: () => import('./sprints/sprints').then((m) => m.Sprints),
+        path: 'members',
+        data: { breadcrumb: 'Members' },
+        loadComponent: () =>
+          import('./workspace-members/workspace-members').then(
+            (m) => m.WorkspaceMembers,
+          ),
       },
       {
         path: 'settings',
-        canActivate: [authGuardGuard],
+        data: { breadcrumb: 'Settings' },
+        canActivate: [adminGuard],
         loadComponent: () =>
-          import('./workspace-settings/workspace-settings').then((m) => m.WorkspaceSettings),
+          import('./workspace-settings/workspace-settings').then(
+            (m) => m.WorkspaceSettings,
+          ),
+      },
+      {
+        path: 'teams',
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            data: { breadcrumb: 'Teams' },
+            loadComponent: () =>
+              import('./teams/workspace-teams/workspace-teams').then(
+                (m) => m.WorkspaceTeams,
+              ),
+          },
+          {
+            path: ':teamId',
+            loadComponent: () =>
+              import('./teams/team/team').then((m) => m.Team),
+            children: [
+              {
+                path: '',
+                pathMatch: 'full',
+                loadComponent: () =>
+                  import('./teams/team-overview/team-overview').then(
+                    (m) => m.TeamOverview,
+                  ),
+              },
+              {
+                path: 'sprints',
+                data: { breadcrumb: 'Sprints' },
+                loadComponent: () =>
+                  import('./teams/team-sprints/team-sprints').then(
+                    (m) => m.TeamSprints,
+                  ),
+              },
+              {
+                path: 'projects',
+                data: { breadcrumb: 'Projects' },
+                children: [
+                  {
+                    path: '',
+                    pathMatch: 'full',
+                    loadComponent: () =>
+                      import('./teams/team-projects/team-projects').then(
+                        (m) => m.TeamProjectsPage,
+                      ),
+                  },
+                  {
+                    path: ':projectId',
+                    loadComponent: () =>
+                      import('./projects/project-overview/project-overview').then(
+                        (m) => m.ProjectOverview,
+                      ),
+                  },
+                ],
+              },
+              {
+                path: 'sprint-planning',
+                data: { breadcrumb: 'Sprint Planning' },
+                loadComponent: () =>
+                  import('./teams/team-sprint-planning/team-sprint-planning').then(
+                    (m) => m.TeamSprintPlanning,
+                  ),
+                children: [
+                  {
+                    path: 'issues/:issueId',
+                    loadComponent: () =>
+                      import('./teams/team-sprint-planning/sprint-planning-issue-dialog/sprint-planning-issue-dialog').then(
+                        (m) => m.SprintPlanningIssueDialog,
+                      ),
+                  },
+                ],
+              },
+              {
+                path: 'issues',
+                data: { breadcrumb: 'Issues' },
+                children: [
+                  {
+                    path: '',
+                    loadComponent: () =>
+                      import('./teams/team-issues/team-issues').then(
+                        (m) => m.TeamIssues,
+                      ),
+                  },
+                  {
+                    path: ':issueId',
+                    loadComponent: () =>
+                      import('./teams/issue/issue').then((m) => m.Issue),
+                  },
+                ],
+              },
+              {
+                path: 'members',
+                data: { breadcrumb: 'Members' },
+                loadComponent: () =>
+                  import('./teams/team-members/team-members').then(
+                    (m) => m.TeamMembers,
+                  ),
+              },
+            ],
+          },
+        ],
       },
     ],
   },
   {
-    path: '',
-    pathMatch: 'full',
-    redirectTo: 'home',
+    path: '**',
+    title: 'Page not found',
+    loadComponent: () =>
+      import('./not-found/not-found').then((m) => m.NotFound),
   },
 ];

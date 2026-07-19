@@ -1,0 +1,78 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="assignee"
+    class="sr-only"
+    >Status</label
+  >
+  <hlm-combobox
+    [align]="align()"
+    autoFocus="first-tabbable"
+    [value]="selectedMember()"
+    (valueChange)="selectMember($event)"
+  >
+    <hlm-combobox-trigger
+      buttonId="assignee"
+      [hideIcon]="true"
+      [variant]="iconOnly() ? 'ghost' : 'outline'"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
+        'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
+      }"
+      [attr.data-icon-only]="iconOnly()"
+      [hlmTooltip]="`${selectedMember() ? selectedMember()?.firstName + ' ' + selectedMember()?.lastName : 'Set assignee'}`"
+    >
+      <hlm-combobox-placeholder>
+        <ng-icon
+          class="text-muted-foreground text-lg"
+          [svg]="noAssigneeIcon"
+        />
+        @if (!iconOnly()) {
+          <span class="truncate text-xs">No assignee</span>
+        }
+      </hlm-combobox-placeholder>
+      <ng-template
+        let-value
+        hlmComboboxValueTemplate
+      >
+        <div class="flex min-w-0 items-center gap-2">
+          <vel-user-avatar [user]="value" />
+          @if (!iconOnly()) {
+            <span class="truncate text-xs">{{
+              `${value.firstName} ${value.lastName}`
+            }}</span>
+          }
+        </div>
+      </ng-template>
+    </hlm-combobox-trigger>
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
+      <hlm-combobox-input
+        showTrigger="false"
+        placeholder="Search"
+        showClear
+      />
+      <hlm-combobox-empty>No status found.</hlm-combobox-empty>
+      <div hlmComboboxList>
+        <hlm-combobox-item [value]="null">
+          <ng-icon
+            class="text-muted-foreground"
+            size="1.25rem"
+            [svg]="noAssigneeIcon"
+          />
+          <span>No assignee</span>
+        </hlm-combobox-item>
+        @for (member of members(); track member.id) {
+          <hlm-combobox-item [value]="member">
+            <vel-user-avatar [user]="member" />
+            <span>{{ `${member.firstName} ${member.lastName}` }}</span>
+          </hlm-combobox-item>
+        }
+      </div>
+    </hlm-combobox-content>
+  </hlm-combobox>
+</hlm-field>

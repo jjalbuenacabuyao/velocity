@@ -1,0 +1,74 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+    [showCloseButton]="false"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="absolute inset-e-4 top-4"
+      (click)="close()"
+    >
+      <span class="sr-only">Close</span>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
+    </button>
+
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Rename view</h3>
+    </hlm-dialog-header>
+
+    <form
+      id="rename-view-form"
+      class="grid gap-4"
+      [formRoot]="viewForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="rename-view-name"
+          class="text-right"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="rename-view-name"
+          placeholder="View name"
+          [formField]="viewForm.name"
+        />
+        @if (viewForm.name().invalid() && viewForm.name().touched()) {
+          @for (error of viewForm.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="rename-view-form"
+        [disabled]="viewForm().invalid() || mutation.isPending()"
+      >
+        Save
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

@@ -1,5 +1,0 @@
-@use '@angular/material' as mat;
-
-:host {
-  @include mat.form-field-density(-3);
-}

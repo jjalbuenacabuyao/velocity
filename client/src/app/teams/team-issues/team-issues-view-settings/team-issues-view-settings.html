@@ -1,0 +1,257 @@
+<hlm-popover
+  sideOffset="4"
+  align="end"
+>
+  <button
+    hlmBtn
+    hlmPopoverTrigger
+    type="button"
+    variant="outline"
+    size="icon-sm"
+  >
+    <ng-icon name="lucideSettings" />
+    <span class="sr-only">Settings</span>
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="w-80 flex gap-2"
+  >
+    <h4 class="font-medium text-xs text-muted-foreground">View settings</h4>
+    <div class="flex items-center justify-between">
+      <span class="text-muted-foreground">Type</span>
+      <hlm-toggle-group
+        type="single"
+        variant="outline"
+        size="sm"
+        [value]="settings().viewMode"
+        [nullable]="false"
+        (valueChange)="selectViewMode($event)"
+      >
+        <button
+          hlmToggleGroupItem
+          type="button"
+          value="list"
+          aria-label="List view"
+          hlmTooltip="List"
+        >
+          <ng-icon name="lucideList" />
+        </button>
+        <button
+          hlmToggleGroupItem
+          type="button"
+          value="kanban"
+          aria-label="Kanban view"
+          hlmTooltip="Kanban"
+        >
+          <ng-icon name="lucideKanban" />
+        </button>
+        <button
+          hlmToggleGroupItem
+          type="button"
+          value="table"
+          aria-label="Table view"
+          hlmTooltip="Table"
+        >
+          <ng-icon name="lucideTable" />
+        </button>
+        <button
+          hlmToggleGroupItem
+          type="button"
+          value="gantt"
+          aria-label="Gantt view"
+          hlmTooltip="Gantt"
+        >
+          <ng-icon name="lucideChartGantt" />
+        </button>
+      </hlm-toggle-group>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-muted-foreground">Grouping</span>
+      <hlm-select
+        align="end"
+        [value]="selectedGroupingOption()"
+        [itemToString]="optionToString"
+        (valueChange)="selectGrouping($event)"
+      >
+        <hlm-select-trigger class="h-7!">
+          <hlm-select-value class="capitalize text-xs" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          <hlm-select-group>
+            <hlm-select-label>Grouping options</hlm-select-label>
+            @for (option of options; track option.value) {
+              <hlm-select-item [value]="option">
+                {{ option.label }}
+              </hlm-select-item>
+            }
+          </hlm-select-group>
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-muted-foreground">Sub-grouping</span>
+      <hlm-select
+        align="end"
+        [value]="selectedSubGroupingOption()"
+        [itemToString]="optionToString"
+        (valueChange)="selectSubGrouping($event)"
+      >
+        <hlm-select-trigger class="h-7!">
+          <hlm-select-value class="capitalize text-xs" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal class="w-40">
+          <hlm-select-group>
+            <hlm-select-label>Sub-grouping options</hlm-select-label>
+            @for (option of options; track option.value) {
+              <hlm-select-item [value]="option">
+                {{ option.label }}
+              </hlm-select-item>
+            }
+          </hlm-select-group>
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+    <div class="flex items-center justify-between">
+      <span class="text-muted-foreground">Sorting</span>
+      <div class="flex items-center gap-1">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon-sm"
+          class="size-7!"
+          [attr.aria-label]="
+            settings().sortDirection === 'asc' ? 'Ascending' : 'Descending'
+          "
+          [hlmTooltip]="
+            settings().sortDirection === 'asc' ? 'Ascending' : 'Descending'
+          "
+          (click)="toggleSortDirection()"
+        >
+          <ng-icon
+            [name]="
+              settings().sortDirection === 'asc'
+                ? 'lucideArrowUp'
+                : 'lucideArrowDown'
+            "
+          />
+        </button>
+        <hlm-select
+          align="end"
+          [value]="selectedSortOption()"
+          [itemToString]="sortOptionToString"
+          (valueChange)="selectSortField($event)"
+        >
+          <hlm-select-trigger class="h-7!">
+            <hlm-select-value class="text-xs" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              <hlm-select-label>Sorting options</hlm-select-label>
+              @for (option of sortOptions; track option.value) {
+                <hlm-select-item [value]="option">
+                  {{ option.label }}
+                </hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+    </div>
+    @if (settings().viewMode === 'list') {
+      <div class="flex flex-col gap-1 pt-3 mt-1 border-t">
+        <span class="text-muted-foreground text-xs font-medium">List fields</span>
+        <div
+          cdkDropList
+          class="flex flex-col"
+          (cdkDropListDropped)="reorderListFields($event)"
+        >
+          @for (field of listFields(); track field.id) {
+            <div
+              cdkDrag
+              class="flex items-center justify-between gap-2 rounded-md bg-popover px-1 py-0.5"
+            >
+              <div class="flex min-w-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="cursor-grab text-muted-foreground"
+                  aria-label="Reorder field"
+                >
+                  <ng-icon
+                    size="1rem"
+                    name="lucideGripVertical"
+                  />
+                </button>
+                <span class="truncate text-sm">{{
+                  listFieldLabel(field.id)
+                }}</span>
+              </div>
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                [attr.aria-label]="field.visible ? 'Hide field' : 'Show field'"
+                (click)="toggleListField(field.id)"
+              >
+                <ng-icon
+                  [name]="field.visible ? 'lucideEye' : 'lucideEyeOff'"
+                />
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+    @if (settings().viewMode === 'table') {
+      <div class="flex flex-col gap-1 pt-3 mt-1 border-t">
+        <span class="text-muted-foreground text-xs font-medium">Table columns</span>
+        <div
+          cdkDropList
+          class="flex flex-col"
+          (cdkDropListDropped)="reorderColumns($event)"
+        >
+          @for (column of columns(); track column.id) {
+            <div
+              cdkDrag
+              class="flex items-center justify-between gap-2 rounded-md bg-popover px-1 py-0.5"
+            >
+              <div class="flex min-w-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="cursor-grab text-muted-foreground"
+                  aria-label="Reorder column"
+                >
+                  <ng-icon
+                    size="1rem"
+                    name="lucideGripVertical"
+                  />
+                </button>
+                <span class="truncate text-sm">{{
+                  columnLabel(column.id)
+                }}</span>
+              </div>
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                [attr.aria-label]="
+                  column.visible ? 'Hide column' : 'Show column'
+                "
+                (click)="toggleColumn(column.id)"
+              >
+                <ng-icon
+                  [name]="column.visible ? 'lucideEye' : 'lucideEyeOff'"
+                />
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </hlm-popover-content>
+</hlm-popover>

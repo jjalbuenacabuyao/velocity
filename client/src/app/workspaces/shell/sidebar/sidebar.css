@@ -1,0 +1,8 @@
+/* HlmComboboxTrigger aliases its `class` input to `class`, so Angular applies
+   that string to the host element as well as to the button inside it. The
+   switcher needs padding on the button to line up with the nav buttons below,
+   which would otherwise inset the button by that padding again — so keep the
+   host out of layout entirely. */
+hlm-combobox-trigger {
+  display: contents;
+}

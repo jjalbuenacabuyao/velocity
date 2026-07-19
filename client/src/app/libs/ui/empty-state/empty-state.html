@@ -1,0 +1,22 @@
+<div
+  hlmEmpty
+  class="border-0"
+>
+  <div hlmEmptyHeader>
+    @if (icon(); as icon) {
+      <div
+        hlmEmptyMedia
+        variant="icon"
+      >
+        <ng-icon [svg]="icon" />
+      </div>
+    }
+    <div hlmEmptyTitle>{{ title() }}</div>
+    @if (description(); as description) {
+      <div hlmEmptyDescription>{{ description }}</div>
+    }
+  </div>
+  <div hlmEmptyContent>
+    <ng-content />
+  </div>
+</div>

@@ -1,0 +1,83 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="sprint"
+    class="sr-only"
+    >Sprint</label
+  >
+  <hlm-combobox
+    autoFocus="first-tabbable"
+    [align]="align()"
+    [value]="selectedSprint()"
+    (valueChange)="selectSprint($event)"
+  >
+    <hlm-combobox-trigger
+      buttonId="sprint"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border':
+          iconOnly() && !selectedSprint(),
+        'h-6 gap-1 px-2.5 text-xs border-0 shadow-none':
+          iconOnly() && selectedSprint(),
+        'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
+      }"
+      [attr.data-icon-only]="iconOnly() && !selectedSprint()"
+      [hideIcon]="true"
+      [hlmTooltip]="selectedSprint() ? selectedSprint()!.title : 'Set sprint'"
+    >
+      <hlm-combobox-placeholder>
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="sprintIcon"
+        />
+        @if (!iconOnly()) {
+          <span class="truncate text-xs">Add to sprint</span>
+        }
+      </hlm-combobox-placeholder>
+      <ng-template
+        let-value
+        hlmComboboxValueTemplate
+      >
+        <div class="flex min-w-0 items-center gap-1">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="sprintIcon"
+          />
+          @if (!iconOnly() || selectedSprint()) {
+            <span class="truncate text-xs">{{ value.title }}</span>
+          }
+        </div>
+      </ng-template>
+    </hlm-combobox-trigger>
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
+      <hlm-combobox-input
+        showTrigger="false"
+        placeholder="Search"
+        showClear
+      />
+      <hlm-combobox-empty>No sprints found.</hlm-combobox-empty>
+      <div hlmComboboxList>
+        <hlm-combobox-item [value]="null">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="noSprintIcon"
+          />
+          <span>No sprint</span>
+        </hlm-combobox-item>
+        @for (sprint of sprints(); track sprint.id) {
+          <hlm-combobox-item [value]="sprint">
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="sprintIcon"
+            />
+            <span>{{ sprint.title }}</span>
+          </hlm-combobox-item>
+        }
+      </div>
+    </hlm-combobox-content>
+  </hlm-combobox>
+</hlm-field>

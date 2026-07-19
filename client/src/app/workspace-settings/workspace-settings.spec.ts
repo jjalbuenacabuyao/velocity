@@ -8,9 +8,8 @@ describe('WorkspaceSettings', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WorkspaceSettings]
-    })
-    .compileComponents();
+      imports: [WorkspaceSettings],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(WorkspaceSettings);
     component = fixture.componentInstance;

@@ -1,139 +1,92 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { form, required } from '@angular/forms/signals';
 import {
-  MatAutocompleteModule,
-  MatAutocompleteSelectedEvent,
-} from '@angular/material/autocomplete';
-import { MatButtonModule } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { UserRepo } from '@core/services';
-import { WorkspaceMutations } from '@core/mutations';
-import { User } from '@core/types';
-import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePlus, lucideX } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
+import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmLabelImports } from '@spartan-ng/helm/label';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+import { injectMutation } from '@tanstack/angular-query-experimental';
+import { params } from '@signality/core';
+import { whitespace } from '../../libs/validators';
+import { WorkspaceMemberMutation } from '../../libs/mutations';
+
+const EMPTY_MEMBER = { email: '' };
 
 @Component({
   selector: 'vel-add-member-dialog',
   imports: [
-    MatDialogModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatIconModule,
-    MatAutocompleteModule,
+    HlmButtonImports,
+    HlmDialogImports,
+    HlmFieldImports,
+    HlmIconImports,
+    HlmInputImports,
+    HlmLabelImports,
+    NgIcon,
+    FormField,
+    FormRoot,
   ],
   templateUrl: './add-member-dialog.html',
   styleUrl: './add-member-dialog.css',
+  providers: [provideIcons({ lucideX, lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddMemberDialog {
-  private readonly data = inject<{ workspaceId: number; workspaceMembers: User[] }>(
-    MAT_DIALOG_DATA,
-  );
-  private readonly dialogRef = inject(MatDialogRef<AddMemberDialog, User>);
-  private readonly userRepo = inject(UserRepo);
-  private readonly workspaceMutations = inject(WorkspaceMutations);
+  private readonly memberMutationService = inject(WorkspaceMemberMutation);
 
-  protected readonly memberModel = signal({
-    memberId: null as number | null,
-  });
-  protected readonly searchTerm = signal('');
+  private readonly dialog = viewChild.required(HlmDialog);
 
-  protected readonly memberForm = form(this.memberModel, (schemaPath) => {
-    required(schemaPath.memberId, { message: 'Select a member to add' });
+  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+
+  readonly memberModel = signal({ ...EMPTY_MEMBER });
+
+  readonly memberForm = form(this.memberModel, (schemaPath) => {
+    required(schemaPath.email, { message: 'Email is required' });
+    whitespace(schemaPath.email, { message: 'Email cannot be an empty space' });
   });
 
-  private readonly usersQuery = injectQuery(() => ({
-    queryKey: ['all-users'],
-    queryFn: () => this.userRepo.getAllUsers(),
+  readonly mutation = injectMutation(() => ({
+    ...this.memberMutationService.add(this.workspaceId() ?? ''),
   }));
 
-  protected readonly availableUsers = computed(() => {
-    const users = this.usersQuery.data() ?? [];
-    const memberIds = new Set(this.data.workspaceMembers.map((member) => member.id));
-
-    return users.filter((user) => !memberIds.has(user.id));
+  readonly errorMessage = computed(() => {
+    const error = this.mutation.error() as {
+      error?: { error?: string };
+    } | null;
+    return error?.error?.error ?? null;
   });
 
-  protected readonly selectedMember = computed(
-    () => this.availableUsers().find((user) => user.id === this.memberModel().memberId) ?? null,
-  );
-  protected readonly filteredUsers = computed(() => {
-    const query = this.searchTerm().trim().toLowerCase();
-    if (!query) return this.availableUsers();
-
-    return this.availableUsers().filter((user) => {
-      const fullName = `${user.firstName} ${user.lastName}`.toLowerCase();
-      return fullName.includes(query) || user.email.toLowerCase().includes(query);
-    });
-  });
-
-  protected readonly addMemberMutation = injectMutation(() => {
-    const mutation = this.workspaceMutations.addMember(this.data.workspaceId);
-
-    return {
-      ...mutation,
-      onSuccess: (member, variables, onMutateResult, context) => {
-        mutation.onSuccess?.(member, variables, onMutateResult, context);
-        this.dialogRef.close(member);
-      },
-      onSettled: (data, error, variables, onMutateResult, context) => {
-        mutation.onSettled?.(data, error, variables, onMutateResult, context);
-      },
-    };
-  });
-
-  addUserToSelection(event: MatAutocompleteSelectedEvent) {
-    const selectedUser = this.availableUsers().find(
-      (user) => user.id === Number(event.option.value),
-    );
-
-    this.memberModel.update((prev) => ({
-      ...prev,
-      memberId: Number(event.option.value),
-    }));
-
-    this.searchTerm.set(
-      selectedUser
-        ? `${selectedUser.firstName} ${selectedUser.lastName}`
-        : String(event.option.viewValue),
-    );
+  open() {
+    this.dialog().open();
   }
 
-  clearSelection() {
-    this.memberModel.update((prev) => ({
-      ...prev,
-      memberId: null,
-    }));
-    this.searchTerm.set('');
+  close() {
+    this.dialog().close(undefined, 0);
   }
 
-  updateSearchTerm(value: string) {
-    this.searchTerm.set(value);
-
-    const selectedMember = this.selectedMember();
-    if (!selectedMember) return;
-
-    const selectedLabel = `${selectedMember.firstName} ${selectedMember.lastName}`;
-    if (value !== selectedLabel) {
-      this.memberModel.update((prev) => ({
-        ...prev,
-        memberId: null,
-      }));
-    }
-  }
-
-  save(event: SubmitEvent) {
+  submit(event: SubmitEvent) {
     event.preventDefault();
 
-    const memberId = this.memberModel().memberId;
-    if (!memberId) {
-      this.memberForm().markAsTouched();
-      return;
-    }
+    if (this.memberForm().invalid()) return;
 
-    this.addMemberMutation.mutate(memberId);
+    this.mutation.mutate(
+      { email: this.memberModel().email.trim() },
+      {
+        onSuccess: () => {
+          this.close();
+          this.memberForm().reset({ ...EMPTY_MEMBER });
+        },
+      },
+    );
   }
 }

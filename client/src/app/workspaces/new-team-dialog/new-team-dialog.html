@@ -1,35 +1,92 @@
-<h2 mat-dialog-title>Create team</h2>
-<mat-dialog-content>
-  <form id="team-form" class="w-md pt-1" (submit)="save($event)">
-    <mat-form-field class="w-full" appearance="outline">
-      <mat-label>Team name</mat-label>
-      <input
-        matInput
-        class="leading-6!"
-        [formField]="newTeamForm.name"
-      />
-    </mat-form-field>
-    <mat-form-field class="w-full" appearance="outline">
-      <mat-label>Team code</mat-label>
-      <input
-        matInput
-        class="leading-6!"
-        [formField]="newTeamForm.teamCode"
-      />
-    </mat-form-field>
-  </form>
-</mat-dialog-content>
-<mat-dialog-actions>
-  <button 
-    matButton 
-    mat-dialog-close
-    type="button"
-    [disabled]="mutation.isPending()"
-  >Cancel</button>
-  <button 
-    matButton="filled" 
-    type="submit"
-    form="team-form"
-    [disabled]="newTeamForm().invalid() || !newTeamForm().dirty() || mutation.isPending()"
-  >Create</button>
-</mat-dialog-actions>
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>New team</h3>
+    </hlm-dialog-header>
+    <form
+      id="new-team-form"
+      [formRoot]="form"
+    >
+      <hlm-field-group>
+        <hlm-field>
+          <label
+            hlmFieldLabel
+            for="name"
+            >Name</label
+          >
+          <input
+            hlmInput
+            id="name"
+            placeholder="e.g. Development"
+            [formField]="form.name"
+          />
+          @if (form.name().touched()) {
+            @for (error of form.name().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </hlm-field>
+        <hlm-field>
+          <label
+            hlmFieldLabel
+            for="code"
+            >Code</label
+          >
+          <input
+            hlmInput
+            id="code"
+            placeholder="e.g. DEV"
+            [formField]="form.teamCode"
+          />
+          <hlm-field-description>Identifier for issues</hlm-field-description>
+          @if (form.teamCode().touched()) {
+            @for (error of form.teamCode().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </hlm-field>
+        <hlm-field>
+          <label
+            hlmFieldLabel
+            for="description"
+            >Description</label
+          >
+          <vel-editor
+            placeholder="e.g. Develops and maintains the codebase"
+            [formField]="form.description"
+          />
+          <hlm-field-description
+            >A short summary of what the team does.</hlm-field-description
+          >
+          @if (form.description().touched()) {
+            @for (error of form.description().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </hlm-field>
+      </hlm-field-group>
+    </form>
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        hlmDialogClose
+        variant="outline"
+        type="button"
+        [disabled]="mutation.isPending()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="new-team-form"
+        [disabled]="mutation.isPending() || form().invalid()"
+      >
+        Create team
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

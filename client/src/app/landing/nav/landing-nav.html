@@ -1,0 +1,69 @@
+<a
+  href="#main"
+  class="focus-visible:ring-ring bg-background sr-only rounded-md border px-4 py-2 font-medium focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:ring-2"
+>
+  Skip to content
+</a>
+
+<!-- Transparent and borderless: the hero's grid and glow run underneath it.
+     Height is fixed so the hero's negative offset stays in sync. -->
+<header class="h-(--landing-nav-h) relative z-40 w-full">
+  <nav
+    aria-label="Primary"
+    class="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8"
+  >
+    <a
+      routerLink="/"
+      class="focus-visible:ring-ring flex min-h-11 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2"
+    >
+      <vel-logo />
+      <span class="font-medium">Velocity</span>
+    </a>
+
+    <div class="flex items-center gap-1 sm:gap-2">
+      <!-- Anchors are dropped below md: four items don't earn a hamburger. -->
+      <a
+        href="#features"
+        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring hidden min-h-11 items-center rounded-md px-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 md:inline-flex"
+      >
+        Features
+      </a>
+      <a
+        href="#faq"
+        class="text-muted-foreground hover:text-foreground focus-visible:ring-ring hidden min-h-11 items-center rounded-md px-3 font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 md:inline-flex"
+      >
+        FAQ
+      </a>
+
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon"
+        type="button"
+        class="size-11"
+        [attr.aria-label]="
+          isDark() ? 'Switch to light theme' : 'Switch to dark theme'
+        "
+        (click)="toggleTheme()"
+      >
+        <ng-icon [name]="isDark() ? 'lucideSun' : 'lucideMoon'" />
+      </button>
+
+      <a
+        hlmBtn
+        variant="ghost"
+        routerLink="/login"
+        class="hidden min-h-11 sm:inline-flex"
+      >
+        Log in
+      </a>
+      <a
+        hlmBtn
+        routerLink="/signup"
+        class="min-h-11"
+      >
+        Get started
+      </a>
+    </div>
+  </nav>
+</header>

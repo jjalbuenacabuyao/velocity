@@ -1,0 +1,18 @@
+<div
+  class="flex flex-wrap gap-2"
+  role="radiogroup"
+>
+  @for (color of colors; track color) {
+    <button
+      type="button"
+      class="size-6 rounded-full ring-offset-2 transition-all outline-none"
+      role="radio"
+      [class]="colorClass[color]"
+      [class.ring-2]="value() === color"
+      [class.ring-neutral-900]="value() === color"
+      [attr.aria-checked]="value() === color"
+      [attr.aria-label]="color"
+      (click)="selectColor(color)"
+    ></button>
+  }
+</div>

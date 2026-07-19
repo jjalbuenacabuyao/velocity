@@ -1,0 +1,17 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="team-description"
+    class="sr-only"
+    >Team description</label
+  >
+  <vel-editor
+    #editor
+    id="team-description"
+    placeholder="Describe the team"
+    [plain]="true"
+    [disabled]="disabled()"
+    [value]="description()"
+    (blurred)="emitDescriptionChanged(editor.value())"
+  />
+</hlm-field>

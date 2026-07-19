@@ -1,0 +1,39 @@
+<hlm-combobox-multiple
+  [align]="align()"
+  [value]="selected()"
+  (valueChange)="valueChange.emit($event ?? [])"
+  (closed)="closed.emit()"
+>
+  <hlm-combobox-trigger
+    [variant]="variant()"
+    [hideIcon]="true"
+    [class]="triggerClass()"
+    [attr.data-icon-only]="iconOnly()"
+    [hlmTooltip]="tooltip() ?? ''"
+    [tooltipDisabled]="!tooltip()"
+  >
+    <ng-content />
+  </hlm-combobox-trigger>
+  <hlm-combobox-content
+    *hlmComboboxPortal
+    class="w-56"
+  >
+    <hlm-combobox-input
+      showTrigger="false"
+      placeholder="Search"
+      showClear
+    />
+    <hlm-combobox-empty>No tags found.</hlm-combobox-empty>
+    <div hlmComboboxList>
+      @for (tag of tags(); track tag.id) {
+        <hlm-combobox-item [value]="tag">
+          <span
+            class="size-2.5 rounded-full"
+            [class]="colorClass[tag.color] ?? colorClass['gray']"
+          ></span>
+          {{ tag.name }}
+        </hlm-combobox-item>
+      }
+    </div>
+  </hlm-combobox-content>
+</hlm-combobox-multiple>

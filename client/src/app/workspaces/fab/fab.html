@@ -1,0 +1,68 @@
+<button
+  hlmBtn
+  type="button"
+  variant="outline"
+  size="icon-sm"
+  [hlmDropdownMenuTrigger]="fabMenu"
+>
+  <ng-icon name="lucidePlus" />
+</button>
+
+<ng-template #fabMenu>
+  <hlm-dropdown-menu class="min-w-44">
+    <hlm-dropdown-menu-group>
+      <button
+        hlmDropdownMenuItem
+        type="button"
+        (triggered)="issueDialog.open()"
+      >
+        Issue
+      </button>
+      <button
+        hlmDropdownMenuItem
+        type="button"
+        (triggered)="workspaceDialog.open()"
+      >
+        Workspace
+      </button>
+      <button
+        hlmDropdownMenuItem
+        type="button"
+        (triggered)="teamDialog.open()"
+      >
+        Team
+      </button>
+    </hlm-dropdown-menu-group>
+
+    @if (canCreate()) {
+      <hlm-dropdown-menu-group>
+        <button
+          hlmDropdownMenuItem
+          type="button"
+          (triggered)="projectDialog.open()"
+        >
+          Project
+        </button>
+        <button
+          hlmDropdownMenuItem
+          type="button"
+          (triggered)="sprintDialog.open()"
+        >
+          Sprint
+        </button>
+      </hlm-dropdown-menu-group>
+    }
+  </hlm-dropdown-menu>
+</ng-template>
+
+<vel-new-issue-dialog #issueDialog />
+<vel-new-workspace-dialog #workspaceDialog />
+<vel-new-team-dialog #teamDialog />
+<vel-new-project-dialog
+  #projectDialog
+  [teams]="creatableTeams()"
+/>
+<vel-new-sprint-dialog
+  #sprintDialog
+  [teams]="creatableTeams()"
+/>

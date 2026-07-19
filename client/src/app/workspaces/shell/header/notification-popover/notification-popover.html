@@ -1,0 +1,81 @@
+<hlm-popover
+  #popover
+  align="end"
+  sideOffset="4"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event)"
+>
+  <button
+    hlmPopoverTrigger
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="relative"
+  >
+    <ng-icon name="lucideBell" />
+    @if (unreadCount() > 0) {
+      <span
+        class="absolute -top-0.5 -right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-medium leading-none text-white"
+      >
+        {{ unreadCount() > 9 ? '9+' : unreadCount() }}
+      </span>
+    }
+    <span class="sr-only">Notifications</span>
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="w-80 grid gap-2 p-0"
+  >
+    <div class="flex items-center justify-between px-3 pt-3">
+      <h2 class="font-medium text-xs text-muted-foreground">Notifications</h2>
+      @if (unreadCount() > 0) {
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="sm"
+          [disabled]="markAllReadMutation.isPending()"
+          (click)="markAllRead()"
+        >
+          Mark all as read
+        </button>
+      }
+    </div>
+
+    <div class="grid max-h-96 overflow-y-auto pb-2">
+      @if (notificationsQuery.isPending()) {
+        <p class="px-3 py-4 text-sm text-muted-foreground">Loading...</p>
+      } @else if (notifications().length === 0) {
+        <p class="px-3 py-2 text-sm text-muted-foreground">
+          No new notifications
+        </p>
+      } @else {
+        <ul>
+          @for (notification of notifications(); track notification.id) {
+            <li>
+              <a
+                class="flex items-start gap-2 px-3 py-2.5 hover:bg-accent"
+                [class.bg-accent]="!notification.read"
+                [routerLink]="issueRoute(notification)"
+                (click)="onNotificationClicked(notification); ctx.close()"
+              >
+                <span
+                  class="mt-1.5 size-1.5 shrink-0 rounded-full"
+                  [class.bg-blue-500]="!notification.read"
+                ></span>
+                <span class="grid gap-0.5 text-sm">
+                  <span>{{ notification.message }}</span>
+                  <span class="text-xs text-muted-foreground">{{
+                    getRelativeTime(notification)
+                  }}</span>
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </hlm-popover-content>
+</hlm-popover>

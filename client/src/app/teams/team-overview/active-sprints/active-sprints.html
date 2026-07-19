@@ -1,0 +1,68 @@
+<section>
+  <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
+    Active sprint
+  </h2>
+
+  @if (activeSprint(); as sprint) {
+    <div class="flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-baseline gap-2.5">
+          <span class="text-base font-semibold">{{ sprint.title }}</span>
+          @if (sprint.startDate && sprint.endDate) {
+            <span class="text-xs text-muted-foreground">
+              {{ sprint.startDate | date: 'MMM d' }} –
+              {{ sprint.endDate | date: 'MMM d' }}
+            </span>
+          }
+        </div>
+        @if (daysLeft() !== null) {
+          <span class="text-xs font-semibold text-primary"
+            >{{ daysLeft() }} days left</span
+          >
+        }
+      </div>
+
+      <div class="flex flex-col gap-1.5">
+        <div class="flex justify-between text-xs text-muted-foreground">
+          <span>Tasks completed</span>
+          <span
+            >{{ sprint.doneIssueCount }} / {{ sprint.issueCount }} tasks
+            done</span
+          >
+        </div>
+        <div
+          class="w-full"
+          hlmProgress
+          [value]="sprint.donePercentage"
+        >
+          <div hlmProgressIndicator></div>
+        </div>
+      </div>
+
+      @if (sprintBreakdown().length > 0) {
+        <div class="flex flex-wrap gap-4">
+          @for (item of sprintBreakdown(); track item.label) {
+            <div class="flex items-center gap-1.5">
+              <span
+                class="size-2 shrink-0 rounded-full"
+                [class]="item.colorClass"
+              ></span>
+              <span class="text-xs text-muted-foreground">{{
+                item.label
+              }}</span>
+              <span class="text-xs text-muted-foreground/70">{{
+                item.count
+              }}</span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <p
+      class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+    >
+      No active sprint.
+    </p>
+  }
+</section>

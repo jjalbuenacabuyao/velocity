@@ -1,0 +1,56 @@
+<hlm-combobox-multiple
+  align="end"
+  [value]="selected()"
+  [isItemEqualToValue]="sameMember"
+  (valueChange)="selectMembers($event)"
+  (closed)="commit()"
+>
+  <hlm-combobox-trigger
+    variant="default"
+    class="text-primary-foreground!"
+    [hideIcon]="true"
+  >
+    <ng-icon
+      name="lucidePlus"
+    />
+    <span>Add member</span>
+  </hlm-combobox-trigger>
+  <hlm-combobox-content
+    *hlmComboboxPortal
+    class="w-72"
+  >
+    <hlm-combobox-input
+      class="w-full"
+      showTrigger="false"
+      placeholder="Search members"
+      showClear
+    />
+    <hlm-combobox-empty>No members available.</hlm-combobox-empty>
+    <div hlmComboboxList>
+      @for (member of eligibleMembers(); track member.id) {
+        <hlm-combobox-item [value]="member">
+          <vel-user-avatar [user]="member" />
+          <span>{{ memberName(member) }}</span>
+        </hlm-combobox-item>
+      }
+    </div>
+    <div class="border-t p-2">
+      <p class="text-muted-foreground px-1 pb-1 text-xs font-medium">
+        Role for added members
+      </p>
+      @for (option of roleOptions; track option.value) {
+        <button
+          type="button"
+          class="hover:bg-accent flex w-full flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left"
+          [class.bg-accent]="selectedRole() === option.value"
+          (click)="setRole(option.value)"
+        >
+          <span class="text-sm font-medium">{{ option.label }}</span>
+          <span class="text-muted-foreground text-xs">
+            {{ option.description }}
+          </span>
+        </button>
+      }
+    </div>
+  </hlm-combobox-content>
+</hlm-combobox-multiple>

@@ -1,374 +1,178 @@
-/* You can add global styles to this file, and also import other style files */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
 
-@import "tailwindcss";
+/* You can add global styles to this file, and also import other style files */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --color-background: var(--mat-sys-background);
-  --color-error: var(--mat-sys-error);
-  --color-error-container: var(--mat-sys-error-container);
-  --color-inverse-on-surface: var(--mat-sys-inverse-on-surface);
-  --color-inverse-primary: var(--mat-sys-inverse-primary);
-  --color-inverse-surface: var(--mat-sys-inverse-surface);
-  --color-on-background: var(--mat-sys-on-background);
-  --color-on-error: var(--mat-sys-on-error);
-  --color-on-error-container: var(--mat-sys-on-error-container);
-  --color-on-primary: var(--mat-sys-on-primary);
-  --color-on-primary-container: var(--mat-sys-on-primary-container);
-  --color-on-primary-fixed: var(--mat-sys-on-primary-fixed);
-  --color-on-primary-fixed-variant: var(--mat-sys-on-primary-fixed-variant);
-  --color-on-secondary: var(--mat-sys-on-secondary);
-  --color-on-secondary-container: var(--mat-sys-on-secondary-container);
-  --color-on-secondary-fixed: var(--mat-sys-on-secondary-fixed);
-  --color-on-secondary-fixed-variant: var(--mat-sys-on-secondary-fixed-variant);
-  --color-on-surface: var(--mat-sys-on-surface);
-  --color-on-surface-variant: var(--mat-sys-on-surface-variant);
-  --color-on-tertiary: var(--mat-sys-on-tertiary);
-  --color-on-tertiary-container: var(--mat-sys-on-tertiary-container);
-  --color-on-tertiary-fixed: var(--mat-sys-on-tertiary-fixed);
-  --color-on-tertiary-fixed-variant: var(--mat-sys-on-tertiary-fixed-variant);
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
 
-  --color-outline: var(--mat-sys-outline);
-  --color-outline-variant: var(--mat-sys-outline-variant);
+:root {
+  color-scheme: light;
 
-  --color-primary: var(--mat-sys-primary);
-  --color-primary-container: var(--mat-sys-primary-container);
-  --color-primary-fixed: var(--mat-sys-primary-fixed);
-  --color-primary-fixed-dim: var(--mat-sys-primary-fixed-dim);
-  --color-scrim: var(--mat-sys-scrim);
-  --color-secondary: var(--mat-sys-secondary);
-  --color-secondary-container: var(--mat-sys-secondary-container);
-  --color-secondary-fixed: var(--mat-sys-secondary-fixed);
-  --color-secondary-fixed-dim: var(--mat-sys-secondary-fixed-dim);
-  --color-shadow: var(--mat-sys-shadow);
-  --color-surface: var(--mat-sys-surface);
-  --color-surface-bright: var(--mat-sys-surface-bright);
-  --color-surface-container: var(--mat-sys-surface-container);
-  --color-surface-container-high: var(--mat-sys-surface-container-high);
-  --color-surface-container-highest: var(--mat-sys-surface-container-highest);
-  --color-surface-container-low: var(--mat-sys-surface-container-low);
-  --color-surface-container-lowest: var(--mat-sys-surface-container-lowest);
-  --color-surface-dim: var(--mat-sys-surface-dim);
-  --color-surface-tint: var(--mat-sys-surface-tint);
-  --color-surface-variant: var(--mat-sys-surface-variant);
-  --color-tertiary: var(--mat-sys-tertiary);
-  --color-tertiary-container: var(--mat-sys-tertiary-container);
-  --color-tertiary-fixed: var(--mat-sys-tertiary-fixed);
-  --color-tertiary-fixed-dim: var(--mat-sys-tertiary-fixed-dim);
-  --color-neutral-variant20: var(--mat-sys-neutral-variant20);
-  --color-neutral10: var(--mat-sys-neutral10);
+  --font-sans:
+    'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
 
-  --shadow-level0: var(--mat-sys-level0);
-  --shadow-level1: var(--mat-sys-level1);
-  --shadow-level2: var(--mat-sys-level2);
-  --shadow-level3: var(--mat-sys-level3);
-  --shadow-level4: var(--mat-sys-level4);
-  --shadow-level5: var(--mat-sys-level5);
-
-  --mat-sys-body-large: 400 1rem / 1.5rem Roboto Flex;
-  --mat-sys-body-medium: 400 0.875rem / 1.25rem Roboto Flex;
-  --mat-sys-body-small: 400 0.75rem / 1rem Roboto Flex;
-  --mat-sys-display-large: 400 3.562rem / 4rem Roboto Flex;
-  --mat-sys-display-medium: 400 2.812rem / 3.25rem Roboto Flex;
-  --mat-sys-display-small: 400 2.25rem / 2.75rem Roboto Flex;
-  --mat-sys-headline-large: 400 2rem / 2.5rem Roboto Flex;
-  --mat-sys-headline-medium: 400 1.75rem / 2.25rem Roboto Flex;
-  --mat-sys-headline-small: 400 1.5rem / 2rem Roboto Flex;
-  --mat-sys-label-large: 500 0.875rem / 1.25rem Roboto Flex;
-  --mat-sys-label-medium: 500 0.75rem / 1rem Roboto Flex;
-  --mat-sys-label-small: 500 0.688rem / 1rem Roboto Flex;
-  --mat-sys-title-large: 400 1.375rem / 1.75rem Roboto Flex;
-  --mat-sys-title-medium: 500 1rem / 1.5rem Roboto Flex;
-  --mat-sys-title-small: 500 0.875rem / 1.25rem Roboto Flex;
-
-  --text-body-large-size: var(--mat-sys-body-large-size);
-  --text-body-medium-size: var(--mat-sys-body-medium-size);
-  --text-body-small-size: var(--mat-sys-body-small-size);
-  --text-display-large-size: var(--mat-sys-display-large-size);
-  --text-display-medium-size: var(--mat-sys-display-medium-size);
-  --text-display-small-size: var(--mat-sys-display-small-size);
-  --text-headline-large-size: var(--mat-sys-headline-large-size);
-  --text-headline-medium-size: var(--mat-sys-headline-medium-size);
-  --text-headline-small-size: var(--mat-sys-headline-small-size);
-  --text-label-large-size: var(--mat-sys-label-large-size);
-  --text-label-medium-size: var(--mat-sys-label-medium-size);
-  --text-label-small-size: var(--mat-sys-label-small-size);
-  --text-title-large-size: var(--mat-sys-title-large-size);
-  --text-title-medium-size: var(--mat-sys-title-medium-size);
-  --text-title-small-size: var(--mat-sys-title-small-size);
-
-  --spacing-body-large-line-height: var(--mat-sys-body-large-line-height);
-  --spacing-body-medium-line-height: var(--mat-sys-body-medium-line-height);
-  --spacing-body-small-line-height: var(--mat-sys-body-small-line-height);
-  --spacing-display-large-line-height: var(--mat-sys-display-large-line-height);
-  --spacing-display-medium-line-height: var(--mat-sys-display-medium-line-height);
-  --spacing-display-small-line-height: var(--mat-sys-display-small-line-height);
-  --spacing-headline-large-line-height: var(--mat-sys-headline-large-line-height);
-  --spacing-headline-medium-line-height: var(--mat-sys-headline-medium-line-height);
-  --spacing-headline-small-line-height: var(--mat-sys-headline-small-line-height);
-  --spacing-label-large-line-height: var(--mat-sys-label-large-line-height);
-  --spacing-label-medium-line-height: var(--mat-sys-label-medium-line-height);
-  --spacing-label-small-line-height: var(--mat-sys-label-small-line-height);
-  --spacing-title-large-line-height: var(--mat-sys-title-large-line-height);
-  --spacing-title-medium-line-height: var(--mat-sys-title-medium-line-height);
-  --spacing-title-small-line-height: var(--mat-sys-title-small-line-height);
-
-  --tracking-body-large-tracking: var(--mat-sys-body-large-tracking);
-  --tracking-body-medium-tracking: var(--mat-sys-body-medium-tracking);
-  --tracking-body-small-tracking: var(--mat-sys-body-small-tracking);
-  --tracking-display-large-tracking: var(--mat-sys-display-large-tracking);
-  --tracking-display-medium-tracking: var(--mat-sys-display-medium-tracking);
-  --tracking-display-small-tracking: var(--mat-sys-display-small-tracking);
-  --tracking-headline-large-tracking: var(--mat-sys-headline-large-tracking);
-  --tracking-headline-medium-tracking: var(--mat-sys-headline-medium-tracking);
-  --tracking-headline-small-tracking: var(--mat-sys-headline-small-tracking);
-  --tracking-label-large-tracking: var(--mat-sys-label-large-tracking);
-  --tracking-label-medium-tracking: var(--mat-sys-label-medium-tracking);
-  --tracking-label-small-tracking: var(--mat-sys-label-small-tracking);
-  --tracking-title-large-tracking: var(--mat-sys-title-large-tracking);
-  --tracking-title-medium-tracking: var(--mat-sys-title-medium-tracking);
-  --tracking-title-small-tracking: var(--mat-sys-title-small-tracking);
-
-  --font-body-large-weight: var(--mat-sys-body-large-weight);
-  --font-body-medium-weight: var(--mat-sys-body-medium-weight);
-  --font-body-small-weight: var(--mat-sys-body-small-weight);
-  --font-display-large-weight: var(--mat-sys-display-large-weight);
-  --font-display-medium-weight: var(--mat-sys-display-medium-weight);
-  --font-display-small-weight: var(--mat-sys-display-small-weight);
-  --font-headline-large-weight: var(--mat-sys-headline-large-weight);
-  --font-headline-medium-weight: var(--mat-sys-headline-medium-weight);
-  --font-headline-small-weight: var(--mat-sys-headline-small-weight);
-  --font-label-large-weight: var(--mat-sys-label-large-weight);
-  --font-label-medium-weight: var(--mat-sys-label-medium-weight);
-  --font-label-large-weight-prominent: var(--mat-sys-label-large-weight-prominent);
-  --font-label-medium-weight-prominent: var(--mat-sys-label-medium-weight-prominent);
-  --font-label-small-weight: var(--mat-sys-label-small-weight);
-  --font-title-large-weight: var(--mat-sys-title-large-weight);
-  --font-title-medium-weight: var(--mat-sys-title-medium-weight);
-  --font-title-small-weight: var(--mat-sys-title-small-weight);
-
-  --radius-corner-extra-large: var(--mat-sys-corner-extra-large);
-  --radius-corner-extra-large-top: var(--mat-sys-corner-extra-large-top);
-  --radius-corner-extra-small: var(--mat-sys-corner-extra-small);
-  --radius-corner-extra-small-top: var(--mat-sys-corner-extra-small-top);
-  --radius-corner-full: var(--mat-sys-corner-full);
-  --radius-corner-large: var(--mat-sys-corner-large);
-  --radius-corner-large-end: var(--mat-sys-corner-large-end);
-  --radius-corner-large-start: var(--mat-sys-corner-large-start);
-  --radius-corner-large-top: var(--mat-sys-corner-large-top);
-  --radius-corner-medium: var(--mat-sys-corner-medium);
-  --radius-corner-none: var(--mat-sys-corner-none);
-  --radius-corner-small: var(--mat-sys-corner-small);
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
 }
 
-/* Font utilities */
-@utility body-large {
-  font: var(--mat-sys-body-large);
+:root.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
 }
 
-@utility body-medium {
-  font: var(--mat-sys-body-medium);
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  :root {
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+  }
+
+  .dark {
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary-foreground: oklch(0.205 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.439 0 0);
+  }
+
+  body {
+    @apply bg-background text-foreground text-sm tracking-[0.25px];
+  }
 }
 
-@utility body-small {
-  font: var(--mat-sys-body-small);
+/* Icon-only combobox selection widgets (priority / status / assignee /
+   sprint / tag) use a fixed size-6 trigger. The default button padding
+   (px-2.5) shrinks the content box below the icon/avatar size, so the
+   content overflows to one side and reads as off-center (most visible on
+   the 20px assignee avatar). Zero inline padding lets the fixed-size
+   icon/avatar center within the square button. */
+[data-icon-only='true'] [data-slot='combobox-trigger'] {
+  padding-inline: 0;
 }
 
-@utility display-large {
-  font: var(--mat-sys-display-large);
-}
-
-@utility display-medium {
-  font: var(--mat-sys-display-medium);
-}
-
-@utility display-small {
-  font: var(--mat-sys-display-small);
-}
-
-@utility headline-large {
-  font: var(--mat-sys-headline-large);
-}
-
-@utility headline-medium {
-  font: var(--mat-sys-headline-medium);
-}
-
-@utility headline-small {
-  font: var(--mat-sys-headline-small);
-}
-
-@utility label-large {
-  font: var(--mat-sys-label-large);
-}
-
-@utility label-medium {
-  font: var(--mat-sys-label-medium);
-}
-
-@utility label-small {
-  font: var(--mat-sys-label-small);
-}
-
-@utility title-large {
-  font: var(--mat-sys-title-large);
-}
-
-@utility title-medium {
-  font: var(--mat-sys-title-medium);
-}
-
-@utility title-small {
-  font: var(--mat-sys-title-small);
-}
-
-/* Utility */
-.material-symbols-outlined {
-  font-variation-settings:
-  'FILL' 0,
-  'wght' 300,
-  'GRAD' 0,
-  'opsz' 24
-}
-
-.material-symbols-outlined.thin {
-  font-variation-settings:
-  'FILL' 0,
-  'wght' 200,
-  'GRAD' 0,
-  'opsz' 24
-}
-
-.material-symbols-outlined.fill {
-  font-variation-settings:
-  'FILL' 1,
-  'wght' 200,
-  'GRAD' 0,
-  'opsz' 24
-}
-
-.mat-font-headline-sm {
-  font: var(--mat-sys-headline-small);
-  letter-spacing: var(--mat-sys-headline-small-tracking);
-}
-
-/* Full calendar customizations */
-/* Remove borders */
-.fc {
-  border: none !important;
-}
-
-.fc .fc-scrollgrid {
-  border: none !important;
-}
-
-.fc-theme-standard td,
-.fc-theme-standard th {
-  border-right: 0 !important;
-}
-
-/*Border color*/
-.fc-theme-standard td, 
-.fc-theme-standard th {
-  border-color: var(--mat-sys-outline-variant) !important;
-}
-
-/* Remove vertical scrollbar from header */
-.fc .fc-scrollgrid-section-header .fc-scroller {
-  overflow: hidden !important;
-}
-
-/* Remove scrollbar from all-day row */
-.fc .fc-scrollgrid-section-body:first-child .fc-scroller {
-  overflow: hidden !important;
-}
-
-/* Remove lines in 30min period */
-.fc-timegrid-slot-minor {
-  border-top: none !important;
-}
-
-.fc-timegrid-slot-lane.fc-timegrid-slot-minor {
-  border-top: 0 !important;
-}
-
-/* Customize the now indicator the now */
-.fc-timegrid-now-indicator-line {
-  position: relative;
-  border-top: 2px solid red !important;
-}
-
-/* Today bg color */
-.fc .fc-timegrid-col.fc-day-today {
-  background-color: var(--mat-sys-surface-container) !important;
-}
-
-.fc .fc-daygrid-day.fc-day-today {
-  background: var(--mat-sys-surface-container) !important;
-}
-
-.fc .fc-event-main,
-.fc .fc-event {
-  background-color: var(--color-primary);
-  color: var(--color-on-primary);
-  border-color: var(--color-primary);
-  border-radius: 8px;
-}
-
-.fc .fc-event-main-frame {
-  padding-inline: 0.5rem;
-}
-
-.fc .fc-event-main .fc-event-time {
-  font-size: 0.688rem;
-  font-weight: normal;
-  line-height: 1.25;
-  opacity: 0.8;
-}
-
-.fc .fc-event-main .fc-event-title {
-  font: var(--mat-sys-body-small);
-  font-weight: 500;
-  line-height: 1.25;
-}
-
-/* Shared editor defaults */
-.vel-editor {
-  line-height: 1.5;
+/* Issue sidebar property fields: each single-value selection widget fills the
+   remaining row width (left-aligned value, full-width click target) and
+   drops the default outline-button chrome — the `dark:bg-input/30`
+   background in particular reads as a noticeable box against the sidebar.
+   Row-level hover (hover:bg-accent/50) provides the interaction feedback.
+   `vel-tag-selection` is deliberately excluded: its chips variant renders
+   multiple colored chip triggers that must keep their own width and color. */
+vel-issue-properties
+  :is(
+    vel-status-selection,
+    vel-priority-level-selection,
+    vel-assignee-selection,
+    vel-story-points-selection,
+    vel-project-selection,
+    vel-date-selection
+  )
+  [data-slot='combobox-trigger'],
+vel-issue-properties hlm-date-picker button {
+  width: 100% !important;
   min-width: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+  background-color: transparent !important;
 }
 
-.vel-editor p {
-  margin: 0 0 0.75rem;
-  font: var(--mat-sys-body-medium);
+/* Renders a stored vel-editor value (`<div class="editor">…</div>`) as
+   read-only content: keep the typography rules from editor.css but drop
+   the input-box chrome (border/background/padding/min-height). */
+.comment-body .editor {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  min-height: 0;
+  font-size: inherit;
+  line-height: 1.55;
 }
 
-.vel-editor p:last-child {
-  margin-bottom: 0;
+/* CDK renders the drag preview as a `[popover]` element (top layer). The UA
+   stylesheet for popovers defaults to `overflow: auto`, and CDK's reset only
+   clears background/border/padding/color/inset — not overflow. Because CDK
+   sizes the preview to the source's fractional getBoundingClientRect(), the
+   cloned content overflows by a sub-pixel and the UA rule paints scrollbars.
+   Clip the preview so the drag snapshot renders without them. */
+.cdk-drag-preview {
+  overflow: hidden;
 }
 
-.vel-editor ul,
-.vel-editor ol {
-  margin: 0 0 0.75rem 1.5rem;
-}
-
-.vel-editor ul {
-  list-style: disc;
-}
-
-.vel-editor ol {
-  list-style: decimal;
-}
-
-.vel-editor li {
-  padding-left: 0.25rem;
-}
-
-.vel-editor a {
-  color: var(--mat-sys-primary);
-  text-decoration: underline;
+/* A table row (<tr>) dragged via cdkDrag is cloned into a position:fixed popover
+   on <body>, outside its <table>/<colgroup> — so its cells lose the table
+   formatting context and collapse. Re-establish a fixed table box on the
+   floating row and pair it with the per-<td> widths (set in issue-table-row.html)
+   so the preview keeps the column layout. A solid background keeps it legible
+   over the page (the CDK popover reset clears it). Scoped to <tr> previews only;
+   board/list card previews are not table rows. */
+tr.cdk-drag-preview {
+  display: table;
+  table-layout: fixed;
+  background: var(--background);
 }

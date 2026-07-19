@@ -1,0 +1,74 @@
+<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-2">
+  <vel-sprint-views
+    class="min-w-0"
+    [settings]="viewSettings()"
+    [filters]="filters()"
+    [(activeViewId)]="activeViewId"
+    (applyView)="applyView($event)"
+  />
+  <div class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search sprints"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    @if (canManageSprints()) {
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="sm"
+        (click)="newSprintDialog.open()"
+      >
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucidePlus"
+        />
+        <span class="hidden sm:inline">New sprint</span>
+      </button>
+    }
+    <vel-issue-filter-add-button
+      [fields]="filterFields"
+      [(filters)]="filters"
+    />
+    <vel-team-sprints-view-settings [(settings)]="viewSettings" />
+  </div>
+</div>
+@if (filters().length > 0) {
+  <vel-issue-filter-bar
+    class="block shrink-0 px-4 pb-2"
+    [fields]="filterFields"
+    [(filters)]="filters"
+  />
+}
+@switch (viewSettings().viewMode) {
+  @case ('table') {
+    <vel-sprint-table
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+      (columnsChange)="updateTableColumns($event)"
+    />
+  }
+  @default {
+    <vel-sprint-group
+      [settings]="viewSettings()"
+      [search]="search()"
+      [filters]="filters()"
+    />
+  }
+}
+
+<vel-new-sprint-dialog #newSprintDialog />

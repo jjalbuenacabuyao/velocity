@@ -1,0 +1,44 @@
+<div class="grid gap-4">
+  <div class="flex items-center justify-between gap-3 px-4">
+    <h2 class="font-medium text-lg">Tags</h2>
+    <vel-new-tag-popover />
+  </div>
+  <ul class="border rounded-md">
+    @if (tagQuery.isPending()) {
+      @for (i of skeletonRows; track i) {
+        <li class="h-12 px-4 flex items-center gap-2 not-last:border-b">
+          <hlm-skeleton class="size-3 rounded-full" />
+          <hlm-skeleton class="h-4 w-28" />
+        </li>
+      }
+    } @else {
+      @for (tag of tags(); track tag.id) {
+        <li
+          class="group h-12 px-4 flex items-center justify-between hover:bg-muted/50 not-last:border-b"
+        >
+          <span class="flex items-center gap-2">
+            <span
+              class="size-3 rounded-full"
+              [class]="colorClass[tag.color] ?? colorClass['gray']"
+            ></span>
+            {{ tag.name }}
+          </span>
+          <div
+            class="items-center flex md:hidden md:group-hover:flex has-aria-expanded:flex transition-all"
+          >
+            <vel-edit-tag-popover
+              [tagId]="tag.id"
+              [tagName]="tag.name"
+              [tagColor]="tag.color"
+            />
+            <vel-delete-tag-alert-dialog [tagId]="tag.id" />
+          </div>
+        </li>
+      } @empty {
+        <li class="px-4 py-6 text-center text-sm text-muted-foreground">
+          No tags yet. Create one to label your issues.
+        </li>
+      }
+    }
+  </ul>
+</div>

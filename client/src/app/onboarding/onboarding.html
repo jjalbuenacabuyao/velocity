@@ -1,0 +1,178 @@
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+  <div class="w-full max-w-sm">
+    <div class="text-muted-foreground mb-4 flex items-center gap-4 text-sm">
+      <span [class.text-foreground]="step() === 'workspace'"
+        >Create workspace</span
+      >
+      <ng-icon name="lucideMoveRight" />
+      <span [class.text-foreground]="step() === 'team'">Create team</span>
+    </div>
+
+    @if (step() === 'workspace') {
+      <hlm-card>
+        <hlm-card-header>
+          <h3 hlmCardTitle>Create your workspace</h3>
+          <p hlmCardDescription>
+            A workspace is where your teams and issues live. Let's set up your
+            first one.
+          </p>
+        </hlm-card-header>
+        <div hlmCardContent>
+          <form
+            [formRoot]="workspaceForm"
+            (submit)="submitWorkspace($event)"
+          >
+            <hlm-field-group>
+              <hlm-field>
+                <label
+                  hlmFieldLabel
+                  for="workspaceName"
+                >
+                  Name
+                </label>
+                <input
+                  hlmInput
+                  id="workspaceName"
+                  placeholder="e.g. Design"
+                  [formField]="workspaceForm.workspaceName"
+                />
+                @if (workspaceForm.workspaceName().touched()) {
+                  @for (
+                    error of workspaceForm.workspaceName().errors();
+                    track error
+                  ) {
+                    <hlm-field-error>{{ error.message }}</hlm-field-error>
+                  }
+                }
+              </hlm-field>
+              <hlm-field>
+                <label
+                  hlmFieldLabel
+                  for="workspaceDescription"
+                >
+                  Description
+                </label>
+                <input
+                  hlmInput
+                  id="workspaceDescription"
+                  placeholder="Describe the workspace"
+                  [formField]="workspaceForm.description"
+                />
+                @if (workspaceForm.description().touched()) {
+                  @for (
+                    error of workspaceForm.description().errors();
+                    track error
+                  ) {
+                    <hlm-field-error>{{ error.message }}</hlm-field-error>
+                  }
+                }
+              </hlm-field>
+              <hlm-field>
+                <button
+                  hlmBtn
+                  type="submit"
+                  [disabled]="
+                    workspaceForm().invalid() ||
+                    workspaceMutationRef.isPending()
+                  "
+                >
+                  Continue
+                </button>
+              </hlm-field>
+            </hlm-field-group>
+          </form>
+        </div>
+      </hlm-card>
+    } @else {
+      <hlm-card>
+        <hlm-card-header>
+          <h3 hlmCardTitle>Create your first team</h3>
+          <p hlmCardDescription>
+            Teams organize issues within {{ createdWorkspace()?.name }}.
+          </p>
+        </hlm-card-header>
+        <div hlmCardContent>
+          <form
+            [formRoot]="teamForm"
+            (submit)="submitTeam($event)"
+          >
+            <hlm-field-group>
+              <hlm-field>
+                <label
+                  hlmFieldLabel
+                  for="teamName"
+                >
+                  Name
+                </label>
+                <input
+                  hlmInput
+                  id="teamName"
+                  placeholder="e.g. Development"
+                  [formField]="teamForm.name"
+                />
+                @if (teamForm.name().touched()) {
+                  @for (error of teamForm.name().errors(); track error) {
+                    <hlm-field-error>{{ error.message }}</hlm-field-error>
+                  }
+                }
+              </hlm-field>
+              <hlm-field>
+                <label
+                  hlmFieldLabel
+                  for="teamCode"
+                >
+                  Code
+                </label>
+                <input
+                  hlmInput
+                  id="teamCode"
+                  placeholder="e.g. DEV"
+                  [formField]="teamForm.teamCode"
+                />
+                <hlm-field-description>
+                  Identifier for issues
+                </hlm-field-description>
+                @if (teamForm.teamCode().touched()) {
+                  @for (error of teamForm.teamCode().errors(); track error) {
+                    <hlm-field-error>{{ error.message }}</hlm-field-error>
+                  }
+                }
+              </hlm-field>
+              <hlm-field>
+                <label
+                  hlmFieldLabel
+                  for="teamDescription"
+                >
+                  Description
+                </label>
+                <vel-editor
+                  placeholder="e.g. Develops and maintains the codebase"
+                  [formField]="teamForm.description"
+                />
+                <hlm-field-description>
+                  A short summary of what the team does.
+                </hlm-field-description>
+                @if (teamForm.description().touched()) {
+                  @for (error of teamForm.description().errors(); track error) {
+                    <hlm-field-error>{{ error.message }}</hlm-field-error>
+                  }
+                }
+              </hlm-field>
+              <hlm-field>
+                <button
+                  hlmBtn
+                  type="submit"
+                  [disabled]="
+                    teamForm().invalid() || teamMutationRef.isPending()
+                  "
+                >
+                  Finish setup
+                </button>
+              </hlm-field>
+            </hlm-field-group>
+          </form>
+        </div>
+      </hlm-card>
+    }
+  </div>
+</div>

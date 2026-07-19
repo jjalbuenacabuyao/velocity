@@ -1,0 +1,154 @@
+<div
+  hlmTableContainer
+  class="h-full px-4"
+>
+  <table
+    hlmTable
+    cdkDropListGroup
+    class="w-max min-w-full table-fixed"
+  >
+    <colgroup>
+      @for (column of visibleColumns(); track column.id) {
+        <col [style.width.px]="column.width" />
+      }
+    </colgroup>
+
+    <thead hlmTableHeader>
+      <tr hlmTableRow>
+        @for (column of visibleColumns(); track column.id) {
+          <th
+            hlmTableHead
+            class="relative"
+          >
+            <span class="truncate">{{ columnLabel(column.id) }}</span>
+            <span
+              velColumnResize
+              class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
+              [width]="column.width"
+              [minWidth]="columnMinWidth(column.id)"
+              (resized)="resizeColumn(column.id, $event)"
+              (resizeEnd)="persistColumn(column.id, $event)"
+            ></span>
+          </th>
+        }
+      </tr>
+    </thead>
+
+    @if (isPending()) {
+      <tbody hlmTableBody>
+        @for (row of skeletonRows; track row) {
+          <tr
+            hlmTableRow
+            class="h-11"
+          >
+            @for (column of visibleColumns(); track column.id) {
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-full" />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    } @else if (isEmpty()) {
+      <tbody hlmTableBody>
+        <tr hlmTableRow>
+          <td [attr.colspan]="visibleColumns().length">
+            <vel-empty-state
+              title="No issues yet"
+              description="Create your first issue to get started."
+              [icon]="inboxIcon"
+            >
+              <button
+                hlmBtn
+                type="button"
+                size="sm"
+                (click)="tableEmptyDialog.open()"
+              >
+                <ng-icon
+                  hlm
+                  size="sm"
+                  name="lucidePlus"
+                />
+                New issue
+              </button>
+            </vel-empty-state>
+          </td>
+        </tr>
+      </tbody>
+    } @else {
+      @for (block of blocks(); track blockTrackKey(block)) {
+        @if (block.kind === 'header') {
+          <tbody hlmTableBody>
+            <tr
+              hlmTableRow
+              [class]="{
+                'bg-muted/40': block.level === 0,
+              }"
+            >
+              <td
+                hlmTableCell
+                [attr.colspan]="visibleColumns().length"
+                [class]="{
+                  'py-1.5': block.level === 0,
+                  'py-1': block.level > 0,
+                }"
+              >
+                <button
+                  type="button"
+                  class="flex w-full items-center text-start"
+                  [class]="{
+                    'gap-2': block.level === 0,
+                    'min-h-6': block.level === 0,
+                    'gap-1.5': block.level > 0,
+                  }"
+                  [style.padding-inline-start.px]="block.level * 16"
+                  (click)="toggleCollapse(block.key)"
+                >
+                  <ng-icon
+                    class="text-muted-foreground transition-transform"
+                    name="lucideChevronRight"
+                    [size]="block.level === 0 ? '1em' : '1rem'"
+                    [class.rotate-90]="!isCollapsed(block.key)"
+                  />
+                  <span
+                    class="font-medium"
+                    [class]="{
+                      'text-sm': block.level === 0,
+                      'text-xs': block.level > 0,
+                    }"
+                    >{{ block.label }}</span
+                  >
+                  <span class="text-xs text-muted-foreground">{{
+                    block.count
+                  }}</span>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        } @else {
+          <tbody
+            hlmTableBody
+            cdkDropList
+            [cdkDropListData]="block.issues"
+            [cdkDropListSortingDisabled]="!isManualSort()"
+            (cdkDropListDropped)="onDrop($event, block.fieldUpdates)"
+          >
+            @for (issue of block.issues; track issue.id) {
+              <tr
+                velIssueTableRow
+                hlmTableRow
+                cdkDrag
+                class="h-11"
+                [cdkDragData]="issue"
+                [issue]="issue"
+                [columns]="visibleColumns()"
+              ></tr>
+            }
+          </tbody>
+        }
+      }
+    }
+  </table>
+</div>
+
+<vel-new-issue-dialog #tableEmptyDialog />

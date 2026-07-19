@@ -1,116 +1,84 @@
-<div>
-  <h2 velSectionHeader>Statuses</h2>
-  <mat-form-field class="my-5 min-w-xs!" subscriptSizing="dynamic">
-    <mat-label>Default Status</mat-label>
-    <mat-select
-      canSelectNullableOptions
-      class="text-base!"
-      [value]="defaultStatusId()"
-      [disabled]="updateDefaultStatusMutation.isPending()"
-      (valueChange)="updateDefaultStatus($event)"
-    >
-      <mat-option [value]="null">None</mat-option>
-      @for (group of statusGroups(); track group.type) {
-        @if (group.statuses.length) {
-          <mat-optgroup [label]="group.label">
-            @for (status of group.statuses; track status.id) {
-              <mat-option [value]="status.id">{{ status.title }}</mat-option>
-            }
-          </mat-optgroup>
-        }
-      }
-    </mat-select>
-  </mat-form-field>
-  <div class="flex flex-col gap-6">
-    @for (group of statusGroups(); track group.type) {
-      <section>
-        <div class="mb-3 flex items-center justify-between gap-3">
-          <div class="flex items-center gap-1">
-            <mat-icon
-              [class.text-gray-500!]="group.type === StatusType.Backlog"
-              [class.text-yellow-500!]="group.type === StatusType.InProgress"
-              [class.text-green-600!]="group.type === StatusType.Completed"
-              [class.text-orange-500!]="group.type === StatusType.OnHold"
-              [class.text-red-500!]="group.type === StatusType.Cancelled"
-            >
-              @switch (group.type) {
-                @case (StatusType.Backlog) {
-                  circle
-                }
-                @case (StatusType.InProgress) {
-                  contrast
-                }
-                @case (StatusType.Completed) {
-                  check_circle
-                }
-                @case (StatusType.OnHold) {
-                  pause_circle
-                }
-                @case (StatusType.Cancelled) {
-                  block
-                }
-              }
-            </mat-icon>
-            <h3 class="text-sm text-on-surface">{{ group.label }}</h3>
-          </div>
-          <button type="button" matButton="outlined" (click)="openNewStatusDialog(group.type)">
-            <mat-icon>add</mat-icon>
-            New
-          </button>
+<div class="grid gap-4">
+  <h2 class="font-medium text-lg pl-4">Statuses</h2>
+  @if (statusQuery.isPending()) {
+    <div class="border p-4 rounded-md grid gap-2">
+      @for (i of skeletonGroups; track i) {
+        <div
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-muted"
+        >
+          <hlm-skeleton class="h-4 w-24" />
         </div>
+        <ul class="grid gap-1">
+          @for (j of skeletonRows; track j) {
+            <li class="h-10 px-2 flex items-center">
+              <hlm-skeleton class="h-4 w-40" />
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
 
-        @if (group.statuses.length) {
-          <mat-list
-            cdkDropList
-            class="flex! flex-col gap-0.5! py-0!"
-            [cdkDropListData]="group.statuses"
-            (cdkDropListDropped)="reorderStatuses($event)"
-          >
-            @for (status of group.statuses; track status.id) {
-              <mat-list-item
-                cdkDrag
-                class="bg-surface-container! first:rounded-t-xl! rounded-sm! last:rounded-b-xl!"
-                [cdkDragData]="status"
+  @if (statuses() && !statusQuery.isPending()) {
+    <div class="border p-4 rounded-md">
+      @for (type of statusByType(); track type.value) {
+        <div
+          class="flex items-center justify-between py-1 px-2 rounded-md bg-muted"
+        >
+          <div class="flex items-center gap-2">
+            <ng-icon
+              size="18"
+              [svg]="getIcon(type.value)"
+            />
+            <h3>{{ type.name }}</h3>
+          </div>
+          <vel-new-status-popover
+            [statusType]="type.value"
+            [statusTypeName]="type.name"
+            [lastOrder]="type.statuses.at(-1)?.order ?? null"
+          />
+        </div>
+        <ul
+          cdkDropList
+          (cdkDropListDropped)="reorder(type.statuses, $event)"
+        >
+          @for (status of type.statuses; track status.id) {
+            <li
+              cdkDrag
+              class="group h-10 flex items-center justify-between bg-background -ml-2.5"
+            >
+              <span class="flex items-center gap-1">
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="cursor-grab text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
+                  aria-label="Drag to reorder"
+                >
+                  <ng-icon
+                    size="16"
+                    [svg]="gripIcon"
+                  />
+                </button>
+                <span
+                  class="size-3 rounded-full mr-1"
+                  [class]="colorClass[status.color] ?? colorClass['gray']"
+                ></span>
+                {{ status.name }}
+              </span>
+              <div
+                class="items-center flex md:hidden md:group-hover:flex has-aria-expanded:flex transition-all"
               >
-                <div
-                  *cdkDragPlaceholder
-                  class="bg-secondary min-h-11 rounded-sm transition-transform"
-                ></div>
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-1">
-                    <button type="button" aria-label="Reorder status" matIconButton cdkDragHandle>
-                      <mat-icon>drag_handle</mat-icon>
-                    </button>
-                    <span class="text-on-surface">{{ status.title }}</span>
-                  </div>
-                  <div class="flex items-center">
-                    <button
-                      type="button"
-                      matIconButton
-                      aria-label="Edit status"
-                      (click)="openEditStatusDialog(status)"
-                    >
-                      <mat-icon>edit</mat-icon>
-                    </button>
-                    <button
-                      type="button"
-                      matIconButton
-                      aria-label="Delete status"
-                      (click)="openDeleteStatusDialog(status.id)"
-                    >
-                      <mat-icon>delete</mat-icon>
-                    </button>
-                  </div>
-                </div>
-              </mat-list-item>
-            }
-          </mat-list>
-        } @else {
-          <p class="rounded-xl bg-surface-container px-4 py-3 text-sm text-on-surface-variant">
-            No {{ group.label.toLocaleLowerCase() }} statuses yet.
-          </p>
-        }
-      </section>
-    }
-  </div>
+                <vel-edit-status-popover
+                  [statusId]="status.id"
+                  [statusName]="status.name"
+                  [statusColor]="status.color"
+                />
+                <vel-delete-status-alert-dialog [statusId]="status.id" />
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
 </div>

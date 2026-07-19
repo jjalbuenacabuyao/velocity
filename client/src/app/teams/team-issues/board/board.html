@@ -1,0 +1,186 @@
+@if (isPending()) {
+  <div class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-3">
+    @for (i of skeletonLanes; track i) {
+      <section class="flex w-[85vw] max-w-80 shrink-0 flex-col gap-3 sm:w-80">
+        <header class="flex items-center gap-2 pl-2 px-1">
+          <hlm-skeleton class="h-4 w-24" />
+        </header>
+        <div class="grid gap-2 py-2">
+          @for (j of skeletonCards; track j) {
+            <hlm-skeleton class="h-20 w-full rounded-md" />
+          }
+        </div>
+      </section>
+    }
+  </div>
+} @else {
+  <div
+    cdkDropListGroup
+    class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-2 max-md:snap-x max-md:snap-mandatory"
+  >
+    @for (lane of lanes(); track lane.grouping + ':' + lane.id) {
+      <section
+        class="flex w-[85vw] max-w-80 shrink-0 flex-col max-md:snap-start sm:w-80"
+      >
+        <header class="flex items-center gap-2 pl-2 px-1">
+          <h3 class="truncate text-sm font-medium">
+            {{ lane.label }}
+          </h3>
+          <span class="grow text-xs text-muted-foreground">{{
+            lane.issues.length
+          }}</span>
+          <button
+            hlmBtn
+            size="icon-xs"
+            variant="ghost"
+            type="button"
+            (click)="newIssueDialog.open()"
+          >
+            <ng-icon name="lucidePlus" />
+            <span class="sr-only">New issue</span>
+          </button>
+        </header>
+
+        <div class="min-h-0 flex-1 overflow-y-auto py-2">
+          @if (lane.children.length > 0) {
+            <div
+              ngAccordionGroup
+              class="grid gap-3"
+              [multiExpandable]="true"
+            >
+              @for (
+                subGroup of lane.children;
+                track subGroup.grouping + ':' + subGroup.id
+              ) {
+                <section class="grid">
+                  <header
+                    class="flex items-center gap-2 px-1 rounded-sm hover:bg-foreground/10 mb-1"
+                  >
+                    <h4
+                      #subTrigger="ngAccordionTrigger"
+                      ngAccordionTrigger
+                      class="min-w-0 grow truncate text-xs font-medium text-muted-foreground py-1 cursor-pointer"
+                      [panel]="subPanel"
+                      [expanded]="true"
+                    >
+                      <ng-icon
+                        name="matArrowDropDownOutline"
+                        class="transition-all"
+                        [class]="{
+                          '-rotate-90': !subTrigger.expanded(),
+                        }"
+                      />
+                      {{ subGroup.label }}
+                    </h4>
+                    <span class="text-xs text-muted-foreground">{{
+                      subGroup.issues.length
+                    }}</span>
+                    <button
+                      hlmBtn
+                      size="icon-xs"
+                      variant="ghost"
+                      type="button"
+                      (click)="newSubIssueDialog.open()"
+                    >
+                      <ng-icon name="lucidePlus" />
+                      <span class="sr-only">New issue</span>
+                    </button>
+                  </header>
+
+                  <div
+                    #subPanel="ngAccordionPanel"
+                    ngAccordionPanel
+                  >
+                    <ng-template ngAccordionContent>
+                      <div
+                        cdkDropList
+                        class="grid gap-1 min-h-2"
+                        [cdkDropListData]="subGroup.issues"
+                        [cdkDropListSortingDisabled]="!isManualSort()"
+                        (cdkDropListDropped)="
+                          onDrop($event, subGroup.fieldUpdates)
+                        "
+                      >
+                        @for (issue of subGroup.issues; track issue.id) {
+                          <vel-issue-card
+                            cdkDrag
+                            class="min-w-0"
+                            [cdkDragData]="issue"
+                            [issue]="issue"
+                          />
+                        }
+                      </div>
+                    </ng-template>
+                  </div>
+
+                  <vel-new-issue-dialog
+                    #newSubIssueDialog
+                    [defaultStatusId]="
+                      subGroup.defaultStatusId ?? lane.defaultStatusId
+                    "
+                    [defaultPriorityLevelId]="
+                      subGroup.defaultPriorityLevelId ??
+                      lane.defaultPriorityLevelId
+                    "
+                    [defaultAssigneeId]="
+                      subGroup.defaultAssigneeId ?? lane.defaultAssigneeId
+                    "
+                    [defaultSprintId]="
+                      subGroup.defaultSprintId ?? lane.defaultSprintId
+                    "
+                    [defaultProjectId]="
+                      subGroup.defaultProjectId ?? lane.defaultProjectId
+                    "
+                  />
+                </section>
+              }
+            </div>
+          } @else {
+            <div
+              cdkDropList
+              class="grid content-start gap-1 min-h-full"
+              [cdkDropListData]="lane.issues"
+              [cdkDropListSortingDisabled]="!isManualSort()"
+              (cdkDropListDropped)="onDrop($event, lane.fieldUpdates)"
+            >
+              @for (issue of lane.issues; track issue.id) {
+                <vel-issue-card
+                  cdkDrag
+                  class="min-w-0"
+                  [cdkDragData]="issue"
+                  [issue]="issue"
+                />
+              }
+            </div>
+          }
+        </div>
+
+        <vel-new-issue-dialog
+          #newIssueDialog
+          [defaultStatusId]="lane.defaultStatusId"
+          [defaultPriorityLevelId]="lane.defaultPriorityLevelId"
+          [defaultAssigneeId]="lane.defaultAssigneeId"
+          [defaultSprintId]="lane.defaultSprintId"
+          [defaultProjectId]="lane.defaultProjectId"
+        />
+      </section>
+    } @empty {
+      <vel-empty-state
+        title="No issues yet"
+        description="Create your first issue to get started."
+        [icon]="inboxIcon"
+      >
+        <button
+          hlmBtn
+          type="button"
+          size="sm"
+          (click)="boardEmptyDialog.open()"
+        >
+          <ng-icon name="lucidePlus" />
+          New issue
+        </button>
+      </vel-empty-state>
+      <vel-new-issue-dialog #boardEmptyDialog />
+    }
+  </div>
+}

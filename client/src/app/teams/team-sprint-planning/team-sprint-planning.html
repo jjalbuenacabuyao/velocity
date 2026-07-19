@@ -1,0 +1,245 @@
+<div class="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2">
+  <h2 class="text-sm font-medium">Sprint Planning</h2>
+  <div class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+      <hlm-input-group-addon>
+        <ng-icon
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search issues"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      (click)="newIssueDialog.open()"
+    >
+      <ng-icon
+        name="lucidePlus"
+      />
+      <span class="hidden sm:inline">New issue</span>
+    </button>
+    <vel-sprint-planning-view-settings [(fields)]="fieldConfig" />
+  </div>
+</div>
+
+@if (isPending()) {
+  <div class="flex flex-1 items-center justify-center p-8">
+    <p class="text-sm text-muted-foreground">Loading…</p>
+  </div>
+} @else if (!activeSprint()) {
+  <div
+    class="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center"
+  >
+    <h3 class="font-medium">No sprint to plan</h3>
+    <p class="max-w-sm text-sm text-muted-foreground">
+      Create or activate a sprint from the Sprints tab to start planning
+      issues into it.
+    </p>
+    <a
+      hlmBtn
+      variant="outline"
+      size="sm"
+      routerLink="../sprints"
+      >Go to Sprints</a
+    >
+  </div>
+} @else {
+  <div
+    class="flex shrink-0 flex-wrap items-center justify-between gap-6 border-b border-border px-4 py-3 border-t"
+  >
+    <div class="flex min-w-0 items-baseline gap-2.5">
+      <hlm-combobox
+        [value]="activeSprint()"
+        [itemToString]="sprintToString"
+        [isItemEqualToValue]="isSprintEqual"
+        (valueChange)="selectSprint($event)"
+      >
+        <button
+          brnComboboxAnchor
+          brnComboboxTrigger
+          brnComboboxPopoverTrigger
+          type="button"
+          class="flex max-w-60 min-w-0 items-center gap-1 text-base font-semibold"
+        >
+          <span class="min-w-0 truncate">{{ activeSprint()?.title }}</span>
+          <ng-icon
+            name="lucideChevronDown"
+            class="shrink-0 text-muted-foreground"
+          />
+        </button>
+        <hlm-combobox-content
+          *hlmComboboxPortal
+          class="w-64"
+        >
+          <hlm-combobox-input
+            placeholder="Search sprints"
+            showTrigger="false"
+            showClear
+          />
+          <hlm-combobox-empty>No sprints found.</hlm-combobox-empty>
+          <div hlmComboboxList>
+            @for (sprint of plannableSprints(); track sprint.id) {
+              <hlm-combobox-item [value]="sprint">
+                <span class="min-w-0 truncate">{{ sprint.title }}</span>
+              </hlm-combobox-item>
+            }
+          </div>
+        </hlm-combobox-content>
+      </hlm-combobox>
+      @if (dateRangeLabel()) {
+        <span class="text-xs text-muted-foreground">{{
+          dateRangeLabel()
+        }}</span>
+      }
+    </div>
+    <div class="flex items-center gap-7">
+      <div class="flex min-w-40 flex-col gap-1">
+        <div class="flex justify-between text-[11px] text-muted-foreground">
+          <span>Time elapsed</span>
+          <span>{{ timeElapsedPct() }}%</span>
+        </div>
+        <div
+          hlmProgress
+          [value]="timeElapsedPct()"
+        >
+          <div hlmProgressIndicator></div>
+        </div>
+      </div>
+      @if (activeSprint()!.capacity) {
+        <div class="flex min-w-40 flex-col gap-1">
+          <div class="flex justify-between text-[11px] text-muted-foreground">
+            <span>Capacity</span>
+            <span
+              >{{ capacityUsed() }} / {{ activeSprint()!.capacity }} pts</span
+            >
+          </div>
+          <div
+            hlmProgress
+            [value]="capacityPct()"
+          >
+            <div hlmProgressIndicator></div>
+          </div>
+        </div>
+      }
+      <vel-sprint-status-selection
+        [sprintStatusId]="activeSprint()!.sprintStatusId"
+        (sprintStatusIdChanged)="onSprintStatusChange($event)"
+      />
+    </div>
+  </div>
+
+  <hlm-resizable-group
+    class="min-h-0 flex-1"
+    [direction]="isMobile() ? 'vertical' : 'horizontal'"
+    [layout]="panelLayout()"
+    (layoutChange)="panelLayout.set($event)"
+  >
+    <hlm-resizable-panel
+      class="flex min-w-0 flex-col overflow-hidden"
+      [minSize]="40"
+    >
+      <div
+        class="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5"
+      >
+        <span class="text-sm font-semibold">Backlog</span>
+        <span
+          class="rounded-full bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
+          >{{ backlogIssues().length }}</span
+        >
+      </div>
+      <div
+        #backlogList="cdkDropList"
+        cdkDropList
+        class="min-h-0 flex-1 overflow-y-auto p-2"
+        [cdkDropListConnectedTo]="[sprintList]"
+        [cdkDropListData]="backlogIssues()"
+        (cdkDropListDropped)="onDropToBacklog($event)"
+      >
+        @for (group of backlogGroups(); track group.id) {
+          <div class="flex items-center gap-2 px-2 py-1.5">
+            <span
+              class="size-2 shrink-0 rounded-sm"
+              [class]="dotColorClass(group)"
+            ></span>
+            <span class="text-xs font-medium text-foreground/80">{{
+              group.label
+            }}</span>
+            <span class="text-xs text-muted-foreground">{{
+              group.issues.length
+            }}</span>
+          </div>
+          <div class="mb-2 grid min-w-0 gap-0.5">
+            @for (issue of group.issues; track issue.id) {
+              <vel-sprint-planning-issue-row
+                cdkDrag
+                [cdkDragData]="issue"
+                [issue]="issue"
+                [fieldConfig]="fieldConfig()"
+                [activeSprintId]="activeSprint()!.id"
+              />
+            }
+          </div>
+        } @empty {
+          <p class="px-2 py-1.5 text-muted-foreground">Backlog is empty.</p>
+        }
+      </div>
+    </hlm-resizable-panel>
+
+    <hlm-resizable-handle withHandle />
+
+    <hlm-resizable-panel
+      class="flex flex-col overflow-hidden"
+      [class.min-w-80]="!isMobile()"
+      [minSize]="40"
+    >
+      <div
+        class="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5"
+      >
+        <span class="text-sm font-semibold">{{ activeSprint()!.title }}</span>
+        <span
+          class="rounded-full bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
+          >{{ sprintIssues().length }}</span
+        >
+      </div>
+      <div
+        #sprintList="cdkDropList"
+        cdkDropList
+        cdkDropListSortingDisabled
+        class="grid min-h-0 flex-1 auto-rows-min gap-0.5 overflow-y-auto p-2"
+        [cdkDropListConnectedTo]="[backlogList]"
+        [cdkDropListData]="sprintIssues()"
+        (cdkDropListDropped)="onDropToSprint($event)"
+      >
+        @for (issue of sprintIssues(); track issue.id) {
+          <vel-sprint-planning-issue-row
+            cdkDrag
+            [cdkDragData]="issue"
+            [issue]="issue"
+            [fieldConfig]="fieldConfig()"
+            [activeSprintId]="activeSprint()!.id"
+          />
+        } @empty {
+          <p class="px-2 py-1.5 text-muted-foreground">
+            Drag issues here, or use the move button on a backlog issue, to
+            add them to the sprint.
+          </p>
+        }
+      </div>
+    </hlm-resizable-panel>
+  </hlm-resizable-group>
+}
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultSprintId]="null"
+/>
+<router-outlet />

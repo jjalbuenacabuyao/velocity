@@ -1,24 +1,24 @@
 import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Theme, ThemeMode } from './core/services/theme';
+import { HlmToaster } from '@spartan-ng/helm/sonner';
+import { RouteProgressBar } from './route-progress-bar/route-progress-bar';
+import { ThemeStore } from './libs/ui/theme/theme';
 
 @Component({
   selector: 'vel-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, RouteProgressBar, HlmToaster],
   templateUrl: './app.html',
   styleUrl: './app.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
-  private readonly theme = inject(Theme);
+  private readonly themeStore = inject(ThemeStore);
+  protected readonly theme = this.themeStore.theme;
 
-  constructor() {
-    effect(() => {
-      this.applyTheme(this.theme.themeMode());
-    });
-  }
-
-  private applyTheme(theme: ThemeMode) {
-    document.documentElement.classList.toggle('dark', theme === 'dark');
-  }
+  private readonly syncThemeClass = effect(() => {
+    document.documentElement.classList.toggle(
+      'dark',
+      this.themeStore.theme() === 'dark',
+    );
+  });
 }

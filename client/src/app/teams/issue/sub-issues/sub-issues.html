@@ -1,0 +1,18 @@
+@if (subIssueQuery.isPending()) {
+  <div class="grid gap-1">
+    @for (i of skeletonRows; track i) {
+      <div class="flex items-center gap-2 py-1 px-2">
+        <hlm-skeleton class="size-4 rounded-sm shrink-0" />
+        <hlm-skeleton class="h-4 w-48" />
+      </div>
+    }
+  </div>
+}
+
+@if (subIssues() && !subIssueQuery.isPending()) {
+  @if (subIssues()!.length === 0) {
+    <vel-new-sub-issue-popover />
+  } @else {
+    <vel-sub-issue-accordion [subIssues]="subIssues()!" />
+  }
+}
