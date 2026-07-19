@@ -27,22 +27,28 @@ func main() {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
 
+	supabaseURL := strings.TrimRight(os.Getenv("SUPABASE_URL"), "/")
+
 	jwksURL := os.Getenv("SUPABASE_JWKS_URL")
 	if jwksURL == "" {
-		supabaseURL := strings.TrimRight(os.Getenv("SUPABASE_URL"), "/")
 		if supabaseURL == "" {
 			log.Fatal("SUPABASE_URL or SUPABASE_JWKS_URL is required")
 		}
 		jwksURL = supabaseURL + "/auth/v1/.well-known/jwks.json"
 	}
 
-	r := gin.Default()
-	// No reverse proxy in front; keeps X-Forwarded-For from spoofing IP-keyed
-	// rate limit buckets. Trust the proxy's address here if one is ever added.
+	issuer := ""
+	if supabaseURL != "" {
+		issuer = supabaseURL + "/auth/v1"
+	}
+
+	r := gin.New()
+	r.Use(middleware.RequestLogger(), gin.Recovery())
 	r.SetTrustedProxies(nil)
 
-	// The browser client is served from a different origin (see TRUSTED_ORIGINS),
-	// so allow those origins to make credentialed cross-origin API calls.
+	maxBodyBytes := int64(utils.GetEnvInt("MAX_BODY_BYTES", 4*1024*1024))
+	r.Use(middleware.BodyLimit(maxBodyBytes))
+
 	r.Use(cors.New(cors.Config{
 		AllowOrigins:     utils.GetTrustedOrigins(),
 		AllowMethods:     []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
@@ -54,12 +60,8 @@ func main() {
 	rps := utils.GetEnvFloat("RATE_LIMIT_RPS", 10)
 	burst := utils.GetEnvInt("RATE_LIMIT_BURST", 20)
 
-	public := r.Group("/api")
-	public.Use(middleware.RateLimit(rps, burst, middleware.RateLimitKeyByIP))
-	registerPublicRoutes(public)
-
 	private := r.Group("/api")
-	private.Use(middleware.SupabaseAuth(jwksURL), middleware.RateLimit(rps, burst, middleware.RateLimitKeyByUserOrIP))
+	private.Use(middleware.SupabaseAuth(jwksURL, issuer), middleware.RateLimit(rps, burst, middleware.RateLimitKeyByUserOrIP))
 	registerPrivateRoutes(private)
 
 	// Render (and most PaaS) assign the web port via PORT and expect the app to
@@ -71,11 +73,9 @@ func main() {
 	r.Run("0.0.0.0:" + port)
 }
 
-func registerPublicRoutes(rg *gin.RouterGroup) {
-	rg.POST("/signup", api.Signup)
-}
-
 func registerPrivateRoutes(rg *gin.RouterGroup) {
+	rg.POST("/signup", api.Signup)
+
 	registerMeRoutes(rg.Group("/me"))
 	registerUserRoutes(rg.Group("/users"))
 	registerWorkspaceRoutes(rg.Group("/workspaces"))

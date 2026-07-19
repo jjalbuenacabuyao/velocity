@@ -148,8 +148,15 @@ func GetSubIssues(ctx context.Context, parentID uuid.UUID) ([]models.Issue, erro
 	return s, nil
 }
 
+// escapeLike neutralizes LIKE/ILIKE wildcards in user-supplied search input so a
+// term like "%" or "_" matches literally instead of scanning the whole column.
+func escapeLike(term string) string {
+	replacer := strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)
+	return replacer.Replace(term)
+}
+
 func SearchWorkspaceIssues(ctx context.Context, workspaceID uuid.UUID, term string) ([]models.Issue, error) {
-	pattern := "%" + term + "%"
+	pattern := "%" + escapeLike(term) + "%"
 	i, err := gorm.G[models.Issue](database.DB).
 		Where("workspace_id = ? AND (issue_key ILIKE ? OR title ILIKE ?)", workspaceID, pattern, pattern).
 		Limit(20).

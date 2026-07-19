@@ -2,7 +2,6 @@ package api
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -11,6 +10,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/models"
 	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
@@ -152,7 +152,7 @@ func CreateComment(c *gin.Context) {
 	}
 
 	commentModel := models.Comment{
-		Content:         req.Content,
+		Content:         utils.Sanitize(req.Content),
 		IssueID:         issue.ID,
 		ParentCommentID: parentCommentID,
 	}
@@ -164,7 +164,7 @@ func CreateComment(c *gin.Context) {
 		return
 	}
 
-	message := fmt.Sprintf("%s %s commented on this issue", currentUser.FirstName, currentUser.LastName)
+	message := "commented on this issue"
 	helpers.NotifySubscribers(c.Request.Context(), issue, currentUser, models.NotificationTypeComment, message)
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
 
@@ -232,7 +232,7 @@ func UpdateComment(c *gin.Context) {
 		return
 	}
 
-	updatedComment, err := repo.UpdateCommentContent(c.Request.Context(), comment.ID, req.Content)
+	updatedComment, err := repo.UpdateCommentContent(c.Request.Context(), comment.ID, utils.Sanitize(req.Content))
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Comment not found"})

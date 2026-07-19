@@ -33,7 +33,7 @@ func NotifySubscribers(ctx context.Context, issue models.Issue, actor models.Use
 			IssueID:     issue.ID,
 			ActorID:     &actor.ID,
 			Type:        notifType,
-			Message:     issueNotificationMessage(issue.IssueKey, message),
+			Message:     issueNotificationMessage(issue.IssueKey, actor.FirstName, actor.LastName, message),
 		}
 		n.CreatedByID = actor.ID
 		notifications = append(notifications, n)
@@ -77,8 +77,8 @@ func NotifyAssignee(ctx context.Context, issue models.Issue, actor models.User, 
 	publishNotifications(created, issue, actor)
 }
 
-func issueNotificationMessage(issueKey, message string) string {
-	return fmt.Sprintf("%s %s", issueKey, message)
+func issueNotificationMessage(issueKey, firstName, lastName, message string) string {
+	return fmt.Sprintf("%s: %s %s %s", issueKey, firstName, lastName, message)
 }
 
 func assignmentNotificationMessage(issueKey, firstName, lastName string) string {

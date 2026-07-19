@@ -29,17 +29,56 @@ func GetUserByEmail(ctx context.Context, email string) (models.User, error) {
 	return user, nil
 }
 
+func GetUserBySupabaseUserID(ctx context.Context, sub string) (models.User, error) {
+	user, err := gorm.G[models.User](database.DB).Where("supabase_user_id = ?", sub).First(ctx)
+	if err != nil {
+		return models.User{}, err
+	}
+
+	return user, nil
+}
+
 var ErrNoCurrentUser = errors.New("current user not found")
 
 func GetCurrentUser(ctx context.Context) (models.User, error) {
-	email, ok := ctx.Value(ctxkeys.SupabaseEmail).(string)
-	if !ok || email == "" {
+	sub, _ := ctx.Value(ctxkeys.SupabaseUserID).(string)
+	email, _ := ctx.Value(ctxkeys.SupabaseEmail).(string)
+	if sub == "" && email == "" {
+		return models.User{}, ErrNoCurrentUser
+	}
+
+	if sub != "" {
+		user, err := GetUserBySupabaseUserID(ctx, sub)
+		if err == nil {
+			return user, nil
+		}
+		if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return models.User{}, err
+		}
+	}
+
+	if email == "" {
 		return models.User{}, ErrNoCurrentUser
 	}
 
 	user, err := GetUserByEmail(ctx, email)
 	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return models.User{}, ErrNoCurrentUser
+		}
 		return models.User{}, err
+	}
+
+	if user.SupabaseUserID != nil && *user.SupabaseUserID != sub {
+		return models.User{}, ErrNoCurrentUser
+	}
+
+	if user.SupabaseUserID == nil && sub != "" {
+		linked, err := UpdateUser(ctx, user.ID, map[string]any{"supabase_user_id": sub})
+		if err != nil {
+			return models.User{}, err
+		}
+		return linked, nil
 	}
 
 	return user, nil

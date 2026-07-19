@@ -53,8 +53,21 @@ type jwk struct {
 	Y   string `json:"y"`
 }
 
-func SupabaseAuth(jwksURL string) gin.HandlerFunc {
+// SupabaseAuth verifies the bearer token against Supabase's JWKS. issuer, when
+// non-empty, is the expected `iss` claim (Supabase project URL + "/auth/v1"); it
+// is left unchecked only when the deployment configures the JWKS URL directly and
+// the project URL is unknown. The `aud` claim is always pinned to "authenticated".
+func SupabaseAuth(jwksURL, issuer string) gin.HandlerFunc {
 	keySet := newJWKSKeySet(jwksURL)
+
+	parserOpts := []jwt.ParserOption{
+		jwt.WithValidMethods([]string{jwt.SigningMethodES256.Alg()}),
+		jwt.WithExpirationRequired(),
+		jwt.WithAudience("authenticated"),
+	}
+	if issuer != "" {
+		parserOpts = append(parserOpts, jwt.WithIssuer(issuer))
+	}
 
 	return func(c *gin.Context) {
 		tokenString, ok := bearerToken(c)
@@ -64,9 +77,7 @@ func SupabaseAuth(jwksURL string) gin.HandlerFunc {
 		}
 
 		claims := jwt.MapClaims{}
-		token, err := jwt.ParseWithClaims(tokenString, claims, keySet.keyFunc, jwt.WithValidMethods([]string{
-			jwt.SigningMethodES256.Alg(),
-		}), jwt.WithExpirationRequired())
+		token, err := jwt.ParseWithClaims(tokenString, claims, keySet.keyFunc, parserOpts...)
 		if err != nil || !token.Valid {
 			abortUnauthorized(c, "Invalid or expired token")
 			return

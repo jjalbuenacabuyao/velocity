@@ -36,6 +36,9 @@ services:
         value: require
       - key: TIMEZONE
         value: UTC
+      # Run Gin in production mode (disables debug logging/warnings).
+      - key: GIN_MODE
+        value: release
       # --- Secrets: set in the Render dashboard ---
       - key: SUPABASE_URL
         sync: false
