@@ -1,4 +1,5 @@
 import { Service } from '@angular/core';
+import { environment } from '../../../environments/environment';
 import { supabase } from '../auth';
 import { Issue, Notification, Sprint } from '../types';
 
@@ -114,8 +115,17 @@ export class RealtimeSocket {
 
     // WebSocket can't set an Authorization header, so the token travels as a
     // query param; the server accepts either for this route.
-    const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-    const url = `${scheme}://${location.host}/api/workspaces/${workspaceId}/ws?token=${encodeURIComponent(token)}`;
+    // Target the backend origin (environment.apiBaseUrl) in production; fall
+    // back to the current origin in dev, where the dev-server proxies /api.
+    const base = environment.apiBaseUrl;
+    const { host, secure } = base
+      ? { host: new URL(base).host, secure: new URL(base).protocol === 'https:' }
+      : {
+          host: location.host,
+          secure: location.protocol === 'https:',
+        };
+    const scheme = secure ? 'wss' : 'ws';
+    const url = `${scheme}://${host}/api/workspaces/${workspaceId}/ws?token=${encodeURIComponent(token)}`;
     const socket = new WebSocket(url);
     this.socket = socket;
 
