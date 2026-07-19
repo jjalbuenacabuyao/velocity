@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
+	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"gorm.io/gorm"
 )
@@ -164,7 +165,8 @@ func CreateComment(c *gin.Context) {
 	}
 
 	message := fmt.Sprintf("%s %s commented on this issue", currentUser.FirstName, currentUser.LastName)
-	helpers.NotifySubscribers(c.Request.Context(), issue.ID, currentUser.ID, models.NotificationTypeComment, message)
+	helpers.NotifySubscribers(c.Request.Context(), issue, currentUser, models.NotificationTypeComment, message)
+	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
 
 	c.JSON(http.StatusCreated, comment)
 }
@@ -241,6 +243,8 @@ func UpdateComment(c *gin.Context) {
 		return
 	}
 
+	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+
 	c.JSON(http.StatusOK, updatedComment)
 }
 
@@ -304,6 +308,8 @@ func DeleteComment(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
+
+	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
 
 	c.Status(http.StatusNoContent)
 }

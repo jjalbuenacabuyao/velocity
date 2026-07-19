@@ -177,12 +177,18 @@ func UpdateIssueDependencies(c *gin.Context) {
 	}
 
 	if len(activities) > 0 {
+		activitiesCreated := false
 		if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
 			log.Printf("failed to create dependency activities for issue %s: %v", issueID, err)
+		} else {
+			activitiesCreated = true
 		}
 
 		for _, activity := range activities {
-			helpers.NotifySubscribers(c.Request.Context(), issueID, currentUser.ID, models.NotificationTypeActivity, activity.Message)
+			helpers.NotifySubscribers(c.Request.Context(), i, currentUser, models.NotificationTypeActivity, activity.Message)
+		}
+		if activitiesCreated {
+			realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
 		}
 	}
 
