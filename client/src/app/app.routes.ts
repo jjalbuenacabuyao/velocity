@@ -3,7 +3,6 @@ import {
   adminGuard,
   authGuard,
   guestGuard,
-  landingGuard,
   onboardingGuard,
   workspaceRedirectGuard,
 } from './libs/guards';
@@ -12,9 +11,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    title: 'Velocity | Issue tracking that stays out of the way',
-    canActivate: [landingGuard],
-    loadComponent: () => import('./landing/landing').then((m) => m.Landing),
+    redirectTo: 'login',
   },
   {
     path: 'signup',
