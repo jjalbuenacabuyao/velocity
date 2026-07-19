@@ -6,7 +6,7 @@
     >Priority Level</label
   >
   <hlm-combobox
-    align="end"
+    [align]="align()"
     autoFocus="first-tabbable"
     [value]="selectedPriority()"
     (valueChange)="selectPriority($event)"

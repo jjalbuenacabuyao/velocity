@@ -1,5 +1,5 @@
 <hlm-popover
-  align="end"
+  [align]="align()"
   [state]="popoverState()"
   (stateChanged)="popoverState.set($event)"
 >

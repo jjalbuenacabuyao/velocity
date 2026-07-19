@@ -42,6 +42,7 @@ import { params } from '@signality/core';
 export class SprintStatusSelection implements FormValueControl<string> {
   readonly iconOnly = input(false);
   readonly plain = input(false);
+  readonly align = input<'start' | 'end'>('end');
   readonly block = input(false);
   readonly sprintStatusId = input<string | null>(null);
 

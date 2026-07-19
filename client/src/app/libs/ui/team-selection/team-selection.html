@@ -6,7 +6,7 @@
     >Team</label
   >
   <hlm-combobox
-    align="end"
+    [align]="align()"
     autoFocus="first-tabbable"
     [(value)]="selectedTeam"
   >
@@ -36,7 +36,7 @@
       />
       <hlm-combobox-empty>No teams found.</hlm-combobox-empty>
       <div hlmComboboxList>
-        @for (team of teams(); track team.id) {
+        @for (team of teamOptions(); track team.id) {
           <hlm-combobox-item [value]="team">
             <ng-icon
               class="text-muted-foreground"

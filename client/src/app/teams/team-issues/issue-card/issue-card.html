@@ -20,6 +20,7 @@
 
   <div class="flex min-w-0 items-start gap-1.5">
     <vel-status-selection
+      align="start"
       [iconOnly]="true"
       [statusId]="issue().statusId"
       (valueChange)="
@@ -41,6 +42,7 @@
 
   <vel-tag-selection
     variant="chips"
+    align="start"
     [maxChips]="5"
     [tagIds]="issue().tagIds"
     (tagIdsChanged)="

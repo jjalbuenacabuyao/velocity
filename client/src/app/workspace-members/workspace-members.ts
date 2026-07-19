@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
-import { params } from '@signality/core';
+import { params, title } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
 import { EmptyState } from '../libs/ui/empty-state/empty-state';
@@ -68,6 +68,11 @@ export class WorkspaceMembers {
 
   readonly isPending = computed(() => this.membersQuery.isPending());
   protected readonly skeletonRows = [0, 1, 2, 3];
+
+  private readonly pageTitle = title();
+  private readonly syncPageTitle = effect(() => {
+    this.pageTitle.set('Members');
+  });
   protected readonly roleOptions: WorkspaceRole[] = ['admin', 'member'];
 
   readonly search = signal('');

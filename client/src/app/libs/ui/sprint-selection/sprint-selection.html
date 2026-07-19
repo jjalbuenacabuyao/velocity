@@ -7,7 +7,7 @@
   >
   <hlm-combobox
     autoFocus="first-tabbable"
-    align="end"
+    [align]="align()"
     [value]="selectedSprint()"
     (valueChange)="selectSprint($event)"
   >

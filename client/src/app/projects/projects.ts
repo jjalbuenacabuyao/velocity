@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { PriorityLevelQuery, ProjectQuery } from '../libs/queries';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { params } from '@signality/core';
+import { params, title } from '@signality/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -50,6 +50,11 @@ export class Projects {
   );
   private readonly noPriorityIcon = lucideMinus;
   protected readonly folderIcon = lucideFolder;
+
+  private readonly pageTitle = title();
+  private readonly syncPageTitle = effect(() => {
+    this.pageTitle.set('Projects');
+  });
 
   readonly projectQuery = injectQuery(() => ({
     ...this.projectQueryService.getWorkspaceProjects(this.workspaceId() ?? ''),

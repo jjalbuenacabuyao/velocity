@@ -41,6 +41,7 @@ export class AssigneeSelection implements FormValueControl<string | null> {
   readonly assigneeId = input<string | null>(null);
   readonly iconOnly = input(false);
   readonly plain = input(false);
+  readonly align = input<'start' | 'end'>('end');
   readonly block = input(false);
 
   private userQuery = inject(UserQuery);

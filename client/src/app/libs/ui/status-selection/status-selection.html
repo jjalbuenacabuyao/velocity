@@ -6,7 +6,7 @@
     >Status</label
   >
   <hlm-combobox
-    align="end"
+    [align]="align()"
     autoFocus="first-tabbable"
     [value]="selectedStatus()"
     (valueChange)="selectStatus($event)"

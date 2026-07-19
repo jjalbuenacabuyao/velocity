@@ -97,91 +97,103 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'teams/:teamId',
-        loadComponent: () => import('./teams/team/team').then((m) => m.Team),
+        path: 'teams',
         children: [
           {
-            // No `breadcrumb` data key: this route's url is empty, so it would
-            // emit a duplicate of the team-code breadcrumb (same link) and the
-            // header tracks breadcrumbs by link.
             path: '',
             pathMatch: 'full',
+            data: { breadcrumb: 'Teams' },
             loadComponent: () =>
-              import('./teams/team-overview/team-overview').then(
-                (m) => m.TeamOverview,
+              import('./teams/workspace-teams/workspace-teams').then(
+                (m) => m.WorkspaceTeams,
               ),
           },
           {
-            path: 'sprints',
-            data: { breadcrumb: 'Sprints' },
+            path: ':teamId',
             loadComponent: () =>
-              import('./teams/team-sprints/team-sprints').then(
-                (m) => m.TeamSprints,
-              ),
-          },
-          {
-            path: 'projects',
-            data: { breadcrumb: 'Projects' },
+              import('./teams/team/team').then((m) => m.Team),
             children: [
               {
                 path: '',
                 pathMatch: 'full',
                 loadComponent: () =>
-                  import('./teams/team-projects/team-projects').then(
-                    (m) => m.TeamProjectsPage,
+                  import('./teams/team-overview/team-overview').then(
+                    (m) => m.TeamOverview,
                   ),
               },
               {
-                path: ':projectId',
+                path: 'sprints',
+                data: { breadcrumb: 'Sprints' },
                 loadComponent: () =>
-                  import('./projects/project-overview/project-overview').then(
-                    (m) => m.ProjectOverview,
+                  import('./teams/team-sprints/team-sprints').then(
+                    (m) => m.TeamSprints,
+                  ),
+              },
+              {
+                path: 'projects',
+                data: { breadcrumb: 'Projects' },
+                children: [
+                  {
+                    path: '',
+                    pathMatch: 'full',
+                    loadComponent: () =>
+                      import('./teams/team-projects/team-projects').then(
+                        (m) => m.TeamProjectsPage,
+                      ),
+                  },
+                  {
+                    path: ':projectId',
+                    loadComponent: () =>
+                      import('./projects/project-overview/project-overview').then(
+                        (m) => m.ProjectOverview,
+                      ),
+                  },
+                ],
+              },
+              {
+                path: 'sprint-planning',
+                data: { breadcrumb: 'Sprint Planning' },
+                loadComponent: () =>
+                  import('./teams/team-sprint-planning/team-sprint-planning').then(
+                    (m) => m.TeamSprintPlanning,
+                  ),
+                children: [
+                  {
+                    path: 'issues/:issueId',
+                    loadComponent: () =>
+                      import('./teams/team-sprint-planning/sprint-planning-issue-dialog/sprint-planning-issue-dialog').then(
+                        (m) => m.SprintPlanningIssueDialog,
+                      ),
+                  },
+                ],
+              },
+              {
+                path: 'issues',
+                data: { breadcrumb: 'Issues' },
+                children: [
+                  {
+                    path: '',
+                    loadComponent: () =>
+                      import('./teams/team-issues/team-issues').then(
+                        (m) => m.TeamIssues,
+                      ),
+                  },
+                  {
+                    path: ':issueId',
+                    loadComponent: () =>
+                      import('./teams/issue/issue').then((m) => m.Issue),
+                  },
+                ],
+              },
+              {
+                path: 'members',
+                data: { breadcrumb: 'Members' },
+                loadComponent: () =>
+                  import('./teams/team-members/team-members').then(
+                    (m) => m.TeamMembers,
                   ),
               },
             ],
-          },
-          {
-            path: 'sprint-planning',
-            data: { breadcrumb: 'Sprint Planning' },
-            loadComponent: () =>
-              import('./teams/team-sprint-planning/team-sprint-planning').then(
-                (m) => m.TeamSprintPlanning,
-              ),
-            children: [
-              {
-                path: 'issues/:issueId',
-                loadComponent: () =>
-                  import('./teams/team-sprint-planning/sprint-planning-issue-dialog/sprint-planning-issue-dialog').then(
-                    (m) => m.SprintPlanningIssueDialog,
-                  ),
-              },
-            ],
-          },
-          {
-            path: 'issues',
-            data: { breadcrumb: 'Issues' },
-            children: [
-              {
-                path: '',
-                loadComponent: () =>
-                  import('./teams/team-issues/team-issues').then(
-                    (m) => m.TeamIssues,
-                  ),
-              },
-              {
-                path: ':issueId',
-                loadComponent: () =>
-                  import('./teams/issue/issue').then((m) => m.Issue),
-              },
-            ],
-          },
-          {
-            path: 'members',
-            data: { breadcrumb: 'Members' },
-            loadComponent: () =>
-              import('./teams/team-members/team-members').then(
-                (m) => m.TeamMembers,
-              ),
           },
         ],
       },

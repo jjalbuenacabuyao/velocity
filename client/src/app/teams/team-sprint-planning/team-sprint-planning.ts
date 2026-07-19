@@ -2,11 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { params } from '@signality/core';
+import { params, title } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import {
   injectMutation,
@@ -32,6 +33,7 @@ import {
   SprintQuery,
   SprintStatusQuery,
   StatusQuery,
+  TeamQuery,
 } from '../../libs/queries';
 import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
 import { IssueRepo } from '../../libs/api/issue-repo';
@@ -87,6 +89,7 @@ export class TeamSprintPlanning {
   private readonly sprintQueryService = inject(SprintQuery);
   private readonly sprintStatusQueryService = inject(SprintStatusQuery);
   private readonly statusQueryService = inject(StatusQuery);
+  private readonly teamQueryService = inject(TeamQuery);
   private readonly issueRepo = inject(IssueRepo);
   private readonly sprintMutationService = inject(SprintMutation);
   private readonly queryClient = inject(QueryClient);
@@ -131,6 +134,25 @@ export class TeamSprintPlanning {
     enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
   readonly sprints = this.sprintQuery.data;
+
+  // Shares the `['teams', teamId]` cache the Team wrapper already populates, so
+  // this only reads the team for the page title — no extra network call.
+  private readonly teamQuery = injectQuery(() => ({
+    ...this.teamQueryService.getTeamById(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  private readonly team = this.teamQuery.data;
+
+  private readonly pageTitle = title();
+  private readonly syncPageTitle = effect(() => {
+    const team = this.team();
+    if (!team) return;
+
+    this.pageTitle.set(`${team.teamCode} | Sprint Planning`);
+  });
 
   readonly sprintStatusQuery = injectQuery(() => ({
     ...this.sprintStatusQueryService.getWorkspaceSprintStatuses(

@@ -30,19 +30,27 @@ export class TeamSelection implements FormValueControl<string> {
 
   protected readonly teamIcon = lucideUsers;
   readonly initialTeamId = input<string | null>(null);
+  // When provided, use this list instead of fetching the user's teams — lets
+  // callers constrain the picker (e.g. the sidebar "+" to creatable teams).
+  readonly teams = input<Team[] | null>(null);
+  readonly align = input<'start' | 'end'>('end');
   private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly teamQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMyTeams(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    enabled: this.workspaceId() !== undefined && this.teams() == null,
   }));
-  readonly teams = this.teamQuery.data;
+  private readonly fetchedTeams = this.teamQuery.data;
+  protected readonly teamOptions = computed(
+    () => this.teams() ?? this.fetchedTeams(),
+  );
 
   readonly selectedTeam = linkedSignal<Team | null>(() => {
-    const teams = this.teams();
-    if (this.teamQuery.isPending() || !teams) return null;
+    const teams = this.teamOptions();
+    if (this.teams() == null && this.teamQuery.isPending()) return null;
+    if (!teams) return null;
 
     const seedId = this.initialTeamId() ?? this.teamId();
     if (seedId) {

@@ -6,7 +6,7 @@
     >{{ label() }}</label
   >
   <hlm-date-picker
-    align="end"
+    [align]="align()"
     buttonId="date"
     [class]="{
       'text-xs h-7 px-2.5': !iconOnly(),

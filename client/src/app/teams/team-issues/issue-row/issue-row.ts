@@ -13,9 +13,11 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
+import { BreakpointService } from '../../../libs/utils';
 import {
   DEFAULT_ISSUE_LIST_FIELDS,
   IssueListFieldConfig,
+  IssueListFieldId,
 } from '../team-issues-view-settings/issue-view-settings';
 
 type IssueUpdate<
@@ -44,15 +46,28 @@ type IssueUpdate<
 })
 export class IssueRow {
   private issueMutationService = inject(IssueMutation);
+  private readonly breakpoint = inject(BreakpointService);
+  protected readonly isMobile = this.breakpoint.isMobile;
 
   readonly issue = input.required<Issue>();
   readonly listFields = input<IssueListFieldConfig[]>(
     DEFAULT_ISSUE_LIST_FIELDS,
   );
 
-  protected readonly visibleListFields = computed(() =>
-    this.listFields().filter((field) => field.visible),
-  );
+  // The row is a single horizontal line; showing every enabled field overflows
+  // a phone-width viewport, so below `md` we keep only the assignee inline. The
+  // rest stay reachable by opening the issue.
+  private static readonly MOBILE_LIST_FIELDS: ReadonlySet<IssueListFieldId> =
+    new Set<IssueListFieldId>(['assignee']);
+
+  protected readonly visibleListFields = computed(() => {
+    const visible = this.listFields().filter((field) => field.visible);
+    if (!this.isMobile()) return visible;
+
+    return visible.filter((field) =>
+      IssueRow.MOBILE_LIST_FIELDS.has(field.id),
+    );
+  });
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

@@ -55,6 +55,7 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly maxDate = input<string | null | undefined>();
   readonly iconOnly = input(false);
   readonly tooltipMessage = input('');
+  readonly align = input<'start' | 'end'>('end');
   readonly placeholder = input('');
   readonly plain = input(false);
   readonly block = input(false);

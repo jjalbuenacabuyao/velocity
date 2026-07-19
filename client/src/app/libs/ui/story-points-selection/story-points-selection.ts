@@ -33,6 +33,7 @@ export class StoryPointsSelection implements FormValueControl<number | null> {
   readonly storyPoints = input<number | null>(null);
   readonly iconOnly = input(false);
   readonly plain = input(false);
+  readonly align = input<'start' | 'end'>('end');
   readonly block = input(false);
 
   // Fibonacci estimation scale.

@@ -35,6 +35,7 @@ import { IssueQuery } from '../../queries';
 export class SubIssueSelection {
   readonly subIssueCount = input.required<number>();
   readonly issueId = input<string | null>(null);
+  readonly align = input<'start' | 'end'>('end');
 
   private issueQueryService = inject(IssueQuery);
 
@@ -51,7 +52,10 @@ export class SubIssueSelection {
       this.workspaceId() ?? '',
       this.issueId() ?? '',
     ),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== null && this.popoverState() === 'open',
+    enabled:
+      this.workspaceId() !== undefined &&
+      this.issueId() !== null &&
+      this.popoverState() === 'open',
   }));
   readonly subIssues = this.subIssueQuery.data;
 

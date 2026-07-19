@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { WorkspaceNameSettingGroup } from './workspace-name-setting-group/workspace-name-setting-group';
 import { CurrentUserQuery, UserQuery, WorkspaceQuery } from '../libs/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
@@ -10,7 +10,7 @@ import { DeleteWorkspaceAlertDialog } from './delete-workspace-alert-dialog/dele
 import { SettingGroup } from './setting-group/setting-group';
 import { SettingItem } from './setting-wrapper/setting-item';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { params } from '@signality/core';
+import { params, title } from '@signality/core';
 
 @Component({
   selector: 'vel-workspace-settings',
@@ -35,6 +35,11 @@ export class WorkspaceSettings {
 
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+
+  private readonly pageTitle = title();
+  private readonly syncPageTitle = effect(() => {
+    this.pageTitle.set('Settings');
+  });
 
   readonly workspaceQuery = injectQuery(() => ({
     ...this.workspaceQueryService.getById(this.workspaceId() ?? ''),

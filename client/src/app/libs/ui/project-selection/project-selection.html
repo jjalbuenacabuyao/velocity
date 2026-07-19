@@ -6,7 +6,7 @@
     >Project</label
   >
   <hlm-combobox
-    align="end"
+    [align]="align()"
     autoFocus="first-tabbable"
     [value]="selectedProject()"
     (valueChange)="selectProject($event)"

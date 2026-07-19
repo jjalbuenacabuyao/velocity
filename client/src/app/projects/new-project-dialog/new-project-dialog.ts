@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
@@ -28,6 +29,7 @@ import { params } from '@signality/core';
 import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
 import { DateSelection } from '../../libs/ui/date-selection/date-selection';
 import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
+import { Team } from '../../libs/types';
 
 const EMPTY_PROJECT: {
   name: string;
@@ -69,6 +71,10 @@ export class NewProjectDialog {
   private readonly projectMutationService = inject(ProjectMutation);
 
   private readonly dialog = viewChild.required(HlmDialog);
+
+  // When provided, constrains the team picker (e.g. the sidebar "+" passes only
+  // the teams the user may create projects in).
+  readonly teams = input<Team[] | null>(null);
 
   readonly projectModel = signal({ ...EMPTY_PROJECT });
 

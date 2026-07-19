@@ -21,7 +21,10 @@
     </button>
 
     <hlm-dialog-header class="shrink flex-row items-center">
-      <vel-team-selection [formField]="projectForm.teamId" />
+      <vel-team-selection
+        [teams]="teams()"
+        [formField]="projectForm.teamId"
+      />
       <ng-icon
         name="lucideChevronRight"
       />

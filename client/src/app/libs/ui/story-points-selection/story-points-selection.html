@@ -6,7 +6,7 @@
     >Story points</label
   >
   <hlm-combobox
-    align="end"
+    [align]="align()"
     autoFocus="first-tabbable"
     [value]="selected()"
     (valueChange)="select($event)"

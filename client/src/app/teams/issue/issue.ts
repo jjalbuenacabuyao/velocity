@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  effect,
   ElementRef,
   inject,
   viewChild,
@@ -28,7 +29,7 @@ import { SubIssues } from './sub-issues/sub-issues';
 import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
 import { IssueRelations } from './issue-relations/issue-relations';
-import { params } from '@signality/core';
+import { params, title } from '@signality/core';
 import { NotFound } from '../../not-found/not-found';
 import { BreakpointService } from '../../libs/utils';
 
@@ -77,9 +78,14 @@ export class Issue {
   readonly issue = this.issueQuery.data;
   readonly panelLayout = storage('velocity:issue-panel-layout', [70, 30]);
 
-  // The spartan resizable is percentage-only, so keep the sidebar within a
-  // fixed pixel range by deriving min/max percentages from the group's
-  // measured width.
+  private readonly pageTitle = title();
+  private readonly syncPageTitle = effect(() => {
+    const issue = this.issue();
+    if (!issue) return;
+
+    this.pageTitle.set(`${issue.issueKey} | ${issue.title}`);
+  });
+
   private static readonly SIDEBAR_MIN_PX = 300;
   private static readonly SIDEBAR_MAX_PX = 380;
 

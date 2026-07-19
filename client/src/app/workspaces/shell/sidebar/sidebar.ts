@@ -20,6 +20,7 @@ import {
   lucidePlus,
   lucideSettings,
   lucideUsers,
+  lucideUsersRound,
 } from '@ng-icons/lucide';
 import { matWorkspacesOutline } from '@ng-icons/material-icons/outline';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -167,11 +168,21 @@ export class Sidebar {
       label: 'Projects',
       icon: lucideBox,
       routerLink: ['projects'],
+      exact: false,
+    },
+    {
+      label: 'Teams',
+      icon: lucideUsersRound,
+      routerLink: ['teams'],
+      // Exact match so the link isn't highlighted on team sub-routes
+      // (teams/:teamId/...), which have their own nav section below.
+      exact: true,
     },
     {
       label: 'Members',
       icon: lucideUsers,
       routerLink: ['members'],
+      exact: false,
     },
     ...(this.isAdmin()
       ? [
@@ -179,6 +190,7 @@ export class Sidebar {
             label: 'Settings',
             icon: lucideSettings,
             routerLink: ['settings'],
+            exact: false,
           },
         ]
       : []),

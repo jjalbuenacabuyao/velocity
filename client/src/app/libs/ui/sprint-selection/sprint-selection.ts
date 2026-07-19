@@ -40,6 +40,7 @@ export class SprintSelection implements FormValueControl<string | null> {
   // fall back to the route's team.
   readonly teamId = input<string | null>(null);
   readonly plain = input(false);
+  readonly align = input<'start' | 'end'>('end');
   readonly iconOnly = input(false);
   readonly block = input(false);
 
@@ -57,8 +58,7 @@ export class SprintSelection implements FormValueControl<string | null> {
       this.effectiveTeamId() ?? '',
     ),
     enabled:
-      this.workspaceId() !== undefined &&
-      (this.effectiveTeamId() ?? '') !== '',
+      this.workspaceId() !== undefined && (this.effectiveTeamId() ?? '') !== '',
   }));
   readonly sprints = this.sprintQuery.data;
 

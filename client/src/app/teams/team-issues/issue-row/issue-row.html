@@ -1,6 +1,7 @@
 <vel-issue-context-menu [issueId]="issue().id">
   <div class="flex min-w-0 flex-1 items-center gap-1.5">
     <vel-priority-level-selection
+      align="start"
       [iconOnly]="true"
       [priorityLevelId]="issue().priorityLevelId"
       (valueChange)="
@@ -11,6 +12,7 @@
       "
     />
     <vel-status-selection
+      align="start"
       [iconOnly]="true"
       [statusId]="issue().statusId"
       (valueChange)="

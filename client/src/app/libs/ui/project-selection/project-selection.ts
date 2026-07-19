@@ -37,6 +37,7 @@ export class ProjectSelection implements FormValueControl<string | null> {
   readonly projectId = input<string | null>(null);
   readonly teamId = input<string | null>(null);
   readonly plain = input(false);
+  readonly align = input<'start' | 'end'>('end');
   readonly iconOnly = input(false);
   readonly block = input(false);
 

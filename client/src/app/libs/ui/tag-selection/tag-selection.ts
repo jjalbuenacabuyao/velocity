@@ -34,6 +34,7 @@ export class TagSelection implements FormValueControl<string[]> {
   readonly maxChips = input<number | null>(null);
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
+  readonly align = input<'start' | 'end'>('end');
 
   private tagQueryService = inject(TagQuery);
 

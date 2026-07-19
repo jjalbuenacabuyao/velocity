@@ -1,9 +1,9 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   injectMutation,
   injectQuery,
 } from '@tanstack/angular-query-experimental';
-import { params } from '@signality/core';
+import { params, title } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
 import { EmptyState } from '../../libs/ui/empty-state/empty-state';
@@ -64,6 +64,22 @@ export class TeamMembers {
     enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
   readonly members = this.membersQuery.data;
+
+  // Shares the `['teams', teamId]` cache the Team wrapper already populates, so
+  // this only reads the team for the page title — no extra network call.
+  private readonly teamQueryData = injectQuery(() => ({
+    ...this.teamQuery.getTeamById(this.workspaceId() ?? '', this.teamId() ?? ''),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+  private readonly team = this.teamQueryData.data;
+
+  private readonly pageTitle = title();
+  private readonly syncPageTitle = effect(() => {
+    const team = this.team();
+    if (!team) return;
+
+    this.pageTitle.set(`${team.teamCode} | Members`);
+  });
 
   private readonly workspaceMembersQuery = injectQuery(() => ({
     ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),

@@ -3,11 +3,12 @@ import {
   Component,
   computed,
   inject,
+  input,
   signal,
   viewChild,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideX } from '@ng-icons/lucide';
+import { lucideChevronRight, lucideX } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
@@ -29,6 +30,8 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { apiErrorMessage } from '../../../libs/utils';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { SprintStatusSelection } from '../../../libs/ui/sprint-status-selection/sprint-status-selection';
+import { TeamSelection } from '../../../libs/ui/team-selection/team-selection';
+import { Team } from '../../../libs/types';
 
 const EMPTY_SPRINT: {
   title: string;
@@ -36,12 +39,14 @@ const EMPTY_SPRINT: {
   startDate: string | null;
   endDate: string | null;
   capacity: number | null;
+  teamId: string;
 } = {
   title: '',
   description: '',
   startDate: null,
   endDate: null,
   capacity: null,
+  teamId: '',
 };
 
 @Component({
@@ -57,10 +62,11 @@ const EMPTY_SPRINT: {
     FormRoot,
     DateSelection,
     SprintStatusSelection,
+    TeamSelection,
   ],
   templateUrl: './new-sprint-dialog.html',
   styleUrl: './new-sprint-dialog.css',
-  providers: [provideIcons({ lucideX })],
+  providers: [provideIcons({ lucideX, lucideChevronRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewSprintDialog {
@@ -68,20 +74,23 @@ export class NewSprintDialog {
 
   private readonly dialog = viewChild.required(HlmDialog);
 
+  // When provided, constrains the team picker (e.g. the sidebar "+" passes only
+  // the teams the user may create sprints in).
+  readonly teams = input<Team[] | null>(null);
+
   readonly sprintModel = signal({ ...EMPTY_SPRINT });
   readonly selectedSprintStatusId = signal<string | null>(null);
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-  }>();
+  private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
 
+  // The sprint's team is chosen in-form (seeded from the route team when on a
+  // team page); the create mutation keys/URL are built from it, so it must react
+  // to the selection.
   readonly mutation = injectMutation(() => ({
     ...this.sprintMutationService.create(
       this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.sprintModel().teamId || '',
     ),
   }));
 
@@ -94,6 +103,10 @@ export class NewSprintDialog {
     });
     whitespace(schemaPath.title, {
       message: 'Title cannot be an empty space',
+    });
+
+    required(schemaPath.teamId, {
+      message: 'Team is required',
     });
   });
 
