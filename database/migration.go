@@ -9,6 +9,7 @@ func runMigration(db *gorm.DB) error {
 	if err := db.AutoMigrate(
 		&models.User{},
 		&models.Workspace{},
+		&models.WorkspaceUser{},
 		&models.PriorityLevel{},
 		&models.Project{},
 		&models.SprintStatus{},
