@@ -70,7 +70,7 @@
             <tr
               hlmTableRow
               class="group h-14 cursor-pointer"
-              [routerLink]="['..', team.id]"
+              [routerLink]="[team.id]"
             >
               <td
                 hlmTableCell
@@ -84,11 +84,10 @@
               >
                 <span class="block truncate">{{ team.teamCode }}</span>
               </td>
-              <td
-                hlmTableCell
-                class="text-muted-foreground"
-              >
-                <span class="block truncate">{{ team.description }}</span>
+              <td hlmTableCell>
+                <span class="text-muted-foreground block truncate text-sm">
+                  {{ team.description | plainText }}
+                </span>
               </td>
             </tr>
           } @empty {

@@ -24,7 +24,9 @@ export class CommentMutation {
         const issueCommentsKey = this.commentQuery.keys.issueComments(issueId);
 
         context.client.setQueryData(issueCommentsKey, (old?: Comment[]) => {
-          if (!old) return old;
+          if (!old) return vars.parentCommentId ? old : [data];
+
+          if (this.containsComment(old, data.id)) return old;
 
           if (vars.parentCommentId) {
             return old.map((comment) =>
@@ -129,5 +131,13 @@ export class CommentMutation {
     }
 
     return comment;
+  }
+
+  private containsComment(comments: Comment[], commentId: string): boolean {
+    return comments.some(
+      (comment) =>
+        comment.id === commentId ||
+        comment.replies.some((reply) => reply.id === commentId),
+    );
   }
 }

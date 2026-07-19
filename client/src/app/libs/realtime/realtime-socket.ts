@@ -11,6 +11,7 @@ export type RealtimeEvent =
   | { type: 'issue:created'; data: Issue }
   | { type: 'issue:updated'; data: Issue }
   | { type: 'issue:deleted'; data: Issue }
+  | { type: 'issue:feed-updated'; data: { issueId: string } }
   | { type: 'sprint:upserted'; data: Sprint }
   | { type: 'sprint:removed'; data: { id: string; teamId: string } };
 
@@ -119,7 +120,10 @@ export class RealtimeSocket {
     // back to the current origin in dev, where the dev-server proxies /api.
     const base = environment.apiBaseUrl;
     const { host, secure } = base
-      ? { host: new URL(base).host, secure: new URL(base).protocol === 'https:' }
+      ? {
+          host: new URL(base).host,
+          secure: new URL(base).protocol === 'https:',
+        }
       : {
           host: location.host,
           secure: location.protocol === 'https:',

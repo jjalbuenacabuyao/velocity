@@ -18,6 +18,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { CurrentUserQuery, TeamQuery, UserQuery } from '../../libs/queries';
 import { EmptyState } from '../../libs/ui/empty-state/empty-state';
+import { PlainTextPipe } from '../../libs/pipes';
 import { NewTeamDialog } from '../../workspaces/new-team-dialog/new-team-dialog';
 import { Team } from '../../libs/types';
 
@@ -33,6 +34,7 @@ import { Team } from '../../libs/types';
     NgIcon,
     EmptyState,
     NewTeamDialog,
+    PlainTextPipe,
   ],
   templateUrl: './workspace-teams.html',
   styleUrl: './workspace-teams.css',

@@ -8,41 +8,19 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { TeamMemberMutation } from '../../../libs/mutations';
-import { TeamRole, WorkspaceMember } from '../../../libs/types';
+import { WorkspaceMember } from '../../../libs/types';
 import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
 
-type RoleOption = { value: TeamRole; label: string; description: string };
-
-// The role assigned to members added through this popover. Descriptions are
-// shown so the person adding understands what access each grant confers.
-export const TEAM_ROLE_OPTIONS: RoleOption[] = [
-  {
-    value: 'member',
-    label: 'Member',
-    description: 'Full access to this team’s issues, including dependencies.',
-  },
-  {
-    value: 'lead',
-    label: 'Lead',
-    description: 'Everything a member can do, plus manage the team and sprints.',
-  },
-  {
-    value: 'reporter',
-    label: 'Reporter',
-    description:
-      'Can only view and edit issues they create; no dependency edits.',
-  },
-];
-
 // A + button that opens a multi-select popover to add several workspace members
-// to the team at once. Selection is committed on close (like vel-tag-picker).
+// to the team at once. Every selected user is added with the member role.
 @Component({
   selector: 'vel-add-team-member-popover',
-  imports: [HlmComboboxImports, NgIcon, UserAvatar],
+  imports: [HlmComboboxImports, HlmButtonImports, NgIcon, UserAvatar],
   templateUrl: './add-team-member-popover.html',
   providers: [provideIcons({ lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,11 +39,19 @@ export class AddTeamMemberPopover {
 
   readonly selected = signal<WorkspaceMember[]>([]);
 
-  protected readonly roleOptions = TEAM_ROLE_OPTIONS;
-  readonly selectedRole = signal<TeamRole>('member');
+  // Popover open/closed is controlled so "Add" can close it after saving, and
+  // any other close (outside click, Escape) cancels without saving.
+  readonly popoverState = signal<'open' | 'closed'>('closed');
 
-  protected setRole(role: TeamRole) {
-    this.selectedRole.set(role);
+  protected onPopoverStateChange(state: 'open' | 'closed') {
+    this.popoverState.set(state);
+    // Closing cancels the operation; "Add" saves before it closes, so a stray
+    // reset here is harmless (the selection was already captured).
+    if (state === 'closed') this.reset();
+  }
+
+  private reset() {
+    this.selected.set([]);
   }
 
   readonly mutation = injectMutation(() => ({
@@ -88,18 +74,17 @@ export class AddTeamMemberPopover {
     this.selected.set(members ?? []);
   }
 
-  // The endpoint adds one member per call, so add each selected member with the
-  // chosen role.
-  protected async commit() {
+  // Save each selected user as a member, then close the popover. Roles can be
+  // changed later from the team member list when needed.
+  protected async add() {
     const toAdd = this.selected();
     if (toAdd.length === 0) return;
 
-    const role = this.selectedRole();
-    this.selected.set([]);
-    this.selectedRole.set('member');
+    this.popoverState.set('closed');
+    this.reset();
     await Promise.all(
       toAdd.map((member) =>
-        this.mutation.mutateAsync({ userId: member.id, role }),
+        this.mutation.mutateAsync({ userId: member.id, role: 'member' }),
       ),
     );
   }

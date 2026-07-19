@@ -24,6 +24,7 @@ import {
 import { IssueSubscriptionMutation } from '../../../libs/mutations';
 import { activityFieldIconMapping } from '../../../libs/utils';
 import { Activity, Comment, Issue } from '../../../libs/types';
+import { injectIssueFeedRealtime } from '../../../libs/realtime';
 import { CommentComposer } from './comment-composer/comment-composer';
 import { CommentItem } from './comment-item/comment-item';
 
@@ -61,6 +62,8 @@ type ActiveCommentAction = {
 })
 export class IssueActivityFeed {
   readonly issue = input.required<Issue>();
+
+  private readonly realtimeFeed = injectIssueFeedRealtime();
 
   private activityQuery = inject(ActivityQuery);
   private commentQuery = inject(CommentQuery);
@@ -136,7 +139,9 @@ export class IssueActivityFeed {
   protected readonly skeletonRows = [0, 1, 2];
 
   readonly isPending = computed(
-    () => this.issueActivitiesQuery.isPending() || this.issueCommentsQuery.isPending(),
+    () =>
+      this.issueActivitiesQuery.isPending() ||
+      this.issueCommentsQuery.isPending(),
   );
 
   readonly mergedEntries = computed<FeedEntry[] | undefined>(() => {
@@ -150,8 +155,7 @@ export class IssueActivityFeed {
     ];
 
     entries.sort(
-      (a, b) =>
-        Date.parse(b.item.createdAt) - Date.parse(a.item.createdAt),
+      (a, b) => Date.parse(b.item.createdAt) - Date.parse(a.item.createdAt),
     );
 
     return this.sortDirection() === 'desc' ? entries : entries.reverse();
@@ -171,9 +175,7 @@ export class IssueActivityFeed {
     const alreadyOpen =
       current?.type === 'reply' && current.commentId === commentId;
 
-    this.activeAction.set(
-      alreadyOpen ? null : { type: 'reply', commentId },
-    );
+    this.activeAction.set(alreadyOpen ? null : { type: 'reply', commentId });
   }
 
   requestEdit(commentId: string) {
