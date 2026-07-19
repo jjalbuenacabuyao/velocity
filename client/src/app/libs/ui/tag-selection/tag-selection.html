@@ -34,6 +34,7 @@
       <vel-tag-picker
         triggerClass="size-6"
         [iconOnly]="true"
+        [tooltip]="tagsTooltip()"
         [tags]="tags() ?? []"
         [selected]="selectedTags()"
         (valueChange)="selectTags($event)"

@@ -78,6 +78,15 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly minBoundary = computed(() => this.createDate(this.minDate()));
   readonly maxBoundary = computed(() => this.createDate(this.maxDate()));
 
+  // Tooltip shows the selected date, or the `tooltipMessage` (e.g. "Set due
+  // date") when empty.
+  readonly tooltipText = computed(() => {
+    const date = this.selectedDate();
+    return date
+      ? DateTime.fromJSDate(date).toFormat('MM/dd/yyyy')
+      : this.tooltipMessage();
+  });
+
   readonly icon = computed(() => {
     const iconType = this.iconType();
 

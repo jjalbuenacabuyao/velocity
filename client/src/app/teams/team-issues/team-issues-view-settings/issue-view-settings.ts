@@ -86,6 +86,47 @@ export const DEFAULT_ISSUE_TABLE_COLUMNS: IssueColumnConfig[] =
     width: column.defaultWidth,
   }));
 
+// List-view trailing metadata fields (the per-row selection controls after the
+// title). Key/title/priority/status are structural and stay fixed, so they are
+// not part of this configurable set.
+export type IssueListFieldId =
+  | 'assignee'
+  | 'tags'
+  | 'sprint'
+  | 'project'
+  | 'startDate'
+  | 'dueDate';
+
+export type IssueListFieldConfig = {
+  id: IssueListFieldId;
+  visible: boolean;
+};
+
+// Registry of the configurable list-view fields, in default order.
+// `normalizeIssueListFields` reconciles a persisted config against this list.
+export const ISSUE_LIST_FIELDS: {
+  id: IssueListFieldId;
+  label: string;
+  defaultVisible: boolean;
+}[] = [
+  { id: 'tags', label: 'Tags', defaultVisible: true },
+  { id: 'sprint', label: 'Sprint', defaultVisible: true },
+  { id: 'project', label: 'Project', defaultVisible: true },
+  { id: 'startDate', label: 'Start date', defaultVisible: true },
+  { id: 'dueDate', label: 'Due date', defaultVisible: true },
+  { id: 'assignee', label: 'Assignee', defaultVisible: true },
+];
+
+export const ISSUE_LIST_FIELD_META = new Map(
+  ISSUE_LIST_FIELDS.map((field) => [field.id, field]),
+);
+
+export const DEFAULT_ISSUE_LIST_FIELDS: IssueListFieldConfig[] =
+  ISSUE_LIST_FIELDS.map((field) => ({
+    id: field.id,
+    visible: field.defaultVisible,
+  }));
+
 export type IssueViewSettings = {
   viewMode: IssueViewMode;
   grouping: IssueGroupingOptionValue;
@@ -93,6 +134,7 @@ export type IssueViewSettings = {
   sortField: IssueSortField;
   sortDirection: IssueSortDirection;
   tableColumns: IssueColumnConfig[];
+  listFields: IssueListFieldConfig[];
 };
 
 export const DEFAULT_ISSUE_VIEW_SETTINGS: IssueViewSettings = {
@@ -102,6 +144,7 @@ export const DEFAULT_ISSUE_VIEW_SETTINGS: IssueViewSettings = {
   sortField: 'created',
   sortDirection: 'asc',
   tableColumns: DEFAULT_ISSUE_TABLE_COLUMNS,
+  listFields: DEFAULT_ISSUE_LIST_FIELDS,
 };
 
 const ISSUE_SORT_FIELDS: IssueSortField[] = [
@@ -180,6 +223,45 @@ export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] 
   return normalized;
 }
 
+export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[] {
+  const stored = Array.isArray(value)
+    ? (value as Partial<IssueListFieldConfig>[])
+    : [];
+
+  const byId = new Map(
+    stored
+      .filter(
+        (field) => field && ISSUE_LIST_FIELD_META.has(field.id as IssueListFieldId),
+      )
+      .map((field) => [field.id as IssueListFieldId, field]),
+  );
+
+  const normalized: IssueListFieldConfig[] = [];
+
+  // Preserve the stored order for known fields.
+  for (const field of stored) {
+    const id = field?.id as IssueListFieldId | undefined;
+    if (!id || !ISSUE_LIST_FIELD_META.has(id) || normalized.some((f) => f.id === id)) {
+      continue;
+    }
+
+    const meta = ISSUE_LIST_FIELD_META.get(id)!;
+    normalized.push({
+      id,
+      visible:
+        typeof field?.visible === 'boolean' ? field.visible : meta.defaultVisible,
+    });
+  }
+
+  // Append any registry fields missing from the stored blob (e.g. newly added).
+  for (const meta of ISSUE_LIST_FIELDS) {
+    if (byId.has(meta.id)) continue;
+    normalized.push({ id: meta.id, visible: meta.defaultVisible });
+  }
+
+  return normalized;
+}
+
 const ISSUE_GROUPING_OPTION_VALUES: IssueGroupingOptionValue[] = [
   'none',
   'status',
@@ -221,5 +303,6 @@ export function normalizeIssueViewSettings(value: unknown): IssueViewSettings {
       settings.sortDirection ?? DEFAULT_ISSUE_VIEW_SETTINGS.sortDirection,
     ),
     tableColumns: normalizeIssueTableColumns(settings.tableColumns),
+    listFields: normalizeIssueListFields(settings.listFields),
   };
 }

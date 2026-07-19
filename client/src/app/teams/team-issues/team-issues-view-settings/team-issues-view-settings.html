@@ -159,6 +159,52 @@
         </hlm-select>
       </div>
     </div>
+    @if (settings().viewMode === 'list') {
+      <div class="flex flex-col gap-1 pt-3 mt-1 border-t">
+        <span class="text-muted-foreground text-xs font-medium">List fields</span>
+        <div
+          cdkDropList
+          class="flex flex-col"
+          (cdkDropListDropped)="reorderListFields($event)"
+        >
+          @for (field of listFields(); track field.id) {
+            <div
+              cdkDrag
+              class="flex items-center justify-between gap-2 rounded-md bg-popover px-1 py-0.5"
+            >
+              <div class="flex min-w-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="cursor-grab text-muted-foreground"
+                  aria-label="Reorder field"
+                >
+                  <ng-icon
+                    size="1rem"
+                    name="lucideGripVertical"
+                  />
+                </button>
+                <span class="truncate text-sm">{{
+                  listFieldLabel(field.id)
+                }}</span>
+              </div>
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                [attr.aria-label]="field.visible ? 'Hide field' : 'Show field'"
+                (click)="toggleListField(field.id)"
+              >
+                <ng-icon
+                  [name]="field.visible ? 'lucideEye' : 'lucideEyeOff'"
+                />
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
     @if (settings().viewMode === 'table') {
       <div class="flex flex-col gap-1 pt-3 mt-1 border-t">
         <span class="text-muted-foreground text-xs font-medium">Table columns</span>

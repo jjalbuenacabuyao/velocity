@@ -146,10 +146,9 @@
             } @else {
               @for (team of teams(); track team.id) {
                 <hlm-collapsible
-                  #teamRla="routerLinkActive"
-                  routerLinkActive
                   class="group/collapsible"
-                  [expanded]="teamRla.isActive"
+                  [expanded]="isTeamExpanded(team.id)"
+                  (expandedChange)="setTeamExpanded(team.id, $event)"
                 >
                   <li hlmSidebarMenuItem>
                     <!-- The name toggles the collapsible; the first sub-item

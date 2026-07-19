@@ -120,6 +120,27 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'projects',
+            data: { breadcrumb: 'Projects' },
+            children: [
+              {
+                path: '',
+                pathMatch: 'full',
+                loadComponent: () =>
+                  import('./teams/team-projects/team-projects').then(
+                    (m) => m.TeamProjectsPage,
+                  ),
+              },
+              {
+                path: ':projectId',
+                loadComponent: () =>
+                  import('./projects/project-overview/project-overview').then(
+                    (m) => m.ProjectOverview,
+                  ),
+              },
+            ],
+          },
+          {
             path: 'sprint-planning',
             data: { breadcrumb: 'Sprint Planning' },
             loadComponent: () =>

@@ -1,5 +1,6 @@
 <hlm-popover
   align="end"
+  sideOffset="4"
   [state]="popoverState()"
   (stateChanged)="popoverState.set($event); reset()"
 >
@@ -7,8 +8,6 @@
     hlmPopoverTrigger
     hlmBtn
     type="button"
-    variant="outline"
-    size="sm"
   >
     <ng-icon
       hlm

@@ -22,7 +22,7 @@
         'w-full min-w-0': block(),
       }"
       [attr.data-icon-only]="iconOnly()"
-      [hlmTooltip]="`${selectedStatus()?.name}`"
+      [hlmTooltip]="selectedStatus() ? selectedStatus()!.name : 'Set status'"
     >
       <ng-template
         let-value

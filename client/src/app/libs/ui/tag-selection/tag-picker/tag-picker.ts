@@ -5,6 +5,7 @@ import {
   output,
 } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import type { ClassValue } from 'clsx';
 import { Tag } from '../../../types';
 import { colorMapping } from '../../../utils';
@@ -14,7 +15,7 @@ import { colorMapping } from '../../../utils';
 // `selected` set so toggling in any picker updates them together.
 @Component({
   selector: 'vel-tag-picker',
-  imports: [HlmComboboxImports],
+  imports: [HlmComboboxImports, HlmTooltipImports],
   templateUrl: './tag-picker.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -25,6 +26,7 @@ export class TagPicker {
   readonly triggerClass = input<ClassValue>('');
   readonly variant = input<'outline' | 'ghost'>('ghost');
   readonly iconOnly = input(false);
+  readonly tooltip = input<string | null>(null);
 
   readonly valueChange = output<Tag[]>();
   readonly closed = output<void>();

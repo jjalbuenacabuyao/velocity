@@ -40,67 +40,92 @@
         [subIssueCount]="issue().subIssueIds.length"
       />
     }
-    <vel-assignee-selection
-      [iconOnly]="true"
-      [assigneeId]="issue().assigneeId"
-      (memberIdChanged)="
-        update({
-          key: 'assigneeId',
-          value: $event,
-        })
-      "
-    />
-    <div class="hidden items-center gap-0.5 md:flex">
-      <vel-tag-selection
-        variant="chips"
-        [maxChips]="2"
-        [tagIds]="issue().tagIds"
-        (tagIdsChanged)="
-          update({
-            key: 'tagIds',
-            value: $event,
-          })
-        "
-      />
-      <vel-sprint-selection
-        [iconOnly]="true"
-        [teamId]="issue().teamId"
-        [sprintId]="issue().sprintId"
-        (sprintIdChanged)="
-          update({
-            key: 'sprintId',
-            value: $event,
-          })
-        "
-      />
-      <vel-date-selection
-        [label]="'Start'"
-        [iconType]="'calendarPlus'"
-        [iconOnly]="true"
-        [tooltipMessage]="'Start date'"
-        [date]="issue().startDate"
-        [maxDate]="issue().dueDate"
-        (dateChanged)="
-          update({
-            key: 'startDate',
-            value: $event,
-          })
-        "
-      />
-      <vel-date-selection
-        [label]="'Due'"
-        [iconType]="'calendarX'"
-        [iconOnly]="true"
-        [tooltipMessage]="'Due date'"
-        [date]="issue().dueDate"
-        [minDate]="issue().startDate"
-        (dateChanged)="
-          update({
-            key: 'dueDate',
-            value: $event,
-          })
-        "
-      />
-    </div>
+    @for (field of visibleListFields(); track field.id) {
+      @switch (field.id) {
+        @case ('assignee') {
+          <vel-assignee-selection
+            [iconOnly]="true"
+            [assigneeId]="issue().assigneeId"
+            (memberIdChanged)="
+              update({
+                key: 'assigneeId',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('tags') {
+          <vel-tag-selection
+            variant="chips"
+            [maxChips]="2"
+            [tagIds]="issue().tagIds"
+            (tagIdsChanged)="
+              update({
+                key: 'tagIds',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('sprint') {
+          <vel-sprint-selection
+            [iconOnly]="true"
+            [teamId]="issue().teamId"
+            [sprintId]="issue().sprintId"
+            (sprintIdChanged)="
+              update({
+                key: 'sprintId',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('project') {
+          <vel-project-selection
+            [iconOnly]="true"
+            [teamId]="issue().teamId"
+            [projectId]="issue().projectId"
+            (projectIdChanged)="
+              update({
+                key: 'projectId',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('startDate') {
+          <vel-date-selection
+            [label]="'Start'"
+            [iconType]="'calendarPlus'"
+            [iconOnly]="true"
+            [tooltipMessage]="'Set start date'"
+            [date]="issue().startDate"
+            [maxDate]="issue().dueDate"
+            (dateChanged)="
+              update({
+                key: 'startDate',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('dueDate') {
+          <vel-date-selection
+            [label]="'Due'"
+            [iconType]="'calendarX'"
+            [iconOnly]="true"
+            [tooltipMessage]="'Set due date'"
+            [date]="issue().dueDate"
+            [minDate]="issue().startDate"
+            (dateChanged)="
+              update({
+                key: 'dueDate',
+                value: $event,
+              })
+            "
+          />
+        }
+      }
+    }
   </div>
 </vel-issue-context-menu>

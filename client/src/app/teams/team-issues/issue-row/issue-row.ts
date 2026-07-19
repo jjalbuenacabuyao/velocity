@@ -5,6 +5,7 @@ import { StatusSelection } from '../../../libs/ui/status-selection/status-select
 import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
 import { SprintSelection } from '../../../libs/ui/sprint-selection/sprint-selection';
+import { ProjectSelection } from '../../../libs/ui/project-selection/project-selection';
 import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
 import { SubIssueSelection } from '../../../libs/ui/sub-issue-selection/sub-issue-selection';
 import { IssueMutation } from '../../../libs/mutations';
@@ -12,6 +13,10 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
+import {
+  DEFAULT_ISSUE_LIST_FIELDS,
+  IssueListFieldConfig,
+} from '../team-issues-view-settings/issue-view-settings';
 
 type IssueUpdate<
   K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
@@ -28,6 +33,7 @@ type IssueUpdate<
     AssigneeSelection,
     TagSelection,
     SprintSelection,
+    ProjectSelection,
     DateSelection,
     SubIssueSelection,
     IssueContextMenu,
@@ -40,6 +46,13 @@ export class IssueRow {
   private issueMutationService = inject(IssueMutation);
 
   readonly issue = input.required<Issue>();
+  readonly listFields = input<IssueListFieldConfig[]>(
+    DEFAULT_ISSUE_LIST_FIELDS,
+  );
+
+  protected readonly visibleListFields = computed(() =>
+    this.listFields().filter((field) => field.visible),
+  );
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

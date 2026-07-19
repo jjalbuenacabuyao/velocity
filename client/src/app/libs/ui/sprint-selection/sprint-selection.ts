@@ -14,6 +14,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { lucideCircleDashed, lucideOrbit } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { Sprint } from '../../types';
@@ -22,7 +23,13 @@ import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-sprint-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
+  imports: [
+    HlmComboboxImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    HlmTooltipImports,
+    NgIcon,
+  ],
   templateUrl: './sprint-selection.html',
   styleUrl: './sprint-selection.css',
 })

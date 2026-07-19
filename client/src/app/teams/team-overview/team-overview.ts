@@ -11,8 +11,7 @@ import {
 } from '@tanstack/angular-query-experimental';
 import { params, title } from '@signality/core';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { IssueQuery, TeamQuery } from '../../libs/queries';
-import { injectIssueRealtime } from '../../libs/realtime';
+import { TeamQuery } from '../../libs/queries';
 import { TeamMutation } from '../../libs/mutations';
 import { injectTeamPermissions } from '../../libs/permissions/team-permission';
 import { TeamMember, TeamRole } from '../../libs/types';
@@ -40,10 +39,7 @@ import { TeamDescriptionInput } from './team-description-input/team-description-
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamOverview {
-  // Reads the issue cache for per-member assigned-issue counts.
-  private readonly realtimeIssues = injectIssueRealtime();
   private readonly teamQueryService = inject(TeamQuery);
-  private readonly issueQueryService = inject(IssueQuery);
   private readonly teamMutationService = inject(TeamMutation);
 
   private readonly permissions = injectTeamPermissions();
@@ -105,14 +101,6 @@ export class TeamOverview {
     this.teamMutation.mutate({ description });
   }
 
-  private readonly issuesQuery = injectQuery(() => ({
-    ...this.issueQueryService.getTeamIssues(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.enabled(),
-  }));
-
   protected readonly isPending = computed(() => this.teamQuery.isPending());
 
   private readonly pageTitle = title();
@@ -149,20 +137,4 @@ export class TeamOverview {
       }))
       .filter((group) => group.members.length > 0);
   });
-
-  private readonly assignedCounts = computed(() => {
-    const counts = new Map<string, number>();
-
-    for (const issue of this.issuesQuery.data() ?? []) {
-      if (!issue.assigneeId) continue;
-
-      counts.set(issue.assigneeId, (counts.get(issue.assigneeId) ?? 0) + 1);
-    }
-
-    return counts;
-  });
-
-  protected assignedCount(memberId: string) {
-    return this.assignedCounts().get(memberId) ?? 0;
-  }
 }

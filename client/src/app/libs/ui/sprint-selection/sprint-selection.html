@@ -15,12 +15,16 @@
       buttonId="sprint"
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
-        'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border':
+          iconOnly() && !selectedSprint(),
+        'h-6 gap-1 px-2.5 text-xs border-0 shadow-none':
+          iconOnly() && selectedSprint(),
         'border-0 shadow-none': plain(),
         'w-full min-w-0': block(),
       }"
-      [attr.data-icon-only]="iconOnly()"
+      [attr.data-icon-only]="iconOnly() && !selectedSprint()"
       [hideIcon]="true"
+      [hlmTooltip]="selectedSprint() ? selectedSprint()!.title : 'Set sprint'"
     >
       <hlm-combobox-placeholder>
         <ng-icon
@@ -40,7 +44,7 @@
             class="text-muted-foreground"
             [svg]="sprintIcon"
           />
-          @if (!iconOnly()) {
+          @if (!iconOnly() || selectedSprint()) {
             <span class="truncate text-xs">{{ value.title }}</span>
           }
         </div>

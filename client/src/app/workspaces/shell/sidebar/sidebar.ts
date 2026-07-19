@@ -2,8 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
+  signal,
+  untracked,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -107,8 +110,36 @@ export class Sidebar {
   }));
   readonly me = this.meQuery.data;
 
-  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId?: string;
+  }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  private readonly activeTeamId = computed(() => this.routeParams().teamId);
+
+  // Per-team collapsible open state, controlled by the user. A team absent from
+  // the map defaults to "open when it is the active team". Navigating into a
+  // team latches it open (see `latchActiveTeam`) so switching pages never
+  // collapses an already-open team — only the trigger closes it.
+  private readonly expandedTeams = signal<Record<string, boolean>>({});
+
+  private readonly latchActiveTeam = effect(() => {
+    const teamId = this.activeTeamId();
+    if (!teamId) return;
+
+    untracked(() => {
+      if (this.expandedTeams()[teamId]) return;
+      this.expandedTeams.update((state) => ({ ...state, [teamId]: true }));
+    });
+  });
+
+  protected isTeamExpanded(teamId: string): boolean {
+    return this.expandedTeams()[teamId] ?? this.activeTeamId() === teamId;
+  }
+
+  protected setTeamExpanded(teamId: string, expanded: boolean): void {
+    this.expandedTeams.update((state) => ({ ...state, [teamId]: expanded }));
+  }
 
   readonly membersQuery = injectQuery(() => ({
     ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),
@@ -165,6 +196,11 @@ export class Sidebar {
       label: 'Sprints',
       path: 'sprints',
       icon: lucideOrbit,
+    },
+    {
+      label: 'Projects',
+      path: 'projects',
+      icon: lucideBox,
     },
     {
       label: 'Sprint Planning',

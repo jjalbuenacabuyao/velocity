@@ -66,6 +66,9 @@ export class TagSelection implements FormValueControl<string[]> {
 
     return selected.map((t) => t.name).join(', ');
   });
+  readonly tagsTooltip = computed(() =>
+    this.selectedTags().length > 0 ? this.selectedTagNames() : 'Set tags',
+  );
 
   // chips variant: which chips to render, and how many are hidden behind `+N`.
   readonly chipTags = computed(() => {

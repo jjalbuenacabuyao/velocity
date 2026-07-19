@@ -14,6 +14,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { lucideBox, lucideCircleDashed } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { Project } from '../../types';
@@ -22,7 +23,13 @@ import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-project-selection',
-  imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
+  imports: [
+    HlmComboboxImports,
+    HlmButtonImports,
+    HlmFieldImports,
+    HlmTooltipImports,
+    NgIcon,
+  ],
   templateUrl: './project-selection.html',
   styleUrl: './project-selection.css',
 })
@@ -30,6 +37,7 @@ export class ProjectSelection implements FormValueControl<string | null> {
   readonly projectId = input<string | null>(null);
   readonly teamId = input<string | null>(null);
   readonly plain = input(false);
+  readonly iconOnly = input(false);
   readonly block = input(false);
 
   private projectQueryService = inject(ProjectQuery);

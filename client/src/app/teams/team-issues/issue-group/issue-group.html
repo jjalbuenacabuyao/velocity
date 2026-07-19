@@ -126,6 +126,7 @@
                           class="min-w-0"
                           [cdkDragData]="issue"
                           [issue]="issue"
+                          [listFields]="settings().listFields"
                         />
                       } @empty {
                         <p class="text-muted-foreground pl-3">No issues yet.</p>
@@ -168,6 +169,7 @@
                   class="min-w-0"
                   [cdkDragData]="issue"
                   [issue]="issue"
+                  [listFields]="settings().listFields"
                 />
               } @empty {
                 <p class="text-muted-foreground pl-3">

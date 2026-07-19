@@ -9,6 +9,8 @@
     [hideIcon]="true"
     [class]="triggerClass()"
     [attr.data-icon-only]="iconOnly()"
+    [hlmTooltip]="tooltip() ?? ''"
+    [tooltipDisabled]="!tooltip()"
   >
     <ng-content />
   </hlm-combobox-trigger>
