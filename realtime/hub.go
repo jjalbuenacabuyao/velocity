@@ -18,11 +18,25 @@ import (
 	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
+// CORS does not cover the WebSocket upgrade, so the origin is checked here
+// against the same TRUSTED_ORIGINS list used by the HTTP CORS middleware. A
+// same-origin connection (no Origin header, e.g. non-browser clients) is
+// allowed; a browser cross-origin request must match an allowed origin.
 var Upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
-		return true
+		origin := r.Header.Get("Origin")
+		if origin == "" {
+			return true
+		}
+		for _, allowed := range utils.GetTrustedOrigins() {
+			if allowed == origin {
+				return true
+			}
+		}
+		return false
 	},
 }
 

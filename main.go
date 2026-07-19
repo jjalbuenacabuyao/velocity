@@ -4,7 +4,9 @@ import (
 	"log"
 	"os"
 	"strings"
+	"time"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/jjalbuenacabuyao/velocity/api"
 	"github.com/jjalbuenacabuyao/velocity/database"
@@ -15,12 +17,12 @@ import (
 )
 
 func main() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatalf("error loading .env file: %v", err)
-	}
+	// Load .env if present. In hosted environments (e.g. Render) env vars are
+	// injected into the process directly and no .env file exists, so a missing
+	// file is not an error.
+	_ = godotenv.Load()
 
-	err = database.InitDB()
+	err := database.InitDB()
 	if err != nil {
 		log.Fatalf("Failed to connect to database: %v", err)
 	}
@@ -39,6 +41,16 @@ func main() {
 	// rate limit buckets. Trust the proxy's address here if one is ever added.
 	r.SetTrustedProxies(nil)
 
+	// The browser client is served from a different origin (see TRUSTED_ORIGINS),
+	// so allow those origins to make credentialed cross-origin API calls.
+	r.Use(cors.New(cors.Config{
+		AllowOrigins:     utils.GetTrustedOrigins(),
+		AllowMethods:     []string{"GET", "POST", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders:     []string{"Authorization", "Content-Type"},
+		AllowCredentials: true,
+		MaxAge:           12 * time.Hour,
+	}))
+
 	rps := utils.GetEnvFloat("RATE_LIMIT_RPS", 10)
 	burst := utils.GetEnvInt("RATE_LIMIT_BURST", 20)
 
@@ -50,7 +62,13 @@ func main() {
 	private.Use(middleware.SupabaseAuth(jwksURL), middleware.RateLimit(rps, burst, middleware.RateLimitKeyByUserOrIP))
 	registerPrivateRoutes(private)
 
-	r.Run(":5101")
+	// Render (and most PaaS) assign the web port via PORT and expect the app to
+	// bind to it; fall back to 5101 for local dev.
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "5101"
+	}
+	r.Run("0.0.0.0:" + port)
 }
 
 func registerPublicRoutes(rg *gin.RouterGroup) {

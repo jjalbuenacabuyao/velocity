@@ -1,0 +1,49 @@
+# Render Blueprint for the Velocity backend + managed Postgres.
+# From the repo root, point Render at this file (rootDir is set to Velocity.Server).
+# Secrets (sync: false) are entered once in the Render dashboard, not committed here.
+services:
+  - type: web
+    name: velocity-server
+    runtime: go
+    rootDir: Velocity.Server
+    plan: free
+    buildCommand: go build -o app .
+    startCommand: ./app
+    envVars:
+      # Render injects PORT automatically; the app binds to it.
+      # --- Postgres (wired from the managed database below) ---
+      - key: HOST
+        fromDatabase:
+          name: velocity-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: velocity-db
+          property: port
+      - key: DB_USER
+        fromDatabase:
+          name: velocity-db
+          property: user
+      - key: PASSWORD
+        fromDatabase:
+          name: velocity-db
+          property: password
+      - key: DBNAME
+        fromDatabase:
+          name: velocity-db
+          property: database
+      - key: SSLMODE
+        value: require
+      - key: TIMEZONE
+        value: UTC
+      # --- Secrets: set in the Render dashboard ---
+      - key: SUPABASE_URL
+        sync: false
+      - key: TRUSTED_ORIGINS
+        sync: false
+
+databases:
+  - name: velocity-db
+    plan: free
+    databaseName: velocity
+    user: velocity

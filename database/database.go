@@ -34,7 +34,7 @@ func loadDsn() (string, error) {
   USER := os.Getenv("DB_USER")
   PASSWORD := os.Getenv("PASSWORD")
   DBNAME := os.Getenv("DBNAME")
-  PORT := os.Getenv("PORT")
+  PORT := os.Getenv("DB_PORT")
   SSLMODE := os.Getenv("SSLMODE")
   TIMEZONE := os.Getenv("TIMEZONE")
 
