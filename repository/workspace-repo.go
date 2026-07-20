@@ -97,3 +97,48 @@ func DeleteWorkspace(ctx context.Context, workspaceID uuid.UUID) error {
 		return nil
 	})
 }
+
+// HardPurgeWorkspaceTx permanently removes a workspace and everything beneath it
+// inside an existing transaction. Unlike DeleteWorkspace (a soft delete that
+// leaves rows in place), this physically deletes rows, so it must also clear the
+// many2many join tables (team_user, and issue_tag/issue_blocker via
+// HardDeleteIssuesTx) whose foreign keys would otherwise block the delete. Used
+// when a user hard-deletes their account and the workspaces they own must go with
+// it.
+func HardPurgeWorkspaceTx(tx *gorm.DB, workspaceID uuid.UUID) error {
+	u := tx.Unscoped()
+
+	if err := HardDeleteIssuesTx(tx, "workspace_id = ?", workspaceID); err != nil {
+		return err
+	}
+
+	// Detach members from this workspace's teams before the teams are removed.
+	if err := tx.Exec(
+		"DELETE FROM team_user WHERE team_id IN (SELECT id FROM teams WHERE workspace_id = ?)",
+		workspaceID,
+	).Error; err != nil {
+		return err
+	}
+
+	children := []any{
+		&models.Team{},
+		&models.Status{},
+		&models.SprintStatus{},
+		&models.PriorityLevel{},
+		&models.Tag{},
+		&models.Project{},
+		&models.Sprint{},
+		&models.View{},
+	}
+	for _, child := range children {
+		if err := u.Where("workspace_id = ?", workspaceID).Delete(child).Error; err != nil {
+			return err
+		}
+	}
+
+	if err := tx.Exec("DELETE FROM workspace_user WHERE workspace_id = ?", workspaceID).Error; err != nil {
+		return err
+	}
+
+	return u.Where("id = ?", workspaceID).Delete(&models.Workspace{}).Error
+}

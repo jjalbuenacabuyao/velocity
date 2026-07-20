@@ -101,6 +101,37 @@ func CreateTeam(ctx context.Context, t models.Team) (models.Team, error) {
 	return t, nil
 }
 
+func DeleteTeam(ctx context.Context, teamID uuid.UUID) error {
+	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		children := []any{
+			&models.Issue{},
+			&models.Project{},
+			&models.Sprint{},
+			&models.View{},
+		}
+
+		for _, child := range children {
+			if err := tx.Where("team_id = ?", teamID).Delete(child).Error; err != nil {
+				return err
+			}
+		}
+
+		if err := tx.Exec("DELETE FROM team_user WHERE team_id = ?", teamID).Error; err != nil {
+			return err
+		}
+
+		result := tx.Where("id = ?", teamID).Delete(&models.Team{})
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+
+		return nil
+	})
+}
+
 func UpdateTeam(ctx context.Context, teamID uuid.UUID, updates map[string]any) (models.Team, error) {
 	result := database.DB.
 		WithContext(ctx).

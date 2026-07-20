@@ -273,3 +273,28 @@ func UpdateTeam(c *gin.Context) {
 
 	c.JSON(http.StatusOK, team)
 }
+
+func DeleteTeam(c *gin.Context) {
+	w, err := helpers.WorkspaceFromContext(c)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	t, err := helpers.ValidateTeamExist(c.Request.Context(), c.Param("teamId"))
+	if err != nil || t.WorkspaceID != w.ID {
+		c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
+		return
+	}
+
+	if err := repo.DeleteTeam(c.Request.Context(), t.ID); err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			c.JSON(http.StatusNotFound, gin.H{"error": "Team not found"})
+			return
+		}
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	c.Status(http.StatusNoContent)
+}

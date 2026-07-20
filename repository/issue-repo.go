@@ -217,6 +217,38 @@ func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode s
 	return fmt.Sprintf("%s-%d", teamCode, maxSequence+1), nil
 }
 
+// HardDeleteIssuesTx permanently removes the issues matching cond (plus their
+// many2many join rows) inside an existing transaction. It exists for account
+// deletion: unlike DeleteIssue, this is a real row removal (Unscoped), so the
+// issue_tag/issue_blocker join rows — whose foreign keys default to ON DELETE
+// RESTRICT — must be cleared first or the issue delete fails. Rows that cascade
+// on the issue (comments, activities, subscribers, notifications) are handled by
+// their ON DELETE CASCADE constraints.
+func HardDeleteIssuesTx(tx *gorm.DB, cond string, args ...any) error {
+	var issueIDs []uuid.UUID
+	if err := tx.Unscoped().
+		Model(&models.Issue{}).
+		Where(cond, args...).
+		Pluck("id", &issueIDs).Error; err != nil {
+		return err
+	}
+	if len(issueIDs) == 0 {
+		return nil
+	}
+
+	if err := tx.Exec("DELETE FROM issue_tag WHERE issue_id IN ?", issueIDs).Error; err != nil {
+		return err
+	}
+	if err := tx.Exec(
+		"DELETE FROM issue_blocker WHERE issue_id IN ? OR blocked_by_issue_id IN ?",
+		issueIDs, issueIDs,
+	).Error; err != nil {
+		return err
+	}
+
+	return tx.Unscoped().Where("id IN ?", issueIDs).Delete(&models.Issue{}).Error
+}
+
 func CreateIssue(ctx context.Context, i models.Issue) (models.Issue, []models.Issue, error) {
 	var updatedAncestors []models.Issue
 	err := database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {

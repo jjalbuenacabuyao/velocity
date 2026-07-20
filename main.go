@@ -84,6 +84,7 @@ func registerPrivateRoutes(rg *gin.RouterGroup) {
 func registerMeRoutes(rg *gin.RouterGroup) {
 	rg.GET("", api.GetCurrentUser)
 	rg.PATCH("", api.UpdateCurrentUser)
+	rg.DELETE("", api.DeleteCurrentUser)
 	rg.GET("/workspaces", api.GetCurrentUserWorkspaces)
 	rg.GET("/teams", api.GetTeamsByWorkspaceAndUserID)
 	rg.GET("/team-roles", api.GetMyTeamRoles)
@@ -116,6 +117,7 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	team.PATCH("/members/:userId/role", middleware.TeamManager(), api.SetTeamMemberRole)
 	team.DELETE("/members/:userId", middleware.TeamManager(), api.RemoveTeamMember)
 	team.PATCH("", middleware.TeamManager(), api.UpdateTeam)
+	team.DELETE("", middleware.WorkspaceAdmin(), api.DeleteTeam)
 
 	team.GET("/issues", api.GetIssuesByTeamID)
 	team.GET("/projects", api.GetProjectsByTeamID)
