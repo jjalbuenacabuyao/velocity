@@ -41,6 +41,12 @@ export class TeamRepo {
     );
   }
 
+  deleteTeam(workspaceId: string, teamId: string) {
+    return lastValueFrom(
+      this.http.delete(`/api/workspaces/${workspaceId}/teams/${teamId}`),
+    );
+  }
+
   getTeamMembers(workspaceId: string, teamId: string) {
     return lastValueFrom(
       this.http.get<TeamMember[]>(
@@ -49,7 +55,11 @@ export class TeamRepo {
     );
   }
 
-  addTeamMember(workspaceId: string, teamId: string, req: AddTeamMemberRequest) {
+  addTeamMember(
+    workspaceId: string,
+    teamId: string,
+    req: AddTeamMemberRequest,
+  ) {
     return lastValueFrom(
       this.http.post<TeamMember>(
         `/api/workspaces/${workspaceId}/teams/${teamId}/members`,

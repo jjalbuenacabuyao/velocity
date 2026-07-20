@@ -17,6 +17,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { toast } from '@spartan-ng/brain/sonner';
 import { supabase } from '../libs/auth';
 
 @Component({
@@ -79,6 +80,9 @@ export class Login {
 
     if (error) {
       this.isSubmitting.set(false);
+      // Deliberately generic: never reveal whether the email exists or which
+      // credential was wrong.
+      toast.error('Email or password was incorrect');
       return;
     }
 

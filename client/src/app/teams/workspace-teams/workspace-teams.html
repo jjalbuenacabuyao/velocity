@@ -44,6 +44,14 @@
             Code
           </th>
           <th hlmTableHead>Description</th>
+          @if (isAdmin()) {
+            <th
+              hlmTableHead
+              class="w-16 text-right"
+            >
+              <span class="sr-only">Actions</span>
+            </th>
+          }
         </tr>
       </thead>
 
@@ -63,6 +71,11 @@
               <td hlmTableCell>
                 <hlm-skeleton class="h-4 w-56" />
               </td>
+              @if (isAdmin()) {
+                <td hlmTableCell>
+                  <hlm-skeleton class="ml-auto h-4 w-8" />
+                </td>
+              }
             </tr>
           }
         } @else {
@@ -89,10 +102,22 @@
                   {{ team.description | plainText }}
                 </span>
               </td>
+              @if (isAdmin()) {
+                <td
+                  hlmTableCell
+                  class="text-right"
+                  (click)="$event.stopPropagation()"
+                >
+                  <vel-delete-team-alert-dialog
+                    [teamId]="team.id"
+                    [teamName]="team.name"
+                  />
+                </td>
+              }
             </tr>
           } @empty {
             <tr hlmTableRow>
-              <td colspan="3">
+              <td [attr.colspan]="isAdmin() ? 4 : 3">
                 <vel-empty-state
                   title="No teams found"
                   [description]="emptyDescription()"

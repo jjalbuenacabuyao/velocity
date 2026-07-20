@@ -19,15 +19,11 @@
       step="1"
       inputmode="numeric"
       aria-label="Done percentage"
+      class="text-xs!"
       [value]="draft()"
       (input)="updateDraft($event)"
       (blur)="commit()"
       (keydown.enter)="commitAndBlur($event)"
     />
-    <span
-      hlmInputGroupAddon
-      align="inline-end"
-      >%</span
-    >
   </div>
 }

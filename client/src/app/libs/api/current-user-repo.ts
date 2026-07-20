@@ -21,6 +21,10 @@ export class CurrentUserRepo {
     return lastValueFrom(this.http.patch<User>('/api/me', req));
   }
 
+  deleteMe() {
+    return lastValueFrom(this.http.delete<void>('/api/me'));
+  }
+
   getMyWorkspaces() {
     return lastValueFrom(this.http.get<Workspace[]>('/api/me/workspaces'));
   }

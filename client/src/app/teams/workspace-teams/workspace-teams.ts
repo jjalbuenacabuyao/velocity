@@ -20,6 +20,7 @@ import { CurrentUserQuery, TeamQuery, UserQuery } from '../../libs/queries';
 import { EmptyState } from '../../libs/ui/empty-state/empty-state';
 import { PlainTextPipe } from '../../libs/pipes';
 import { NewTeamDialog } from '../../workspaces/new-team-dialog/new-team-dialog';
+import { DeleteTeamAlertDialog } from './delete-team-alert-dialog/delete-team-alert-dialog';
 import { Team } from '../../libs/types';
 
 @Component({
@@ -34,6 +35,7 @@ import { Team } from '../../libs/types';
     NgIcon,
     EmptyState,
     NewTeamDialog,
+    DeleteTeamAlertDialog,
     PlainTextPipe,
   ],
   templateUrl: './workspace-teams.html',

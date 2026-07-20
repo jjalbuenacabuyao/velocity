@@ -18,6 +18,7 @@ export class TeamMutation {
   readonly keys = {
     create: ['team', 'create'],
     update: ['team', 'update'],
+    delete: ['team', 'delete'],
   };
 
   create(workspaceId: string) {
@@ -71,8 +72,9 @@ export class TeamMutation {
           );
         }
 
-        this.queryClient.setQueryData<Team>(teamKey, (team) =>
-          team && { ...team, ...req },
+        this.queryClient.setQueryData<Team>(
+          teamKey,
+          (team) => team && { ...team, ...req },
         );
 
         return previous;
@@ -107,6 +109,51 @@ export class TeamMutation {
           this.queryClient.invalidateQueries({
             queryKey: this.teamQuery.keys.team(teamId),
           });
+        }
+      },
+    });
+  }
+
+  delete(workspaceId: string) {
+    return mutationOptions({
+      mutationKey: this.keys.delete,
+      mutationFn: (teamId: string) =>
+        this.teamRepo.deleteTeam(workspaceId, teamId),
+      onMutate: async (teamId: string) => {
+        const listKeys = this.teamListKeys(workspaceId);
+
+        await Promise.all(
+          listKeys.map((queryKey) =>
+            this.queryClient.cancelQueries({ queryKey }),
+          ),
+        );
+
+        // Snapshot every list so a failed delete rolls back to exactly what
+        // was cached before.
+        const previous = listKeys.map(
+          (queryKey) =>
+            [
+              queryKey,
+              this.queryClient.getQueryData<Team[]>(queryKey),
+            ] as const,
+        );
+
+        for (const [queryKey] of previous) {
+          this.queryClient.setQueryData<Team[]>(queryKey, (teams) =>
+            teams?.filter((team) => team.id !== teamId),
+          );
+        }
+
+        return previous;
+      },
+      onError: (_error, _teamId, previous) => {
+        for (const [queryKey, data] of previous ?? []) {
+          this.queryClient.setQueryData(queryKey, data);
+        }
+      },
+      onSettled: () => {
+        for (const queryKey of this.teamListKeys(workspaceId)) {
+          this.queryClient.invalidateQueries({ queryKey });
         }
       },
     });

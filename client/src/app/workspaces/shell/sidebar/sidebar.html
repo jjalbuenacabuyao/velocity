@@ -283,6 +283,17 @@
               Log out
             </button>
           </hlm-dropdown-menu-group>
+          <hlm-dropdown-menu-separator />
+          <hlm-dropdown-menu-group>
+            <button
+              hlmDropdownMenuItem
+              variant="destructive"
+              type="button"
+              (triggered)="deleteAccountDialog.open()"
+            >
+              Delete account...
+            </button>
+          </hlm-dropdown-menu-group>
         </hlm-dropdown-menu>
       </ng-template>
     </hlm-sidebar-footer>
@@ -292,3 +303,4 @@
 
 <vel-new-team-dialog #newTeamDialog />
 <vel-change-thumbnail-dialog #changeThumbnailDialog />
+<vel-delete-account-alert-dialog #deleteAccountDialog />

@@ -11,6 +11,7 @@ import { ProjectSelection } from '../../../libs/ui/project-selection/project-sel
 import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
 import { StoryPointsSelection } from '../../../libs/ui/story-points-selection/story-points-selection';
 import { DonePercentageInput } from '../../../libs/ui/done-percentage-input/done-percentage-input';
+import { DeleteIssueAlertDialog } from '../delete-issue-alert-dialog/delete-issue-alert-dialog';
 
 @Component({
   selector: 'vel-issue-properties',
@@ -23,6 +24,7 @@ import { DonePercentageInput } from '../../../libs/ui/done-percentage-input/done
     TagSelection,
     StoryPointsSelection,
     DonePercentageInput,
+    DeleteIssueAlertDialog,
   ],
   templateUrl: './issue-properties.html',
   styleUrl: './issue-properties.css',

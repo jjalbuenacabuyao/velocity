@@ -20,6 +20,13 @@ export class UserMutation {
     });
   }
 
+  deleteAccount() {
+    return mutationOptions({
+      mutationKey: ['user', 'deleteAccount'],
+      mutationFn: () => this.currentUserRepo.deleteMe(),
+    });
+  }
+
   updateThumbnail() {
     return mutationOptions({
       mutationKey: ['user', 'updateThumbnail'],

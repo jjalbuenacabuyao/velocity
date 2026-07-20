@@ -1,0 +1,46 @@
+<hlm-alert-dialog>
+  <button
+    hlmBtn
+    hlmAlertDialogTrigger
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="text-muted-foreground"
+    hlmTooltip="Delete team"
+    [disabled]="disabled()"
+    (click)="$event.stopPropagation()"
+  >
+    <ng-icon name="lucideTrash" />
+    <span class="sr-only">Delete team</span>
+  </button>
+
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-96!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Delete {{ teamName() }}?</h2>
+      <p hlmAlertDialogDescription>
+        This action cannot be undone. The team's issues, projects, sprints, and
+        team views will be deleted, and its members will be removed from the
+        team.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="deleteTeam(); ctx.close()"
+      >
+        Delete
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

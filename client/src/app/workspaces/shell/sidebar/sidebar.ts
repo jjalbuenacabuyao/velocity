@@ -28,7 +28,7 @@ import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
 import { CurrentUserQuery, UserQuery } from '../../../libs/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { Team, Workspace } from '../../../libs/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -38,6 +38,7 @@ import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { params } from '@signality/core';
 import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
+import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
 import { supabase } from '../../../libs/auth';
 
 @Component({
@@ -56,6 +57,7 @@ import { supabase } from '../../../libs/auth';
     RouterLinkActive,
     UserAvatar,
     ChangeThumbnailDialog,
+    DeleteAccountAlertDialog,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
@@ -74,6 +76,7 @@ export class Sidebar {
   private currentUserQuery = inject(CurrentUserQuery);
   private userQuery = inject(UserQuery);
   private router = inject(Router);
+  private queryClient = inject(QueryClient);
 
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
@@ -228,6 +231,9 @@ export class Sidebar {
 
   async logout() {
     await supabase.auth.signOut();
+    // Drop every cached query so the next account that signs in cannot inherit
+    // this user's cached identity/workspaces.
+    this.queryClient.clear();
     await this.router.navigate(['/login']);
   }
 }
