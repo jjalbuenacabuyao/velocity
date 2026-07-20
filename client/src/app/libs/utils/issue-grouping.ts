@@ -1,4 +1,3 @@
-import { DateTime } from 'luxon';
 import {
   Issue,
   PriorityLevel,
@@ -11,6 +10,7 @@ import {
 } from '../types';
 import { IssueGroupingOptionValue } from '../../teams/team-issues/team-issues-view-settings/issue-view-settings';
 import { compareOrder } from './order-generation';
+import { DATE_BUCKETS, dateBucketKey } from './issue-date-filter';
 
 export type IssueGroupNode = {
   id: string;
@@ -308,32 +308,10 @@ function getTagOptions(issues: Issue[], tags: Tag[]): GroupOption[] {
   return options;
 }
 
-const DATE_BUCKETS: { id: string; label: string }[] = [
-  { id: 'date:overdue', label: 'Overdue' },
-  { id: 'date:today', label: 'Today' },
-  { id: 'date:week', label: 'This week' },
-  { id: 'date:later', label: 'Later' },
-  { id: 'date:none', label: 'No date' },
-];
-
 function getDateOptions(): GroupOption[] {
   return DATE_BUCKETS.map((bucket) => ({
     ...EMPTY_DEFAULTS,
     id: bucket.id,
     label: bucket.label,
   }));
-}
-
-function dateBucketKey(iso: string | null): string {
-  if (!iso) return 'date:none';
-
-  const date = DateTime.fromISO(iso).startOf('day');
-  if (!date.isValid) return 'date:none';
-
-  const today = DateTime.now().startOf('day');
-  if (date < today) return 'date:overdue';
-  if (date.equals(today)) return 'date:today';
-  if (date <= today.endOf('week')) return 'date:week';
-
-  return 'date:later';
 }

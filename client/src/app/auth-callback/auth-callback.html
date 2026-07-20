@@ -1,0 +1,45 @@
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+  <div class="w-full max-w-sm">
+    <hlm-card>
+      @if (failed()) {
+        <hlm-card-header>
+          <h3 hlmCardTitle>Confirmation failed</h3>
+          <p hlmCardDescription>
+            This confirmation link is invalid or has expired. Try signing in, or
+            sign up again to get a new link.
+          </p>
+        </hlm-card-header>
+        <div hlmCardContent>
+          <div class="flex flex-col gap-3">
+            <a
+              hlmBtn
+              routerLink="/login"
+            >
+              Back to sign in
+            </a>
+            <a
+              hlmBtn
+              variant="outline"
+              routerLink="/signup"
+            >
+              Create a new account
+            </a>
+          </div>
+        </div>
+      } @else {
+        <div
+          hlmCardContent
+          class="flex flex-col items-center gap-4 py-10 text-center"
+        >
+          <span
+            class="border-muted-foreground/30 border-t-foreground inline-block h-8 w-8 animate-spin rounded-full border-2"
+            aria-hidden="true"
+          ></span>
+          <p class="text-muted-foreground text-sm">
+            Confirming your email&hellip;
+          </p>
+        </div>
+      }
+    </hlm-card>
+  </div>
+</div>

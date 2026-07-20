@@ -48,4 +48,18 @@
       }
     }
   </div>
+  @if (supportsRange()) {
+    <div class="border-t p-2">
+      <p class="text-muted-foreground mb-1 px-1 text-xs font-medium">
+        Custom range
+      </p>
+      <hlm-date-range-picker
+        class="w-full"
+        [date]="rangeDate()"
+        (dateChange)="applyRange($event)"
+      >
+        Pick a range
+      </hlm-date-range-picker>
+    </div>
+  }
 </div>

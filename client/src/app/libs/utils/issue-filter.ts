@@ -5,6 +5,9 @@ import {
   lucideCircleUser,
   lucideSignalHigh,
   lucideTag,
+  lucideCalendarArrowUp,
+  lucideCalendarClock,
+  lucideCalendarRange,
 } from '@ng-icons/lucide';
 import {
   Issue,
@@ -14,6 +17,7 @@ import {
   ISSUE_FILTER_FIELDS,
   NO_VALUE_FILTER_ID,
 } from '../types';
+import { matchesDateValue, matchesQuarterValue } from './issue-date-filter';
 
 export type IssueFilterFieldMeta = {
   label: string;
@@ -54,6 +58,21 @@ export const issueFilterFieldMeta: Record<
     label: 'Sprint',
     pluralLabel: 'sprints',
     icon: lucideIterationCw,
+  },
+  startDate: {
+    label: 'Start date',
+    pluralLabel: 'start dates',
+    icon: lucideCalendarArrowUp,
+  },
+  dueDate: {
+    label: 'Due date',
+    pluralLabel: 'due dates',
+    icon: lucideCalendarClock,
+  },
+  quarter: {
+    label: 'Quarter',
+    pluralLabel: 'quarters',
+    icon: lucideCalendarRange,
   },
 };
 
@@ -197,6 +216,18 @@ export function filterIssues(
           return values.has(issue.sprintId ?? NO_VALUE_FILTER_ID);
         case 'tag':
           return issue.tagIds.some((tagId) => values.has(tagId));
+        case 'startDate':
+          return filter.values.some((value) =>
+            matchesDateValue(issue.startDate, value),
+          );
+        case 'dueDate':
+          return filter.values.some((value) =>
+            matchesDateValue(issue.dueDate, value),
+          );
+        case 'quarter':
+          return filter.values.some((value) =>
+            matchesQuarterValue(issue.dueDate, value),
+          );
       }
     };
 

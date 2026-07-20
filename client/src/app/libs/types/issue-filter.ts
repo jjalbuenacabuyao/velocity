@@ -5,6 +5,9 @@ export const ISSUE_FILTER_FIELDS = [
   'tag',
   'project',
   'sprint',
+  'startDate',
+  'dueDate',
+  'quarter',
 ] as const;
 
 export type IssueFilterField = (typeof ISSUE_FILTER_FIELDS)[number];
@@ -26,3 +29,7 @@ export type IssueFilter = {
 };
 
 export const NO_VALUE_FILTER_ID = 'none';
+
+export const DATE_BUCKET_VALUE_PREFIX = 'date:';
+export const RANGE_VALUE_PREFIX = 'range:';
+export const QUARTER_VALUE_PREFIX = 'quarter:';

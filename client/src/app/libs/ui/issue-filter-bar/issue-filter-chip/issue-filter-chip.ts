@@ -9,8 +9,8 @@ import {
 import { NgIcon } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { IssueFilter } from '../../../types';
-import { issueFilterFieldMeta } from '../../../utils';
+import { IssueFilter, RANGE_VALUE_PREFIX } from '../../../types';
+import { issueFilterFieldMeta, parseRangeToken } from '../../../utils';
 import { injectIssueFilterOptions } from '../issue-filter-options';
 import { IssueFilterValueSelect } from '../issue-filter-value-select/issue-filter-value-select';
 
@@ -45,9 +45,17 @@ export class IssueFilterChip {
       return `${values.length} ${this.meta().pluralLabel}`;
     }
 
+    const value = values[0];
+    if (value.startsWith(RANGE_VALUE_PREFIX)) {
+      const range = parseRangeToken(value);
+      return range
+        ? `${range.from.toFormat('LLL d')} – ${range.to.toFormat('LLL d')}`
+        : '…';
+    }
+
     const option = this.filterOptions
       .options()
-      .find((candidate) => candidate.id === values[0]);
+      .find((candidate) => candidate.id === value);
     return option?.label ?? '…';
   });
 

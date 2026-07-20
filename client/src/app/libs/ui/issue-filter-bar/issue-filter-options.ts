@@ -13,7 +13,9 @@ import {
 import { IssueFilterField, NO_VALUE_FILTER_ID } from '../../types';
 import {
   colorMapping,
+  DATE_BUCKETS,
   priorityLevelIconMapping,
+  quarterOptionsWindow,
   statusIconMapping,
 } from '../../utils';
 
@@ -136,6 +138,14 @@ export function injectIssueFilterOptions(
             })),
           { id: NO_VALUE_FILTER_ID, label: 'No sprint' },
         ];
+      case 'startDate':
+      case 'dueDate':
+        return DATE_BUCKETS.map((bucket) => ({
+          id: bucket.id,
+          label: bucket.label,
+        }));
+      case 'quarter':
+        return quarterOptionsWindow();
     }
   });
 
@@ -153,6 +163,10 @@ export function injectIssueFilterOptions(
         return projectQuery.isPending();
       case 'sprint':
         return sprintQuery.isPending();
+      case 'startDate':
+      case 'dueDate':
+      case 'quarter':
+        return false;
     }
   });
 

@@ -1,5 +1,6 @@
 export * from './activity-field-icon-mapping';
 export * from './issue-filter';
+export * from './issue-date-filter';
 export * from './issue-grouping';
 export * from './sprint-grouping';
 export * from './priority-level-icon-mapping';

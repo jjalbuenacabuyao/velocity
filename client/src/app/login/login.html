@@ -50,6 +50,30 @@
                 }
               }
             </hlm-field>
+            @if (emailNotConfirmed()) {
+              <div
+                class="border-border bg-muted/40 flex flex-col gap-2 rounded-md border p-3"
+              >
+                <p class="text-sm">
+                  Please confirm your email to sign in. Check your inbox for the
+                  confirmation link.
+                </p>
+                <button
+                  hlmBtn
+                  variant="outline"
+                  size="sm"
+                  type="button"
+                  [disabled]="isResending()"
+                  (click)="resendConfirmation()"
+                >
+                  @if (isResending()) {
+                    Sending&hellip;
+                  } @else {
+                    Resend confirmation email
+                  }
+                </button>
+              </div>
+            }
             <hlm-field>
               <button
                 hlmBtn

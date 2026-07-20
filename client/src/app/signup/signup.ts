@@ -20,8 +20,6 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { whitespace } from '../libs/validators';
 import { supabase } from '../libs/auth';
-import { UserMutation } from '../libs/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
 
 @Component({
   selector: 'vel-signup',
@@ -38,7 +36,6 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Signup {
-  private readonly userMutation = inject(UserMutation);
   private readonly router = inject(Router);
 
   readonly registrationModel = signal({
@@ -118,12 +115,6 @@ export class Signup {
   });
 
   readonly isSubmitting = signal(false);
-  readonly mutation = injectMutation(() => ({
-    ...this.userMutation.create(),
-    onError: () => {
-      this.isSubmitting.set(false);
-    },
-  }));
 
   async signup(event: SubmitEvent) {
     event.preventDefault();
@@ -132,15 +123,23 @@ export class Signup {
 
     this.isSubmitting.set(true);
 
+    const { firstName, lastName, email, password } = this.registrationModel();
+
     const { error } = await supabase.auth.signUp({
-      email: this.registrationModel().email,
-      password: this.registrationModel().password,
+      email,
+      password,
       options: {
+        // Email confirmation is enabled: the link in the confirmation email
+        // redirects here so the client can establish the session and provision
+        // the DB user (see auth-callback). The name is stored as structured
+        // metadata so it survives across the confirmation round-trip (the user
+        // may confirm in a different tab/device) and can greet them in the
+        // email template.
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
         data: {
-          full_name:
-            this.registrationModel().firstName +
-            ' ' +
-            this.registrationModel().lastName,
+          first_name: firstName,
+          last_name: lastName,
+          full_name: `${firstName} ${lastName}`,
         },
       },
     });
@@ -150,12 +149,8 @@ export class Signup {
       return;
     }
 
-    await this.mutation.mutateAsync({
-      firstName: this.registrationModel().firstName,
-      lastName: this.registrationModel().lastName,
-      email: this.registrationModel().email,
-    });
-
-    this.router.navigate(['/login']);
+    // No session exists yet — provisioning is deferred to the confirmation
+    // callback. Send the user to the "check your email" page.
+    this.router.navigate(['/verify-email'], { queryParams: { email } });
   }
 }

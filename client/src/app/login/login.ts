@@ -18,7 +18,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { toast } from '@spartan-ng/brain/sonner';
-import { supabase } from '../libs/auth';
+import { AuthProvisioning, supabase } from '../libs/auth';
 
 @Component({
   selector: 'vel-login',
@@ -36,11 +36,17 @@ import { supabase } from '../libs/auth';
 })
 export class Login {
   private router = inject(Router);
+  private readonly authProvisioning = inject(AuthProvisioning);
 
   readonly loginModel = signal({
     email: '',
     password: '',
   });
+
+  // Set when Supabase rejects the sign-in because the email hasn't been
+  // confirmed yet — the template then shows a specific message + resend button.
+  readonly emailNotConfirmed = signal(false);
+  readonly isResending = signal(false);
 
   loginForm = form(this.loginModel, (schemaPath) => {
     required(schemaPath.email, {
@@ -72,6 +78,7 @@ export class Login {
     if (this.loginForm().invalid() || this.isSubmitting()) return;
 
     this.isSubmitting.set(true);
+    this.emailNotConfirmed.set(false);
 
     const { error } = await supabase.auth.signInWithPassword({
       email: this.loginModel().email,
@@ -80,12 +87,47 @@ export class Login {
 
     if (error) {
       this.isSubmitting.set(false);
+
+      if (isEmailNotConfirmed(error)) {
+        // Specific case: the account exists but the email link wasn't clicked.
+        // This is safe to disclose — the user just told us this email/password.
+        this.emailNotConfirmed.set(true);
+        return;
+      }
+
       // Deliberately generic: never reveal whether the email exists or which
       // credential was wrong.
       toast.error('Email or password was incorrect');
       return;
     }
 
+    // Self-healing: if the account was confirmed but never provisioned (e.g. the
+    // confirmation callback was interrupted), create the DB row now.
+    await this.authProvisioning.ensureCurrentUserProvisioned();
+
     this.router.navigate(['/workspaces']);
   }
+
+  async resendConfirmation() {
+    const email = this.loginModel().email;
+    if (!email || this.isResending()) return;
+
+    this.isResending.set(true);
+    const { error } = await supabase.auth.resend({ type: 'signup', email });
+    this.isResending.set(false);
+
+    if (error) {
+      toast.error('Could not resend the confirmation email. Please try again.');
+      return;
+    }
+
+    toast.success('Confirmation email sent.');
+  }
+}
+
+function isEmailNotConfirmed(error: { code?: string; message?: string }) {
+  return (
+    error.code === 'email_not_confirmed' ||
+    /email not confirmed/i.test(error.message ?? '')
+  );
 }
