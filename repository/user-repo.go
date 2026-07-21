@@ -129,13 +129,6 @@ func CreateUser(ctx context.Context, user models.User) (models.User, error) {
 // hold a foreign key to them, in a single transaction. This is a true hard
 // delete (Unscoped) rather than the soft delete GORM applies by default, because
 // the account and its data must be irrecoverable.
-//
-// The referencing rows fall into two groups. Those wired with ON DELETE CASCADE /
-// SET NULL (issue assignee, issue subscribers, notification recipient/actor) are
-// resolved automatically by Postgres when the user row is deleted, so they need
-// no handling here. Those wired with the default ON DELETE RESTRICT — the
-// workspaces/projects/issues the user created and their membership join rows —
-// would block the delete, so they are cleared first.
 func HardDeleteUser(ctx context.Context, userID uuid.UUID) error {
 	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		u := tx.Unscoped()
@@ -170,7 +163,7 @@ func HardDeleteUser(ctx context.Context, userID uuid.UUID) error {
 			return err
 		}
 
-		result := u.Where("id = ?", userID).Delete(&models.User{})
+		result := tx.Exec("DELETE FROM users WHERE id = ?", userID)
 		if result.Error != nil {
 			return result.Error
 		}
