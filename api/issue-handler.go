@@ -5,7 +5,6 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
-	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
@@ -451,7 +450,7 @@ func UpdateIssue(c *gin.Context) {
 	activityCtx := helpers.IssueActivityContext{}
 
 	if raw, ok := req["title"]; ok {
-		title, err := parseRequiredStringJSON(raw)
+		title, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -462,7 +461,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["description"]; ok {
-		description, err := parseRequiredStringJSON(raw)
+		description, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -474,7 +473,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["order"]; ok {
-		order, err := parseRequiredStringJSON(raw)
+		order, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -483,7 +482,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["startDate"]; ok {
-		startDate, err := parseOptionalDateJSON(raw)
+		startDate, err := helpers.ParseOptionalDateJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -494,7 +493,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["dueDate"]; ok {
-		dueDate, err := parseOptionalDateJSON(raw)
+		dueDate, err := helpers.ParseOptionalDateJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -505,7 +504,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["assigneeId"]; ok {
-		assigneeID, err := parseOptionalUUIDJSON(raw)
+		assigneeID, err := helpers.ParseOptionalUUIDJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -526,7 +525,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["priorityLevelId"]; ok {
-		priorityLevelID, err := parseOptionalUUIDJSON(raw)
+		priorityLevelID, err := helpers.ParseOptionalUUIDJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -547,7 +546,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["projectId"]; ok {
-		projectID, err := parseOptionalUUIDJSON(raw)
+		projectID, err := helpers.ParseOptionalUUIDJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -568,7 +567,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["sprintId"]; ok {
-		sprintID, err := parseOptionalUUIDJSON(raw)
+		sprintID, err := helpers.ParseOptionalUUIDJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -589,7 +588,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["storyPoints"]; ok {
-		storyPoints, err := parseOptionalIntJSON(raw)
+		storyPoints, err := helpers.ParseOptionalIntJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -598,7 +597,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["donePercentage"]; ok {
-		donePercentage, err := parseDonePercentageJSON(raw)
+		donePercentage, err := helpers.ParseDonePercentageJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -607,7 +606,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["statusId"]; ok {
-		statusID, err := parseRequiredUUIDJSON(raw)
+		statusID, err := helpers.ParseRequiredUUIDJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -624,7 +623,7 @@ func UpdateIssue(c *gin.Context) {
 	}
 
 	if raw, ok := req["teamId"]; ok {
-		teamID, err := parseRequiredUUIDJSON(raw)
+		teamID, err := helpers.ParseRequiredUUIDJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -661,7 +660,7 @@ func UpdateIssue(c *gin.Context) {
 
 	if hasTagIDs {
 		shouldUpdateTags = true
-		tagIDs, err := parseUUIDSliceJSON(rawTagIDs)
+		tagIDs, err := helpers.ParseUUIDSliceJSON(rawTagIDs)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -827,212 +826,9 @@ func DeleteIssue(c *gin.Context) {
 	c.Status(http.StatusNoContent)
 }
 
-func parseRequiredStringJSON(raw json.RawMessage) (string, error) {
-	if isJSONNull(raw) {
-		return "", errors.New("field cannot be null")
-	}
-
-	var value string
-	if err := json.Unmarshal(raw, &value); err != nil {
-		return "", err
-	}
-
-	return value, nil
-}
-
-func parseRequiredUUIDJSON(raw json.RawMessage) (uuid.UUID, error) {
-	value, err := parseRequiredStringJSON(raw)
-	if err != nil {
-		return uuid.Nil, err
-	}
-
-	id, err := uuid.Parse(value)
-	if err != nil {
-		return uuid.Nil, err
-	}
-
-	return id, nil
-}
-
-func parseOptionalUUIDJSON(raw json.RawMessage) (*uuid.UUID, error) {
-	if isJSONNull(raw) {
-		return nil, nil
-	}
-
-	id, err := parseRequiredUUIDJSON(raw)
-	if err != nil {
-		return nil, err
-	}
-
-	return &id, nil
-}
-
-func parseOptionalIntJSON(raw json.RawMessage) (*int, error) {
-	if isJSONNull(raw) {
-		return nil, nil
-	}
-
-	var value int
-	if err := json.Unmarshal(raw, &value); err != nil {
-		return nil, err
-	}
-
-	return &value, nil
-}
-
-func parseRequiredIntJSON(raw json.RawMessage) (int, error) {
-	if isJSONNull(raw) {
-		return 0, errors.New("field cannot be null")
-	}
-
-	var value int
-	if err := json.Unmarshal(raw, &value); err != nil {
-		return 0, err
-	}
-
-	return value, nil
-}
-
-func parseDonePercentageJSON(raw json.RawMessage) (int, error) {
-	value, err := parseRequiredIntJSON(raw)
-	if err != nil {
-		return 0, err
-	}
-	if value < 0 || value > 100 {
-		return 0, errors.New("done percentage must be between 0 and 100")
-	}
-
-	return value, nil
-}
-
 func publishUpdatedIssues(workspaceID uuid.UUID, issues []models.Issue) {
 	for _, issue := range issues {
 		realtime.DefaultHub.PublishToWorkspace(workspaceID, "issue:updated", issue)
 	}
 }
 
-func parseOptionalDateJSON(raw json.RawMessage) (any, error) {
-	if isJSONNull(raw) {
-		return nil, nil
-	}
-
-	value, err := parseRequiredStringJSON(raw)
-	if err != nil {
-		return nil, err
-	}
-
-	return helpers.ParseOptionalDate(&value)
-}
-
-func parseUUIDSliceJSON(raw json.RawMessage) ([]uuid.UUID, error) {
-	if isJSONNull(raw) {
-		return []uuid.UUID{}, nil
-	}
-
-	var values []string
-	if err := json.Unmarshal(raw, &values); err != nil {
-		return []uuid.UUID{}, err
-	}
-
-	ids := make([]uuid.UUID, 0, len(values))
-	for _, value := range values {
-		id, err := uuid.Parse(value)
-		if err != nil {
-			return []uuid.UUID{}, err
-		}
-		ids = append(ids, id)
-	}
-
-	return ids, nil
-}
-
-func isJSONNull(raw json.RawMessage) bool {
-	return strings.EqualFold(strings.TrimSpace(string(raw)), "null")
-}
-
-func GetIssueSubscription(c *gin.Context) {
-	w, err := helpers.WorkspaceFromContext(c)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	issue, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
-		return
-	}
-
-	currentUser, err := repo.GetCurrentUser(c.Request.Context())
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
-
-	subscribed, err := repo.IsIssueSubscribed(c.Request.Context(), issue.ID, currentUser.ID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"subscribed": subscribed})
-}
-
-func SubscribeToIssue(c *gin.Context) {
-	w, err := helpers.WorkspaceFromContext(c)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	issue, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
-		return
-	}
-
-	currentUser, err := repo.GetCurrentUser(c.Request.Context())
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
-
-	if err := repo.SubscribeToIssue(c.Request.Context(), issue.ID, currentUser.ID, currentUser.ID); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"subscribed": true})
-}
-
-func UnsubscribeFromIssue(c *gin.Context) {
-	w, err := helpers.WorkspaceFromContext(c)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	issue, err := helpers.ValidateIssueInWorkspace(c.Request.Context(), c.Param("issueId"), w.ID)
-	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
-		return
-	}
-
-	currentUser, err := repo.GetCurrentUser(c.Request.Context())
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
-
-	if issue.AssigneeID != nil && *issue.AssigneeID == currentUser.ID {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Assignees cannot unsubscribe from an issue they are assigned to"})
-		return
-	}
-
-	if err := repo.UnsubscribeFromIssue(c.Request.Context(), issue.ID, currentUser.ID); err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"subscribed": false})
-}

@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"github.com/jjalbuenacabuyao/velocity/helpers"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
@@ -62,7 +63,7 @@ func UpdateCurrentUser(c *gin.Context) {
 	updates := map[string]any{}
 
 	if raw, ok := body["thumbnail"]; ok {
-		thumbnail, err := parseOptionalStringJSON(raw)
+		thumbnail, err := helpers.ParseOptionalStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -114,17 +115,4 @@ func DeleteCurrentUser(c *gin.Context) {
 	}
 
 	c.Status(http.StatusNoContent)
-}
-
-func parseOptionalStringJSON(raw json.RawMessage) (*string, error) {
-	if isJSONNull(raw) {
-		return nil, nil
-	}
-
-	value, err := parseRequiredStringJSON(raw)
-	if err != nil {
-		return nil, err
-	}
-
-	return &value, nil
 }

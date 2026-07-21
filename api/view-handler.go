@@ -96,7 +96,7 @@ func UpdateView(c *gin.Context) {
 	updates := map[string]any{}
 
 	if raw, ok := body["name"]; ok {
-		name, err := parseRequiredStringJSON(raw)
+		name, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -105,7 +105,7 @@ func UpdateView(c *gin.Context) {
 	}
 
 	if raw, ok := body["payload"]; ok {
-		payload, err := parseRequiredStringJSON(raw)
+		payload, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil || !json.Valid([]byte(payload)) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -218,7 +218,7 @@ func validateViewAccess(c *gin.Context) (models.View, models.User, bool) {
 }
 
 func parseRequiredBoolJSON(raw json.RawMessage) (bool, error) {
-	if isJSONNull(raw) {
+	if helpers.IsJSONNull(raw) {
 		return false, errors.New("field cannot be null")
 	}
 

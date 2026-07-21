@@ -216,7 +216,7 @@ func UpdateSprint(c *gin.Context) {
 	updates := map[string]any{}
 
 	if raw, ok := body["title"]; ok {
-		title, err := parseRequiredStringJSON(raw)
+		title, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -225,7 +225,7 @@ func UpdateSprint(c *gin.Context) {
 	}
 
 	if raw, ok := body["description"]; ok {
-		description, err := parseRequiredStringJSON(raw)
+		description, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -234,7 +234,7 @@ func UpdateSprint(c *gin.Context) {
 	}
 
 	if raw, ok := body["startDate"]; ok {
-		startDate, err := parseOptionalDateJSON(raw)
+		startDate, err := helpers.ParseOptionalDateJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -243,7 +243,7 @@ func UpdateSprint(c *gin.Context) {
 	}
 
 	if raw, ok := body["endDate"]; ok {
-		endDate, err := parseOptionalDateJSON(raw)
+		endDate, err := helpers.ParseOptionalDateJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -252,7 +252,7 @@ func UpdateSprint(c *gin.Context) {
 	}
 
 	if raw, ok := body["capacity"]; ok {
-		capacity, err := parseOptionalIntJSON(raw)
+		capacity, err := helpers.ParseOptionalIntJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -265,7 +265,7 @@ func UpdateSprint(c *gin.Context) {
 	}
 
 	if raw, ok := body["sprintStatusId"]; ok {
-		sprintStatusIdStr, err := parseRequiredStringJSON(raw)
+		sprintStatusIdStr, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return

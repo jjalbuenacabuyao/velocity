@@ -215,7 +215,7 @@ func UpdateProject(c *gin.Context) {
 	updates := map[string]any{}
 
 	if raw, ok := body["name"]; ok {
-		name, err := parseRequiredStringJSON(raw)
+		name, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -224,7 +224,7 @@ func UpdateProject(c *gin.Context) {
 	}
 
 	if raw, ok := body["description"]; ok {
-		description, err := parseRequiredStringJSON(raw)
+		description, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -233,7 +233,7 @@ func UpdateProject(c *gin.Context) {
 	}
 
 	if raw, ok := body["startDate"]; ok {
-		startDate, err := parseOptionalDateJSON(raw)
+		startDate, err := helpers.ParseOptionalDateJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -242,7 +242,7 @@ func UpdateProject(c *gin.Context) {
 	}
 
 	if raw, ok := body["dueDate"]; ok {
-		dueDate, err := parseOptionalDateJSON(raw)
+		dueDate, err := helpers.ParseOptionalDateJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -251,7 +251,7 @@ func UpdateProject(c *gin.Context) {
 	}
 
 	if raw, ok := body["priorityLevelId"]; ok {
-		priorityLevelID, err := parseOptionalUUIDJSON(raw)
+		priorityLevelID, err := helpers.ParseOptionalUUIDJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -269,7 +269,7 @@ func UpdateProject(c *gin.Context) {
 	}
 
 	if raw, ok := body["teamId"]; ok {
-		teamID, err := parseRequiredStringJSON(raw)
+		teamID, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return

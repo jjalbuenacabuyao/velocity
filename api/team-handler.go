@@ -150,7 +150,7 @@ func GetMyTeamRoles(c *gin.Context) {
 	c.JSON(http.StatusOK, result)
 }
 
-func Createteam(c *gin.Context) {
+func CreateTeam(c *gin.Context) {
 	type CreateTeamRequest struct {
 		Name        string   `json:"name" binding:"required"`
 		TeamCode    string   `json:"teamCode" binding:"required"`
@@ -239,7 +239,7 @@ func UpdateTeam(c *gin.Context) {
 	updates := map[string]any{}
 
 	if raw, ok := body["name"]; ok {
-		name, err := parseRequiredStringJSON(raw)
+		name, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil || strings.TrimSpace(name) == "" {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
@@ -248,7 +248,7 @@ func UpdateTeam(c *gin.Context) {
 	}
 
 	if raw, ok := body["description"]; ok {
-		description, err := parseRequiredStringJSON(raw)
+		description, err := helpers.ParseRequiredStringJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
