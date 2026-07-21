@@ -65,7 +65,10 @@
               <hlm-sheet-header>
                 <h3 hlmSheetTitle>Properties</h3>
               </hlm-sheet-header>
-              <vel-issue-properties [issue]="issue()!" />
+              <vel-issue-properties
+                [issue]="issue()!"
+                [inDialog]="inDialog()"
+              />
               <vel-issue-relations [issue]="issue()!" />
             </hlm-sheet-content>
           </hlm-sheet>
@@ -134,7 +137,10 @@
           [maxSize]="sidebarMaxSize()"
         >
           <div class="h-full overflow-y-auto">
-            <vel-issue-properties [issue]="issue()!" />
+            <vel-issue-properties
+              [issue]="issue()!"
+              [inDialog]="inDialog()"
+            />
             <vel-issue-relations [issue]="issue()!" />
           </div>
         </hlm-resizable-panel>

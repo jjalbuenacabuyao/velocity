@@ -4,6 +4,7 @@ import {
   effect,
   ElementRef,
   inject,
+  input,
   viewChild,
 } from '@angular/core';
 import { IssueQuery } from '@core/queries';
@@ -58,6 +59,8 @@ import { BreakpointService } from '@_shared/utils';
   },
 })
 export class Issue {
+  readonly inDialog = input(false);
+
   private issueQueryService = inject(IssueQuery);
   private issueMutationService = inject(IssueMutation);
   private readonly realtimeIssues = injectIssueRealtime();

@@ -1,5 +1,11 @@
 <div class="grid gap-0.5 p-3">
-  <div class="flex items-center justify-between px-2 pb-1 pt-2">
+  <div
+    class="flex items-center justify-between pb-1 pl-2"
+    [class.pr-2]="!inDialog()"
+    [class.pt-2]="!inDialog()"
+    [class.pr-11]="inDialog()"
+    [class.pt-1]="inDialog()"
+  >
     <span class="text-xs font-medium text-muted-foreground">Properties</span>
     <vel-delete-issue-alert-dialog [issueId]="issue().id" />
   </div>

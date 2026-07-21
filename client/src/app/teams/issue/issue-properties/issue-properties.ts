@@ -32,6 +32,8 @@ import { DeleteIssueAlertDialog } from '../delete-issue-alert-dialog/delete-issu
 export class IssueProperties {
   readonly issue = input.required<Issue>();
 
+  readonly inDialog = input(false);
+
   private issueMutationService = inject(IssueMutation);
 
   private routeParams = params<{ workspaceId: string; issueId: string }>();
