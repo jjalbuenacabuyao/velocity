@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { StatusQuery } from '../../libs/queries';
-import { StatusMutation } from '../../libs/mutations';
+import { StatusQuery } from '@core/queries';
+import { StatusMutation } from '@core/mutations';
 import {
   injectMutation,
   injectQuery,
@@ -17,8 +17,8 @@ import {
   compareOrder,
   generateLexicographicalOrder,
   statusIconMapping,
-} from '../../libs/utils';
-import { Status, StatusType } from '../../libs/types';
+} from '@_shared/utils';
+import { Status, StatusType } from '@_shared/types';
 import { NewStatusPopover } from '../new-status-popover/new-status-popover';
 import { EditStatusPopover } from '../edit-status-popover/edit-status-popover';
 import { DeleteStatusAlertDialog } from '../delete-status-alert-dialog/delete-status-alert-dialog';

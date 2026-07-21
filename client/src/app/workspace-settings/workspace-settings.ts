@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { WorkspaceNameSettingGroup } from './workspace-name-setting-group/workspace-name-setting-group';
-import { CurrentUserQuery, UserQuery, WorkspaceQuery } from '../libs/queries';
+import { CurrentUserQuery, UserQuery, WorkspaceQuery } from '@core/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { StatusSettings } from './status-settings/status-settings';
 import { SprintStatusSettings } from './sprint-status-settings/sprint-status-settings';

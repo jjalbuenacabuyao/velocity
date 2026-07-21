@@ -12,7 +12,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { WorkspaceMutation } from '../../libs/mutations';
+import { WorkspaceMutation } from '@core/mutations';
 
 @Component({
   selector: 'vel-delete-workspace-alert-dialog',

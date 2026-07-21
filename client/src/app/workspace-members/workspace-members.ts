@@ -3,7 +3,7 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query-experimenta
 import { params, title } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
-import { EmptyState } from '../libs/ui/empty-state/empty-state';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -11,10 +11,10 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { CurrentUserQuery, UserQuery } from '../libs/queries';
-import { WorkspaceMemberMutation } from '../libs/mutations';
-import { UserAvatar } from '../libs/ui/user-avatar/user-avatar';
-import { WorkspaceMember, WorkspaceRole } from '../libs/types';
+import { CurrentUserQuery, UserQuery } from '@core/queries';
+import { WorkspaceMemberMutation } from '@core/mutations';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
+import { WorkspaceMember, WorkspaceRole } from '@_shared/types';
 import { AddMemberDialog } from './add-member-dialog/add-member-dialog';
 
 @Component({

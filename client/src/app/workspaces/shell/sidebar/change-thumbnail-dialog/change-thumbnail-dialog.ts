@@ -14,9 +14,9 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { UserMutation } from '../../../../libs/mutations';
-import { CurrentUserQuery } from '../../../../libs/queries';
-import { UserAvatar } from '../../../../libs/ui/user-avatar/user-avatar';
+import { UserMutation } from '@core/mutations';
+import { CurrentUserQuery } from '@core/queries';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 
 const THUMBNAIL_SIZE = 256;
 const THUMBNAIL_QUALITY = 0.85;

@@ -18,11 +18,11 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import { IssueMutation } from '../../../libs/mutations';
-import { IssueQuery, StatusQuery } from '../../../libs/queries';
-import { injectTeamPermissions } from '../../../libs/permissions/team-permission';
-import { Issue, UpdateIssueDependenciesRequest } from '../../../libs/types';
-import { colorTextMapping, statusIconMapping } from '../../../libs/utils';
+import { IssueMutation } from '@core/mutations';
+import { IssueQuery, StatusQuery } from '@core/queries';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { Issue, UpdateIssueDependenciesRequest } from '@_shared/types';
+import { colorTextMapping, statusIconMapping } from '@_shared/utils';
 import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
 
 @Component({

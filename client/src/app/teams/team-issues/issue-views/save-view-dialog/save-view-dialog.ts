@@ -25,9 +25,9 @@ import {
 } from '@angular/forms/signals';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { whitespace } from '../../../../libs/validators';
-import { ViewMutation } from '../../../../libs/mutations';
-import { IssueFilter, View } from '../../../../libs/types';
+import { whitespace } from '@_shared/validators';
+import { ViewMutation } from '@core/mutations';
+import { IssueFilter, View } from '@_shared/types';
 import { IssueViewSettings } from '../../team-issues-view-settings/issue-view-settings';
 import { serializeIssueViewPayload } from '../issue-view-payload';
 

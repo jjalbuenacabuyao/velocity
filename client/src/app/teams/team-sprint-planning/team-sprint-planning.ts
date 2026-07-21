@@ -34,18 +34,18 @@ import {
   SprintStatusQuery,
   StatusQuery,
   TeamQuery,
-} from '../../libs/queries';
-import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
-import { IssueRepo } from '../../libs/api/issue-repo';
-import { SprintMutation } from '../../libs/mutations';
-import { Issue, Sprint, SprintStatusType } from '../../libs/types';
-import { SprintStatusSelection } from '../../libs/ui/sprint-status-selection/sprint-status-selection';
+} from '@core/queries';
+import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
+import { IssueRepo } from '@core/api/issue-repo';
+import { SprintMutation } from '@core/mutations';
+import { Issue, Sprint, SprintStatusType } from '@_shared/types';
+import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import {
   BreakpointService,
   buildIssueGroups,
   colorMapping,
   IssueGroupNode,
-} from '../../libs/utils';
+} from '@_shared/utils';
 import { SprintPlanningIssueRow } from './sprint-planning-issue-row/sprint-planning-issue-row';
 import { SprintPlanningViewSettings } from './sprint-planning-view-settings/sprint-planning-view-settings';
 import {

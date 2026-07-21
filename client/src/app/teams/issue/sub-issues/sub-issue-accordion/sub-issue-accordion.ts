@@ -8,7 +8,7 @@ import {
 import { NewSubIssuePopover } from '../new-sub-issue-popover/new-sub-issue-popover';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight } from '@ng-icons/lucide';
-import { Issue } from '../../../../libs/types';
+import { Issue } from '@_shared/types';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
 

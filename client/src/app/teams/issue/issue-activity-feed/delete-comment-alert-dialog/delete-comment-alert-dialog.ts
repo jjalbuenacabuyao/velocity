@@ -5,7 +5,7 @@ import { lucideTrash } from '@ng-icons/lucide';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import { CommentMutation } from '../../../../libs/mutations';
+import { CommentMutation } from '@core/mutations';
 
 @Component({
   selector: 'vel-delete-comment-alert-dialog',

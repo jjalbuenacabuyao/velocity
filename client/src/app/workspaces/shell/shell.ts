@@ -23,10 +23,10 @@ import {
   IssueQuery,
   ProjectQuery,
   WorkspaceQuery,
-} from '../../libs/queries';
+} from '@core/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { NotificationRealtime } from '../../libs/realtime';
+import { NotificationRealtime } from '@core/realtime';
 import { filter, map, startWith } from 'rxjs';
 
 function findRouteParam(

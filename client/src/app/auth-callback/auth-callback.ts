@@ -8,7 +8,7 @@ import {
 import { Router, RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
-import { AuthProvisioning, supabase } from '../libs/auth';
+import { AuthProvisioning, supabase } from '@core/auth';
 
 // How long to wait for the Supabase client to parse the confirmation link and
 // emit a session before giving up. detectSessionInUrl usually resolves within a

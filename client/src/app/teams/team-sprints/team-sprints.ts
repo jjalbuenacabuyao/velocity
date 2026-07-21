@@ -7,8 +7,8 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
-import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
-import { injectTeamPermissions } from '../../libs/permissions/team-permission';
+import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { NewSprintDialog } from './new-sprint-dialog/new-sprint-dialog';
 import { SprintGroup } from './sprint-group/sprint-group';
 import { SprintTable } from './sprint-table/sprint-table';
@@ -20,18 +20,18 @@ import {
   SprintViewSettings,
 } from './team-sprints-view-settings/sprint-view-settings';
 import { IssueColumnConfig } from '../team-issues/team-issues-view-settings/issue-view-settings';
-import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
-import { IssueFilterAddButton } from '../../libs/ui/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
+import { IssueFilterBar } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-bar';
+import { IssueFilterAddButton } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
 import {
   IssueFilter,
   IssueFilterField,
   SPRINT_PAGE_FILTER_FIELDS,
-} from '../../libs/types';
+} from '@_shared/types';
 import {
   areIssueFiltersEqual,
   decodeIssueFilters,
   encodeIssueFilters,
-} from '../../libs/utils';
+} from '@_shared/utils';
 import { SprintViews } from './sprint-views/sprint-views';
 import { SprintViewPayload } from './sprint-views/sprint-view-payload';
 

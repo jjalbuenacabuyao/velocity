@@ -14,10 +14,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { TagMutation } from '../../libs/mutations';
-import { whitespace } from '../../libs/validators';
+import { TagMutation } from '@core/mutations';
+import { whitespace } from '@_shared/validators';
 import { params } from '@signality/core';
-import { ColorSelect } from '../../libs/ui/color-select/color-select';
+import { ColorSelect } from '@_shared/ui-widgets/color-select/color-select';
 
 @Component({
   selector: 'vel-new-tag-popover',

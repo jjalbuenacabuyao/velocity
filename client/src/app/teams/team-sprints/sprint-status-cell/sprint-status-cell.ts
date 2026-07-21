@@ -7,9 +7,9 @@ import {
 } from '@angular/core';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { SprintMutation } from '../../../libs/mutations';
-import { Sprint } from '../../../libs/types';
-import { SprintStatusSelection } from '../../../libs/ui/sprint-status-selection/sprint-status-selection';
+import { SprintMutation } from '@core/mutations';
+import { Sprint } from '@_shared/types';
+import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 
 @Component({
   selector: 'vel-sprint-status-cell',

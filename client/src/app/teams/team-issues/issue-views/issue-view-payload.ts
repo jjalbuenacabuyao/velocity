@@ -1,5 +1,5 @@
-import { IssueFilter } from '../../../libs/types';
-import { normalizeIssueFilters } from '../../../libs/utils';
+import { IssueFilter } from '@_shared/types';
+import { normalizeIssueFilters } from '@_shared/utils';
 import {
   IssueViewSettings,
   normalizeIssueViewSettings,

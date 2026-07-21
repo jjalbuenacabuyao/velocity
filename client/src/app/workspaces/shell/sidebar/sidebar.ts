@@ -27,19 +27,19 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
-import { CurrentUserQuery, UserQuery } from '../../../libs/queries';
+import { CurrentUserQuery, UserQuery } from '@core/queries';
 import { injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { Team, Workspace } from '../../../libs/types';
+import { Team, Workspace } from '@_shared/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamDialog } from '../../new-team-dialog/new-team-dialog';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { params } from '@signality/core';
-import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
 import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
-import { supabase } from '../../../libs/auth';
+import { supabase } from '@core/auth';
 
 @Component({
   selector: 'vel-sidebar',

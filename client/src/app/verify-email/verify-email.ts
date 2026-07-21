@@ -11,7 +11,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { toast } from '@spartan-ng/brain/sonner';
 import { queryParams } from '@signality/core';
-import { supabase } from '../libs/auth';
+import { supabase } from '@core/auth';
 
 const RESEND_COOLDOWN_SECONDS = 30;
 

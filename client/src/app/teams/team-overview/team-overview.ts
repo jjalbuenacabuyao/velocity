@@ -11,11 +11,11 @@ import {
 } from '@tanstack/angular-query-experimental';
 import { params, title } from '@signality/core';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { TeamQuery } from '../../libs/queries';
-import { TeamMutation } from '../../libs/mutations';
-import { injectTeamPermissions } from '../../libs/permissions/team-permission';
-import { TeamMember, TeamRole } from '../../libs/types';
-import { UserAvatar } from '../../libs/ui/user-avatar/user-avatar';
+import { TeamQuery } from '@core/queries';
+import { TeamMutation } from '@core/mutations';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { TeamMember, TeamRole } from '@_shared/types';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { ActiveSprints } from './active-sprints/active-sprints';
 import { TeamProjects } from './team-projects/team-projects';
 import { TeamNameInput } from './team-name-input/team-name-input';

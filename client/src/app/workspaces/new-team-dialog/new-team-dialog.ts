@@ -10,8 +10,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { Editor } from '../../libs/ui/editor/editor';
-import { CreateTeamRequest } from '../../libs/types';
+import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { CreateTeamRequest } from '@_shared/types';
 import {
   form,
   maxLength,
@@ -21,9 +21,9 @@ import {
   FormRoot,
   disabled,
 } from '@angular/forms/signals';
-import { whitespace } from '../../libs/validators';
+import { whitespace } from '@_shared/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { TeamMutation } from '../../libs/mutations';
+import { TeamMutation } from '@core/mutations';
 import { params } from '@signality/core';
 
 @Component({

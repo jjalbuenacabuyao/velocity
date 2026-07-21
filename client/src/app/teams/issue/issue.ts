@@ -6,8 +6,8 @@ import {
   inject,
   viewChild,
 } from '@angular/core';
-import { IssueQuery } from '../../libs/queries';
-import { injectIssueRealtime } from '../../libs/realtime';
+import { IssueQuery } from '@core/queries';
+import { injectIssueRealtime } from '@core/realtime';
 import {
   injectMutation,
   injectQuery,
@@ -23,15 +23,15 @@ import { lucideSlidersHorizontal } from '@ng-icons/lucide';
 import { storage } from '@signality/core/browser/storage';
 import { elementSize } from '@signality/core/elements';
 import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
-import { IssueMutation } from '../../libs/mutations';
-import { UpdateIssueRequest } from '../../libs/types';
+import { IssueMutation } from '@core/mutations';
+import { UpdateIssueRequest } from '@_shared/types';
 import { SubIssues } from './sub-issues/sub-issues';
 import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
 import { IssueRelations } from './issue-relations/issue-relations';
 import { params, title } from '@signality/core';
 import { NotFound } from '../../not-found/not-found';
-import { BreakpointService } from '../../libs/utils';
+import { BreakpointService } from '@_shared/utils';
 
 @Component({
   selector: 'vel-issue',

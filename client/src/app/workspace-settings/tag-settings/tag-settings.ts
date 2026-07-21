@@ -1,11 +1,11 @@
 import { Component, computed, inject } from '@angular/core';
-import { TagQuery } from '../../libs/queries';
+import { TagQuery } from '@core/queries';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { EditTagPopover } from '../edit-tag-popover/edit-tag-popover';
 import { DeleteTagAlertDialog } from '../delete-tag-alert-dialog/delete-tag-alert-dialog';
 import { NewTagPopover } from '../new-tag-popover/new-tag-popover';
 import { params } from '@signality/core';
-import { colorMapping } from '../../libs/utils';
+import { colorMapping } from '@_shared/utils';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 @Component({

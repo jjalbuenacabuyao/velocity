@@ -7,7 +7,7 @@ import {
 } from '@angular/core';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { SprintStatusMutation } from '../../libs/mutations';
+import { SprintStatusMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash } from '@ng-icons/lucide';

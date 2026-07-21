@@ -22,7 +22,7 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmToggleGroupImports } from '../../../libs/ui/toggle-group/src';
+import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueColumnConfig,

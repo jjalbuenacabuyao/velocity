@@ -19,12 +19,12 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params, title } from '@signality/core';
-import { TeamQuery, ViewQuery } from '../../../libs/queries';
-import { ViewMutation } from '../../../libs/mutations';
-import { IssueFilter, View } from '../../../libs/types';
-import { areIssueFiltersEqual } from '../../../libs/utils';
-import { RenameViewDialog } from '../../../libs/ui/rename-view-dialog/rename-view-dialog';
-import { DeleteViewAlertDialog } from '../../../libs/ui/delete-view-alert-dialog/delete-view-alert-dialog';
+import { TeamQuery, ViewQuery } from '@core/queries';
+import { ViewMutation } from '@core/mutations';
+import { IssueFilter, View } from '@_shared/types';
+import { areIssueFiltersEqual } from '@_shared/utils';
+import { RenameViewDialog } from '@_shared/ui-widgets/rename-view-dialog/rename-view-dialog';
+import { DeleteViewAlertDialog } from '@_shared/ui-widgets/delete-view-alert-dialog/delete-view-alert-dialog';
 import {
   DEFAULT_SPRINT_VIEW_SETTINGS,
   SprintViewSettings,

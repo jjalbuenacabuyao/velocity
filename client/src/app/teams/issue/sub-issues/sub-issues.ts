@@ -1,5 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
-import { IssueQuery } from '../../../libs/queries';
+import { IssueQuery } from '@core/queries';
 import { params } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { NewSubIssuePopover } from './new-sub-issue-popover/new-sub-issue-popover';

@@ -14,12 +14,12 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { PriorityLevelMutation } from '../../libs/mutations';
-import { generateLexicographicalOrder } from '../../libs/utils';
-import { whitespace } from '../../libs/validators';
+import { PriorityLevelMutation } from '@core/mutations';
+import { generateLexicographicalOrder } from '@_shared/utils';
+import { whitespace } from '@_shared/validators';
 import { params } from '@signality/core';
 import { PriorityIconSelect } from '../priority-icon-select/priority-icon-select';
-import { ColorSelect } from '../../libs/ui/color-select/color-select';
+import { ColorSelect } from '@_shared/ui-widgets/color-select/color-select';
 
 @Component({
   selector: 'vel-new-priority-popover',

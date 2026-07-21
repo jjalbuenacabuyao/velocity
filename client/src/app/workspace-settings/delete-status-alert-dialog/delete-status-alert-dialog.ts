@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { StatusMutation } from '../../libs/mutations';
+import { StatusMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash } from '@ng-icons/lucide';

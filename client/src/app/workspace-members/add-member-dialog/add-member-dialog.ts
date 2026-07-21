@@ -17,8 +17,8 @@ import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { whitespace } from '../../libs/validators';
-import { WorkspaceMemberMutation } from '../../libs/mutations';
+import { whitespace } from '@_shared/validators';
+import { WorkspaceMemberMutation } from '@core/mutations';
 
 const EMPTY_MEMBER = { email: '' };
 

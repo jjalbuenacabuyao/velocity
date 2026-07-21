@@ -14,8 +14,8 @@ import {
   withFetch,
   withInterceptors,
 } from '@angular/common/http';
-import { auth, baseUrl } from './libs/interceptors';
-import { provideHlmSidebarConfig } from './libs/ui/sidebar/src/lib/hlm-sidebar.token';
+import { auth, baseUrl } from '@core/interceptors';
+import { provideHlmSidebarConfig } from '@_shared/ui/sidebar/src/lib/hlm-sidebar.token';
 
 export const appConfig: ApplicationConfig = {
   providers: [

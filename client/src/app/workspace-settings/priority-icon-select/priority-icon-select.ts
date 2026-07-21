@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, model } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { NgIcon } from '@ng-icons/core';
-import { priorityLevelIconMapping } from '../../libs/utils';
+import { priorityLevelIconMapping } from '@_shared/utils';
 
 @Component({
   selector: 'vel-priority-icon-select',

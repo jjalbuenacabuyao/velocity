@@ -5,7 +5,7 @@ import {
   guestGuard,
   onboardingGuard,
   workspaceRedirectGuard,
-} from './libs/guards';
+} from '@core/guards';
 
 export const routes: Routes = [
   {

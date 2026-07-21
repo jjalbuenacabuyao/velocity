@@ -4,7 +4,7 @@ import {
   input,
   output,
 } from '@angular/core';
-import { Editor } from '../../../libs/ui/editor/editor';
+import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 
 @Component({

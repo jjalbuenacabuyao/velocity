@@ -12,9 +12,9 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { TeamMemberMutation } from '../../../libs/mutations';
-import { WorkspaceMember } from '../../../libs/types';
-import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
+import { TeamMemberMutation } from '@core/mutations';
+import { WorkspaceMember } from '@_shared/types';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 
 // A + button that opens a multi-select popover to add several workspace members
 // to the team at once. Every selected user is added with the member role.

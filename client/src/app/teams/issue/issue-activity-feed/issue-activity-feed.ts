@@ -20,11 +20,11 @@ import {
   CommentQuery,
   CurrentUserQuery,
   IssueSubscriptionQuery,
-} from '../../../libs/queries';
-import { IssueSubscriptionMutation } from '../../../libs/mutations';
-import { activityFieldIconMapping } from '../../../libs/utils';
-import { Activity, Comment, Issue } from '../../../libs/types';
-import { injectIssueFeedRealtime } from '../../../libs/realtime';
+} from '@core/queries';
+import { IssueSubscriptionMutation } from '@core/mutations';
+import { activityFieldIconMapping } from '@_shared/utils';
+import { Activity, Comment, Issue } from '@_shared/types';
+import { injectIssueFeedRealtime } from '@core/realtime';
 import { CommentComposer } from './comment-composer/comment-composer';
 import { CommentItem } from './comment-item/comment-item';
 

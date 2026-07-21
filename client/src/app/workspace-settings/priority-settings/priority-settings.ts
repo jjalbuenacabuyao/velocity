@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { PriorityLevelQuery } from '../../libs/queries';
-import { PriorityLevelMutation } from '../../libs/mutations';
+import { PriorityLevelQuery } from '@core/queries';
+import { PriorityLevelMutation } from '@core/mutations';
 import {
   injectMutation,
   injectQuery,
@@ -16,7 +16,7 @@ import {
   compareOrder,
   generateLexicographicalOrder,
   priorityLevelIconMapping,
-} from '../../libs/utils';
+} from '@_shared/utils';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   CdkDrag,
@@ -25,7 +25,7 @@ import {
   CdkDropList,
   moveItemInArray,
 } from '@angular/cdk/drag-drop';
-import { PriorityLevel } from '../../libs/types';
+import { PriorityLevel } from '@_shared/types';
 
 @Component({
   selector: 'vel-priority-settings',

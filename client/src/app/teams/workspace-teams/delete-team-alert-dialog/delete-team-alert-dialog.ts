@@ -6,7 +6,7 @@ import { lucideTrash } from '@ng-icons/lucide';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import { TeamMutation } from '../../../libs/mutations';
+import { TeamMutation } from '@core/mutations';
 
 @Component({
   selector: 'vel-delete-team-alert-dialog',

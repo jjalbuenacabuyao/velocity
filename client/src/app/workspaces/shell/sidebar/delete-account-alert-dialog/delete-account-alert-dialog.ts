@@ -18,8 +18,8 @@ import {
   injectMutation,
   QueryClient,
 } from '@tanstack/angular-query-experimental';
-import { UserMutation } from '../../../../libs/mutations';
-import { supabase } from '../../../../libs/auth';
+import { UserMutation } from '@core/mutations';
+import { supabase } from '@core/auth';
 
 const CONFIRMATION_WORD = 'delete';
 

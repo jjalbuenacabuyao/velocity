@@ -30,12 +30,12 @@ import {
   StatusQuery,
   TagQuery,
   UserQuery,
-} from '../../../libs/queries';
-import { injectIssueRealtime } from '../../../libs/realtime';
-import { Issue, IssueFilter, User } from '../../../libs/types';
-import { EmptyState } from '../../../libs/ui/empty-state/empty-state';
-import { HlmToggleGroupImports } from '../../../libs/ui/toggle-group/src';
-import { UserAvatar } from '../../../libs/ui/user-avatar/user-avatar';
+} from '@core/queries';
+import { injectIssueRealtime } from '@core/realtime';
+import { Issue, IssueFilter, User } from '@_shared/types';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import {
   buildIssueGroups,
   colorChipMapping,
@@ -46,7 +46,7 @@ import {
   priorityLevelIconMapping,
   sortIssues,
   statusIconMapping,
-} from '../../../libs/utils';
+} from '@_shared/utils';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueGroupingOptionValue,

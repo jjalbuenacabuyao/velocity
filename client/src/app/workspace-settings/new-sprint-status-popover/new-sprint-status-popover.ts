@@ -12,14 +12,14 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { whitespace } from '../../libs/validators';
-import { generateLexicographicalOrder } from '../../libs/utils';
+import { whitespace } from '@_shared/validators';
+import { generateLexicographicalOrder } from '@_shared/utils';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { SprintStatusMutation } from '../../libs/mutations';
+import { SprintStatusMutation } from '@core/mutations';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { params } from '@signality/core';
-import { SprintStatusType } from '../../libs/types';
-import { ColorSelect } from '../../libs/ui/color-select/color-select';
+import { SprintStatusType } from '@_shared/types';
+import { ColorSelect } from '@_shared/ui-widgets/color-select/color-select';
 
 @Component({
   selector: 'vel-new-sprint-status-popover',

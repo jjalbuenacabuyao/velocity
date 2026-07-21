@@ -11,9 +11,9 @@ import {
 } from '@tanstack/angular-query-experimental';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { DateTime } from 'luxon';
-import { NotificationQuery } from '../../../../libs/queries';
-import { NotificationMutation } from '../../../../libs/mutations';
-import { Notification } from '../../../../libs/types';
+import { NotificationQuery } from '@core/queries';
+import { NotificationMutation } from '@core/mutations';
+import { Notification } from '@_shared/types';
 
 @Component({
   selector: 'vel-notification-popover',

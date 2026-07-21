@@ -22,11 +22,11 @@ import {
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { whitespace } from '../../../libs/validators';
-import { ProjectMutation } from '../../../libs/mutations';
-import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selection/priority-level-selection';
-import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
-import { TeamSelection } from '../../../libs/ui/team-selection/team-selection';
+import { whitespace } from '@_shared/validators';
+import { ProjectMutation } from '@core/mutations';
+import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
+import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
+import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 
 const EMPTY_PROJECT: {
   name: string;

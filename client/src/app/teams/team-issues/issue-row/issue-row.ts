@@ -1,19 +1,19 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Issue, UpdateIssueRequest } from '../../../libs/types';
-import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selection/priority-level-selection';
-import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
-import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
-import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
-import { SprintSelection } from '../../../libs/ui/sprint-selection/sprint-selection';
-import { ProjectSelection } from '../../../libs/ui/project-selection/project-selection';
-import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
-import { SubIssueSelection } from '../../../libs/ui/sub-issue-selection/sub-issue-selection';
-import { IssueMutation } from '../../../libs/mutations';
+import { Issue, UpdateIssueRequest } from '@_shared/types';
+import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
+import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
+import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
+import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
+import { SprintSelection } from '@_shared/ui-widgets/sprint-selection/sprint-selection';
+import { ProjectSelection } from '@_shared/ui-widgets/project-selection/project-selection';
+import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
+import { SubIssueSelection } from '@_shared/ui-widgets/sub-issue-selection/sub-issue-selection';
+import { IssueMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
-import { BreakpointService } from '../../../libs/utils';
+import { BreakpointService } from '@_shared/utils';
 import {
   DEFAULT_ISSUE_LIST_FIELDS,
   IssueListFieldConfig,

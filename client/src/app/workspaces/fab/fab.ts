@@ -15,7 +15,7 @@ import { NewIssueDialog } from '../new-issue-dialog/new-issue-dialog';
 import { NewTeamDialog } from '../new-team-dialog/new-team-dialog';
 import { NewProjectDialog } from '../../projects/new-project-dialog/new-project-dialog';
 import { NewSprintDialog } from '../../teams/team-sprints/new-sprint-dialog/new-sprint-dialog';
-import { CurrentUserQuery, TeamQuery, UserQuery } from '../../libs/queries';
+import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
 
 @Component({
   selector: 'vel-fab',

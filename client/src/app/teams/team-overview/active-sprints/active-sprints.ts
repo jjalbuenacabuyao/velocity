@@ -13,14 +13,14 @@ import {
   SprintQuery,
   SprintStatusQuery,
   StatusQuery,
-} from '../../../libs/queries';
-import { injectIssueRealtime, injectSprintRealtime } from '../../../libs/realtime';
+} from '@core/queries';
+import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import {
   Issue,
   SprintStatusType,
   SprintWithProgress,
   StatusType,
-} from '../../../libs/types';
+} from '@_shared/types';
 
 type SprintBreakdown = { label: string; count: number; colorClass: string };
 

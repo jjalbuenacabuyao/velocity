@@ -1,11 +1,11 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { Issue, UpdateIssueRequest } from '../../../libs/types';
-import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
-import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
-import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
-import { IssueMutation } from '../../../libs/mutations';
+import { Issue, UpdateIssueRequest } from '@_shared/types';
+import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
+import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
+import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
+import { IssueMutation } from '@core/mutations';
 import { params } from '@signality/core';
 
 type IssueUpdate<

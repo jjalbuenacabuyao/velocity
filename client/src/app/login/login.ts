@@ -18,7 +18,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { toast } from '@spartan-ng/brain/sonner';
-import { AuthProvisioning, supabase } from '../libs/auth';
+import { AuthProvisioning, supabase } from '@core/auth';
 
 @Component({
   selector: 'vel-login',

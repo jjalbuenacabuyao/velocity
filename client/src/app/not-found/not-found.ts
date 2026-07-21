@@ -6,7 +6,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { Logo } from '../libs/ui/logo/logo';
+import { Logo } from '@_shared/ui-widgets/logo/logo';
 
 @Component({
   selector: 'vel-not-found',

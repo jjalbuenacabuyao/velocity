@@ -1,4 +1,4 @@
-import { IssueFilter } from '../../../libs/types';
+import { IssueFilter } from '@_shared/types';
 import { DEFAULT_ISSUE_VIEW_SETTINGS } from '../team-issues-view-settings/issue-view-settings';
 import {
   areIssueViewSettingsEqual,

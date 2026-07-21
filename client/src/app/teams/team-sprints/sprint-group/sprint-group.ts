@@ -19,14 +19,14 @@ import {
   StatusQuery,
   TagQuery,
   UserQuery,
-} from '../../../libs/queries';
-import { IssueFilter, Sprint } from '../../../libs/types';
-import { injectTeamPermissions } from '../../../libs/permissions/team-permission';
+} from '@core/queries';
+import { IssueFilter, Sprint } from '@_shared/types';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
 import {
   buildSprintGroups,
   filterIssues,
   sortIssues,
-} from '../../../libs/utils';
+} from '@_shared/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueRow } from '../../team-issues/issue-row/issue-row';
 import { EditSprintDialog } from '../edit-sprint-dialog/edit-sprint-dialog';

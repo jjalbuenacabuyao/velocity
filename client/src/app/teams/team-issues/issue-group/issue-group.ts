@@ -18,7 +18,7 @@ import {
 } from '@angular/aria/accordion';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucideInbox, lucidePlus } from '@ng-icons/lucide';
-import { EmptyState } from '../../../libs/ui/empty-state/empty-state';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
@@ -29,9 +29,9 @@ import {
   StatusQuery,
   TagQuery,
   UserQuery,
-} from '../../../libs/queries';
-import { IssueMutation } from '../../../libs/mutations';
-import { Issue, IssueFilter, UpdateIssueRequest } from '../../../libs/types';
+} from '@core/queries';
+import { IssueMutation } from '@core/mutations';
+import { Issue, IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import {
   filterIssues,
   generateLexicographicalOrder,
@@ -40,7 +40,7 @@ import {
   IssueGroupingRefs,
   IssueGroupNode,
   sortIssues,
-} from '../../../libs/utils';
+} from '@_shared/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueRow } from '../issue-row/issue-row';
 import {

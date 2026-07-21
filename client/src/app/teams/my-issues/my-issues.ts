@@ -23,20 +23,20 @@ import {
   IssueViewSettings,
   normalizeIssueViewSettings,
 } from '../team-issues/team-issues-view-settings/issue-view-settings';
-import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
-import { IssueFilterAddButton } from '../../libs/ui/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
+import { IssueFilterBar } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-bar';
+import { IssueFilterAddButton } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
 import {
   IssueFilter,
   IssueFilterField,
   MY_ISSUES_FILTER_FIELDS,
-} from '../../libs/types';
+} from '@_shared/types';
 import {
   areIssueFiltersEqual,
   decodeIssueFilters,
   encodeIssueFilters,
-} from '../../libs/utils';
-import { CurrentUserQuery, IssueQuery } from '../../libs/queries';
-import { injectIssueRealtime } from '../../libs/realtime';
+} from '@_shared/utils';
+import { CurrentUserQuery, IssueQuery } from '@core/queries';
+import { injectIssueRealtime } from '@core/realtime';
 
 @Component({
   selector: 'vel-my-issues',

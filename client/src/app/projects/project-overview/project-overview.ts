@@ -23,18 +23,18 @@ import {
   ProjectQuery,
   StatusQuery,
   UserQuery,
-} from '../../libs/queries';
-import { ProjectMutation } from '../../libs/mutations';
+} from '@core/queries';
+import { ProjectMutation } from '@core/mutations';
 import {
   colorTextMapping,
   compareOrder,
   priorityLevelIconMapping,
   statusIconMapping,
-} from '../../libs/utils';
-import { StatusType, WorkspaceMember } from '../../libs/types';
-import { UserAvatar } from '../../libs/ui/user-avatar/user-avatar';
-import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
-import { DateSelection } from '../../libs/ui/date-selection/date-selection';
+} from '@_shared/utils';
+import { StatusType, WorkspaceMember } from '@_shared/types';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
+import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
+import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { NotFound } from '../../not-found/not-found';
 import { ProjectNameInput } from './project-name-input/project-name-input';
 import { ProjectDescriptionInput } from './project-description-input/project-description-input';

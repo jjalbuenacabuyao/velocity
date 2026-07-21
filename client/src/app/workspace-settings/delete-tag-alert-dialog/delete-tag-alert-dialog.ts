@@ -4,7 +4,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash } from '@ng-icons/lucide';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { TagMutation } from '../../libs/mutations';
+import { TagMutation } from '@core/mutations';
 import { params } from '@signality/core';
 
 @Component({

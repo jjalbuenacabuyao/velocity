@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
-import { SprintStatusQuery } from '../../libs/queries';
-import { SprintStatusMutation } from '../../libs/mutations';
+import { SprintStatusQuery } from '@core/queries';
+import { SprintStatusMutation } from '@core/mutations';
 import {
   injectMutation,
   injectQuery,
@@ -17,8 +17,8 @@ import {
   compareOrder,
   generateLexicographicalOrder,
   sprintStatusIconMapping,
-} from '../../libs/utils';
-import { SprintStatus, SprintStatusType } from '../../libs/types';
+} from '@_shared/utils';
+import { SprintStatus, SprintStatusType } from '@_shared/types';
 import { NewSprintStatusPopover } from '../new-sprint-status-popover/new-sprint-status-popover';
 import { EditSprintStatusPopover } from '../edit-sprint-status-popover/edit-sprint-status-popover';
 import { DeleteSprintStatusAlertDialog } from '../delete-sprint-status-alert-dialog/delete-sprint-status-alert-dialog';

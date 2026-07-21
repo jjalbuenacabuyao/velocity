@@ -11,7 +11,7 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucideInbox } from '@ng-icons/lucide';
-import { EmptyState } from '../../../libs/ui/empty-state/empty-state';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
@@ -22,13 +22,13 @@ import {
   StatusQuery,
   TagQuery,
   UserQuery,
-} from '../../../libs/queries';
-import { Issue, IssueFilter } from '../../../libs/types';
+} from '@core/queries';
+import { Issue, IssueFilter } from '@_shared/types';
 import {
   buildSprintGroups,
   filterIssues,
   sortIssues,
-} from '../../../libs/utils';
+} from '@_shared/utils';
 import {
   IssueColumnConfig,
   IssueColumnId,

@@ -1,5 +1,5 @@
-import { IssueFilter, SPRINT_PAGE_FILTER_FIELDS } from '../../../libs/types';
-import { normalizeIssueFilters } from '../../../libs/utils';
+import { IssueFilter, SPRINT_PAGE_FILTER_FIELDS } from '@_shared/types';
+import { normalizeIssueFilters } from '@_shared/utils';
 import {
   normalizeSprintViewSettings,
   SprintViewSettings,

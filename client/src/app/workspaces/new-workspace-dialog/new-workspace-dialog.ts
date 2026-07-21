@@ -20,8 +20,8 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { whitespace } from '../../libs/validators';
-import { WorkspaceMutation } from '../../libs/mutations';
+import { whitespace } from '@_shared/validators';
+import { WorkspaceMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 
 const EMPTY_WORKSPACE = {

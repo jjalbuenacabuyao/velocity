@@ -13,10 +13,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil, lucideReply } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import { Editor } from '../../../../libs/ui/editor/editor';
-import { UserAvatar } from '../../../../libs/ui/user-avatar/user-avatar';
-import { CommentMutation } from '../../../../libs/mutations';
-import { Comment } from '../../../../libs/types';
+import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
+import { CommentMutation } from '@core/mutations';
+import { Comment } from '@_shared/types';
 import { DeleteCommentAlertDialog } from '../delete-comment-alert-dialog/delete-comment-alert-dialog';
 
 @Component({

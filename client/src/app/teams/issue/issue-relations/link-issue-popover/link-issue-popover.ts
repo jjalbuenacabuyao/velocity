@@ -18,8 +18,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import { IssueQuery } from '../../../../libs/queries';
-import { Issue } from '../../../../libs/types';
+import { IssueQuery } from '@core/queries';
+import { Issue } from '@_shared/types';
 
 @Component({
   selector: 'vel-link-issue-popover',

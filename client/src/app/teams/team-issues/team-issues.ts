@@ -20,18 +20,18 @@ import {
   IssueViewSettings,
   normalizeIssueViewSettings,
 } from './team-issues-view-settings/issue-view-settings';
-import { IssueFilterBar } from '../../libs/ui/issue-filter-bar/issue-filter-bar';
-import { IssueFilterAddButton } from '../../libs/ui/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
+import { IssueFilterBar } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-bar';
+import { IssueFilterAddButton } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
 import { IssueViews } from './issue-views/issue-views';
 import { IssueViewPayload } from './issue-views/issue-view-payload';
-import { IssueFilter, IssueFilterField } from '../../libs/types';
+import { IssueFilter, IssueFilterField } from '@_shared/types';
 import {
   areIssueFiltersEqual,
   decodeIssueFilters,
   encodeIssueFilters,
-} from '../../libs/utils';
-import { TeamQuery } from '../../libs/queries';
-import { injectIssueRealtime, injectSprintRealtime } from '../../libs/realtime';
+} from '@_shared/utils';
+import { TeamQuery } from '@core/queries';
+import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 
 @Component({

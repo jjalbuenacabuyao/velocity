@@ -22,14 +22,14 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { whitespace } from '../../libs/validators';
-import { ProjectMutation } from '../../libs/mutations';
+import { whitespace } from '@_shared/validators';
+import { ProjectMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { PriorityLevelSelection } from '../../libs/ui/priority-level-selection/priority-level-selection';
-import { DateSelection } from '../../libs/ui/date-selection/date-selection';
-import { TeamSelection } from '../../libs/ui/team-selection/team-selection';
-import { Team } from '../../libs/types';
+import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
+import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
+import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
+import { Team } from '@_shared/types';
 
 const EMPTY_PROJECT: {
   name: string;

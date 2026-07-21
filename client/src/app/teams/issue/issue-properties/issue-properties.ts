@@ -1,16 +1,16 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { params } from '@signality/core';
 import { injectMutation } from '@tanstack/angular-query-experimental';
-import { IssueMutation } from '../../../libs/mutations';
-import { Issue, UpdateIssueRequest } from '../../../libs/types';
-import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
-import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
-import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selection/priority-level-selection';
-import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
-import { ProjectSelection } from '../../../libs/ui/project-selection/project-selection';
-import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
-import { StoryPointsSelection } from '../../../libs/ui/story-points-selection/story-points-selection';
-import { DonePercentageInput } from '../../../libs/ui/done-percentage-input/done-percentage-input';
+import { IssueMutation } from '@core/mutations';
+import { Issue, UpdateIssueRequest } from '@_shared/types';
+import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
+import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
+import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
+import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
+import { ProjectSelection } from '@_shared/ui-widgets/project-selection/project-selection';
+import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
+import { StoryPointsSelection } from '@_shared/ui-widgets/story-points-selection/story-points-selection';
+import { DonePercentageInput } from '@_shared/ui-widgets/done-percentage-input/done-percentage-input';
 import { DeleteIssueAlertDialog } from '../delete-issue-alert-dialog/delete-issue-alert-dialog';
 
 @Component({

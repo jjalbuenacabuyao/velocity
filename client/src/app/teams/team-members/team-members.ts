@@ -6,7 +6,7 @@ import {
 import { params, title } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
-import { EmptyState } from '../../libs/ui/empty-state/empty-state';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -14,11 +14,11 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { TeamQuery, UserQuery } from '../../libs/queries';
-import { TeamMemberMutation } from '../../libs/mutations';
-import { injectTeamPermissions } from '../../libs/permissions/team-permission';
-import { UserAvatar } from '../../libs/ui/user-avatar/user-avatar';
-import { TeamMember, TeamRole, WorkspaceMember } from '../../libs/types';
+import { TeamQuery, UserQuery } from '@core/queries';
+import { TeamMemberMutation } from '@core/mutations';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
+import { TeamMember, TeamRole, WorkspaceMember } from '@_shared/types';
 import { AddTeamMemberPopover } from './add-team-member-popover/add-team-member-popover';
 
 @Component({

@@ -16,12 +16,12 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { CurrentUserQuery, TeamQuery, UserQuery } from '../../libs/queries';
-import { EmptyState } from '../../libs/ui/empty-state/empty-state';
-import { PlainTextPipe } from '../../libs/pipes';
+import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { PlainTextPipe } from '@_shared/pipes';
 import { NewTeamDialog } from '../../workspaces/new-team-dialog/new-team-dialog';
 import { DeleteTeamAlertDialog } from './delete-team-alert-dialog/delete-team-alert-dialog';
-import { Team } from '../../libs/types';
+import { Team } from '@_shared/types';
 
 @Component({
   selector: 'vel-workspace-teams',

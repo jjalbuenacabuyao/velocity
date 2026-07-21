@@ -7,7 +7,7 @@ import {
 import { RouterOutlet } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { TeamQuery } from '../../libs/queries';
+import { TeamQuery } from '@core/queries';
 import { NotFound } from '../../not-found/not-found';
 
 @Component({

@@ -22,15 +22,15 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { whitespace } from '../../../libs/validators';
-import { SprintMutation } from '../../../libs/mutations';
+import { whitespace } from '@_shared/validators';
+import { SprintMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { toast } from '@spartan-ng/brain/sonner';
-import { UpdateSprintRequest } from '../../../libs/types';
-import { apiErrorMessage } from '../../../libs/utils';
-import { DateSelection } from '../../../libs/ui/date-selection/date-selection';
-import { SprintStatusSelection } from '../../../libs/ui/sprint-status-selection/sprint-status-selection';
+import { UpdateSprintRequest } from '@_shared/types';
+import { apiErrorMessage } from '@_shared/utils';
+import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
+import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import { HlmTooltip } from "@spartan-ng/helm/tooltip";
 
 @Component({

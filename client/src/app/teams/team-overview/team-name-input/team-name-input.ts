@@ -8,7 +8,7 @@ import {
 import { form, FormField, required } from '@angular/forms/signals';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { whitespace } from '../../../libs/validators';
+import { whitespace } from '@_shared/validators';
 
 @Component({
   selector: 'vel-team-name-input',

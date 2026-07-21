@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { PriorityLevelQuery, ProjectQuery } from '../libs/queries';
+import { PriorityLevelQuery, ProjectQuery } from '@core/queries';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { params, title } from '@signality/core';
@@ -15,11 +15,11 @@ import {
   lucidePlus,
   lucideSearch,
 } from '@ng-icons/lucide';
-import { EmptyState } from '../libs/ui/empty-state/empty-state';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { NewProjectDialog } from './new-project-dialog/new-project-dialog';
 import { EditProjectDialog } from './edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from './delete-project-alert-dialog/delete-project-alert-dialog';
-import { priorityLevelIconMapping } from '../libs/utils';
+import { priorityLevelIconMapping } from '@_shared/utils';
 import { DateTime } from 'luxon';
 
 @Component({

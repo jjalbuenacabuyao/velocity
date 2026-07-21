@@ -11,8 +11,8 @@ import { injectQuery } from '@tanstack/angular-query-experimental';
 import { NgIcon } from '@ng-icons/core';
 import { lucideMinus } from '@ng-icons/lucide';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
-import { PriorityLevelQuery, ProjectQuery } from '../../../libs/queries';
-import { colorTextMapping, priorityLevelIconMapping } from '../../../libs/utils';
+import { PriorityLevelQuery, ProjectQuery } from '@core/queries';
+import { colorTextMapping, priorityLevelIconMapping } from '@_shared/utils';
 import { NewProjectPopover } from '../new-project-popover/new-project-popover';
 
 @Component({

@@ -21,10 +21,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
-import { Editor } from '../libs/ui/editor/editor';
-import { TeamMutation, WorkspaceMutation } from '../libs/mutations';
-import { CreateTeamRequest, Workspace } from '../libs/types';
-import { whitespace } from '../libs/validators';
+import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { TeamMutation, WorkspaceMutation } from '@core/mutations';
+import { CreateTeamRequest, Workspace } from '@_shared/types';
+import { whitespace } from '@_shared/validators';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoveRight } from '@ng-icons/lucide';
 

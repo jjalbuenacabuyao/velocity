@@ -15,9 +15,9 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Issue, Project } from '../../../libs/types';
-import { TeamQuery } from '../../../libs/queries';
-import { ThemeStore } from '../../../libs/ui/theme/theme';
+import { Issue, Project } from '@_shared/types';
+import { TeamQuery } from '@core/queries';
+import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
 import { NotificationPopover } from './notification-popover/notification-popover';
 
 type Breadcrumb = {

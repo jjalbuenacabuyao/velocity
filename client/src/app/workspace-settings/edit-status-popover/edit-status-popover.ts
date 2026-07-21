@@ -8,7 +8,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
-import { StatusMutation } from '../../libs/mutations';
+import { StatusMutation } from '@core/mutations';
 import { lucidePencil } from '@ng-icons/lucide';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import {
@@ -18,12 +18,12 @@ import {
   required,
   FormRoot,
 } from '@angular/forms/signals';
-import { whitespace } from '../../libs/validators';
+import { whitespace } from '@_shared/validators';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { params } from '@signality/core';
-import { ColorSelect } from '../../libs/ui/color-select/color-select';
-import { UpdateStatusRequest } from '../../libs/types';
+import { ColorSelect } from '@_shared/ui-widgets/color-select/color-select';
+import { UpdateStatusRequest } from '@_shared/types';
 
 @Component({
   selector: 'vel-edit-status-popover',

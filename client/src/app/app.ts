@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, effect, inject } from '@angular/cor
 import { RouterOutlet } from '@angular/router';
 import { HlmToaster } from '@spartan-ng/helm/sonner';
 import { RouteProgressBar } from './route-progress-bar/route-progress-bar';
-import { ThemeStore } from './libs/ui/theme/theme';
+import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
 
 @Component({
   selector: 'vel-root',

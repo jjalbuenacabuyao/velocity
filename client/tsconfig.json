@@ -13,57 +13,57 @@
     "target": "ES2022",
     "module": "preserve",
     "paths": {
-      "@core/*": ["./src/app/core/*"],
+      "@core/*": ["./src/app/_core/*"],
       "@_shared/*": ["./src/app/_shared/*"],
-      "@spartan-ng/helm/sidebar": ["./src/app/libs/ui/sidebar/src/index.ts"],
-      "@spartan-ng/helm/utils": ["./src/app/libs/ui/utils/src/index.ts"],
-      "@spartan-ng/helm/button": ["./src/app/libs/ui/button/src/index.ts"],
-      "@spartan-ng/helm/icon": ["./src/app/libs/ui/icon/src/index.ts"],
-      "@spartan-ng/helm/input": ["./src/app/libs/ui/input/src/index.ts"],
+      "@spartan-ng/helm/sidebar": ["./src/app/_shared/ui/sidebar/src/index.ts"],
+      "@spartan-ng/helm/utils": ["./src/app/_shared/ui/utils/src/index.ts"],
+      "@spartan-ng/helm/button": ["./src/app/_shared/ui/button/src/index.ts"],
+      "@spartan-ng/helm/icon": ["./src/app/_shared/ui/icon/src/index.ts"],
+      "@spartan-ng/helm/input": ["./src/app/_shared/ui/input/src/index.ts"],
       "@spartan-ng/helm/separator": [
-        "./src/app/libs/ui/separator/src/index.ts"
+        "./src/app/_shared/ui/separator/src/index.ts"
       ],
-      "@spartan-ng/helm/sheet": ["./src/app/libs/ui/sheet/src/index.ts"],
-      "@spartan-ng/helm/skeleton": ["./src/app/libs/ui/skeleton/src/index.ts"],
-      "@spartan-ng/helm/tooltip": ["./src/app/libs/ui/tooltip/src/index.ts"],
+      "@spartan-ng/helm/sheet": ["./src/app/_shared/ui/sheet/src/index.ts"],
+      "@spartan-ng/helm/skeleton": ["./src/app/_shared/ui/skeleton/src/index.ts"],
+      "@spartan-ng/helm/tooltip": ["./src/app/_shared/ui/tooltip/src/index.ts"],
       "@spartan-ng/helm/breadcrumb": [
-        "./src/app/libs/ui/breadcrumb/src/index.ts"
+        "./src/app/_shared/ui/breadcrumb/src/index.ts"
       ],
-      "@spartan-ng/helm/card": ["./src/app/libs/ui/card/src/index.ts"],
-      "@spartan-ng/helm/field": ["./src/app/libs/ui/field/src/index.ts"],
-      "@spartan-ng/helm/label": ["./src/app/libs/ui/label/src/index.ts"],
+      "@spartan-ng/helm/card": ["./src/app/_shared/ui/card/src/index.ts"],
+      "@spartan-ng/helm/field": ["./src/app/_shared/ui/field/src/index.ts"],
+      "@spartan-ng/helm/label": ["./src/app/_shared/ui/label/src/index.ts"],
       "@spartan-ng/helm/dropdown-menu": [
-        "./src/app/libs/ui/dropdown-menu/src/index.ts"
+        "./src/app/_shared/ui/dropdown-menu/src/index.ts"
       ],
-      "@spartan-ng/helm/dialog": ["./src/app/libs/ui/dialog/src/index.ts"],
-      "@spartan-ng/helm/textarea": ["./src/app/libs/ui/textarea/src/index.ts"],
-      "@spartan-ng/helm/select": ["./src/app/libs/ui/select/src/index.ts"],
-      "@spartan-ng/helm/combobox": ["./src/app/libs/ui/combobox/src/index.ts"],
+      "@spartan-ng/helm/dialog": ["./src/app/_shared/ui/dialog/src/index.ts"],
+      "@spartan-ng/helm/textarea": ["./src/app/_shared/ui/textarea/src/index.ts"],
+      "@spartan-ng/helm/select": ["./src/app/_shared/ui/select/src/index.ts"],
+      "@spartan-ng/helm/combobox": ["./src/app/_shared/ui/combobox/src/index.ts"],
       "@spartan-ng/helm/input-group": [
-        "./src/app/libs/ui/input-group/src/index.ts"
+        "./src/app/_shared/ui/input-group/src/index.ts"
       ],
       "@spartan-ng/helm/date-picker": [
-        "./src/app/libs/ui/date-picker/src/index.ts"
+        "./src/app/_shared/ui/date-picker/src/index.ts"
       ],
-      "@spartan-ng/helm/calendar": ["./src/app/libs/ui/calendar/src/index.ts"],
-      "@spartan-ng/helm/popover": ["./src/app/libs/ui/popover/src/index.ts"],
-      "@spartan-ng/helm/table": ["./src/app/libs/ui/table/src/index.ts"],
+      "@spartan-ng/helm/calendar": ["./src/app/_shared/ui/calendar/src/index.ts"],
+      "@spartan-ng/helm/popover": ["./src/app/_shared/ui/popover/src/index.ts"],
+      "@spartan-ng/helm/table": ["./src/app/_shared/ui/table/src/index.ts"],
       "@spartan-ng/helm/collapsible": [
-        "./src/app/libs/ui/collapsible/src/index.ts"
+        "./src/app/_shared/ui/collapsible/src/index.ts"
       ],
-      "@spartan-ng/helm/empty": ["./src/app/libs/ui/empty/src/index.ts"],
+      "@spartan-ng/helm/empty": ["./src/app/_shared/ui/empty/src/index.ts"],
       "@spartan-ng/helm/alert-dialog": [
-        "./src/app/libs/ui/alert-dialog/src/index.ts"
+        "./src/app/_shared/ui/alert-dialog/src/index.ts"
       ],
       "@spartan-ng/helm/resizable": [
-        "./src/app/libs/ui/resizable/src/index.ts"
+        "./src/app/_shared/ui/resizable/src/index.ts"
       ],
       "@spartan-ng/helm/toggle-group": [
-        "./src/app/libs/ui/toggle-group/src/index.ts"
+        "./src/app/_shared/ui/toggle-group/src/index.ts"
       ],
-      "@spartan-ng/helm/toggle": ["./src/app/libs/ui/toggle/src/index.ts"],
-      "@spartan-ng/helm/progress": ["./src/app/libs/ui/progress/src/index.ts"],
-      "@spartan-ng/helm/sonner": ["./src/app/libs/ui/sonner/src/index.ts"]
+      "@spartan-ng/helm/toggle": ["./src/app/_shared/ui/toggle/src/index.ts"],
+      "@spartan-ng/helm/progress": ["./src/app/_shared/ui/progress/src/index.ts"],
+      "@spartan-ng/helm/sonner": ["./src/app/_shared/ui/sonner/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

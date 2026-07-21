@@ -11,11 +11,11 @@ import {
   injectQuery,
 } from '@tanstack/angular-query-experimental';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { Editor } from '../../../../libs/ui/editor/editor';
-import { UserAvatar } from '../../../../libs/ui/user-avatar/user-avatar';
-import { CommentMutation } from '../../../../libs/mutations';
-import { CurrentUserQuery } from '../../../../libs/queries';
-import { Comment } from '../../../../libs/types';
+import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
+import { CommentMutation } from '@core/mutations';
+import { CurrentUserQuery } from '@core/queries';
+import { Comment } from '@_shared/types';
 
 @Component({
   selector: 'vel-comment-composer',

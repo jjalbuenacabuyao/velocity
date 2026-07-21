@@ -6,12 +6,12 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeftToLine, lucideArrowRightToLine } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import { IssueMutation } from '../../../libs/mutations';
-import { Issue, UpdateIssueRequest } from '../../../libs/types';
-import { PriorityLevelSelection } from '../../../libs/ui/priority-level-selection/priority-level-selection';
-import { StatusSelection } from '../../../libs/ui/status-selection/status-selection';
-import { AssigneeSelection } from '../../../libs/ui/assignee-selection/assignee-selection';
-import { TagSelection } from '../../../libs/ui/tag-selection/tag-selection';
+import { IssueMutation } from '@core/mutations';
+import { Issue, UpdateIssueRequest } from '@_shared/types';
+import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
+import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
+import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
+import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
 import { SprintPlanningFieldConfig, SprintPlanningFieldId } from '../sprint-planning-field-config';
 
 type IssueUpdate<

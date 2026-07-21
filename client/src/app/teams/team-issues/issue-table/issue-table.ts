@@ -33,9 +33,9 @@ import {
   StatusQuery,
   TagQuery,
   UserQuery,
-} from '../../../libs/queries';
-import { IssueMutation } from '../../../libs/mutations';
-import { Issue, IssueFilter, UpdateIssueRequest } from '../../../libs/types';
+} from '@core/queries';
+import { IssueMutation } from '@core/mutations';
+import { Issue, IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import {
   buildIssueGroups,
   filterIssues,
@@ -43,7 +43,7 @@ import {
   groupingFieldUpdates,
   IssueGroupingRefs,
   sortIssues,
-} from '../../../libs/utils';
+} from '@_shared/utils';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueColumnConfig,
@@ -53,7 +53,7 @@ import {
 } from '../team-issues-view-settings/issue-view-settings';
 import { IssueTableRow } from './issue-table-row';
 import { ColumnResize } from './column-resize';
-import { EmptyState } from '../../../libs/ui/empty-state/empty-state';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 
 // The table renders as a sequence of blocks: collapsible group headers and
