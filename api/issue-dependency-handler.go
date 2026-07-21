@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"log"
+	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -179,7 +179,7 @@ func UpdateIssueDependencies(c *gin.Context) {
 	if len(activities) > 0 {
 		activitiesCreated := false
 		if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
-			log.Printf("failed to create dependency activities for issue %s: %v", issueID, err)
+			slog.Error("failed to create dependency activities", "issueID", issueID, "err", err)
 		} else {
 			activitiesCreated = true
 		}

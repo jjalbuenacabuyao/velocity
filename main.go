@@ -1,7 +1,8 @@
 package main
 
 import (
-	"log"
+	"log/slog"
+	"net/http"
 	"os"
 	"strings"
 	"time"
@@ -22,9 +23,12 @@ func main() {
 	// file is not an error.
 	_ = godotenv.Load()
 
+	utils.InitLogger()
+
 	err := database.InitDB()
 	if err != nil {
-		log.Fatalf("Failed to connect to database: %v", err)
+		slog.Error("failed to connect to database", "err", err)
+		os.Exit(1)
 	}
 
 	supabaseURL := strings.TrimRight(os.Getenv("SUPABASE_URL"), "/")
@@ -32,7 +36,8 @@ func main() {
 	jwksURL := os.Getenv("SUPABASE_JWKS_URL")
 	if jwksURL == "" {
 		if supabaseURL == "" {
-			log.Fatal("SUPABASE_URL or SUPABASE_JWKS_URL is required")
+			slog.Error("SUPABASE_URL or SUPABASE_JWKS_URL is required")
+			os.Exit(1)
 		}
 		jwksURL = supabaseURL + "/auth/v1/.well-known/jwks.json"
 	}
@@ -43,7 +48,7 @@ func main() {
 	}
 
 	r := gin.New()
-	r.Use(middleware.RequestLogger(), gin.Recovery())
+	r.Use(middleware.RequestLogger(), gin.Recovery(), middleware.SecurityHeaders())
 	r.SetTrustedProxies(nil)
 
 	maxBodyBytes := int64(utils.GetEnvInt("MAX_BODY_BYTES", 4*1024*1024))
@@ -70,7 +75,25 @@ func main() {
 	if port == "" {
 		port = "5101"
 	}
-	r.Run("0.0.0.0:" + port)
+
+	// Explicit timeouts guard the REST surface against slow-request (Slowloris)
+	// attacks that Go's default zero-timeout server is exposed to. The realtime
+	// WebSocket route is unaffected: gorilla/websocket hijacks the connection on
+	// upgrade, after which these http.Server deadlines no longer apply (the hub's
+	// writePump manages its own per-write deadlines).
+	srv := &http.Server{
+		Addr:              "0.0.0.0:" + port,
+		Handler:           r,
+		ReadHeaderTimeout: 10 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      15 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		slog.Error("server failed", "err", err)
+		os.Exit(1)
+	}
 }
 
 func registerPrivateRoutes(rg *gin.RouterGroup) {

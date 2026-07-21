@@ -3,7 +3,7 @@ package helpers
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 
 	"github.com/jjalbuenacabuyao/velocity/models"
 	"github.com/jjalbuenacabuyao/velocity/realtime"
@@ -18,7 +18,7 @@ import (
 func NotifySubscribers(ctx context.Context, issue models.Issue, actor models.User, notifType models.NotificationType, message string) {
 	subscriberIDs, err := repo.GetIssueSubscriberIDs(ctx, issue.ID)
 	if err != nil {
-		log.Printf("failed to load subscribers for issue %s: %v", issue.ID, err)
+		slog.Error("failed to load issue subscribers", "issueID", issue.ID, "err", err)
 		return
 	}
 
@@ -45,7 +45,7 @@ func NotifySubscribers(ctx context.Context, issue models.Issue, actor models.Use
 
 	created, err := repo.CreateNotifications(ctx, notifications)
 	if err != nil {
-		log.Printf("failed to create notifications for issue %s: %v", issue.ID, err)
+		slog.Error("failed to create notifications", "issueID", issue.ID, "err", err)
 		return
 	}
 
@@ -70,7 +70,7 @@ func NotifyAssignee(ctx context.Context, issue models.Issue, actor models.User, 
 
 	created, err := repo.CreateNotifications(ctx, []models.Notification{n})
 	if err != nil {
-		log.Printf("failed to create assignment notification for issue %s: %v", issue.ID, err)
+		slog.Error("failed to create assignment notification", "issueID", issue.ID, "err", err)
 		return
 	}
 

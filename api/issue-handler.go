@@ -3,7 +3,7 @@ package api
 import (
 	"encoding/json"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"strings"
 	"time"
@@ -371,14 +371,14 @@ func CreateIssue(c *gin.Context) {
 	createdActivity.CreatedByID = currentUser.ID
 
 	if _, err := repo.CreateActivities(c.Request.Context(), []models.Activity{createdActivity}); err != nil {
-		log.Printf("failed to create issue activity for issue %s: %v", issue.ID, err)
+		slog.Error("failed to create issue activity", "issueID", issue.ID, "err", err)
 	} else {
 		realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
 	}
 
 	if assigneeID != nil {
 		if err := repo.SubscribeToIssue(c.Request.Context(), issue.ID, *assigneeID, currentUser.ID); err != nil {
-			log.Printf("failed to subscribe assignee %s to issue %s: %v", *assigneeID, issue.ID, err)
+			slog.Error("failed to subscribe assignee to issue", "assigneeID", *assigneeID, "issueID", issue.ID, "err", err)
 		}
 	}
 	if assignee != nil {
@@ -703,14 +703,14 @@ func UpdateIssue(c *gin.Context) {
 
 	activitiesCreated := false
 	if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
-		log.Printf("failed to create issue activities for issue %s: %v", issueID, err)
+		slog.Error("failed to create issue activities", "issueID", issueID, "err", err)
 	} else if len(activities) > 0 {
 		activitiesCreated = true
 	}
 
 	if activityCtx.AssigneePresent && activityCtx.NewAssigneeID != nil {
 		if err := repo.SubscribeToIssue(c.Request.Context(), issueID, *activityCtx.NewAssigneeID, currentUser.ID); err != nil {
-			log.Printf("failed to subscribe assignee %s to issue %s: %v", *activityCtx.NewAssigneeID, issueID, err)
+			slog.Error("failed to subscribe assignee to issue", "assigneeID", *activityCtx.NewAssigneeID, "issueID", issueID, "err", err)
 		}
 	}
 

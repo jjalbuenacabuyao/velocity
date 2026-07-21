@@ -2,6 +2,7 @@ package middleware
 
 import (
 	"fmt"
+	"log/slog"
 	"regexp"
 	"time"
 
@@ -18,11 +19,14 @@ func redactSensitiveParams(path string) string {
 	return sensitiveQueryParams.ReplaceAllString(path, "${1}<redacted>")
 }
 
-// RequestLogger is a drop-in replacement for gin's default logger that scrubs
-// sensitive query params (see sensitiveQueryParams) from the logged path. The
-// line format mirrors gin's default (minus color) since gin does not export its
-// formatter for reuse.
 func RequestLogger() gin.HandlerFunc {
+	if gin.Mode() == gin.ReleaseMode {
+		return structuredRequestLogger()
+	}
+	return ginDefaultRequestLogger()
+}
+
+func ginDefaultRequestLogger() gin.HandlerFunc {
 	return gin.LoggerWithFormatter(func(param gin.LogFormatterParams) string {
 		latency := param.Latency
 		if latency > time.Minute {
@@ -44,4 +48,40 @@ func RequestLogger() gin.HandlerFunc {
 			errMsg,
 		)
 	})
+}
+
+func structuredRequestLogger() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		start := time.Now()
+		path := c.Request.URL.RequestURI()
+
+		c.Next()
+
+		latency := time.Since(start)
+		if latency > time.Minute {
+			latency = latency.Truncate(time.Second)
+		}
+
+		status := c.Writer.Status()
+
+		attrs := []any{
+			"status", status,
+			"method", c.Request.Method,
+			"path", redactSensitiveParams(path),
+			"latency", latency.String(),
+			"ip", c.ClientIP(),
+		}
+		if errMsg := c.Errors.ByType(gin.ErrorTypePrivate).String(); errMsg != "" {
+			attrs = append(attrs, "error", errMsg)
+		}
+
+		switch {
+		case status >= 500:
+			slog.Error("request", attrs...)
+		case status >= 400:
+			slog.Warn("request", attrs...)
+		default:
+			slog.Info("request", attrs...)
+		}
+	}
 }

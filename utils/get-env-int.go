@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"log"
+	"log/slog"
 	"os"
 	"strconv"
 )
@@ -13,7 +13,7 @@ func GetEnvInt(key string, fallback int) int {
 	}
 	value, err := strconv.Atoi(raw)
 	if err != nil || value <= 0 {
-		log.Printf("invalid %s=%q, using default %v", key, raw, fallback)
+		slog.Warn("invalid env value, using default", "key", key, "value", raw, "default", fallback)
 		return fallback
 	}
 	return value

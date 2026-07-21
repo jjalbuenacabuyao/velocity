@@ -9,7 +9,7 @@ package realtime
 
 import (
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 	"sync"
 	"time"
@@ -186,7 +186,7 @@ func (h *Hub) PublishToWorkspaceExcept(workspaceID, exceptUserID uuid.UUID, even
 func marshalEvent(eventType string, data any) ([]byte, bool) {
 	message, err := json.Marshal(Event{Type: eventType, Data: data})
 	if err != nil {
-		log.Printf("realtime: failed to marshal event %q: %v", eventType, err)
+		slog.Error("realtime: failed to marshal event", "eventType", eventType, "err", err)
 		return nil, false
 	}
 	return message, true
@@ -219,7 +219,7 @@ func (h *Hub) HandleConnection(c *gin.Context) {
 
 	conn, err := Upgrader.Upgrade(c.Writer, c.Request, nil)
 	if err != nil {
-		log.Printf("realtime: failed to upgrade websocket connection: %v", err)
+		slog.Warn("realtime: failed to upgrade websocket connection", "err", err)
 		return
 	}
 

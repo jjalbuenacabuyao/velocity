@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 	"io"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"strings"
@@ -21,13 +21,13 @@ import (
 func DeleteSupabaseAuthUser(ctx context.Context, supabaseUserID string) error {
 	serviceRoleKey := os.Getenv("SUPABASE_SERVICE_ROLE_KEY")
 	if serviceRoleKey == "" {
-		log.Printf("SUPABASE_SERVICE_ROLE_KEY not set; skipping auth deletion for user %s", supabaseUserID)
+		slog.Warn("SUPABASE_SERVICE_ROLE_KEY not set; skipping auth deletion", "supabaseUserID", supabaseUserID)
 		return nil
 	}
 
 	baseURL := strings.TrimRight(os.Getenv("SUPABASE_URL"), "/")
 	if baseURL == "" {
-		log.Printf("SUPABASE_URL not set; skipping auth deletion for user %s", supabaseUserID)
+		slog.Warn("SUPABASE_URL not set; skipping auth deletion", "supabaseUserID", supabaseUserID)
 		return nil
 	}
 

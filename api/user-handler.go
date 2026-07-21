@@ -3,7 +3,7 @@ package api
 import (
 	"encoding/json"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -109,7 +109,7 @@ func DeleteCurrentUser(c *gin.Context) {
 	// than stranding a user whose auth is gone but whose data — and login — remain.
 	if currentUser.SupabaseUserID != nil {
 		if err := utils.DeleteSupabaseAuthUser(c.Request.Context(), *currentUser.SupabaseUserID); err != nil {
-			log.Printf("failed to delete Supabase auth user %s: %v", *currentUser.SupabaseUserID, err)
+			slog.Error("failed to delete Supabase auth user", "supabaseUserID", *currentUser.SupabaseUserID, "err", err)
 		}
 	}
 

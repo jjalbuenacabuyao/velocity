@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"log"
+	"log/slog"
 	"os"
 	"strconv"
 )
@@ -13,7 +13,7 @@ func GetEnvFloat (key string, fallback float64) float64 {
 	}
 	value, err := strconv.ParseFloat(raw, 64)
 	if err != nil || value <= 0 {
-		log.Printf("invalid %s=%q, using default %v", key, raw, fallback)
+		slog.Warn("invalid env value, using default", "key", key, "value", raw, "default", fallback)
 		return fallback
 	}
 	return value
