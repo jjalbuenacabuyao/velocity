@@ -16,7 +16,10 @@ func InitDB() error {
     return err
   }
 
-  DB, err = gorm.Open(postgres.Open(dsn), &gorm.Config{})
+  DB, err = gorm.Open(postgres.New(postgres.Config{
+    DSN:                  dsn,
+    PreferSimpleProtocol: true,
+  }), &gorm.Config{})
   if err != nil {
     return err
   }
