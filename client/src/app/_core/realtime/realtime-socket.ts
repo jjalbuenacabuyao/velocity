@@ -20,7 +20,13 @@ export type RealtimeEventHandler = (
   workspaceId: string,
 ) => void;
 
-export type RealtimeOpenHandler = (workspaceId: string) => void;
+// `isReconnect` is false on the first successful open and true on any open that
+// followed a drop — so consumers can resync missed data without duplicating the
+// data they already fetched on initial load.
+export type RealtimeOpenHandler = (
+  workspaceId: string,
+  isReconnect: boolean,
+) => void;
 
 const MAX_RECONNECT_DELAY = 30_000;
 
@@ -76,8 +82,9 @@ export class RealtimeSocket {
     return () => this.eventHandlers.delete(handler);
   }
 
-  // Fires on every (re)connect, so consumers can resync anything they missed
-  // while the socket was down.
+  // Fires on every (re)connect, passing `isReconnect` so consumers can resync
+  // what they missed while the socket was down without re-fetching data they
+  // already loaded on the first open.
   onOpen(handler: RealtimeOpenHandler): () => void {
     this.openHandlers.add(handler);
     return () => this.openHandlers.delete(handler);
@@ -134,8 +141,11 @@ export class RealtimeSocket {
     this.socket = socket;
 
     socket.addEventListener('open', () => {
+      // A pending reconnect count means this open recovered from a drop.
+      const isReconnect = this.reconnectAttempts > 0;
       this.reconnectAttempts = 0;
-      for (const handler of this.openHandlers) handler(workspaceId);
+      for (const handler of this.openHandlers)
+        handler(workspaceId, isReconnect);
     });
 
     socket.addEventListener('message', (event: MessageEvent<string>) => {

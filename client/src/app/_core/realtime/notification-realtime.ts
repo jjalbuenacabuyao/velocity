@@ -25,8 +25,9 @@ export class NotificationRealtime {
         if (event.type !== 'notification') return;
         this.prepend(eventWorkspaceId, event.data);
       }),
-      // Resync anything that arrived while we were disconnected.
-      this.socket.onOpen((openWorkspaceId) => {
+      
+      this.socket.onOpen((openWorkspaceId, isReconnect) => {
+        if (!isReconnect) return;
         this.queryClient.invalidateQueries({
           queryKey: this.notificationQuery.keys.list(openWorkspaceId),
         });
