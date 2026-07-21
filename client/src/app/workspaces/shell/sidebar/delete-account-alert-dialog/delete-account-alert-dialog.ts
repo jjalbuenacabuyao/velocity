@@ -62,10 +62,7 @@ export class DeleteAccountAlertDialog {
     this.deleteMutation.mutate(undefined, {
       onSuccess: async () => {
         ctx.close();
-        // Mirror the sidebar logout sequence: end the Supabase session and drop
-        // every cached query so no stale identity/workspace data survives the
-        // now-deleted account.
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' });
         this.queryClient.clear();
         await this.router.navigate(['/login']);
       },

@@ -4,10 +4,9 @@ import { supabase } from './supabase';
 
 /**
  * Ensures the current Supabase-authenticated user has a corresponding row in the
- * app database. With email confirmation enabled, signup no longer yields a
- * session, so provisioning can no longer happen inline at signup — it is deferred
- * to whenever the user first holds a confirmed session (the email-confirmation
- * callback, and login as a self-healing fallback).
+ * app database. Signup provisions inline (Supabase returns a session right away
+ * since email confirmation is disabled); login also calls this as a self-healing
+ * fallback for accounts that exist in Supabase but were never provisioned.
  *
  * The backend /api/signup is idempotent and derives identity from the bearer
  * token, so calling this more than once is safe.

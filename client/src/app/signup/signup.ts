@@ -19,7 +19,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { whitespace } from '@_shared/validators';
-import { supabase } from '@core/auth';
+import { AuthProvisioning, supabase } from '@core/auth';
 
 @Component({
   selector: 'vel-signup',
@@ -37,6 +37,7 @@ import { supabase } from '@core/auth';
 })
 export class Signup {
   private readonly router = inject(Router);
+  private readonly authProvisioning = inject(AuthProvisioning);
 
   readonly registrationModel = signal({
     firstName: '',
@@ -129,13 +130,9 @@ export class Signup {
       email,
       password,
       options: {
-        // Email confirmation is enabled: the link in the confirmation email
-        // redirects here so the client can establish the session and provision
-        // the DB user (see auth-callback). The name is stored as structured
-        // metadata so it survives across the confirmation round-trip (the user
-        // may confirm in a different tab/device) and can greet them in the
-        // email template.
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
+        // Email confirmation is disabled, so Supabase returns a live session
+        // immediately. The name is stored as structured metadata so the
+        // DB-user provisioning step below can read it back.
         data: {
           first_name: firstName,
           last_name: lastName,
@@ -149,8 +146,16 @@ export class Signup {
       return;
     }
 
-    // No session exists yet — provisioning is deferred to the confirmation
-    // callback. Send the user to the "check your email" page.
-    this.router.navigate(['/verify-email'], { queryParams: { email } });
+    // The new account already holds a session. Provision its app-DB row before
+    // entering the app, since the workspace guards immediately query /api/me
+    // and /api/me/workspaces.
+    try {
+      await this.authProvisioning.ensureCurrentUserProvisioned();
+    } catch {
+      this.isSubmitting.set(false);
+      return;
+    }
+
+    this.router.navigate(['/workspaces']);
   }
 }

@@ -26,21 +26,6 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
-    path: 'verify-email',
-    title: 'Verify your email',
-    canActivate: [guestGuard],
-    loadComponent: () =>
-      import('./verify-email/verify-email').then((m) => m.VerifyEmail),
-  },
-  {
-    // No guard: the session is mid-establishment from the confirmation link, so
-    // guestGuard/authGuard would race the URL-token parsing.
-    path: 'auth/callback',
-    title: 'Confirming your email',
-    loadComponent: () =>
-      import('./auth-callback/auth-callback').then((m) => m.AuthCallback),
-  },
-  {
     path: 'onboarding',
     title: 'Get started',
     canActivate: [authGuard, onboardingGuard],
