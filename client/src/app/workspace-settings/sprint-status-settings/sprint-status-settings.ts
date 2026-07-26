@@ -69,11 +69,12 @@ export class SprintStatusSettings {
 
   readonly sprintStatusTypes = [
     { value: SprintStatusType.Draft, name: 'Draft' },
+    { value: SprintStatusType.Planning, name: 'Planning' },
     { value: SprintStatusType.Active, name: 'Active' },
     { value: SprintStatusType.Done, name: 'Done' },
   ];
 
-  protected readonly skeletonGroups = [0, 1, 2];
+  protected readonly skeletonGroups = [0, 1, 2, 3];
   protected readonly skeletonRows = [0, 1];
 
   private readonly reorderMutation = injectMutation(() => ({

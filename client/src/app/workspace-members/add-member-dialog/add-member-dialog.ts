@@ -18,6 +18,7 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { whitespace } from '@_shared/validators';
+import { apiErrorMessage } from '@_shared/utils';
 import { WorkspaceMemberMutation } from '@core/mutations';
 
 const EMPTY_MEMBER = { email: '' };
@@ -60,13 +61,14 @@ export class AddMemberDialog {
   }));
 
   readonly errorMessage = computed(() => {
-    const error = this.mutation.error() as {
-      error?: { error?: string };
-    } | null;
-    return error?.error?.error ?? null;
+    const error = this.mutation.error();
+    return error ? apiErrorMessage(error) : null;
   });
 
   open() {
+    // The mutation outlives the dialog portal, so clear the previous attempt's
+    // error before reopening.
+    this.mutation.reset();
     this.dialog().open();
   }
 

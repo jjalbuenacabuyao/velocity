@@ -20,6 +20,7 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
+import { Router } from '@angular/router';
 import { whitespace } from '@_shared/validators';
 import { WorkspaceMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
@@ -48,6 +49,7 @@ const EMPTY_WORKSPACE = {
 })
 export class NewWorkspaceDialog {
   private readonly workspaceMutation = inject(WorkspaceMutation);
+  private readonly router = inject(Router);
 
   private readonly dialog = viewChild.required(HlmDialog);
 
@@ -96,7 +98,14 @@ export class NewWorkspaceDialog {
         description: this.workspaceModel().description,
       },
       {
-        onSuccess: () => this.close(),
+        // The dialog lives in the FAB, which the workspace shell keeps alive
+        // across the navigation, so reset the form or the next open still shows
+        // this workspace's details.
+        onSuccess: (workspace) => {
+          this.close();
+          this.workspaceForm().reset({ ...EMPTY_WORKSPACE });
+          void this.router.navigate(['/workspaces', workspace.id]);
+        },
       },
     );
   }

@@ -227,6 +227,7 @@ export class TeamSprintPlanning {
         .filter(
           (status) =>
             status.sprintStatusType === SprintStatusType.Active ||
+            status.sprintStatusType === SprintStatusType.Planning ||
             status.sprintStatusType === SprintStatusType.Draft,
         )
         .map((status) => [status.id, status.sprintStatusType]),
@@ -239,7 +240,7 @@ export class TeamSprintPlanning {
           plannableStatusRanks.has(sprint.sprintStatusId),
       )
       .sort((a, b) => {
-        // SprintStatusType.Active (1) outranks Draft (0).
+        // Later lifecycle stages sort first: Active (2), Planning (1), Draft (0).
         const rankDiff =
           plannableStatusRanks.get(b.sprintStatusId!)! -
           plannableStatusRanks.get(a.sprintStatusId!)!;

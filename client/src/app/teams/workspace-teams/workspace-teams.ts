@@ -10,7 +10,7 @@ import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params, title } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideSearch, lucideUsersRound } from '@ng-icons/lucide';
+import { lucidePlus, lucideSearch, lucideUsersRound } from '@ng-icons/lucide';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -40,7 +40,7 @@ import { Team } from '@_shared/types';
   ],
   templateUrl: './workspace-teams.html',
   styleUrl: './workspace-teams.css',
-  providers: [provideIcons({ lucideSearch, lucideUsersRound })],
+  providers: [provideIcons({ lucideSearch, lucideUsersRound, lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceTeams {
