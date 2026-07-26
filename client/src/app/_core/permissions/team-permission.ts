@@ -19,9 +19,6 @@ export type TeamPermissions = {
   canEditDependencies: Signal<boolean>;
 };
 
-// Resolves the current user's permissions within the team of the active route
-// (workspaces/:workspaceId/teams/:teamId). Call as a field initializer so the
-// injection context is available, mirroring injectIssueRealtime().
 export function injectTeamPermissions(): TeamPermissions {
   const currentUserQuery = inject(CurrentUserQuery);
   const teamQuery = inject(TeamQuery);

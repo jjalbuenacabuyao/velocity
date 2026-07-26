@@ -10,9 +10,6 @@ import type { ClassValue } from 'clsx';
 import { Tag } from '@_shared/types';
 import { colorMapping } from '@_shared/utils';
 
-// One controlled multi-select tag popover. `vel-tag-selection` renders one of
-// these per chip (plus the overflow / add triggers), all sharing the same
-// `selected` set so toggling in any picker updates them together.
 @Component({
   selector: 'vel-tag-picker',
   imports: [HlmComboboxImports, HlmTooltipImports],

@@ -18,14 +18,6 @@ export type SprintGroupNode = {
   defaultSprintId: string | null;
 };
 
-/**
- * Bucket (already-filtered) issues by sprint, sorted by start date then
- * createdAt, with an optional trailing "No sprint" group. When `subGrouping`
- * is not `'none'` each group's `children` are filled by delegating to
- * `buildIssueGroups`, so the sprint list and sprint table views stay
- * consistent (same rationale as `buildIssueGroups` itself). `searchTerm`, when
- * provided, filters groups by their label.
- */
 export function buildSprintGroups(
   issues: Issue[],
   sprints: Sprint[],

@@ -44,8 +44,6 @@ const EMPTY_PROJECT: {
   teamId: '',
 };
 
-// Same content as vel-new-project-dialog, rendered in a popover. Pre-fills the
-// team with the current team page's team.
 @Component({
   selector: 'vel-new-project-popover',
   imports: [

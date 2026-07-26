@@ -213,8 +213,6 @@ export class IssueQuery {
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage) => lastPage.nextCursor,
       staleTime: STALE_TIME,
-      // A view switch destroys its feed directives. Drop their accumulated
-      // pages immediately instead of rebuilding a deep cache on the next visit.
       gcTime: 0,
     });
   }

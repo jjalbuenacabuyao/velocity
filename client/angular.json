@@ -77,7 +77,18 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "providersFile": "src/testing/test-providers.ts",
+            "setupFiles": ["src/testing/setup.ts"],
+            "exclude": ["**/_shared/ui/**"],
+            "coverageExclude": [
+              "src/testing/**",
+              "src/environments/**",
+              "src/app/_shared/ui/**"
+            ]
+          }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",

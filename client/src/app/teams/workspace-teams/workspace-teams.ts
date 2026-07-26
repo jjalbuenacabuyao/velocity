@@ -69,9 +69,6 @@ export class WorkspaceTeams {
       'admin',
   );
 
-  // Admins list every team in the workspace; everyone else only the teams they
-  // belong to. Gate `enabled` on the role inputs so we never fetch before we
-  // know which audience the user is in.
   readonly teamsQuery = injectQuery(() => {
     const wsId = this.workspaceId();
     const ready =

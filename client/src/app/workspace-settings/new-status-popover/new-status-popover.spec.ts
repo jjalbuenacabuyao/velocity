@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { NewStatusPopover } from './new-status-popover';
+import { StatusType } from '@_shared/types';
 
 describe('NewStatusPopover', () => {
   let component: NewStatusPopover;
@@ -13,6 +14,8 @@ describe('NewStatusPopover', () => {
 
     fixture = TestBed.createComponent(NewStatusPopover);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('statusTypeName', 'Backlog');
+    fixture.componentRef.setInput('statusType', StatusType.Backlog);
     await fixture.whenStable();
   });
 

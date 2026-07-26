@@ -20,17 +20,7 @@ type IssueUpdate<
   value: UpdateIssueRequest[K];
 };
 
-/**
- * The row renderer for every virtualized table body (issue table, sprint
- * table). CDK's `cdk-virtual-scroll-viewport` injects wrapper elements that
- * aren't valid `<tbody>`/`<tr>` children, so the body can't be a real table:
- * this renders "fake" rows out of `<div>`s with explicit per-column pixel
- * widths (the same `column.width` values the header's `<colgroup>` uses)
- * instead of relying on native table layout.
- */
 @Component({
-  // An attribute selector, because this renders inside a virtualized viewport
-  // where CDK's `*cdkVirtualFor` needs a plain host element, not a custom tag.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'div[velIssueTableRowCells]',
   imports: [

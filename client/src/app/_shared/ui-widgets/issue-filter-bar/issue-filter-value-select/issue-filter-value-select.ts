@@ -34,7 +34,7 @@ import { injectIssueFilterOptions } from '../issue-filter-options';
           .map((date) =>
             date ? DateTime.fromJSDate(date).toFormat('MM/dd/yyyy') : '',
           )
-          .join(' – '),
+          .join(' - '),
     }),
   ],
   templateUrl: './issue-filter-value-select.html',
@@ -51,7 +51,6 @@ export class IssueFilterValueSelect {
   private readonly filterOptions = injectIssueFilterOptions(this.field);
   protected readonly isPending = this.filterOptions.isPending;
 
-  // Start/due date fields also offer an exact custom range alongside the presets.
   protected readonly supportsRange = computed(
     () => this.field() === 'startDate' || this.field() === 'dueDate',
   );

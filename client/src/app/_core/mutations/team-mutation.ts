@@ -52,7 +52,6 @@ export class TeamMutation {
           ),
         );
 
-        // Snapshot both shapes up front so onError has a single rollback path.
         const previous = {
           lists: listKeys.map(
             (queryKey) =>
@@ -91,7 +90,6 @@ export class TeamMutation {
           );
         }
       },
-      // The PATCH returns the updated team, so take it rather than refetching it.
       onSuccess: (team) => {
         this.queryClient.setQueryData<Team>(
           this.teamQuery.keys.team(teamId),
@@ -103,8 +101,6 @@ export class TeamMutation {
           this.queryClient.invalidateQueries({ queryKey });
         }
 
-        // Only on failure: onSuccess already stored the server's own copy, so
-        // refetching it would just re-request what we hold.
         if (error) {
           this.queryClient.invalidateQueries({
             queryKey: this.teamQuery.keys.team(teamId),
@@ -128,8 +124,6 @@ export class TeamMutation {
           ),
         );
 
-        // Snapshot every list so a failed delete rolls back to exactly what
-        // was cached before.
         const previous = listKeys.map(
           (queryKey) =>
             [
@@ -159,7 +153,6 @@ export class TeamMutation {
     });
   }
 
-  // The two list caches holding a copy of every team.
   private teamListKeys(workspaceId: string) {
     return [
       this.teamQuery.keys.workspaceTeams(workspaceId),

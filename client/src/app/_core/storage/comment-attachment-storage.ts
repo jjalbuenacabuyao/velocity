@@ -6,31 +6,17 @@ import { environment } from '../../../environments/environment';
 
 const BUCKET = 'comment-attachments';
 
-/** Supabase's resumable endpoint only accepts 6MB chunks (except the last one). */
 const CHUNK_SIZE = 6 * 1024 * 1024;
 
-/** Matches the per-file limit configured on the bucket. */
 export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 
 export const MAX_ATTACHMENTS_PER_COMMENT = 10;
 
 export type AttachmentUploadHandle = {
-  /** Resolves with the metadata to post to the API once the bytes are stored. */
   done: Promise<CommentAttachmentInput>;
-  /** Cancels the upload and tells Storage to drop whatever was written. */
   abort: () => Promise<void>;
 };
 
-/**
- * Uploads comment attachments to the public Supabase Storage
- * `comment-attachment` bucket over the resumable (TUS) endpoint, so a dropped
- * connection resumes from the last committed 6MB chunk instead of restarting.
- *
- * The object path is `<authUserId>/<issueId>/<uuid>-<fileName>`: the leading
- * auth-uid folder is what Storage RLS keys on, and the random segment keeps
- * every attachment a distinct object so deleting one comment can never pull a
- * file out from under another.
- */
 @Service()
 export class CommentAttachmentStorage {
   upload(
@@ -54,11 +40,7 @@ export class CommentAttachmentStorage {
         upload = new tus.Upload(file, {
           endpoint: `${environment.supabaseUrl}/storage/v1/upload/resumable`,
           chunkSize: CHUNK_SIZE,
-          // Supabase rejects creation requests that carry data.
           uploadDataDuringCreation: false,
-          // Every upload gets a fresh object path, so a stored fingerprint could
-          // only ever resume into the *previous* path. In-flight retries below
-          // are what make the upload resumable.
           storeFingerprintForResuming: false,
           removeFingerprintOnSuccess: true,
           retryDelays: [0, 3000, 5000, 10000, 20000],
@@ -76,7 +58,6 @@ export class CommentAttachmentStorage {
             onProgress(total === 0 ? 0 : Math.round((sent / total) * 100));
           },
           onError: (error) => {
-            // Drop the half-written object so a retry does not leave it behind.
             void upload?.abort(true).catch(() => undefined);
             reject(error);
           },

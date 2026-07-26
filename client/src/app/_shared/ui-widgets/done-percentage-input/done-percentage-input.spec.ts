@@ -45,6 +45,11 @@ describe('DonePercentageInput', () => {
 
     input.value = '101';
     input.dispatchEvent(new Event('input'));
+    // Let change detection settle on the typed value before blurring. A browser
+    // runs CD per event, so without this the `[value]` binding never observes
+    // '101' and the revert back to '40' looks like a no-op change.
+    await fixture.whenStable();
+
     input.dispatchEvent(new Event('blur'));
     await fixture.whenStable();
 

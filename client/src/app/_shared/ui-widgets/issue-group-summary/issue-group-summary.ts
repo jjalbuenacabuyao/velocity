@@ -5,33 +5,16 @@ import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { IssueFilter } from '@_shared/types';
 import { IssueListScope } from '../issue-group-feed/issue-group-feed';
 
-/**
- * Headless source for one scoped issue **summary** (per-group counts + total),
- * the summary-side counterpart of IssueGroupFeed. A parent attaches one per
- * primary group to fetch that group's sub-group counts server-side
- * (`filters` = base + primary-group predicate, `groupBy` = the sub field), so
- * sub-group headers show true DB totals instead of a loaded-page slice.
- *
- * Directive, not component, for the same reason as IssueGroupFeed: it must
- * attach to whatever host element a view already needs (a `<tbody>` in the
- * table view, a `<ng-container>`/`<div class="contents">` elsewhere) without
- * introducing a tag the HTML parser would foster-parent out of a `<table>`.
- * Consume via a template ref: `#summary="issueGroupSummary"`.
- */
 @Directive({
   selector: '[velIssueGroupSummary]',
   exportAs: 'issueGroupSummary',
 })
 export class IssueGroupSummary {
-  // Not .required(): injectQuery's factory runs synchronously during
-  // construction, before Angular applies input bindings — reading a required()
-  // input there throws NG0950. Falsy defaults double as the "not ready" signal.
   readonly workspaceId = input<string>('');
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly filters = input<IssueFilter[]>([]);
   readonly search = input<string>('');
   readonly groupBy = input<string>('none');
-  // Identity for the parent to key this summary by (the primary group id).
   readonly summaryKey = input<string>('');
 
   private readonly issueQueryService = inject(IssueQuery);

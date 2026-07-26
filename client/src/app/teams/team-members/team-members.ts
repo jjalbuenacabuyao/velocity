@@ -50,7 +50,6 @@ export class TeamMembers {
   private readonly memberMutationService = inject(TeamMemberMutation);
 
   private readonly permissions = injectTeamPermissions();
-  // Team lead or workspace admin — the only ones who can manage members.
   readonly canManage = this.permissions.canManageTeam;
 
   readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -65,8 +64,6 @@ export class TeamMembers {
   }));
   readonly members = this.membersQuery.data;
 
-  // Shares the `['teams', teamId]` cache the Team wrapper already populates, so
-  // this only reads the team for the page title — no extra network call.
   private readonly teamQueryData = injectQuery(() => ({
     ...this.teamQuery.getTeamById(this.workspaceId() ?? '', this.teamId() ?? ''),
     enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
@@ -86,7 +83,6 @@ export class TeamMembers {
     enabled: this.workspaceId() !== undefined,
   }));
 
-  // Workspace members not already on the team — candidates for the add popover.
   readonly eligibleMembers = computed<WorkspaceMember[]>(() => {
     const workspaceMembers = this.workspaceMembersQuery.data() ?? [];
     const memberIds = new Set((this.members() ?? []).map((m) => m.id));
@@ -135,8 +131,6 @@ export class TeamMembers {
     ),
   }));
 
-  // A team must keep at least one lead: the sole lead can't be demoted or
-  // removed (the backend enforces this too).
   isLastLead(member: TeamMember) {
     return member.role === 'lead' && this.leadCount() <= 1;
   }

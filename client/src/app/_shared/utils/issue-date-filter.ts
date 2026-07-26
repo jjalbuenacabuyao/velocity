@@ -5,7 +5,6 @@ import {
   RANGE_VALUE_PREFIX,
 } from '@_shared/types';
 
-// Shared date buckets, reused by both issue grouping and the date filters.
 export const DATE_BUCKETS: { id: string; label: string }[] = [
   { id: 'date:overdue', label: 'Overdue' },
   { id: 'date:today', label: 'Today' },
@@ -14,7 +13,6 @@ export const DATE_BUCKETS: { id: string; label: string }[] = [
   { id: 'date:none', label: 'No date' },
 ];
 
-/** Maps an ISO date to its relative bucket id (`date:overdue`, …). */
 export function dateBucketKey(iso: string | null): string {
   if (!iso) return 'date:none';
 
@@ -29,7 +27,6 @@ export function dateBucketKey(iso: string | null): string {
   return 'date:later';
 }
 
-/** `2026-Q3` for the quarter an ISO date falls in, or `null` when absent/invalid. */
 export function quarterKey(iso: string | null): string | null {
   if (!iso) return null;
 
@@ -39,7 +36,6 @@ export function quarterKey(iso: string | null): string | null {
   return `${date.year}-Q${date.quarter}`;
 }
 
-/** Parses a `range:<fromISO>..<toISO>` token into inclusive day bounds. */
 export function parseRangeToken(
   token: string,
 ): { from: DateTime; to: DateTime } | null {
@@ -53,12 +49,10 @@ export function parseRangeToken(
   return { from, to };
 }
 
-/** Builds a `range:<from>..<to>` token from two ISO dates. */
 export function buildRangeToken(fromIso: string, toIso: string): string {
   return `${RANGE_VALUE_PREFIX}${fromIso}..${toIso}`;
 }
 
-/** Whether a start/due ISO date satisfies a single bucket or range token. */
 export function matchesDateValue(iso: string | null, token: string): boolean {
   if (token.startsWith(DATE_BUCKET_VALUE_PREFIX)) {
     return dateBucketKey(iso) === token;
@@ -76,7 +70,6 @@ export function matchesDateValue(iso: string | null, token: string): boolean {
   return false;
 }
 
-/** Whether a due-date ISO falls in the quarter named by a `quarter:` token. */
 export function matchesQuarterValue(
   dueDateIso: string | null,
   token: string,
@@ -86,11 +79,6 @@ export function matchesQuarterValue(
   return key !== null && key === token.slice(QUARTER_VALUE_PREFIX.length);
 }
 
-/**
- * A bounded, relative list of quarters (previous through +4) as filter options.
- * Keeps the options provider route-agnostic; any quarter token in the URL still
- * matches regardless of whether it appears in this window.
- */
 export function quarterOptionsWindow(): { id: string; label: string }[] {
   const start = DateTime.now().startOf('quarter').minus({ quarters: 1 });
 

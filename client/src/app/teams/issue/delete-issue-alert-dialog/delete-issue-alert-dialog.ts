@@ -32,8 +32,6 @@ export class DeleteIssueAlertDialog {
   }));
 
   deleteIssue() {
-    // Navigate off the now-deleted issue back to the team's issue list once the
-    // delete succeeds; the mutation's own onSuccess still invalidates caches.
     this.deleteIssueMutation.mutate(this.issueId(), {
       onSuccess: () =>
         this.router.navigate([

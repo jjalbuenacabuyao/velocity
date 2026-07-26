@@ -192,8 +192,6 @@ export class IssueGroup {
     groupBy: this.settings().grouping,
   }));
 
-  // Group headers + counts come from the server summary; grouping==='none'
-  // needs no summary at all (single ungrouped feed).
   readonly summaryQuery = injectQuery(() => {
     const feedScope = this.feedScope();
     const workspaceId = this.workspaceId() ?? '';
@@ -261,20 +259,15 @@ export class IssueGroup {
     groupingToFilterField(this.settings().subGrouping),
   );
 
-  // Sub-grouping is active only when a sub field is chosen and differs from the
-  // primary field.
   readonly hasSubGrouping = computed(() => {
     const { grouping, subGrouping } = this.settings();
     return subGrouping !== 'none' && subGrouping !== grouping;
   });
 
-  // Base filters + the primary group's own predicate — the scope a sub-summary
-  // and each sub-group feed run within.
   subScopedFilters(group: GroupOption): IssueFilter[] {
     return withGroupFilter(this.filters(), this.groupFilterField()!, group.id);
   }
 
-  // Sub-group options (ordered, with server counts) for one primary group.
   subOptionsFor(counts: Record<string, number>): GroupOption[] {
     return getGroupOptionsFromCounts(
       this.settings().subGrouping,
@@ -371,8 +364,6 @@ export class IssueGroup {
     ),
   }));
 
-  // Within-group drag reorder only applies with the manual sort (it writes
-  // `order`); other sorts keep cross-group drags (field changes) only.
   readonly isManualSort = computed(
     () => this.settings().sortField === 'manual',
   );

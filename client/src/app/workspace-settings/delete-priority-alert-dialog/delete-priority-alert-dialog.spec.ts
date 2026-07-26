@@ -13,6 +13,7 @@ describe('DeletePriorityAlertDialog', () => {
 
     fixture = TestBed.createComponent(DeletePriorityAlertDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('priorityLevelId', 'priority-1');
     await fixture.whenStable();
   });
 

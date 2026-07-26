@@ -58,7 +58,6 @@ import { SprintViewPayload } from './sprint-views/sprint-view-payload';
 export class TeamSprints {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-  // Subscribing here covers both view children, which read issues and sprints.
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly realtimeSprints = injectSprintRealtime();
   private readonly permissions = injectTeamPermissions();
@@ -102,11 +101,6 @@ export class TeamSprints {
     }
   });
 
-  // Filters and the active saved view are written to the URL in one
-  // navigation: separate merge-navigations land one after the other, and
-  // the sync-from-URL effects would read the not-yet-updated params in
-  // between and revert freshly set state (e.g. switching views would
-  // require a second click).
   private readonly syncStateToUrl = effect(() => {
     const desired: Record<string, string | null> = {
       ...encodeIssueFilters(this.filters()),

@@ -1,11 +1,3 @@
-// Generates src/environments/environment*.ts from PUBLIC_* environment variables
-// so config (API base URL, Supabase) is injected at build time rather than
-// hard-coded. Runs automatically via the prestart/prebuild/prewatch npm hooks.
-//
-// Values are resolved from process.env (set by Vercel / CI / the shell), falling
-// back to a lightly-parsed local .env, then to the defaults below. Leaving
-// PUBLIC_API_BASE_URL empty keeps API calls same-origin so the dev-server proxy
-// (proxy.conf.json) handles /api in local development.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

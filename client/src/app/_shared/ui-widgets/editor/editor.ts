@@ -216,9 +216,6 @@ export class Editor
   }
 
   ngAfterViewInit(): void {
-    // Chrome otherwise creates <div> (instead of <p>) blocks on Enter —
-    // e.g. when exiting a list — which getBlockAncestor/getCurrentBlock
-    // (recognizing only p/h1-h4/li) cannot resolve as blocks.
     document.execCommand('defaultParagraphSeparator', false, 'p');
     document.addEventListener('selectionchange', this.onSelectionChange);
     this.refreshActiveStates();
@@ -240,8 +237,6 @@ export class Editor
 
   protected onEditorKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
-      // Only consume Escape when it dismisses one of the editor's own menus;
-      // otherwise let it bubble so a host (e.g. inline editors) can cancel.
       if (this.anyMenuOpen()) {
         event.preventDefault();
         event.stopPropagation();
@@ -334,10 +329,6 @@ export class Editor
 
     const newRange = document.createRange();
     if (block && this.isEditorEmpty(block)) {
-      // `Range.deleteContents()` only empties the text node's data — it
-      // doesn't insert the `<br>` placeholder browsers expect for a blank
-      // line. Normalize back to the canonical empty-block shape so the block
-      // stays visible and list creation moves a placeholder into the `<li>`.
       block.replaceChildren(document.createElement('br'));
       newRange.selectNodeContents(block);
     } else {
@@ -388,11 +379,6 @@ export class Editor
     this.afterFormatting();
   }
 
-  // List structure is built with direct DOM manipulation instead of
-  // execCommand('insertUnorderedList'/'insertOrderedList'): Chrome's list
-  // commands merge the current block into neighboring lists (retagging all
-  // their items) and nest the created list inside the current <p>, so their
-  // output depends unpredictably on surrounding DOM.
   protected setListType(type: ListType): void {
     this.restoreSelection();
 
@@ -797,11 +783,6 @@ export class Editor
     return list.classList.contains('task-list') ? 'checklist' : 'ul';
   }
 
-  // All list operations move existing nodes (never clone), so a selection
-  // anchored in text nodes stays valid across the mutation; it is re-applied
-  // afterwards rather than trusting the browser's range repair. If an
-  // endpoint sat directly on a removed element (e.g. an empty block), the
-  // selection collapses into the fallback block instead.
   private captureSelection(): SelectionSnapshot | null {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0) {
@@ -1224,9 +1205,6 @@ export class Editor
     const editor = this.editor().nativeElement;
     editor.focus();
 
-    // The floating menu's aria widgets restore focus asynchronously while
-    // the menu is torn down, which can land focus on <body> right after a
-    // submenu action — re-assert the editor focus if that happens.
     setTimeout(() => {
       if (document.activeElement === document.body) {
         editor.focus();
@@ -1387,10 +1365,6 @@ export class Editor
     );
   }
 
-  // Legacy content produced by the old execCommand-based list handling could
-  // nest block elements inside a paragraph (e.g. <p>intro<ul>…</ul>tail</p>).
-  // Split such blocks flat: inline runs keep the source tag, block children
-  // are lifted out as siblings.
   private flattenMixedBlock(
     parent: HTMLElement,
     block: HTMLElement,
@@ -1460,9 +1434,6 @@ export class Editor
     return !hasText && !hasMedia;
   }
 
-  // User edits can leave a text-empty editor that still contains a list the
-  // caret sits in (e.g. select-all + Backspace inside a list) — this keeps
-  // clearEmptyEditor() from wiping that structure out from under the caret.
   private isEditorVisuallyBlank(element: HTMLElement): boolean {
     return (
       this.isEditorEmpty(element) && element.querySelector('ul, ol') === null
@@ -1487,17 +1458,10 @@ export class Editor
     );
   }
 
-  /** Blurs the editable element, committing the current value via `blurred`. */
   blurEditor(): void {
     this.getEditorElement()?.blur();
   }
 
-  /**
-   * Empties the editor, keeping the caret if it currently holds focus. Hosts
-   * that clear their model while the editor is focused (posting a comment with
-   * ⌘⏎) need this: the value effect deliberately defers to the live DOM there,
-   * so setting `value` to '' alone would leave the typed content on screen.
-   */
   clear(): void {
     const editor = this.getEditorElement();
     if (!editor) return;

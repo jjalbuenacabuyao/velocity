@@ -20,9 +20,6 @@ export type RealtimeEventHandler = (
   workspaceId: string,
 ) => void;
 
-// `isReconnect` is false on the first successful open and true on any open that
-// followed a drop — so consumers can resync missed data without duplicating the
-// data they already fetched on initial load.
 export type RealtimeOpenHandler = (
   workspaceId: string,
   isReconnect: boolean,
@@ -30,13 +27,6 @@ export type RealtimeOpenHandler = (
 
 const MAX_RECONNECT_DELAY = 30_000;
 
-// Owns the single WebSocket per workspace: connection lifetime, reconnect
-// backoff, auth, and JSON parsing. No domain logic — parsed events are fanned
-// out to whoever subscribed, and each domain service (notification/issue/sprint)
-// decides what to do with them.
-//
-// Lifetime is refcounted rather than owned by one privileged caller: the socket
-// opens on the first acquire and closes when the last holder releases.
 @Service()
 export class RealtimeSocket {
   private socket: WebSocket | null = null;
@@ -53,10 +43,6 @@ export class RealtimeSocket {
     return this.connectedWorkspaceId;
   }
 
-  // Holds the connection open for `workspaceId`. The socket can only be on one
-  // workspace at a time, so acquiring a different one reconnects and moves every
-  // existing subscriber with it — correct here, because a workspace switch moves
-  // the whole app. Refs therefore count holders, not workspaces.
   acquire(workspaceId: string): () => void {
     this.refs += 1;
 
@@ -82,9 +68,6 @@ export class RealtimeSocket {
     return () => this.eventHandlers.delete(handler);
   }
 
-  // Fires on every (re)connect, passing `isReconnect` so consumers can resync
-  // what they missed while the socket was down without re-fetching data they
-  // already loaded on the first open.
   onOpen(handler: RealtimeOpenHandler): () => void {
     this.openHandlers.add(handler);
     return () => this.openHandlers.delete(handler);
@@ -116,15 +99,9 @@ export class RealtimeSocket {
     const token = data.session?.access_token;
     if (!token) return;
 
-    // Bail if the workspace changed (or we disconnected) while awaiting the
-    // session token.
     if (this.closedByClient || this.connectedWorkspaceId !== workspaceId)
       return;
 
-    // WebSocket can't set an Authorization header, so the token travels as a
-    // query param; the server accepts either for this route.
-    // Target the backend origin (environment.apiBaseUrl) in production; fall
-    // back to the current origin in dev, where the dev-server proxies /api.
     const base = environment.apiBaseUrl;
     const { host, secure } = base
       ? {
@@ -141,7 +118,6 @@ export class RealtimeSocket {
     this.socket = socket;
 
     socket.addEventListener('open', () => {
-      // A pending reconnect count means this open recovered from a drop.
       const isReconnect = this.reconnectAttempts > 0;
       this.reconnectAttempts = 0;
       for (const handler of this.openHandlers)

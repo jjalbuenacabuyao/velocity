@@ -57,8 +57,7 @@ export class IssueFeedRealtime {
       if (active) this.invalidate(active.issueId);
     });
 
-    // Refetch active feeds after reconnecting so changes missed while offline
-    // are reconciled with the server.
+    // Refetch active feeds after reconnecting so changes missed while offline are reconciled with the server.
     this.socket.onOpen((workspaceId) => {
       for (const active of this.activeFeeds.values()) {
         if (active.workspaceId === workspaceId) {
@@ -82,8 +81,6 @@ export class IssueFeedRealtime {
   }
 }
 
-// Keeps the current issue feed subscribed while its page is mounted, including
-// route reuse where the issue id changes without recreating the component.
 export function injectIssueFeedRealtime(): void {
   const realtime = inject(IssueFeedRealtime);
   const routeParams = params<{ workspaceId: string; issueId: string }>();

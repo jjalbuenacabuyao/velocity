@@ -13,6 +13,10 @@ describe('UserAvatar', () => {
 
     fixture = TestBed.createComponent(UserAvatar);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('user', {
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+    });
     await fixture.whenStable();
   });
 

@@ -1,10 +1,5 @@
 import { Directive, input, output } from '@angular/core';
 
-/**
- * A tiny pointer-driven column resize handle. Place on a thin element at a
- * header cell's trailing edge. Emits `resized` live while dragging (for
- * immediate feedback) and `resizeEnd` on release (to persist).
- */
 @Directive({
   selector: '[velColumnResize]',
   host: {

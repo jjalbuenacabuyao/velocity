@@ -49,9 +49,7 @@ export class IssueContextMenu {
 
   onContextMenu(event: MouseEvent) {
     event.preventDefault();
-    // Update position coordinates
     this.menuPosition.set({ x: event.clientX, y: event.clientY });
-    // Open the menu via the trigger
     this.trigger().open();
   }
 

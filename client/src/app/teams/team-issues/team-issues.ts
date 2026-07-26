@@ -68,7 +68,6 @@ export class TeamIssues {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly teamQueryService = inject(TeamQuery);
-  // The view children read both caches — they group issues by sprint.
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly realtimeSprints = injectSprintRealtime();
   private readonly pageTitle = title();
@@ -131,11 +130,6 @@ export class TeamIssues {
     }
   });
 
-  // Filters, view mode, and the active saved view must be written to the
-  // URL in one navigation: separate merge-navigations land one after the
-  // other, and the sync-from-URL effects would read the not-yet-updated
-  // params in between and revert freshly set state (e.g. switching views
-  // required a second click).
   private readonly syncStateToUrl = effect(() => {
     const desired: Record<string, string | null> = {
       ...encodeIssueFilters(this.filters()),

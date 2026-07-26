@@ -8,8 +8,6 @@ import {
   type Signal,
 } from '@angular/core';
 
-// Below Tailwind's `md` breakpoint (768px) — matches the sidebar's mobile
-// cutoff so the whole app flips to its mobile treatment at one point.
 const MOBILE_QUERY = '(max-width: 767px)';
 
 @Service()
@@ -18,7 +16,6 @@ export class BreakpointService {
   private readonly window = this.document.defaultView;
   private readonly _isMobile = signal(false);
 
-  /** True when the viewport is below the `md` (768px) breakpoint. */
   readonly isMobile: Signal<boolean> = this._isMobile.asReadonly();
 
   constructor() {

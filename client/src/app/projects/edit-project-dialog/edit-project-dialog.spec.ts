@@ -13,6 +13,9 @@ describe('EditProjectDialog', () => {
 
     fixture = TestBed.createComponent(EditProjectDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('projectId', 'project-1');
+    fixture.componentRef.setInput('projectName', 'A project');
+    fixture.componentRef.setInput('projectDescription', '');
     await fixture.whenStable();
   });
 

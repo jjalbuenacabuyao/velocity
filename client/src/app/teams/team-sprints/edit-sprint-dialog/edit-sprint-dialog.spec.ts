@@ -13,6 +13,9 @@ describe('EditSprintDialog', () => {
 
     fixture = TestBed.createComponent(EditSprintDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('sprintId', 'sprint-1');
+    fixture.componentRef.setInput('sprintTitle', 'Sprint 1');
+    fixture.componentRef.setInput('sprintDescription', '');
     await fixture.whenStable();
   });
 

@@ -13,6 +13,7 @@ describe('IssueTitleInput', () => {
 
     fixture = TestBed.createComponent(IssueTitleInput);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('title', 'An issue');
     await fixture.whenStable();
   });
 

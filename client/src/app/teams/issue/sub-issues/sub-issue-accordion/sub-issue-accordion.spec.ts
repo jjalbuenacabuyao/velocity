@@ -13,6 +13,7 @@ describe('SubIssueAccordion', () => {
 
     fixture = TestBed.createComponent(SubIssueAccordion);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('subIssues', []);
     await fixture.whenStable();
   });
 

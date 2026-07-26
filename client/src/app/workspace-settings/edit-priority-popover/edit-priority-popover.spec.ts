@@ -13,6 +13,10 @@ describe('EditPriorityPopover', () => {
 
     fixture = TestBed.createComponent(EditPriorityPopover);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('priorityLevelId', 'priority-1');
+    fixture.componentRef.setInput('priorityLevelName', 'Medium');
+    fixture.componentRef.setInput('priorityLevelIcon', 'medium');
+    fixture.componentRef.setInput('priorityLevelColor', 'yellow');
     await fixture.whenStable();
   });
 

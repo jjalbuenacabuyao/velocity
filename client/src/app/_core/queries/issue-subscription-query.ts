@@ -6,10 +6,6 @@ import { IssueSubscriptionRepo } from '@core/api/issue-subscription-repo';
 export class IssueSubscriptionQuery {
   private issueSubscriptionRepo = inject(IssueSubscriptionRepo);
 
-  // Deliberately not prefixed with 'issue' — issue-mutation.ts and
-  // sprint-mutation.ts broadly invalidate `['issue']` on every field edit,
-  // which would otherwise force-refetch this on every keystroke and race
-  // against this feature's own mutation-driven refetches.
   readonly keys = {
     subscription: (issueId: string) => ['issue-subscription', issueId],
   };

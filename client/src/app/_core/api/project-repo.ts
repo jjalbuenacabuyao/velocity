@@ -34,8 +34,6 @@ export class ProjectRepo {
     );
   }
 
-  // Only for callers that render the progress — the counts cost a per-project
-  // aggregate on the server.
   getTeamProjectsWithProgress(workspaceId: string, teamId: string) {
     return lastValueFrom(
       this.http.get<TeamProject[]>(

@@ -2,15 +2,7 @@ import { inject, Service } from '@angular/core';
 import { UserRepo } from '@core/api/user-repo';
 import { supabase } from './supabase';
 
-/**
- * Ensures the current Supabase-authenticated user has a corresponding row in the
- * app database. Signup provisions inline (Supabase returns a session right away
- * since email confirmation is disabled); login also calls this as a self-healing
- * fallback for accounts that exist in Supabase but were never provisioned.
- *
- * The backend /api/signup is idempotent and derives identity from the bearer
- * token, so calling this more than once is safe.
- */
+
 @Service()
 export class AuthProvisioning {
   private readonly userRepo = inject(UserRepo);

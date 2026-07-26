@@ -26,9 +26,6 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
       />
     </span>
   `,
-  // Sits inside the sprint group's accordion-trigger <h3> so it can be
-  // positioned right after the chevron; block bubbling so interacting with
-  // the status combobox doesn't also toggle the accordion.
   host: {
     '(click)': '$event.stopPropagation()',
     '(keydown)': '$event.stopPropagation()',
@@ -54,7 +51,6 @@ export class SprintStatusCell {
 
   onSprintStatusIdChanged(sprintStatusId: string) {
     if (this.readonly()) return;
-    // The selection emits the current status on load; only persist real changes.
     if (this.sprint().sprintStatusId === sprintStatusId) return;
 
     this.mutation.mutate({ sprintStatusId });

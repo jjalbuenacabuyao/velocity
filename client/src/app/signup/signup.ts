@@ -130,9 +130,6 @@ export class Signup {
       email,
       password,
       options: {
-        // Email confirmation is disabled, so Supabase returns a live session
-        // immediately. The name is stored as structured metadata so the
-        // DB-user provisioning step below can read it back.
         data: {
           first_name: firstName,
           last_name: lastName,

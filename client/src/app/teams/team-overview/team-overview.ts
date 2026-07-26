@@ -76,9 +76,6 @@ export class TeamOverview {
 
   protected readonly canEdit = this.permissions.canManageTeam;
 
-  // The sidebar is view-only and grouped by role (member CRUD lives on the
-  // dedicated Members page); these drive the group headers in lead → member →
-  // reporter order.
   private readonly roleOrder: TeamRole[] = ['lead', 'member', 'reporter'];
   private readonly groupLabels: Record<TeamRole, string> = {
     lead: 'Leads',

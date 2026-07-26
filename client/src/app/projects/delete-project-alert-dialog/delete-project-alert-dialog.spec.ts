@@ -13,6 +13,7 @@ describe('DeleteProjectAlertDialog', () => {
 
     fixture = TestBed.createComponent(DeleteProjectAlertDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('projectId', 'project-1');
     await fixture.whenStable();
   });
 

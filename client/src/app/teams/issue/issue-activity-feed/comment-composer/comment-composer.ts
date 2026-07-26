@@ -51,15 +51,11 @@ export class CommentComposer {
 
   readonly draft = signal('');
 
-  /** Drives the card's accent border, the way the design highlights the box. */
   readonly focused = signal(false);
 
-  // Optional so the button bindings below can run before the view query
-  // resolves on first render.
   private readonly uploader = viewChild(AttachmentUploader);
   private readonly editor = viewChild(Editor);
 
-  /** A comment carrying only files is valid, so either half may be empty. */
   readonly canPost = computed(
     () =>
       this.draft() !== '' || (this.uploader()?.attachments().length ?? 0) > 0,
@@ -67,7 +63,6 @@ export class CommentComposer {
 
   readonly uploading = computed(() => this.uploader()?.uploading() ?? false);
 
-  /** Includes uploads still in flight, so the chip row reserves its space. */
   readonly hasItems = computed(() => this.uploader()?.hasItems() ?? false);
 
   readonly placeholder = computed(() =>
@@ -102,8 +97,6 @@ export class CommentComposer {
       {
         onSuccess: (comment) => {
           this.draft.set('');
-          // ⌘⏎ posts without leaving the editor, and the editor ignores value
-          // changes while focused — clear it explicitly.
           this.editor()?.clear();
           uploader?.reset();
           this.posted.emit(comment);
@@ -140,7 +133,6 @@ export class CommentComposer {
     }
   }
 
-  // Dropping anywhere on the card attaches, not just onto the uploader row.
   protected onDragOver(event: DragEvent): void {
     this.uploader()?.onDragOver(event);
   }

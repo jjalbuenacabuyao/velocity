@@ -61,8 +61,6 @@ export class SaveViewDialog {
   readonly settings = input.required<IssueViewSettings>();
   readonly filters = input.required<IssueFilter[]>();
   readonly created = output<View>();
-  // Explicit `null` = personal (team-less) view; omit to read the team from the
-  // route (team-scoped pages).
   readonly teamId = input<string | null | undefined>(undefined);
 
   readonly viewModel = signal({ ...EMPTY_VIEW });
@@ -76,8 +74,6 @@ export class SaveViewDialog {
     const teamId = this.teamId();
     return teamId === undefined ? (this.routeParams().teamId ?? null) : teamId;
   });
-  // Personal (team-less) views are always private, so the visibility toggle is
-  // hidden for them.
   readonly isPersonal = computed(() => this.effectiveTeamId() === null);
 
   readonly mutation = injectMutation(() => ({

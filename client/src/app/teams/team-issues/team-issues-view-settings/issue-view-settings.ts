@@ -53,9 +53,6 @@ export type IssueColumnConfig = {
   width: number;
 };
 
-// Registry of every available column, in its default order. `normalizeIssueTableColumns`
-// reconciles a persisted config against this list, so adding/removing a column here
-// migrates existing stored settings automatically.
 export const ISSUE_TABLE_COLUMNS: {
   id: IssueColumnId;
   label: string;
@@ -86,9 +83,6 @@ export const DEFAULT_ISSUE_TABLE_COLUMNS: IssueColumnConfig[] =
     width: column.defaultWidth,
   }));
 
-// List-view trailing metadata fields (the per-row selection controls after the
-// title). Key/title/priority/status are structural and stay fixed, so they are
-// not part of this configurable set.
 export type IssueListFieldId =
   | 'assignee'
   | 'tags'
@@ -102,8 +96,6 @@ export type IssueListFieldConfig = {
   visible: boolean;
 };
 
-// Registry of the configurable list-view fields, in default order.
-// `normalizeIssueListFields` reconciles a persisted config against this list.
 export const ISSUE_LIST_FIELDS: {
   id: IssueListFieldId;
   label: string;
@@ -191,7 +183,6 @@ export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] 
 
   const normalized: IssueColumnConfig[] = [];
 
-  // Preserve the stored order for known columns.
   for (const column of stored) {
     const id = column?.id as IssueColumnId | undefined;
     if (!id || !ISSUE_COLUMN_META.has(id) || normalized.some((c) => c.id === id)) {
@@ -210,7 +201,6 @@ export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] 
     });
   }
 
-  // Append any registry columns missing from the stored blob (e.g. newly added).
   for (const meta of ISSUE_TABLE_COLUMNS) {
     if (byId.has(meta.id)) continue;
     normalized.push({
@@ -238,7 +228,6 @@ export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[]
 
   const normalized: IssueListFieldConfig[] = [];
 
-  // Preserve the stored order for known fields.
   for (const field of stored) {
     const id = field?.id as IssueListFieldId | undefined;
     if (!id || !ISSUE_LIST_FIELD_META.has(id) || normalized.some((f) => f.id === id)) {
@@ -253,7 +242,6 @@ export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[]
     });
   }
 
-  // Append any registry fields missing from the stored blob (e.g. newly added).
   for (const meta of ISSUE_LIST_FIELDS) {
     if (byId.has(meta.id)) continue;
     normalized.push({ id: meta.id, visible: meta.defaultVisible });

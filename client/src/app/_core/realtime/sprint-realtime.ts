@@ -16,13 +16,8 @@ export class SprintRealtime {
   private issueRealtime = inject(IssueRealtime);
 
   private refs = 0;
-  // Set when an event arrives with nobody listening, so the next subscriber
-  // resyncs instead of reading a cache that has silently drifted.
   private missed = false;
 
-  // Registered for the lifetime of the service rather than per subscriber: a
-  // reconnect that happens while no page is subscribed still has to record the
-  // miss, which a torn-down handler could not do.
   private readonly listening = this.listen();
 
   subscribe(workspaceId: string): () => void {
@@ -56,7 +51,6 @@ export class SprintRealtime {
       }
     });
 
-    // Resync anything that changed while the socket was down.
     this.socket.onOpen((workspaceId) => {
       if (!this.claim()) return;
 
@@ -64,7 +58,6 @@ export class SprintRealtime {
     });
   }
 
-  // Apply-or-defer: records the miss when nobody is listening.
   private claim(): boolean {
     if (this.refs > 0) return true;
 
@@ -72,7 +65,6 @@ export class SprintRealtime {
     return false;
   }
 
-  // Every team's sprint cache for this workspace.
   private invalidate(workspaceId: string) {
     this.queryClient.invalidateQueries({
       predicate: (query) => {
@@ -89,8 +81,6 @@ export class SprintRealtime {
   private upsert(workspaceId: string, sprint: Sprint) {
     const key = this.sprintQuery.keys.teamSprints(workspaceId, sprint.teamId);
 
-    // Only touch a cache that already exists; don't populate the sprint list
-    // for a team we aren't viewing.
     this.queryClient.setQueryData<Sprint[]>(key, (old) => {
       if (!old) return old;
       if (old.some((s) => s.id === sprint.id)) {
@@ -107,23 +97,16 @@ export class SprintRealtime {
       old ? old.filter((s) => s.id !== removed.id) : old,
     );
 
-    // A deleted sprint nulls its issues' sprintId server-side (see
-    // SprintMutation.delete); resync so those issues fall back to "No sprint".
-    // Routed through IssueRealtime so it respects issue gating rather than
-    // invalidating a cache no mounted page is reading.
     this.issueRealtime.resync();
   }
 }
 
-// Subscribes the calling page to sprint events for as long as it is mounted.
 export function injectSprintRealtime(): void {
   const sprintRealtime = inject(SprintRealtime);
   const routeParams = params<{ workspaceId: string }>();
   const destroyRef = inject(DestroyRef);
   let unsubscribe: (() => void) | null = null;
 
-  // The workspace id starts undefined, and changes in place when the workspace
-  // is switched under a reused component, so re-subscribe rather than read once.
   effect(() => {
     const workspaceId = routeParams().workspaceId;
     if (!workspaceId) return;

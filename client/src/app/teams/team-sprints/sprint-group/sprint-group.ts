@@ -82,13 +82,6 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
 
 const VIRTUAL_LOAD_BUFFER = 15;
 
-// The sprints page always groups by sprint; each sprint bucket is one
-// server-paginated feed and a single flattened virtual-scroll viewport renders
-// every row (sprint header / optional sub-group header / issue / skeleton /
-// load-more). Modeled on issue-group.ts — the difference is the top-level
-// grouping is fixed to 'sprint' (driven by the team's sprint list + a
-// groupBy:'sprint' summary), the sprint headers carry sprint chrome, and the
-// search box filters sprints by title rather than issues by text.
 @Component({
   selector: 'vel-sprint-group',
   imports: [
@@ -184,8 +177,6 @@ export class SprintGroup {
   }));
   readonly sprints = this.sprintQuery.data;
 
-  // Ordered like the old buildSprintGroups (start date, then createdAt);
-  // getSprintOptionsFromCounts preserves this input order.
   private readonly sortedSprints = computed(() =>
     this.sortSprints(this.sprints() ?? []),
   );
@@ -203,9 +194,6 @@ export class SprintGroup {
     tags: this.tags() ?? [],
   }));
 
-  // Counts per sprint (and the 'none' backlog) come from one server summary;
-  // `search` filters sprint titles, not issues, so it's deliberately excluded
-  // from the summary/feed params (see sprintGroupOptions below).
   private readonly summaryParams = computed<IssueSummaryQueryParams>(() => ({
     filters: this.filters(),
     search: '',
@@ -221,9 +209,6 @@ export class SprintGroup {
     enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
 
-  // Every sprint gets a header (even with zero issues, matching the old
-  // behavior — keepEmpty), plus a trailing "No sprint" bucket only when it has
-  // issues. `search` narrows the visible sprints by title.
   readonly sprintGroupOptions = computed<GroupOption[]>(() => {
     const counts: Record<string, number> = {};
     for (const group of this.summaryQuery.data()?.groups ?? []) {
@@ -251,15 +236,11 @@ export class SprintGroup {
     groupingToFilterField(this.settings().subGrouping),
   );
 
-  // Sub-grouping is active when a sub field is chosen (the primary is always
-  // 'sprint' here, so any non-'none'/'sprint' sub field qualifies).
   readonly hasSubGrouping = computed(() => {
     const subGrouping = this.settings().subGrouping;
     return subGrouping !== 'none' && subGrouping !== 'sprint';
   });
 
-  // Base filters + this sprint's own predicate — the scope for a sub-summary
-  // and each sub-group feed within the sprint.
   subScopedFilters(group: GroupOption): IssueFilter[] {
     return withGroupFilter(this.filters(), 'sprint', group.id);
   }

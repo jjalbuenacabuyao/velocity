@@ -116,10 +116,6 @@ export class MyIssues {
     }
   });
 
-  // Filters and view mode must be written to the URL in one navigation:
-  // separate merge-navigations land one after the other, and the
-  // sync-from-URL effect would read the not-yet-updated params in between
-  // and revert freshly set state.
   private readonly syncStateToUrl = effect(() => {
     const desired: Record<string, string | null> = {
       ...encodeIssueFilters(this.filters()),

@@ -74,8 +74,6 @@ export class NewSprintDialog {
 
   private readonly dialog = viewChild.required(HlmDialog);
 
-  // When provided, constrains the team picker (e.g. the sidebar "+" passes only
-  // the teams the user may create sprints in).
   readonly teams = input<Team[] | null>(null);
 
   readonly sprintModel = signal({ ...EMPTY_SPRINT });
@@ -84,9 +82,6 @@ export class NewSprintDialog {
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
-  // The sprint's team is chosen in-form (seeded from the route team when on a
-  // team page); the create mutation keys/URL are built from it, so it must react
-  // to the selection.
   readonly mutation = injectMutation(() => ({
     ...this.sprintMutationService.create(
       this.workspaceId() ?? '',

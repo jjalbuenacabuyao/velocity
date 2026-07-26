@@ -27,10 +27,6 @@ export type TagSelectionVariant = 'summary' | 'icon' | 'chips';
 })
 export class TagSelection implements FormValueControl<string[]> {
   readonly variant = input<TagSelectionVariant>('summary');
-  /**
-   * chips variant: max chips to show before collapsing the rest into a `+N`
-   * chip. `null` shows all selected tags.
-   */
   readonly maxChips = input<number | null>(null);
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
@@ -71,7 +67,6 @@ export class TagSelection implements FormValueControl<string[]> {
     this.selectedTags().length > 0 ? this.selectedTagNames() : 'Set tags',
   );
 
-  // chips variant: which chips to render, and how many are hidden behind `+N`.
   readonly chipTags = computed(() => {
     const tags = this.selectedTags();
     const max = this.maxChips();

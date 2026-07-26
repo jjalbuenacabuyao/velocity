@@ -47,8 +47,6 @@ export class ViewRepo {
     );
   }
 
-  // Personal, team-less views for the "My Issues" page.
-
   getMyViews(workspaceId: string, type: ViewType) {
     return lastValueFrom(
       this.http.get<View[]>(`/api/me/views`, {

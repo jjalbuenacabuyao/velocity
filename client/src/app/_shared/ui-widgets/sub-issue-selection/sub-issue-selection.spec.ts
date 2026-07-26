@@ -13,6 +13,7 @@ describe('SubIssueSelection', () => {
 
     fixture = TestBed.createComponent(SubIssueSelection);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('subIssueCount', 0);
     await fixture.whenStable();
   });
 

@@ -13,6 +13,7 @@ describe('DeleteTagAlertDialog', () => {
 
     fixture = TestBed.createComponent(DeleteTagAlertDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('tagId', 'tag-1');
     await fixture.whenStable();
   });
 

@@ -112,7 +112,6 @@ export function decodeIssueFilters(
     const value = Array.isArray(raw) ? raw[0] : raw;
     if (!value) continue;
 
-    // Lenient decode: values without a recognized prefix are treated as "is".
     let operator: IssueFilterOperator = 'is';
     let rawValues = value;
 

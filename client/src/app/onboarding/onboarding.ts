@@ -56,7 +56,6 @@ export class Onboarding {
   readonly step = signal<'workspace' | 'team'>('workspace');
   readonly createdWorkspace = signal<Workspace | null>(null);
 
-  // --- Step 1: workspace ---
   readonly workspaceModel = signal({ workspaceName: '', description: '' });
 
   readonly workspaceMutationRef = injectMutation(() => ({
@@ -91,7 +90,6 @@ export class Onboarding {
     });
   });
 
-  // --- Step 2: team ---
   private readonly INITIAL_TEAM: CreateTeamRequest = {
     name: '',
     description: '',

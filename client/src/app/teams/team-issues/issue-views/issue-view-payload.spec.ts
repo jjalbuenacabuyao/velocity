@@ -1,5 +1,10 @@
 import { IssueFilter } from '@_shared/types';
-import { DEFAULT_ISSUE_VIEW_SETTINGS } from '../team-issues-view-settings/issue-view-settings';
+import {
+  DEFAULT_ISSUE_LIST_FIELDS,
+  DEFAULT_ISSUE_TABLE_COLUMNS,
+  DEFAULT_ISSUE_VIEW_SETTINGS,
+  IssueViewSettings,
+} from '../team-issues-view-settings/issue-view-settings';
 import {
   areIssueViewSettingsEqual,
   parseIssueViewPayload,
@@ -8,11 +13,12 @@ import {
 
 describe('parseIssueViewPayload', () => {
   it('round-trips a serialized payload', () => {
-    const settings = {
+    const settings: IssueViewSettings = {
+      ...DEFAULT_ISSUE_VIEW_SETTINGS,
       viewMode: 'kanban',
       grouping: 'priority',
       subGrouping: 'assignee',
-    } as const;
+    };
     const filters: IssueFilter[] = [
       { field: 'status', operator: 'isNot', values: ['a', 'b'] },
     ];
@@ -47,6 +53,10 @@ describe('parseIssueViewPayload', () => {
       viewMode: 'list',
       grouping: 'none',
       subGrouping: 'none',
+      sortField: 'created',
+      sortDirection: 'asc',
+      tableColumns: DEFAULT_ISSUE_TABLE_COLUMNS,
+      listFields: DEFAULT_ISSUE_LIST_FIELDS,
     });
   });
 });

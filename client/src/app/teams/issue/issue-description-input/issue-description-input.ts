@@ -20,9 +20,6 @@ export class IssueDescriptionInput {
     this.descriptionChanged.emit(value);
   }
 
-  // Escape reverts any in-progress edits to the committed description, then
-  // blurs. The subsequent blur sees the value back at its original, so no change
-  // is emitted and no request is fired.
   cancelEdit() {
     this.editor().value.set(this.description());
     this.editor().blurEditor();

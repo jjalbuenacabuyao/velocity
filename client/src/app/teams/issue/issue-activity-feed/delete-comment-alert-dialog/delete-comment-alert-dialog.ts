@@ -24,7 +24,6 @@ export class DeleteCommentAlertDialog {
   readonly issueId = input.required<string>();
   readonly hasReplies = input(false);
   readonly disabled = input(false);
-  /** Storage objects of this comment and its replies, dropped after the delete. */
   readonly attachmentPaths = input<string[]>([]);
 
   readonly deleteCommentMutation = injectMutation(() => ({

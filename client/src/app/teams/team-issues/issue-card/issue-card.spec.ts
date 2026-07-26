@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IssueCard } from './issue-card';
+import { makeIssue } from '@testing/fixtures';
 
 describe('IssueCard', () => {
   let component: IssueCard;
@@ -13,6 +14,7 @@ describe('IssueCard', () => {
 
     fixture = TestBed.createComponent(IssueCard);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('issue', makeIssue());
     await fixture.whenStable();
   });
 

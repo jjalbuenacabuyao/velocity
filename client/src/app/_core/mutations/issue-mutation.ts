@@ -70,9 +70,6 @@ export class IssueMutation {
             return [...old, data];
           },
         );
-        // The paginated list/summary caches reconcile via the `issue:created`
-        // realtime echo (IssueRealtime.upsert), so there's no broad invalidate
-        // here — that would refetch every issue query, redundantly with the echo.
       },
     });
   }

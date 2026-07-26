@@ -63,7 +63,6 @@ export class CommentItem {
     () => this.currentUserId() === this.comment().createdBy.id,
   );
 
-  /** Storage objects that die with this comment — its own plus its replies'. */
   readonly attachmentPaths = computed(() => {
     const comment = this.comment();
 
@@ -79,7 +78,6 @@ export class CommentItem {
 
   private readonly uploader = viewChild(AttachmentUploader);
 
-  /** An edit may clear the text as long as files remain, and vice versa. */
   readonly canSave = computed(
     () =>
       this.editDraft() !== '' ||
@@ -88,7 +86,6 @@ export class CommentItem {
 
   readonly uploading = computed(() => this.uploader()?.uploading() ?? false);
 
-  // The uploader only exists while editing, so seed it as it appears.
   private readonly seedUploader = effect(() => {
     const uploader = this.uploader();
     if (!uploader) return;

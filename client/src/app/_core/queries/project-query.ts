@@ -60,7 +60,6 @@ export class ProjectQuery {
     });
 
     for (const [queryKey, data] of lists) {
-      // The prefix also matches this very query, whose data is a lone Project.
       if (!Array.isArray(data)) continue;
 
       const project = data.find((project) => project.id === projectId);

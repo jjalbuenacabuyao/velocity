@@ -80,8 +80,6 @@ export class NewSubIssuePopover {
     enabled: this.workspaceId() !== undefined,
   }));
 
-  // Mirrors vel-status-selection's own ordering so the auto-picked default
-  // matches whatever it displays as the first item in its dropdown.
   private readonly orderedStatuses = computed(() => {
     const statuses = this.statusQuery.data();
     if (!statuses) return statuses;
@@ -89,8 +87,6 @@ export class NewSubIssuePopover {
     return [...statuses].sort((a, b) => a.statusType - b.statusType);
   });
 
-  // Falls back to the first available status when no explicit default is
-  // given, so the form is valid without requiring the user to touch Status.
   protected readonly resolvedDefaultStatusId = computed(
     () => this.defaultStatusId() ?? this.orderedStatuses()?.[0]?.id ?? null,
   );

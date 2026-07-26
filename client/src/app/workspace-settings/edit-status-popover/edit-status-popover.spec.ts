@@ -13,6 +13,9 @@ describe('EditStatusPopover', () => {
 
     fixture = TestBed.createComponent(EditStatusPopover);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('statusId', 'status-1');
+    fixture.componentRef.setInput('statusName', 'Todo');
+    fixture.componentRef.setInput('statusColor', 'gray');
     await fixture.whenStable();
   });
 

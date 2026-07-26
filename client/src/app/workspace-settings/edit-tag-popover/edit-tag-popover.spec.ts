@@ -13,6 +13,9 @@ describe('EditTagPopover', () => {
 
     fixture = TestBed.createComponent(EditTagPopover);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('tagId', 'tag-1');
+    fixture.componentRef.setInput('tagName', 'bug');
+    fixture.componentRef.setInput('tagColor', 'red');
     await fixture.whenStable();
   });
 

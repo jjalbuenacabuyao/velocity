@@ -57,7 +57,6 @@ export class NotificationRealtime {
         };
       }
 
-      // Ignore if we already have it (e.g. our own action echoed back).
       if (old.notifications.some((n) => n.id === notification.id)) return old;
 
       return {

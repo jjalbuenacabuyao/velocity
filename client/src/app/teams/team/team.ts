@@ -30,8 +30,6 @@ export class Team {
   readonly workspaceId = computed(() => this.routeParams().workspaceId);
   readonly teamId = computed(() => this.routeParams().teamId);
 
-  // The endpoint 404s a team that is missing or in another workspace, so a
-  // successful fetch is the existence check.
   readonly teamQuery = injectQuery(() => ({
     ...this.teamQueryService.getTeamById(
       this.workspaceId() ?? '',

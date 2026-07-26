@@ -73,8 +73,6 @@ export class EditSprintDialog {
     endDate: this.sprintEndDate(),
     capacity: this.sprintCapacity(),
   }));
-  // Sprint status is managed via the controlled sprint-status-selection
-  // (its default-status effect fights signal-forms), not through the form.
   readonly selectedSprintStatusId = linkedSignal(() => this.sprintStatusId());
 
   private readonly routeParams = params<{

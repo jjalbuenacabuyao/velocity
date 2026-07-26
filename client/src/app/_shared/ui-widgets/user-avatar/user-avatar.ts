@@ -28,8 +28,6 @@ export class UserAvatar {
     return `${firstName[0] ?? ''}${lastName[0] ?? ''}`.toUpperCase();
   });
 
-  // Deterministic per-person hue so avatars stay color-stable across
-  // sessions without storing a color on the user record.
   protected readonly hue = computed(() => {
     const name = `${this.user().firstName}${this.user().lastName}`;
     let hash = 0;

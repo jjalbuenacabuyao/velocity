@@ -5,13 +5,6 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 const BUFFER = 15;
 
-/**
- * Fires `nearEnd` once a `cdk-virtual-scroll-viewport`'s rendered range gets
- * within `BUFFER` items of the end of the currently-loaded data — the
- * virtual-scroll equivalent of `LoadMoreObserver`'s IntersectionObserver
- * sentinel, which doesn't compose with a viewport since only rendered items
- * exist in the DOM there.
- */
 @Directive({
   selector: 'cdk-virtual-scroll-viewport[velVirtualScrollLoadMore]',
 })
@@ -32,9 +25,6 @@ export class VirtualScrollLoadMore {
         this.emitWhenNearEnd();
       });
 
-    // A short viewport can remain close to the end after a page is appended,
-    // without producing another rendered-range event. Re-checking when the
-    // input signals change keeps loading until the lane is filled or exhausted.
     effect(() => {
       this.totalCount();
       this.hasNextPage();

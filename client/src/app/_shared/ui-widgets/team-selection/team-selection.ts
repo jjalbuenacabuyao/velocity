@@ -30,8 +30,6 @@ export class TeamSelection implements FormValueControl<string> {
 
   protected readonly teamIcon = lucideUsers;
   readonly initialTeamId = input<string | null>(null);
-  // When provided, use this list instead of fetching the user's teams — lets
-  // callers constrain the picker (e.g. the sidebar "+" to creatable teams).
   readonly teams = input<Team[] | null>(null);
   readonly align = input<'start' | 'end'>('end');
   private routeParams = params<{ workspaceId: string; teamId: string }>();

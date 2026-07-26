@@ -17,14 +17,6 @@ type SortMaps = {
   userById: Map<string, User>;
 };
 
-/**
- * Returns a new array of issues sorted by the chosen field/direction. Nullable
- * fields (priority, assignee, start/due date, story points, unresolved status)
- * always sort last regardless of direction; ties fall back to the manual
- * `order` field so results are stable and match drag order within a tie.
- * Semantic fields resolve their referenced entity: status by workflow type then
- * order, priority by order, assignee by display name.
- */
 export function sortIssues(
   issues: Issue[],
   field: IssueSortField,
@@ -119,8 +111,6 @@ function compareField(
   }
 }
 
-// Compares two possibly-null values, always sorting nulls last (independent of
-// direction); direction only affects the ordering of present values.
 function nullableCompare<T>(
   a: T | null | undefined,
   b: T | null | undefined,

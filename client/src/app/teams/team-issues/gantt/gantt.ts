@@ -127,21 +127,12 @@ type GanttLayout = {
 };
 
 const ROW_HEIGHT = 36;
-// Extra rows rendered above/below the visible window so fast scrolls don't
-// flash blank rows before the next range is computed.
 const GANTT_OVERSCAN = 8;
-// Window height assumed before the scroll viewport has been measured, so the
-// very first paint isn't a single row.
 const GANTT_FALLBACK_VIEWPORT_HEIGHT = 800;
 const DEFAULT_ISSUE_COLUMN_WIDTH = 260;
 const MIN_ISSUE_COLUMN_WIDTH = 180;
 const MAX_ISSUE_COLUMN_WIDTH = 520;
 const MIN_BAR_WIDTH = 5;
-// Gantt auto-drains every page of the matching set since it needs the whole
-// set to lay out one timeline (see the comment on `issueQuery` below). Left
-// unbounded, a filter matching thousands of issues would keep fetching pages
-// forever on every render, which is what caused the reported view-switch
-// freeze. Capping it trades "always complete" for "bounded and user-visible."
 const MAX_GANTT_AUTO_DRAIN_ISSUES = 1000;
 
 const ZOOM_CONFIG: Record<
@@ -196,9 +187,6 @@ export class Gantt {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input('');
   readonly filters = input<IssueFilter[]>([]);
-  // Not .required(): injectInfiniteQuery's factory below runs once
-  // synchronously during construction, before Angular applies input
-  // bindings — reading a required() input at that point throws NG0950.
   readonly feedScope = input<IssueListScope | undefined>(undefined);
 
   protected readonly zoom = storage<GanttZoom>('velocity:gantt-zoom', 'week');
@@ -230,9 +218,6 @@ export class Gantt {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostWidth = signal(0);
-  // Vertical scroll position + measured height of the `.gantt-scroll` viewport,
-  // driving the row window below. The viewport only exists once there are rows
-  // to show, so the ref is optional and observed via afterRenderEffect.
   private readonly scrollViewport =
     viewChild<ElementRef<HTMLElement>>('ganttScroll');
   private readonly scrollTop = signal(0);
@@ -246,13 +231,6 @@ export class Gantt {
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
-  // Gantt renders one continuous timeline auto-fit to the whole matching
-  // set (there's no pan/window concept in this UI), so unlike list/table/
-  // board it can't render incrementally page-by-page — it needs every
-  // matching issue before it can lay out. The query below still gets the
-  // server-side filter/visibility/index pushdown from Phase 1; the effect
-  // just keeps calling fetchNextPage until the paginated feed is exhausted,
-  // trading one huge unbounded fetch for several bounded ones.
   private readonly issueQuery = injectInfiniteQuery(() => {
     const feedScope = this.feedScope();
     const workspaceId = this.workspaceId() ?? '';
@@ -263,8 +241,6 @@ export class Gantt {
       sortDirection: this.settings().sortDirection,
       viewMode: 'gantt',
       subGrouping: this.settings().subGrouping,
-      // Fetch only issues the gantt can plot (start or due date set), so the
-      // page-draining below stops immediately when nothing is scheduled.
       scheduled: true,
     };
 
@@ -391,10 +367,6 @@ export class Gantt {
     tags: this.tags() ?? [],
   }));
 
-  // filters()/search() are already applied server-side by issueQuery's fetch
-  // (§Phase 4a) — only the final "has a date at all" cut and a defensive
-  // re-sort (cheap, and a safety net against any subtle keyset/client
-  // comparator mismatch) still happen here.
   protected readonly visibleIssues = computed(() => {
     const source = this.sourceIssues();
     if (!source) return [];
@@ -539,10 +511,6 @@ export class Gantt {
     };
   });
 
-  // Visible row window [start, end) derived from scroll position — the gantt
-  // lays out every row absolutely (top = index * ROW_HEIGHT) over a full-height
-  // `.gantt-body`, so we only need to *render* the rows inside this window; the
-  // full-height body stays as the scroll spacer.
   private readonly visibleRange = computed<{ start: number; end: number }>(
     () => {
       const total = this.layout().displayRows.length;
@@ -557,8 +525,6 @@ export class Gantt {
     },
   );
 
-  // Windowed left-column / group-band rows, each carrying its absolute index so
-  // the template positions it at top = index * ROW_HEIGHT.
   protected readonly visibleDisplayRows = computed<
     { row: GanttDisplayRow; index: number }[]
   >(() => {
@@ -571,8 +537,6 @@ export class Gantt {
     return out;
   });
 
-  // Windowed timeline bars. GanttRow.y already encodes index * ROW_HEIGHT, so we
-  // keep any bar whose row falls inside the visible window.
   protected readonly visibleBars = computed<GanttRow[]>(() => {
     const { start, end } = this.visibleRange();
     const startY = start * ROW_HEIGHT;
@@ -611,9 +575,6 @@ export class Gantt {
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
 
-    // Measure the scroll viewport height for the row window. The viewport
-    // mounts/unmounts with the rows-present branch, so re-run whenever the ref
-    // resolves and keep it fresh on resize.
     afterRenderEffect((onCleanup) => {
       const viewport = this.scrollViewport()?.nativeElement;
       if (!viewport) return;

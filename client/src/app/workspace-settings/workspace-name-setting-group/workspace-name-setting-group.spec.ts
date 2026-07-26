@@ -13,6 +13,7 @@ describe('WorkspaceNameSettingGroup', () => {
 
     fixture = TestBed.createComponent(WorkspaceNameSettingGroup);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('name', 'Acme');
     await fixture.whenStable();
   });
 

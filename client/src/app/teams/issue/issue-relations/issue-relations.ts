@@ -116,8 +116,6 @@ export class IssueRelations {
       this.blockingIssues().length === 0,
   );
 
-  // An issue can't block/be-blocked-by itself, and can't appear in both
-  // relations at once (that would be a direct deadlock), so hide all of them.
   readonly excludeIds = computed(() => [
     this.issue().id,
     ...this.issue().blockedByIssueIds,

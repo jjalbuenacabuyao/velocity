@@ -20,8 +20,6 @@ export class SprintRepo {
     );
   }
 
-  // Only for callers that render sprint progress — the counts cost a per-sprint
-  // aggregate on the server.
   getTeamSprintsWithProgress(workspaceId: string, teamId: string) {
     return lastValueFrom(
       this.http.get<SprintWithProgress[]>(

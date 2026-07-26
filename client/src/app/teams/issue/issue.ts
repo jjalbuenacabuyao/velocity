@@ -96,10 +96,6 @@ export class Issue {
     viewChild<ElementRef<HTMLElement>>('resizeGroup');
   private readonly groupSize = elementSize(this.resizeGroup);
 
-  // The panel's rendered width is clamped to 300–380px by CSS min/max-width
-  // (flexbox honors it across screen sizes and live window resizes). These
-  // px-derived percentages only make the drag handle stop crisply at those
-  // bounds — the brain reads panel.minSize()/maxSize() live during a drag.
   readonly sidebarMinSize = computed(() =>
     this.pxToPct(Issue.SIDEBAR_MIN_PX, 25),
   );

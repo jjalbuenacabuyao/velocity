@@ -13,6 +13,7 @@ describe('DeleteSprintAlertDialog', () => {
 
     fixture = TestBed.createComponent(DeleteSprintAlertDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('sprintId', 'sprint-1');
     await fixture.whenStable();
   });
 

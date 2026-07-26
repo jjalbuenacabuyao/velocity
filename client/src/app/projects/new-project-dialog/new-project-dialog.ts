@@ -72,8 +72,6 @@ export class NewProjectDialog {
 
   private readonly dialog = viewChild.required(HlmDialog);
 
-  // When provided, constrains the team picker (e.g. the sidebar "+" passes only
-  // the teams the user may create projects in).
   readonly teams = input<Team[] | null>(null);
 
   readonly projectModel = signal({ ...EMPTY_PROJECT });

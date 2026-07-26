@@ -3,7 +3,6 @@
   [class.min-h-svh]="!inline()"
   [class.min-h-full]="inline()"
 >
-  <!-- Faint oversized watermark echoing the issue id -->
   <span
     aria-hidden="true"
     class="text-foreground/5 pointer-events-none absolute inset-0 flex select-none items-center justify-center text-[40vw] font-bold leading-none tracking-tighter tabular-nums md:text-[28rem]"
@@ -12,13 +11,11 @@
   </span>
 
   <div class="relative flex flex-col items-center gap-6">
-    <!-- Brand mark -->
     <div class="animate-rise flex items-center gap-2 [--rise-delay:0ms]">
       <vel-logo />
       <span class="font-medium">Velocity</span>
     </div>
 
-    <!-- Issue-style header: id eyebrow + status pill -->
     <div class="animate-rise flex items-center gap-2.5 [--rise-delay:60ms]">
       <span
         class="text-muted-foreground font-mono text-xs font-medium tracking-widest"

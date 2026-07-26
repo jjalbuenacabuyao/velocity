@@ -44,15 +44,9 @@ import { Issue } from '@_shared/types';
   viewProviders: [provideIcons({ lucidePlus, lucideSearch, lucideChevronLeft })],
 })
 export class LinkIssuePopover {
-  /** Issue ids to hide from results (self, already-linked, opposite relation). */
   readonly excludeIds = input<string[]>([]);
   readonly label = input<string>('Link an issue');
-  /** Render the trigger as a text button ("+ label") instead of icon-only. */
   readonly showLabel = input(false);
-  /**
-   * When non-empty, the popover first shows a relation chooser; the chosen
-   * option's id is emitted alongside the picked issue.
-   */
   readonly relationOptions = input<{ id: string; label: string }[]>([]);
 
   readonly picked = output<{ issue: Issue; relationId: string | null }>();
@@ -66,7 +60,6 @@ export class LinkIssuePopover {
   readonly debouncedSearch = debounced(this.search, 300);
   readonly selectedRelation = signal<string | null>(null);
 
-  // Reset the chooser/search back to the initial step whenever the popover closes.
   private resetOnClose = effect(() => {
     if (this.popoverState() === 'closed') {
       this.selectedRelation.set(null);
@@ -90,8 +83,6 @@ export class LinkIssuePopover {
     );
   });
 
-  // Content-sized viewport: grows with results up to 8 rows (256px), then scrolls.
-  // A CDK virtual-scroll viewport needs an explicit height (it can't auto-size).
   readonly viewportHeight = computed(() => Math.min(this.results().length, 8) * 32);
 
   trackIssueId = (_: number, issue: Issue) => issue.id;
@@ -109,7 +100,6 @@ export class LinkIssuePopover {
     this.search.set('');
   }
 
-  /** True once the search step should show: no chooser, or a relation picked. */
   readonly showSearch = computed(
     () => this.relationOptions().length === 0 || this.selectedRelation() !== null,
   );

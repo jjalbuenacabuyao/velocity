@@ -110,7 +110,6 @@ export class SprintMutation {
         context.client.invalidateQueries({
           queryKey: this.getTeamSprintsQueryKey(workspaceId, teamId),
         });
-        // Deleting a sprint moves its issues to "No sprint" server-side.
         context.client.invalidateQueries({ queryKey: ['issue'] });
       },
     });

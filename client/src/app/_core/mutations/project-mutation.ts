@@ -81,8 +81,6 @@ export class ProjectMutation {
         return { prev, prevProject };
       },
       onSuccess: (data, vars, onMutateResult, context) => {
-        // The PATCH returns the updated project, teams included — authoritative
-        // where the optimistic `...vars` merge is only an approximation.
         context.client.setQueryData(
           this.getProjectQueryKey(workspaceId, projectId),
           data,

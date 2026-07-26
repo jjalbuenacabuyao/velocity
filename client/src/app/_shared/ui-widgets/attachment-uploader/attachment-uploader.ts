@@ -41,17 +41,6 @@ type UploadItem = {
   file?: File;
 };
 
-/**
- * File picker + drop zone for comment attachments. Uploads start as soon as a
- * file is chosen (resumable, so a 20MB file survives a flaky connection) and
- * the parent posts `attachments()` alongside the comment once `uploading()` is
- * false.
- *
- * Storage cleanup is split deliberately: objects uploaded during *this* editing
- * session are deleted as soon as they are dropped, while attachments the
- * comment already had are only deleted once the parent confirms the save — so
- * cancelling an edit never destroys a stored file.
- */
 @Component({
   selector: 'vel-attachment-uploader',
   imports: [HlmButtonImports, HlmProgressImports, NgIcon],
@@ -67,9 +56,7 @@ export class AttachmentUploader {
 
   readonly issueId = input.required<string>();
   readonly disabled = input(false);
-  /** Hides the built-in trigger for hosts that drive `openFilePicker()` themselves. */
   readonly hideTrigger = input(false);
-  /** Renders the files as wrapping pills instead of full-width rows. */
   readonly compact = input(false);
 
   private readonly fileInput =
@@ -78,10 +65,8 @@ export class AttachmentUploader {
   protected readonly items = signal<UploadItem[]>([]);
   protected readonly dragging = signal(false);
 
-  /** Paths that were already persisted when this uploader was seeded. */
   private persistedPaths = new Set<string>();
 
-  /** Attachments to send with the comment, in the order they were added. */
   readonly attachments = computed(() =>
     this.items()
       .map((item) => item.attachment)
@@ -92,15 +77,12 @@ export class AttachmentUploader {
     this.items().some((item) => item.state === 'uploading'),
   );
 
-  /** Whether anything is listed, including uploads still in flight. */
   readonly hasItems = computed(() => this.items().length > 0);
 
-  /** Paths dropped from a seeded set — the parent removes them after a save. */
   readonly removedPersistedPaths = signal<string[]>([]);
 
   protected readonly formatBytes = formatBytes;
 
-  /** Loads a comment's stored attachments into the editor. */
   seed(attachments: CommentAttachment[]): void {
     this.persistedPaths = new Set(attachments.map((a) => a.path));
     this.removedPersistedPaths.set([]);
@@ -124,24 +106,18 @@ export class AttachmentUploader {
     );
   }
 
-  /** Opens the file dialog — for hosts that render their own attach control. */
   openFilePicker(): void {
     if (this.disabled()) return;
 
     this.fileInput().nativeElement.click();
   }
 
-  /** Clears the widget after a successful post, keeping stored objects. */
   reset(): void {
     this.persistedPaths = new Set();
     this.removedPersistedPaths.set([]);
     this.items.set([]);
   }
 
-  /**
-   * Cancels in-flight uploads and deletes everything uploaded in this session.
-   * Attachments the comment already had are left alone.
-   */
   async discard(): Promise<void> {
     const items = this.items();
     const persisted = this.persistedPaths;
@@ -163,8 +139,6 @@ export class AttachmentUploader {
     input.value = '';
   }
 
-  // Public so a host (the comment composer) can forward drags from its own
-  // surrounding chrome.
   onDrop(event: DragEvent): void {
     event.preventDefault();
     this.dragging.set(false);
@@ -272,8 +246,6 @@ export class AttachmentUploader {
         this.patchItem(key, { state: 'done', progress: 100, attachment }),
       )
       .catch(() => {
-        // A cancelled upload has already been dropped from the list; only a
-        // genuine failure still has a row to mark.
         this.patchItem(key, { state: 'error' });
       });
   }

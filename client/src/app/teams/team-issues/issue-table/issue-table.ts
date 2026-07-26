@@ -92,14 +92,6 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
 
 const VIRTUAL_LOAD_BUFFER = 15;
 
-// Table renderer over the same flat row model the list view uses
-// (`issue-group-virtualization.ts`): group headers, sub-group headers, issues
-// and load-more slots are all rows of one array behind a single
-// `cdk-virtual-scroll-viewport`. Only the <thead> stays a real <table> (it owns
-// the column-resize handles); the body is div-based (`IssueTableRowCells`) with
-// explicit per-column widths, since CDK's viewport wrapper elements are not
-// valid <tbody>/<tr> children. Header and body share `totalColumnsWidth()` so
-// the one horizontal scrollbar keeps them aligned.
 @Component({
   selector: 'vel-issue-table',
   imports: [
@@ -126,10 +118,6 @@ const VIRTUAL_LOAD_BUFFER = 15;
   ],
 })
 export class IssueTable {
-  // Not .required(): summaryQuery's injectQuery factory below runs once
-  // synchronously during construction, before Angular applies input
-  // bindings — reading a required() input at that point throws NG0950.
-  // `undefined` doubles as "not ready yet" (summaryQuery stays disabled).
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
@@ -289,15 +277,10 @@ export class IssueTable {
     return subGrouping !== 'none' && subGrouping !== grouping;
   });
 
-  // Local working copy of the columns so resizes update widths immediately;
-  // resets whenever the persisted settings change (reorder / visibility).
   readonly columns = linkedSignal(() => this.settings().tableColumns);
   readonly visibleColumns = computed(() =>
     this.columns().filter((column) => column.visible),
   );
-  // The virtualized body abandons native <table> layout (see
-  // issue-table-row-cells.ts), so header and body are sized to this shared
-  // total explicitly to keep their one horizontal scrollbar in lockstep.
   readonly totalColumnsWidth = computed(() =>
     this.visibleColumns().reduce((sum, column) => sum + column.width, 0),
   );
@@ -388,15 +371,11 @@ export class IssueTable {
   protected readonly feedSkeletonRows = [0, 1, 2];
   protected readonly inboxIcon = lucideInbox;
 
-  // Within-group drag reorder only applies with the manual sort (it writes
-  // `order`); other sorts keep cross-group drags (field changes) only.
   readonly isManualSort = computed(
     () => this.settings().sortField === 'manual',
   );
 
   constructor() {
-    // One viewport serves every feed, so paging is driven by which buckets the
-    // rendered range is approaching rather than by a per-feed sentinel.
     afterRenderEffect((onCleanup) => {
       const viewport = this.viewport();
       if (!viewport) return;
@@ -413,14 +392,10 @@ export class IssueTable {
     });
   }
 
-  // Base filters + the primary group's own predicate — the scope a sub-summary
-  // and each sub-group feed run within.
   subScopedFilters(group: GroupOption): IssueFilter[] {
     return withGroupFilter(this.filters(), this.groupFilterField()!, group.id);
   }
 
-  // Sub-group options (ordered, with server counts) from one primary group's
-  // sub-summary counts.
   subOptionsFor(counts: Record<string, number>): GroupOption[] {
     return getGroupOptionsFromCounts(
       this.settings().subGrouping,
@@ -459,8 +434,6 @@ export class IssueTable {
     );
     if (!resolution) return;
 
-    // Reordering within a bucket writes `order`, which only the Manual sort
-    // respects — tell the user why nothing moved.
     if (resolution.sameBucket && !this.isManualSort()) {
       toast.info('Switch sorting to Manual to reorder issues.');
       return;

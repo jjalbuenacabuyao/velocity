@@ -133,7 +133,6 @@ export class IssueActivityFeed {
     }
   }
 
-  // Activities and comments are fetched newest-first from the backend.
   readonly sortDirection = signal<SortDirection>('desc');
 
   protected readonly skeletonRows = [0, 1, 2];

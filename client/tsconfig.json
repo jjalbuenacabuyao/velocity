@@ -15,6 +15,7 @@
     "paths": {
       "@core/*": ["./src/app/_core/*"],
       "@_shared/*": ["./src/app/_shared/*"],
+      "@testing/*": ["./src/testing/*"],
       "@spartan-ng/helm/sidebar": ["./src/app/_shared/ui/sidebar/src/index.ts"],
       "@spartan-ng/helm/utils": ["./src/app/_shared/ui/utils/src/index.ts"],
       "@spartan-ng/helm/button": ["./src/app/_shared/ui/button/src/index.ts"],

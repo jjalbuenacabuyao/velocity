@@ -80,15 +80,11 @@ import {
   VirtualIssueListRow,
 } from '../team-issues/issue-group/issue-group-virtualization';
 
-// The sprint panel's feed is an ungrouped feed sharing one `viewChildren`
-// collection with the backlog's per-status feeds, so it needs an explicit key
-// that can never collide with a status id.
 const SPRINT_FEED_KEY = '__sprint';
 
 const EMPTY_SUB_SUMMARIES = new Map<string, never>();
 const NO_COLLAPSED = new Set<string>();
 
-// How far past the rendered range to look for a load-more row before paging.
 const VIRTUAL_LOAD_BUFFER = 15;
 
 @Component({
@@ -180,8 +176,6 @@ export class TeamSprintPlanning {
   }));
   readonly sprints = this.sprintQuery.data;
 
-  // Shares the `['teams', teamId]` cache the Team wrapper already populates, so
-  // this only reads the team for the page title — no extra network call.
   private readonly teamQuery = injectQuery(() => ({
     ...this.teamQueryService.getTeamById(
       this.workspaceId() ?? '',
@@ -221,14 +215,8 @@ export class TeamSprintPlanning {
       this.backlogSummaryQuery.isPending(),
   );
 
-  // The sprint the user has manually picked via the sprint switcher, if any
-  // (in-memory only — resets on navigation, like `search`).
   readonly selectedSprintId = signal<string | null>(null);
 
-  // Plannable sprints are Active (preferred, since it's the one actually
-  // running) or Draft (available for planning ahead before activation) —
-  // Done sprints are excluded entirely. Sorted with Active sprints first,
-  // then by start date/createdAt within each group.
   readonly plannableSprints = computed<Sprint[]>(() => {
     const sprints = this.sprints();
     const statuses = this.sprintStatuses();
@@ -275,8 +263,6 @@ export class TeamSprintPlanning {
       });
   });
 
-  // The manually selected sprint if it's still plannable, otherwise the
-  // best automatic pick (first of `plannableSprints`).
   readonly activeSprint = computed<Sprint | null>(() => {
     const plannable = this.plannableSprints();
     const selectedId = this.selectedSprintId();
@@ -289,11 +275,6 @@ export class TeamSprintPlanning {
     return plannable[0] ?? null;
   });
 
-  // Backlog is scoped by a fixed `sprint=none` filter and grouped by status
-  // via the summary endpoint — same server-summary-driven pattern as
-  // issue-group.ts, since the backlog can hold thousands of issues and must
-  // stay fully keyset-paginated (unlike the sprint panel below, which is
-  // bounded by design — a running sprint rarely exceeds its capacity).
   readonly backlogBaseFilters = computed<IssueFilter[]>(() => [
     { field: 'sprint', operator: 'is', values: ['none'] },
   ]);
@@ -315,8 +296,6 @@ export class TeamSprintPlanning {
     enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
 
-  // Only statuses with at least one backlog issue show a lane, matching the
-  // old client-side grouping's behavior (keepEmpty=false).
   readonly backlogGroupOptions = computed<GroupOption[]>(() => {
     const counts: Record<string, number> = {};
     for (const group of this.backlogSummaryQuery.data()?.groups ?? []) {
@@ -330,14 +309,10 @@ export class TeamSprintPlanning {
     );
   });
 
-  // Matches the `${grouping}:${group.id}` bucket key `buildVirtualIssueListRows`
-  // emits, so a lane header row and its feed guard agree on one key.
   backlogCollapseKey(status: GroupOption): string {
     return `status:${status.id}`;
   }
 
-  // Which backlog lanes are folded away. In-memory only, like the list view's
-  // issue-group — re-entering the page starts fully expanded.
   private readonly collapsed = signal<Set<string>>(new Set());
 
   isCollapsed(key: string): boolean {
@@ -365,7 +340,6 @@ export class TeamSprintPlanning {
     ),
   );
 
-  // Sprint panel: bounded by the active sprint's own filter, no grouping.
   readonly sprintFilters = computed<IssueFilter[]>(() => {
     const active = this.activeSprint();
     return active
@@ -381,8 +355,6 @@ export class TeamSprintPlanning {
     }),
   );
 
-  // Only used for the capacity total (storyPointsSum) and the sprint-panel
-  // count badge — the actual rows come from the sprint IssueGroupFeed below.
   readonly sprintSummaryQuery = injectQuery(() => ({
     ...this.issueQueryService.teamIssuesSummary(
       this.workspaceId() ?? '',
@@ -456,7 +428,6 @@ export class TeamSprintPlanning {
       grouping: 'none',
       subGrouping: 'none',
       groups: [],
-      // The ungrouped branch reads exactly one feed, under a fixed key.
       feeds: sprintFeed
         ? new Map([[UNGROUPED_FEED_KEY, sprintFeed]])
         : new Map<string, IssueListFeedSnapshot>(),
@@ -465,8 +436,6 @@ export class TeamSprintPlanning {
     });
   });
 
-  // The sprint panel's own empty state replaces the generic 'empty' row, so it
-  // can carry the drag-issues-here hint.
   readonly sprintIsEmpty = computed(() => {
     const rows = this.sprintRows();
     return rows.length === 1 && rows[0].kind === 'empty';
@@ -481,9 +450,6 @@ export class TeamSprintPlanning {
     this.pageFeedsOnScroll(this.sprintViewport, this.sprintRows);
   }
 
-  // Paging is driven by which load-more rows are near the rendered range —
-  // the virtualized equivalent of the `velLoadMoreObserver` this replaced,
-  // matching issue-group.
   private pageFeedsOnScroll(
     viewport: () => CdkVirtualScrollViewport | undefined,
     rows: () => VirtualIssueListRow[],
@@ -538,9 +504,6 @@ export class TeamSprintPlanning {
     return Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
   });
 
-  // Server-computed total across every matching issue, not just the
-  // currently-loaded page — a partial-page sum would understate capacity
-  // once the sprint panel needs more than one page.
   readonly capacityUsed = computed(
     () => this.sprintSummaryQuery.data()?.storyPointsSum ?? 0,
   );
@@ -575,8 +538,6 @@ export class TeamSprintPlanning {
 
   onSprintStatusChange(sprintStatusId: string) {
     const active = this.activeSprint();
-    // The select echoes its current value when the active sprint (re)binds;
-    // skip the no-op to avoid a mutate loop (see sprint-status-cell).
     if (!active || active.sprintStatusId === sprintStatusId) return;
 
     this.sprintStatusMutation.mutate({ sprintStatusId });
@@ -598,9 +559,6 @@ export class TeamSprintPlanning {
     this.handleDrop(event, active.id);
   }
 
-  // Only which panel a row landed in matters here — neither list sorts, so the
-  // drop indices (which under virtualization would resolve against the rendered
-  // slice, not the full feed) are never read.
   private handleDrop(
     event: CdkDragDrop<VirtualIssueListRow[]>,
     targetSprintId: string | null,
@@ -619,10 +577,6 @@ export class TeamSprintPlanning {
     const workspaceId = this.workspaceId();
     if (!workspaceId) return;
 
-    // Optimistically reflect the move in the single-issue cache (read by the
-    // issue detail page); the backlog/sprint feeds and summaries — now many
-    // paginated cache entries, not one flat array — resync via the broad
-    // invalidate below rather than an in-place patch.
     const issueKey = this.issueQueryService.keys.issue(issue.id);
     const previous = this.queryClient.getQueryData<Issue>(issueKey);
     this.queryClient.setQueryData<Issue>(issueKey, (current) =>

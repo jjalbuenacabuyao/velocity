@@ -99,9 +99,7 @@ export class SprintViews {
 
     return (this.views() ?? []).find((view) => view.id === id) ?? null;
   });
-
-  // Only the creator may edit a view (rename/delete/auto-save). Private views are
-  // only ever returned to their creator, so this check covers both cases.
+  
   canEditView(view: View): boolean {
     return view.createdById === this.currentUserId();
   }

@@ -23,7 +23,6 @@ export class AvatarStorage {
       });
     if (error) throw error;
 
-    // The path is stable, so bust the browser cache with the upload time.
     const { data } = supabase.storage.from(BUCKET).getPublicUrl(path);
     return `${data.publicUrl}?t=${Date.now()}`;
   }

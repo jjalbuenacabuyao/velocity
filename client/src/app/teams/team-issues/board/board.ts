@@ -41,7 +41,7 @@ import {
 } from '@core/queries';
 import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { IssueMutation } from '@core/mutations';
-import { Issue, IssueFilter, UpdateIssueRequest } from '@_shared/types';
+import { IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import {
   generateLexicographicalOrder,
   getGroupOptionsFromCounts,
@@ -114,9 +114,6 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
   ],
 })
 export class Board {
-  // Not .required(): summaryQuery's injectQuery factory below runs once
-  // synchronously during construction, before Angular applies input
-  // bindings — reading a required() input at that point throws NG0950.
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
@@ -194,9 +191,6 @@ export class Board {
     tags: this.tags() ?? [],
   }));
 
-  // Board always groups (falls back to 'status' when settings say 'none',
-  // since a single ungrouped lane isn't a useful board) — matches the old
-  // client-side board's behavior of still rendering one "Issues" lane.
   private readonly effectiveGrouping = computed(() => this.settings().grouping);
 
   private readonly summaryParams = computed<IssueSummaryQueryParams>(() => ({
@@ -249,8 +243,6 @@ export class Board {
     }
   });
 
-  // keepEmpty=true: every column (e.g. each status) shows even with no
-  // cards, so a card can still be dragged there.
   readonly laneOptions = computed<GroupOption[]>(() => {
     const counts: Record<string, number> = {};
     for (const group of this.summaryQuery.data()?.groups ?? []) {
@@ -279,8 +271,6 @@ export class Board {
     return subGrouping !== 'none' && subGrouping !== grouping;
   });
 
-  // Base filters + this lane's own predicate — the scope a sub-summary and each
-  // sub-group feed run within.
   subScopedFilters(lane: GroupOption): IssueFilter[] {
     return withGroupFilter(this.filters(), this.groupFilterField()!, lane.id);
   }
@@ -303,8 +293,6 @@ export class Board {
     EMPTY_ISSUE_CREATION_DEFAULTS,
   );
 
-  // Feed snapshots keyed by feedKey: the lane id for a lane feed, or
-  // `${laneId}/${subId}` for a sub-group feed.
   private readonly feedSnapshotsByKey = computed(() => {
     const snapshots = new Map<string, BoardLaneFeedSnapshot>();
     for (const feed of this.feeds()) {
@@ -384,10 +372,6 @@ export class Board {
   }
 
   constructor() {
-    // Each lane owns its own viewport; drive per-lane pagination off that
-    // viewport's rendered range so the sub-group feed whose load-more row is in
-    // view loads next (a single per-lane sentinel can't target the right
-    // sub-feed). Viewports and lanes share DOM order (same @for).
     afterRenderEffect((onCleanup) => {
       const viewports = this.viewports();
       const lanes = this.laneOptions();
@@ -433,8 +417,6 @@ export class Board {
     ),
   }));
 
-  // Within-column drag reorder only makes sense with the manual sort (it
-  // writes `order`); other sorts keep cross-column drags (field changes) only.
   readonly isManualSort = computed(
     () => this.settings().sortField === 'manual',
   );

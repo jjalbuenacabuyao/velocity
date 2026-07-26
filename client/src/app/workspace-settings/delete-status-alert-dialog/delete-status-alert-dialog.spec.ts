@@ -13,6 +13,7 @@ describe('DeleteStatusAlertDialog', () => {
 
     fixture = TestBed.createComponent(DeleteStatusAlertDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('statusId', 'status-1');
     await fixture.whenStable();
   });
 

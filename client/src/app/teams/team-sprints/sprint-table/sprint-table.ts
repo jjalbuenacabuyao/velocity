@@ -92,11 +92,6 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
 
 const VIRTUAL_LOAD_BUFFER = 15;
 
-// Table variant of the sprints page: same server-paginated-per-sprint data as
-// sprint-group, rendered as a resizable-column table. Mirrors issue-table —
-// grouping fixed to 'sprint', a real <thead> for column resize, and a single
-// div-based virtualized body for every sprint (no native <table> body — CDK's
-// viewport can't live inside a <table>).
 @Component({
   selector: 'vel-sprint-table',
   imports: [
@@ -260,8 +255,6 @@ export class SprintTable {
     groupingToFilterField(this.settings().subGrouping),
   );
 
-  // Base filters + this sprint's own predicate — the scope for a sub-summary
-  // and each sub-group feed within the sprint.
   subScopedFilters(group: GroupOption): IssueFilter[] {
     return withGroupFilter(this.filters(), 'sprint', group.id);
   }
@@ -274,14 +267,10 @@ export class SprintTable {
     );
   }
 
-  // Local working copy of the columns so resizes update widths immediately;
-  // resets whenever the persisted settings change (reorder / visibility).
   readonly columns = linkedSignal(() => this.settings().tableColumns);
   readonly visibleColumns = computed(() =>
     this.columns().filter((column) => column.visible),
   );
-  // The virtualized body abandons native <table> layout, so header and body are
-  // sized to this shared total to keep their one horizontal scrollbar aligned.
   readonly totalColumnsWidth = computed(() =>
     this.visibleColumns().reduce((sum, column) => sum + column.width, 0),
   );
@@ -357,8 +346,6 @@ export class SprintTable {
   }
 
   constructor() {
-    // One viewport serves every sprint's feed, so paging is driven by which
-    // buckets the rendered range is approaching rather than a per-feed sentinel.
     afterRenderEffect((onCleanup) => {
       const viewport = this.viewport();
       if (!viewport) return;

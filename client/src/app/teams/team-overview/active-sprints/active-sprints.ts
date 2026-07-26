@@ -24,7 +24,6 @@ import {
 
 type SprintBreakdown = { label: string; count: number; colorClass: string };
 
-// Sentence case, deliberately — the design uppercases these but the app does not.
 const STATUS_TYPE_LABELS: Record<StatusType, string> = {
   [StatusType.Backlog]: 'Backlog',
   [StatusType.InProgress]: 'In progress',
@@ -59,7 +58,6 @@ export class ActiveSprints {
   readonly workspaceId = input.required<string>();
   readonly teamId = input.required<string>();
 
-  // Reads the sprint and issue caches, so it owns both realtime subscriptions.
   private readonly realtimeSprints = injectSprintRealtime();
   private readonly realtimeIssues = injectIssueRealtime();
 

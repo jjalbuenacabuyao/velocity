@@ -70,8 +70,6 @@ export function injectIssueFilterOptions(
     enabled: enabledFor('project'),
   }));
   const sprintQuery = injectQuery(() => ({
-    // Sprints are team-scoped; outside a team route (e.g. My Issues) there is no
-    // team, so the sprint filter simply has no options.
     ...sprintQueryService.getTeamSprints(workspaceId() ?? '', teamId() ?? ''),
     enabled: enabledFor('sprint') && (teamId() ?? '') !== '',
   }));

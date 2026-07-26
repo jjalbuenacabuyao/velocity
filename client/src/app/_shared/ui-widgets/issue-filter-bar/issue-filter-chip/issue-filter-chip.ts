@@ -35,8 +35,6 @@ export class IssueFilterChip {
 
   private readonly filterOptions = injectIssueFilterOptions(this.field);
 
-  // Holds in-progress selections so deselecting the last value doesn't
-  // drop the chip until the popover closes.
   protected readonly selectedValues = linkedSignal(() => this.filter().values);
 
   protected readonly valueSummary = computed(() => {

@@ -82,14 +82,10 @@ export class Login {
     if (error) {
       this.isSubmitting.set(false);
 
-      // Deliberately generic: never reveal whether the email exists or which
-      // credential was wrong.
       toast.error('Email or password was incorrect');
       return;
     }
 
-    // Self-healing: if the account exists in Supabase but was never provisioned
-    // in the app DB (e.g. an interrupted signup), create the DB row now.
     await this.authProvisioning.ensureCurrentUserProvisioned();
 
     this.router.navigate(['/workspaces']);

@@ -34,8 +34,6 @@ export type GroupOption = {
   defaultAssigneeId: string | null;
   defaultProjectId: string | null;
   defaultSprintId: string | null;
-  // Only populated by getGroupOptionsFromCounts (the server-summary-driven
-  // path); undefined for the in-memory getGroupOptions path.
   count?: number;
 };
 
@@ -43,8 +41,6 @@ export type IssueGroupingRefs = {
   statuses: Status[];
   priorityLevels: PriorityLevel[];
   members: User[];
-  // Optional: only needed when grouping by the corresponding field, so existing
-  // consumers (sprint views, sprint planning) don't have to thread them.
   projects?: Project[];
   sprints?: Sprint[];
   tags?: Tag[];
@@ -58,12 +54,6 @@ const EMPTY_DEFAULTS = {
   defaultSprintId: null,
 } as const;
 
-/**
- * Group (and optionally sub-group) issues by the selected field. Pure — the same
- * algorithm the list/table/board views use, so they stay consistent.
- * `grouping === 'none'` returns an empty array (render flat). `keepEmpty` keeps
- * groups with no issues (the board shows every column even when empty).
- */
 export function buildIssueGroups(
   issues: Issue[],
   grouping: IssueGroupingOptionValue,
@@ -122,11 +112,6 @@ export function groupIssues(
   return keepEmpty ? nodes : nodes.filter((group) => group.issues.length > 0);
 }
 
-/**
- * The issue-field update applied when a card is dropped into a (leaf) group from
- * another group — e.g. dropping into the "Done" column sets `statusId`. Tag/date
- * groupings are not drag-to-set (return `{}`).
- */
 export function groupingFieldUpdates(
   grouping: IssueGroupingOptionValue,
   node: Pick<
@@ -211,29 +196,12 @@ export function getIssueGroupKeys(
   }
 }
 
-// Maps a grouping value to the filter field of the same name — every grouping
-// except `none` has an identically-named, identically-valued filter field, so
-// a selected group bucket can be turned directly into a filter predicate (see
-// withGroupFilter) with no translation table.
 export function groupingToFilterField(
   grouping: IssueGroupingOptionValue,
 ): IssueFilterField | null {
   return grouping === 'none' ? null : grouping;
 }
 
-/**
- * Server-summary-driven counterpart of getGroupOptions: builds the ordered
- * group headers (with counts) from a `{groupKey: count}` map returned by the
- * `/issues/summary` endpoint, instead of scanning an in-memory issue array.
- * Group ids match the server's group-key convention exactly (bare uuid or the
- * literal 'none' for fk fields; the `date:*` bucket ids for date fields), so
- * `option.id` can be passed straight to withGroupFilter without translation.
- *
- * `keepEmpty` shows every reference-backed option (and the 'none' bucket)
- * regardless of count — the board view needs this so a card can be dragged
- * into a column that currently has zero matching issues; the list/table
- * views leave it false so empty buckets don't clutter the accordion.
- */
 export function getGroupOptionsFromCounts(
   grouping: IssueGroupingOptionValue,
   refs: IssueGroupingRefs,
@@ -432,8 +400,6 @@ function getTagOptionsFromCounts(
 }
 
 function getStatusOptions(statuses: Status[]): GroupOption[] {
-  // Order by status category (Backlog, In Progress, Done, Cancelled, Duplicate)
-  // first, then by `order` within a category.
   return [...statuses]
     .sort(
       (a, b) => a.statusType - b.statusType || compareOrder(a.order, b.order),
@@ -519,7 +485,6 @@ function getSprintOptions(issues: Issue[], sprints: Sprint[]): GroupOption[] {
 }
 
 function getTagOptions(issues: Issue[], tags: Tag[]): GroupOption[] {
-  // Only tags actually used by the issues, in the given tag order.
   const usedTagIds = new Set(issues.flatMap((issue) => issue.tagIds));
   const options: GroupOption[] = tags
     .filter((tag) => usedTagIds.has(tag.id))

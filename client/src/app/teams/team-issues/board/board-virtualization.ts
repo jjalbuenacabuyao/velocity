@@ -9,8 +9,6 @@ export type BoardLaneFeedSnapshot = {
   hasNextPage: boolean;
 };
 
-// Per-lane sub-group options (with server counts) + loading state, from a
-// scoped `velIssueGroupSummary` (groupBy = sub field).
 export type BoardSubSummary = {
   options: GroupOption[];
   isPending: boolean;
@@ -56,13 +54,6 @@ export function boardSubGroupKey(
   return `${grouping}:${laneId}/${subGrouping}:${subGroupId}`;
 }
 
-/**
- * Rows for one lane's viewport. Without sub-grouping the lane is a single
- * paginated feed (`mainFeed`). With sub-grouping each sub-group is its own feed
- * (`subFeeds`, keyed by sub-group id) whose header count comes from the lane's
- * `subSummary` — so counts are DB totals and a collapsed sub-group paginates
- * nothing.
- */
 export function buildBoardVirtualRows(
   lane: GroupOption,
   grouping: IssueGroupingOptionValue,
@@ -102,8 +93,6 @@ export function buildBoardVirtualRows(
 
       rows.push({ kind: 'subgroup', key: `subgroup:${key}`, bucket });
 
-      // A collapsed sub-group renders only its header — no feed exists for it,
-      // so nothing paginates.
       if (!collapsed.has(key)) {
         appendIssueRows(rows, bucket);
         appendFeedStateRow(rows, bucket, feed);

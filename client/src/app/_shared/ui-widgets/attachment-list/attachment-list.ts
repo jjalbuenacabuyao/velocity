@@ -9,7 +9,6 @@ import { lucideDownload, lucideFile } from '@ng-icons/lucide';
 import { CommentAttachment } from '@_shared/types';
 import { formatBytes } from '@_shared/utils';
 
-/** Renders a comment's stored attachments: images as previews, the rest as rows. */
 @Component({
   selector: 'vel-attachment-list',
   imports: [NgIcon],

@@ -13,6 +13,9 @@ describe('DeleteCommentAlertDialog', () => {
 
     fixture = TestBed.createComponent(DeleteCommentAlertDialog);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('commentId', 'comment-1');
+    fixture.componentRef.setInput('workspaceId', 'workspace-1');
+    fixture.componentRef.setInput('issueId', 'issue-1');
     await fixture.whenStable();
   });
 

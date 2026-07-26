@@ -1,6 +1,5 @@
 const UNITS = ['B', 'KB', 'MB', 'GB'];
 
-/** Renders a byte count for display, e.g. `1.2 MB`. */
 export function formatBytes(bytes: number): string {
   if (bytes <= 0) return '0 B';
 

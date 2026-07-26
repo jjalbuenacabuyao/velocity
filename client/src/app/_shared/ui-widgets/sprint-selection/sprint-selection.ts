@@ -35,9 +35,6 @@ import { params } from '@signality/core';
 })
 export class SprintSelection implements FormValueControl<string | null> {
   readonly sprintId = input<string | null>(null);
-  // Sprints are team-scoped; callers where the team differs from the route
-  // (e.g. the new-issue dialog's team picker) pass it explicitly, otherwise we
-  // fall back to the route's team.
   readonly teamId = input<string | null>(null);
   readonly plain = input(false);
   readonly align = input<'start' | 'end'>('end');

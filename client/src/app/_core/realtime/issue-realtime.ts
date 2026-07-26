@@ -54,11 +54,9 @@ export class IssueRealtime {
       }
     });
 
-    // Resync anything that changed while the socket was down.
     this.socket.onOpen(() => this.resync());
   }
 
-  // Apply-or-defer: records the miss when nobody is listening.
   private claim(): boolean {
     if (this.refs > 0) return true;
 
@@ -73,8 +71,6 @@ export class IssueRealtime {
   private upsert(issue: Issue) {
     const teamKey = this.issueQuery.keys.teamIssues(issue.teamId);
 
-    // Only touch caches that already exist; don't populate teams we aren't
-    // viewing.
     this.queryClient.setQueryData<Issue[]>(teamKey, (old) => {
       if (!old) return old;
       if (old.some((i) => i.id === issue.id)) {
@@ -106,12 +102,6 @@ export class IssueRealtime {
     this.invalidatePaginatedMyQueries(issue.workspaceId);
   }
 
-  // The paginated list/summary caches (issue-query.ts teamIssuesPage/Summary)
-  // can't be patched in place like the flat array above — an incoming event
-  // may change which page/group/count a row belongs to. Invalidate just the
-  // 'list'/'summary' sub-keys for this team (queryKey[3]) so mounted paginated
-  // views refetch, without also invalidating the flat ['issue','team',teamId]
-  // key this function already patched directly above.
   private invalidatePaginatedTeamQueries(teamId: string) {
     this.queryClient.invalidateQueries({
       predicate: (query) =>
@@ -122,8 +112,6 @@ export class IssueRealtime {
     });
   }
 
-  // Same idea as invalidatePaginatedTeamQueries, for the My Issues paginated
-  // caches (issue-query.ts myIssuesPage/Summary).
   private invalidatePaginatedMyQueries(workspaceId: string) {
     this.queryClient.invalidateQueries({
       predicate: (query) =>
@@ -136,15 +124,12 @@ export class IssueRealtime {
 
 }
 
-// Subscribes the calling page to issue events for as long as it is mounted.
 export function injectIssueRealtime(): void {
   const issueRealtime = inject(IssueRealtime);
   const routeParams = params<{ workspaceId: string }>();
   const destroyRef = inject(DestroyRef);
   let unsubscribe: (() => void) | null = null;
 
-  // The workspace id starts undefined, and changes in place when the workspace
-  // is switched under a reused component, so re-subscribe rather than read once.
   effect(() => {
     const workspaceId = routeParams().workspaceId;
     if (!workspaceId) return;

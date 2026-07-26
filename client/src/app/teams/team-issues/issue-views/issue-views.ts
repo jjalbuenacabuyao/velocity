@@ -62,8 +62,6 @@ export class IssueViews {
   readonly filters = input.required<IssueFilter[]>();
   readonly activeViewId = model<string | null>(null);
   readonly applyView = output<IssueViewPayload>();
-  // Explicit `null` = personal (team-less) views for the My Issues page; omit to
-  // read the team from the route (team-scoped pages).
   readonly teamId = input<string | null | undefined>(undefined);
 
   private readonly routeParams = params<{
@@ -99,8 +97,6 @@ export class IssueViews {
     return (this.views() ?? []).find((view) => view.id === id) ?? null;
   });
 
-  // Only the creator may edit a view (rename/delete/auto-save). Private views are
-  // only ever returned to their creator, so this check covers both cases.
   canEditView(view: View): boolean {
     return view.createdById === this.currentUserId();
   }
@@ -130,10 +126,6 @@ export class IssueViews {
     ),
   }));
 
-  // Auto-save the active view whenever its filters/settings change, so there is no
-  // explicit "Update view" step. Debounced to coalesce rapid changes (e.g. column
-  // reorders). Terminates cleanly: the mutation optimistically rewrites the cached
-  // payload, flipping `isModified` back to false.
   private saveTimer?: ReturnType<typeof setTimeout>;
   private readonly autoSaveActiveView = effect(() => {
     const dirty = this.isModified();

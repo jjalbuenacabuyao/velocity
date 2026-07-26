@@ -13,6 +13,7 @@ describe('DateSelection', () => {
 
     fixture = TestBed.createComponent(DateSelection);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('label', 'Due date');
     await fixture.whenStable();
   });
 

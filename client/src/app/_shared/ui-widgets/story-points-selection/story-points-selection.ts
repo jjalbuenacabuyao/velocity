@@ -36,7 +36,6 @@ export class StoryPointsSelection implements FormValueControl<number | null> {
   readonly align = input<'start' | 'end'>('end');
   readonly block = input(false);
 
-  // Fibonacci estimation scale.
   protected readonly options = [1, 2, 3, 5, 8, 13, 21];
   protected readonly hashIcon = lucideHash;
 

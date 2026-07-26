@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { Sidebar } from './sidebar';
+import { makeWorkspace } from '@testing/fixtures';
 
 describe('Sidebar', () => {
   let component: Sidebar;
@@ -13,6 +14,7 @@ describe('Sidebar', () => {
 
     fixture = TestBed.createComponent(Sidebar);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('workspace', makeWorkspace());
     await fixture.whenStable();
   });
 

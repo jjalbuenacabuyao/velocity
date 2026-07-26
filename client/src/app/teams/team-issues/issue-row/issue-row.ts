@@ -54,9 +54,6 @@ export class IssueRow {
     DEFAULT_ISSUE_LIST_FIELDS,
   );
 
-  // The row is a single horizontal line; showing every enabled field overflows
-  // a phone-width viewport, so below `md` we keep only the assignee inline. The
-  // rest stay reachable by opening the issue.
   private static readonly MOBILE_LIST_FIELDS: ReadonlySet<IssueListFieldId> =
     new Set<IssueListFieldId>(['assignee']);
 
