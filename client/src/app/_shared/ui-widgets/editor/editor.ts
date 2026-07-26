@@ -104,6 +104,12 @@ export class Editor
   readonly disabled = input(false);
   readonly invalid = input(false);
   readonly plain = input(false);
+  /**
+   * Native spellcheck on the contenteditable surface. Defaults to on; turn it
+   * off for content that is mostly identifiers, code, or product jargon, where
+   * the red underlines are noise rather than help.
+   */
+  readonly spellcheck = input(true);
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
 
   readonly htmlChange = output<string>();

@@ -28,6 +28,9 @@ import {
   ISSUE_COLUMN_META,
   IssueGroupingOption,
   IssueGroupingOptionValue,
+  IssueListFieldConfig,
+  IssueListFieldId,
+  ISSUE_LIST_FIELD_META,
   IssueSortField,
   IssueSortOption,
 } from '../../team-issues/team-issues-view-settings/issue-view-settings';
@@ -69,6 +72,7 @@ export class TeamSprintsViewSettings {
   readonly settings = model<SprintViewSettings>(DEFAULT_SPRINT_VIEW_SETTINGS);
 
   readonly columns = computed(() => this.settings().tableColumns);
+  readonly listFields = computed(() => this.settings().listFields);
 
   readonly options: IssueGroupingOption[] = [
     { label: 'None', value: 'none' },
@@ -161,6 +165,29 @@ export class TeamSprintsViewSettings {
     this.settings.update((settings) => ({
       ...settings,
       tableColumns: columns,
+    }));
+  }
+
+  listFieldLabel(id: IssueListFieldId) {
+    return ISSUE_LIST_FIELD_META.get(id)?.label ?? id;
+  }
+
+  toggleListField(id: IssueListFieldId) {
+    this.settings.update((settings) => ({
+      ...settings,
+      listFields: settings.listFields.map((field) =>
+        field.id === id ? { ...field, visible: !field.visible } : field,
+      ),
+    }));
+  }
+
+  reorderListFields(event: CdkDragDrop<IssueListFieldConfig[]>) {
+    const listFields = [...this.settings().listFields];
+    moveItemInArray(listFields, event.previousIndex, event.currentIndex);
+
+    this.settings.update((settings) => ({
+      ...settings,
+      listFields,
     }));
   }
 

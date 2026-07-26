@@ -8,7 +8,7 @@
     contenteditable="true"
     role="textbox"
     aria-multiline="true"
-    spellcheck="true"
+    [attr.spellcheck]="spellcheck()"
     [class.editor-invalid]="showInvalid()"
     [class.editor-plain]="plain()"
     [attr.aria-invalid]="showInvalid()"

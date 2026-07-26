@@ -81,23 +81,22 @@ export class TagSelection implements FormValueControl<string[]> {
   readonly value = model<string[]>([]); // for signal form
   readonly tagIdsChanged = output<string[]>();
 
+  // Changes are emitted per toggle rather than batched until the popover
+  // closes. In the `chips` variant each applied tag renders its own picker, so
+  // deselecting a tag removes its chip and destroys the very picker the user is
+  // holding open — its `closed` event never fires, and a close-based commit
+  // would silently drop the deselection. Repeated updates are de-duplicated by
+  // the per-field abort in issue-mutation, so emitting eagerly is cheap.
   selectTags(tags: Tag[] | null | undefined) {
-    const selectedTags = tags ?? [];
-    const selectedIds = selectedTags.map((tag) => tag.id);
-
-    this.selectedTags.set(selectedTags);
-    this.value.set(selectedIds);
-  }
-
-  commitTagIds() {
-    if (!this.tags()) return;
-
-    const selectedIds = this.selectedTags().map((tag) => tag.id);
+    const selected = tags ?? [];
+    const selectedIds = selected.map((tag) => tag.id);
     const currentIds = this.tagIds() ?? this.value();
+
+    this.selectedTags.set(selected);
+    this.value.set(selectedIds);
 
     if (this.arrayEquals(selectedIds, currentIds)) return;
 
-    this.value.set(selectedIds);
     this.tagIdsChanged.emit(selectedIds);
   }
 

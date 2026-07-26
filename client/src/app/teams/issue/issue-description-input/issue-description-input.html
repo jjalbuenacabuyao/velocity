@@ -10,6 +10,7 @@
     id="description"
     placeholder="Describe the issue"
     [plain]="true"
+    [spellcheck]="false"
     [value]="description()"
     (blurred)="emitDescriptionChanged(editor.value())"
     (keydown.escape)="cancelEdit()"

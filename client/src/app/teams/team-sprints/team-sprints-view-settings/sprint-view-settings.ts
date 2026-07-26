@@ -2,11 +2,14 @@ import {
   coerceIssueGroupingOptionValue,
   coerceIssueSortDirection,
   coerceIssueSortField,
+  DEFAULT_ISSUE_LIST_FIELDS,
   DEFAULT_ISSUE_TABLE_COLUMNS,
   IssueColumnConfig,
   IssueGroupingOptionValue,
+  IssueListFieldConfig,
   IssueSortDirection,
   IssueSortField,
+  normalizeIssueListFields,
   normalizeIssueTableColumns,
 } from '../../team-issues/team-issues-view-settings/issue-view-settings';
 
@@ -18,6 +21,7 @@ export type SprintViewSettings = {
   sortField: IssueSortField;
   sortDirection: IssueSortDirection;
   tableColumns: IssueColumnConfig[];
+  listFields: IssueListFieldConfig[];
 };
 
 export const DEFAULT_SPRINT_VIEW_SETTINGS: SprintViewSettings = {
@@ -26,6 +30,7 @@ export const DEFAULT_SPRINT_VIEW_SETTINGS: SprintViewSettings = {
   sortField: 'created',
   sortDirection: 'asc',
   tableColumns: DEFAULT_ISSUE_TABLE_COLUMNS,
+  listFields: DEFAULT_ISSUE_LIST_FIELDS,
 };
 
 export function coerceSprintViewMode(value: unknown): SprintViewMode {
@@ -52,5 +57,6 @@ export function normalizeSprintViewSettings(
       settings.sortDirection ?? DEFAULT_SPRINT_VIEW_SETTINGS.sortDirection,
     ),
     tableColumns: normalizeIssueTableColumns(settings.tableColumns),
+    listFields: normalizeIssueListFields(settings.listFields),
   };
 }

@@ -10,7 +10,6 @@
           [selected]="selectedTags()"
           [triggerClass]="chipTriggerClass(tag)"
           (valueChange)="selectTags($event)"
-          (closed)="commitTagIds()"
         >
           <span
             class="size-1.5 shrink-0 rounded-full"
@@ -27,7 +26,6 @@
           [tags]="tags() ?? []"
           [selected]="selectedTags()"
           (valueChange)="selectTags($event)"
-          (closed)="commitTagIds()"
         >
           +{{ overflowCount() }}
         </vel-tag-picker>
@@ -41,7 +39,6 @@
         [tags]="tags() ?? []"
         [selected]="selectedTags()"
         (valueChange)="selectTags($event)"
-        (closed)="commitTagIds()"
       >
         <ng-icon
           class="text-muted-foreground"
@@ -59,7 +56,6 @@
       [tags]="tags() ?? []"
       [selected]="selectedTags()"
       (valueChange)="selectTags($event)"
-      (closed)="commitTagIds()"
     >
       @if (selectedTags().length === 0) {
         <ng-icon
@@ -94,7 +90,6 @@
       [tags]="tags() ?? []"
       [selected]="selectedTags()"
       (valueChange)="selectTags($event)"
-      (closed)="commitTagIds()"
     >
       @if (selectedTags().length === 0) {
         <span class="flex min-w-0 items-center gap-2">
