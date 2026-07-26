@@ -105,10 +105,18 @@ func DeleteCurrentUser(c *gin.Context) {
 		return
 	}
 
-	// The app data is gone; now remove the Supabase auth identity. Do this after
-	// the DB delete so a failure here only orphans the auth user (logged) rather
-	// than stranding a user whose auth is gone but whose data — and login — remain.
+	// The app data is gone; now remove what lives on the Supabase side. Both run
+	// after the DB delete so a failure here only orphans Supabase state (logged)
+	// rather than stranding a user whose auth is gone but whose data — and login
+	// — remain. For the same reason neither failure changes the response: the
+	// account really is deleted by this point.
 	if currentUser.SupabaseUserID != nil {
+		// Storage before auth: object paths are keyed by the auth uid, so if this
+		// fails we want that id still resolvable for a manual cleanup.
+		if err := utils.PurgeSupabaseUserFiles(c.Request.Context(), *currentUser.SupabaseUserID); err != nil {
+			slog.Error("failed to purge Supabase storage files", "supabaseUserID", *currentUser.SupabaseUserID, "err", err)
+		}
+
 		if err := utils.DeleteSupabaseAuthUser(c.Request.Context(), *currentUser.SupabaseUserID); err != nil {
 			slog.Error("failed to delete Supabase auth user", "supabaseUserID", *currentUser.SupabaseUserID, "err", err)
 		}

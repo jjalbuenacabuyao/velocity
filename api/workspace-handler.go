@@ -3,7 +3,6 @@ package api
 import (
 	"errors"
 	"net/http"
-	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -151,6 +150,7 @@ func CreateWorkspace(c *gin.Context) {
 	workspaceModel.Statuses = defaultStatuses(currentUser.ID)
 	workspaceModel.SprintStatuses = defaultSprintStatuses(currentUser.ID)
 	workspaceModel.PriorityLevels = defaultPriorityLevels(currentUser.ID)
+	workspaceModel.Tags = defaultTags(currentUser.ID)
 
 	workspace, err := repo.CreateWorkspace(c.Request.Context(), workspaceModel)
 	if err != nil {
@@ -168,13 +168,33 @@ func CreateWorkspace(c *gin.Context) {
 	c.JSON(http.StatusCreated, workspace)
 }
 
+// seedOrder builds the lexicographic order key for the i-th seeded row: 'm',
+// 'n', 'o', ... The column is text and sorted byte-wise, so the keys have to be
+// letters rather than digits. Starting at 'm' matches the client's
+// generateLexicographicalOrder, which seeds an empty list with 'm' and bisects
+// the '0'-'z' range from there — leaving room on both sides for reordering.
+func seedOrder(i int) string {
+	return string(rune('m' + i))
+}
+
+// Seed colors are names from the client's COLORS palette (color-mapping.ts).
+// Anything outside that list falls back to gray in the UI.
+var defaultStatusColors = map[models.StatusType]string{
+	models.StatusTypeBacklog:    "gray",
+	models.StatusTypeInProgress: "amber",
+	models.StatusTypeDone:       "green",
+	models.StatusTypeCancelled:  "red",
+	models.StatusTypeDuplicate:  "purple",
+}
+
 func defaultStatuses(createdByID uuid.UUID) []models.Status {
 	statuses := make([]models.Status, 0, len(models.AllStatusTypes))
 	for i, st := range models.AllStatusTypes {
 		s := models.Status{
 			Name:       st.String(),
-			Order:      strconv.Itoa(i + 1),
+			Order:      seedOrder(i),
 			StatusType: st,
+			Color:      defaultStatusColors[st],
 		}
 		s.CreatedByID = createdByID
 		statuses = append(statuses, s)
@@ -190,6 +210,7 @@ func defaultSprintStatuses(createdByID uuid.UUID) []models.SprintStatus {
 		Color            string
 	}{
 		{"Draft", models.SprintStatusTypeDraft, "gray"},
+		{"Planning", models.SprintStatusTypePlanning, "amber"},
 		{"Active", models.SprintStatusTypeActive, "blue"},
 		{"Done", models.SprintStatusTypeDone, "green"},
 	}
@@ -198,7 +219,7 @@ func defaultSprintStatuses(createdByID uuid.UUID) []models.SprintStatus {
 	for i, d := range defaults {
 		ss := models.SprintStatus{
 			Name:             d.Name,
-			Order:            strconv.Itoa(i + 1),
+			Order:            seedOrder(i),
 			SprintStatusType: d.SprintStatusType,
 			Color:            d.Color,
 		}
@@ -211,25 +232,51 @@ func defaultSprintStatuses(createdByID uuid.UUID) []models.SprintStatus {
 
 func defaultPriorityLevels(createdByID uuid.UUID) []models.PriorityLevel {
 	levels := []struct {
-		Name string
-		Icon string
+		Name  string
+		Icon  string
+		Color string
 	}{
-		{"Immediate", "circle-alert"},
-		{"High", "chevrons-up"},
-		{"Medium", "chevron-up"},
-		{"Low", "chevron-down"},
+		{"Immediate", "circle-alert", "red"},
+		{"High", "chevrons-up", "orange"},
+		{"Medium", "chevron-up", "amber"},
+		{"Low", "chevron-down", "blue"},
 	}
 
 	priorityLevels := make([]models.PriorityLevel, 0, len(levels))
 	for i, l := range levels {
 		pl := models.PriorityLevel{
 			Name:  l.Name,
-			Order: strconv.Itoa(i + 1),
+			Order: seedOrder(i),
 			Icon:  l.Icon,
+			Color: l.Color,
 		}
 		pl.CreatedByID = createdByID
 		priorityLevels = append(priorityLevels, pl)
 	}
 
 	return priorityLevels
+}
+
+// Tags have no order column, so they are seeded by name and color only.
+func defaultTags(createdByID uuid.UUID) []models.Tag {
+	defaults := []struct {
+		Name  string
+		Color string
+	}{
+		{"Feature", "blue"},
+		{"Request", "green"},
+		{"Bug", "red"},
+	}
+
+	tags := make([]models.Tag, 0, len(defaults))
+	for _, d := range defaults {
+		t := models.Tag{
+			Name:  d.Name,
+			Color: d.Color,
+		}
+		t.CreatedByID = createdByID
+		tags = append(tags, t)
+	}
+
+	return tags
 }
