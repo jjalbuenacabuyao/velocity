@@ -16,6 +16,7 @@ import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { UserMutation } from '@core/mutations';
 import { CurrentUserQuery } from '@core/queries';
+import { AvatarStorage } from '@core/storage/avatar-storage';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 
 const THUMBNAIL_SIZE = 256;
@@ -36,6 +37,7 @@ const THUMBNAIL_QUALITY = 0.85;
 export class ChangeThumbnailDialog {
   private readonly userMutationService = inject(UserMutation);
   private readonly currentUserQuery = inject(CurrentUserQuery);
+  private readonly avatarStorage = inject(AvatarStorage);
 
   private readonly dialog = viewChild.required(HlmDialog);
   private readonly fileInput =
@@ -46,10 +48,13 @@ export class ChangeThumbnailDialog {
   }));
   readonly me = this.meQuery.data;
 
-  // undefined = no change, null = explicit remove, string = new image
+  // undefined = no change, null = explicit remove, string = new image (data URL
+  // used for the live preview; the matching blob to upload is held separately).
   readonly pendingThumbnail = signal<string | null | undefined>(undefined);
+  readonly pendingBlob = signal<Blob | null>(null);
   readonly error = signal<string | null>(null);
   readonly isProcessing = signal(false);
+  readonly isSaving = signal(false);
 
   readonly previewUser = computed(() => {
     const me = this.me();
@@ -75,6 +80,7 @@ export class ChangeThumbnailDialog {
 
   open() {
     this.pendingThumbnail.set(undefined);
+    this.pendingBlob.set(null);
     this.error.set(null);
     this.dialog().open();
   }
@@ -89,6 +95,7 @@ export class ChangeThumbnailDialog {
 
   removeThumbnail() {
     this.pendingThumbnail.set(null);
+    this.pendingBlob.set(null);
   }
 
   async onFileSelected(event: Event) {
@@ -106,8 +113,9 @@ export class ChangeThumbnailDialog {
     this.isProcessing.set(true);
 
     try {
-      const dataUrl = await this.resizeToSquare(file);
+      const { dataUrl, blob } = await this.resizeToSquare(file);
       this.pendingThumbnail.set(dataUrl);
+      this.pendingBlob.set(blob);
     } catch {
       this.error.set('Could not read that image. Please try another file.');
     } finally {
@@ -115,18 +123,33 @@ export class ChangeThumbnailDialog {
     }
   }
 
-  save() {
-    if (!this.hasChanges() || this.mutation.isPending()) return;
+  async save() {
+    if (!this.hasChanges() || this.isSaving() || this.mutation.isPending()) return;
 
-    this.mutation.mutate(
-      { thumbnail: this.pendingThumbnail() ?? null },
-      {
-        onSuccess: () => this.close(),
-      },
-    );
+    this.isSaving.set(true);
+    this.error.set(null);
+
+    try {
+      let thumbnail: string | null;
+      if (this.pendingThumbnail() === null) {
+        // Explicit remove: drop the stored object (best-effort) and clear it.
+        await this.avatarStorage.remove();
+        thumbnail = null;
+      } else {
+        thumbnail = await this.avatarStorage.upload(this.pendingBlob()!);
+      }
+
+      this.mutation.mutate({ thumbnail }, { onSuccess: () => this.close() });
+    } catch {
+      this.error.set('Could not upload the image. Please try again.');
+    } finally {
+      this.isSaving.set(false);
+    }
   }
 
-  private resizeToSquare(file: File): Promise<string> {
+  private resizeToSquare(
+    file: File,
+  ): Promise<{ dataUrl: string; blob: Blob }> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(reader.error);
@@ -158,7 +181,17 @@ export class ChangeThumbnailDialog {
             THUMBNAIL_SIZE,
             THUMBNAIL_SIZE,
           );
-          resolve(canvas.toDataURL('image/jpeg', THUMBNAIL_QUALITY));
+
+          // Data URL drives the live preview; the blob is what gets uploaded.
+          const dataUrl = canvas.toDataURL('image/jpeg', THUMBNAIL_QUALITY);
+          canvas.toBlob(
+            (blob) =>
+              blob
+                ? resolve({ dataUrl, blob })
+                : reject(new Error('Could not encode image')),
+            'image/jpeg',
+            THUMBNAIL_QUALITY,
+          );
         };
         image.src = reader.result as string;
       };

@@ -12,14 +12,15 @@ import {
   injectMutation,
   injectQuery,
 } from '@tanstack/angular-query-experimental';
+import { CdkContextMenuTrigger } from '@angular/cdk/menu';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown, lucideLock, lucidePlus } from '@ng-icons/lucide';
+import { lucideLock, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params, title } from '@signality/core';
-import { TeamQuery, ViewQuery } from '@core/queries';
+import { CurrentUserQuery, TeamQuery, ViewQuery } from '@core/queries';
 import { ViewMutation } from '@core/mutations';
 import { IssueFilter, View } from '@_shared/types';
 import { areIssueFiltersEqual } from '@_shared/utils';
@@ -41,6 +42,7 @@ import { SaveSprintViewDialog } from './save-sprint-view-dialog/save-sprint-view
   selector: 'vel-sprint-views',
   imports: [
     NgIcon,
+    CdkContextMenuTrigger,
     HlmButtonImports,
     HlmDropdownMenuImports,
     HlmSkeletonImports,
@@ -51,13 +53,14 @@ import { SaveSprintViewDialog } from './save-sprint-view-dialog/save-sprint-view
   ],
   templateUrl: './sprint-views.html',
   styleUrl: './sprint-views.css',
-  viewProviders: [provideIcons({ lucideChevronDown, lucideLock, lucidePlus })],
+  viewProviders: [provideIcons({ lucideLock, lucidePlus })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintViews {
   private readonly viewQueryService = inject(ViewQuery);
   private readonly teamQueryService = inject(TeamQuery);
   private readonly viewMutationService = inject(ViewMutation);
+  private readonly currentUserQueryService = inject(CurrentUserQuery);
 
   readonly settings = input.required<SprintViewSettings>();
   readonly filters = input.required<IssueFilter[]>();
@@ -87,11 +90,25 @@ export class SprintViews {
   }));
   readonly views = this.viewsQuery.data;
 
+  readonly meQuery = injectQuery(() => this.currentUserQueryService.getMe());
+  private readonly currentUserId = computed(() => this.meQuery.data()?.id ?? null);
+
   readonly activeView = computed(() => {
     const id = this.activeViewId();
     if (id === null) return null;
 
     return (this.views() ?? []).find((view) => view.id === id) ?? null;
+  });
+
+  // Only the creator may edit a view (rename/delete/auto-save). Private views are
+  // only ever returned to their creator, so this check covers both cases.
+  canEditView(view: View): boolean {
+    return view.createdById === this.currentUserId();
+  }
+
+  readonly canEditActiveView = computed(() => {
+    const view = this.activeView();
+    return !!view && view.createdById === this.currentUserId();
   });
 
   readonly isModified = computed(() => {
@@ -113,6 +130,20 @@ export class SprintViews {
       this.activeViewId() ?? '',
     ),
   }));
+
+  // Auto-save the active view whenever its filters/settings change, so there is no
+  // explicit "Update view" step. Debounced to coalesce rapid changes (e.g. column
+  // reorders). Terminates cleanly: the mutation optimistically rewrites the cached
+  // payload, flipping `isModified` back to false.
+  private saveTimer?: ReturnType<typeof setTimeout>;
+  private readonly autoSaveActiveView = effect(() => {
+    const dirty = this.isModified();
+    const canEdit = this.canEditActiveView();
+    if (!dirty || !canEdit) return;
+
+    clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.updateActiveView(), 400);
+  });
 
   private readonly pageTitle = title();
   private readonly syncPageTitle = effect(() => {

@@ -16,185 +16,228 @@
     }
   </div>
 } @else {
-  <div
-    ngAccordionGroup
-    class="grid gap-0.5 p-4 pt-2"
-    [multiExpandable]="true"
-  >
-    @for (group of sprintGroups(); track group.id) {
-      <div
-        class="group flex items-center px-3 py-1.5 bg-muted hover:bg-muted/80 rounded-sm cursor-pointer"
-      >
-        <h3
-          #trigger="ngAccordionTrigger"
-          ngAccordionTrigger
-          class="grow flex items-center gap-2"
-          [panel]="panel"
-          [expanded]="true"
-        >
-          <ng-icon
-            name="lucideChevronRight"
-            class="transition-all"
-            [class]="{
-              'rotate-90': trigger.expanded(),
-            }"
+  <div class="h-full min-h-0 p-4 pt-2">
+    @if (!hasSubGrouping()) {
+      @for (group of sprintGroupOptions(); track group.id) {
+        <ng-container
+          velIssueGroupFeed
+          viewMode="sprint"
+          [workspaceId]="workspaceId() ?? ''"
+          [feedScope]="feedScope()"
+          [filters]="filters()"
+          [sortField]="settings().sortField"
+          [sortDirection]="settings().sortDirection"
+          [groupField]="'sprint'"
+          [groupValue]="group.id"
+          [subGrouping]="settings().subGrouping"
+        />
+      }
+    } @else {
+      <!-- Server-driven sub-groups: per expanded sprint a summary (sub-group
+           counts) + one paginated feed per expanded sub-group. -->
+      @for (group of sprintGroupOptions(); track group.id) {
+        @if (!isCollapsed(primaryCollapseKey(group))) {
+          <ng-container
+            #sub="issueGroupSummary"
+            velIssueGroupSummary
+            [summaryKey]="group.id"
+            [groupBy]="settings().subGrouping"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="subScopedFilters(group)"
           />
-          @if (group.sprint; as sprint) {
-            <vel-sprint-status-cell
-              class="shrink-0"
-              [sprint]="sprint"
-              [readonly]="!canManageSprints()"
-            />
-          }
-          <span class="font-medium">{{ group.label }}</span>
-          <span class="text-muted-foreground text-xs">{{
-            group.issues.length
-          }}</span>
-          @if (group.sprint && formatDateRange(group.sprint)) {
-            <span class="text-muted-foreground text-xs">{{
-              formatDateRange(group.sprint)
-            }}</span>
-          }
-        </h3>
-        @if (group.sprint; as sprint) {
-          @if (canManageSprints()) {
-            <div
-              class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
-            >
-              <vel-edit-sprint-dialog
-                [sprintId]="sprint.id"
-                [sprintTitle]="sprint.title"
-                [sprintDescription]="sprint.description"
-                [sprintStartDate]="sprint.startDate"
-                [sprintEndDate]="sprint.endDate"
-                [sprintCapacity]="sprint.capacity"
-                [sprintStatusId]="sprint.sprintStatusId"
+          @for (opt of subOptionsFor(sub.counts()); track opt.id) {
+            @if (!isCollapsed(subCollapseKey(group, opt))) {
+              <ng-container
+                velIssueGroupFeed
+                viewMode="sprint"
+                [feedKey]="group.id + '/' + opt.id"
+                [workspaceId]="workspaceId() ?? ''"
+                [feedScope]="feedScope()"
+                [filters]="subScopedFilters(group)"
+                [sortField]="settings().sortField"
+                [sortDirection]="settings().sortDirection"
+                [groupField]="subFilterField()!"
+                [groupValue]="opt.id"
               />
-              <vel-delete-sprint-alert-dialog [sprintId]="sprint.id" />
-            </div>
+            }
           }
         }
-        <button
-          hlmBtn
-          size="icon-xs"
-          class="hover:bg-background"
-          type="button"
-          hlmTooltip="Add issue"
-          [variant]="'ghost'"
-          (click)="newIssueDialog.open()"
-        >
-          <ng-icon name="lucidePlus" />
-          <span class="sr-only">New issue</span>
-        </button>
+      }
+    }
+
+    @if (isWaitingForFeeds()) {
+      <div class="grid content-start gap-1">
+        @for (j of skeletonItemsPerGroup; track j) {
+          <div class="flex h-9 items-center gap-2 px-3">
+            <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+            <hlm-skeleton class="h-4 flex-1" />
+            <hlm-skeleton class="h-4 w-16 shrink-0" />
+          </div>
+        }
       </div>
-      <div
-        #panel="ngAccordionPanel"
-        ngAccordionPanel
+    } @else if (virtualRows().length === 0) {
+      <vel-empty-state
+        title="No sprints"
+        [description]="emptyStateMessage()"
+        [icon]="inboxIcon"
+      />
+    } @else {
+      <cdk-virtual-scroll-viewport
+        itemSize="36"
+        minBufferPx="600"
+        maxBufferPx="1200"
+        class="h-full min-w-0"
       >
-        <ng-template ngAccordionContent>
-          @if (group.children.length > 0) {
-            <div
-              ngAccordionGroup
-              class="grid min-w-0 gap-0.5 py-1 pl-3"
-              [multiExpandable]="true"
-            >
-              @for (
-                subGroup of group.children;
-                track subGroup.grouping + ':' + subGroup.id
-              ) {
-                <div
-                  class="flex items-center px-3 py-1.5 bg-muted/50 hover:bg-muted rounded-sm cursor-pointer"
+        <div
+          *cdkVirtualFor="let row of virtualRows(); trackBy: trackVirtualRow"
+          class="h-9 min-w-0"
+        >
+          @switch (row.kind) {
+            @case ('group') {
+              @let sprint = sprintFor(row.bucket.group);
+              <div
+                class="flex h-8 items-center gap-2 rounded-sm bg-muted px-3 hover:bg-muted/80"
+              >
+                <button
+                  type="button"
+                  class="flex shrink-0 items-center text-start"
+                  [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                  (click)="toggleCollapse(row.bucket.key)"
                 >
-                  <h4
-                    #subTrigger="ngAccordionTrigger"
-                    ngAccordionTrigger
-                    class="grow flex items-center gap-2"
-                    [panel]="subPanel"
-                    [expanded]="true"
+                  <ng-icon
+                    name="lucideChevronRight"
+                    class="transition-transform"
+                    [class.rotate-90]="!isCollapsed(row.bucket.key)"
+                  />
+                  <span class="sr-only">Toggle sprint</span>
+                </button>
+                @if (sprint) {
+                  <vel-sprint-status-cell
+                    class="shrink-0"
+                    [sprint]="sprint"
+                    [readonly]="!canManageSprints()"
+                  />
+                }
+                <button
+                  type="button"
+                  class="flex min-w-0 grow items-center gap-2 text-start"
+                  (click)="toggleCollapse(row.bucket.key)"
+                >
+                  <span class="truncate font-medium">{{
+                    row.bucket.group?.label
+                  }}</span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    row.bucket.group?.count ?? 0
+                  }}</span>
+                  @if (sprint && formatDateRange(sprint)) {
+                    <span class="shrink-0 text-xs text-muted-foreground">{{
+                      formatDateRange(sprint)
+                    }}</span>
+                  }
+                </button>
+                @if (sprint && canManageSprints()) {
+                  <div class="flex shrink-0 items-center">
+                    <vel-edit-sprint-dialog
+                      [sprintId]="sprint.id"
+                      [sprintTitle]="sprint.title"
+                      [sprintDescription]="sprint.description"
+                      [sprintStartDate]="sprint.startDate"
+                      [sprintEndDate]="sprint.endDate"
+                      [sprintCapacity]="sprint.capacity"
+                      [sprintStatusId]="sprint.sprintStatusId"
+                    />
+                    <vel-delete-sprint-alert-dialog [sprintId]="sprint.id" />
+                  </div>
+                }
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0 hover:bg-background"
+                  hlmTooltip="Add issue"
+                  (click)="openNewIssue(row.bucket.group, null)"
+                >
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('subgroup') {
+              <div
+                class="ml-3 flex h-8 items-center rounded-sm bg-muted/50 px-3 hover:bg-muted"
+              >
+                <h4 class="flex min-w-0 grow">
+                  <button
+                    type="button"
+                    class="flex min-w-0 grow items-center gap-2 text-start text-sm"
+                    [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                    (click)="toggleCollapse(row.bucket.key)"
                   >
                     <ng-icon
                       name="lucideChevronRight"
-                      class="transition-all"
-                      [class]="{
-                        'rotate-90': subTrigger.expanded(),
-                      }"
+                      class="transition-transform"
+                      [class.rotate-90]="!isCollapsed(row.bucket.key)"
                     />
-                    <span>{{ subGroup.label }}</span>
-                    <span class="text-muted-foreground text-xs">{{
-                      subGroup.issues.length
+                    <span class="truncate">{{ row.bucket.subGroup?.label }}</span>
+                    <span class="shrink-0 text-xs text-muted-foreground">{{
+                      row.bucket.subGroup?.count ?? 0
                     }}</span>
-                  </h4>
-                  <button
-                    hlmBtn
-                    size="icon-xs"
-                    class="hover:bg-background"
-                    type="button"
-                    [variant]="'ghost'"
-                    (click)="newSubIssueDialog.open()"
-                  >
-                    <ng-icon name="lucidePlus" />
-                    <span class="sr-only">New issue</span>
                   </button>
-                </div>
-                <div
-                  #subPanel="ngAccordionPanel"
-                  ngAccordionPanel
+                </h4>
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0 hover:bg-background"
+                  (click)="openNewIssue(row.bucket.group, row.bucket.subGroup)"
                 >
-                  <ng-template ngAccordionContent>
-                    <div class="grid min-w-0 gap-1 py-1">
-                      @for (issue of subGroup.issues; track issue.id) {
-                        <vel-issue-row
-                          class="min-w-0"
-                          [issue]="issue"
-                        />
-                      } @empty {
-                        <p class="text-muted-foreground pl-3">No issues yet.</p>
-                      }
-                    </div>
-                  </ng-template>
-                </div>
-                <vel-new-issue-dialog
-                  #newSubIssueDialog
-                  [defaultSprintId]="group.defaultSprintId"
-                  [defaultStatusId]="subGroup.defaultStatusId"
-                  [defaultPriorityLevelId]="subGroup.defaultPriorityLevelId"
-                  [defaultAssigneeId]="subGroup.defaultAssigneeId"
-                />
-              }
-            </div>
-          } @else {
-            <div class="grid min-w-0 gap-1">
-              @for (issue of group.issues; track issue.id) {
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('issue') {
+              <div
+                class="h-9 min-w-0 pb-1"
+                [class.pl-3]="row.bucket.subGroup !== null"
+              >
                 <vel-issue-row
-                  class="min-w-0"
-                  [issue]="issue"
+                  class="block min-w-0"
+                  [issue]="row.issue"
                 />
-              } @empty {
-                <p class="text-muted-foreground pl-3">
-                  No issues yet.
-                  <button
-                    hlmBtn
-                    variant="link"
-                    type="button"
-                    class="p-0 text-muted-foreground hover:text-foreground"
-                    (click)="newIssueDialog.open()"
-                  >
-                    Create
-                  </button>
-                </p>
+              </div>
+            }
+            @case ('load-more') {
+              @if (row.isFetchingNextPage) {
+                <div class="flex h-8 items-center gap-2 px-3">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                  <hlm-skeleton class="h-4 flex-1" />
+                  <hlm-skeleton class="h-4 w-16 shrink-0" />
+                </div>
               }
-            </div>
+            }
+            @default {
+              <div class="flex h-8 items-center gap-2 px-3">
+                <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                <hlm-skeleton class="h-4 flex-1" />
+                <hlm-skeleton class="h-4 w-16 shrink-0" />
+              </div>
+            }
           }
-        </ng-template>
-      </div>
-      <vel-new-issue-dialog
-        #newIssueDialog
-        [defaultSprintId]="group.defaultSprintId"
-      />
-    } @empty {
-      <p class="text-muted-foreground px-3 py-1.5">
-        {{ emptyStateMessage() }}
-      </p>
+        </div>
+      </cdk-virtual-scroll-viewport>
     }
   </div>
 }
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultStatusId]="issueCreationDefaults().defaultStatusId"
+  [defaultPriorityLevelId]="issueCreationDefaults().defaultPriorityLevelId"
+  [defaultAssigneeId]="issueCreationDefaults().defaultAssigneeId"
+  [defaultSprintId]="issueCreationDefaults().defaultSprintId"
+  [defaultProjectId]="issueCreationDefaults().defaultProjectId"
+/>

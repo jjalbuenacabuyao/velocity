@@ -11,6 +11,9 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCollapsibleContent {
   constructor() {
-    classes(() => 'data-[state=closed]:hidden');
+    classes(
+      () =>
+        'data-[state=closed]:hidden data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 data-[state=open]:duration-200',
+    );
   }
 }

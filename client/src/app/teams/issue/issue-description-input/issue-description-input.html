@@ -12,5 +12,6 @@
     [plain]="true"
     [value]="description()"
     (blurred)="emitDescriptionChanged(editor.value())"
+    (keydown.escape)="cancelEdit()"
   />
 </hlm-field>

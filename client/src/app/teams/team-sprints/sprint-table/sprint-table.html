@@ -1,40 +1,95 @@
-<div
-  hlmTableContainer
-  class="h-full px-4"
+<ng-template
+  #sprintHeaderInner
+  let-group
 >
-  <table
-    hlmTable
-    class="w-max min-w-full table-fixed"
+  @let sprint = sprintFor(group);
+  <button
+    type="button"
+    class="flex shrink-0 items-center"
+    (click)="toggleCollapse('g:' + group.id)"
   >
-    <colgroup>
-      @for (column of visibleColumns(); track column.id) {
-        <col [style.width.px]="column.width" />
-      }
-    </colgroup>
+    <ng-icon
+      class="text-muted-foreground transition-transform"
+      name="lucideChevronRight"
+      size="1em"
+      [class.rotate-90]="!isCollapsed('g:' + group.id)"
+    />
+    <span class="sr-only">Toggle sprint</span>
+  </button>
+  @if (sprint) {
+    <vel-sprint-status-cell
+      class="shrink-0"
+      [sprint]="sprint"
+      [readonly]="!canManageSprints()"
+    />
+  }
+  <button
+    type="button"
+    class="flex min-w-0 grow items-center gap-2 text-start"
+    (click)="toggleCollapse('g:' + group.id)"
+  >
+    <span class="truncate text-sm font-medium">{{ group.label }}</span>
+    <span class="text-xs text-muted-foreground">{{ group.count ?? 0 }}</span>
+    @if (sprint && formatDateRange(sprint)) {
+      <span class="text-xs text-muted-foreground">{{
+        formatDateRange(sprint)
+      }}</span>
+    }
+  </button>
+  @if (sprint && canManageSprints()) {
+    <div class="flex shrink-0 items-center gap-2">
+      <vel-edit-sprint-dialog
+        [sprintId]="sprint.id"
+        [sprintTitle]="sprint.title"
+        [sprintDescription]="sprint.description"
+        [sprintStartDate]="sprint.startDate"
+        [sprintEndDate]="sprint.endDate"
+        [sprintCapacity]="sprint.capacity"
+        [sprintStatusId]="sprint.sprintStatusId"
+      />
+      <vel-delete-sprint-alert-dialog [sprintId]="sprint.id" />
+    </div>
+  }
+  <button
+    hlmBtn
+    size="icon-xs"
+    type="button"
+    variant="ghost"
+    class="shrink-0 hover:bg-background"
+    hlmTooltip="Add issue"
+    (click)="openNewIssue(group, null)"
+  >
+    <ng-icon name="lucidePlus" />
+    <span class="sr-only">New issue</span>
+  </button>
+</ng-template>
 
-    <thead hlmTableHeader>
-      <tr hlmTableRow>
+@if (isPending()) {
+  <div
+    hlmTableContainer
+    class="h-full px-4"
+  >
+    <table
+      hlmTable
+      class="w-max min-w-full table-fixed"
+    >
+      <colgroup>
         @for (column of visibleColumns(); track column.id) {
-          <th
-            hlmTableHead
-            class="relative"
-          >
-            <span class="truncate">{{ columnLabel(column.id) }}</span>
-            <span
-              velColumnResize
-              class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
-              [width]="column.width"
-              [minWidth]="columnMinWidth(column.id)"
-              (resized)="resizeColumn(column.id, $event)"
-              (resizeEnd)="persistColumn(column.id, $event)"
-            ></span>
-          </th>
+          <col [style.width.px]="column.width" />
         }
-      </tr>
-    </thead>
+      </colgroup>
 
-    <tbody hlmTableBody>
-      @if (isPending()) {
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          @for (column of visibleColumns(); track column.id) {
+            <th hlmTableHead>
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
         @for (row of skeletonRows; track row) {
           <tr
             hlmTableRow
@@ -47,58 +102,316 @@
             }
           </tr>
         }
-      } @else if (rows().length === 0) {
+      </tbody>
+    </table>
+  </div>
+} @else if (hasSubGrouping()) {
+  <div
+    hlmTableContainer
+    class="h-full px-4"
+  >
+    <table
+      hlmTable
+      class="w-max min-w-full table-fixed"
+    >
+      <colgroup>
+        @for (column of visibleColumns(); track column.id) {
+          <col [style.width.px]="column.width" />
+        }
+      </colgroup>
+
+      <thead hlmTableHeader>
         <tr hlmTableRow>
-          <td [attr.colspan]="visibleColumns().length">
-            <vel-empty-state
-              title="No sprints yet"
-              description="Create a sprint to plan your team's work."
-              [icon]="inboxIcon"
-            />
-          </td>
-        </tr>
-      } @else {
-        @for (row of rows(); track rowTrackKey(row)) {
-          @if (row.kind === 'group') {
-            <tr
-              hlmTableRow
-              class="bg-muted/40"
+          @for (column of visibleColumns(); track column.id) {
+            <th
+              hlmTableHead
+              class="relative"
             >
-              <td
-                hlmTableCell
-                class="py-1"
-                [attr.colspan]="visibleColumns().length"
-              >
-                <button
-                  type="button"
-                  class="flex w-full items-center gap-1.5 text-start"
-                  [style.padding-inline-start.px]="row.level * 16"
-                  (click)="toggleCollapse(row.key)"
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+              <span
+                velColumnResize
+                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
+                [width]="column.width"
+                [minWidth]="columnMinWidth(column.id)"
+                (resized)="resizeColumn(column.id, $event)"
+                (resizeEnd)="persistColumn(column.id, $event)"
+              ></span>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      @for (group of sprintGroupOptions(); track group.id) {
+        <tbody hlmTableBody>
+          <tr
+            hlmTableRow
+            class="bg-muted/40"
+          >
+            <td
+              hlmTableCell
+              class="py-1.5"
+              [attr.colspan]="visibleColumns().length"
+            >
+              <div class="flex w-full items-center gap-2">
+                <ng-container
+                  [ngTemplateOutlet]="sprintHeaderInner"
+                  [ngTemplateOutletContext]="{ $implicit: group }"
+                />
+              </div>
+            </td>
+          </tr>
+        </tbody>
+
+        @if (!isCollapsed('g:' + group.id)) {
+          <!-- Server sub-group counts for this sprint. -->
+          <ng-container
+            #sum="issueGroupSummary"
+            velIssueGroupSummary
+            [summaryKey]="group.id"
+            [groupBy]="settings().subGrouping"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="subScopedFilters(group)"
+          />
+          @for (opt of subOptionsFor(sum.counts()); track opt.id) {
+            <tbody hlmTableBody>
+              <tr hlmTableRow>
+                <td
+                  hlmTableCell
+                  class="py-1"
+                  [attr.colspan]="visibleColumns().length"
                 >
-                  <ng-icon
-                    class="text-muted-foreground transition-transform"
-                    size="1rem"
-                    name="lucideChevronRight"
-                    [class.rotate-90]="!isCollapsed(row.key)"
-                  />
-                  <span class="text-xs font-medium">{{ row.label }}</span>
-                  <span class="text-xs text-muted-foreground">{{
-                    row.count
-                  }}</span>
-                </button>
-              </td>
-            </tr>
-          } @else {
-            <tr
-              velIssueTableRow
-              hlmTableRow
-              class="h-11"
-              [issue]="row.issue"
-              [columns]="visibleColumns()"
-            ></tr>
+                  <button
+                    type="button"
+                    class="flex w-full items-center gap-1.5 text-start"
+                    style="padding-inline-start: 16px"
+                    (click)="toggleCollapse('g:' + group.id + '/' + opt.id)"
+                  >
+                    <ng-icon
+                      class="text-muted-foreground transition-transform"
+                      name="lucideChevronRight"
+                      size="1rem"
+                      [class.rotate-90]="
+                        !isCollapsed('g:' + group.id + '/' + opt.id)
+                      "
+                    />
+                    <span class="text-xs font-medium">{{ opt.label }}</span>
+                    <span class="text-xs text-muted-foreground">{{
+                      opt.count ?? 0
+                    }}</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            @if (!isCollapsed('g:' + group.id + '/' + opt.id)) {
+              <!-- Each sub-group is its own paginated feed: collapsing it stops
+                   its fetching, and its load-more sits at its own bottom. -->
+              <tbody
+                #subFeed="issueGroupFeed"
+                hlmTableBody
+                velIssueGroupFeed
+                viewMode="sprint-table"
+                [feedKey]="group.id + '/' + opt.id"
+                [workspaceId]="workspaceId() ?? ''"
+                [feedScope]="feedScope()"
+                [filters]="subScopedFilters(group)"
+                [sortField]="settings().sortField"
+                [sortDirection]="settings().sortDirection"
+                [groupField]="subFilterField()!"
+                [groupValue]="opt.id"
+              >
+                @if (subFeed.isPending()) {
+                  @for (row of feedSkeletonRows; track row) {
+                    <tr
+                      hlmTableRow
+                      class="h-11"
+                    >
+                      @for (column of visibleColumns(); track column.id) {
+                        <td hlmTableCell>
+                          <hlm-skeleton class="h-4 w-full" />
+                        </td>
+                      }
+                    </tr>
+                  }
+                } @else {
+                  @for (issue of subFeed.issues(); track issue.id) {
+                    <tr
+                      velIssueTableRow
+                      hlmTableRow
+                      class="h-11"
+                      [issue]="issue"
+                      [columns]="visibleColumns()"
+                    ></tr>
+                  } @empty {
+                    <tr hlmTableRow>
+                      <td
+                        class="text-muted-foreground pl-3 py-1"
+                        [attr.colspan]="visibleColumns().length"
+                      >
+                        No issues yet.
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+              @if (subFeed.hasNextPage()) {
+                <tbody hlmTableBody>
+                  <tr hlmTableRow>
+                    <td
+                      velLoadMoreObserver
+                      [attr.colspan]="visibleColumns().length"
+                      (nearEnd)="subFeed.loadMore()"
+                    ></td>
+                  </tr>
+                </tbody>
+              }
+            }
           }
         }
+      } @empty {
+        <tbody hlmTableBody>
+          <tr hlmTableRow>
+            <td [attr.colspan]="visibleColumns().length">
+              <vel-empty-state
+                title="No sprints yet"
+                description="Create a sprint to plan your team's work."
+                [icon]="inboxIcon"
+              />
+            </td>
+          </tr>
+        </tbody>
       }
-    </tbody>
-  </table>
-</div>
+    </table>
+  </div>
+} @else {
+  <!-- Flat per-sprint: virtualized div-based body (CDK's viewport can't live
+       inside a real <table>). Only the header stays a real <table> (keeps the
+       column-resize handles); header and body share totalColumnsWidth() so the
+       one horizontal scrollbar keeps them aligned. -->
+  <div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
+    <table
+      hlmTable
+      class="w-max min-w-full table-fixed"
+    >
+      <colgroup>
+        @for (column of visibleColumns(); track column.id) {
+          <col [style.width.px]="column.width" />
+        }
+      </colgroup>
+
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          @for (column of visibleColumns(); track column.id) {
+            <th
+              hlmTableHead
+              class="relative"
+            >
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+              <span
+                velColumnResize
+                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
+                [width]="column.width"
+                [minWidth]="columnMinWidth(column.id)"
+                (resized)="resizeColumn(column.id, $event)"
+                (resizeEnd)="persistColumn(column.id, $event)"
+              ></span>
+            </th>
+          }
+        </tr>
+      </thead>
+    </table>
+
+    <div
+      class="flex min-h-0 flex-1 flex-col"
+      [style.width.px]="totalColumnsWidth()"
+    >
+      @for (group of sprintGroupOptions(); track group.id) {
+        <div
+          class="flex min-h-8 w-full shrink-0 items-center gap-2 bg-muted/40 px-2 py-1.5"
+          [style.width.px]="totalColumnsWidth()"
+        >
+          <ng-container
+            [ngTemplateOutlet]="sprintHeaderInner"
+            [ngTemplateOutletContext]="{ $implicit: group }"
+          />
+        </div>
+
+        @if (!isCollapsed('g:' + group.id)) {
+          <div
+            #feed="issueGroupFeed"
+            class="contents"
+            velIssueGroupFeed
+            viewMode="sprint-table"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="filters()"
+            [sortField]="settings().sortField"
+            [sortDirection]="settings().sortDirection"
+            [groupField]="'sprint'"
+            [groupValue]="group.id"
+            [subGrouping]="settings().subGrouping"
+          >
+            @if (feed.isPending()) {
+              <div class="grid shrink-0 content-start">
+                @for (row of feedSkeletonRows; track row) {
+                  <div class="flex h-11 items-center border-b">
+                    @for (column of visibleColumns(); track column.id) {
+                      <div
+                        class="shrink-0 px-2"
+                        [style.width.px]="column.width"
+                      >
+                        <hlm-skeleton class="h-4 w-full" />
+                      </div>
+                    }
+                  </div>
+                }
+              </div>
+            } @else if (feed.issues().length > 0) {
+              <div class="min-h-0 flex-1">
+                <cdk-virtual-scroll-viewport
+                  itemSize="44"
+                  minBufferPx="600"
+                  maxBufferPx="1200"
+                  velVirtualScrollLoadMore
+                  class="h-full"
+                  [totalCount]="feed.issues().length"
+                  [hasNextPage]="feed.hasNextPage()"
+                  (nearEnd)="feed.loadMore()"
+                >
+                  <div
+                    *cdkVirtualFor="
+                      let issue of feed.issues();
+                      trackBy: trackIssueId
+                    "
+                    velIssueTableRowCells
+                    [issue]="issue"
+                    [columns]="visibleColumns()"
+                  ></div>
+                </cdk-virtual-scroll-viewport>
+              </div>
+            } @else {
+              <p class="text-muted-foreground py-1 pl-3 text-sm">
+                No issues yet.
+              </p>
+            }
+          </div>
+        }
+      } @empty {
+        <vel-empty-state
+          title="No sprints yet"
+          description="Create a sprint to plan your team's work."
+          [icon]="inboxIcon"
+        />
+      }
+    </div>
+  </div>
+}
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultStatusId]="issueCreationDefaults().defaultStatusId"
+  [defaultPriorityLevelId]="issueCreationDefaults().defaultPriorityLevelId"
+  [defaultAssigneeId]="issueCreationDefaults().defaultAssigneeId"
+  [defaultSprintId]="issueCreationDefaults().defaultSprintId"
+  [defaultProjectId]="issueCreationDefaults().defaultProjectId"
+/>

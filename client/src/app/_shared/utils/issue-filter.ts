@@ -193,6 +193,43 @@ export function normalizeIssueFilters(
   return filters;
 }
 
+// Server-side counterpart of encodeIssueFilters: same `in:`/`not:` token
+// representation, flattened into a plain query-param object (plus `search`)
+// for the paginated list/summary endpoints. The server parses the identical
+// tokens (helpers.ParseIssueFilters), so this stays a mirror of the client
+// codec rather than a second representation.
+export function encodeIssueQueryParams(
+  filters: IssueFilter[],
+  search: string,
+): Record<string, string> {
+  const encoded = encodeIssueFilters(filters);
+  const params: Record<string, string> = {};
+
+  for (const field of ISSUE_FILTER_FIELDS) {
+    const value = encoded[field];
+    if (value) params[field] = value;
+  }
+
+  const term = search.trim();
+  if (term) params['search'] = term;
+
+  return params;
+}
+
+// Returns `filters` with any existing filter on `field` replaced by an `is`
+// filter for `value` — used to turn a selected group bucket into the extra
+// predicate scoping a per-group issue feed.
+export function withGroupFilter(
+  filters: IssueFilter[],
+  field: IssueFilterField,
+  value: string,
+): IssueFilter[] {
+  return [
+    ...filters.filter((filter) => filter.field !== field),
+    { field, operator: 'is', values: [value] },
+  ];
+}
+
 export function filterIssues(
   issues: Issue[],
   filters: IssueFilter[],

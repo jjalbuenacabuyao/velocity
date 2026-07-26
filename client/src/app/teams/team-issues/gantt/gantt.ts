@@ -4,13 +4,19 @@ import {
   DestroyRef,
   ElementRef,
   afterNextRender,
+  afterRenderEffect,
   computed,
+  effect,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  injectInfiniteQuery,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
 import { injectQueries } from '@tanstack/angular-query-experimental/inject-queries-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -22,6 +28,7 @@ import { params } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { DateTime } from 'luxon';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
   IssueQuery,
   PriorityLevelQuery,
@@ -41,7 +48,6 @@ import {
   colorChipMapping,
   colorMapping,
   colorTextMapping,
-  filterIssues,
   IssueGroupingRefs,
   priorityLevelIconMapping,
   sortIssues,
@@ -52,6 +58,7 @@ import {
   IssueGroupingOptionValue,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
+import { IssueListScope } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
 
 type GanttZoom = 'day' | 'week' | 'month';
 
@@ -120,10 +127,22 @@ type GanttLayout = {
 };
 
 const ROW_HEIGHT = 36;
+// Extra rows rendered above/below the visible window so fast scrolls don't
+// flash blank rows before the next range is computed.
+const GANTT_OVERSCAN = 8;
+// Window height assumed before the scroll viewport has been measured, so the
+// very first paint isn't a single row.
+const GANTT_FALLBACK_VIEWPORT_HEIGHT = 800;
 const DEFAULT_ISSUE_COLUMN_WIDTH = 260;
 const MIN_ISSUE_COLUMN_WIDTH = 180;
 const MAX_ISSUE_COLUMN_WIDTH = 520;
 const MIN_BAR_WIDTH = 5;
+// Gantt auto-drains every page of the matching set since it needs the whole
+// set to lay out one timeline (see the comment on `issueQuery` below). Left
+// unbounded, a filter matching thousands of issues would keep fetching pages
+// forever on every render, which is what caused the reported view-switch
+// freeze. Capping it trades "always complete" for "bounded and user-visible."
+const MAX_GANTT_AUTO_DRAIN_ISSUES = 1000;
 
 const ZOOM_CONFIG: Record<
   GanttZoom,
@@ -164,6 +183,7 @@ export class GanttGroupDecorationView {
     RouterLink,
     HlmSkeletonImports,
     HlmToggleGroupImports,
+    HlmButtonImports,
     EmptyState,
     GanttGroupDecorationView,
   ],
@@ -176,7 +196,10 @@ export class Gantt {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input('');
   readonly filters = input<IssueFilter[]>([]);
-  readonly issues = input<Issue[] | undefined>(undefined);
+  // Not .required(): injectInfiniteQuery's factory below runs once
+  // synchronously during construction, before Angular applies input
+  // bindings — reading a required() input at that point throws NG0950.
+  readonly feedScope = input<IssueListScope | undefined>(undefined);
 
   protected readonly zoom = storage<GanttZoom>('velocity:gantt-zoom', 'week');
   protected readonly issueColumnWidth = storage<number>(
@@ -207,33 +230,110 @@ export class Gantt {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly hostWidth = signal(0);
+  // Vertical scroll position + measured height of the `.gantt-scroll` viewport,
+  // driving the row window below. The viewport only exists once there are rows
+  // to show, so the ref is optional and observed via afterRenderEffect.
+  private readonly scrollViewport =
+    viewChild<ElementRef<HTMLElement>>('ganttScroll');
+  private readonly scrollTop = signal(0);
+  private readonly viewportHeight = signal(0);
   private resizeState: {
     pointerId: number;
     startX: number;
     startWidth: number;
   } | null = null;
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-  }>();
+  private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
 
-  readonly issueQuery = injectQuery(() => ({
-    ...this.issueQueryService.getTeamIssues(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled:
-      this.issues() === undefined &&
-      this.workspaceId() !== undefined &&
-      this.teamId() !== undefined,
-  }));
-  private readonly teamIssues = this.issueQuery.data;
-  protected readonly sourceIssues = computed(
-    () => this.issues() ?? this.teamIssues(),
+  // Gantt renders one continuous timeline auto-fit to the whole matching
+  // set (there's no pan/window concept in this UI), so unlike list/table/
+  // board it can't render incrementally page-by-page — it needs every
+  // matching issue before it can lay out. The query below still gets the
+  // server-side filter/visibility/index pushdown from Phase 1; the effect
+  // just keeps calling fetchNextPage until the paginated feed is exhausted,
+  // trading one huge unbounded fetch for several bounded ones.
+  private readonly issueQuery = injectInfiniteQuery(() => {
+    const feedScope = this.feedScope();
+    const workspaceId = this.workspaceId() ?? '';
+    const listParams = {
+      filters: this.filters(),
+      search: this.search(),
+      sortField: this.settings().sortField,
+      sortDirection: this.settings().sortDirection,
+      viewMode: 'gantt',
+      subGrouping: this.settings().subGrouping,
+      // Fetch only issues the gantt can plot (start or due date set), so the
+      // page-draining below stops immediately when nothing is scheduled.
+      scheduled: true,
+    };
+
+    if (!feedScope) {
+      return {
+        ...this.issueQueryService.teamIssuesPage(workspaceId, '', listParams),
+        enabled: false,
+      };
+    }
+
+    switch (feedScope.kind) {
+      case 'team':
+        return this.issueQueryService.teamIssuesPage(
+          workspaceId,
+          feedScope.teamId,
+          listParams,
+        );
+      case 'project':
+        return this.issueQueryService.projectIssuesPage(
+          workspaceId,
+          feedScope.projectId,
+          listParams,
+        );
+      case 'me':
+        return this.issueQueryService.myIssuesPage(workspaceId, listParams);
+    }
+  });
+
+  private readonly loadedIssueCount = computed(
+    () =>
+      this.issueQuery.data()?.pages.reduce(
+        (sum, page) => sum + page.items.length,
+        0,
+      ) ?? 0,
   );
+
+  protected readonly hasReachedAutoDrainCap = computed(
+    () =>
+      this.loadedIssueCount() >= MAX_GANTT_AUTO_DRAIN_ISSUES &&
+      this.issueQuery.hasNextPage(),
+  );
+
+  private readonly drainNextPage = effect(() => {
+    if (
+      this.issueQuery.hasNextPage() &&
+      !this.issueQuery.isFetchingNextPage() &&
+      this.loadedIssueCount() < MAX_GANTT_AUTO_DRAIN_ISSUES
+    ) {
+      this.issueQuery.fetchNextPage();
+    }
+  });
+
+  private readonly isDraining = computed(
+    () =>
+      !this.hasReachedAutoDrainCap() &&
+      (this.issueQuery.hasNextPage() || this.issueQuery.isFetchingNextPage()),
+  );
+
+  protected readonly sourceIssues = computed<Issue[] | undefined>(() => {
+    if (this.issueQuery.isPending()) return undefined;
+
+    return this.issueQuery.data()?.pages.flatMap((page) => page.items) ?? [];
+  });
+
+  protected loadMoreGanttIssues() {
+    if (this.issueQuery.hasNextPage() && !this.issueQuery.isFetchingNextPage()) {
+      this.issueQuery.fetchNextPage();
+    }
+  }
 
   readonly statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
@@ -291,23 +391,17 @@ export class Gantt {
     tags: this.tags() ?? [],
   }));
 
+  // filters()/search() are already applied server-side by issueQuery's fetch
+  // (§Phase 4a) — only the final "has a date at all" cut and a defensive
+  // re-sort (cheap, and a safety net against any subtle keyset/client
+  // comparator mismatch) still happen here.
   protected readonly visibleIssues = computed(() => {
     const source = this.sourceIssues();
     if (!source) return [];
 
-    const filtered = filterIssues(source, this.filters());
-    const searchTerm = this.search().trim().toLowerCase();
-    const searched =
-      searchTerm === ''
-        ? filtered
-        : filtered.filter(
-            (issue) =>
-              issue.title.toLowerCase().includes(searchTerm) ||
-              issue.issueKey.toLowerCase().includes(searchTerm),
-          );
     const settings = this.settings();
 
-    return sortIssues(searched, settings.sortField, settings.sortDirection, {
+    return sortIssues(source, settings.sortField, settings.sortDirection, {
       statuses: this.statuses() ?? [],
       priorityLevels: this.priorityLevels() ?? [],
       members: this.members() ?? [],
@@ -445,12 +539,56 @@ export class Gantt {
     };
   });
 
+  // Visible row window [start, end) derived from scroll position — the gantt
+  // lays out every row absolutely (top = index * ROW_HEIGHT) over a full-height
+  // `.gantt-body`, so we only need to *render* the rows inside this window; the
+  // full-height body stays as the scroll spacer.
+  private readonly visibleRange = computed<{ start: number; end: number }>(
+    () => {
+      const total = this.layout().displayRows.length;
+      const height = this.viewportHeight() || GANTT_FALLBACK_VIEWPORT_HEIGHT;
+      const top = this.scrollTop();
+      const start = Math.max(0, Math.floor(top / ROW_HEIGHT) - GANTT_OVERSCAN);
+      const end = Math.min(
+        total,
+        Math.ceil((top + height) / ROW_HEIGHT) + GANTT_OVERSCAN,
+      );
+      return { start, end };
+    },
+  );
+
+  // Windowed left-column / group-band rows, each carrying its absolute index so
+  // the template positions it at top = index * ROW_HEIGHT.
+  protected readonly visibleDisplayRows = computed<
+    { row: GanttDisplayRow; index: number }[]
+  >(() => {
+    const { start, end } = this.visibleRange();
+    const rows = this.layout().displayRows;
+    const out: { row: GanttDisplayRow; index: number }[] = [];
+    for (let index = start; index < end; index++) {
+      out.push({ row: rows[index], index });
+    }
+    return out;
+  });
+
+  // Windowed timeline bars. GanttRow.y already encodes index * ROW_HEIGHT, so we
+  // keep any bar whose row falls inside the visible window.
+  protected readonly visibleBars = computed<GanttRow[]>(() => {
+    const { start, end } = this.visibleRange();
+    const startY = start * ROW_HEIGHT;
+    const endY = end * ROW_HEIGHT;
+    return this.layout().rows.filter(
+      (row) => row.y >= startY && row.y < endY,
+    );
+  });
+
   protected readonly isPending = computed(() => {
     const { grouping, subGrouping } = this.settings();
     const groupingFields = new Set([grouping, subGrouping]);
 
     return (
       this.sourceIssues() === undefined ||
+      this.isDraining() ||
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending() ||
@@ -472,6 +610,26 @@ export class Gantt {
       observer.observe(this.host.nativeElement);
       this.destroyRef.onDestroy(() => observer.disconnect());
     });
+
+    // Measure the scroll viewport height for the row window. The viewport
+    // mounts/unmounts with the rows-present branch, so re-run whenever the ref
+    // resolves and keep it fresh on resize.
+    afterRenderEffect((onCleanup) => {
+      const viewport = this.scrollViewport()?.nativeElement;
+      if (!viewport) return;
+
+      const measure = () => this.viewportHeight.set(viewport.clientHeight);
+      measure();
+      const observer = new ResizeObserver(measure);
+      observer.observe(viewport);
+      onCleanup(() => observer.disconnect());
+    });
+  }
+
+  protected onGanttScroll(event: Event) {
+    const viewport = event.target as HTMLElement;
+    this.scrollTop.set(viewport.scrollTop);
+    this.viewportHeight.set(viewport.clientHeight);
   }
 
   protected selectZoom(value: GanttZoom | GanttZoom[] | null | undefined) {

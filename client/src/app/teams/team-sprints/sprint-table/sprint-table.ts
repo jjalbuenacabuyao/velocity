@@ -6,14 +6,24 @@ import {
   linkedSignal,
   output,
   signal,
+  viewChild,
 } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  CdkFixedSizeVirtualScroll,
+  CdkVirtualForOf,
+  CdkVirtualScrollViewport,
+} from '@angular/cdk/scrolling';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronRight, lucideInbox } from '@ng-icons/lucide';
+import { lucideChevronRight, lucideInbox, lucidePlus } from '@ng-icons/lucide';
+import { DateTime } from 'luxon';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import {
   IssueQuery,
   PriorityLevelQuery,
@@ -23,11 +33,15 @@ import {
   TagQuery,
   UserQuery,
 } from '@core/queries';
-import { Issue, IssueFilter } from '@_shared/types';
+import { IssueSummaryQueryParams } from '@core/queries/issue-query';
+import { Issue, IssueFilter, Sprint } from '@_shared/types';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
 import {
-  buildSprintGroups,
-  filterIssues,
-  sortIssues,
+  getGroupOptionsFromCounts,
+  GroupOption,
+  groupingToFilterField,
+  IssueGroupingRefs,
+  withGroupFilter,
 } from '@_shared/utils';
 import {
   IssueColumnConfig,
@@ -35,29 +49,74 @@ import {
   ISSUE_COLUMN_META,
 } from '../../team-issues/team-issues-view-settings/issue-view-settings';
 import { IssueTableRow } from '../../team-issues/issue-table/issue-table-row';
+import { IssueTableRowCells } from '../../team-issues/issue-table/issue-table-row-cells';
 import { ColumnResize } from '../../team-issues/issue-table/column-resize';
+import {
+  IssueListScope,
+  IssueGroupFeed,
+} from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
+import { IssueGroupSummary } from '@_shared/ui-widgets/issue-group-summary/issue-group-summary';
+import { LoadMoreObserver } from '@_shared/ui-widgets/load-more-observer/load-more-observer';
+import { VirtualScrollLoadMore } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
+import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
+import { EditSprintDialog } from '../edit-sprint-dialog/edit-sprint-dialog';
+import { DeleteSprintAlertDialog } from '../delete-sprint-alert-dialog/delete-sprint-alert-dialog';
+import { SprintStatusCell } from '../sprint-status-cell/sprint-status-cell';
 import {
   DEFAULT_SPRINT_VIEW_SETTINGS,
   SprintViewSettings,
 } from '../team-sprints-view-settings/sprint-view-settings';
 
-type TableRow =
-  | { kind: 'group'; key: string; level: number; label: string; count: number }
-  | { kind: 'issue'; issue: Issue };
+type IssueCreationDefaults = {
+  defaultStatusId: string | null;
+  defaultPriorityLevelId: string | null;
+  defaultAssigneeId: string | null;
+  defaultProjectId: string | null;
+  defaultSprintId: string | null;
+};
 
+const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
+  defaultStatusId: null,
+  defaultPriorityLevelId: null,
+  defaultAssigneeId: null,
+  defaultProjectId: null,
+  defaultSprintId: null,
+};
+
+// Table variant of the sprints page: same server-paginated-per-sprint data as
+// sprint-group, rendered as a resizable-column table. Mirrors issue-table —
+// grouping fixed to 'sprint', a real <thead> for column resize, a div-based
+// virtualized body per sprint (no native <table> body — CDK's viewport can't
+// live inside a <table>), and an un-virtualized real-<table> fallback when
+// sub-grouping is active.
 @Component({
   selector: 'vel-sprint-table',
   imports: [
     NgIcon,
+    NgTemplateOutlet,
+    HlmButtonImports,
     HlmTableImports,
     HlmSkeletonImports,
+    HlmTooltipImports,
     IssueTableRow,
+    IssueTableRowCells,
     ColumnResize,
     EmptyState,
+    NewIssueDialog,
+    EditSprintDialog,
+    DeleteSprintAlertDialog,
+    SprintStatusCell,
+    IssueGroupFeed,
+    IssueGroupSummary,
+    LoadMoreObserver,
+    CdkVirtualScrollViewport,
+    CdkFixedSizeVirtualScroll,
+    CdkVirtualForOf,
+    VirtualScrollLoadMore,
   ],
   templateUrl: './sprint-table.html',
   styleUrl: './sprint-table.css',
-  viewProviders: [provideIcons({ lucideChevronRight })],
+  viewProviders: [provideIcons({ lucideChevronRight, lucideInbox, lucidePlus })],
 })
 export class SprintTable {
   readonly settings = input<SprintViewSettings>(DEFAULT_SPRINT_VIEW_SETTINGS);
@@ -74,12 +133,20 @@ export class SprintTable {
   private readonly issueQueryService = inject(IssueQuery);
   private readonly sprintQueryService = inject(SprintQuery);
 
+  private readonly permissions = injectTeamPermissions();
+  protected readonly canManageSprints = this.permissions.canManageSprints;
+
   private readonly routeParams = params<{
     workspaceId: string;
     teamId: string;
   }>();
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId);
+
+  readonly feedScope = computed<IssueListScope>(() => ({
+    kind: 'team',
+    teamId: this.teamId() ?? '',
+  }));
 
   readonly statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
@@ -116,15 +183,6 @@ export class SprintTable {
   }));
   readonly tags = this.tagsQuery.data;
 
-  readonly issueQuery = injectQuery(() => ({
-    ...this.issueQueryService.getTeamIssues(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
-  }));
-  readonly teamIssues = this.issueQuery.data;
-
   readonly sprintQuery = injectQuery(() => ({
     ...this.sprintQueryService.getTeamSprints(
       this.workspaceId() ?? '',
@@ -134,97 +192,143 @@ export class SprintTable {
   }));
   readonly sprints = this.sprintQuery.data;
 
+  private readonly sortedSprints = computed(() =>
+    this.sortSprints(this.sprints() ?? []),
+  );
+
+  readonly sprintsById = computed(
+    () => new Map(this.sortedSprints().map((sprint) => [sprint.id, sprint])),
+  );
+
+  private readonly groupingRefs = computed<IssueGroupingRefs>(() => ({
+    statuses: this.statuses() ?? [],
+    priorityLevels: this.priorityLevels() ?? [],
+    members: this.members() ?? [],
+    projects: this.projects() ?? [],
+    sprints: this.sortedSprints(),
+    tags: this.tags() ?? [],
+  }));
+
+  private readonly summaryParams = computed<IssueSummaryQueryParams>(() => ({
+    filters: this.filters(),
+    search: '',
+    groupBy: 'sprint',
+  }));
+
+  readonly summaryQuery = injectQuery(() => ({
+    ...this.issueQueryService.teamIssuesSummary(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+      this.summaryParams(),
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
+
+  readonly sprintGroupOptions = computed<GroupOption[]>(() => {
+    const counts: Record<string, number> = {};
+    for (const group of this.summaryQuery.data()?.groups ?? []) {
+      counts[group.groupKey] = group.count;
+    }
+
+    let options = getGroupOptionsFromCounts(
+      'sprint',
+      this.groupingRefs(),
+      counts,
+      true,
+    ).filter((option) => option.id !== 'none' || (option.count ?? 0) > 0);
+
+    const term = this.search().trim().toLowerCase();
+    if (term) {
+      options = options.filter((option) =>
+        option.label.toLowerCase().includes(term),
+      );
+    }
+
+    return options;
+  });
+
+  readonly hasSubGrouping = computed(() => {
+    const subGrouping = this.settings().subGrouping;
+    return subGrouping !== 'none' && subGrouping !== 'sprint';
+  });
+
+  readonly subFilterField = computed(() =>
+    groupingToFilterField(this.settings().subGrouping),
+  );
+
+  // Base filters + this sprint's own predicate — the scope for a sub-summary
+  // and each sub-group feed within the sprint.
+  subScopedFilters(group: GroupOption): IssueFilter[] {
+    return withGroupFilter(this.filters(), 'sprint', group.id);
+  }
+
+  subOptionsFor(counts: Record<string, number>): GroupOption[] {
+    return getGroupOptionsFromCounts(
+      this.settings().subGrouping,
+      this.groupingRefs(),
+      counts,
+    );
+  }
+
   // Local working copy of the columns so resizes update widths immediately;
   // resets whenever the persisted settings change (reorder / visibility).
   readonly columns = linkedSignal(() => this.settings().tableColumns);
   readonly visibleColumns = computed(() =>
     this.columns().filter((column) => column.visible),
   );
+  // The virtualized body abandons native <table> layout, so header and body are
+  // sized to this shared total to keep their one horizontal scrollbar aligned.
+  readonly totalColumnsWidth = computed(() =>
+    this.visibleColumns().reduce((sum, column) => sum + column.width, 0),
+  );
 
   private readonly collapsed = signal<Set<string>>(new Set());
+  readonly issueCreationDefaults = signal<IssueCreationDefaults>(
+    EMPTY_ISSUE_CREATION_DEFAULTS,
+  );
+  private readonly newIssueDialog =
+    viewChild.required<NewIssueDialog>('newIssueDialog');
 
   readonly isPending = computed(
     () =>
-      this.issueQuery.isPending() ||
-      this.sprintQuery.isPending() ||
+      this.workspaceId() === undefined ||
+      this.teamId() === undefined ||
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending() ||
-      this.projectsQuery.isPending() ||
-      this.tagsQuery.isPending(),
+      this.sprintQuery.isPending() ||
+      this.summaryQuery.isPending(),
   );
 
   protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
+  protected readonly feedSkeletonRows = [0, 1, 2];
   protected readonly inboxIcon = lucideInbox;
 
-  readonly rows = computed<TableRow[]>(() => {
-    const teamIssues = this.teamIssues();
-    const sprints = this.sprints();
-    if (!teamIssues || !sprints) return [];
+  sprintFor(group: GroupOption | null): Sprint | undefined {
+    return group ? this.sprintsById().get(group.id) : undefined;
+  }
 
-    const filtered = filterIssues(teamIssues, this.filters());
-    const settings = this.settings();
-    const refs = {
-      statuses: this.statuses() ?? [],
-      priorityLevels: this.priorityLevels() ?? [],
-      members: this.members() ?? [],
-      projects: this.projects() ?? [],
-      tags: this.tags() ?? [],
-    };
-    const issues = sortIssues(
-      filtered,
-      settings.sortField,
-      settings.sortDirection,
-      refs,
-    );
+  openNewIssue(group: GroupOption | null, subGroup: GroupOption | null) {
+    this.issueCreationDefaults.set({
+      defaultStatusId:
+        subGroup?.defaultStatusId ?? group?.defaultStatusId ?? null,
+      defaultPriorityLevelId:
+        subGroup?.defaultPriorityLevelId ??
+        group?.defaultPriorityLevelId ??
+        null,
+      defaultAssigneeId:
+        subGroup?.defaultAssigneeId ?? group?.defaultAssigneeId ?? null,
+      defaultProjectId:
+        subGroup?.defaultProjectId ?? group?.defaultProjectId ?? null,
+      defaultSprintId:
+        subGroup?.defaultSprintId ?? group?.defaultSprintId ?? null,
+    });
+    this.newIssueDialog().open();
+  }
 
-    const groups = buildSprintGroups(
-      issues,
-      sprints,
-      settings.subGrouping,
-      refs,
-      this.search(),
-    );
-
-    const collapsed = this.collapsed();
-    const rows: TableRow[] = [];
-
-    for (const group of groups) {
-      const groupKey = `g:${group.id}`;
-      rows.push({
-        kind: 'group',
-        key: groupKey,
-        level: 0,
-        label: group.label,
-        count: group.issues.length,
-      });
-      if (collapsed.has(groupKey)) continue;
-
-      if (group.children.length > 0) {
-        for (const child of group.children) {
-          const childKey = `${groupKey}/${child.id}`;
-          rows.push({
-            kind: 'group',
-            key: childKey,
-            level: 1,
-            label: child.label,
-            count: child.issues.length,
-          });
-          if (collapsed.has(childKey)) continue;
-
-          for (const issue of child.issues) {
-            rows.push({ kind: 'issue', issue });
-          }
-        }
-      } else {
-        for (const issue of group.issues) {
-          rows.push({ kind: 'issue', issue });
-        }
-      }
-    }
-
-    return rows;
-  });
+  trackIssueId(_index: number, issue: Issue) {
+    return issue.id;
+  }
 
   columnLabel(id: IssueColumnId) {
     return ISSUE_COLUMN_META.get(id)?.label ?? id;
@@ -250,10 +354,6 @@ export class SprintTable {
     });
   }
 
-  rowTrackKey(row: TableRow) {
-    return row.kind === 'group' ? row.key : `i:${row.issue.id}`;
-  }
-
   resizeColumn(id: IssueColumnId, width: number) {
     this.columns.update((columns) =>
       columns.map((column) =>
@@ -265,5 +365,37 @@ export class SprintTable {
   persistColumn(id: IssueColumnId, width: number) {
     this.resizeColumn(id, width);
     this.columnsChange.emit(this.columns());
+  }
+
+  formatDateRange(sprint: Sprint) {
+    const format = (date: string) => DateTime.fromISO(date).toFormat('MMM d');
+
+    if (sprint.startDate && sprint.endDate) {
+      return `${format(sprint.startDate)} – ${format(sprint.endDate)}`;
+    }
+    if (sprint.startDate) return `From ${format(sprint.startDate)}`;
+    if (sprint.endDate) return `Until ${format(sprint.endDate)}`;
+
+    return '';
+  }
+
+  private sortSprints(sprints: Sprint[]): Sprint[] {
+    return [...sprints].sort((a, b) => {
+      if (a.startDate !== null && b.startDate !== null) {
+        const diff =
+          DateTime.fromISO(a.startDate).toMillis() -
+          DateTime.fromISO(b.startDate).toMillis();
+        if (diff !== 0) return diff;
+      } else if (a.startDate !== null) {
+        return -1;
+      } else if (b.startDate !== null) {
+        return 1;
+      }
+
+      return (
+        DateTime.fromISO(a.createdAt).toMillis() -
+        DateTime.fromISO(b.createdAt).toMillis()
+      );
+    });
   }
 }

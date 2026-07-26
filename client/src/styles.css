@@ -154,6 +154,19 @@ vel-issue-properties hlm-date-picker button {
   line-height: 1.55;
 }
 
+/* The comment composer embeds the editor in plain mode, which drops the input
+   chrome but also bumps the type to 1rem (editor.css `.editor-plain`). Editor
+   uses ViewEncapsulation.None, so its rules are global and can only be
+   overridden from here — restore comment-sized text and a single-line box. */
+.comment-composer .editor.editor-plain {
+  min-height: 1lh;
+  /* Plain mode keeps `.editor`'s own background, which reads as a dark strip
+     against the composer card in dark mode — the card is the surface here. */
+  background: transparent;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
 /* CDK renders the drag preview as a `[popover]` element (top layer). The UA
    stylesheet for popovers defaults to `overflow: auto`, and CDK's reset only
    clears background/border/padding/color/inset — not overflow. Because CDK
@@ -175,4 +188,75 @@ tr.cdk-drag-preview {
   display: table;
   table-layout: fixed;
   background: var(--background);
+}
+
+/* CDK's virtual-scroll content wrapper is `position: absolute` with only
+   `top`/`left` set, so with no `@angular/material` theming imported (this
+   project only depends on bare `@angular/cdk`) it has no default width and
+   shrink-wraps to its widest child instead of filling the viewport — rows/
+   cards inside a `cdk-virtual-scroll-viewport` end up narrower than the
+   surrounding layout. Stretch it explicitly. */
+.cdk-virtual-scroll-content-wrapper {
+  width: 100%;
+  /* CDK repositions this wrapper via `transform: translateY(...)` on every
+     scroll frame. Promoting it to its own compositor layer keeps that movement
+     off the main-thread paint path, so fast scrolling stays smooth instead of
+     stuttering as rows recycle. */
+  will-change: transform;
+}
+
+/* Thin, theme-matched scrollbars across the whole app (promoted from the
+   board's local `.styled-scrollbar` so every view — lists, tables, boards,
+   sprints, dialogs, sidebars — reads consistently). Colors come from the OKLCH
+   theme tokens, so they adapt to light/dark with no separate rules. */
+* {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent)
+    transparent;
+}
+
+/* WebKit / Blink */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--muted-foreground) 32%, transparent);
+  border-radius: 9999px;
+  /* transparent border → padding effect so the thumb reads slimmer and inset */
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Global reduced-motion safety net. Neutralizes every animation/transition
+   app-wide — including the spartan overlay (dialog/popover/dropdown/sheet/
+   tooltip) animations that aren't individually gated — so a user who asks
+   their OS for no motion truly gets none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

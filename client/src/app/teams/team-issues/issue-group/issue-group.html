@@ -16,188 +16,81 @@
     }
   </div>
 } @else {
-  <div
-    ngAccordionGroup
-    cdkDropListGroup
-    class="h-full grid content-start gap-0.5 overflow-y-auto p-4 pt-2"
-    [multiExpandable]="true"
-  >
-    @for (group of issueGroups(); track group.grouping + ':' + group.id) {
-      <div
-        class="flex items-center px-3 py-1.5 bg-foreground/10 hover:bg-foreground/15 rounded-sm cursor-pointer"
-      >
-        <h3
-          #trigger="ngAccordionTrigger"
-          ngAccordionTrigger
-          class="grow flex items-center gap-2 text-sm font-medium"
-          [panel]="panel"
-          [expanded]="true"
-        >
-          <ng-icon
-            name="lucideChevronRight"
-            class="transition-all"
-            [class]="{
-              'rotate-90': trigger.expanded(),
-            }"
-          />
-          <span>{{ group.label }}</span>
-          <span class="text-muted-foreground text-xs">{{
-            group.issues.length
-          }}</span>
-        </h3>
-        <button
-          hlmBtn
-          size="icon-xs"
-          class="hover:bg-foreground/20"
-          type="button"
-          [variant]="'ghost'"
-          (click)="newIssueDialog.open()"
-        >
-          <ng-icon name="lucidePlus" />
-          <span class="sr-only">New issue</span>
-        </button>
-      </div>
-      <div
-        #panel="ngAccordionPanel"
-        ngAccordionPanel
-      >
-        <ng-template ngAccordionContent>
-          @if (group.children.length > 0) {
-            <div
-              ngAccordionGroup
-              class="grid min-w-0 gap-0.5 py-1 pl-3"
-              [multiExpandable]="true"
-            >
-              @for (
-                subGroup of group.children;
-                track subGroup.grouping + ':' + subGroup.id
-              ) {
-                <div
-                  class="flex items-center px-3 py-1.5 bg-foreground/5 hover:bg-foreground/10 rounded-sm cursor-pointer"
-                >
-                  <h4
-                    #subTrigger="ngAccordionTrigger"
-                    ngAccordionTrigger
-                    class="grow flex items-center gap-2"
-                    [panel]="subPanel"
-                    [expanded]="true"
-                  >
-                    <ng-icon
-                      name="lucideChevronRight"
-                      class="transition-all"
-                      [class]="{
-                        'rotate-90': subTrigger.expanded(),
-                      }"
-                    />
-                    <span>{{ subGroup.label }}</span>
-                    <span class="text-muted-foreground text-xs">{{
-                      subGroup.issues.length
-                    }}</span>
-                  </h4>
-                  <button
-                    hlmBtn
-                    size="icon-xs"
-                    class="hover:bg-foreground/15"
-                    type="button"
-                    [variant]="'ghost'"
-                    (click)="newSubIssueDialog.open()"
-                  >
-                    <ng-icon name="lucidePlus" />
-                    <span class="sr-only">New issue</span>
-                  </button>
-                </div>
-                <div
-                  #subPanel="ngAccordionPanel"
-                  ngAccordionPanel
-                >
-                  <ng-template ngAccordionContent>
-                    <div
-                      cdkDropList
-                      class="grid min-w-0 gap-1 py-1 min-h-2"
-                      [cdkDropListData]="subGroup.issues"
-                      [cdkDropListSortingDisabled]="!isManualSort()"
-                      (cdkDropListDropped)="
-                        onDrop($event, subGroup.fieldUpdates)
-                      "
-                    >
-                      @for (issue of subGroup.issues; track issue.id) {
-                        <vel-issue-row
-                          cdkDrag
-                          class="min-w-0"
-                          [cdkDragData]="issue"
-                          [issue]="issue"
-                          [listFields]="settings().listFields"
-                        />
-                      } @empty {
-                        <p class="text-muted-foreground pl-3">No issues yet.</p>
-                      }
-                    </div>
-                  </ng-template>
-                </div>
-                <vel-new-issue-dialog
-                  #newSubIssueDialog
-                  [defaultStatusId]="
-                    subGroup.defaultStatusId ?? group.defaultStatusId
-                  "
-                  [defaultPriorityLevelId]="
-                    subGroup.defaultPriorityLevelId ??
-                    group.defaultPriorityLevelId
-                  "
-                  [defaultAssigneeId]="
-                    subGroup.defaultAssigneeId ?? group.defaultAssigneeId
-                  "
-                  [defaultSprintId]="
-                    subGroup.defaultSprintId ?? group.defaultSprintId
-                  "
-                  [defaultProjectId]="
-                    subGroup.defaultProjectId ?? group.defaultProjectId
-                  "
-                />
-              }
-            </div>
-          } @else {
-            <div
-              cdkDropList
-              class="grid min-w-0 gap-1 min-h-2"
-              [cdkDropListData]="group.issues"
-              [cdkDropListSortingDisabled]="!isManualSort()"
-              (cdkDropListDropped)="onDrop($event, group.fieldUpdates)"
-            >
-              @for (issue of group.issues; track issue.id) {
-                <vel-issue-row
-                  cdkDrag
-                  class="min-w-0"
-                  [cdkDragData]="issue"
-                  [issue]="issue"
-                  [listFields]="settings().listFields"
-                />
-              } @empty {
-                <p class="text-muted-foreground pl-3">
-                  No issues yet.
-                  <button
-                    hlmBtn
-                    variant="link"
-                    type="button"
-                    class="p-0 text-muted-foreground hover:text-foreground"
-                    (click)="newIssueDialog.open()"
-                  >
-                    Create
-                  </button>
-                </p>
-              }
-            </div>
-          }
-        </ng-template>
-      </div>
-      <vel-new-issue-dialog
-        #newIssueDialog
-        [defaultStatusId]="group.defaultStatusId"
-        [defaultPriorityLevelId]="group.defaultPriorityLevelId"
-        [defaultAssigneeId]="group.defaultAssigneeId"
-        [defaultSprintId]="group.defaultSprintId"
-        [defaultProjectId]="group.defaultProjectId"
+  <div class="h-full min-h-0 p-4 pt-2">
+    @if (settings().grouping === 'none') {
+      <ng-container
+        velIssueGroupFeed
+        viewMode="list"
+        [workspaceId]="workspaceId()"
+        [feedScope]="feedScope()"
+        [filters]="filters()"
+        [search]="search()"
+        [sortField]="settings().sortField"
+        [sortDirection]="settings().sortDirection"
       />
-    } @empty {
+    } @else if (!hasSubGrouping()) {
+      @for (group of groupOptions(); track group.id) {
+        <ng-container
+          velIssueGroupFeed
+          viewMode="list"
+          [workspaceId]="workspaceId()"
+          [feedScope]="feedScope()"
+          [filters]="filters()"
+          [search]="search()"
+          [sortField]="settings().sortField"
+          [sortDirection]="settings().sortDirection"
+          [groupField]="groupFilterField()!"
+          [groupValue]="group.id"
+          [subGrouping]="settings().subGrouping"
+        />
+      }
+    } @else {
+      <!-- Server-driven sub-groups: per expanded primary group a summary
+           (sub-group counts) + one paginated feed per expanded sub-group. -->
+      @for (group of groupOptions(); track group.id) {
+        @if (!isCollapsed(primaryCollapseKey(group))) {
+          <ng-container
+            #sub="issueGroupSummary"
+            velIssueGroupSummary
+            [summaryKey]="group.id"
+            [groupBy]="settings().subGrouping"
+            [workspaceId]="workspaceId()"
+            [feedScope]="feedScope()"
+            [filters]="subScopedFilters(group)"
+            [search]="search()"
+          />
+          @for (opt of subOptionsFor(sub.counts()); track opt.id) {
+            @if (!isCollapsed(subCollapseKey(group, opt))) {
+              <ng-container
+                velIssueGroupFeed
+                viewMode="list"
+                [feedKey]="group.id + '/' + opt.id"
+                [workspaceId]="workspaceId()"
+                [feedScope]="feedScope()"
+                [filters]="subScopedFilters(group)"
+                [search]="search()"
+                [sortField]="settings().sortField"
+                [sortDirection]="settings().sortDirection"
+                [groupField]="subFilterField()!"
+                [groupValue]="opt.id"
+              />
+            }
+          }
+        }
+      }
+    }
+
+    @if (isWaitingForFeeds()) {
+      <div class="grid content-start gap-1">
+        @for (j of skeletonItemsPerGroup; track j) {
+          <div class="flex h-9 items-center gap-2 px-3">
+            <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+            <hlm-skeleton class="h-4 flex-1" />
+            <hlm-skeleton class="h-4 w-16 shrink-0" />
+          </div>
+        }
+      </div>
+    } @else if (showsGlobalEmptyState() || virtualRows().length === 0) {
       <vel-empty-state
         title="No issues yet"
         description="Create your first issue to get started."
@@ -207,13 +100,145 @@
           hlmBtn
           type="button"
           size="sm"
-          (click)="groupEmptyDialog.open()"
+          (click)="openNewIssue(null, null)"
         >
           <ng-icon name="lucidePlus" />
           New issue
         </button>
       </vel-empty-state>
-      <vel-new-issue-dialog #groupEmptyDialog />
+    } @else {
+      <cdk-virtual-scroll-viewport
+        cdkDropList
+        itemSize="36"
+        minBufferPx="600"
+        maxBufferPx="1200"
+        class="h-full min-w-0"
+        [cdkDropListData]="virtualRows()"
+        (cdkDropListDropped)="onDrop($event)"
+      >
+        <div
+          *cdkVirtualFor="let row of virtualRows(); trackBy: trackVirtualRow"
+          cdkDrag
+          class="h-9 min-w-0"
+          [cdkDragData]="row"
+          [cdkDragDisabled]="row.kind !== 'issue'"
+        >
+          @switch (row.kind) {
+            @case ('group') {
+              <div
+                class="flex h-8 items-center rounded-sm bg-foreground/10 px-3 hover:bg-foreground/15"
+              >
+                <h3 class="flex min-w-0 grow">
+                  <button
+                    type="button"
+                    class="flex min-w-0 grow items-center gap-2 text-start text-sm font-medium"
+                    [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                    (click)="toggleCollapse(row.bucket.key)"
+                  >
+                    <ng-icon
+                      name="lucideChevronRight"
+                      class="transition-transform"
+                      [class.rotate-90]="!isCollapsed(row.bucket.key)"
+                    />
+                    <span class="truncate">{{ row.bucket.group?.label }}</span>
+                    <span class="shrink-0 text-xs text-muted-foreground">{{
+                      row.bucket.group?.count ?? 0
+                    }}</span>
+                  </button>
+                </h3>
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0 hover:bg-foreground/20"
+                  (click)="openNewIssue(row.bucket.group, row.bucket.subGroup)"
+                >
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('subgroup') {
+              <div
+                class="ml-3 flex h-8 items-center rounded-sm bg-foreground/5 px-3 hover:bg-foreground/10"
+              >
+                <h4 class="flex min-w-0 grow">
+                  <button
+                    type="button"
+                    class="flex min-w-0 grow items-center gap-2 text-start text-sm"
+                    [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                    (click)="toggleCollapse(row.bucket.key)"
+                  >
+                    <ng-icon
+                      name="lucideChevronRight"
+                      class="transition-transform"
+                      [class.rotate-90]="!isCollapsed(row.bucket.key)"
+                    />
+                    <span class="truncate">{{
+                      row.bucket.subGroup?.label
+                    }}</span>
+                    <span class="shrink-0 text-xs text-muted-foreground">{{
+                      row.bucket.subGroup?.count ?? 0
+                    }}</span>
+                  </button>
+                </h4>
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0 hover:bg-foreground/15"
+                  (click)="openNewIssue(row.bucket.group, row.bucket.subGroup)"
+                >
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('issue') {
+              <div
+                class="h-9 min-w-0 pb-1"
+                [class.pl-3]="row.bucket.subGroup !== null"
+              >
+                <vel-issue-row
+                  class="block min-w-0"
+                  [issue]="row.issue"
+                  [listFields]="settings().listFields"
+                />
+              </div>
+            }
+            @case ('load-more') {
+              <!-- The load-more slot must persist so scrolling to it triggers
+                   the next page, but the skeleton only shows while a fetch is
+                   actually in flight (otherwise it reads as "always loading"). -->
+              @if (row.isFetchingNextPage) {
+                <div class="flex h-8 items-center gap-2 px-3">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                  <hlm-skeleton class="h-4 flex-1" />
+                  <hlm-skeleton class="h-4 w-16 shrink-0" />
+                </div>
+              }
+            }
+            @default {
+              <div class="flex h-8 items-center gap-2 px-3">
+                <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                <hlm-skeleton class="h-4 flex-1" />
+                <hlm-skeleton class="h-4 w-16 shrink-0" />
+              </div>
+            }
+          }
+        </div>
+      </cdk-virtual-scroll-viewport>
     }
   </div>
 }
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultStatusId]="issueCreationDefaults().defaultStatusId"
+  [defaultPriorityLevelId]="issueCreationDefaults().defaultPriorityLevelId"
+  [defaultAssigneeId]="issueCreationDefaults().defaultAssigneeId"
+  [defaultSprintId]="issueCreationDefaults().defaultSprintId"
+  [defaultProjectId]="issueCreationDefaults().defaultProjectId"
+/>

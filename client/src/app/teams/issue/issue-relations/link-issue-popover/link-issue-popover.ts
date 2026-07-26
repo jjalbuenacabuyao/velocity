@@ -8,7 +8,12 @@ import {
   output,
   signal,
 } from '@angular/core';
-import { params } from '@signality/core';
+import {
+  CdkFixedSizeVirtualScroll,
+  CdkVirtualForOf,
+  CdkVirtualScrollViewport,
+} from '@angular/cdk/scrolling';
+import { debounced, params } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucidePlus, lucideSearch } from '@ng-icons/lucide';
@@ -30,6 +35,9 @@ import { Issue } from '@_shared/types';
     HlmSkeletonImports,
     HlmTooltipImports,
     NgIcon,
+    CdkVirtualScrollViewport,
+    CdkFixedSizeVirtualScroll,
+    CdkVirtualForOf,
   ],
   templateUrl: './link-issue-popover.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -55,6 +63,7 @@ export class LinkIssuePopover {
 
   readonly popoverState = signal<BrnDialogState | null>(null);
   readonly search = signal('');
+  readonly debouncedSearch = debounced(this.search, 300);
   readonly selectedRelation = signal<string | null>(null);
 
   // Reset the chooser/search back to the initial step whenever the popover closes.
@@ -68,7 +77,7 @@ export class LinkIssuePopover {
   readonly searchQuery = injectQuery(() => ({
     ...this.issueQueryService.searchWorkspaceIssues(
       this.workspaceId() ?? '',
-      this.search(),
+      this.debouncedSearch(),
     ),
     enabled:
       this.workspaceId() !== undefined && this.popoverState() === 'open',
@@ -80,6 +89,12 @@ export class LinkIssuePopover {
       (issue) => !exclude.has(issue.id),
     );
   });
+
+  // Content-sized viewport: grows with results up to 8 rows (256px), then scrolls.
+  // A CDK virtual-scroll viewport needs an explicit height (it can't auto-size).
+  readonly viewportHeight = computed(() => Math.min(this.results().length, 8) * 32);
+
+  trackIssueId = (_: number, issue: Issue) => issue.id;
 
   updateSearch(value: string) {
     this.search.set(value);

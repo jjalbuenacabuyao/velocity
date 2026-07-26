@@ -5,12 +5,16 @@
     class="sr-only"
     >Issue title</label
   >
-  <input
+  <textarea
+    #titleInput
     hlmInput
-    type="text"
     id="title"
-    class="border-none shadow-none font-semibold text-2xl! focus-visible:border-ring focus-visible:ring-0 p-0 bg-transparent!"
+    rows="1"
+    class="resize-none overflow-hidden border-none shadow-none font-semibold text-2xl! focus-visible:border-ring focus-visible:ring-0 p-0 bg-transparent!"
     [formField]="form.title"
     (blur)="editTitle()"
-  />
+    (keydown.enter)="commitOnEnter($event, titleInput)"
+    (keydown.escape)="cancelEdit(titleInput)"
+    (paste)="sanitizePaste($event, titleInput)"
+  ></textarea>
 </hlm-field>

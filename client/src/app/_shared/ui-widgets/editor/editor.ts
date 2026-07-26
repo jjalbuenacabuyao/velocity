@@ -240,7 +240,13 @@ export class Editor
 
   protected onEditorKeydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
-      this.closeMenus();
+      // Only consume Escape when it dismisses one of the editor's own menus;
+      // otherwise let it bubble so a host (e.g. inline editors) can cancel.
+      if (this.anyMenuOpen()) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.closeMenus();
+      }
       return;
     }
 
@@ -1469,5 +1475,52 @@ export class Editor
     } catch {
       return null;
     }
+  }
+
+  private anyMenuOpen(): boolean {
+    return (
+      this.selectionMenuOpen() ||
+      this.textMenuOpen() ||
+      this.listMenuOpen() ||
+      this.linkMenuOpen() ||
+      this.slashMenuOpen()
+    );
+  }
+
+  /** Blurs the editable element, committing the current value via `blurred`. */
+  blurEditor(): void {
+    this.getEditorElement()?.blur();
+  }
+
+  /**
+   * Empties the editor, keeping the caret if it currently holds focus. Hosts
+   * that clear their model while the editor is focused (posting a comment with
+   * ⌘⏎) need this: the value effect deliberately defers to the live DOM there,
+   * so setting `value` to '' alone would leave the typed content on screen.
+   */
+  clear(): void {
+    const editor = this.getEditorElement();
+    if (!editor) return;
+
+    const wasFocused = editor === document.activeElement;
+
+    this.closeMenus();
+    editor.innerHTML = EMPTY_EDITOR_HTML;
+    this.contentEmpty.set(true);
+
+    if (wasFocused) {
+      const range = document.createRange();
+      range.selectNodeContents(editor.firstChild ?? editor);
+      range.collapse(true);
+
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      this.savedRange = range.cloneRange();
+    }
+
+    this.emitHtml();
+    this.updateActiveBlock();
+    this.refreshActiveStates();
   }
 }

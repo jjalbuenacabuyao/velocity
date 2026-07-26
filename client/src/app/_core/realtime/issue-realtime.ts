@@ -1,15 +1,14 @@
 import { DestroyRef, effect, inject, Service } from '@angular/core';
 import { QueryClient } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
-import { CurrentUserQuery, IssueQuery } from '@core/queries';
-import { Issue, User } from '@_shared/types';
+import { IssueQuery } from '@core/queries';
+import { Issue } from '@_shared/types';
 import { RealtimeSocket } from './realtime-socket';
 
 @Service()
 export class IssueRealtime {
   private queryClient = inject(QueryClient);
   private issueQuery = inject(IssueQuery);
-  private currentUserQuery = inject(CurrentUserQuery);
   private socket = inject(RealtimeSocket);
 
   private refs = 0;
@@ -92,7 +91,8 @@ export class IssueRealtime {
       (old) => (old ? issue : old),
     );
 
-    this.syncMyIssues(issue, true);
+    this.invalidatePaginatedTeamQueries(issue.teamId);
+    this.invalidatePaginatedMyQueries(issue.workspaceId);
   }
 
   private remove(issue: Issue) {
@@ -102,38 +102,38 @@ export class IssueRealtime {
       old ? old.filter((i) => i.id !== issue.id) : old,
     );
 
-    this.syncMyIssues(issue, false);
+    this.invalidatePaginatedTeamQueries(issue.teamId);
+    this.invalidatePaginatedMyQueries(issue.workspaceId);
   }
 
-  private syncMyIssues(issue: Issue, present: boolean) {
-    const myKey = this.issueQuery.keys.myIssues(issue.workspaceId);
-    const meId = this.queryClient.getQueryData<User>(
-      this.currentUserQuery.keys.me,
-    )?.id;
-
-    // Can't evaluate membership without an identity. If the list is cached
-    // anyway, refetch rather than let it drift.
-    if (!meId) {
-      if (this.queryClient.getQueryData(myKey)) {
-        this.queryClient.invalidateQueries({ queryKey: myKey });
-      }
-      return;
-    }
-
-    const belongs =
-      present && issue.assigneeId === meId && issue.parentIssueId === null;
-
-    this.queryClient.setQueryData<Issue[]>(myKey, (old) => {
-      if (!old) return old;
-
-      const exists = old.some((i) => i.id === issue.id);
-      if (!belongs) return exists ? old.filter((i) => i.id !== issue.id) : old;
-
-      return exists
-        ? old.map((i) => (i.id === issue.id ? issue : i))
-        : [...old, issue];
+  // The paginated list/summary caches (issue-query.ts teamIssuesPage/Summary)
+  // can't be patched in place like the flat array above — an incoming event
+  // may change which page/group/count a row belongs to. Invalidate just the
+  // 'list'/'summary' sub-keys for this team (queryKey[3]) so mounted paginated
+  // views refetch, without also invalidating the flat ['issue','team',teamId]
+  // key this function already patched directly above.
+  private invalidatePaginatedTeamQueries(teamId: string) {
+    this.queryClient.invalidateQueries({
+      predicate: (query) =>
+        query.queryKey[0] === 'issue' &&
+        query.queryKey[1] === 'team' &&
+        query.queryKey[2] === teamId &&
+        (query.queryKey[3] === 'list' || query.queryKey[3] === 'summary'),
     });
   }
+
+  // Same idea as invalidatePaginatedTeamQueries, for the My Issues paginated
+  // caches (issue-query.ts myIssuesPage/Summary).
+  private invalidatePaginatedMyQueries(workspaceId: string) {
+    this.queryClient.invalidateQueries({
+      predicate: (query) =>
+        query.queryKey[0] === 'issue' &&
+        query.queryKey[1] === 'me' &&
+        query.queryKey[2] === workspaceId &&
+        (query.queryKey[3] === 'list' || query.queryKey[3] === 'summary'),
+    });
+  }
+
 }
 
 // Subscribes the calling page to issue events for as long as it is mounted.

@@ -1,16 +1,64 @@
-<div class="flex gap-2">
-  @if (meQuery.data(); as me) {
-    <vel-user-avatar
-      [user]="me"
-    />
-  }
+<div
+  class="comment-composer overflow-hidden rounded-lg border border-border bg-card"
+  tabindex="-1"
+  [class.comment-composer--focused]="focused()"
+  (focusin)="onFocusIn()"
+  (focusout)="onFocusOut($event)"
+  (keydown)="onKeydown($event)"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+  <div class="flex gap-2.5 px-3.5 pt-3 pb-1.5">
+    @if (meQuery.data(); as me) {
+      <div class="flex h-5.25 shrink-0 items-center">
+        <vel-user-avatar
+          size="md"
+          [user]="me"
+        />
+      </div>
+    }
 
-  <div class="grid flex-1 min-w-0 gap-2">
     <vel-editor
-      placeholder="Post an update or leave a comment"
+      class="min-w-0 flex-1"
+      [plain]="true"
+      [placeholder]="placeholder()"
       [(value)]="draft"
     />
-    <div class="flex justify-end gap-2">
+  </div>
+
+  <div
+    class="pr-3.5 pl-12"
+    [class.pb-2.5]="hasItems()"
+  >
+    <vel-attachment-uploader
+      [issueId]="issueId()"
+      [compact]="true"
+      [hideTrigger]="true"
+      [disabled]="createCommentMutation.isPending()"
+    />
+  </div>
+
+  <div
+    class="flex items-center justify-between gap-2 border-t border-border/60 py-2 pr-2.5 pl-12"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="text-muted-foreground"
+      [disabled]="createCommentMutation.isPending()"
+      (click)="attach()"
+    >
+      <ng-icon name="lucidePaperclip" />
+      <span class="sr-only">Attach files</span>
+    </button>
+
+    <div class="flex items-center gap-2.5">
+      @if (focused() || canPost()) {
+        <span class="text-xs text-muted-foreground">{{ sendHint }}</span>
+      }
       @if (parentCommentId()) {
         <button
           hlmBtn
@@ -26,10 +74,12 @@
         hlmBtn
         type="button"
         size="sm"
-        [disabled]="draft() === '' || createCommentMutation.isPending()"
+        [disabled]="
+          !canPost() || uploading() || createCommentMutation.isPending()
+        "
         (click)="post()"
       >
-        {{ parentCommentId() ? 'Reply' : 'Post' }}
+        {{ parentCommentId() ? 'Reply' : 'Comment' }}
       </button>
     </div>
   </div>

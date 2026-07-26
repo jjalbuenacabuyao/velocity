@@ -1,24 +1,31 @@
-import { Component, computed, inject, input } from '@angular/core';
+import {
+  afterRenderEffect,
+  Component,
+  computed,
+  inject,
+  input,
+  signal,
+  untracked,
+  viewChild,
+  viewChildren,
+} from '@angular/core';
 import {
   injectMutation,
   injectQuery,
 } from '@tanstack/angular-query-experimental';
+import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import {
-  CdkDrag,
-  CdkDragDrop,
-  CdkDropList,
-  CdkDropListGroup,
-  moveItemInArray,
-} from '@angular/cdk/drag-drop';
-import {
-  AccordionContent,
-  AccordionGroup,
-  AccordionPanel,
-  AccordionTrigger,
-} from '@angular/aria/accordion';
+  CdkFixedSizeVirtualScroll,
+  CdkVirtualForOf,
+  CdkVirtualScrollViewport,
+} from '@angular/cdk/scrolling';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucideInbox, lucidePlus } from '@ng-icons/lucide';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import {
+  IssueGroupFeed,
+  IssueListScope,
+} from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
@@ -30,17 +37,18 @@ import {
   TagQuery,
   UserQuery,
 } from '@core/queries';
+import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { IssueMutation } from '@core/mutations';
-import { Issue, IssueFilter, UpdateIssueRequest } from '@_shared/types';
+import { IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import {
-  filterIssues,
   generateLexicographicalOrder,
-  groupIssues,
-  groupingFieldUpdates,
+  getGroupOptionsFromCounts,
+  GroupOption,
+  groupingToFilterField,
   IssueGroupingRefs,
-  IssueGroupNode,
-  sortIssues,
+  withGroupFilter,
 } from '@_shared/utils';
+import { IssueGroupSummary } from '@_shared/ui-widgets/issue-group-summary/issue-group-summary';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueRow } from '../issue-row/issue-row';
 import {
@@ -49,29 +57,50 @@ import {
 } from '../team-issues-view-settings/issue-view-settings';
 import { params } from '@signality/core';
 import { toast } from '@spartan-ng/brain/sonner';
+import {
+  buildVirtualIssueListRows,
+  getVirtualIssueFeedKeysNearRange,
+  IssueListFeedSnapshot,
+  IssueListSubSummary,
+  resolveVirtualIssueDrop,
+  UNGROUPED_FEED_KEY,
+  VirtualIssueListRow,
+} from './issue-group-virtualization';
 
-type IssueGroupItem = IssueGroupNode & {
-  children: IssueGroupItem[];
-  // Field changes applied when an issue is dropped into this (leaf) group.
-  fieldUpdates: Partial<UpdateIssueRequest>;
+type IssueCreationDefaults = {
+  defaultStatusId: string | null;
+  defaultPriorityLevelId: string | null;
+  defaultAssigneeId: string | null;
+  defaultProjectId: string | null;
+  defaultSprintId: string | null;
 };
+
+const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
+  defaultStatusId: null,
+  defaultPriorityLevelId: null,
+  defaultAssigneeId: null,
+  defaultProjectId: null,
+  defaultSprintId: null,
+};
+
+const VIRTUAL_LOAD_BUFFER = 15;
 
 @Component({
   selector: 'vel-issue-group',
   imports: [
-    AccordionGroup,
-    AccordionTrigger,
-    AccordionPanel,
-    AccordionContent,
     NgIcon,
     HlmButtonImports,
     HlmSkeletonImports,
     IssueRow,
     NewIssueDialog,
     EmptyState,
-    CdkDropListGroup,
     CdkDropList,
     CdkDrag,
+    IssueGroupFeed,
+    IssueGroupSummary,
+    CdkVirtualScrollViewport,
+    CdkFixedSizeVirtualScroll,
+    CdkVirtualForOf,
   ],
   templateUrl: './issue-group.html',
   styleUrl: './issue-group.css',
@@ -80,10 +109,10 @@ type IssueGroupItem = IssueGroupNode & {
   ],
 })
 export class IssueGroup {
+  readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
   readonly filters = input<IssueFilter[]>([]);
-  readonly issues = input<Issue[] | undefined>(undefined);
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -94,12 +123,13 @@ export class IssueGroup {
   private readonly issueQueryService = inject(IssueQuery);
   private readonly issueMutationService = inject(IssueMutation);
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-  }>();
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
+  private readonly routeParams = params<{ workspaceId: string }>();
+  readonly workspaceId = computed(() => this.routeParams().workspaceId);
+
+  private readonly scopedTeamId = computed(() => {
+    const feedScope = this.feedScope();
+    return feedScope?.kind === 'team' ? feedScope.teamId : undefined;
+  });
 
   readonly statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
@@ -124,18 +154,20 @@ export class IssueGroup {
   readonly projectsQuery = injectQuery(() => ({
     ...this.projectQueryService.getTeamProjects(
       this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.scopedTeamId() ?? '',
     ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+    enabled:
+      this.workspaceId() !== undefined && this.scopedTeamId() !== undefined,
   }));
   readonly projects = this.projectsQuery.data;
 
   readonly sprintsQuery = injectQuery(() => ({
     ...this.sprintQueryService.getTeamSprints(
       this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.scopedTeamId() ?? '',
     ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+    enabled:
+      this.workspaceId() !== undefined && this.scopedTeamId() !== undefined,
   }));
   readonly sprints = this.sprintsQuery.data;
 
@@ -154,136 +186,304 @@ export class IssueGroup {
     tags: this.tags() ?? [],
   }));
 
-  readonly issueQuery = injectQuery(() => ({
-    ...this.issueQueryService.getTeamIssues(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled:
-      this.issues() === undefined &&
-      this.workspaceId() !== undefined &&
-      this.teamId() !== undefined,
+  private readonly summaryParams = computed<IssueSummaryQueryParams>(() => ({
+    filters: this.filters(),
+    search: this.search(),
+    groupBy: this.settings().grouping,
   }));
-  readonly teamIssues = this.issueQuery.data;
-  readonly sourceIssues = computed(() => this.issues() ?? this.teamIssues());
 
-  readonly issueGroups = computed(() => {
-    const teamIssues = this.sourceIssues();
-    if (!teamIssues) return [];
+  // Group headers + counts come from the server summary; grouping==='none'
+  // needs no summary at all (single ungrouped feed).
+  readonly summaryQuery = injectQuery(() => {
+    const feedScope = this.feedScope();
+    const workspaceId = this.workspaceId() ?? '';
+    const summaryParams = this.summaryParams();
+    const enabled =
+      feedScope !== undefined &&
+      this.workspaceId() !== undefined &&
+      this.settings().grouping !== 'none';
 
-    const rawIssues = filterIssues(teamIssues, this.filters());
-
-    const searchTerm = this.search().trim().toLowerCase();
-    const filtered =
-      searchTerm === ''
-        ? rawIssues
-        : rawIssues.filter(
-            (issue) =>
-              issue.title.toLowerCase().includes(searchTerm) ||
-              issue.issueKey.toLowerCase().includes(searchTerm),
-          );
-
-    const settings = this.settings();
-    const refs = this.groupingRefs();
-    const issues = sortIssues(
-      filtered,
-      settings.sortField,
-      settings.sortDirection,
-      refs,
-    );
-
-    const grouping = settings.grouping;
-    if (grouping === 'none') {
-      if (issues.length === 0) return [];
-
-      return [
-        {
-          id: 'all',
-          label: 'Issues',
-          grouping,
-          issues,
-          children: [],
-          defaultStatusId: null,
-          defaultPriorityLevelId: null,
-          defaultAssigneeId: null,
-          defaultProjectId: null,
-          defaultSprintId: null,
-          fieldUpdates: {},
-        },
-      ];
+    if (!feedScope) {
+      return {
+        ...this.issueQueryService.teamIssuesSummary(
+          workspaceId,
+          '',
+          summaryParams,
+        ),
+        enabled: false,
+      };
     }
 
-    const groups: IssueGroupItem[] = groupIssues(issues, grouping, refs).map(
-      (group) => ({
-        ...group,
-        children: [],
-        fieldUpdates: groupingFieldUpdates(grouping, group),
-      }),
+    switch (feedScope.kind) {
+      case 'team':
+        return {
+          ...this.issueQueryService.teamIssuesSummary(
+            workspaceId,
+            feedScope.teamId,
+            summaryParams,
+          ),
+          enabled,
+        };
+      case 'project':
+        return {
+          ...this.issueQueryService.projectIssuesSummary(
+            workspaceId,
+            feedScope.projectId,
+            summaryParams,
+          ),
+          enabled,
+        };
+      case 'me':
+        return {
+          ...this.issueQueryService.myIssuesSummary(workspaceId, summaryParams),
+          enabled,
+        };
+    }
+  });
+
+  readonly groupOptions = computed<GroupOption[]>(() => {
+    const grouping = this.settings().grouping;
+    if (grouping === 'none') return [];
+
+    const counts: Record<string, number> = {};
+    for (const group of this.summaryQuery.data()?.groups ?? []) {
+      counts[group.groupKey] = group.count;
+    }
+
+    return getGroupOptionsFromCounts(grouping, this.groupingRefs(), counts);
+  });
+
+  readonly groupFilterField = computed(() =>
+    groupingToFilterField(this.settings().grouping),
+  );
+
+  readonly subFilterField = computed(() =>
+    groupingToFilterField(this.settings().subGrouping),
+  );
+
+  // Sub-grouping is active only when a sub field is chosen and differs from the
+  // primary field.
+  readonly hasSubGrouping = computed(() => {
+    const { grouping, subGrouping } = this.settings();
+    return subGrouping !== 'none' && subGrouping !== grouping;
+  });
+
+  // Base filters + the primary group's own predicate — the scope a sub-summary
+  // and each sub-group feed run within.
+  subScopedFilters(group: GroupOption): IssueFilter[] {
+    return withGroupFilter(this.filters(), this.groupFilterField()!, group.id);
+  }
+
+  // Sub-group options (ordered, with server counts) for one primary group.
+  subOptionsFor(counts: Record<string, number>): GroupOption[] {
+    return getGroupOptionsFromCounts(
+      this.settings().subGrouping,
+      this.groupingRefs(),
+      counts,
     );
-    const subGrouping = settings.subGrouping;
+  }
 
-    if (subGrouping === 'none' || subGrouping === grouping) return groups;
+  primaryCollapseKey(group: GroupOption): string {
+    return `${this.settings().grouping}:${group.id}`;
+  }
 
-    return groups.map((group) => ({
-      ...group,
-      children: groupIssues(group.issues, subGrouping, refs).map((child) => ({
-        ...child,
-        children: [],
-        fieldUpdates: {
-          ...group.fieldUpdates,
-          ...groupingFieldUpdates(subGrouping, child),
-        },
-      })),
-    }));
+  subCollapseKey(group: GroupOption, option: GroupOption): string {
+    return `${this.primaryCollapseKey(group)}/${this.settings().subGrouping}:${option.id}`;
+  }
+
+  private readonly feeds = viewChildren(IssueGroupFeed);
+  private readonly summaries = viewChildren(IssueGroupSummary);
+  private readonly viewport = viewChild(CdkVirtualScrollViewport);
+  private readonly newIssueDialog =
+    viewChild.required<NewIssueDialog>('newIssueDialog');
+
+  private readonly collapsed = signal<Set<string>>(new Set());
+  readonly issueCreationDefaults = signal<IssueCreationDefaults>(
+    EMPTY_ISSUE_CREATION_DEFAULTS,
+  );
+
+  private readonly feedsByKey = computed(() => {
+    const feeds = new Map<string, IssueGroupFeed>();
+    for (const feed of this.feeds()) {
+      feeds.set(feed.resolvedFeedKey() ?? UNGROUPED_FEED_KEY, feed);
+    }
+    return feeds;
+  });
+
+  private readonly feedSnapshots = computed(() => {
+    const snapshots = new Map<string, IssueListFeedSnapshot>();
+    for (const [key, feed] of this.feedsByKey()) {
+      snapshots.set(key, {
+        issues: feed.issues(),
+        isPending: feed.isPending(),
+        isFetchingNextPage: feed.isFetchingNextPage(),
+        hasNextPage: feed.hasNextPage(),
+      });
+    }
+    return snapshots;
+  });
+
+  private readonly subSummaries = computed(() => {
+    const map = new Map<string, IssueListSubSummary>();
+    const subGrouping = this.settings().subGrouping;
+    const refs = this.groupingRefs();
+    for (const summary of this.summaries()) {
+      map.set(summary.summaryKey(), {
+        options: getGroupOptionsFromCounts(subGrouping, refs, summary.counts()),
+        isPending: summary.isPending(),
+      });
+    }
+    return map;
+  });
+
+  readonly virtualRows = computed(() => {
+    const settings = this.settings();
+    return buildVirtualIssueListRows({
+      grouping: settings.grouping,
+      subGrouping: settings.subGrouping,
+      groups: this.groupOptions(),
+      feeds: this.feedSnapshots(),
+      subSummaries: this.subSummaries(),
+      collapsed: this.collapsed(),
+    });
+  });
+
+  readonly isWaitingForFeeds = computed(() => {
+    if (this.hasSubGrouping()) return false;
+    const expectedFeedCount =
+      this.settings().grouping === 'none' ? 1 : this.groupOptions().length;
+    return expectedFeedCount > 0 && this.feeds().length < expectedFeedCount;
+  });
+
+  readonly showsGlobalEmptyState = computed(() => {
+    const rows = this.virtualRows();
+    return (
+      this.settings().grouping === 'none' &&
+      rows.length === 1 &&
+      rows[0].kind === 'empty'
+    );
   });
 
   private readonly reorderMutation = injectMutation(() => ({
-    ...this.issueMutationService.reorder(this.workspaceId() ?? '', this.teamId()),
+    ...this.issueMutationService.reorder(
+      this.workspaceId() ?? '',
+      this.scopedTeamId(),
+    ),
   }));
 
   // Within-group drag reorder only applies with the manual sort (it writes
   // `order`); other sorts keep cross-group drags (field changes) only.
-  readonly isManualSort = computed(() => this.settings().sortField === 'manual');
+  readonly isManualSort = computed(
+    () => this.settings().sortField === 'manual',
+  );
 
-  onDrop(event: CdkDragDrop<Issue[]>, fieldUpdates: Partial<UpdateIssueRequest>) {
-    // Reordering within a group writes `order`, which only the Manual sort
-    // respects. Under any other sort the list is sorting-disabled, so a
-    // same-group drag can't reposition anything — tell the user why.
-    if (event.previousContainer === event.container && !this.isManualSort()) {
+  constructor() {
+    afterRenderEffect((onCleanup) => {
+      const viewport = this.viewport();
+      if (!viewport) return;
+
+      const loadNear = (range: { start: number; end: number }) =>
+        this.loadFeedsNearRange(
+          untracked(() => this.virtualRows()),
+          range,
+        );
+
+      loadNear(viewport.getRenderedRange());
+      const subscription = viewport.renderedRangeStream.subscribe(loadNear);
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
+
+  onDrop(event: CdkDragDrop<VirtualIssueListRow[]>) {
+    const viewport = this.viewport();
+    const draggedRow = event.item.data as VirtualIssueListRow;
+    if (!viewport || draggedRow.kind !== 'issue') return;
+
+    const range = viewport.getRenderedRange();
+    const renderedRows = this.virtualRows().slice(range.start, range.end);
+    const resolution = resolveVirtualIssueDrop(
+      renderedRows,
+      event.previousIndex,
+      event.currentIndex,
+      draggedRow,
+    );
+    if (!resolution) return;
+
+    if (resolution.sameBucket && !this.isManualSort()) {
       toast.info('Switch sorting to Manual to reorder issues.');
       return;
     }
 
-    const dragged = event.item.data as Issue;
-    const target = [...event.container.data];
-
-    if (event.previousContainer === event.container) {
-      if (event.previousIndex === event.currentIndex) return;
-      moveItemInArray(target, event.previousIndex, event.currentIndex);
-    } else {
-      target.splice(event.currentIndex, 0, dragged);
-    }
-
-    const i = event.currentIndex;
     const order = generateLexicographicalOrder(
-      target[i - 1]?.order ?? null,
-      target[i + 1]?.order ?? null,
+      resolution.orderBefore,
+      resolution.orderAfter,
     );
+    const req: UpdateIssueRequest = resolution.sameBucket
+      ? { order }
+      : { ...resolution.fieldUpdates, order };
 
-    const req: UpdateIssueRequest =
-      event.previousContainer === event.container
-        ? { order }
-        : { ...fieldUpdates, order };
+    this.reorderMutation.mutate({ id: draggedRow.issue.id, req });
+  }
 
-    this.reorderMutation.mutate({ id: dragged.id, req });
+  trackVirtualRow(_index: number, row: VirtualIssueListRow) {
+    return row.key;
+  }
+
+  isCollapsed(key: string) {
+    return this.collapsed().has(key);
+  }
+
+  toggleCollapse(key: string) {
+    this.collapsed.update((current) => {
+      const next = new Set(current);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
+  openNewIssue(group: GroupOption | null, subGroup: GroupOption | null) {
+    this.issueCreationDefaults.set({
+      defaultStatusId:
+        subGroup?.defaultStatusId ?? group?.defaultStatusId ?? null,
+      defaultPriorityLevelId:
+        subGroup?.defaultPriorityLevelId ??
+        group?.defaultPriorityLevelId ??
+        null,
+      defaultAssigneeId:
+        subGroup?.defaultAssigneeId ?? group?.defaultAssigneeId ?? null,
+      defaultProjectId:
+        subGroup?.defaultProjectId ?? group?.defaultProjectId ?? null,
+      defaultSprintId:
+        subGroup?.defaultSprintId ?? group?.defaultSprintId ?? null,
+    });
+    this.newIssueDialog().open();
+  }
+
+  private loadFeedsNearRange(
+    rows: VirtualIssueListRow[],
+    range: { start: number; end: number },
+  ) {
+    const feeds = this.feedsByKey();
+    for (const feedKey of getVirtualIssueFeedKeysNearRange(
+      rows,
+      range,
+      VIRTUAL_LOAD_BUFFER,
+    )) {
+      feeds.get(feedKey)?.loadMore();
+    }
   }
 
   readonly isPending = computed(
     () =>
-      (this.issues() === undefined && this.issueQuery.isPending()) ||
+      this.workspaceId() === undefined ||
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
-      this.membersQuery.isPending(),
+      this.membersQuery.isPending() ||
+      (this.settings().grouping !== 'none' && this.summaryQuery.isPending()),
   );
 
   protected readonly skeletonGroups = [0, 1, 2];

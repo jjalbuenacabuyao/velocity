@@ -4,9 +4,21 @@ import { lastValueFrom, Observable } from 'rxjs';
 import {
   CreateIssueRequest,
   Issue,
+  IssueListPage,
+  IssueSummaryResponse,
   UpdateIssueDependenciesRequest,
   UpdateIssueRequest,
 } from '@_shared/types';
+
+// Builds a `?a=b&c=d` suffix, omitting empty values. Every paginated
+// list/summary query-param set passes through this so the wire format stays
+// in one place.
+function toQueryString(params: Record<string, string>): string {
+  const entries = Object.entries(params).filter(([, value]) => value !== '');
+  if (entries.length === 0) return '';
+
+  return `?${new URLSearchParams(entries).toString()}`;
+}
 
 @Service()
 export class IssueRepo {
@@ -34,9 +46,81 @@ export class IssueRepo {
     );
   }
 
-  getMyIssues(workspaceId: string) {
+  getTeamIssuesPage(
+    workspaceId: string,
+    teamId: string,
+    params: Record<string, string>,
+    signal?: AbortSignal,
+  ) {
+    return abortableLastValueFrom(
+      this.http.get<IssueListPage>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/issues/list${toQueryString(params)}`,
+      ),
+      signal,
+    );
+  }
+
+  getTeamIssuesSummary(
+    workspaceId: string,
+    teamId: string,
+    params: Record<string, string>,
+    signal?: AbortSignal,
+  ) {
+    return abortableLastValueFrom(
+      this.http.get<IssueSummaryResponse>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/issues/summary${toQueryString(params)}`,
+      ),
+      signal,
+    );
+  }
+
+  getProjectIssuesPage(
+    workspaceId: string,
+    projectId: string,
+    params: Record<string, string>,
+  ) {
     return lastValueFrom(
-      this.http.get<Issue[]>(`/api/me/issues?workspaceId=${workspaceId}`),
+      this.http.get<IssueListPage>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/issues/list${toQueryString(params)}`,
+      ),
+    );
+  }
+
+  getProjectIssuesSummary(
+    workspaceId: string,
+    projectId: string,
+    params: Record<string, string>,
+  ) {
+    return lastValueFrom(
+      this.http.get<IssueSummaryResponse>(
+        `/api/workspaces/${workspaceId}/projects/${projectId}/issues/summary${toQueryString(params)}`,
+      ),
+    );
+  }
+
+  getMyIssuesPage(
+    workspaceId: string,
+    params: Record<string, string>,
+    signal?: AbortSignal,
+  ) {
+    return abortableLastValueFrom(
+      this.http.get<IssueListPage>(
+        `/api/me/issues/list${toQueryString({ ...params, workspaceId })}`,
+      ),
+      signal,
+    );
+  }
+
+  getMyIssuesSummary(
+    workspaceId: string,
+    params: Record<string, string>,
+    signal?: AbortSignal,
+  ) {
+    return abortableLastValueFrom(
+      this.http.get<IssueSummaryResponse>(
+        `/api/me/issues/summary${toQueryString({ ...params, workspaceId })}`,
+      ),
+      signal,
     );
   }
 
@@ -64,11 +148,16 @@ export class IssueRepo {
     );
   }
 
-  searchWorkspaceIssues(workspaceId: string, search: string) {
-    return lastValueFrom(
+  searchWorkspaceIssues(
+    workspaceId: string,
+    search: string,
+    signal?: AbortSignal,
+  ) {
+    return abortableLastValueFrom(
       this.http.get<Issue[]>(
         `/api/workspaces/${workspaceId}/issues?search=${encodeURIComponent(search)}`,
       ),
+      signal,
     );
   }
 

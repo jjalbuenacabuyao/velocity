@@ -1,6 +1,6 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { params, queryParams, title } from '@signality/core';
+import { debounced, params, queryParams, title } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
@@ -35,8 +35,9 @@ import {
   decodeIssueFilters,
   encodeIssueFilters,
 } from '@_shared/utils';
-import { CurrentUserQuery, IssueQuery } from '@core/queries';
+import { CurrentUserQuery } from '@core/queries';
 import { injectIssueRealtime } from '@core/realtime';
+import { IssueListScope } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
 
 @Component({
   selector: 'vel-my-issues',
@@ -64,7 +65,6 @@ export class MyIssues {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly meQuery = inject(CurrentUserQuery);
-  private readonly issueQueryService = inject(IssueQuery);
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly pageTitle = title();
   private readonly routeParams = params<{ workspaceId: string }>();
@@ -87,19 +87,15 @@ export class MyIssues {
   }));
   readonly me = this.meQueryResult.data;
 
-  private readonly myIssuesQuery = injectQuery(() => ({
-    ...this.issueQueryService.getMyIssues(this.routeParams().workspaceId),
-    enabled: !!this.routeParams().workspaceId,
-  }));
-  readonly myIssues = this.myIssuesQuery.data;
-
   private readonly syncPageTitle = effect(() => {
     this.pageTitle.set('My Issues');
   });
 
   protected readonly filterFields = MY_ISSUES_FILTER_FIELDS;
+  readonly feedScope: IssueListScope = { kind: 'me' };
 
   readonly search = signal('');
+  readonly debouncedSearch = debounced(this.search, 300);
   readonly filters = signal<IssueFilter[]>([]);
   readonly activeViewId = signal<string | null>(null);
 

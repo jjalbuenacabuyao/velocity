@@ -153,39 +153,72 @@
         <span class="text-sm font-semibold">Backlog</span>
         <span
           class="rounded-full bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
-          >{{ backlogIssues().length }}</span
+          >{{ backlogCount() }}</span
         >
       </div>
-      <div
-        #backlogList="cdkDropList"
-        cdkDropList
-        class="min-h-0 flex-1 overflow-y-auto p-2"
-        [cdkDropListConnectedTo]="[sprintList]"
-        [cdkDropListData]="backlogIssues()"
-        (cdkDropListDropped)="onDropToBacklog($event)"
-      >
-        @for (group of backlogGroups(); track group.id) {
-          <div class="flex items-center gap-2 px-2 py-1.5">
-            <span
-              class="size-2 shrink-0 rounded-sm"
-              [class]="dotColorClass(group)"
-            ></span>
-            <span class="text-xs font-medium text-foreground/80">{{
-              group.label
-            }}</span>
-            <span class="text-xs text-muted-foreground">{{
-              group.issues.length
-            }}</span>
-          </div>
-          <div class="mb-2 grid min-w-0 gap-0.5">
-            @for (issue of group.issues; track issue.id) {
-              <vel-sprint-planning-issue-row
-                cdkDrag
-                [cdkDragData]="issue"
-                [issue]="issue"
-                [fieldConfig]="fieldConfig()"
-                [activeSprintId]="activeSprint()!.id"
-              />
+      <div class="min-h-0 flex-1 overflow-y-auto p-2">
+        @for (status of backlogGroupOptions(); track status.id) {
+          <div class="mb-2">
+            <div
+              class="flex h-8 items-center rounded-sm bg-foreground/10 px-2 hover:bg-foreground/15"
+            >
+              <h3 class="flex min-w-0 grow">
+                <button
+                  type="button"
+                  class="flex min-w-0 grow items-center gap-2 text-start text-xs font-medium"
+                  [attr.aria-expanded]="!isCollapsed(status.id)"
+                  (click)="toggleCollapse(status.id)"
+                >
+                  <ng-icon
+                    name="lucideChevronRight"
+                    class="shrink-0 transition-transform"
+                    [class.rotate-90]="!isCollapsed(status.id)"
+                  />
+                  <span class="truncate">{{ status.label }}</span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    status.count ?? 0
+                  }}</span>
+                </button>
+              </h3>
+            </div>
+
+            <!-- The feed lives inside the @if, so a collapsed lane runs no
+                 query at all — the same as a collapsed group in the list view. -->
+            @if (!isCollapsed(status.id)) {
+              <div
+                #feed="issueGroupFeed"
+                class="contents"
+                velIssueGroupFeed
+                viewMode="sprint-planning"
+                [workspaceId]="workspaceId() ?? ''"
+                [feedScope]="feedScope()"
+                [filters]="backlogBaseFilters()"
+                [search]="debouncedSearch()"
+                [groupField]="'status'"
+                [groupValue]="status.id"
+              >
+                <div
+                  cdkDropList
+                  class="mt-0.5 grid min-w-0 gap-0.5"
+                  [id]="backlogListId(status)"
+                  [cdkDropListConnectedTo]="['sprint-list']"
+                  [cdkDropListData]="feed.issues()"
+                  (cdkDropListDropped)="onDropToBacklog($event)"
+                >
+                  @for (issue of feed.issues(); track issue.id) {
+                    <vel-sprint-planning-issue-row
+                      cdkDrag
+                      [cdkDragData]="issue"
+                      [issue]="issue"
+                      [fieldConfig]="fieldConfig()"
+                      [activeSprintId]="activeSprint()!.id"
+                    />
+                  }
+                </div>
+                @if (feed.hasNextPage()) {
+                  <div velLoadMoreObserver (nearEnd)="feed.loadMore()"></div>
+                }
+              </div>
             }
           </div>
         } @empty {
@@ -207,31 +240,45 @@
         <span class="text-sm font-semibold">{{ activeSprint()!.title }}</span>
         <span
           class="rounded-full bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
-          >{{ sprintIssues().length }}</span
+          >{{ sprintCount() }}</span
         >
       </div>
       <div
-        #sprintList="cdkDropList"
-        cdkDropList
-        cdkDropListSortingDisabled
-        class="grid min-h-0 flex-1 auto-rows-min gap-0.5 overflow-y-auto p-2"
-        [cdkDropListConnectedTo]="[backlogList]"
-        [cdkDropListData]="sprintIssues()"
-        (cdkDropListDropped)="onDropToSprint($event)"
+        #sprintFeed="issueGroupFeed"
+        class="contents"
+        velIssueGroupFeed
+        viewMode="sprint-planning"
+        [workspaceId]="workspaceId() ?? ''"
+        [feedScope]="feedScope()"
+        [filters]="sprintFilters()"
+        [search]="debouncedSearch()"
       >
-        @for (issue of sprintIssues(); track issue.id) {
-          <vel-sprint-planning-issue-row
-            cdkDrag
-            [cdkDragData]="issue"
-            [issue]="issue"
-            [fieldConfig]="fieldConfig()"
-            [activeSprintId]="activeSprint()!.id"
-          />
-        } @empty {
-          <p class="px-2 py-1.5 text-muted-foreground">
-            Drag issues here, or use the move button on a backlog issue, to
-            add them to the sprint.
-          </p>
+        <div
+          id="sprint-list"
+          cdkDropList
+          cdkDropListSortingDisabled
+          class="grid min-h-0 flex-1 auto-rows-min gap-0.5 overflow-y-auto p-2"
+          [cdkDropListConnectedTo]="backlogListIds()"
+          [cdkDropListData]="sprintFeed.issues()"
+          (cdkDropListDropped)="onDropToSprint($event)"
+        >
+          @for (issue of sprintFeed.issues(); track issue.id) {
+            <vel-sprint-planning-issue-row
+              cdkDrag
+              [cdkDragData]="issue"
+              [issue]="issue"
+              [fieldConfig]="fieldConfig()"
+              [activeSprintId]="activeSprint()!.id"
+            />
+          } @empty {
+            <p class="px-2 py-1.5 text-muted-foreground">
+              Drag issues here, or use the move button on a backlog issue, to
+              add them to the sprint.
+            </p>
+          }
+        </div>
+        @if (sprintFeed.hasNextPage()) {
+          <div velLoadMoreObserver (nearEnd)="sprintFeed.loadMore()"></div>
         }
       </div>
     </hlm-resizable-panel>

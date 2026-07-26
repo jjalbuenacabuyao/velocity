@@ -52,3 +52,25 @@ export type UpdateIssueDependenciesRequest = {
   blockedByIssueIds?: string[];
   blockingIssueIds?: string[];
 };
+
+// One keyset page from a paginated issue list endpoint
+// (`GET .../issues/list`). `nextCursor` is null on the last page.
+export type IssueListPage = {
+  items: Issue[];
+  nextCursor: string | null;
+};
+
+export type IssueGroupCount = {
+  groupKey: string;
+  count: number;
+};
+
+// Response from a group-summary endpoint (`GET .../issues/summary`):
+// per-group counts plus the distinct-issue total and story-point sum (the
+// latter used for sprint capacity, since it can't be derived from a partial
+// page).
+export type IssueSummaryResponse = {
+  groups: IssueGroupCount[];
+  total: number;
+  storyPointsSum: number;
+};

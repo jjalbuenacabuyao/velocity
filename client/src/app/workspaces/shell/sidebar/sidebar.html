@@ -43,14 +43,19 @@
                 />
                 <hlm-combobox-empty>No workspaces found.</hlm-combobox-empty>
                 <div hlmComboboxList>
-                  @for (workspace of workspaces(); track workspace.id) {
-                    <hlm-combobox-item [value]="workspace">
-                      <ng-icon
-                        class="text-muted-foreground"
-                        [svg]="workspaceIcon"
-                      />
-                      <span class="truncate">{{ workspace.name }}</span>
-                    </hlm-combobox-item>
+                  @for (group of switcherGroups(); track group.label) {
+                    <div hlmComboboxGroup>
+                      <div hlmComboboxLabel>{{ group.label }}</div>
+                      @for (workspace of group.workspaces; track workspace.id) {
+                        <hlm-combobox-item [value]="workspace">
+                          <ng-icon
+                            class="text-muted-foreground"
+                            [svg]="workspaceIcon"
+                          />
+                          <span class="truncate">{{ workspace.name }}</span>
+                        </hlm-combobox-item>
+                      }
+                    </div>
                   }
                 </div>
               </hlm-combobox-content>

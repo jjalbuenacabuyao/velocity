@@ -1,5 +1,6 @@
 import {
   Issue,
+  IssueFilterField,
   PriorityLevel,
   Project,
   Sprint,
@@ -33,6 +34,9 @@ export type GroupOption = {
   defaultAssigneeId: string | null;
   defaultProjectId: string | null;
   defaultSprintId: string | null;
+  // Only populated by getGroupOptionsFromCounts (the server-summary-driven
+  // path); undefined for the in-memory getGroupOptions path.
+  count?: number;
 };
 
 export type IssueGroupingRefs = {
@@ -205,6 +209,226 @@ export function getIssueGroupKeys(
     case 'none':
       return ['all'];
   }
+}
+
+// Maps a grouping value to the filter field of the same name — every grouping
+// except `none` has an identically-named, identically-valued filter field, so
+// a selected group bucket can be turned directly into a filter predicate (see
+// withGroupFilter) with no translation table.
+export function groupingToFilterField(
+  grouping: IssueGroupingOptionValue,
+): IssueFilterField | null {
+  return grouping === 'none' ? null : grouping;
+}
+
+/**
+ * Server-summary-driven counterpart of getGroupOptions: builds the ordered
+ * group headers (with counts) from a `{groupKey: count}` map returned by the
+ * `/issues/summary` endpoint, instead of scanning an in-memory issue array.
+ * Group ids match the server's group-key convention exactly (bare uuid or the
+ * literal 'none' for fk fields; the `date:*` bucket ids for date fields), so
+ * `option.id` can be passed straight to withGroupFilter without translation.
+ *
+ * `keepEmpty` shows every reference-backed option (and the 'none' bucket)
+ * regardless of count — the board view needs this so a card can be dragged
+ * into a column that currently has zero matching issues; the list/table
+ * views leave it false so empty buckets don't clutter the accordion.
+ */
+export function getGroupOptionsFromCounts(
+  grouping: IssueGroupingOptionValue,
+  refs: IssueGroupingRefs,
+  counts: Record<string, number>,
+  keepEmpty = false,
+): GroupOption[] {
+  switch (grouping) {
+    case 'status':
+      return getStatusOptionsFromCounts(refs.statuses, counts, keepEmpty);
+    case 'priority':
+      return getPriorityOptionsFromCounts(
+        refs.priorityLevels,
+        counts,
+        keepEmpty,
+      );
+    case 'assignee':
+      return getAssigneeOptionsFromCounts(refs.members, counts, keepEmpty);
+    case 'project':
+      return getProjectOptionsFromCounts(
+        refs.projects ?? [],
+        counts,
+        keepEmpty,
+      );
+    case 'sprint':
+      return getSprintOptionsFromCounts(refs.sprints ?? [], counts, keepEmpty);
+    case 'tag':
+      return getTagOptionsFromCounts(refs.tags ?? [], counts, keepEmpty);
+    case 'dueDate':
+    case 'startDate':
+      return getDateOptions()
+        .filter((option) => keepEmpty || (counts[option.id] ?? 0) > 0)
+        .map((option) => ({ ...option, count: counts[option.id] ?? 0 }));
+    case 'none':
+      return [];
+  }
+}
+
+function getStatusOptionsFromCounts(
+  statuses: Status[],
+  counts: Record<string, number>,
+  keepEmpty: boolean,
+): GroupOption[] {
+  return [...statuses]
+    .filter((status) => keepEmpty || (counts[status.id] ?? 0) > 0)
+    .sort(
+      (a, b) => a.statusType - b.statusType || compareOrder(a.order, b.order),
+    )
+    .map((status) => ({
+      ...EMPTY_DEFAULTS,
+      id: status.id,
+      label: status.name,
+      count: counts[status.id] ?? 0,
+      defaultStatusId: status.id,
+    }));
+}
+
+function getPriorityOptionsFromCounts(
+  priorityLevels: PriorityLevel[],
+  counts: Record<string, number>,
+  keepEmpty: boolean,
+): GroupOption[] {
+  const options: GroupOption[] = priorityLevels
+    .filter(
+      (priorityLevel) => keepEmpty || (counts[priorityLevel.id] ?? 0) > 0,
+    )
+    .map((priorityLevel) => ({
+      ...EMPTY_DEFAULTS,
+      id: priorityLevel.id,
+      label: priorityLevel.name,
+      count: counts[priorityLevel.id] ?? 0,
+      defaultPriorityLevelId: priorityLevel.id,
+    }));
+
+  const noneCount = counts['none'] ?? 0;
+  if (keepEmpty || noneCount > 0) {
+    options.push({
+      ...EMPTY_DEFAULTS,
+      id: 'none',
+      label: 'No priority',
+      count: noneCount,
+    });
+  }
+
+  return options;
+}
+
+function getAssigneeOptionsFromCounts(
+  members: User[],
+  counts: Record<string, number>,
+  keepEmpty: boolean,
+): GroupOption[] {
+  const options: GroupOption[] = members
+    .filter((member) => keepEmpty || (counts[member.id] ?? 0) > 0)
+    .map((member) => ({
+      ...EMPTY_DEFAULTS,
+      id: member.id,
+      label: `${member.firstName} ${member.lastName}`.trim() || member.email,
+      count: counts[member.id] ?? 0,
+      defaultAssigneeId: member.id,
+    }));
+
+  const noneCount = counts['none'] ?? 0;
+  if (keepEmpty || noneCount > 0) {
+    options.push({
+      ...EMPTY_DEFAULTS,
+      id: 'none',
+      label: 'Unassigned',
+      count: noneCount,
+    });
+  }
+
+  return options;
+}
+
+function getProjectOptionsFromCounts(
+  projects: Project[],
+  counts: Record<string, number>,
+  keepEmpty: boolean,
+): GroupOption[] {
+  const options: GroupOption[] = projects
+    .filter((project) => keepEmpty || (counts[project.id] ?? 0) > 0)
+    .map((project) => ({
+      ...EMPTY_DEFAULTS,
+      id: project.id,
+      label: project.name,
+      count: counts[project.id] ?? 0,
+      defaultProjectId: project.id,
+    }));
+
+  const noneCount = counts['none'] ?? 0;
+  if (keepEmpty || noneCount > 0) {
+    options.push({
+      ...EMPTY_DEFAULTS,
+      id: 'none',
+      label: 'No project',
+      count: noneCount,
+    });
+  }
+
+  return options;
+}
+
+function getSprintOptionsFromCounts(
+  sprints: Sprint[],
+  counts: Record<string, number>,
+  keepEmpty: boolean,
+): GroupOption[] {
+  const options: GroupOption[] = sprints
+    .filter((sprint) => keepEmpty || (counts[sprint.id] ?? 0) > 0)
+    .map((sprint) => ({
+      ...EMPTY_DEFAULTS,
+      id: sprint.id,
+      label: sprint.title,
+      count: counts[sprint.id] ?? 0,
+      defaultSprintId: sprint.id,
+    }));
+
+  const noneCount = counts['none'] ?? 0;
+  if (keepEmpty || noneCount > 0) {
+    options.push({
+      ...EMPTY_DEFAULTS,
+      id: 'none',
+      label: 'No sprint',
+      count: noneCount,
+    });
+  }
+
+  return options;
+}
+
+function getTagOptionsFromCounts(
+  tags: Tag[],
+  counts: Record<string, number>,
+  keepEmpty: boolean,
+): GroupOption[] {
+  const options: GroupOption[] = tags
+    .filter((tag) => keepEmpty || (counts[tag.id] ?? 0) > 0)
+    .map((tag) => ({
+      ...EMPTY_DEFAULTS,
+      id: tag.id,
+      label: tag.name,
+      count: counts[tag.id] ?? 0,
+    }));
+
+  const noneCount = counts['none'] ?? 0;
+  if (keepEmpty || noneCount > 0) {
+    options.push({
+      ...EMPTY_DEFAULTS,
+      id: 'none',
+      label: 'No tags',
+      count: noneCount,
+    });
+  }
+
+  return options;
 }
 
 function getStatusOptions(statuses: Status[]): GroupOption[] {

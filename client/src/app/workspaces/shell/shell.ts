@@ -12,12 +12,7 @@ import { Header } from './header/header';
 import { NotFound } from '../../not-found/not-found';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import {
-  ActivatedRouteSnapshot,
-  NavigationEnd,
-  Router,
-  RouterOutlet,
-} from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import {
   CurrentUserQuery,
   IssueQuery,
@@ -27,20 +22,8 @@ import {
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { NotificationRealtime } from '@core/realtime';
+import { findRouteParam } from '@_shared/utils';
 import { filter, map, startWith } from 'rxjs';
-
-function findRouteParam(
-  route: ActivatedRouteSnapshot,
-  key: string,
-): string | undefined {
-  return (
-    route.params[key] ??
-    route.children.reduce<string | undefined>(
-      (found, child) => found ?? findRouteParam(child, key),
-      undefined,
-    )
-  );
-}
 
 @Component({
   selector: 'vel-shell',

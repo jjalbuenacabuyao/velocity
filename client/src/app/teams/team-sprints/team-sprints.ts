@@ -53,6 +53,7 @@ import { SprintViewPayload } from './sprint-views/sprint-view-payload';
   templateUrl: './team-sprints.html',
   styleUrl: './team-sprints.css',
   providers: [provideIcons({ lucidePlus, lucideSearch })],
+  host: { class: 'flex h-full flex-col' },
 })
 export class TeamSprints {
   private readonly router = inject(Router);

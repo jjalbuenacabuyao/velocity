@@ -112,20 +112,25 @@ export class CommentMutation {
     });
   }
 
+  // Only the text is patched optimistically: the request carries attachment
+  // *inputs*, which lack the server-side fields the list renders, so the
+  // refetch in onSettled is what brings the new set in.
   private patchComment(
     comment: Comment,
     commentId: string,
     req: UpdateCommentRequest,
   ): Comment {
+    const patch = { content: req.content };
+
     if (comment.id === commentId) {
-      return { ...comment, ...req };
+      return { ...comment, ...patch };
     }
 
     if (comment.replies.some((reply) => reply.id === commentId)) {
       return {
         ...comment,
         replies: comment.replies.map((reply) =>
-          reply.id === commentId ? { ...reply, ...req } : reply,
+          reply.id === commentId ? { ...reply, ...patch } : reply,
         ),
       };
     }

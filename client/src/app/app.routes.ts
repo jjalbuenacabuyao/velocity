@@ -36,7 +36,6 @@ export const routes: Routes = [
     path: 'workspaces',
     pathMatch: 'full',
     canActivate: [authGuard, workspaceRedirectGuard],
-    // The guard always redirects; this component is never rendered.
     loadComponent: () =>
       import('./workspaces/workspaces').then((m) => m.Workspaces),
   },

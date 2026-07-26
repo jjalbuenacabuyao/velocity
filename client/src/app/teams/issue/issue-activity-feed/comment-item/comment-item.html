@@ -47,6 +47,7 @@
               [workspaceId]="workspaceId()"
               [issueId]="issueId()"
               [hasReplies]="!isReply() && comment().replies.length > 0"
+              [attachmentPaths]="attachmentPaths()"
               [disabled]="actionsDisabled()"
             />
           }
@@ -55,16 +56,28 @@
     </div>
 
     @if (!editing()) {
-      <div
-        class="comment-body text-sm text-foreground"
-        [innerHTML]="comment().content"
-      ></div>
+      @if (comment().content !== '') {
+        <div
+          class="comment-body text-sm text-foreground"
+          [innerHTML]="comment().content"
+        ></div>
+      }
+      @if (comment().attachments.length > 0) {
+        <vel-attachment-list
+          class="mt-1"
+          [attachments]="comment().attachments"
+        />
+      }
     }
     @if (editing()) {
       <div class="grid gap-2">
         <vel-editor
           placeholder="Post an update or leave a comment"
           [(value)]="editDraft"
+        />
+        <vel-attachment-uploader
+          [issueId]="issueId()"
+          [disabled]="updateCommentMutation.isPending()"
         />
         <div class="flex justify-end gap-2">
           <button
@@ -81,7 +94,7 @@
             type="button"
             size="sm"
             [disabled]="
-              editDraft() === '' || updateCommentMutation.isPending()
+              !canSave() || uploading() || updateCommentMutation.isPending()
             "
             (click)="saveEdit()"
           >

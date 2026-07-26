@@ -1,6 +1,7 @@
 export * from './activity';
 export * from './activity-field';
 export * from './comment';
+export * from './comment-attachment';
 export * from './issue';
 export * from './issue-filter';
 export * from './notification';

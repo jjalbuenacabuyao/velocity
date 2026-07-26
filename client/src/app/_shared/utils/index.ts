@@ -11,3 +11,5 @@ export * from './breakpoint-service';
 export * from './order-generation';
 export * from './issue-sorting';
 export * from './api-error';
+export * from './find-route-param';
+export * from './format-bytes';

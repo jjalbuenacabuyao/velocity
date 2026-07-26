@@ -6,6 +6,7 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { CommentMutation } from '@core/mutations';
+import { CommentAttachmentStorage } from '@core/storage/comment-attachment-storage';
 
 @Component({
   selector: 'vel-delete-comment-alert-dialog',
@@ -16,12 +17,15 @@ import { CommentMutation } from '@core/mutations';
 })
 export class DeleteCommentAlertDialog {
   private commentMutationService = inject(CommentMutation);
+  private attachmentStorage = inject(CommentAttachmentStorage);
 
   readonly commentId = input.required<string>();
   readonly workspaceId = input.required<string>();
   readonly issueId = input.required<string>();
   readonly hasReplies = input(false);
   readonly disabled = input(false);
+  /** Storage objects of this comment and its replies, dropped after the delete. */
+  readonly attachmentPaths = input<string[]>([]);
 
   readonly deleteCommentMutation = injectMutation(() => ({
     ...this.commentMutationService.delete(
@@ -30,4 +34,12 @@ export class DeleteCommentAlertDialog {
       this.commentId(),
     ),
   }));
+
+  delete(): void {
+    const paths = this.attachmentPaths();
+
+    this.deleteCommentMutation.mutate(undefined, {
+      onSuccess: () => this.attachmentStorage.remove(paths),
+    });
+  }
 }

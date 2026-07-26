@@ -8,6 +8,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBox,
@@ -29,17 +30,27 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
 import { CurrentUserQuery, UserQuery } from '@core/queries';
 import { injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import {
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+} from '@angular/router';
 import { Team, Workspace } from '@_shared/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamDialog } from '../../new-team-dialog/new-team-dialog';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { params } from '@signality/core';
+import { storage } from '@signality/core/browser/storage';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
+import { findRouteParam } from '@_shared/utils';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
 import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
 import { supabase } from '@core/auth';
+import { filter, map, startWith } from 'rxjs';
+
+const MAX_RECENT_WORKSPACES = 3;
 
 @Component({
   selector: 'vel-sidebar',
@@ -114,12 +125,71 @@ export class Sidebar {
   }));
   readonly me = this.meQuery.data;
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId?: string;
-  }>();
+  private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly activeTeamId = computed(() => this.routeParams().teamId);
+
+  private readonly recentIds = storage<string[]>('velocity:recent-workspaces', []);
+
+  // Record the active workspace as most-recent whenever it changes (MRU, capped).
+  private readonly recordRecentWorkspace = effect(() => {
+    const id = this.workspaceId();
+    if (!id) return;
+
+    untracked(() =>
+      this.recentIds.update((ids) =>
+        [id, ...ids.filter((existing) => existing !== id)].slice(
+          0,
+          MAX_RECENT_WORKSPACES,
+        ),
+      ),
+    );
+  });
+
+  // Recent workspaces in MRU order, resolved against the live list (drops any
+  // stored id that no longer exists / isn't accessible). Excludes the currently
+  // selected workspace since it's already shown in the trigger.
+  readonly recentWorkspaces = computed(() => {
+    const currentId = this.workspace().id;
+    const byId = new Map((this.workspaces() ?? []).map((w) => [w.id, w]));
+    return this.recentIds()
+      .filter((id) => id !== currentId)
+      .map((id) => byId.get(id))
+      .filter((w): w is Workspace => !!w);
+  });
+
+  // All workspaces except the currently selected one.
+  readonly otherWorkspaces = computed(() => {
+    const currentId = this.workspace().id;
+    return (this.workspaces() ?? []).filter((w) => w.id !== currentId);
+  });
+
+  // Labeled sections for the switcher; empty groups are dropped so their label
+  // never renders on its own.
+  readonly switcherGroups = computed(() =>
+    [
+      { label: 'Recent', workspaces: this.recentWorkspaces() },
+      { label: 'Workspaces', workspaces: this.otherWorkspaces() },
+    ].filter((group) => group.workspaces.length > 0),
+  );
+
+  // `teamId` belongs to a route several levels below where `Sidebar` sits
+  // (outside the router-outlet), and Angular's param inheritance only flows
+  // from ancestors to descendants — so it can't be read off this component's
+  // own `ActivatedRoute` like `workspaceId` above. Search the whole route
+  // tree instead, re-run on every navigation.
+  private readonly navigationEnd = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.router.url),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  private readonly activeTeamId = computed(() => {
+    this.navigationEnd();
+    return findRouteParam(this.router.routerState.snapshot.root, 'teamId');
+  });
 
   // Per-team collapsible open state, controlled by the user. A team absent from
   // the map defaults to "open when it is the active team". Navigating into a

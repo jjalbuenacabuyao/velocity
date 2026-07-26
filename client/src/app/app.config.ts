@@ -11,7 +11,6 @@ import {
 import { routes } from './app.routes';
 import {
   provideHttpClient,
-  withFetch,
   withInterceptors,
 } from '@angular/common/http';
 import { auth, baseUrl } from '@core/interceptors';
@@ -21,7 +20,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
-    provideHttpClient(withFetch(), withInterceptors([baseUrl, auth])),
+    provideHttpClient(withInterceptors([baseUrl, auth])),
     provideTanStackQuery(new QueryClient()),
     // Tapping a nav link on mobile should close the slide-in drawer.
     provideHlmSidebarConfig({ closeMobileSidebarOnMenuButtonClick: true }),

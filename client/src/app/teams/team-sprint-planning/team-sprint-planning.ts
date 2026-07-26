@@ -7,7 +7,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { params, title } from '@signality/core';
+import { debounced, params, title } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import {
   injectMutation,
@@ -16,7 +16,12 @@ import {
 } from '@tanstack/angular-query-experimental';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronDown, lucidePlus, lucideSearch } from '@ng-icons/lucide';
+import {
+  lucideChevronDown,
+  lucideChevronRight,
+  lucidePlus,
+  lucideSearch,
+} from '@ng-icons/lucide';
 import { DateTime } from 'luxon';
 import {
   BrnComboboxAnchor,
@@ -35,16 +40,16 @@ import {
   StatusQuery,
   TeamQuery,
 } from '@core/queries';
+import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import { IssueRepo } from '@core/api/issue-repo';
 import { SprintMutation } from '@core/mutations';
-import { Issue, Sprint, SprintStatusType } from '@_shared/types';
+import { Issue, IssueFilter, Sprint, SprintStatusType } from '@_shared/types';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import {
   BreakpointService,
-  buildIssueGroups,
-  colorMapping,
-  IssueGroupNode,
+  getGroupOptionsFromCounts,
+  GroupOption,
 } from '@_shared/utils';
 import { SprintPlanningIssueRow } from './sprint-planning-issue-row/sprint-planning-issue-row';
 import { SprintPlanningViewSettings } from './sprint-planning-view-settings/sprint-planning-view-settings';
@@ -53,6 +58,11 @@ import {
   normalizeSprintPlanningFields,
 } from './sprint-planning-field-config';
 import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dialog';
+import {
+  IssueGroupFeed,
+  IssueListScope,
+} from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
+import { LoadMoreObserver } from '@_shared/ui-widgets/load-more-observer/load-more-observer';
 
 @Component({
   selector: 'vel-team-sprint-planning',
@@ -75,10 +85,19 @@ import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dial
     NewIssueDialog,
     SprintStatusSelection,
     NgIcon,
+    IssueGroupFeed,
+    LoadMoreObserver,
   ],
   templateUrl: './team-sprint-planning.html',
   styleUrl: './team-sprint-planning.css',
-  providers: [provideIcons({ lucidePlus, lucideSearch, lucideChevronDown })],
+  providers: [
+    provideIcons({
+      lucidePlus,
+      lucideSearch,
+      lucideChevronDown,
+      lucideChevronRight,
+    }),
+  ],
   host: { class: 'flex h-full flex-col' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -106,7 +125,7 @@ export class TeamSprintPlanning {
   protected readonly teamId = computed(() => this.routeParams().teamId);
 
   readonly search = signal('');
-  protected readonly colorMapping = colorMapping;
+  readonly debouncedSearch = debounced(this.search, 300);
 
   readonly panelLayout = storage('velocity:sprint-planning-panel-layout', [
     57, 43,
@@ -117,14 +136,10 @@ export class TeamSprintPlanning {
     { mergeResolver: (stored) => normalizeSprintPlanningFields(stored) },
   );
 
-  readonly issueQuery = injectQuery(() => ({
-    ...this.issueQueryService.getTeamIssues(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  readonly feedScope = computed<IssueListScope>(() => ({
+    kind: 'team',
+    teamId: this.teamId() ?? '',
   }));
-  readonly issues = this.issueQuery.data;
 
   readonly sprintQuery = injectQuery(() => ({
     ...this.sprintQueryService.getTeamSprints(
@@ -170,9 +185,10 @@ export class TeamSprintPlanning {
 
   readonly isPending = computed(
     () =>
-      this.issueQuery.isPending() ||
       this.sprintQuery.isPending() ||
-      this.sprintStatusQuery.isPending(),
+      this.sprintStatusQuery.isPending() ||
+      this.statusQuery.isPending() ||
+      this.backlogSummaryQuery.isPending(),
   );
 
   // The sprint the user has manually picked via the sprint switcher, if any
@@ -243,37 +259,120 @@ export class TeamSprintPlanning {
     return plannable[0] ?? null;
   });
 
-  private readonly filteredIssues = computed(() => {
-    const issues = this.issues() ?? [];
-    const term = this.search().trim().toLowerCase();
-    if (term === '') return issues;
+  // Backlog is scoped by a fixed `sprint=none` filter and grouped by status
+  // via the summary endpoint — same server-summary-driven pattern as
+  // issue-group.ts, since the backlog can hold thousands of issues and must
+  // stay fully keyset-paginated (unlike the sprint panel below, which is
+  // bounded by design — a running sprint rarely exceeds its capacity).
+  readonly backlogBaseFilters = computed<IssueFilter[]>(() => [
+    { field: 'sprint', operator: 'is', values: ['none'] },
+  ]);
 
-    return issues.filter(
-      (issue) =>
-        issue.title.toLowerCase().includes(term) ||
-        issue.issueKey.toLowerCase().includes(term),
-    );
-  });
-
-  readonly backlogIssues = computed(() =>
-    this.filteredIssues().filter((issue) => issue.sprintId === null),
+  private readonly backlogSummaryParams = computed<IssueSummaryQueryParams>(
+    () => ({
+      filters: this.backlogBaseFilters(),
+      search: this.debouncedSearch(),
+      groupBy: 'status',
+    }),
   );
 
-  readonly sprintIssues = computed(() => {
-    const active = this.activeSprint();
-    if (!active) return [];
+  readonly backlogSummaryQuery = injectQuery(() => ({
+    ...this.issueQueryService.teamIssuesSummary(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+      this.backlogSummaryParams(),
+    ),
+    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+  }));
 
-    return this.filteredIssues().filter(
-      (issue) => issue.sprintId === active.id,
+  // Only statuses with at least one backlog issue show a lane, matching the
+  // old client-side grouping's behavior (keepEmpty=false).
+  readonly backlogGroupOptions = computed<GroupOption[]>(() => {
+    const counts: Record<string, number> = {};
+    for (const group of this.backlogSummaryQuery.data()?.groups ?? []) {
+      counts[group.groupKey] = group.count;
+    }
+
+    return getGroupOptionsFromCounts(
+      'status',
+      { statuses: this.statuses() ?? [], priorityLevels: [], members: [] },
+      counts,
     );
   });
 
-  readonly backlogGroups = computed<IssueGroupNode[]>(() =>
-    buildIssueGroups(this.backlogIssues(), 'status', 'none', {
-      statuses: this.statuses() ?? [],
-      priorityLevels: [],
-      members: [],
+  backlogListId(status: GroupOption): string {
+    return `backlog-${status.id}`;
+  }
+
+  // A collapsed lane renders no drop list, so keep it out of the sprint list's
+  // connectedTo — CDK would only be resolving an id that no longer exists.
+  readonly backlogListIds = computed(() =>
+    this.backlogGroupOptions()
+      .filter((status) => !this.isCollapsed(status.id))
+      .map((status) => this.backlogListId(status)),
+  );
+
+  // Which backlog lanes are folded away. In-memory only, like the list view's
+  // issue-group — re-entering the page starts fully expanded.
+  private readonly collapsedStatuses = signal<Set<string>>(new Set());
+
+  isCollapsed(statusId: string): boolean {
+    return this.collapsedStatuses().has(statusId);
+  }
+
+  toggleCollapse(statusId: string): void {
+    this.collapsedStatuses.update((current) => {
+      const next = new Set(current);
+
+      if (next.has(statusId)) {
+        next.delete(statusId);
+      } else {
+        next.add(statusId);
+      }
+
+      return next;
+    });
+  }
+
+  readonly backlogCount = computed(() =>
+    this.backlogGroupOptions().reduce(
+      (sum, option) => sum + (option.count ?? 0),
+      0,
+    ),
+  );
+
+  // Sprint panel: bounded by the active sprint's own filter, no grouping.
+  readonly sprintFilters = computed<IssueFilter[]>(() => {
+    const active = this.activeSprint();
+    return active
+      ? [{ field: 'sprint', operator: 'is', values: [active.id] }]
+      : [];
+  });
+
+  private readonly sprintSummaryParams = computed<IssueSummaryQueryParams>(
+    () => ({
+      filters: this.sprintFilters(),
+      search: this.debouncedSearch(),
+      groupBy: 'none',
     }),
+  );
+
+  // Only used for the capacity total (storyPointsSum) and the sprint-panel
+  // count badge — the actual rows come from the sprint IssueGroupFeed below.
+  readonly sprintSummaryQuery = injectQuery(() => ({
+    ...this.issueQueryService.teamIssuesSummary(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+      this.sprintSummaryParams(),
+    ),
+    enabled:
+      this.workspaceId() !== undefined &&
+      this.teamId() !== undefined &&
+      this.activeSprint() !== null,
+  }));
+
+  readonly sprintCount = computed(
+    () => this.sprintSummaryQuery.data()?.total ?? 0,
   );
 
   readonly dateRangeLabel = computed(() => {
@@ -304,11 +403,11 @@ export class TeamSprintPlanning {
     return Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
   });
 
-  readonly capacityUsed = computed(() =>
-    this.sprintIssues().reduce(
-      (sum, issue) => sum + (issue.storyPoints ?? 0),
-      0,
-    ),
+  // Server-computed total across every matching issue, not just the
+  // currently-loaded page — a partial-page sum would understate capacity
+  // once the sprint panel needs more than one page.
+  readonly capacityUsed = computed(
+    () => this.sprintSummaryQuery.data()?.storyPointsSum ?? 0,
   );
 
   readonly capacityPct = computed(() => {
@@ -354,13 +453,6 @@ export class TeamSprintPlanning {
     selectedValue: Sprint | null | undefined,
   ) => itemValue.id === selectedValue?.id;
 
-  dotColorClass(group: IssueGroupNode): string {
-    const status = (this.statuses() ?? []).find(
-      (s) => s.id === group.defaultStatusId,
-    );
-    return this.colorMapping[status?.color ?? 'gray'];
-  }
-
   onDropToBacklog(event: CdkDragDrop<Issue[]>) {
     this.handleDrop(event, null);
   }
@@ -387,19 +479,20 @@ export class TeamSprintPlanning {
     const workspaceId = this.workspaceId();
     if (!workspaceId) return;
 
-    const queryKey = this.issueQueryService.keys.teamIssues(
-      this.teamId() ?? '',
-    );
-    const previous = this.queryClient.getQueryData<Issue[]>(queryKey);
-
-    this.queryClient.setQueryData<Issue[]>(queryKey, (issues) =>
-      issues?.map((i) => (i.id === issue.id ? { ...i, sprintId } : i)),
+    // Optimistically reflect the move in the single-issue cache (read by the
+    // issue detail page); the backlog/sprint feeds and summaries — now many
+    // paginated cache entries, not one flat array — resync via the broad
+    // invalidate below rather than an in-place patch.
+    const issueKey = this.issueQueryService.keys.issue(issue.id);
+    const previous = this.queryClient.getQueryData<Issue>(issueKey);
+    this.queryClient.setQueryData<Issue>(issueKey, (current) =>
+      current ? { ...current, sprintId } : current,
     );
 
     try {
       await this.issueRepo.updateIssue(workspaceId, issue.id, { sprintId });
     } catch {
-      if (previous) this.queryClient.setQueryData(queryKey, previous);
+      if (previous) this.queryClient.setQueryData(issueKey, previous);
     } finally {
       void this.queryClient.invalidateQueries({ queryKey: ['issue'] });
     }

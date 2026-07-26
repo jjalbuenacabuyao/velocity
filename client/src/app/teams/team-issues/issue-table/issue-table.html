@@ -1,40 +1,39 @@
-<div
-  hlmTableContainer
-  class="h-full px-4"
->
-  <table
-    hlmTable
-    cdkDropListGroup
-    class="w-max min-w-full table-fixed"
+@if (isPending()) {
+  <div
+    hlmTableContainer
+    class="h-full px-4"
   >
-    <colgroup>
-      @for (column of visibleColumns(); track column.id) {
-        <col [style.width.px]="column.width" />
-      }
-    </colgroup>
-
-    <thead hlmTableHeader>
-      <tr hlmTableRow>
+    <table
+      hlmTable
+      class="w-max min-w-full table-fixed"
+    >
+      <colgroup>
         @for (column of visibleColumns(); track column.id) {
-          <th
-            hlmTableHead
-            class="relative"
-          >
-            <span class="truncate">{{ columnLabel(column.id) }}</span>
-            <span
-              velColumnResize
-              class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
-              [width]="column.width"
-              [minWidth]="columnMinWidth(column.id)"
-              (resized)="resizeColumn(column.id, $event)"
-              (resizeEnd)="persistColumn(column.id, $event)"
-            ></span>
-          </th>
+          <col [style.width.px]="column.width" />
         }
-      </tr>
-    </thead>
+      </colgroup>
 
-    @if (isPending()) {
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          @for (column of visibleColumns(); track column.id) {
+            <th
+              hlmTableHead
+              class="relative"
+            >
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+              <span
+                velColumnResize
+                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
+                [width]="column.width"
+                [minWidth]="columnMinWidth(column.id)"
+                (resized)="resizeColumn(column.id, $event)"
+                (resizeEnd)="persistColumn(column.id, $event)"
+              ></span>
+            </th>
+          }
+        </tr>
+      </thead>
+
       <tbody hlmTableBody>
         @for (row of skeletonRows; track row) {
           <tr
@@ -49,10 +48,343 @@
           </tr>
         }
       </tbody>
-    } @else if (isEmpty()) {
-      <tbody hlmTableBody>
+    </table>
+  </div>
+} @else if (
+  settings().grouping !== 'none' &&
+  settings().subGrouping !== 'none' &&
+  settings().subGrouping !== settings().grouping
+) {
+  <!-- Sub-grouping re-buckets an already-loaded page client-side (bounded,
+       usually small) — kept on the original real <table> rendering rather
+       than virtualized, see the design note in the plan on client-side
+       sub-grouping staying permanently un-virtualized. -->
+  <div
+    hlmTableContainer
+    class="h-full px-4"
+  >
+    <table
+      hlmTable
+      cdkDropListGroup
+      class="w-max min-w-full table-fixed"
+    >
+      <colgroup>
+        @for (column of visibleColumns(); track column.id) {
+          <col [style.width.px]="column.width" />
+        }
+      </colgroup>
+
+      <thead hlmTableHeader>
         <tr hlmTableRow>
-          <td [attr.colspan]="visibleColumns().length">
+          @for (column of visibleColumns(); track column.id) {
+            <th
+              hlmTableHead
+              class="relative"
+            >
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+              <span
+                velColumnResize
+                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
+                [width]="column.width"
+                [minWidth]="columnMinWidth(column.id)"
+                (resized)="resizeColumn(column.id, $event)"
+                (resizeEnd)="persistColumn(column.id, $event)"
+              ></span>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      @for (group of groupOptions(); track group.id) {
+        <tbody hlmTableBody>
+          <tr
+            hlmTableRow
+            class="bg-muted/40"
+          >
+            <td
+              hlmTableCell
+              class="py-1.5"
+              [attr.colspan]="visibleColumns().length"
+            >
+              <button
+                type="button"
+                class="flex w-full items-center gap-2 min-h-6 text-start"
+                (click)="toggleCollapse('g:' + group.id)"
+              >
+                <ng-icon
+                  class="text-muted-foreground transition-transform"
+                  name="lucideChevronRight"
+                  size="1em"
+                  [class.rotate-90]="!isCollapsed('g:' + group.id)"
+                />
+                <span class="font-medium text-sm">{{ group.label }}</span>
+                <span class="text-xs text-muted-foreground">{{
+                  group.count ?? 0
+                }}</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+
+        @if (!isCollapsed('g:' + group.id)) {
+          <!-- Server sub-group counts for this primary group. -->
+          <ng-container
+            #sum="issueGroupSummary"
+            velIssueGroupSummary
+            [summaryKey]="group.id"
+            [groupBy]="settings().subGrouping"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="subScopedFilters(group)"
+            [search]="search()"
+          />
+          @for (opt of subOptionsFor(sum.counts()); track opt.id) {
+            <tbody hlmTableBody>
+              <tr hlmTableRow>
+                <td
+                  hlmTableCell
+                  class="py-1"
+                  [attr.colspan]="visibleColumns().length"
+                >
+                  <button
+                    type="button"
+                    class="flex w-full items-center gap-1.5 text-start"
+                    style="padding-inline-start: 16px"
+                    (click)="toggleCollapse('g:' + group.id + '/' + opt.id)"
+                  >
+                    <ng-icon
+                      class="text-muted-foreground transition-transform"
+                      name="lucideChevronRight"
+                      size="1rem"
+                      [class.rotate-90]="
+                        !isCollapsed('g:' + group.id + '/' + opt.id)
+                      "
+                    />
+                    <span class="font-medium text-xs">{{ opt.label }}</span>
+                    <span class="text-xs text-muted-foreground">{{
+                      opt.count ?? 0
+                    }}</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+            @if (!isCollapsed('g:' + group.id + '/' + opt.id)) {
+              <!-- Each sub-group is its own paginated feed: collapsing it stops
+                   its fetching, and its load-more sits at its own bottom. -->
+              <tbody
+                #subFeed="issueGroupFeed"
+                hlmTableBody
+                velIssueGroupFeed
+                viewMode="table"
+                cdkDropList
+                [feedKey]="group.id + '/' + opt.id"
+                [workspaceId]="workspaceId() ?? ''"
+                [feedScope]="feedScope()"
+                [filters]="subScopedFilters(group)"
+                [search]="search()"
+                [sortField]="settings().sortField"
+                [sortDirection]="settings().sortDirection"
+                [groupField]="subFilterField()!"
+                [groupValue]="opt.id"
+                [cdkDropListData]="subFeed.issues()"
+                [cdkDropListSortingDisabled]="!isManualSort()"
+                (cdkDropListDropped)="
+                  onDrop($event, subFieldUpdatesFor(fieldUpdatesFor(group), opt))
+                "
+              >
+                @if (subFeed.isPending()) {
+                  @for (row of feedSkeletonRows; track row) {
+                    <tr
+                      hlmTableRow
+                      class="h-11"
+                    >
+                      @for (column of visibleColumns(); track column.id) {
+                        <td hlmTableCell>
+                          <hlm-skeleton class="h-4 w-full" />
+                        </td>
+                      }
+                    </tr>
+                  }
+                } @else {
+                  @for (issue of subFeed.issues(); track issue.id) {
+                    <tr
+                      velIssueTableRow
+                      hlmTableRow
+                      cdkDrag
+                      class="h-11"
+                      [cdkDragData]="issue"
+                      [issue]="issue"
+                      [columns]="visibleColumns()"
+                    ></tr>
+                  } @empty {
+                    <tr hlmTableRow>
+                      <td
+                        class="text-muted-foreground pl-3 py-1"
+                        [attr.colspan]="visibleColumns().length"
+                      >
+                        No issues yet.
+                      </td>
+                    </tr>
+                  }
+                }
+              </tbody>
+              @if (subFeed.hasNextPage()) {
+                <tbody hlmTableBody>
+                  <tr hlmTableRow>
+                    <td
+                      velLoadMoreObserver
+                      [attr.colspan]="visibleColumns().length"
+                      (nearEnd)="subFeed.loadMore()"
+                    ></td>
+                  </tr>
+                </tbody>
+              }
+            }
+          }
+        }
+      } @empty {
+        <tbody hlmTableBody>
+          <tr hlmTableRow>
+            <td [attr.colspan]="visibleColumns().length">
+              <vel-empty-state
+                title="No issues yet"
+                description="Create your first issue to get started."
+                [icon]="inboxIcon"
+              >
+                <button
+                  hlmBtn
+                  type="button"
+                  size="sm"
+                  (click)="tableEmptyDialog.open()"
+                >
+                  <ng-icon
+                    hlm
+                    size="sm"
+                    name="lucidePlus"
+                  />
+                  New issue
+                </button>
+              </vel-empty-state>
+            </td>
+          </tr>
+        </tbody>
+      }
+    </table>
+  </div>
+} @else {
+  <!-- Flat, or grouped without sub-grouping: virtualized so DOM node count
+       stays bounded regardless of how many pages have loaded (the fix for
+       the view-switch freeze). CDK's virtual-scroll viewport can't live
+       inside a real <table>/<tbody> (its wrapper elements aren't valid
+       table children — the same class of HTML-parser foster-parenting
+       problem `IssueGroupFeed` was made a directive to avoid), so the body
+       here is div-based (`IssueTableRowCells`) with explicit per-column
+       pixel widths instead of native table layout. Only the header stays a
+       real <table> (keeps the existing column-resize-handle behavior); the
+       outer container's one scrollbar moves both in lockstep since both are
+       given the same `totalColumnsWidth()`. -->
+  <div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
+    <table
+      hlmTable
+      class="w-max min-w-full table-fixed"
+    >
+      <colgroup>
+        @for (column of visibleColumns(); track column.id) {
+          <col [style.width.px]="column.width" />
+        }
+      </colgroup>
+
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          @for (column of visibleColumns(); track column.id) {
+            <th
+              hlmTableHead
+              class="relative"
+            >
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+              <span
+                velColumnResize
+                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
+                [width]="column.width"
+                [minWidth]="columnMinWidth(column.id)"
+                (resized)="resizeColumn(column.id, $event)"
+                (resizeEnd)="persistColumn(column.id, $event)"
+              ></span>
+            </th>
+          }
+        </tr>
+      </thead>
+    </table>
+
+    <div
+      cdkDropListGroup
+      [class]="
+        settings().grouping === 'none'
+          ? 'min-h-0 flex-1'
+          : 'flex min-h-0 flex-1 flex-col'
+      "
+      [style.width.px]="totalColumnsWidth()"
+    >
+      @if (settings().grouping === 'none') {
+        <div
+          #feed="issueGroupFeed"
+          class="contents"
+          velIssueGroupFeed
+          viewMode="table"
+          [workspaceId]="workspaceId() ?? ''"
+          [feedScope]="feedScope()"
+          [filters]="filters()"
+          [search]="search()"
+          [sortField]="settings().sortField"
+          [sortDirection]="settings().sortDirection"
+        >
+          @if (feed.isPending()) {
+            <div class="grid content-start">
+              @for (row of feedSkeletonRows; track row) {
+                <div class="flex h-11 items-center border-b">
+                  @for (column of visibleColumns(); track column.id) {
+                    <div
+                      class="shrink-0 px-2"
+                      [style.width.px]="column.width"
+                    >
+                      <hlm-skeleton class="h-4 w-full" />
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @else if (feed.issues().length > 0) {
+            <div
+              cdkDropList
+              class="h-full"
+              [cdkDropListData]="feed.issues()"
+              [cdkDropListSortingDisabled]="!isManualSort()"
+              (cdkDropListDropped)="onDrop($event, {})"
+            >
+              <cdk-virtual-scroll-viewport
+                itemSize="44"
+                minBufferPx="600"
+                maxBufferPx="1200"
+                velVirtualScrollLoadMore
+                class="h-full"
+                [totalCount]="feed.issues().length"
+                [hasNextPage]="feed.hasNextPage()"
+                (nearEnd)="feed.loadMore()"
+              >
+                <div
+                  *cdkVirtualFor="
+                    let issue of feed.issues();
+                    trackBy: trackIssueId
+                  "
+                  velIssueTableRowCells
+                  cdkDrag
+                  [issue]="issue"
+                  [columns]="visibleColumns()"
+                  [cdkDragData]="issue"
+                ></div>
+              </cdk-virtual-scroll-viewport>
+            </div>
+          } @else {
             <vel-empty-state
               title="No issues yet"
               description="Create your first issue to get started."
@@ -72,83 +404,125 @@
                 New issue
               </button>
             </vel-empty-state>
-          </td>
-        </tr>
-      </tbody>
-    } @else {
-      @for (block of blocks(); track blockTrackKey(block)) {
-        @if (block.kind === 'header') {
-          <tbody hlmTableBody>
-            <tr
-              hlmTableRow
-              [class]="{
-                'bg-muted/40': block.level === 0,
-              }"
-            >
-              <td
-                hlmTableCell
-                [attr.colspan]="visibleColumns().length"
-                [class]="{
-                  'py-1.5': block.level === 0,
-                  'py-1': block.level > 0,
-                }"
-              >
-                <button
-                  type="button"
-                  class="flex w-full items-center text-start"
-                  [class]="{
-                    'gap-2': block.level === 0,
-                    'min-h-6': block.level === 0,
-                    'gap-1.5': block.level > 0,
-                  }"
-                  [style.padding-inline-start.px]="block.level * 16"
-                  (click)="toggleCollapse(block.key)"
-                >
-                  <ng-icon
-                    class="text-muted-foreground transition-transform"
-                    name="lucideChevronRight"
-                    [size]="block.level === 0 ? '1em' : '1rem'"
-                    [class.rotate-90]="!isCollapsed(block.key)"
-                  />
-                  <span
-                    class="font-medium"
-                    [class]="{
-                      'text-sm': block.level === 0,
-                      'text-xs': block.level > 0,
-                    }"
-                    >{{ block.label }}</span
-                  >
-                  <span class="text-xs text-muted-foreground">{{
-                    block.count
-                  }}</span>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        } @else {
-          <tbody
-            hlmTableBody
-            cdkDropList
-            [cdkDropListData]="block.issues"
-            [cdkDropListSortingDisabled]="!isManualSort()"
-            (cdkDropListDropped)="onDrop($event, block.fieldUpdates)"
+          }
+        </div>
+      } @else {
+        @for (group of groupOptions(); track group.id) {
+          <div
+            class="flex min-h-6 w-full shrink-0 items-center bg-muted/40 py-1.5"
+            [style.width.px]="totalColumnsWidth()"
           >
-            @for (issue of block.issues; track issue.id) {
-              <tr
-                velIssueTableRow
-                hlmTableRow
-                cdkDrag
-                class="h-11"
-                [cdkDragData]="issue"
-                [issue]="issue"
-                [columns]="visibleColumns()"
-              ></tr>
-            }
-          </tbody>
+            <button
+              type="button"
+              class="flex w-full items-center gap-2 px-2 text-start"
+              (click)="toggleCollapse('g:' + group.id)"
+            >
+              <ng-icon
+                class="text-muted-foreground transition-transform"
+                name="lucideChevronRight"
+                size="1em"
+                [class.rotate-90]="!isCollapsed('g:' + group.id)"
+              />
+              <span class="font-medium text-sm">{{ group.label }}</span>
+              <span class="text-xs text-muted-foreground">{{
+                group.count ?? 0
+              }}</span>
+            </button>
+          </div>
+
+          @if (!isCollapsed('g:' + group.id)) {
+            <div
+              #feed="issueGroupFeed"
+              class="contents"
+              velIssueGroupFeed
+              viewMode="table"
+              [workspaceId]="workspaceId() ?? ''"
+              [feedScope]="feedScope()"
+              [filters]="filters()"
+              [search]="search()"
+              [sortField]="settings().sortField"
+              [sortDirection]="settings().sortDirection"
+              [groupField]="groupFilterField()!"
+              [groupValue]="group.id"
+              [subGrouping]="settings().subGrouping"
+            >
+              @if (feed.isPending()) {
+                <div class="grid shrink-0 content-start">
+                  @for (row of feedSkeletonRows; track row) {
+                    <div class="flex h-11 items-center border-b">
+                      @for (column of visibleColumns(); track column.id) {
+                        <div
+                          class="shrink-0 px-2"
+                          [style.width.px]="column.width"
+                        >
+                          <hlm-skeleton class="h-4 w-full" />
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else if (feed.issues().length > 0) {
+                <div
+                  cdkDropList
+                  class="min-h-0 flex-1"
+                  [cdkDropListData]="feed.issues()"
+                  [cdkDropListSortingDisabled]="!isManualSort()"
+                  (cdkDropListDropped)="onDrop($event, fieldUpdatesFor(group))"
+                >
+                  <cdk-virtual-scroll-viewport
+                    itemSize="44"
+                    minBufferPx="600"
+                    maxBufferPx="1200"
+                    velVirtualScrollLoadMore
+                    class="h-full"
+                    [totalCount]="feed.issues().length"
+                    [hasNextPage]="feed.hasNextPage()"
+                    (nearEnd)="feed.loadMore()"
+                  >
+                    <div
+                      *cdkVirtualFor="
+                        let issue of feed.issues();
+                        trackBy: trackIssueId
+                      "
+                      velIssueTableRowCells
+                      cdkDrag
+                      [issue]="issue"
+                      [columns]="visibleColumns()"
+                      [cdkDragData]="issue"
+                    ></div>
+                  </cdk-virtual-scroll-viewport>
+                </div>
+              } @else {
+                <p class="text-muted-foreground py-1 pl-3 text-sm">
+                  No issues yet.
+                </p>
+              }
+            </div>
+          }
+        } @empty {
+          <vel-empty-state
+            title="No issues yet"
+            description="Create your first issue to get started."
+            [icon]="inboxIcon"
+          >
+            <button
+              hlmBtn
+              type="button"
+              size="sm"
+              (click)="tableEmptyDialog.open()"
+            >
+              <ng-icon
+                hlm
+                size="sm"
+                name="lucidePlus"
+              />
+              New issue
+            </button>
+          </vel-empty-state>
         }
       }
-    }
-  </table>
-</div>
+    </div>
+  </div>
+}
 
 <vel-new-issue-dialog #tableEmptyDialog />

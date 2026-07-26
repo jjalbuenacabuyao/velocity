@@ -31,6 +31,22 @@
         Month
       </button>
     </hlm-toggle-group>
+
+    @if (hasReachedAutoDrainCap()) {
+      <div class="ml-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <span>Showing first 1,000 matching issues.</span>
+        <button
+          hlmBtn
+          variant="link"
+          size="sm"
+          type="button"
+          class="h-auto p-0 text-xs"
+          (click)="loadMoreGanttIssues()"
+        >
+          Load more
+        </button>
+      </div>
+    }
   </div>
 
   @if (isPending()) {
@@ -45,7 +61,11 @@
       [icon]="ganttIcon"
     />
   } @else {
-    <div class="gantt-scroll min-h-0 flex-1 overflow-auto">
+    <div
+      #ganttScroll
+      class="gantt-scroll min-h-0 flex-1 overflow-auto"
+      (scroll)="onGanttScroll($event)"
+    >
       <div class="flex min-h-full min-w-full w-max">
         <section
           class="gantt-left sticky left-0 z-40 shrink-0 border-r bg-background"
@@ -56,61 +76,68 @@
           >
             Issue
           </header>
-          @for (displayRow of layout().displayRows; track displayRow.key) {
-            @if (displayRow.kind === 'group') {
-              <div
-                class="flex items-center gap-2 border-b pr-3 text-sm"
-                [class]="
-                  displayRow.depth === 0
-                    ? 'bg-muted/70 pl-3 font-semibold'
-                    : 'bg-muted/35 pl-6 font-medium'
-                "
-                [style.height.px]="rowHeight"
-              >
-                <vel-gantt-group-decoration
-                  [decoration]="displayRow.decoration"
-                />
-                <span class="min-w-0 truncate">{{ displayRow.label }}</span>
-                <span class="shrink-0 text-xs text-muted-foreground">{{
-                  displayRow.count
-                }}</span>
-              </div>
-            } @else {
-              <a
-                class="flex items-center gap-2 border-b pr-3 text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                [class]="
-                  displayRow.depth === 2
-                    ? 'pl-9'
-                    : displayRow.depth === 1
-                      ? 'pl-6'
-                      : 'pl-3'
-                "
-                [style.height.px]="rowHeight"
-                [routerLink]="[
-                  '/workspaces',
-                  displayRow.issue.workspaceId,
-                  'teams',
-                  displayRow.issue.teamId,
-                  'issues',
-                  displayRow.issue.id,
-                ]"
-                [title]="
-                  displayRow.issue.issueKey + ' — ' + displayRow.issue.title
-                "
-              >
-                <span
-                  class="size-2 shrink-0 rounded-full"
-                  [class]="issueColorClass(displayRow.issue)"
-                ></span>
-                <span class="shrink-0 text-xs text-muted-foreground">{{
-                  displayRow.issue.issueKey
-                }}</span>
-                <span class="min-w-0 truncate">{{
-                  displayRow.issue.title
-                }}</span>
-              </a>
+          <div
+            class="relative"
+            [style.height.px]="layout().bodyHeight"
+          >
+            @for (entry of visibleDisplayRows(); track entry.row.key) {
+              @if (entry.row.kind === 'group') {
+                <div
+                  class="absolute inset-x-0 flex items-center gap-2 border-b pr-3 text-sm"
+                  [class]="
+                    entry.row.depth === 0
+                      ? 'bg-muted/70 pl-3 font-semibold'
+                      : 'bg-muted/35 pl-6 font-medium'
+                  "
+                  [style.top.px]="entry.index * rowHeight"
+                  [style.height.px]="rowHeight"
+                >
+                  <vel-gantt-group-decoration
+                    [decoration]="entry.row.decoration"
+                  />
+                  <span class="min-w-0 truncate">{{ entry.row.label }}</span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    entry.row.count
+                  }}</span>
+                </div>
+              } @else {
+                <a
+                  class="absolute inset-x-0 flex items-center gap-2 border-b pr-3 text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  [class]="
+                    entry.row.depth === 2
+                      ? 'pl-9'
+                      : entry.row.depth === 1
+                        ? 'pl-6'
+                        : 'pl-3'
+                  "
+                  [style.top.px]="entry.index * rowHeight"
+                  [style.height.px]="rowHeight"
+                  [routerLink]="[
+                    '/workspaces',
+                    entry.row.issue.workspaceId,
+                    'teams',
+                    entry.row.issue.teamId,
+                    'issues',
+                    entry.row.issue.id,
+                  ]"
+                  [title]="
+                    entry.row.issue.issueKey + ' — ' + entry.row.issue.title
+                  "
+                >
+                  <span
+                    class="size-2 shrink-0 rounded-full"
+                    [class]="issueColorClass(entry.row.issue)"
+                  ></span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    entry.row.issue.issueKey
+                  }}</span>
+                  <span class="min-w-0 truncate">{{
+                    entry.row.issue.title
+                  }}</span>
+                </a>
+              }
             }
-          }
+          </div>
           <button
             class="gantt-column-resizer absolute inset-y-0 right-0 z-50 w-2 translate-x-1/2 cursor-col-resize touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             type="button"
@@ -147,19 +174,15 @@
             class="gantt-body relative"
             [style.height.px]="layout().bodyHeight"
           >
-            @for (
-              displayRow of layout().displayRows;
-              track displayRow.key;
-              let rowIndex = $index
-            ) {
-              @if (displayRow.kind === 'group') {
+            @for (entry of visibleDisplayRows(); track entry.row.key) {
+              @if (entry.row.kind === 'group') {
                 <div
                   class="pointer-events-none absolute inset-x-0 border-b"
                   [class]="
-                    displayRow.depth === 0 ? 'bg-muted/70' : 'bg-muted/35'
+                    entry.row.depth === 0 ? 'bg-muted/70' : 'bg-muted/35'
                   "
                   [style.height.px]="rowHeight"
-                  [style.top.px]="rowIndex * rowHeight"
+                  [style.top.px]="entry.index * rowHeight"
                 ></div>
               }
             }
@@ -223,7 +246,7 @@
               }
             </svg>
 
-            @for (row of layout().rows; track row.key) {
+            @for (row of visibleBars(); track row.key) {
               <a
                 class="absolute z-20 h-6 overflow-hidden rounded-sm border shadow-sm outline-none ring-offset-background transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring"
                 [class]="row.remainingColorClass"

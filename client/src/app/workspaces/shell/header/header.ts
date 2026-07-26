@@ -82,9 +82,24 @@ export class Header {
   private findTeamRouteParams(
     route: ActivatedRouteSnapshot,
   ): { workspaceId: string; teamId: string } | undefined {
-    if (route.routeConfig?.path === 'teams/:teamId') {
-      const { workspaceId } = route.parent?.params ?? {};
+    if (route.routeConfig?.path === ':teamId') {
       const { teamId } = route.params;
+
+      // workspaceId lives on the `workspaces/:workspaceId` ancestor, not the
+      // immediate parent (the componentless `teams` container). Angular's
+      // default emptyOnly inheritance doesn't copy it onto this snapshot, so
+      // walk up until an ancestor carries it.
+      let workspaceId: string | undefined;
+      for (
+        let ancestor: ActivatedRouteSnapshot | null = route.parent;
+        ancestor;
+        ancestor = ancestor.parent
+      ) {
+        if (ancestor.params['workspaceId']) {
+          workspaceId = ancestor.params['workspaceId'];
+          break;
+        }
+      }
 
       if (workspaceId && teamId) return { workspaceId, teamId };
     }
@@ -134,7 +149,7 @@ export class Header {
       | string
       | undefined;
 
-    if (route.routeConfig?.path === 'teams/:teamId') {
+    if (route.routeConfig?.path === ':teamId') {
       return this.team()?.teamCode ?? breadcrumb;
     }
 

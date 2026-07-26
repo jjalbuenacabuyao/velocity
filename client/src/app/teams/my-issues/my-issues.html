@@ -57,18 +57,18 @@
   @case ('kanban') {
     <vel-board
       class="min-h-0 flex-1"
-      [issues]="myIssues()"
+      [feedScope]="feedScope"
       [settings]="viewSettings()"
-      [search]="search()"
+      [search]="debouncedSearch()"
       [filters]="filters()"
     />
   }
   @case ('table') {
     <vel-issue-table
       class="min-h-0 flex-1"
-      [issues]="myIssues()"
+      [feedScope]="feedScope"
       [settings]="viewSettings()"
-      [search]="search()"
+      [search]="debouncedSearch()"
       [filters]="filters()"
       (columnsChange)="updateTableColumns($event)"
     />
@@ -76,18 +76,18 @@
   @case ('gantt') {
     <vel-gantt
       class="min-h-0 flex-1"
-      [issues]="myIssues()"
+      [feedScope]="feedScope"
       [settings]="viewSettings()"
-      [search]="search()"
+      [search]="debouncedSearch()"
       [filters]="filters()"
     />
   }
   @default {
     <vel-issue-group
       class="min-h-0 flex-1"
-      [issues]="myIssues()"
+      [feedScope]="feedScope"
       [settings]="viewSettings()"
-      [search]="search()"
+      [search]="debouncedSearch()"
       [filters]="filters()"
     />
   }

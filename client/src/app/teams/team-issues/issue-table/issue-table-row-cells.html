@@ -1,0 +1,98 @@
+@for (column of columns(); track column.id) {
+  <div
+    role="cell"
+    class="box-border shrink-0 overflow-hidden whitespace-nowrap p-2 align-middle"
+    [style.width.px]="column.width"
+  >
+    @switch (column.id) {
+      @case ('key') {
+        <a
+          class="text-xs text-muted-foreground hover:text-foreground"
+          [routerLink]="issueRoute()"
+          >{{ issue().issueKey }}</a
+        >
+      }
+      @case ('title') {
+        <a
+          class="block truncate text-sm font-medium"
+          [routerLink]="issueRoute()"
+          >{{ issue().title }}</a
+        >
+      }
+      @case ('status') {
+        <vel-status-selection
+          [plain]="true"
+          [block]="true"
+          [statusId]="issue().statusId"
+          (valueChange)="update({ key: 'statusId', value: $event })"
+        />
+      }
+      @case ('priority') {
+        <vel-priority-level-selection
+          [plain]="true"
+          [block]="true"
+          [priorityLevelId]="issue().priorityLevelId"
+          (valueChange)="update({ key: 'priorityLevelId', value: $event })"
+        />
+      }
+      @case ('assignee') {
+        <vel-assignee-selection
+          [plain]="true"
+          [block]="true"
+          [assigneeId]="issue().assigneeId"
+          (memberIdChanged)="update({ key: 'assigneeId', value: $event })"
+        />
+      }
+      @case ('tags') {
+        <vel-tag-selection
+          variant="chips"
+          [maxChips]="2"
+          [tagIds]="issue().tagIds"
+          (tagIdsChanged)="update({ key: 'tagIds', value: $event })"
+        />
+      }
+      @case ('sprint') {
+        <vel-sprint-selection
+          [plain]="true"
+          [block]="true"
+          [teamId]="issue().teamId"
+          [sprintId]="issue().sprintId"
+          (sprintIdChanged)="update({ key: 'sprintId', value: $event })"
+        />
+      }
+      @case ('startDate') {
+        <vel-date-selection
+          [label]="'Start'"
+          [iconType]="'calendarPlus'"
+          [plain]="true"
+          [placeholder]="'Set start date'"
+          [tooltipMessage]="'Start date'"
+          [date]="issue().startDate"
+          [maxDate]="issue().dueDate"
+          (dateChanged)="update({ key: 'startDate', value: $event })"
+        />
+      }
+      @case ('dueDate') {
+        <vel-date-selection
+          [label]="'Due'"
+          [iconType]="'calendarX'"
+          [plain]="true"
+          [placeholder]="'Set due date'"
+          [tooltipMessage]="'Due date'"
+          [date]="issue().dueDate"
+          [minDate]="issue().startDate"
+          (dateChanged)="update({ key: 'dueDate', value: $event })"
+        />
+      }
+      @case ('project') {
+        <vel-project-selection
+          [plain]="true"
+          [block]="true"
+          [teamId]="issue().teamId"
+          [projectId]="issue().projectId"
+          (projectIdChanged)="update({ key: 'projectId', value: $event })"
+        />
+      }
+    }
+  </div>
+}

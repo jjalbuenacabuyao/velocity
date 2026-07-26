@@ -1,6 +1,13 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { params, queryParams, title } from '@signality/core';
+import { debounced, params, queryParams, title } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
@@ -33,6 +40,7 @@ import {
 import { TeamQuery } from '@core/queries';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import { injectQuery } from '@tanstack/angular-query-experimental';
+import { IssueListScope } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
 
 @Component({
   selector: 'vel-team-issues',
@@ -96,7 +104,13 @@ export class TeamIssues {
     this.pageTitle.set(`${team.teamCode} | Issues`);
   });
 
+  readonly feedScope = computed<IssueListScope>(() => ({
+    kind: 'team',
+    teamId: this.routeParams().teamId,
+  }));
+
   readonly search = signal('');
+  readonly debouncedSearch = debounced(this.search, 300);
   readonly filters = signal<IssueFilter[]>([]);
   readonly activeViewId = signal<string | null>(null);
 
