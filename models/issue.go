@@ -11,13 +11,13 @@ type Issue struct {
 	Title          string     `json:"title"`
 	Description    string     `json:"description"`
 	IssueKey       string     `gorm:"not null;uniqueIndex:idx_issues_workspace_issue_key" json:"issueKey"`
-	StartDate      *time.Time `json:"startDate"`
-	DueDate        *time.Time `json:"dueDate"`
+	StartDate      *time.Time `gorm:"index" json:"startDate"`
+	DueDate        *time.Time `gorm:"index" json:"dueDate"`
 	StoryPoints    *int       `json:"storyPoints"`
 	DonePercentage int        `gorm:"not null;default:0;check:done_percentage >= 0 AND done_percentage <= 100" json:"donePercentage"`
 	Order          string     `json:"order"`
 
-	ParentIssueID *uuid.UUID  `gorm:"type:uuid" json:"parentIssueId"`
+	ParentIssueID *uuid.UUID  `gorm:"type:uuid;index:idx_issues_team_parent,priority:2" json:"parentIssueId"`
 	ParentIssue   *Issue      `gorm:"foreignKey:ParentIssueID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 	SubIssues     []Issue     `gorm:"foreignKey:ParentIssueID" json:"-"`
 	SubIssueIDs   []uuid.UUID `gorm:"-" json:"subIssueIds"`
@@ -25,22 +25,22 @@ type Issue struct {
 	WorkspaceID uuid.UUID `gorm:"type:uuid;uniqueIndex:idx_issues_workspace_issue_key" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	AssigneeID *uuid.UUID `gorm:"type:uuid" json:"assigneeId"`
+	AssigneeID *uuid.UUID `gorm:"type:uuid;index" json:"assigneeId"`
 	Assignee   *User      `gorm:"foreignKey:AssigneeID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"assignee,omitempty"`
 
-	PriorityLevelID *uuid.UUID     `gorm:"type:uuid" json:"priorityLevelId"`
+	PriorityLevelID *uuid.UUID     `gorm:"type:uuid;index" json:"priorityLevelId"`
 	PriorityLevel   *PriorityLevel `gorm:"foreignKey:PriorityLevelID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	ProjectID *uuid.UUID `gorm:"type:uuid" json:"projectId"`
+	ProjectID *uuid.UUID `gorm:"type:uuid;index" json:"projectId"`
 	Project   *Project   `gorm:"foreignKey:ProjectID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	SprintID *uuid.UUID `gorm:"type:uuid" json:"sprintId"`
+	SprintID *uuid.UUID `gorm:"type:uuid;index" json:"sprintId"`
 	Sprint   *Sprint    `gorm:"foreignKey:SprintID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	StatusID uuid.UUID `gorm:"type:uuid" json:"statusId"`
+	StatusID uuid.UUID `gorm:"type:uuid;index" json:"statusId"`
 	Status   Status    `gorm:"foreignKey:StatusID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	TeamID uuid.UUID `gorm:"type:uuid" json:"teamId"`
+	TeamID uuid.UUID `gorm:"type:uuid;index:idx_issues_team_parent,priority:1" json:"teamId"`
 	Team   Team      `gorm:"foreignKey:TeamID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	Tags   []Tag       `gorm:"many2many:issue_tag;" json:"-"`

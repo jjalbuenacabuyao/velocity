@@ -77,18 +77,19 @@ func GetIssuesByTeamID(c *gin.Context) {
 		return
 	}
 
-	i, err := repo.GetIssuesByTeamID(c.Request.Context(), t.ID)
+	visibility, ok := loadIssueVisibility(c, w.ID)
+	if !ok {
+		return
+	}
+	condition, args, _ := visibility.Predicate()
+
+	i, err := repo.GetIssuesByTeamID(c.Request.Context(), t.ID, condition, args)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	visibility, ok := loadIssueVisibility(c, w.ID)
-	if !ok {
-		return
-	}
-
-	c.JSON(http.StatusOK, visibility.Filter(i))
+	c.JSON(http.StatusOK, i)
 }
 
 // loadIssueVisibility resolves the current user's issue-read reach in a
@@ -122,46 +123,21 @@ func GetIssuesByProjectID(c *gin.Context) {
 		return
 	}
 
-	i, err := repo.GetIssuesByProjectID(c.Request.Context(), p.ID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
 	visibility, ok := loadIssueVisibility(c, w.ID)
 	if !ok {
 		return
 	}
+	condition, args, _ := visibility.Predicate()
 
-	c.JSON(http.StatusOK, visibility.Filter(i))
-}
-
-func GetMyIssues(c *gin.Context) {
-	wID, ok := parseWorkspaceQuery(c)
-	if !ok {
-		return
-	}
-
-	currentUser, err := repo.GetCurrentUser(c.Request.Context())
-	if err != nil {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
-		return
-	}
-
-	i, err := repo.GetIssuesByAssigneeAndWorkspaceID(c.Request.Context(), wID, currentUser.ID)
+	i, err := repo.GetIssuesByProjectID(c.Request.Context(), p.ID, condition, args)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	visibility, err := helpers.LoadIssueVisibility(c.Request.Context(), wID, currentUser.ID)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
-	c.JSON(http.StatusOK, visibility.Filter(i))
+	c.JSON(http.StatusOK, i)
 }
+
 
 func GetSubIssues(c *gin.Context) {
 	w, err := helpers.WorkspaceFromContext(c)

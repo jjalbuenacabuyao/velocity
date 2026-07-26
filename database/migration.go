@@ -21,11 +21,29 @@ func runMigration(db *gorm.DB) error {
 		&models.Issue{},
 		&models.Activity{},
 		&models.Comment{},
+		&models.CommentAttachment{},
 		&models.View{},
 		&models.IssueSubscriber{},
 		&models.Notification{},
 	); err != nil {
 		return err
+	}
+
+	return createIssueIndexes(db)
+}
+
+// createIssueIndexes adds the issue-list indexes that GORM struct tags can't
+// express.
+func createIssueIndexes(db *gorm.DB) error {
+	stmts := []string{
+		`CREATE INDEX IF NOT EXISTS idx_issues_order_c ON issues ("order" COLLATE "C")`,
+		`CREATE INDEX IF NOT EXISTS idx_issues_created_at ON issues (created_at)`,
+		`CREATE INDEX IF NOT EXISTS idx_issues_updated_at ON issues (updated_at)`,
+	}
+	for _, stmt := range stmts {
+		if err := db.Exec(stmt).Error; err != nil {
+			return err
+		}
 	}
 
 	return nil

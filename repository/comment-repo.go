@@ -12,11 +12,13 @@ import (
 func GetCommentsByIssueID(ctx context.Context, issueID uuid.UUID) ([]models.Comment, error) {
 	comments, err := gorm.G[models.Comment](database.DB).
 		Preload("CreatedBy", nil).
+		Preload("Attachments", oldestFirst).
 		Preload("Replies", func(db gorm.PreloadBuilder) error {
 			db.Order("created_at asc")
 			return nil
 		}).
 		Preload("Replies.CreatedBy", nil).
+		Preload("Replies.Attachments", oldestFirst).
 		Where("issue_id = ? AND parent_comment_id IS NULL", issueID).
 		Order("created_at desc").
 		Find(ctx)
@@ -25,12 +27,33 @@ func GetCommentsByIssueID(ctx context.Context, issueID uuid.UUID) ([]models.Comm
 	}
 
 	for i := range comments {
-		if comments[i].Replies == nil {
-			comments[i].Replies = []models.Comment{}
-		}
+		normalizeCommentSlices(&comments[i])
 	}
 
 	return comments, nil
+}
+
+func oldestFirst(db gorm.PreloadBuilder) error {
+	db.Order("created_at asc")
+	return nil
+}
+
+// normalizeCommentSlices keeps the client contract free of null arrays, replies
+// included.
+func normalizeCommentSlices(comment *models.Comment) {
+	if comment.Attachments == nil {
+		comment.Attachments = []models.CommentAttachment{}
+	}
+
+	if comment.Replies == nil {
+		comment.Replies = []models.Comment{}
+	}
+
+	for i := range comment.Replies {
+		if comment.Replies[i].Attachments == nil {
+			comment.Replies[i].Attachments = []models.CommentAttachment{}
+		}
+	}
 }
 
 func GetCommentByID(ctx context.Context, id uuid.UUID) (models.Comment, error) {
@@ -74,9 +97,21 @@ func UpdateCommentContent(ctx context.Context, commentID uuid.UUID, content stri
 func DeleteComment(ctx context.Context, comment models.Comment) error {
 	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if comment.ParentCommentID == nil {
+			replyIDs := tx.Model(&models.Comment{}).
+				Select("id").
+				Where("parent_comment_id = ?", comment.ID)
+
+			if err := tx.Where("comment_id IN (?)", replyIDs).Delete(&models.CommentAttachment{}).Error; err != nil {
+				return err
+			}
+
 			if err := tx.Where("parent_comment_id = ?", comment.ID).Delete(&models.Comment{}).Error; err != nil {
 				return err
 			}
+		}
+
+		if err := tx.Where("comment_id = ?", comment.ID).Delete(&models.CommentAttachment{}).Error; err != nil {
+			return err
 		}
 
 		result := tx.Delete(&comment)
@@ -95,15 +130,14 @@ func DeleteComment(ctx context.Context, comment models.Comment) error {
 func getCommentByIDWithAuthor(ctx context.Context, id uuid.UUID) (models.Comment, error) {
 	c, err := gorm.G[models.Comment](database.DB).
 		Preload("CreatedBy", nil).
+		Preload("Attachments", oldestFirst).
 		Where("id = ?", id).
 		First(ctx)
 	if err != nil {
 		return models.Comment{}, err
 	}
 
-	if c.Replies == nil {
-		c.Replies = []models.Comment{}
-	}
+	normalizeCommentSlices(&c)
 
 	return c, nil
 }

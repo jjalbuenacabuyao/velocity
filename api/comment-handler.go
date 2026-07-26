@@ -3,6 +3,7 @@ package api
 import (
 	"errors"
 	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -80,10 +81,60 @@ func requireIssueView(c *gin.Context, workspaceID uuid.UUID, issue models.Issue)
 	return true
 }
 
+// splitAttachmentInputs separates an edit's attachment set into the ids that
+// stay and the freshly uploaded entries, refusing ids that were never on this
+// comment.
+func splitAttachmentInputs(
+	inputs []helpers.AttachmentInput,
+	existingIDs []uuid.UUID,
+) ([]uuid.UUID, []helpers.AttachmentInput, error) {
+	existing := make(map[uuid.UUID]struct{}, len(existingIDs))
+	for _, id := range existingIDs {
+		existing[id] = struct{}{}
+	}
+
+	kept := make([]uuid.UUID, 0, len(inputs))
+	added := make([]helpers.AttachmentInput, 0, len(inputs))
+
+	for _, input := range inputs {
+		if input.ID == nil {
+			added = append(added, input)
+			continue
+		}
+
+		id, err := uuid.Parse(*input.ID)
+		if err != nil {
+			return nil, nil, helpers.ErrInvalidAttachment
+		}
+
+		if _, ok := existing[id]; !ok {
+			return nil, nil, helpers.ErrInvalidAttachment
+		}
+
+		kept = append(kept, id)
+	}
+
+	return kept, added, nil
+}
+
+// supabaseUserID is the auth uid the attachment object paths are namespaced by.
+// It is unset only for users provisioned outside Supabase, who therefore cannot
+// have uploaded anything.
+func supabaseUserID(user models.User) string {
+	if user.SupabaseUserID == nil {
+		return ""
+	}
+
+	return *user.SupabaseUserID
+}
+
 func CreateComment(c *gin.Context) {
+	// Content is optional: a comment carrying only files is legitimate. The
+	// "at least one of the two" rule is enforced below.
 	type CreateCommentRequest struct {
-		Content         string  `json:"content" binding:"required"`
-		ParentCommentID *string `json:"parentCommentId"`
+		Content         string                    `json:"content"`
+		ParentCommentID *string                   `json:"parentCommentId"`
+		Attachments     []helpers.AttachmentInput `json:"attachments"`
 	}
 
 	issueID, err := uuid.Parse(c.Param("issueId"))
@@ -124,10 +175,25 @@ func CreateComment(c *gin.Context) {
 		return
 	}
 
+	if strings.TrimSpace(req.Content) == "" && len(req.Attachments) == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusUnauthorized, gin.H{"error": "Unauthorized"})
 		return
+	}
+
+	attachments, err := helpers.ValidateAttachmentInputs(req.Attachments, supabaseUserID(currentUser), issue.ID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	for i := range attachments {
+		attachments[i].CreatedByID = currentUser.ID
 	}
 
 	var parentCommentID *uuid.UUID
@@ -155,6 +221,7 @@ func CreateComment(c *gin.Context) {
 		Content:         utils.Sanitize(req.Content),
 		IssueID:         issue.ID,
 		ParentCommentID: parentCommentID,
+		Attachments:     attachments,
 	}
 	commentModel.CreatedByID = currentUser.ID
 
@@ -172,8 +239,11 @@ func CreateComment(c *gin.Context) {
 }
 
 func UpdateComment(c *gin.Context) {
+	// A nil Attachments leaves the current set alone; a present one replaces it,
+	// keeping the entries that carry an id and inserting the rest.
 	type UpdateCommentRequest struct {
-		Content string `json:"content" binding:"required"`
+		Content     string                     `json:"content"`
+		Attachments *[]helpers.AttachmentInput `json:"attachments"`
 	}
 
 	issueID, err := uuid.Parse(c.Param("issueId"))
@@ -230,6 +300,50 @@ func UpdateComment(c *gin.Context) {
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 		return
+	}
+
+	existingAttachmentIDs, err := repo.GetCommentAttachmentIDs(c.Request.Context(), comment.ID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+		return
+	}
+
+	remainingAttachments := len(existingAttachmentIDs)
+	if req.Attachments != nil {
+		remainingAttachments = len(*req.Attachments)
+	}
+
+	if strings.TrimSpace(req.Content) == "" && remainingAttachments == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+		return
+	}
+
+	if req.Attachments != nil {
+		keptIDs, added, err := splitAttachmentInputs(*req.Attachments, existingAttachmentIDs)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		validated, err := helpers.ValidateAttachmentInputs(added, supabaseUserID(currentUser), issue.ID)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		if len(keptIDs)+len(validated) > helpers.MaxAttachmentsPerComment {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
+			return
+		}
+
+		for i := range validated {
+			validated[i].CreatedByID = currentUser.ID
+		}
+
+		if err := repo.ReplaceCommentAttachments(c.Request.Context(), comment.ID, keptIDs, validated); err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+			return
+		}
 	}
 
 	updatedComment, err := repo.UpdateCommentContent(c.Request.Context(), comment.ID, utils.Sanitize(req.Content))

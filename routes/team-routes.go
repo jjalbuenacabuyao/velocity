@@ -20,6 +20,8 @@ func registerTeamRoutes(workspace *gin.RouterGroup) {
 	team.DELETE("", middleware.WorkspaceAdmin(), api.DeleteTeam)
 
 	team.GET("/issues", api.GetIssuesByTeamID)
+	team.GET("/issues/list", api.GetTeamIssuesList)
+	team.GET("/issues/summary", api.GetTeamIssuesSummary)
 	team.GET("/projects", api.GetProjectsByTeamID)
 	team.GET("/projects/progress", api.GetProjectsWithDoneAndIssueCountByTeamID)
 

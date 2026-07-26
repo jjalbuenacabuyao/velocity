@@ -80,14 +80,18 @@ func GetIssuesByIDs(ctx context.Context, ids uuid.UUIDs) ([]models.Issue, error)
 	return i, nil
 }
 
-func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, error) {
-	i, err := gorm.G[models.Issue](database.DB).
+func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID, visibility string, visibilityArgs []any) ([]models.Issue, error) {
+	q := gorm.G[models.Issue](database.DB).
 		Preload("Tags", nil).
 		Preload("SubIssues", nil).
 		Preload("BlockedByIssues", nil).
 		Preload("BlockingIssues", nil).
-		Where("team_id = ? AND parent_issue_id IS NULL", teamID).
-		Find(ctx)
+		Where("team_id = ? AND parent_issue_id IS NULL", teamID)
+	if visibility != "" {
+		q = q.Where(visibility, visibilityArgs...)
+	}
+
+	i, err := q.Find(ctx)
 	if err != nil {
 		return []models.Issue{}, err
 	}
@@ -101,12 +105,16 @@ func GetIssuesByTeamID(ctx context.Context, teamID uuid.UUID) ([]models.Issue, e
 	return i, nil
 }
 
-func GetIssuesByProjectID(ctx context.Context, projectID uuid.UUID) ([]models.Issue, error) {
-	i, err := gorm.G[models.Issue](database.DB).
+func GetIssuesByProjectID(ctx context.Context, projectID uuid.UUID, visibility string, visibilityArgs []any) ([]models.Issue, error) {
+	q := gorm.G[models.Issue](database.DB).
 		Preload("Tags", nil).
 		Preload("SubIssues", nil).
-		Where("project_id = ? AND parent_issue_id IS NULL", projectID).
-		Find(ctx)
+		Where("project_id = ? AND parent_issue_id IS NULL", projectID)
+	if visibility != "" {
+		q = q.Where(visibility, visibilityArgs...)
+	}
+
+	i, err := q.Find(ctx)
 	if err != nil {
 		return []models.Issue{}, err
 	}
@@ -114,27 +122,6 @@ func GetIssuesByProjectID(ctx context.Context, projectID uuid.UUID) ([]models.Is
 	for index := range i {
 		setIssueTagIDs(&i[index])
 		setIssueSubIssueIDs(&i[index])
-	}
-	return i, nil
-}
-
-func GetIssuesByAssigneeAndWorkspaceID(ctx context.Context, workspaceID uuid.UUID, userID uuid.UUID) ([]models.Issue, error) {
-	i, err := gorm.G[models.Issue](database.DB).
-		Preload("Tags", nil).
-		Preload("SubIssues", nil).
-		Preload("BlockedByIssues", nil).
-		Preload("BlockingIssues", nil).
-		Where("assignee_id = ? AND workspace_id = ? AND parent_issue_id IS NULL", userID, workspaceID).
-		Find(ctx)
-	if err != nil {
-		return []models.Issue{}, err
-	}
-
-	for index := range i {
-		setIssueTagIDs(&i[index])
-		setIssueSubIssueIDs(&i[index])
-		setIssueBlockedByIDs(&i[index])
-		setIssueBlockingIDs(&i[index])
 	}
 	return i, nil
 }

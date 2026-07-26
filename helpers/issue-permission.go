@@ -3,6 +3,7 @@ package helpers
 import (
 	"context"
 	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/models"
@@ -120,4 +121,38 @@ func (v IssueVisibility) Filter(issues []models.Issue) []models.Issue {
 	}
 
 	return visible
+}
+
+// Predicate builds the SQL equivalent of CanSee/Filter so visibility can be
+// enforced inside the query (before LIMIT) rather than in memory afterward.
+func (v IssueVisibility) Predicate() (condition string, args []any, ok bool) {
+	if v.IsAdmin {
+		return "", nil, false
+	}
+
+	var fullTeams, reporterTeams []uuid.UUID
+	for teamID, role := range v.TeamRoles {
+		switch role {
+		case models.TeamRoleLead, models.TeamRoleMember:
+			fullTeams = append(fullTeams, teamID)
+		case models.TeamRoleReporter:
+			reporterTeams = append(reporterTeams, teamID)
+		}
+	}
+
+	var clauses []string
+	if len(fullTeams) > 0 {
+		clauses = append(clauses, "issues.team_id IN ?")
+		args = append(args, fullTeams)
+	}
+	if len(reporterTeams) > 0 {
+		clauses = append(clauses, "(issues.team_id IN ? AND issues.created_by_id = ?)")
+		args = append(args, reporterTeams, v.UserID)
+	}
+
+	if len(clauses) == 0 {
+		return "1 = 0", nil, true
+	}
+
+	return "(" + strings.Join(clauses, " OR ") + ")", args, true
 }

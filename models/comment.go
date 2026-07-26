@@ -13,5 +13,7 @@ type Comment struct {
 	ParentComment   *Comment   `gorm:"foreignKey:ParentCommentID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:CASCADE;" json:"-"`
 	Replies         []Comment  `gorm:"foreignKey:ParentCommentID" json:"replies"`
 
+	Attachments []CommentAttachment `gorm:"foreignKey:CommentID" json:"attachments"`
+
 	CreatedBy User `gorm:"foreignKey:CreatedByID" json:"createdBy"`
 }

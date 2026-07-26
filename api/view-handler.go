@@ -88,7 +88,7 @@ func UpdateView(c *gin.Context) {
 		return
 	}
 
-	v, currentUser, ok := validateViewAccess(c)
+	v, _, ok := validateViewAccess(c)
 	if !ok {
 		return
 	}
@@ -117,11 +117,6 @@ func UpdateView(c *gin.Context) {
 		isPrivate, err := parseRequiredBoolJSON(raw)
 		if err != nil {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
-			return
-		}
-
-		if v.CreatedByID != currentUser.ID {
-			c.JSON(http.StatusForbidden, gin.H{"error": "Only the creator can change view visibility"})
 			return
 		}
 
@@ -211,6 +206,14 @@ func validateViewAccess(c *gin.Context) (models.View, models.User, bool) {
 
 	if v.IsPrivate && v.CreatedByID != currentUser.ID {
 		c.JSON(http.StatusNotFound, gin.H{"error": "View not found"})
+		return models.View{}, models.User{}, false
+	}
+
+	// Only the creator may modify or delete a view. The private-view check above
+	// already 404s non-creators of private views, so this 403 only surfaces for
+	// public (shared) views owned by someone else.
+	if v.CreatedByID != currentUser.ID {
+		c.JSON(http.StatusForbidden, gin.H{"error": "Only the creator can modify this view"})
 		return models.View{}, models.User{}, false
 	}
 
