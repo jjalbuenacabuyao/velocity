@@ -1,8 +1,8 @@
 <div
-  class="flex min-w-0 max-w-full items-center gap-4 rounded-md px-2 py-0.5 hover:bg-foreground/5"
+  class="flex h-7 min-w-0 max-w-full items-center gap-4 rounded-md px-2 hover:bg-foreground/5"
 >
   <div class="flex min-w-0 flex-1 items-center gap-1.5">
-    @if (isVisible('priority')) {
+    @if (visible().priority) {
       <vel-priority-level-selection
         [iconOnly]="true"
         [priorityLevelId]="issue().priorityLevelId"
@@ -14,7 +14,7 @@
         "
       />
     }
-    @if (isVisible('status')) {
+    @if (visible().status) {
       <vel-status-selection
         [iconOnly]="true"
         [statusId]="issue().statusId"
@@ -26,14 +26,14 @@
         "
       />
     }
-    @if (isVisible('issueKey')) {
+    @if (visible().issueKey) {
       <a
         class="shrink-0 text-muted-foreground"
         [routerLink]="['issues', issue().id]"
         >{{ issue().issueKey }}</a
       >
     }
-    @if (isVisible('title')) {
+    @if (visible().title) {
       <h4 class="min-w-0 flex-1">
         <a
           class="block w-full truncate"
@@ -44,7 +44,19 @@
     }
   </div>
   <div class="flex shrink-0 items-center gap-0.5">
-    @if (isVisible('assignee')) {
+    @if (visible().storyPoints) {
+      <vel-story-points-selection
+        [iconOnly]="true"
+        [storyPoints]="issue().storyPoints"
+        (storyPointsChanged)="
+          update({
+            key: 'storyPoints',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (visible().assignee) {
       <vel-assignee-selection
         [iconOnly]="true"
         [assigneeId]="issue().assigneeId"
@@ -56,7 +68,7 @@
         "
       />
     }
-    @if (isVisible('tags')) {
+    @if (visible().tags) {
       <vel-tag-selection
         variant="icon"
         [tagIds]="issue().tagIds"

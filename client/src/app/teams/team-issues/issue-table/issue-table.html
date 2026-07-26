@@ -50,23 +50,24 @@
       </tbody>
     </table>
   </div>
-} @else if (
-  settings().grouping !== 'none' &&
-  settings().subGrouping !== 'none' &&
-  settings().subGrouping !== settings().grouping
-) {
-  <!-- Sub-grouping re-buckets an already-loaded page client-side (bounded,
-       usually small) — kept on the original real <table> rendering rather
-       than virtualized, see the design note in the plan on client-side
-       sub-grouping staying permanently un-virtualized. -->
-  <div
-    hlmTableContainer
-    class="h-full px-4"
-  >
+} @else {
+  <!-- Every mode (flat, grouped, sub-grouped) renders through ONE
+       `cdk-virtual-scroll-viewport` over the same flat row model the list view
+       uses, so the table has a single scroller no matter how many groups are
+       open. CDK's viewport can't live inside a real <table> (its wrapper
+       elements aren't valid table children — the same HTML-parser
+       foster-parenting problem `IssueGroupFeed` was made a directive to
+       avoid), so only the header stays a real <table>; the body is div-based
+       (`IssueTableRowCells`) with explicit per-column pixel widths. Header and
+       body share `totalColumnsWidth()`, so the container's one horizontal
+       scrollbar moves both in lockstep. -->
+  <div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
+    <!-- No `min-w-full` here: the body rows are laid out at exactly
+         `totalColumnsWidth()`, so stretching the header to fill a wider
+         container would shift its columns out of line with them. -->
     <table
       hlmTable
-      cdkDropListGroup
-      class="w-max min-w-full table-fixed"
+      class="w-max table-fixed"
     >
       <colgroup>
         @for (column of visibleColumns(); track column.id) {
@@ -94,42 +95,45 @@
           }
         </tr>
       </thead>
+    </table>
 
+    <!-- Headless data directives: one paginated feed per rendered bucket, plus
+         a sub-group summary per expanded primary group. They render nothing —
+         every row is drawn by the viewport below. -->
+    @if (settings().grouping === 'none') {
+      <ng-container
+        velIssueGroupFeed
+        viewMode="table"
+        [workspaceId]="workspaceId() ?? ''"
+        [feedScope]="feedScope()"
+        [filters]="filters()"
+        [search]="search()"
+        [sortField]="settings().sortField"
+        [sortDirection]="settings().sortDirection"
+      />
+    } @else if (!hasSubGrouping()) {
       @for (group of groupOptions(); track group.id) {
-        <tbody hlmTableBody>
-          <tr
-            hlmTableRow
-            class="bg-muted/40"
-          >
-            <td
-              hlmTableCell
-              class="py-1.5"
-              [attr.colspan]="visibleColumns().length"
-            >
-              <button
-                type="button"
-                class="flex w-full items-center gap-2 min-h-6 text-start"
-                (click)="toggleCollapse('g:' + group.id)"
-              >
-                <ng-icon
-                  class="text-muted-foreground transition-transform"
-                  name="lucideChevronRight"
-                  size="1em"
-                  [class.rotate-90]="!isCollapsed('g:' + group.id)"
-                />
-                <span class="font-medium text-sm">{{ group.label }}</span>
-                <span class="text-xs text-muted-foreground">{{
-                  group.count ?? 0
-                }}</span>
-              </button>
-            </td>
-          </tr>
-        </tbody>
-
-        @if (!isCollapsed('g:' + group.id)) {
-          <!-- Server sub-group counts for this primary group. -->
+        <ng-container
+          velIssueGroupFeed
+          viewMode="table"
+          [workspaceId]="workspaceId() ?? ''"
+          [feedScope]="feedScope()"
+          [filters]="filters()"
+          [search]="search()"
+          [sortField]="settings().sortField"
+          [sortDirection]="settings().sortDirection"
+          [groupField]="groupFilterField()!"
+          [groupValue]="group.id"
+          [subGrouping]="settings().subGrouping"
+        />
+      }
+    } @else {
+      <!-- Server-driven sub-groups: per expanded primary group a summary
+           (sub-group counts) + one paginated feed per expanded sub-group. -->
+      @for (group of groupOptions(); track group.id) {
+        @if (!isCollapsed(primaryCollapseKey(group))) {
           <ng-container
-            #sum="issueGroupSummary"
+            #sub="issueGroupSummary"
             velIssueGroupSummary
             [summaryKey]="group.id"
             [groupBy]="settings().subGrouping"
@@ -138,45 +142,11 @@
             [filters]="subScopedFilters(group)"
             [search]="search()"
           />
-          @for (opt of subOptionsFor(sum.counts()); track opt.id) {
-            <tbody hlmTableBody>
-              <tr hlmTableRow>
-                <td
-                  hlmTableCell
-                  class="py-1"
-                  [attr.colspan]="visibleColumns().length"
-                >
-                  <button
-                    type="button"
-                    class="flex w-full items-center gap-1.5 text-start"
-                    style="padding-inline-start: 16px"
-                    (click)="toggleCollapse('g:' + group.id + '/' + opt.id)"
-                  >
-                    <ng-icon
-                      class="text-muted-foreground transition-transform"
-                      name="lucideChevronRight"
-                      size="1rem"
-                      [class.rotate-90]="
-                        !isCollapsed('g:' + group.id + '/' + opt.id)
-                      "
-                    />
-                    <span class="font-medium text-xs">{{ opt.label }}</span>
-                    <span class="text-xs text-muted-foreground">{{
-                      opt.count ?? 0
-                    }}</span>
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-            @if (!isCollapsed('g:' + group.id + '/' + opt.id)) {
-              <!-- Each sub-group is its own paginated feed: collapsing it stops
-                   its fetching, and its load-more sits at its own bottom. -->
-              <tbody
-                #subFeed="issueGroupFeed"
-                hlmTableBody
+          @for (opt of subOptionsFor(sub.counts()); track opt.id) {
+            @if (!isCollapsed(subCollapseKey(group, opt))) {
+              <ng-container
                 velIssueGroupFeed
                 viewMode="table"
-                cdkDropList
                 [feedKey]="group.id + '/' + opt.id"
                 [workspaceId]="workspaceId() ?? ''"
                 [feedScope]="feedScope()"
@@ -186,161 +156,150 @@
                 [sortDirection]="settings().sortDirection"
                 [groupField]="subFilterField()!"
                 [groupValue]="opt.id"
-                [cdkDropListData]="subFeed.issues()"
-                [cdkDropListSortingDisabled]="!isManualSort()"
-                (cdkDropListDropped)="
-                  onDrop($event, subFieldUpdatesFor(fieldUpdatesFor(group), opt))
-                "
-              >
-                @if (subFeed.isPending()) {
-                  @for (row of feedSkeletonRows; track row) {
-                    <tr
-                      hlmTableRow
-                      class="h-11"
-                    >
-                      @for (column of visibleColumns(); track column.id) {
-                        <td hlmTableCell>
-                          <hlm-skeleton class="h-4 w-full" />
-                        </td>
-                      }
-                    </tr>
-                  }
-                } @else {
-                  @for (issue of subFeed.issues(); track issue.id) {
-                    <tr
-                      velIssueTableRow
-                      hlmTableRow
-                      cdkDrag
-                      class="h-11"
-                      [cdkDragData]="issue"
-                      [issue]="issue"
-                      [columns]="visibleColumns()"
-                    ></tr>
-                  } @empty {
-                    <tr hlmTableRow>
-                      <td
-                        class="text-muted-foreground pl-3 py-1"
-                        [attr.colspan]="visibleColumns().length"
-                      >
-                        No issues yet.
-                      </td>
-                    </tr>
-                  }
-                }
-              </tbody>
-              @if (subFeed.hasNextPage()) {
-                <tbody hlmTableBody>
-                  <tr hlmTableRow>
-                    <td
-                      velLoadMoreObserver
-                      [attr.colspan]="visibleColumns().length"
-                      (nearEnd)="subFeed.loadMore()"
-                    ></td>
-                  </tr>
-                </tbody>
-              }
+              />
             }
           }
         }
-      } @empty {
-        <tbody hlmTableBody>
-          <tr hlmTableRow>
-            <td [attr.colspan]="visibleColumns().length">
-              <vel-empty-state
-                title="No issues yet"
-                description="Create your first issue to get started."
-                [icon]="inboxIcon"
+      }
+    }
+
+    @if (isWaitingForFeeds()) {
+      <div
+        class="grid content-start"
+        [style.width.px]="totalColumnsWidth()"
+      >
+        @for (row of feedSkeletonRows; track row) {
+          <div class="flex h-11 items-center border-b">
+            @for (column of visibleColumns(); track column.id) {
+              <div
+                class="shrink-0 px-2"
+                [style.width.px]="column.width"
+              >
+                <hlm-skeleton class="h-4 w-full" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else if (showsGlobalEmptyState() || virtualRows().length === 0) {
+      <vel-empty-state
+        title="No issues yet"
+        description="Create your first issue to get started."
+        [icon]="inboxIcon"
+      >
+        <button
+          hlmBtn
+          type="button"
+          size="sm"
+          (click)="openNewIssue(null, null)"
+        >
+          <ng-icon name="lucidePlus" />
+          New issue
+        </button>
+      </vel-empty-state>
+    } @else {
+      <cdk-virtual-scroll-viewport
+        cdkDropList
+        itemSize="44"
+        minBufferPx="600"
+        maxBufferPx="1200"
+        class="min-h-0 flex-1"
+        [style.width.px]="totalColumnsWidth()"
+        [cdkDropListData]="virtualRows()"
+        [cdkDropListSortingDisabled]="!isManualSort()"
+        (cdkDropListDropped)="onDrop($event)"
+      >
+        <div
+          *cdkVirtualFor="let row of virtualRows(); trackBy: trackVirtualRow"
+          cdkDrag
+          class="h-11"
+          [cdkDragData]="row"
+          [cdkDragDisabled]="row.kind !== 'issue'"
+        >
+          @switch (row.kind) {
+            @case ('group') {
+              <div
+                class="flex h-11 items-center gap-2 bg-muted/40 px-2 hover:bg-muted/60"
               >
                 <button
-                  hlmBtn
                   type="button"
-                  size="sm"
-                  (click)="tableEmptyDialog.open()"
+                  class="flex min-w-0 grow items-center gap-2 text-start text-sm font-medium"
+                  [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                  (click)="toggleCollapse(row.bucket.key)"
                 >
                   <ng-icon
-                    hlm
-                    size="sm"
-                    name="lucidePlus"
+                    name="lucideChevronRight"
+                    class="shrink-0 transition-transform"
+                    [class.rotate-90]="!isCollapsed(row.bucket.key)"
                   />
-                  New issue
+                  <span class="truncate">{{ row.bucket.group?.label }}</span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    row.bucket.group?.count ?? 0
+                  }}</span>
                 </button>
-              </vel-empty-state>
-            </td>
-          </tr>
-        </tbody>
-      }
-    </table>
-  </div>
-} @else {
-  <!-- Flat, or grouped without sub-grouping: virtualized so DOM node count
-       stays bounded regardless of how many pages have loaded (the fix for
-       the view-switch freeze). CDK's virtual-scroll viewport can't live
-       inside a real <table>/<tbody> (its wrapper elements aren't valid
-       table children — the same class of HTML-parser foster-parenting
-       problem `IssueGroupFeed` was made a directive to avoid), so the body
-       here is div-based (`IssueTableRowCells`) with explicit per-column
-       pixel widths instead of native table layout. Only the header stays a
-       real <table> (keeps the existing column-resize-handle behavior); the
-       outer container's one scrollbar moves both in lockstep since both are
-       given the same `totalColumnsWidth()`. -->
-  <div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
-    <table
-      hlmTable
-      class="w-max min-w-full table-fixed"
-    >
-      <colgroup>
-        @for (column of visibleColumns(); track column.id) {
-          <col [style.width.px]="column.width" />
-        }
-      </colgroup>
-
-      <thead hlmTableHeader>
-        <tr hlmTableRow>
-          @for (column of visibleColumns(); track column.id) {
-            <th
-              hlmTableHead
-              class="relative"
-            >
-              <span class="truncate">{{ columnLabel(column.id) }}</span>
-              <span
-                velColumnResize
-                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
-                [width]="column.width"
-                [minWidth]="columnMinWidth(column.id)"
-                (resized)="resizeColumn(column.id, $event)"
-                (resizeEnd)="persistColumn(column.id, $event)"
-              ></span>
-            </th>
-          }
-        </tr>
-      </thead>
-    </table>
-
-    <div
-      cdkDropListGroup
-      [class]="
-        settings().grouping === 'none'
-          ? 'min-h-0 flex-1'
-          : 'flex min-h-0 flex-1 flex-col'
-      "
-      [style.width.px]="totalColumnsWidth()"
-    >
-      @if (settings().grouping === 'none') {
-        <div
-          #feed="issueGroupFeed"
-          class="contents"
-          velIssueGroupFeed
-          viewMode="table"
-          [workspaceId]="workspaceId() ?? ''"
-          [feedScope]="feedScope()"
-          [filters]="filters()"
-          [search]="search()"
-          [sortField]="settings().sortField"
-          [sortDirection]="settings().sortDirection"
-        >
-          @if (feed.isPending()) {
-            <div class="grid content-start">
-              @for (row of feedSkeletonRows; track row) {
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0"
+                  (click)="openNewIssue(row.bucket.group, row.bucket.subGroup)"
+                >
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('subgroup') {
+              <div
+                class="flex h-11 items-center gap-2 bg-muted/20 px-2 ps-6 hover:bg-muted/40"
+              >
+                <button
+                  type="button"
+                  class="flex min-w-0 grow items-center gap-2 text-start text-sm"
+                  [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                  (click)="toggleCollapse(row.bucket.key)"
+                >
+                  <ng-icon
+                    name="lucideChevronRight"
+                    class="shrink-0 transition-transform"
+                    [class.rotate-90]="!isCollapsed(row.bucket.key)"
+                  />
+                  <span class="truncate">{{ row.bucket.subGroup?.label }}</span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    row.bucket.subGroup?.count ?? 0
+                  }}</span>
+                </button>
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0"
+                  (click)="openNewIssue(row.bucket.group, row.bucket.subGroup)"
+                >
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('issue') {
+              <div
+                velIssueTableRowCells
+                [issue]="row.issue"
+                [columns]="visibleColumns()"
+              ></div>
+            }
+            @case ('empty') {
+              <p class="py-3 pl-3 text-sm text-muted-foreground">
+                No issues yet.
+              </p>
+            }
+            @case ('load-more') {
+              <!-- The load-more slot must persist so scrolling to it triggers
+                   the next page, but the skeleton only shows while a fetch is
+                   actually in flight (otherwise it reads as "always loading"). -->
+              @if (row.isFetchingNextPage) {
                 <div class="flex h-11 items-center border-b">
                   @for (column of visibleColumns(); track column.id) {
                     <div
@@ -352,177 +311,31 @@
                   }
                 </div>
               }
-            </div>
-          } @else if (feed.issues().length > 0) {
-            <div
-              cdkDropList
-              class="h-full"
-              [cdkDropListData]="feed.issues()"
-              [cdkDropListSortingDisabled]="!isManualSort()"
-              (cdkDropListDropped)="onDrop($event, {})"
-            >
-              <cdk-virtual-scroll-viewport
-                itemSize="44"
-                minBufferPx="600"
-                maxBufferPx="1200"
-                velVirtualScrollLoadMore
-                class="h-full"
-                [totalCount]="feed.issues().length"
-                [hasNextPage]="feed.hasNextPage()"
-                (nearEnd)="feed.loadMore()"
-              >
-                <div
-                  *cdkVirtualFor="
-                    let issue of feed.issues();
-                    trackBy: trackIssueId
-                  "
-                  velIssueTableRowCells
-                  cdkDrag
-                  [issue]="issue"
-                  [columns]="visibleColumns()"
-                  [cdkDragData]="issue"
-                ></div>
-              </cdk-virtual-scroll-viewport>
-            </div>
-          } @else {
-            <vel-empty-state
-              title="No issues yet"
-              description="Create your first issue to get started."
-              [icon]="inboxIcon"
-            >
-              <button
-                hlmBtn
-                type="button"
-                size="sm"
-                (click)="tableEmptyDialog.open()"
-              >
-                <ng-icon
-                  hlm
-                  size="sm"
-                  name="lucidePlus"
-                />
-                New issue
-              </button>
-            </vel-empty-state>
+            }
+            @default {
+              <div class="flex h-11 items-center border-b">
+                @for (column of visibleColumns(); track column.id) {
+                  <div
+                    class="shrink-0 px-2"
+                    [style.width.px]="column.width"
+                  >
+                    <hlm-skeleton class="h-4 w-full" />
+                  </div>
+                }
+              </div>
+            }
           }
         </div>
-      } @else {
-        @for (group of groupOptions(); track group.id) {
-          <div
-            class="flex min-h-6 w-full shrink-0 items-center bg-muted/40 py-1.5"
-            [style.width.px]="totalColumnsWidth()"
-          >
-            <button
-              type="button"
-              class="flex w-full items-center gap-2 px-2 text-start"
-              (click)="toggleCollapse('g:' + group.id)"
-            >
-              <ng-icon
-                class="text-muted-foreground transition-transform"
-                name="lucideChevronRight"
-                size="1em"
-                [class.rotate-90]="!isCollapsed('g:' + group.id)"
-              />
-              <span class="font-medium text-sm">{{ group.label }}</span>
-              <span class="text-xs text-muted-foreground">{{
-                group.count ?? 0
-              }}</span>
-            </button>
-          </div>
-
-          @if (!isCollapsed('g:' + group.id)) {
-            <div
-              #feed="issueGroupFeed"
-              class="contents"
-              velIssueGroupFeed
-              viewMode="table"
-              [workspaceId]="workspaceId() ?? ''"
-              [feedScope]="feedScope()"
-              [filters]="filters()"
-              [search]="search()"
-              [sortField]="settings().sortField"
-              [sortDirection]="settings().sortDirection"
-              [groupField]="groupFilterField()!"
-              [groupValue]="group.id"
-              [subGrouping]="settings().subGrouping"
-            >
-              @if (feed.isPending()) {
-                <div class="grid shrink-0 content-start">
-                  @for (row of feedSkeletonRows; track row) {
-                    <div class="flex h-11 items-center border-b">
-                      @for (column of visibleColumns(); track column.id) {
-                        <div
-                          class="shrink-0 px-2"
-                          [style.width.px]="column.width"
-                        >
-                          <hlm-skeleton class="h-4 w-full" />
-                        </div>
-                      }
-                    </div>
-                  }
-                </div>
-              } @else if (feed.issues().length > 0) {
-                <div
-                  cdkDropList
-                  class="min-h-0 flex-1"
-                  [cdkDropListData]="feed.issues()"
-                  [cdkDropListSortingDisabled]="!isManualSort()"
-                  (cdkDropListDropped)="onDrop($event, fieldUpdatesFor(group))"
-                >
-                  <cdk-virtual-scroll-viewport
-                    itemSize="44"
-                    minBufferPx="600"
-                    maxBufferPx="1200"
-                    velVirtualScrollLoadMore
-                    class="h-full"
-                    [totalCount]="feed.issues().length"
-                    [hasNextPage]="feed.hasNextPage()"
-                    (nearEnd)="feed.loadMore()"
-                  >
-                    <div
-                      *cdkVirtualFor="
-                        let issue of feed.issues();
-                        trackBy: trackIssueId
-                      "
-                      velIssueTableRowCells
-                      cdkDrag
-                      [issue]="issue"
-                      [columns]="visibleColumns()"
-                      [cdkDragData]="issue"
-                    ></div>
-                  </cdk-virtual-scroll-viewport>
-                </div>
-              } @else {
-                <p class="text-muted-foreground py-1 pl-3 text-sm">
-                  No issues yet.
-                </p>
-              }
-            </div>
-          }
-        } @empty {
-          <vel-empty-state
-            title="No issues yet"
-            description="Create your first issue to get started."
-            [icon]="inboxIcon"
-          >
-            <button
-              hlmBtn
-              type="button"
-              size="sm"
-              (click)="tableEmptyDialog.open()"
-            >
-              <ng-icon
-                hlm
-                size="sm"
-                name="lucidePlus"
-              />
-              New issue
-            </button>
-          </vel-empty-state>
-        }
-      }
-    </div>
+      </cdk-virtual-scroll-viewport>
+    }
   </div>
 }
 
-<vel-new-issue-dialog #tableEmptyDialog />
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultStatusId]="issueCreationDefaults().defaultStatusId"
+  [defaultPriorityLevelId]="issueCreationDefaults().defaultPriorityLevelId"
+  [defaultAssigneeId]="issueCreationDefaults().defaultAssigneeId"
+  [defaultSprintId]="issueCreationDefaults().defaultSprintId"
+  [defaultProjectId]="issueCreationDefaults().defaultProjectId"
+/>

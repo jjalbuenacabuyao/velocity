@@ -156,75 +156,106 @@
           >{{ backlogCount() }}</span
         >
       </div>
-      <div class="min-h-0 flex-1 overflow-y-auto p-2">
-        @for (status of backlogGroupOptions(); track status.id) {
-          <div class="mb-2">
-            <div
-              class="flex h-8 items-center rounded-sm bg-foreground/10 px-2 hover:bg-foreground/15"
-            >
-              <h3 class="flex min-w-0 grow">
-                <button
-                  type="button"
-                  class="flex min-w-0 grow items-center gap-2 text-start text-xs font-medium"
-                  [attr.aria-expanded]="!isCollapsed(status.id)"
-                  (click)="toggleCollapse(status.id)"
-                >
-                  <ng-icon
-                    name="lucideChevronRight"
-                    class="shrink-0 transition-transform"
-                    [class.rotate-90]="!isCollapsed(status.id)"
-                  />
-                  <span class="truncate">{{ status.label }}</span>
-                  <span class="shrink-0 text-xs text-muted-foreground">{{
-                    status.count ?? 0
-                  }}</span>
-                </button>
-              </h3>
-            </div>
+      <!-- Headless feeds: one per expanded lane, rendering nothing themselves.
+           A collapsed lane keeps its feed out of the tree, so it runs no query
+           at all — the same as a collapsed group in the list view. -->
+      @for (status of backlogGroupOptions(); track status.id) {
+        @if (!isCollapsed(backlogCollapseKey(status))) {
+          <ng-container
+            velIssueGroupFeed
+            viewMode="sprint-planning"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="backlogBaseFilters()"
+            [search]="debouncedSearch()"
+            [groupField]="'status'"
+            [groupValue]="status.id"
+          />
+        }
+      }
 
-            <!-- The feed lives inside the @if, so a collapsed lane runs no
-                 query at all — the same as a collapsed group in the list view. -->
-            @if (!isCollapsed(status.id)) {
+      <!-- Kept outside the viewport so the viewport stays mounted (and so an
+           empty backlog is still a drop target for issues leaving the sprint). -->
+      @if (backlogRows().length === 0) {
+        <p class="shrink-0 px-4 py-1.5 text-muted-foreground">
+          Backlog is empty.
+        </p>
+      }
+
+      <cdk-virtual-scroll-viewport
+        #backlogViewport
+        id="backlog-list"
+        cdkDropList
+        cdkDropListSortingDisabled
+        itemSize="32"
+        minBufferPx="400"
+        maxBufferPx="800"
+        class="min-h-0 flex-1 px-2"
+        [cdkDropListConnectedTo]="['sprint-list']"
+        [cdkDropListData]="backlogRows()"
+        (cdkDropListDropped)="onDropToBacklog($event)"
+      >
+        <div
+          *cdkVirtualFor="let row of backlogRows(); trackBy: trackVirtualRow"
+          cdkDrag
+          class="h-8 min-w-0"
+          [cdkDragData]="row"
+          [cdkDragDisabled]="row.kind !== 'issue'"
+        >
+          @switch (row.kind) {
+            @case ('group') {
               <div
-                #feed="issueGroupFeed"
-                class="contents"
-                velIssueGroupFeed
-                viewMode="sprint-planning"
-                [workspaceId]="workspaceId() ?? ''"
-                [feedScope]="feedScope()"
-                [filters]="backlogBaseFilters()"
-                [search]="debouncedSearch()"
-                [groupField]="'status'"
-                [groupValue]="status.id"
+                class="flex h-8 items-center rounded-sm bg-foreground/10 px-2 hover:bg-foreground/15"
               >
-                <div
-                  cdkDropList
-                  class="mt-0.5 grid min-w-0 gap-0.5"
-                  [id]="backlogListId(status)"
-                  [cdkDropListConnectedTo]="['sprint-list']"
-                  [cdkDropListData]="feed.issues()"
-                  (cdkDropListDropped)="onDropToBacklog($event)"
-                >
-                  @for (issue of feed.issues(); track issue.id) {
-                    <vel-sprint-planning-issue-row
-                      cdkDrag
-                      [cdkDragData]="issue"
-                      [issue]="issue"
-                      [fieldConfig]="fieldConfig()"
-                      [activeSprintId]="activeSprint()!.id"
+                <h3 class="flex min-w-0 grow">
+                  <button
+                    type="button"
+                    class="flex min-w-0 grow items-center gap-2 text-start text-xs font-medium"
+                    [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                    (click)="toggleCollapse(row.bucket.key)"
+                  >
+                    <ng-icon
+                      name="lucideChevronRight"
+                      class="shrink-0 transition-transform"
+                      [class.rotate-90]="!isCollapsed(row.bucket.key)"
                     />
-                  }
-                </div>
-                @if (feed.hasNextPage()) {
-                  <div velLoadMoreObserver (nearEnd)="feed.loadMore()"></div>
-                }
+                    <span class="truncate">{{ row.bucket.group?.label }}</span>
+                    <span class="shrink-0 text-xs text-muted-foreground">{{
+                      row.bucket.group?.count ?? 0
+                    }}</span>
+                  </button>
+                </h3>
               </div>
             }
-          </div>
-        } @empty {
-          <p class="px-2 py-1.5 text-muted-foreground">Backlog is empty.</p>
-        }
-      </div>
+            @case ('issue') {
+              <div class="h-8 min-w-0 pb-1">
+                <vel-sprint-planning-issue-row
+                  [issue]="row.issue"
+                  [fieldConfig]="fieldConfig()"
+                  [activeSprintId]="activeSprint()!.id"
+                />
+              </div>
+            }
+            @case ('load-more') {
+              <!-- The load-more slot must persist so scrolling to it triggers
+                   the next page, but the skeleton only shows while a fetch is
+                   actually in flight. -->
+              @if (row.isFetchingNextPage) {
+                <div class="flex h-7 items-center gap-2 px-2">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                  <hlm-skeleton class="h-4 flex-1" />
+                </div>
+              }
+            }
+            @default {
+              <div class="flex h-7 items-center gap-2 px-2">
+                <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                <hlm-skeleton class="h-4 flex-1" />
+              </div>
+            }
+          }
+        </div>
+      </cdk-virtual-scroll-viewport>
     </hlm-resizable-panel>
 
     <hlm-resizable-handle withHandle />
@@ -243,44 +274,75 @@
           >{{ sprintCount() }}</span
         >
       </div>
-      <div
-        #sprintFeed="issueGroupFeed"
-        class="contents"
+      <ng-container
         velIssueGroupFeed
         viewMode="sprint-planning"
+        feedKey="__sprint"
         [workspaceId]="workspaceId() ?? ''"
         [feedScope]="feedScope()"
         [filters]="sprintFilters()"
         [search]="debouncedSearch()"
+      />
+
+      <!-- Outside the viewport, so an empty sprint still renders a drop target
+           (and so the hint isn't clipped to a single virtual row's height). -->
+      @if (sprintIsEmpty()) {
+        <p class="shrink-0 px-4 py-1.5 text-muted-foreground">
+          Drag issues here, or use the move button on a backlog issue, to add
+          them to the sprint.
+        </p>
+      }
+
+      <cdk-virtual-scroll-viewport
+        #sprintViewport
+        id="sprint-list"
+        cdkDropList
+        cdkDropListSortingDisabled
+        itemSize="32"
+        minBufferPx="400"
+        maxBufferPx="800"
+        class="min-h-0 flex-1 px-2"
+        [cdkDropListConnectedTo]="['backlog-list']"
+        [cdkDropListData]="sprintRows()"
+        (cdkDropListDropped)="onDropToSprint($event)"
       >
         <div
-          id="sprint-list"
-          cdkDropList
-          cdkDropListSortingDisabled
-          class="grid min-h-0 flex-1 auto-rows-min gap-0.5 overflow-y-auto p-2"
-          [cdkDropListConnectedTo]="backlogListIds()"
-          [cdkDropListData]="sprintFeed.issues()"
-          (cdkDropListDropped)="onDropToSprint($event)"
+          *cdkVirtualFor="let row of sprintRows(); trackBy: trackVirtualRow"
+          cdkDrag
+          class="h-8 min-w-0"
+          [cdkDragData]="row"
+          [cdkDragDisabled]="row.kind !== 'issue'"
         >
-          @for (issue of sprintFeed.issues(); track issue.id) {
-            <vel-sprint-planning-issue-row
-              cdkDrag
-              [cdkDragData]="issue"
-              [issue]="issue"
-              [fieldConfig]="fieldConfig()"
-              [activeSprintId]="activeSprint()!.id"
-            />
-          } @empty {
-            <p class="px-2 py-1.5 text-muted-foreground">
-              Drag issues here, or use the move button on a backlog issue, to
-              add them to the sprint.
-            </p>
+          @switch (row.kind) {
+            @case ('issue') {
+              <div class="h-8 min-w-0 pb-1">
+                <vel-sprint-planning-issue-row
+                  [issue]="row.issue"
+                  [fieldConfig]="fieldConfig()"
+                  [activeSprintId]="activeSprint()!.id"
+                />
+              </div>
+            }
+            @case ('empty') {
+              <!-- Rendered above the viewport instead. -->
+            }
+            @case ('load-more') {
+              @if (row.isFetchingNextPage) {
+                <div class="flex h-7 items-center gap-2 px-2">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                  <hlm-skeleton class="h-4 flex-1" />
+                </div>
+              }
+            }
+            @default {
+              <div class="flex h-7 items-center gap-2 px-2">
+                <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                <hlm-skeleton class="h-4 flex-1" />
+              </div>
+            }
           }
         </div>
-        @if (sprintFeed.hasNextPage()) {
-          <div velLoadMoreObserver (nearEnd)="sprintFeed.loadMore()"></div>
-        }
-      </div>
+      </cdk-virtual-scroll-viewport>
     </hlm-resizable-panel>
   </hlm-resizable-group>
 }

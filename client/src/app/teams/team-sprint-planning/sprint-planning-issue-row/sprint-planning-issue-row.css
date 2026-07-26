@@ -2,4 +2,6 @@
   display: block;
   min-width: 0;
   max-width: 100%;
+  /* Fills the fixed-height slot the virtual scroll viewport lays rows out in. */
+  height: 100%;
 }

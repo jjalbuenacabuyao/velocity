@@ -1,10 +1,14 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   inject,
   signal,
+  untracked,
+  viewChild,
+  viewChildren,
 } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { debounced, params, title } from '@signality/core';
@@ -15,6 +19,11 @@ import {
   QueryClient,
 } from '@tanstack/angular-query-experimental';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
+import {
+  CdkFixedSizeVirtualScroll,
+  CdkVirtualForOf,
+  CdkVirtualScrollViewport,
+} from '@angular/cdk/scrolling';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronDown,
@@ -33,6 +42,7 @@ import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
   SprintQuery,
@@ -62,7 +72,24 @@ import {
   IssueGroupFeed,
   IssueListScope,
 } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
-import { LoadMoreObserver } from '@_shared/ui-widgets/load-more-observer/load-more-observer';
+import {
+  buildVirtualIssueListRows,
+  getVirtualIssueFeedKeysNearRange,
+  IssueListFeedSnapshot,
+  UNGROUPED_FEED_KEY,
+  VirtualIssueListRow,
+} from '../team-issues/issue-group/issue-group-virtualization';
+
+// The sprint panel's feed is an ungrouped feed sharing one `viewChildren`
+// collection with the backlog's per-status feeds, so it needs an explicit key
+// that can never collide with a status id.
+const SPRINT_FEED_KEY = '__sprint';
+
+const EMPTY_SUB_SUMMARIES = new Map<string, never>();
+const NO_COLLAPSED = new Set<string>();
+
+// How far past the rendered range to look for a load-more row before paging.
+const VIRTUAL_LOAD_BUFFER = 15;
 
 @Component({
   selector: 'vel-team-sprint-planning',
@@ -75,18 +102,21 @@ import { LoadMoreObserver } from '@_shared/ui-widgets/load-more-observer/load-mo
     HlmProgressImports,
     HlmResizableImports,
     HlmComboboxImports,
+    HlmSkeletonImports,
     BrnComboboxAnchor,
     BrnComboboxPopoverTrigger,
     BrnComboboxTrigger,
     CdkDropList,
     CdkDrag,
+    CdkVirtualScrollViewport,
+    CdkFixedSizeVirtualScroll,
+    CdkVirtualForOf,
     SprintPlanningIssueRow,
     SprintPlanningViewSettings,
     NewIssueDialog,
     SprintStatusSelection,
     NgIcon,
     IssueGroupFeed,
-    LoadMoreObserver,
   ],
   templateUrl: './team-sprint-planning.html',
   styleUrl: './team-sprint-planning.css',
@@ -300,34 +330,28 @@ export class TeamSprintPlanning {
     );
   });
 
-  backlogListId(status: GroupOption): string {
-    return `backlog-${status.id}`;
+  // Matches the `${grouping}:${group.id}` bucket key `buildVirtualIssueListRows`
+  // emits, so a lane header row and its feed guard agree on one key.
+  backlogCollapseKey(status: GroupOption): string {
+    return `status:${status.id}`;
   }
-
-  // A collapsed lane renders no drop list, so keep it out of the sprint list's
-  // connectedTo — CDK would only be resolving an id that no longer exists.
-  readonly backlogListIds = computed(() =>
-    this.backlogGroupOptions()
-      .filter((status) => !this.isCollapsed(status.id))
-      .map((status) => this.backlogListId(status)),
-  );
 
   // Which backlog lanes are folded away. In-memory only, like the list view's
   // issue-group — re-entering the page starts fully expanded.
-  private readonly collapsedStatuses = signal<Set<string>>(new Set());
+  private readonly collapsed = signal<Set<string>>(new Set());
 
-  isCollapsed(statusId: string): boolean {
-    return this.collapsedStatuses().has(statusId);
+  isCollapsed(key: string): boolean {
+    return this.collapsed().has(key);
   }
 
-  toggleCollapse(statusId: string): void {
-    this.collapsedStatuses.update((current) => {
+  toggleCollapse(key: string): void {
+    this.collapsed.update((current) => {
       const next = new Set(current);
 
-      if (next.has(statusId)) {
-        next.delete(statusId);
+      if (next.has(key)) {
+        next.delete(key);
       } else {
-        next.add(statusId);
+        next.add(key);
       }
 
       return next;
@@ -374,6 +398,117 @@ export class TeamSprintPlanning {
   readonly sprintCount = computed(
     () => this.sprintSummaryQuery.data()?.total ?? 0,
   );
+
+  // ---------------------------------------------------------------------------
+  // Virtualized rendering
+  //
+  // Both panels render through a `cdk-virtual-scroll-viewport` over the same
+  // flat row model the list/table views use, so only the visible slice of a
+  // (potentially thousands-strong) backlog exists as DOM. That matters most for
+  // the field toggles: every row field is a full combobox, and gating them with
+  // `@if` on un-virtualized rows meant one toggle built or tore down hundreds of
+  // them synchronously.
+  // ---------------------------------------------------------------------------
+
+  private readonly feeds = viewChildren(IssueGroupFeed);
+  private readonly backlogViewport =
+    viewChild<CdkVirtualScrollViewport>('backlogViewport');
+  private readonly sprintViewport =
+    viewChild<CdkVirtualScrollViewport>('sprintViewport');
+
+  private readonly feedsByKey = computed(() => {
+    const feeds = new Map<string, IssueGroupFeed>();
+    for (const feed of this.feeds()) {
+      const key = feed.resolvedFeedKey();
+      if (key) feeds.set(key, feed);
+    }
+    return feeds;
+  });
+
+  private readonly feedSnapshots = computed(() => {
+    const snapshots = new Map<string, IssueListFeedSnapshot>();
+    for (const [key, feed] of this.feedsByKey()) {
+      snapshots.set(key, {
+        issues: feed.issues(),
+        isPending: feed.isPending(),
+        isFetchingNextPage: feed.isFetchingNextPage(),
+        hasNextPage: feed.hasNextPage(),
+      });
+    }
+    return snapshots;
+  });
+
+  readonly backlogRows = computed<VirtualIssueListRow[]>(() =>
+    buildVirtualIssueListRows({
+      grouping: 'status',
+      subGrouping: 'none',
+      groups: this.backlogGroupOptions(),
+      feeds: this.feedSnapshots(),
+      subSummaries: EMPTY_SUB_SUMMARIES,
+      collapsed: this.collapsed(),
+    }),
+  );
+
+  readonly sprintRows = computed<VirtualIssueListRow[]>(() => {
+    const sprintFeed = this.feedSnapshots().get(SPRINT_FEED_KEY);
+
+    return buildVirtualIssueListRows({
+      grouping: 'none',
+      subGrouping: 'none',
+      groups: [],
+      // The ungrouped branch reads exactly one feed, under a fixed key.
+      feeds: sprintFeed
+        ? new Map([[UNGROUPED_FEED_KEY, sprintFeed]])
+        : new Map<string, IssueListFeedSnapshot>(),
+      subSummaries: EMPTY_SUB_SUMMARIES,
+      collapsed: NO_COLLAPSED,
+    });
+  });
+
+  // The sprint panel's own empty state replaces the generic 'empty' row, so it
+  // can carry the drag-issues-here hint.
+  readonly sprintIsEmpty = computed(() => {
+    const rows = this.sprintRows();
+    return rows.length === 1 && rows[0].kind === 'empty';
+  });
+
+  trackVirtualRow(_index: number, row: VirtualIssueListRow) {
+    return row.key;
+  }
+
+  constructor() {
+    this.pageFeedsOnScroll(this.backlogViewport, this.backlogRows);
+    this.pageFeedsOnScroll(this.sprintViewport, this.sprintRows);
+  }
+
+  // Paging is driven by which load-more rows are near the rendered range —
+  // the virtualized equivalent of the `velLoadMoreObserver` this replaced,
+  // matching issue-group.
+  private pageFeedsOnScroll(
+    viewport: () => CdkVirtualScrollViewport | undefined,
+    rows: () => VirtualIssueListRow[],
+  ) {
+    afterRenderEffect((onCleanup) => {
+      const scrollViewport = viewport();
+      if (!scrollViewport) return;
+
+      const loadNear = (range: { start: number; end: number }) => {
+        const feeds = untracked(this.feedsByKey);
+        for (const feedKey of getVirtualIssueFeedKeysNearRange(
+          untracked(rows),
+          range,
+          VIRTUAL_LOAD_BUFFER,
+        )) {
+          feeds.get(feedKey)?.loadMore();
+        }
+      };
+
+      loadNear(scrollViewport.getRenderedRange());
+      const subscription =
+        scrollViewport.renderedRangeStream.subscribe(loadNear);
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
 
   readonly dateRangeLabel = computed(() => {
     const sprint = this.activeSprint();
@@ -453,24 +588,29 @@ export class TeamSprintPlanning {
     selectedValue: Sprint | null | undefined,
   ) => itemValue.id === selectedValue?.id;
 
-  onDropToBacklog(event: CdkDragDrop<Issue[]>) {
+  onDropToBacklog(event: CdkDragDrop<VirtualIssueListRow[]>) {
     this.handleDrop(event, null);
   }
 
-  onDropToSprint(event: CdkDragDrop<Issue[]>) {
+  onDropToSprint(event: CdkDragDrop<VirtualIssueListRow[]>) {
     const active = this.activeSprint();
     if (!active) return;
     this.handleDrop(event, active.id);
   }
 
+  // Only which panel a row landed in matters here — neither list sorts, so the
+  // drop indices (which under virtualization would resolve against the rendered
+  // slice, not the full feed) are never read.
   private handleDrop(
-    event: CdkDragDrop<Issue[]>,
+    event: CdkDragDrop<VirtualIssueListRow[]>,
     targetSprintId: string | null,
   ) {
     if (event.previousContainer === event.container) return;
 
-    const issue = event.item.data as Issue;
-    void this.moveIssue(issue, targetSprintId);
+    const row = event.item.data as VirtualIssueListRow;
+    if (row.kind !== 'issue') return;
+
+    void this.moveIssue(row.issue, targetSprintId);
   }
 
   private async moveIssue(issue: Issue, sprintId: string | null) {

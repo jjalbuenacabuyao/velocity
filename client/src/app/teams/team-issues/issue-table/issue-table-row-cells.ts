@@ -21,18 +21,16 @@ type IssueUpdate<
 };
 
 /**
- * A `<div>`-based mirror of `IssueTableRow` used only inside a virtualized
- * (`cdk-virtual-scroll-viewport`) table body. CDK's viewport injects wrapper
- * elements that aren't valid `<tbody>`/`<tr>` children, so this renders "fake"
- * table rows with explicit per-column pixel widths (the same `column.width`
- * values the real `<colgroup>` uses) instead of relying on native table
- * layout. The real `tr[velIssueTableRow]` stays in use for the
- * (non-virtualized) sub-grouped fallback rows.
+ * The row renderer for every virtualized table body (issue table, sprint
+ * table). CDK's `cdk-virtual-scroll-viewport` injects wrapper elements that
+ * aren't valid `<tbody>`/`<tr>` children, so the body can't be a real table:
+ * this renders "fake" rows out of `<div>`s with explicit per-column pixel
+ * widths (the same `column.width` values the header's `<colgroup>` uses)
+ * instead of relying on native table layout.
  */
 @Component({
-  // An attribute selector is used here for the same reason as
-  // `tr[velIssueTableRow]`: this renders inside a virtualized viewport where
-  // CDK's `*cdkVirtualFor` needs a plain host element, not a custom tag.
+  // An attribute selector, because this renders inside a virtualized viewport
+  // where CDK's `*cdkVirtualFor` needs a plain host element, not a custom tag.
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'div[velIssueTableRowCells]',
   imports: [

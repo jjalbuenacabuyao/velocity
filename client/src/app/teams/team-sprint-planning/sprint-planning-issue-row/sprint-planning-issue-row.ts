@@ -1,4 +1,10 @@
-import { Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
 import { injectMutation } from '@tanstack/angular-query-experimental';
@@ -12,7 +18,12 @@ import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selec
 import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
 import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
 import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
-import { SprintPlanningFieldConfig, SprintPlanningFieldId } from '../sprint-planning-field-config';
+import { StoryPointsSelection } from '@_shared/ui-widgets/story-points-selection/story-points-selection';
+import {
+  SPRINT_PLANNING_FIELDS,
+  SprintPlanningFieldConfig,
+  SprintPlanningFieldId,
+} from '../sprint-planning-field-config';
 
 type IssueUpdate<
   K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
@@ -28,6 +39,7 @@ type IssueUpdate<
     StatusSelection,
     AssigneeSelection,
     TagSelection,
+    StoryPointsSelection,
     HlmButtonImports,
     HlmTooltipImports,
     NgIcon,
@@ -38,6 +50,7 @@ type IssueUpdate<
   viewProviders: [
     provideIcons({ lucideArrowRightToLine, lucideArrowLeftToLine }),
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintPlanningIssueRow {
   private issueMutationService = inject(IssueMutation);
@@ -60,24 +73,22 @@ export class SprintPlanningIssueRow {
     ),
   }));
 
-  protected readonly visibleFieldIds = computed(
-    () =>
-      new Set(
-        this.fieldConfig()
-          .filter((field) => field.visible)
-          .map((field) => field.id),
-      ),
-  );
+  // A plain record rather than a template-called `isVisible(id)` method, so the
+  // template reads `visible().status` (one memoized computed) instead of
+  // re-running a lookup per field on every change-detection pass.
+  protected readonly visible = computed(() => {
+    const visible = {} as Record<SprintPlanningFieldId, boolean>;
+    for (const field of SPRINT_PLANNING_FIELDS) visible[field.id] = false;
+    for (const field of this.fieldConfig()) visible[field.id] = field.visible;
+
+    return visible;
+  });
 
   protected readonly inSprint = computed(
     () =>
       this.activeSprintId() !== null &&
       this.issue().sprintId === this.activeSprintId(),
   );
-
-  isVisible(id: SprintPlanningFieldId): boolean {
-    return this.visibleFieldIds().has(id);
-  }
 
   update<K extends keyof UpdateIssueRequest>(req: IssueUpdate<K>) {
     if (this.issue()[req.key] === req.value) return;

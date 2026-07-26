@@ -177,19 +177,6 @@ vel-issue-properties hlm-date-picker button {
   overflow: hidden;
 }
 
-/* A table row (<tr>) dragged via cdkDrag is cloned into a position:fixed popover
-   on <body>, outside its <table>/<colgroup> — so its cells lose the table
-   formatting context and collapse. Re-establish a fixed table box on the
-   floating row and pair it with the per-<td> widths (set in issue-table-row.html)
-   so the preview keeps the column layout. A solid background keeps it legible
-   over the page (the CDK popover reset clears it). Scoped to <tr> previews only;
-   board/list card previews are not table rows. */
-tr.cdk-drag-preview {
-  display: table;
-  table-layout: fixed;
-  background: var(--background);
-}
-
 /* CDK's virtual-scroll content wrapper is `position: absolute` with only
    `top`/`left` set, so with no `@angular/material` theming imported (this
    project only depends on bare `@angular/cdk`) it has no default width and

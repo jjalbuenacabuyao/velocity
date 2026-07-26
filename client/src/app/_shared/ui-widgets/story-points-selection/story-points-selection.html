@@ -17,7 +17,9 @@
       [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
-        'size-6 border-0 shadow-none aria-expanded:border': iconOnly(),
+        'border-0 shadow-none aria-expanded:border': iconOnly(),
+        'size-6': iconOnly() && selected() === null,
+        'h-6 gap-1 px-1': iconOnly() && selected() !== null,
         'border-0 shadow-none': plain(),
         'w-full min-w-0': block(),
       }"
@@ -39,14 +41,15 @@
         let-value
         hlmComboboxValueTemplate
       >
+        <!-- The number shows even in icon-only mode: a bare hash with no
+             estimate next to it says nothing. Only the empty state (see the
+             placeholder above) collapses to the icon alone. -->
         <div class="flex min-w-0 items-center gap-1">
           <ng-icon
             class="text-muted-foreground"
             [svg]="hashIcon"
           />
-          @if (!iconOnly()) {
-            <span class="truncate text-xs">{{ value }}</span>
-          }
+          <span class="truncate text-xs">{{ value }}</span>
         </div>
       </ng-template>
     </hlm-combobox-trigger>

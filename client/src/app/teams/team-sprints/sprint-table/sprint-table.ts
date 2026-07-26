@@ -1,4 +1,5 @@
 import {
+  afterRenderEffect,
   Component,
   computed,
   inject,
@@ -6,10 +7,11 @@ import {
   linkedSignal,
   output,
   signal,
+  untracked,
   viewChild,
+  viewChildren,
 } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { NgTemplateOutlet } from '@angular/common';
 import {
   CdkFixedSizeVirtualScroll,
   CdkVirtualForOf,
@@ -34,7 +36,7 @@ import {
   UserQuery,
 } from '@core/queries';
 import { IssueSummaryQueryParams } from '@core/queries/issue-query';
-import { Issue, IssueFilter, Sprint } from '@_shared/types';
+import { IssueFilter, Sprint } from '@_shared/types';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import {
   getGroupOptionsFromCounts,
@@ -48,7 +50,6 @@ import {
   IssueColumnId,
   ISSUE_COLUMN_META,
 } from '../../team-issues/team-issues-view-settings/issue-view-settings';
-import { IssueTableRow } from '../../team-issues/issue-table/issue-table-row';
 import { IssueTableRowCells } from '../../team-issues/issue-table/issue-table-row-cells';
 import { ColumnResize } from '../../team-issues/issue-table/column-resize';
 import {
@@ -56,8 +57,14 @@ import {
   IssueGroupFeed,
 } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
 import { IssueGroupSummary } from '@_shared/ui-widgets/issue-group-summary/issue-group-summary';
-import { LoadMoreObserver } from '@_shared/ui-widgets/load-more-observer/load-more-observer';
-import { VirtualScrollLoadMore } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
+import {
+  buildVirtualIssueListRows,
+  getVirtualIssueFeedKeysNearRange,
+  IssueListFeedSnapshot,
+  IssueListSubSummary,
+  UNGROUPED_FEED_KEY,
+  VirtualIssueListRow,
+} from '../../team-issues/issue-group/issue-group-virtualization';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { EditSprintDialog } from '../edit-sprint-dialog/edit-sprint-dialog';
 import { DeleteSprintAlertDialog } from '../delete-sprint-alert-dialog/delete-sprint-alert-dialog';
@@ -83,22 +90,21 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
   defaultSprintId: null,
 };
 
+const VIRTUAL_LOAD_BUFFER = 15;
+
 // Table variant of the sprints page: same server-paginated-per-sprint data as
 // sprint-group, rendered as a resizable-column table. Mirrors issue-table —
-// grouping fixed to 'sprint', a real <thead> for column resize, a div-based
-// virtualized body per sprint (no native <table> body — CDK's viewport can't
-// live inside a <table>), and an un-virtualized real-<table> fallback when
-// sub-grouping is active.
+// grouping fixed to 'sprint', a real <thead> for column resize, and a single
+// div-based virtualized body for every sprint (no native <table> body — CDK's
+// viewport can't live inside a <table>).
 @Component({
   selector: 'vel-sprint-table',
   imports: [
     NgIcon,
-    NgTemplateOutlet,
     HlmButtonImports,
     HlmTableImports,
     HlmSkeletonImports,
     HlmTooltipImports,
-    IssueTableRow,
     IssueTableRowCells,
     ColumnResize,
     EmptyState,
@@ -108,11 +114,9 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
     SprintStatusCell,
     IssueGroupFeed,
     IssueGroupSummary,
-    LoadMoreObserver,
     CdkVirtualScrollViewport,
     CdkFixedSizeVirtualScroll,
     CdkVirtualForOf,
-    VirtualScrollLoadMore,
   ],
   templateUrl: './sprint-table.html',
   styleUrl: './sprint-table.css',
@@ -282,12 +286,112 @@ export class SprintTable {
     this.visibleColumns().reduce((sum, column) => sum + column.width, 0),
   );
 
+  private readonly feeds = viewChildren(IssueGroupFeed);
+  private readonly summaries = viewChildren(IssueGroupSummary);
+  private readonly viewport = viewChild(CdkVirtualScrollViewport);
+
   private readonly collapsed = signal<Set<string>>(new Set());
   readonly issueCreationDefaults = signal<IssueCreationDefaults>(
     EMPTY_ISSUE_CREATION_DEFAULTS,
   );
   private readonly newIssueDialog =
     viewChild.required<NewIssueDialog>('newIssueDialog');
+
+  private readonly feedsByKey = computed(() => {
+    const feeds = new Map<string, IssueGroupFeed>();
+    for (const feed of this.feeds()) {
+      feeds.set(feed.resolvedFeedKey() ?? UNGROUPED_FEED_KEY, feed);
+    }
+    return feeds;
+  });
+
+  private readonly feedSnapshots = computed(() => {
+    const snapshots = new Map<string, IssueListFeedSnapshot>();
+    for (const [key, feed] of this.feedsByKey()) {
+      snapshots.set(key, {
+        issues: feed.issues(),
+        isPending: feed.isPending(),
+        isFetchingNextPage: feed.isFetchingNextPage(),
+        hasNextPage: feed.hasNextPage(),
+      });
+    }
+    return snapshots;
+  });
+
+  private readonly subSummaries = computed(() => {
+    const map = new Map<string, IssueListSubSummary>();
+    const subGrouping = this.settings().subGrouping;
+    const refs = this.groupingRefs();
+    for (const summary of this.summaries()) {
+      map.set(summary.summaryKey(), {
+        options: getGroupOptionsFromCounts(subGrouping, refs, summary.counts()),
+        isPending: summary.isPending(),
+      });
+    }
+    return map;
+  });
+
+  readonly virtualRows = computed(() =>
+    buildVirtualIssueListRows({
+      grouping: 'sprint',
+      subGrouping: this.settings().subGrouping,
+      groups: this.sprintGroupOptions(),
+      feeds: this.feedSnapshots(),
+      subSummaries: this.subSummaries(),
+      collapsed: this.collapsed(),
+    }),
+  );
+
+  readonly isWaitingForFeeds = computed(() => {
+    if (this.hasSubGrouping()) return false;
+    const expectedFeedCount = this.sprintGroupOptions().length;
+    return expectedFeedCount > 0 && this.feeds().length < expectedFeedCount;
+  });
+
+  primaryCollapseKey(group: GroupOption): string {
+    return `sprint:${group.id}`;
+  }
+
+  subCollapseKey(group: GroupOption, option: GroupOption): string {
+    return `${this.primaryCollapseKey(group)}/${this.settings().subGrouping}:${option.id}`;
+  }
+
+  constructor() {
+    // One viewport serves every sprint's feed, so paging is driven by which
+    // buckets the rendered range is approaching rather than a per-feed sentinel.
+    afterRenderEffect((onCleanup) => {
+      const viewport = this.viewport();
+      if (!viewport) return;
+
+      const loadNear = (range: { start: number; end: number }) =>
+        this.loadFeedsNearRange(
+          untracked(() => this.virtualRows()),
+          range,
+        );
+
+      loadNear(viewport.getRenderedRange());
+      const subscription = viewport.renderedRangeStream.subscribe(loadNear);
+      onCleanup(() => subscription.unsubscribe());
+    });
+  }
+
+  private loadFeedsNearRange(
+    rows: VirtualIssueListRow[],
+    range: { start: number; end: number },
+  ) {
+    const feeds = this.feedsByKey();
+    for (const feedKey of getVirtualIssueFeedKeysNearRange(
+      rows,
+      range,
+      VIRTUAL_LOAD_BUFFER,
+    )) {
+      feeds.get(feedKey)?.loadMore();
+    }
+  }
+
+  trackVirtualRow(_index: number, row: VirtualIssueListRow) {
+    return row.key;
+  }
 
   readonly isPending = computed(
     () =>
@@ -324,10 +428,6 @@ export class SprintTable {
         subGroup?.defaultSprintId ?? group?.defaultSprintId ?? null,
     });
     this.newIssueDialog().open();
-  }
-
-  trackIssueId(_index: number, issue: Issue) {
-    return issue.id;
   }
 
   columnLabel(id: IssueColumnId) {

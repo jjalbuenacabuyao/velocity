@@ -3,6 +3,7 @@ export type SprintPlanningFieldId =
   | 'status'
   | 'issueKey'
   | 'title'
+  | 'storyPoints'
   | 'tags'
   | 'assignee';
 
@@ -24,6 +25,9 @@ export const SPRINT_PLANNING_FIELDS: {
   { id: 'status', label: 'Status', defaultVisible: true },
   { id: 'issueKey', label: 'Issue code', defaultVisible: true },
   { id: 'title', label: 'Title', defaultVisible: true },
+  // Opt-in: the sprint capacity bar already shows the story-point total, so
+  // per-row points are only worth an extra widget when explicitly asked for.
+  { id: 'storyPoints', label: 'Story points', defaultVisible: false },
   { id: 'tags', label: 'Tags', defaultVisible: true },
   { id: 'assignee', label: 'Assignee', defaultVisible: true },
 ];
