@@ -9,9 +9,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// ReplaceCommentAttachments makes the comment's attachment set exactly keepIDs
-// plus added: anything else linked to the comment is removed. Both halves run
-// in one transaction so an edit never leaves a half-applied set.
 func ReplaceCommentAttachments(
 	ctx context.Context,
 	commentID uuid.UUID,

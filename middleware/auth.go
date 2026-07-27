@@ -53,10 +53,6 @@ type jwk struct {
 	Y   string `json:"y"`
 }
 
-// SupabaseAuth verifies the bearer token against Supabase's JWKS. issuer, when
-// non-empty, is the expected `iss` claim (Supabase project URL + "/auth/v1"); it
-// is left unchecked only when the deployment configures the JWKS URL directly and
-// the project URL is unknown. The `aud` claim is always pinned to "authenticated".
 func SupabaseAuth(jwksURL, issuer string) gin.HandlerFunc {
 	keySet := newJWKSKeySet(jwksURL)
 
@@ -225,9 +221,6 @@ func abortUnauthorized(c *gin.Context, message string) {
 	c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": message})
 }
 
-// bearerToken reads the token from the Authorization header, falling back to
-// a "token" query param. The query param exists solely for the SSE stream
-// route: browser EventSource cannot set custom request headers.
 func bearerToken(c *gin.Context) (string, bool) {
 	if authHeader := c.GetHeader("Authorization"); authHeader != "" {
 		token, ok := strings.CutPrefix(authHeader, "Bearer ")

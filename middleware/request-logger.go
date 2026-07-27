@@ -9,10 +9,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// sensitiveQueryParams matches credential-bearing query params so their values
-// are redacted from access logs. The WebSocket route authenticates via ?token=
-// (browsers cannot set headers on the upgrade), so without this the Supabase JWT
-// would land in the access log verbatim.
 var sensitiveQueryParams = regexp.MustCompile(`(?i)((?:^|[?&])(?:token|access_token)=)[^&]*`)
 
 func redactSensitiveParams(path string) string {

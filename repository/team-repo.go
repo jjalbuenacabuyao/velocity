@@ -64,8 +64,6 @@ func GetTeamsByWorkspaceAndUserID(ctx context.Context, wID uuid.UUID, userId uui
 	return teams, nil
 }
 
-// GetTeamRolesForUser returns the user's role in every team of a workspace they
-// belong to, keyed by team id. Used to scope which issues a user may see.
 func GetTeamRolesForUser(ctx context.Context, wID uuid.UUID, userID uuid.UUID) (map[uuid.UUID]models.TeamRole, error) {
 	type row struct {
 		TeamID uuid.UUID

@@ -15,25 +15,16 @@ import (
 
 const (
 	supabaseRequestTimeout = 10 * time.Second
-
-	// Generous enough for a full page of storage listings; only exists so a
-	// misbehaving response can't be read into memory unbounded.
 	supabaseMaxResponseBytes = 4 << 20
 )
 
 var supabaseHTTPClient = &http.Client{Timeout: supabaseRequestTimeout}
 
-// supabaseConfig holds the service-role credentials for the Admin and Storage
-// APIs, which share a base URL and authentication scheme.
 type supabaseConfig struct {
 	baseURL        string
 	serviceRoleKey string
 }
 
-// supabaseAdminConfig reads the service-role credentials from the environment.
-// It reports ok=false (with a warning naming the skipped action) when either is
-// missing, so local development without the service-role key still works — the
-// app DB row is deleted either way, only the Supabase-side cleanup is skipped.
 func supabaseAdminConfig(action string, logArgs ...any) (supabaseConfig, bool) {
 	serviceRoleKey := os.Getenv("SUPABASE_SERVICE_ROLE_KEY")
 	if serviceRoleKey == "" {
@@ -50,8 +41,6 @@ func supabaseAdminConfig(action string, logArgs ...any) (supabaseConfig, bool) {
 	return supabaseConfig{baseURL: baseURL, serviceRoleKey: serviceRoleKey}, true
 }
 
-// supabaseAPIError is a non-2xx response. It carries the status code so callers
-// can treat specific ones as success (e.g. 404 on a delete).
 type supabaseAPIError struct {
 	StatusCode int
 	Status     string
@@ -62,8 +51,6 @@ func (e *supabaseAPIError) Error() string {
 	return fmt.Sprintf("supabase api request failed: %s: %s", e.Status, e.Body)
 }
 
-// doSupabaseAdminRequest performs a service-role authenticated call and returns
-// the response body. A nil body sends no payload; a non-nil one is sent as JSON.
 func doSupabaseAdminRequest(ctx context.Context, cfg supabaseConfig, method, url string, body []byte) ([]byte, error) {
 	reqCtx, cancel := context.WithTimeout(ctx, supabaseRequestTimeout)
 	defer cancel()

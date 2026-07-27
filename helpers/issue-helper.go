@@ -23,8 +23,6 @@ func ValidateIssueExist(c context.Context, id string) (models.Issue, error) {
 	return i, nil
 }
 
-// ValidateIssueInWorkspace resolves an issue and confirms it belongs to wID,
-// returning ErrNotInWorkspace if it does not.
 func ValidateIssueInWorkspace(c context.Context, id string, wID uuid.UUID) (models.Issue, error) {
 	i, err := ValidateIssueExist(c, id)
 	if err != nil {

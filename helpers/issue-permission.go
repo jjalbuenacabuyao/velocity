@@ -123,8 +123,6 @@ func (v IssueVisibility) Filter(issues []models.Issue) []models.Issue {
 	return visible
 }
 
-// Predicate builds the SQL equivalent of CanSee/Filter so visibility can be
-// enforced inside the query (before LIMIT) rather than in memory afterward.
 func (v IssueVisibility) Predicate() (condition string, args []any, ok bool) {
 	if v.IsAdmin {
 		return "", nil, false

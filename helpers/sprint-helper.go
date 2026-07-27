@@ -22,8 +22,6 @@ func ValidateSprintExist(c context.Context, id string) (models.Sprint, error) {
 	return s, nil
 }
 
-// ValidateSprintInWorkspace resolves a sprint and confirms it belongs to wID,
-// returning ErrNotInWorkspace if it does not.
 func ValidateSprintInWorkspace(c context.Context, id string, wID uuid.UUID) (models.Sprint, error) {
 	s, err := ValidateSprintExist(c, id)
 	if err != nil {

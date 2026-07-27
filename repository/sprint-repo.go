@@ -42,8 +42,6 @@ func GetSprintsByTeamID(ctx context.Context, teamID uuid.UUID, userID uuid.UUID)
 func GetSprintsWithDoneAndIssueCountByTeamID(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) ([]viewmodels.SprintWithDoneAndIssueCount, error) {
 	var sprints []viewmodels.SprintWithDoneAndIssueCount
 
-	// Task counts are per-sprint (issues.sprint_id), so each sprint reads its own
-	// progress; done is bucketed by the issue's status type.
 	const sprintIssueCountsSelect = `sprints.*,
 	(SELECT COUNT(*)
 	   FROM issues

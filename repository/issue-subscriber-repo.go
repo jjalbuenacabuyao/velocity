@@ -23,10 +23,6 @@ func IsIssueSubscribed(ctx context.Context, issueID uuid.UUID, userID uuid.UUID)
 		return true, nil
 	}
 
-	// The assignee is always considered subscribed, even if no explicit
-	// issue_subscribers row exists yet (e.g. issues assigned before this
-	// feature existed) — this keeps "assignee is subscribed" an invariant
-	// rather than something that can silently drift out of sync.
 	assigneeID, err := getIssueAssigneeID(ctx, issueID)
 	if err != nil {
 		return false, err
@@ -48,12 +44,6 @@ func SubscribeToIssue(ctx context.Context, issueID uuid.UUID, userID uuid.UUID, 
 		Create(&sub).Error
 }
 
-// UnsubscribeFromIssue hard-deletes the row (Unscoped) rather than relying on
-// Base's soft delete: idx_issue_subscriber is a plain unique index on
-// (issue_id, user_id) with no `WHERE deleted_at IS NULL` clause, so a
-// soft-deleted row would permanently occupy that unique slot and make
-// SubscribeToIssue's OnConflict{DoNothing: true} silently no-op forever on
-// any future re-subscribe attempt for the same issue/user pair.
 func UnsubscribeFromIssue(ctx context.Context, issueID uuid.UUID, userID uuid.UUID) error {
 	return database.DB.WithContext(ctx).
 		Unscoped().

@@ -25,11 +25,6 @@ var issueGroupByValues = map[string]bool{
 	"project": true, "sprint": true, "tag": true, "dueDate": true, "startDate": true,
 }
 
-// ParseIssueFilters reads the filter query params into repo filter specs. It is
-// the server-side mirror of the client's encodeIssueFilters: `in:`/`not:`
-// prefixes select the operator (default `is`), values are comma-separated, and
-// the `none` / `date:` / `range:` / `quarter:` value tokens pass through
-// verbatim for the repo builder to interpret.
 func ParseIssueFilters(c *gin.Context) []repo.IssueFilterSpec {
 	specs := make([]repo.IssueFilterSpec, 0, len(issueFilterFields))
 	for _, field := range issueFilterFields {

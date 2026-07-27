@@ -27,9 +27,6 @@ func GetSprintStatusesByWorkspaceID(ctx context.Context, wID uuid.UUID) ([]model
 	return sprintStatuses, nil
 }
 
-// GetFirstSprintStatusByType returns the earliest-created sprint status of the
-// given type in a workspace — used to pick the default (Draft) status when a
-// sprint is created without one.
 func GetFirstSprintStatusByType(ctx context.Context, wID uuid.UUID, sprintStatusType models.SprintStatusType) (models.SprintStatus, error) {
 	s, err := gorm.G[models.SprintStatus](database.DB).
 		Where("workspace_id = ? AND sprint_status_type = ?", wID, sprintStatusType).

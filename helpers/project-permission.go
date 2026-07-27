@@ -9,9 +9,7 @@ import (
 )
 
 // UserCanManageProjectTeam reports whether the user may create or modify a
-// project that belongs to teamID. Workspace admins always may; otherwise the
-// user must be the lead of that team (so a team lead can only manage projects
-// of a team they lead).
+// project that belongs to teamID. 
 func UserCanManageProjectTeam(ctx context.Context, wID, userID, teamID uuid.UUID) (bool, error) {
 	role, err := repo.GetMemberRole(ctx, wID, userID)
 	if err != nil {

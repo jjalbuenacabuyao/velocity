@@ -98,13 +98,6 @@ func DeleteWorkspace(ctx context.Context, workspaceID uuid.UUID) error {
 	})
 }
 
-// HardPurgeWorkspaceTx permanently removes a workspace and everything beneath it
-// inside an existing transaction. Unlike DeleteWorkspace (a soft delete that
-// leaves rows in place), this physically deletes rows, so it must also clear the
-// many2many join tables (team_user, and issue_tag/issue_blocker via
-// HardDeleteIssuesTx) whose foreign keys would otherwise block the delete. Used
-// when a user hard-deletes their account and the workspaces they own must go with
-// it.
 func HardPurgeWorkspaceTx(tx *gorm.DB, workspaceID uuid.UUID) error {
 	u := tx.Unscoped()
 

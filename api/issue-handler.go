@@ -785,7 +785,7 @@ func DeleteIssue(c *gin.Context) {
 		return
 	}
 
-	updatedAncestors, err := repo.DeleteIssue(c.Request.Context(), issue)
+	updatedAncestors, attachmentPaths, err := repo.DeleteIssue(c.Request.Context(), issue)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Issue not found"})
@@ -794,6 +794,12 @@ func DeleteIssue(c *gin.Context) {
 
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
+	}
+
+	// The issue is already gone; a Storage hiccup leaves orphaned objects,
+	// which the account purge sweeps later, and must not fail the request.
+	if err := utils.RemoveSupabaseObjects(c.Request.Context(), helpers.IssueAttachmentBucket, attachmentPaths); err != nil {
+		slog.Error("failed to remove issue attachment objects", "issueId", issue.ID, "error", err)
 	}
 
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:deleted", issue)

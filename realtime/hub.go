@@ -1,10 +1,3 @@
-// Package realtime fans out events to connected WebSocket clients. It is
-// in-memory and scoped to a single backend process; there is no requirement
-// here for multi-instance fan-out.
-//
-// A single WebSocket connection is opened per user, per workspace. Two kinds of
-// events flow over it: notifications (targeted to a specific user) and issue
-// events (broadcast to everyone in a workspace).
 package realtime
 
 import (
@@ -21,10 +14,6 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
-// CORS does not cover the WebSocket upgrade, so the origin is checked here
-// against the same TRUSTED_ORIGINS list used by the HTTP CORS middleware. A
-// same-origin connection (no Origin header, e.g. non-browser clients) is
-// allowed; a browser cross-origin request must match an allowed origin.
 var Upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool {
 		origin := r.Header.Get("Origin")
@@ -81,8 +70,6 @@ func NewHub() *Hub {
 	}
 }
 
-// DefaultHub is the process-wide hub used by the notification helper, the issue
-// handlers and the WebSocket route.
 var DefaultHub = NewHub()
 
 func (h *Hub) register(cl *client) {
@@ -128,7 +115,6 @@ func removeFromIndex(index map[uuid.UUID]map[*client]bool, key uuid.UUID, cl *cl
 	}
 }
 
-// PublishToUser sends an event to every connection belonging to a single user.
 func (h *Hub) PublishToUser(userID uuid.UUID, eventType string, data any) {
 	message, ok := marshalEvent(eventType, data)
 	if !ok {
@@ -201,9 +187,6 @@ func send(cl *client, message []byte) {
 	}
 }
 
-// HandleConnection upgrades the request to a WebSocket and registers it against
-// the current user and the workspace from the route. It must be mounted behind
-// the auth + workspace-member middleware so the user and workspace are known.
 func (h *Hub) HandleConnection(c *gin.Context) {
 	currentUser, err := repo.GetCurrentUser(c.Request.Context())
 	if err != nil {
@@ -236,9 +219,6 @@ func (h *Hub) HandleConnection(c *gin.Context) {
 	h.readPump(cl)
 }
 
-// readPump drains inbound frames (which we ignore) so the connection stays open
-// and disconnects are detected, and keeps the read deadline fresh via pongs.
-// It runs on the request goroutine and returns when the peer goes away.
 func (h *Hub) readPump(cl *client) {
 	defer h.unregister(cl)
 
@@ -255,8 +235,6 @@ func (h *Hub) readPump(cl *client) {
 	}
 }
 
-// writePump serializes all writes to the connection (gorilla/websocket allows
-// only one concurrent writer) and sends periodic pings.
 func (h *Hub) writePump(cl *client) {
 	ticker := time.NewTicker(pingPeriod)
 	defer func() {

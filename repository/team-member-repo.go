@@ -62,8 +62,6 @@ func IsTeamMember(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) (bool
 	return count > 0, nil
 }
 
-// GetTeamMemberRole returns the caller's role on a team, or gorm.ErrRecordNotFound
-// when they are not a member.
 func GetTeamMemberRole(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) (models.TeamRole, error) {
 	var member models.TeamUser
 
@@ -77,8 +75,6 @@ func GetTeamMemberRole(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) 
 	return member.Role, nil
 }
 
-// CountTeamLeads returns how many members currently hold the lead role, used to
-// keep a team from losing its last lead.
 func CountTeamLeads(ctx context.Context, teamID uuid.UUID) (int64, error) {
 	var count int64
 

@@ -11,9 +11,6 @@ import (
 
 const activityDateFormat = "Jan 2, 2006"
 
-// IssueActivityContext carries the fields that were present in an UpdateIssue
-// request along with their already-validated new values, so BuildIssueActivities
-// can diff them against the pre-update issue without any extra DB lookups.
 type IssueActivityContext struct {
 	TitlePresent bool
 	NewTitle     string

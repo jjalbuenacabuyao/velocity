@@ -38,8 +38,6 @@ func oldestFirst(db gorm.PreloadBuilder) error {
 	return nil
 }
 
-// normalizeCommentSlices keeps the client contract free of null arrays, replies
-// included.
 func normalizeCommentSlices(comment *models.Comment) {
 	if comment.Attachments == nil {
 		comment.Attachments = []models.CommentAttachment{}

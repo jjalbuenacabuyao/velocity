@@ -6,9 +6,7 @@ import (
 	"strings"
 )
 
-// InitLogger installs the process-wide default slog logger. Every package then
-// logs via the package-level slog.Info/Warn/Error functions, so no logger needs
-// to be threaded through the code.
+// InitLogger installs the process-wide default slog logger.
 func InitLogger() {
 	opts := &slog.HandlerOptions{Level: parseLogLevel(os.Getenv("LOG_LEVEL"))}
 

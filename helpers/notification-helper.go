@@ -10,11 +10,6 @@ import (
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
-// NotifySubscribers persists an issue-coded notification for every subscriber
-// (excluding the person who triggered the event) and pushes each one to that
-// recipient's WebSocket connection in the issue's workspace. It logs and returns
-// without erroring the caller's request, since notification delivery is
-// best-effort and shouldn't fail the write it's attached to.
 func NotifySubscribers(ctx context.Context, issue models.Issue, actor models.User, notifType models.NotificationType, message string) {
 	subscriberIDs, err := repo.GetIssueSubscriberIDs(ctx, issue.ID)
 	if err != nil {
@@ -52,8 +47,6 @@ func NotifySubscribers(ctx context.Context, issue models.Issue, actor models.Use
 	publishNotifications(created, issue, actor)
 }
 
-// NotifyAssignee sends the assignment-specific notification only to the new
-// assignee. Self-assignments intentionally do not generate a notification.
 func NotifyAssignee(ctx context.Context, issue models.Issue, actor models.User, assignee models.User) {
 	if assignee.ID == actor.ID {
 		return
@@ -87,8 +80,6 @@ func assignmentNotificationMessage(issueKey, firstName, lastName string) string 
 
 func publishNotifications(notifications []models.Notification, issue models.Issue, actor models.User) {
 	for _, n := range notifications {
-		// Associations are populated only after persistence so GORM does not try
-		// to create or update the related issue/user while inserting notifications.
 		n = hydrateNotification(n, issue, actor)
 		realtime.DefaultHub.PublishToUserInWorkspace(n.RecipientID, issue.WorkspaceID, "notification", n)
 	}

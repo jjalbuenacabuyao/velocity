@@ -9,9 +9,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/utils"
 )
 
-// WorkspaceAdmin ensures the current user is an admin of the workspace. It runs
-// after WorkspaceMember (which already confirmed the workspace exists and that
-// the caller belongs to it), so it only checks the role on the join row.
+// WorkspaceAdmin ensures the current user is an admin of the workspace.
 func WorkspaceAdmin() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		workspaceID, err := utils.GetParamByKey(c, "workspaceID")

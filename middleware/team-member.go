@@ -11,10 +11,7 @@ import (
 	"gorm.io/gorm"
 )
 
-// TeamMember gates team-scoped routes so that a caller may only reach a team
-// they belong to. Workspace admins bypass the membership check (they can see
-// every team). A non-member is answered with 404 — as with WorkspaceMember, a
-// team you cannot access is indistinguishable from one that does not exist.
+// TeamMember gates team-scoped routes so that a caller may only reach a team they belong to.
 func TeamMember() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		workspaceID, err := utils.GetParamByKey(c, "workspaceID")

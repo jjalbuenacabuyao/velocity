@@ -10,14 +10,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// sortPlan describes how one sort field maps to SQL: the raw key expression,
-// an optional collation (COLLATE "C" for the byte-wise `order` fields, matching
-// the client's compareOrder), an optional param cast for keyset comparisons on
-// non-text columns, any joins the key needs, and whether the column is nullable
-// (NULLS LAST). The client's compare semantics are mirrored: order-type keys
-// use COLLATE "C"; name/title keys use lower() to approximate localeCompare's
-// base sensitivity; status sorts by status_type then order via a fixed-width
-// composite so a single cursor value suffices.
 type sortPlan struct {
 	baseExpr string
 	collate  string
@@ -77,10 +69,6 @@ func (p sortPlan) orderBy(dir string) string {
 	return order + ", issues.id ASC"
 }
 
-// keyset builds the WHERE clause that advances past the cursor row. id is a
-// unique ASC tiebreaker in every case. For nullable keys the `OR baseExpr IS
-// NULL` disjunct advances past the non-null block once exhausted; a cursor with
-// a nil Value means we're already inside the NULL block and page by id there.
 func (p sortPlan) keyset(cursor *IssueCursor, dir string) (string, []any) {
 	if cursor == nil {
 		return "", nil
@@ -105,9 +93,6 @@ func (p sortPlan) keyset(cursor *IssueCursor, dir string) (string, []any) {
 	return sql, args
 }
 
-// ListIssues returns one keyset page. It runs a lightweight id+sort_value query
-// (which carries the joins/filters/keyset/order and hits the indexes), then
-// hydrates the ≤limit rows with Tags preloaded, preserving page order.
 func ListIssues(ctx context.Context, params IssueListParams) (IssueListResult, error) {
 	plan, ok := buildSortPlan(params.SortField)
 	if !ok {
@@ -188,9 +173,6 @@ func loadIssuesByIDsPreservingOrder(ctx context.Context, ids []uuid.UUID) ([]mod
 	byID := make(map[uuid.UUID]models.Issue, len(issues))
 	for i := range issues {
 		setIssueTagIDs(&issues[i])
-		// The paginated list path deliberately does not preload sub-issue /
-		// dependency associations (needed only on the issue detail page), but
-		// keep the id slices non-nil so the JSON shape stays stable.
 		issues[i].SubIssueIDs = []uuid.UUID{}
 		issues[i].BlockedByIssueIDs = []uuid.UUID{}
 		issues[i].BlockingIssueIDs = []uuid.UUID{}
@@ -206,9 +188,6 @@ func loadIssuesByIDsPreservingOrder(ctx context.Context, ids []uuid.UUID) ([]mod
 	return ordered, nil
 }
 
-// SummarizeIssues returns per-group counts plus the total distinct-issue count
-// and story-point sum, all under the same filter/visibility predicate as the
-// list. Callers use the groups to render group headers / board columns.
 func SummarizeIssues(ctx context.Context, params IssueSummaryParams) (IssueSummary, error) {
 	base := func() *gorm.DB {
 		q := database.DB.WithContext(ctx).Model(&models.Issue{})
@@ -280,9 +259,6 @@ func tagGroups(base func() *gorm.DB) ([]IssueGroupCount, error) {
 		return nil, err
 	}
 	if noneCount > 0 {
-		// Bare "none", matching the fk groupings' convention (COALESCE(...,
-		// 'none')) so the frontend needs no per-field translation between a
-		// group key and the equivalent filter value.
 		rows = append(rows, IssueGroupCount{GroupKey: "none", Count: noneCount})
 	}
 	return rows, nil

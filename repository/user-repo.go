@@ -125,16 +125,10 @@ func CreateUser(ctx context.Context, user models.User) (models.User, error) {
 	return user, nil
 }
 
-// HardDeleteUser permanently removes a user and everything that would otherwise
-// hold a foreign key to them, in a single transaction. This is a true hard
-// delete (Unscoped) rather than the soft delete GORM applies by default, because
-// the account and its data must be irrecoverable.
 func HardDeleteUser(ctx context.Context, userID uuid.UUID) error {
 	return database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		u := tx.Unscoped()
 
-		// Workspaces the user created are purged in full (they take every other
-		// member's data in them with them — this is the chosen cascade behaviour).
 		var ownedWorkspaceIDs []uuid.UUID
 		if err := u.Model(&models.Workspace{}).
 			Where("created_by_id = ?", userID).

@@ -333,8 +333,15 @@ func UpdateIssueTags(ctx context.Context, issueID uuid.UUID, tags []models.Tag) 
 	)
 }
 
-func DeleteIssue(ctx context.Context, issue models.Issue) ([]models.Issue, error) {
+// DeleteIssue soft-deletes the issue and returns the ancestors whose done
+// percentage moved as a result, plus the Storage object paths of the
+// attachments it carried. Issues are soft-deleted, so the attachments' FK
+// cascade never fires — the rows are cleared here instead, and the caller
+// purges the objects once the transaction has committed.
+func DeleteIssue(ctx context.Context, issue models.Issue) ([]models.Issue, []string, error) {
 	var updatedAncestors []models.Issue
+	attachmentPaths := []string{}
+
 	err := database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var lockedIssue models.Issue
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
@@ -355,6 +362,17 @@ func DeleteIssue(ctx context.Context, issue models.Issue) ([]models.Issue, error
 			return err
 		}
 
+		if err := tx.Model(&models.IssueAttachment{}).
+			Where("issue_id = ?", lockedIssue.ID).
+			Pluck("path", &attachmentPaths).Error; err != nil {
+			return err
+		}
+
+		if err := tx.Where("issue_id = ?", lockedIssue.ID).
+			Delete(&models.IssueAttachment{}).Error; err != nil {
+			return err
+		}
+
 		result := tx.Delete(&lockedIssue)
 		if result.Error != nil {
 			return result.Error
@@ -368,7 +386,10 @@ func DeleteIssue(ctx context.Context, issue models.Issue) ([]models.Issue, error
 		updatedAncestors, recalculateErr = recalculateAncestorDonePercentages(ctx, tx, lockedIssue.ParentIssueID, true)
 		return recalculateErr
 	})
+	if err != nil {
+		return nil, nil, err
+	}
 
-	return updatedAncestors, err
+	return updatedAncestors, attachmentPaths, nil
 }
 

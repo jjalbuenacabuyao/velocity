@@ -13,17 +13,17 @@ const (
 	storageListPageSize    = 100
 	storageDeleteBatchSize = 100
 
-	// Both buckets nest at most two levels under the user prefix
+	// Every bucket nests at most two levels under the user prefix
 	// (`<uid>/<issueId>/<file>`). The cap only stops a pathological or
 	// adversarial layout from recursing without bound.
 	storageMaxPrefixDepth = 8
 )
 
-// userStorageBuckets are the buckets users upload into. Both key objects by the
+// userStorageBuckets are the buckets users upload into. All key objects by the
 // Supabase auth uid as the first path segment — `<uid>/<issueId>/<file>` for
 // attachments and `<uid>/avatar.jpg` for avatars — so everything a user owns
 // lives under a single prefix in each.
-var userStorageBuckets = []string{"comment-attachments", "avatars"}
+var userStorageBuckets = []string{"comment-attachments", "issue-attachments", "avatars"}
 
 // storageEntry is one row of a Storage list response. Supabase returns
 // pseudo-directories alongside objects and distinguishes them by a null id.
@@ -65,6 +65,28 @@ func PurgeSupabaseUserFiles(ctx context.Context, supabaseUserID string) error {
 	}
 
 	return errors.Join(errs...)
+}
+
+// RemoveSupabaseObjects deletes the given exact object paths from a bucket with
+// the service-role key, which bypasses Storage RLS. Attachments can be removed
+// by anyone with edit access on the issue, not only their uploader, so the
+// deletion cannot happen in the remover's browser — RLS scopes every object to
+// its uploader's folder.
+//
+// It is a no-op (with a warning) when the service-role credentials are not
+// configured, matching PurgeSupabaseUserFiles: the app DB row is deleted either
+// way, only the Supabase-side cleanup is skipped.
+func RemoveSupabaseObjects(ctx context.Context, bucket string, paths []string) error {
+	if len(paths) == 0 {
+		return nil
+	}
+
+	cfg, ok := supabaseAdminConfig("storage object deletion", "bucket", bucket)
+	if !ok {
+		return nil
+	}
+
+	return removeStorageObjects(ctx, cfg, bucket, paths)
 }
 
 // listStorageObjects returns the full object paths under prefix. The Storage
