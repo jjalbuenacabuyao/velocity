@@ -24,6 +24,7 @@ import { lucideSlidersHorizontal } from '@ng-icons/lucide';
 import { storage } from '@signality/core/browser/storage';
 import { elementSize } from '@signality/core/elements';
 import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
+import { IssueAttachments } from './issue-attachments/issue-attachments';
 import { IssueMutation } from '@core/mutations';
 import { UpdateIssueRequest } from '@_shared/types';
 import { SubIssues } from './sub-issues/sub-issues';
@@ -40,6 +41,7 @@ import { BreakpointService } from '@_shared/utils';
     IssueTitleInput,
     HlmResizableImports,
     IssueDescriptionInput,
+    IssueAttachments,
     SubIssues,
     IssueActivityFeed,
     IssueProperties,

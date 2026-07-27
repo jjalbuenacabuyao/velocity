@@ -1,4 +1,5 @@
 export * from './issue-mutation';
+export * from './issue-attachment-mutation';
 export * from './issue-subscription-mutation';
 export * from './notification-mutation';
 export * from './comment-mutation';

@@ -1,7 +1,11 @@
 import { DestroyRef, effect, inject, Service } from '@angular/core';
 import { params } from '@signality/core';
 import { QueryClient } from '@tanstack/angular-query-experimental';
-import { ActivityQuery, CommentQuery } from '@core/queries';
+import {
+  ActivityQuery,
+  CommentQuery,
+  IssueAttachmentQuery,
+} from '@core/queries';
 import { RealtimeSocket } from './realtime-socket';
 
 type ActiveFeed = {
@@ -15,6 +19,7 @@ export class IssueFeedRealtime {
   private queryClient = inject(QueryClient);
   private activityQuery = inject(ActivityQuery);
   private commentQuery = inject(CommentQuery);
+  private issueAttachmentQuery = inject(IssueAttachmentQuery);
   private socket = inject(RealtimeSocket);
 
   private activeFeeds = new Map<string, ActiveFeed>();
@@ -73,6 +78,9 @@ export class IssueFeedRealtime {
     });
     this.queryClient.invalidateQueries({
       queryKey: this.commentQuery.keys.issueComments(issueId),
+    });
+    this.queryClient.invalidateQueries({
+      queryKey: this.issueAttachmentQuery.keys.issueAttachments(issueId),
     });
   }
 
