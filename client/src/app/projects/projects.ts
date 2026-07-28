@@ -15,6 +15,7 @@ import {
   lucidePlus,
   lucideSearch,
 } from '@ng-icons/lucide';
+import { PlainTextPipe } from '@_shared/pipes';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { NewProjectDialog } from './new-project-dialog/new-project-dialog';
 import { EditProjectDialog } from './edit-project-dialog/edit-project-dialog';
@@ -31,6 +32,7 @@ import { DateTime } from 'luxon';
     HlmInputGroupImports,
     HlmIconImports,
     HlmSkeletonImports,
+    PlainTextPipe,
     EmptyState,
     NewProjectDialog,
     EditProjectDialog,

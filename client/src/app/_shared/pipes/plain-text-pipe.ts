@@ -11,7 +11,7 @@ export class PlainTextPipe implements PipeTransform {
 
     const spaced = value
       .replace(/<br\s*\/?>/gi, ' ')
-      .replace(/<\/(p|div|h[1-6]|li|tr|blockquote)>/gi, ' ');
+      .replace(/<\/(p|div|h[1-6]|li|tr|blockquote|pre)>/gi, ' ');
 
     const text =
       new DOMParser().parseFromString(spaced, 'text/html').body.textContent ??

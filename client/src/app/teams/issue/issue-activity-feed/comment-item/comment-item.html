@@ -58,6 +58,7 @@
     @if (!editing()) {
       @if (comment().content !== '') {
         <div
+          velCodeBlockActions
           class="comment-body text-sm text-foreground"
           [innerHTML]="comment().content"
         ></div>

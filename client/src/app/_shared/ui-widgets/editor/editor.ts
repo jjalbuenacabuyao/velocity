@@ -1,3 +1,4 @@
+import { Clipboard } from '@angular/cdk/clipboard';
 import {
   AfterViewInit,
   ChangeDetectionStrategy,
@@ -5,6 +6,7 @@ import {
   computed,
   ElementRef,
   effect,
+  inject,
   input,
   model,
   OnDestroy,
@@ -18,7 +20,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideALargeSmall,
   lucideBold,
+  lucideCheck,
   lucideChevronDown,
+  lucideCode,
+  lucideCopy,
   lucideHeading1,
   lucideHeading2,
   lucideHeading3,
@@ -28,15 +33,22 @@ import {
   lucideList,
   lucideListChecks,
   lucideListOrdered,
+  lucideSquareCode,
   lucideStrikethrough,
   lucideUnderline,
 } from '@ng-icons/lucide';
 import { MenuBar, MenuItem } from '@angular/aria/menu';
 import { Toolbar, ToolbarWidget } from '@angular/aria/toolbar';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmInput } from '@spartan-ng/helm/input';
 
-type EditorCommand = 'bold' | 'italic' | 'underline' | 'strikeThrough';
-type BlockType = 'p' | 'h1' | 'h2' | 'h3' | 'h4';
+type EditorCommand =
+  | 'bold'
+  | 'italic'
+  | 'underline'
+  | 'strikeThrough'
+  | 'code';
+type BlockType = 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'pre';
 type ListType = 'ul' | 'ol' | 'checklist';
 type NormalizeMode = 'editing' | 'output';
 type SelectionPoint = { container: Node; offset: number };
@@ -48,6 +60,8 @@ type ActiveStates = {
   italic: boolean;
   underline: boolean;
   strikeThrough: boolean;
+  code: boolean;
+  codeBlock: boolean;
   orderedList: boolean;
   unorderedList: boolean;
   checklist: boolean;
@@ -60,23 +74,47 @@ type FloatingMenuPosition = {
   transform: string;
 };
 
+type OverlayPosition = {
+  top: number;
+  left: number;
+};
+
 type SlashCommand = {
   label: string;
   icon: string;
+  group: string;
   apply: () => void;
 };
 
+type SlashGroup = {
+  label: string;
+  items: readonly { command: SlashCommand; index: number }[];
+};
+
 const EMPTY_EDITOR_HTML = '<p><br></p>';
+const CODE_BLOCK_CLASS = 'code-block';
+const CODE_INDENT = '  ';
 
 @Component({
   selector: 'vel-editor',
-  imports: [HlmButton, MenuBar, MenuItem, NgIcon, Toolbar, ToolbarWidget],
+  imports: [
+    HlmButton,
+    HlmInput,
+    MenuBar,
+    MenuItem,
+    NgIcon,
+    Toolbar,
+    ToolbarWidget,
+  ],
   templateUrl: './editor.html',
   styleUrl: './editor.css',
   viewProviders: [
     provideIcons({
       lucideBold,
+      lucideCheck,
       lucideChevronDown,
+      lucideCode,
+      lucideCopy,
       lucideHeading1,
       lucideHeading2,
       lucideHeading3,
@@ -86,6 +124,7 @@ const EMPTY_EDITOR_HTML = '<p><br></p>';
       lucideList,
       lucideListChecks,
       lucideListOrdered,
+      lucideSquareCode,
       lucideStrikethrough,
       lucideALargeSmall,
       lucideUnderline,
@@ -127,16 +166,22 @@ export class Editor
     transform: 'translateX(-50%)',
   });
   protected readonly activeBlockLabel = signal('Regular text');
-  protected readonly activeStates = signal({
+  protected readonly activeStates = signal<ActiveStates>({
     bold: false,
     italic: false,
     underline: false,
     strikeThrough: false,
+    code: false,
+    codeBlock: false,
     orderedList: false,
     unorderedList: false,
     checklist: false,
     link: false,
   });
+
+  /** Position of the floating copy button, relative to the editor shell. */
+  protected readonly copyButtonPosition = signal<OverlayPosition | null>(null);
+  protected readonly codeCopied = signal(false);
 
   protected readonly slashMenuOpen = signal(false);
   protected readonly slashMenuActiveIndex = signal(0);
@@ -165,6 +210,7 @@ export class Editor
     { value: 'h2', label: 'Heading 2', icon: 'lucideHeading2' },
     { value: 'h3', label: 'Heading 3', icon: 'lucideHeading3' },
     { value: 'h4', label: 'Heading 4', icon: 'lucideHeading4' },
+    { value: 'pre', label: 'Code block', icon: 'lucideSquareCode' },
   ];
 
   protected readonly listTypes: readonly {
@@ -178,16 +224,69 @@ export class Editor
   ];
 
   protected readonly slashCommands: readonly SlashCommand[] = [
-    { label: 'Paragraph', icon: 'lucideALargeSmall', apply: () => this.setBlockType('p') },
-    { label: 'Heading 1', icon: 'lucideHeading1', apply: () => this.setBlockType('h1') },
-    { label: 'Heading 2', icon: 'lucideHeading2', apply: () => this.setBlockType('h2') },
-    { label: 'Heading 3', icon: 'lucideHeading3', apply: () => this.setBlockType('h3') },
-    { label: 'Heading 4', icon: 'lucideHeading4', apply: () => this.setBlockType('h4') },
-    { label: 'Bullet list', icon: 'lucideList', apply: () => this.setListType('ul') },
-    { label: 'Numbered list', icon: 'lucideListOrdered', apply: () => this.setListType('ol') },
-    { label: 'Checklist', icon: 'lucideListChecks', apply: () => this.setListType('checklist') },
+    {
+      label: 'Paragraph',
+      icon: 'lucideALargeSmall',
+      group: 'Text',
+      apply: () => this.setBlockType('p'),
+    },
+    {
+      label: 'Heading 1',
+      icon: 'lucideHeading1',
+      group: 'Text',
+      apply: () => this.setBlockType('h1'),
+    },
+    {
+      label: 'Heading 2',
+      icon: 'lucideHeading2',
+      group: 'Text',
+      apply: () => this.setBlockType('h2'),
+    },
+    {
+      label: 'Heading 3',
+      icon: 'lucideHeading3',
+      group: 'Text',
+      apply: () => this.setBlockType('h3'),
+    },
+    {
+      label: 'Heading 4',
+      icon: 'lucideHeading4',
+      group: 'Text',
+      apply: () => this.setBlockType('h4'),
+    },
+    {
+      label: 'Bullet list',
+      icon: 'lucideList',
+      group: 'Lists',
+      apply: () => this.setListType('ul'),
+    },
+    {
+      label: 'Numbered list',
+      icon: 'lucideListOrdered',
+      group: 'Lists',
+      apply: () => this.setListType('ol'),
+    },
+    {
+      label: 'Checklist',
+      icon: 'lucideListChecks',
+      group: 'Lists',
+      apply: () => this.setListType('checklist'),
+    },
+    {
+      label: 'Code block',
+      icon: 'lucideSquareCode',
+      group: 'Code',
+      apply: () => this.setBlockType('pre'),
+    },
   ];
 
+  /** The same commands, bucketed by `group` but keeping their flat index so
+   * arrow-key navigation stays a single linear list. */
+  protected readonly slashGroups: readonly SlashGroup[] =
+    this.groupSlashCommands();
+
+  private readonly editorShell =
+    viewChild.required<ElementRef<HTMLDivElement>>('editorShell');
   private readonly editor =
     viewChild.required<ElementRef<HTMLDivElement>>('editor');
   private readonly floatingMenu =
@@ -196,13 +295,19 @@ export class Editor
     viewChild<ElementRef<HTMLInputElement>>('linkInput');
   private readonly slashMenu =
     viewChild<ElementRef<HTMLDivElement>>('slashMenu');
+  private readonly clipboard = inject(Clipboard);
   private savedRange: Range | null = null;
   private readonly taskGutterWidth = 26;
+  private hoveredCodeBlock: HTMLElement | null = null;
+  private caretCodeBlock: HTMLElement | null = null;
+  private copyTarget: HTMLElement | null = null;
+  private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly onSelectionChange = () => {
     this.saveSelection();
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.updateSelectionMenu();
+    this.syncCopyButton();
   };
 
   constructor() {
@@ -217,6 +322,12 @@ export class Editor
       if (editor && editor.innerHTML !== value) {
         editor.innerHTML = value;
         this.contentEmpty.set(this.isEditorEmpty(editor));
+
+        // Every code block just got replaced; drop the stale copy-button target.
+        this.hoveredCodeBlock = null;
+        this.caretCodeBlock = null;
+        this.copyTarget = null;
+        this.copyButtonPosition.set(null);
       }
     });
   }
@@ -229,6 +340,7 @@ export class Editor
 
   ngOnDestroy(): void {
     document.removeEventListener('selectionchange', this.onSelectionChange);
+    this.clearCopyResetTimer();
   }
 
   protected onEditorInput(): void {
@@ -239,6 +351,7 @@ export class Editor
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.updateSlashMenu();
+    this.syncCopyButton();
   }
 
   protected onEditorKeydown(event: KeyboardEvent): void {
@@ -275,6 +388,11 @@ export class Editor
       }
     }
 
+    const codeBlock = this.getCodeBlockAncestor();
+    if (codeBlock && this.handleCodeBlockKeydown(event, codeBlock)) {
+      return;
+    }
+
     if ((event.metaKey || event.ctrlKey) && !event.shiftKey) {
       const key = event.key.toLowerCase();
       if (key === 'b' || key === 'i' || key === 'u') {
@@ -282,8 +400,160 @@ export class Editor
         this.runCommand(
           key === 'b' ? 'bold' : key === 'i' ? 'italic' : 'underline',
         );
+        return;
+      }
+      if (key === 'e') {
+        event.preventDefault();
+        this.runCommand('code');
       }
     }
+  }
+
+  /**
+   * Code blocks own their own keyboard model: newlines instead of new blocks,
+   * literal tabs, and explicit ways out so the caret can never get stuck.
+   * Returns true when the event was consumed.
+   */
+  private handleCodeBlockKeydown(
+    event: KeyboardEvent,
+    pre: HTMLElement,
+  ): boolean {
+    const code = this.getCodeElement(pre);
+    const selection = window.getSelection();
+    if (!code || !selection || selection.rangeCount === 0) {
+      return false;
+    }
+
+    const range = selection.getRangeAt(0);
+    const text = code.textContent ?? '';
+    const start = this.getCodeOffset(code, range.startContainer, range.startOffset);
+    const end = this.getCodeOffset(code, range.endContainer, range.endOffset);
+    // The block always carries one trailing newline so the last line renders;
+    // it is not part of what the user typed.
+    const typed = text.replace(/\n$/, '');
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+
+      const atEnd = start === end && start >= typed.length;
+      if ((event.metaKey || event.ctrlKey) || (atEnd && typed.endsWith('\n'))) {
+        this.exitCodeBlock(pre, typed.replace(/\n+$/, ''));
+        return true;
+      }
+
+      this.writeCodeText(code, text.slice(0, start) + '\n' + text.slice(end), start + 1);
+      this.afterCodeEdit();
+      return true;
+    }
+
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      if (event.shiftKey) {
+        this.outdentCodeLine(code, text, start);
+      } else {
+        this.writeCodeText(
+          code,
+          text.slice(0, start) + CODE_INDENT + text.slice(end),
+          start + CODE_INDENT.length,
+        );
+      }
+      this.afterCodeEdit();
+      return true;
+    }
+
+    if (event.key === 'Backspace' && start === end && start === 0) {
+      event.preventDefault();
+      if (typed.length === 0) {
+        this.replaceCodeBlockWithParagraph(pre);
+      } else {
+        this.fromCodeBlock(pre, 'p');
+      }
+      this.afterCodeEdit();
+      return true;
+    }
+
+    if (
+      event.key === 'ArrowDown' &&
+      start === end &&
+      start >= typed.length &&
+      pre === this.editor().nativeElement.lastElementChild
+    ) {
+      event.preventDefault();
+      this.exitCodeBlock(pre, typed);
+      this.afterCodeEdit();
+      return true;
+    }
+
+    if (
+      event.key === 'ArrowUp' &&
+      start === end &&
+      start === 0 &&
+      pre === this.editor().nativeElement.firstElementChild
+    ) {
+      event.preventDefault();
+      const paragraph = this.createEmptyParagraph();
+      pre.before(paragraph);
+      this.placeCaretIn(paragraph);
+      this.afterCodeEdit();
+      return true;
+    }
+
+    return false;
+  }
+
+  protected onEditorPaste(event: ClipboardEvent): void {
+    const pre = this.getCodeBlockAncestor();
+    const code = pre ? this.getCodeElement(pre) : null;
+    const selection = window.getSelection();
+    if (!code || !selection || selection.rangeCount === 0) {
+      return;
+    }
+
+    event.preventDefault();
+    const pasted = event.clipboardData?.getData('text/plain') ?? '';
+    const range = selection.getRangeAt(0);
+    const text = code.textContent ?? '';
+    const start = this.getCodeOffset(code, range.startContainer, range.startOffset);
+    const end = this.getCodeOffset(code, range.endContainer, range.endOffset);
+
+    this.writeCodeText(
+      code,
+      text.slice(0, start) + pasted + text.slice(end),
+      start + pasted.length,
+    );
+    this.afterCodeEdit();
+  }
+
+  /**
+   * Only the editable surface reports hover. The copy button is a sibling
+   * overlay, so moving the pointer onto it fires nothing here and the target
+   * stays put — and leaving the shell entirely is handled in CSS
+   * (`.editor-shell:hover`), which avoids a mouseleave that would yank the
+   * button away before it could be clicked.
+   */
+  protected onEditorMouseOver(event: MouseEvent): void {
+    const target = event.target;
+    this.hoveredCodeBlock =
+      target instanceof HTMLElement
+        ? target.closest<HTMLElement>(`pre.${CODE_BLOCK_CLASS}`)
+        : null;
+    this.syncCopyButton();
+  }
+
+  protected copyActiveCodeBlock(): void {
+    const target = this.hoveredCodeBlock ?? this.caretCodeBlock;
+    const code = target ? this.getCodeElement(target) : null;
+    if (!code) {
+      return;
+    }
+
+    if (!this.clipboard.copy((code.textContent ?? '').replace(/\n$/, ''))) {
+      return;
+    }
+
+    this.clearCopyResetTimer();
+    this.codeCopied.set(true);
+    this.copyResetTimer = setTimeout(() => this.codeCopied.set(false), 1500);
   }
 
   protected onEditorSelectionChange(): void {
@@ -291,6 +561,7 @@ export class Editor
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.updateSelectionMenu();
+    this.syncCopyButton();
 
     if (this.slashMenuOpen() && !this.isCaretAtSlashTrigger()) {
       this.closeSlashMenu();
@@ -372,21 +643,49 @@ export class Editor
 
   protected runCommand(command: EditorCommand): void {
     this.restoreSelection();
-    document.execCommand(command);
+
+    // Inline marks are meaningless inside a code block, and execCommand would
+    // happily inject <b>/<i> into the source text.
+    if (this.getCodeBlockAncestor()) {
+      return;
+    }
+
+    if (command === 'code') {
+      this.toggleInlineCode();
+    } else {
+      document.execCommand(command);
+    }
+
     this.afterFormatting();
   }
 
   protected setBlockType(type: BlockType): void {
     this.restoreSelection();
-    if (!this.applyPartialBlockType(type)) {
+
+    const codeBlock = this.getCodeBlockAncestor();
+    if (type === 'pre') {
+      if (codeBlock) {
+        this.fromCodeBlock(codeBlock, 'p');
+      } else {
+        this.toCodeBlock();
+      }
+    } else if (codeBlock) {
+      this.fromCodeBlock(codeBlock, type);
+    } else if (!this.applyPartialBlockType(type)) {
       document.execCommand('formatBlock', false, type);
     }
+
     this.textMenuOpen.set(false);
     this.afterFormatting();
   }
 
   protected setListType(type: ListType): void {
     this.restoreSelection();
+
+    if (this.getCodeBlockAncestor()) {
+      this.listMenuOpen.set(false);
+      return;
+    }
 
     const block = this.getCurrentBlock();
     const list = this.getClosestList(block);
@@ -406,6 +705,10 @@ export class Editor
   }
 
   protected createLink(): void {
+    if (this.getCodeBlockAncestor()) {
+      return;
+    }
+
     const currentLink = this.findClosestLink();
     this.linkUrl.set(currentLink?.getAttribute('href') ?? '');
     this.linkMenuOpen.update((open) => !open);
@@ -514,8 +817,19 @@ export class Editor
     this.saveSelection();
     this.updateActiveBlock();
     this.refreshActiveStates();
+    this.syncCopyButton();
     this.closeMenus();
     this.focusEditor();
+  }
+
+  /** Same as `afterFormatting`, minus the menu/focus churn — the caret is
+   * already where the code-block handlers put it. */
+  private afterCodeEdit(): void {
+    this.emitHtml();
+    this.saveSelection();
+    this.updateActiveBlock();
+    this.refreshActiveStates();
+    this.syncCopyButton();
   }
 
   private emitHtml(): void {
@@ -590,7 +904,8 @@ export class Editor
   }
 
   private updateSlashMenu(): void {
-    const trigger = this.getSlashTrigger();
+    // Inside a code block a slash is just a slash.
+    const trigger = this.getCodeBlockAncestor() ? null : this.getSlashTrigger();
     if (!trigger) {
       if (this.slashMenuOpen()) {
         this.closeSlashMenu();
@@ -745,6 +1060,8 @@ export class Editor
         italic: false,
         underline: false,
         strikeThrough: false,
+        code: false,
+        codeBlock: false,
         orderedList: false,
         unorderedList: false,
         checklist: false,
@@ -753,18 +1070,35 @@ export class Editor
       return;
     }
 
+    const codeBlock = !!this.getCodeBlockAncestor();
     const list = this.getClosestList(this.getCurrentBlock());
     const listType = list ? this.getEffectiveListType(list) : null;
     this.activeStates.set({
-      bold: this.queryCommandState('bold'),
-      italic: this.queryCommandState('italic'),
-      underline: this.queryCommandState('underline'),
-      strikeThrough: this.queryCommandState('strikeThrough'),
+      bold: !codeBlock && this.queryCommandState('bold'),
+      italic: !codeBlock && this.queryCommandState('italic'),
+      underline: !codeBlock && this.queryCommandState('underline'),
+      strikeThrough: !codeBlock && this.queryCommandState('strikeThrough'),
+      code: !!this.findInlineCode(),
+      codeBlock,
       orderedList: listType === 'ol',
       unorderedList: listType === 'ul',
       checklist: listType === 'checklist',
-      link: !!this.findClosestLink(),
+      link: !codeBlock && !!this.findClosestLink(),
     });
+  }
+
+  /** Code blocks cannot become lists, so the option is disabled rather than
+   * silently doing nothing. */
+  protected isInList(): boolean {
+    return (
+      this.isActive('orderedList') ||
+      this.isActive('unorderedList') ||
+      this.isActive('checklist')
+    );
+  }
+
+  protected isBlockTypeDisabled(type: BlockType): boolean {
+    return type === 'pre' && this.isInList();
   }
 
   private getClosestList(
@@ -1058,7 +1392,8 @@ export class Editor
       !startBlock ||
       !endBlock ||
       startBlock !== endBlock ||
-      startBlock.tagName === 'LI'
+      startBlock.tagName === 'LI' ||
+      startBlock.tagName === 'PRE'
     ) {
       return false;
     }
@@ -1104,7 +1439,7 @@ export class Editor
     while (current && current !== this.editor().nativeElement) {
       if (
         current instanceof HTMLElement &&
-        /^(P|H1|H2|H3|H4|LI)$/.test(current.tagName)
+        /^(P|H1|H2|H3|H4|LI|PRE)$/.test(current.tagName)
       ) {
         return current;
       }
@@ -1166,7 +1501,7 @@ export class Editor
     while (node && node !== this.editor().nativeElement) {
       if (
         node instanceof HTMLElement &&
-        /^(P|H1|H2|H3|H4|LI)$/.test(node.tagName)
+        /^(P|H1|H2|H3|H4|LI|PRE)$/.test(node.tagName)
       ) {
         return node;
       }
@@ -1187,6 +1522,323 @@ export class Editor
         ? selection.anchorNode
         : selection.anchorNode?.parentElement;
     return parent?.closest('a') ?? null;
+  }
+
+  private groupSlashCommands(): readonly SlashGroup[] {
+    const groups: {
+      label: string;
+      items: { command: SlashCommand; index: number }[];
+    }[] = [];
+
+    this.slashCommands.forEach((command, index) => {
+      let group = groups.find((candidate) => candidate.label === command.group);
+      if (!group) {
+        group = { label: command.group, items: [] };
+        groups.push(group);
+      }
+      group.items.push({ command, index });
+    });
+
+    return groups;
+  }
+
+  private getCodeBlockAncestor(node?: Node): HTMLElement | null {
+    const editor = this.getEditorElement();
+    const start = node ?? window.getSelection()?.anchorNode ?? null;
+    if (!editor || !start) {
+      return null;
+    }
+
+    const element =
+      start instanceof HTMLElement ? start : (start.parentElement ?? null);
+    const pre = element?.closest<HTMLElement>('pre') ?? null;
+    return pre && editor.contains(pre) ? pre : null;
+  }
+
+  private getCodeElement(pre: HTMLElement): HTMLElement | null {
+    const code = pre.querySelector('code');
+    if (code) {
+      return code;
+    }
+
+    // Defensive: a browser edit may have dissolved the wrapper.
+    const restored = document.createElement('code');
+    restored.appendChild(document.createTextNode(pre.textContent ?? ''));
+    pre.replaceChildren(restored);
+    return restored;
+  }
+
+  private getCodeOffset(code: Element, container: Node, offset: number): number {
+    const fallback = (code.textContent ?? '').length;
+    if (container !== code && !code.contains(container)) {
+      return fallback;
+    }
+
+    const measure = document.createRange();
+    measure.selectNodeContents(code);
+    try {
+      measure.setEnd(container, offset);
+    } catch {
+      return fallback;
+    }
+
+    return measure.toString().length;
+  }
+
+  /**
+   * Rewrites the whole code block as a single text node and places the caret at
+   * `caret`. Collapsing to one node keeps offsets trivially predictable, and the
+   * trailing newline guarantees an empty last line still renders a caret.
+   */
+  private writeCodeText(code: Element, text: string, caret: number): void {
+    const guarded = text.endsWith('\n') ? text : `${text}\n`;
+    const node = document.createTextNode(guarded);
+    code.replaceChildren(node);
+
+    const range = document.createRange();
+    range.setStart(node, Math.min(Math.max(caret, 0), guarded.length));
+    range.collapse(true);
+    this.applyRange(range);
+  }
+
+  private outdentCodeLine(code: Element, text: string, caret: number): void {
+    const lineStart = caret === 0 ? 0 : text.lastIndexOf('\n', caret - 1) + 1;
+    const line = text.slice(lineStart);
+    const removed = line.startsWith(CODE_INDENT)
+      ? CODE_INDENT.length
+      : line.startsWith(' ')
+        ? 1
+        : 0;
+
+    if (removed === 0) {
+      return;
+    }
+
+    this.writeCodeText(
+      code,
+      text.slice(0, lineStart) + text.slice(lineStart + removed),
+      Math.max(caret - removed, lineStart),
+    );
+  }
+
+  private toCodeBlock(): boolean {
+    const blocks = this.getSelectedSiblingBlocks();
+    const first = blocks[0];
+    const parent = first?.parentNode;
+    if (!first || !parent || first.closest('li')) {
+      return false;
+    }
+
+    const text = blocks
+      .map((block) => block.textContent ?? '')
+      .join('\n')
+      .replace(/\n+$/, '');
+
+    const pre = document.createElement('pre');
+    pre.className = CODE_BLOCK_CLASS;
+    const code = document.createElement('code');
+    pre.appendChild(code);
+
+    parent.insertBefore(pre, first);
+    for (const block of blocks) {
+      block.remove();
+    }
+
+    this.writeCodeText(code, text, text.length);
+    return true;
+  }
+
+  private fromCodeBlock(pre: HTMLElement, type: BlockType): void {
+    const parent = pre.parentNode;
+    if (!parent) {
+      return;
+    }
+
+    const tag = type === 'pre' ? 'p' : type;
+    const text = (this.getCodeElement(pre)?.textContent ?? '').replace(
+      /\n$/,
+      '',
+    );
+    const lines = text.length > 0 ? text.split('\n') : [''];
+
+    let firstBlock: HTMLElement | null = null;
+    for (const line of lines) {
+      const block = document.createElement(tag);
+      if (line.length === 0) {
+        block.appendChild(document.createElement('br'));
+      } else {
+        block.appendChild(document.createTextNode(line));
+      }
+      parent.insertBefore(block, pre);
+      firstBlock ??= block;
+    }
+
+    pre.remove();
+    if (firstBlock) {
+      this.placeCaretIn(firstBlock);
+    }
+  }
+
+  private exitCodeBlock(pre: HTMLElement, text: string): void {
+    if (text.length === 0) {
+      this.replaceCodeBlockWithParagraph(pre);
+      return;
+    }
+
+    const code = this.getCodeElement(pre);
+    code?.replaceChildren(document.createTextNode(`${text}\n`));
+
+    const next = pre.nextElementSibling;
+    if (next instanceof HTMLParagraphElement && this.isEditorEmpty(next)) {
+      this.placeCaretIn(next);
+      return;
+    }
+
+    const paragraph = this.createEmptyParagraph();
+    pre.after(paragraph);
+    this.placeCaretIn(paragraph);
+  }
+
+  private replaceCodeBlockWithParagraph(pre: HTMLElement): void {
+    const paragraph = this.createEmptyParagraph();
+    pre.replaceWith(paragraph);
+    this.placeCaretIn(paragraph);
+  }
+
+  private normalizeCodeBlock(pre: HTMLPreElement, mode: NormalizeMode): void {
+    pre.className = CODE_BLOCK_CLASS;
+    pre.removeAttribute('style');
+
+    const text = (pre.textContent ?? '').replace(/\n+$/, '');
+    const code = document.createElement('code');
+    code.appendChild(
+      document.createTextNode(mode === 'editing' ? `${text}\n` : text),
+    );
+    pre.replaceChildren(code);
+  }
+
+  private toggleInlineCode(): void {
+    const existing = this.findInlineCode();
+    if (existing) {
+      this.unwrapInline(existing);
+      return;
+    }
+
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+      return;
+    }
+
+    const range = selection.getRangeAt(0);
+    const code = document.createElement('code');
+    try {
+      range.surroundContents(code);
+    } catch {
+      code.appendChild(range.extractContents());
+      range.insertNode(code);
+    }
+
+    // A nested <code> would round-trip as a double-wrapped span.
+    for (const nested of Array.from(code.querySelectorAll('code'))) {
+      nested.replaceWith(...Array.from(nested.childNodes));
+    }
+
+    this.selectNodeContents(code);
+  }
+
+  private findInlineCode(): HTMLElement | null {
+    const editor = this.getEditorElement();
+    const code = this.getSelectionElement()?.closest('code') ?? null;
+    if (!editor || !code || code.closest('pre')) {
+      return null;
+    }
+
+    return editor.contains(code) ? (code as HTMLElement) : null;
+  }
+
+  private unwrapInline(element: HTMLElement): void {
+    const children = Array.from(element.childNodes);
+    const first = children[0];
+    const last = children[children.length - 1];
+
+    if (!first || !last) {
+      element.remove();
+      return;
+    }
+
+    element.replaceWith(...children);
+
+    const range = document.createRange();
+    range.setStartBefore(first);
+    range.setEndAfter(last);
+    this.applyRange(range);
+  }
+
+  private getSelectionElement(): HTMLElement | null {
+    const node = window.getSelection()?.anchorNode ?? null;
+    if (!node) {
+      return null;
+    }
+
+    return node instanceof HTMLElement ? node : (node.parentElement ?? null);
+  }
+
+  private placeCaretIn(node: Node): void {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    range.collapse(true);
+    this.applyRange(range);
+  }
+
+  private applyRange(range: Range): void {
+    const selection = window.getSelection();
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    this.savedRange = range.cloneRange();
+  }
+
+  /**
+   * Positions the copy button over whichever code block the pointer or the
+   * caret is in. The button lives outside the contenteditable surface so it
+   * never ends up in the serialized value.
+   */
+  private syncCopyButton(): void {
+    this.caretCodeBlock = this.getCodeBlockAncestor();
+    const target = this.hoveredCodeBlock ?? this.caretCodeBlock;
+
+    if (target !== this.copyTarget) {
+      this.copyTarget = target;
+      this.clearCopyResetTimer();
+      this.codeCopied.set(false);
+    }
+
+    const shell = this.getEditorShellElement();
+    if (!target || !target.isConnected || !shell) {
+      this.copyButtonPosition.set(null);
+      return;
+    }
+
+    const blockRect = target.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    this.copyButtonPosition.set({
+      top: blockRect.top - shellRect.top + 6,
+      left: blockRect.right - shellRect.left - 6,
+    });
+  }
+
+  private clearCopyResetTimer(): void {
+    if (this.copyResetTimer !== null) {
+      clearTimeout(this.copyResetTimer);
+      this.copyResetTimer = null;
+    }
+  }
+
+  private getEditorShellElement(): HTMLDivElement | null {
+    try {
+      return this.editorShell().nativeElement;
+    } catch {
+      return null;
+    }
   }
 
   private closeMenus(): void {
@@ -1334,6 +1986,12 @@ export class Editor
     block: HTMLElement,
     mode: NormalizeMode,
   ): void {
+    if (block instanceof HTMLPreElement) {
+      this.normalizeCodeBlock(block, mode);
+      parent.appendChild(block);
+      return;
+    }
+
     if (
       block instanceof HTMLUListElement ||
       block instanceof HTMLOListElement
@@ -1421,7 +2079,7 @@ export class Editor
   }
 
   private isBlockElement(element: HTMLElement): boolean {
-    return /^(P|H1|H2|H3|H4|UL|OL)$/.test(element.tagName);
+    return /^(P|H1|H2|H3|H4|UL|OL|PRE)$/.test(element.tagName);
   }
 
   private isIgnorableNode(node: Node): boolean {
@@ -1434,15 +2092,17 @@ export class Editor
 
   private isEditorEmpty(element: HTMLElement): boolean {
     const hasText = (element.textContent ?? '').trim().length > 0;
+    // A code block holding only newlines is still content the user placed.
     const hasMedia =
-      element.querySelector('img, video, iframe, svg, canvas') !== null;
+      element.querySelector('img, video, iframe, svg, canvas, pre') !== null;
 
     return !hasText && !hasMedia;
   }
 
   private isEditorVisuallyBlank(element: HTMLElement): boolean {
     return (
-      this.isEditorEmpty(element) && element.querySelector('ul, ol') === null
+      this.isEditorEmpty(element) &&
+      element.querySelector('ul, ol, pre') === null
     );
   }
 
@@ -1475,6 +2135,7 @@ export class Editor
     const wasFocused = editor === document.activeElement;
 
     this.closeMenus();
+    this.hoveredCodeBlock = null;
     editor.innerHTML = EMPTY_EDITOR_HTML;
     this.contentEmpty.set(true);
 
@@ -1492,5 +2153,6 @@ export class Editor
     this.emitHtml();
     this.updateActiveBlock();
     this.refreshActiveStates();
+    this.syncCopyButton();
   }
 }

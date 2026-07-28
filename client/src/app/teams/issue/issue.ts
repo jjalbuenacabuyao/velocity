@@ -14,6 +14,7 @@ import {
   injectQuery,
 } from '@tanstack/angular-query-experimental';
 import { IssueTitleInput } from './issue-title-input/issue-title-input';
+import { ParentIssueLink } from './parent-issue-link/parent-issue-link';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
@@ -39,6 +40,7 @@ import { BreakpointService } from '@_shared/utils';
   selector: 'vel-issue',
   imports: [
     IssueTitleInput,
+    ParentIssueLink,
     HlmResizableImports,
     IssueDescriptionInput,
     IssueAttachments,

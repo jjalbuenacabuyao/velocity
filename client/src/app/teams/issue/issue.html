@@ -76,14 +76,17 @@
         <div class="min-h-0 flex-1 overflow-y-auto">
           <div class="mx-auto max-w-[75ch] px-4 py-8">
             <div class="grid gap-4">
-              <vel-issue-title-input
-                [title]="issue()!.title"
-                (titleChanged)="
-                  updateIssue({
-                    title: $event,
-                  })
-                "
-              />
+              <div class="grid gap-1.5">
+                <vel-issue-title-input
+                  [title]="issue()!.title"
+                  (titleChanged)="
+                    updateIssue({
+                      title: $event,
+                    })
+                  "
+                />
+                <vel-parent-issue-link [issue]="issue()!" />
+              </div>
               <vel-issue-description-input
                 [description]="issue()!.description"
                 (descriptionChanged)="
@@ -109,14 +112,17 @@
           <div class="h-full min-w-0 overflow-y-auto">
             <div class="max-w-[75ch] mx-auto py-10">
               <div class="mx-4 grid gap-4">
-                <vel-issue-title-input
-                  [title]="issue()!.title"
-                  (titleChanged)="
-                    updateIssue({
-                      title: $event,
-                    })
-                  "
-                />
+                <div class="grid gap-1.5">
+                  <vel-issue-title-input
+                    [title]="issue()!.title"
+                    (titleChanged)="
+                      updateIssue({
+                        title: $event,
+                      })
+                    "
+                  />
+                  <vel-parent-issue-link [issue]="issue()!" />
+                </div>
                 <vel-issue-description-input
                   [description]="issue()!.description"
                   (descriptionChanged)="

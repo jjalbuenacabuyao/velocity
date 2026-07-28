@@ -9,7 +9,7 @@
   (dragleave)="onDragLeave()"
   (drop)="onDrop($event)"
 >
-  <div class="flex gap-2.5 px-3.5 pt-3 pb-1.5">
+  <div class="flex gap-2.5 px-3.5 py-3">
     @if (meQuery.data(); as me) {
       <div class="flex h-5.25 shrink-0 items-center">
         <vel-user-avatar
@@ -47,7 +47,7 @@
       type="button"
       variant="ghost"
       size="icon-sm"
-      class="text-muted-foreground"
+      class="text-muted-foreground -ml-2"
       [disabled]="createCommentMutation.isPending()"
       (click)="attach()"
     >

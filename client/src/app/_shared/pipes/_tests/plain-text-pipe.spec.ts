@@ -23,6 +23,12 @@ describe('PlainTextPipe', () => {
     expect(pipe.transform('<blockquote>Quote</blockquote><p>After</p>')).toBe(
       'Quote After',
     );
+    // vel-editor emits code blocks as <pre class="code-block"><code>…</code></pre>.
+    expect(
+      pipe.transform(
+        '<pre class="code-block"><code>const a = 1;</code></pre><p>After</p>',
+      ),
+    ).toBe('const a = 1; After');
   });
 
   it('turns line breaks into spaces, in every spelling', () => {

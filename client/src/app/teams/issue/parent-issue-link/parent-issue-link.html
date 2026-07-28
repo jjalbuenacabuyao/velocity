@@ -1,0 +1,22 @@
+@if (parentIssueId()) {
+  <div class="text-muted-foreground flex items-center gap-1.5 text-xs">
+    <ng-icon
+      class="shrink-0"
+      name="matAccountTreeOutline"
+      size="0.875rem"
+    />
+    <span class="flex min-w-0 items-center gap-1">
+      Subtask of
+      <!-- Only the key waits on the parent query; the label lands immediately. -->
+      @if (parent(); as parentIssue) {
+        <a
+          class="text-foreground truncate font-medium tabular-nums hover:underline"
+          [routerLink]="parentRoute()"
+          >{{ parentIssue.issueKey }}</a
+        >
+      } @else {
+        <hlm-skeleton class="h-3.5 w-16 rounded" />
+      }
+    </span>
+  </div>
+}

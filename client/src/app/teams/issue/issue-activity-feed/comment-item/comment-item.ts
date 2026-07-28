@@ -18,6 +18,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { AttachmentList } from '@_shared/ui-widgets/attachment-list/attachment-list';
 import { AttachmentUploader } from '@_shared/ui-widgets/attachment-uploader/attachment-uploader';
+import { CodeBlockActions } from '@_shared/ui-widgets/code-block-actions/code-block-actions';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentAttachmentStorage } from '@core/storage/comment-attachment-storage';
@@ -30,6 +31,7 @@ import { DeleteCommentAlertDialog } from '../delete-comment-alert-dialog/delete-
   imports: [
     AttachmentList,
     AttachmentUploader,
+    CodeBlockActions,
     Editor,
     HlmButtonImports,
     HlmTooltipImports,

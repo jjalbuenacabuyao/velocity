@@ -123,7 +123,11 @@ export class AttachmentUploader {
     const persisted = this.persistedPaths;
     this.reset();
 
-    await Promise.all(items.map((item) => item.handle?.abort()));
+    await Promise.all(
+      items
+        .filter((item) => item.state === 'uploading')
+        .map((item) => item.handle?.abort()),
+    );
 
     const paths = items
       .map((item) => item.attachment?.path)
@@ -166,7 +170,7 @@ export class AttachmentUploader {
       items.filter((candidate) => candidate.key !== key),
     );
 
-    await item.handle?.abort();
+    if (item.state === 'uploading') await item.handle?.abort();
 
     const path = item.attachment?.path;
     if (!path) return;

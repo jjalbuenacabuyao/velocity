@@ -33,6 +33,7 @@ export abstract class AttachmentStorage {
     const bucket = this.bucket;
     let upload: tus.Upload | null = null;
     let aborted = false;
+    let settled = false;
 
     const done = (async () => {
       const {
@@ -65,10 +66,13 @@ export abstract class AttachmentStorage {
             onProgress(total === 0 ? 0 : Math.round((sent / total) * 100));
           },
           onError: (error) => {
+            settled = true;
             void upload?.abort(true).catch(() => undefined);
             reject(error);
           },
           onSuccess: () => {
+            settled = true;
+
             const { data } = supabase.storage.from(bucket).getPublicUrl(path);
 
             resolve({
@@ -96,6 +100,8 @@ export abstract class AttachmentStorage {
       done,
       abort: async () => {
         aborted = true;
+        if (settled) return;
+
         await upload?.abort(true).catch(() => undefined);
       },
     };
