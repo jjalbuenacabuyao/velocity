@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -105,22 +106,21 @@ func DeleteCurrentUser(c *gin.Context) {
 		return
 	}
 
-	// The app data is gone; now remove what lives on the Supabase side. Both run
-	// after the DB delete so a failure here only orphans Supabase state (logged)
-	// rather than stranding a user whose auth is gone but whose data — and login
-	// — remain. For the same reason neither failure changes the response: the
-	// account really is deleted by this point.
-	if currentUser.SupabaseUserID != nil {
-		// Storage before auth: object paths are keyed by the auth uid, so if this
-		// fails we want that id still resolvable for a manual cleanup.
-		if err := utils.PurgeSupabaseUserFiles(c.Request.Context(), *currentUser.SupabaseUserID); err != nil {
-			slog.Error("failed to purge Supabase storage files", "supabaseUserID", *currentUser.SupabaseUserID, "err", err)
-		}
-
-		if err := utils.DeleteSupabaseAuthUser(c.Request.Context(), *currentUser.SupabaseUserID); err != nil {
-			slog.Error("failed to delete Supabase auth user", "supabaseUserID", *currentUser.SupabaseUserID, "err", err)
-		}
-	}
-
 	c.Status(http.StatusNoContent)
+
+	// The app data is gone; now remove what lives on the Supabase side.
+	if currentUser.SupabaseUserID != nil {
+		supabaseUserID := *currentUser.SupabaseUserID
+		utils.Go(c.Request.Context(), "user.delete.supabase-cleanup", func(ctx context.Context) {
+			// Storage before auth: object paths are keyed by the auth uid, so if
+			// this fails we want that id still resolvable for a manual cleanup.
+			if err := utils.PurgeSupabaseUserFiles(ctx, supabaseUserID); err != nil {
+				slog.Error("failed to purge Supabase storage files", "supabaseUserID", supabaseUserID, "err", err)
+			}
+
+			if err := utils.DeleteSupabaseAuthUser(ctx, supabaseUserID); err != nil {
+				slog.Error("failed to delete Supabase auth user", "supabaseUserID", supabaseUserID, "err", err)
+			}
+		})
+	}
 }

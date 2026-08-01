@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"log/slog"
 	"net/http"
@@ -195,13 +196,13 @@ func DeleteIssueAttachment(c *gin.Context) {
 		return
 	}
 
-	// The row is already gone and the caller's action succeeded; a Storage
-	// hiccup leaves an orphaned object, which the account purge sweeps later.
-	if err := utils.RemoveSupabaseObjects(c.Request.Context(), helpers.IssueAttachmentBucket, []string{attachment.Path}); err != nil {
-		slog.Error("failed to remove issue attachment object", "path", attachment.Path, "error", err)
-	}
-
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
 
 	c.Status(http.StatusNoContent)
+
+	utils.Go(c.Request.Context(), "issue-attachment.delete.storage-cleanup", func(ctx context.Context) {
+		if err := utils.RemoveSupabaseObjects(ctx, helpers.IssueAttachmentBucket, []string{attachment.Path}); err != nil {
+			slog.Error("failed to remove issue attachment object", "path", attachment.Path, "error", err)
+		}
+	})
 }

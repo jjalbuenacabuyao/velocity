@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"log/slog"
@@ -338,32 +339,36 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
-	createdActivity := models.Activity{
-		Message:       "created this issue",
-		ActivityField: models.ActivityFieldCreated,
-		IssueID:       issue.ID,
-	}
-	createdActivity.CreatedByID = currentUser.ID
-
-	if _, err := repo.CreateActivities(c.Request.Context(), []models.Activity{createdActivity}); err != nil {
-		slog.Error("failed to create issue activity", "issueID", issue.ID, "err", err)
-	} else {
-		realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
-	}
-
-	if assigneeID != nil {
-		if err := repo.SubscribeToIssue(c.Request.Context(), issue.ID, *assigneeID, currentUser.ID); err != nil {
-			slog.Error("failed to subscribe assignee to issue", "assigneeID", *assigneeID, "issueID", issue.ID, "err", err)
-		}
-	}
-	if assignee != nil {
-		helpers.NotifyAssignee(c.Request.Context(), issue, currentUser, *assignee)
-	}
-
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:created", issue)
 	publishUpdatedIssues(workspace.ID, updatedAncestors)
 
 	c.JSON(http.StatusCreated, issue)
+
+	// The response carries none of this, and the client picks up the feed from
+	// the realtime event rather than the reply, so it need not block the caller.
+	utils.Go(c.Request.Context(), "issue.create.side-effects", func(ctx context.Context) {
+		createdActivity := models.Activity{
+			Message:       "created this issue",
+			ActivityField: models.ActivityFieldCreated,
+			IssueID:       issue.ID,
+		}
+		createdActivity.CreatedByID = currentUser.ID
+
+		if _, err := repo.CreateActivities(ctx, []models.Activity{createdActivity}); err != nil {
+			slog.Error("failed to create issue activity", "issueID", issue.ID, "err", err)
+		} else {
+			realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+		}
+
+		if assigneeID != nil {
+			if err := repo.SubscribeToIssue(ctx, issue.ID, *assigneeID, currentUser.ID); err != nil {
+				slog.Error("failed to subscribe assignee to issue", "assigneeID", *assigneeID, "issueID", issue.ID, "err", err)
+			}
+		}
+		if assignee != nil {
+			helpers.NotifyAssignee(ctx, issue, currentUser, *assignee)
+		}
+	})
 }
 
 func UpdateIssue(c *gin.Context) {
@@ -676,38 +681,45 @@ func UpdateIssue(c *gin.Context) {
 		}
 	}
 
-	activitiesCreated := false
-	if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
-		slog.Error("failed to create issue activities", "issueID", issueID, "err", err)
-	} else if len(activities) > 0 {
-		activitiesCreated = true
-	}
-
-	if activityCtx.AssigneePresent && activityCtx.NewAssigneeID != nil {
-		if err := repo.SubscribeToIssue(c.Request.Context(), issueID, *activityCtx.NewAssigneeID, currentUser.ID); err != nil {
-			slog.Error("failed to subscribe assignee to issue", "assigneeID", *activityCtx.NewAssigneeID, "issueID", issueID, "err", err)
-		}
-	}
-
-	assigneeChanged := false
-	for _, activity := range activities {
-		if activity.ActivityField == models.ActivityFieldAssignee {
-			assigneeChanged = true
-			continue
-		}
-		helpers.NotifySubscribers(c.Request.Context(), updatedIssue, currentUser, models.NotificationTypeActivity, activity.Message)
-	}
-	if assigneeChanged && activityCtx.NewAssignee != nil {
-		helpers.NotifyAssignee(c.Request.Context(), updatedIssue, currentUser, *activityCtx.NewAssignee)
-	}
-	if activitiesCreated {
-		realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
-	}
-
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:updated", updatedIssue)
 	publishUpdatedIssues(workspace.ID, updatedAncestors)
 
 	c.JSON(http.StatusOK, updatedIssue)
+
+	// Activities were built from the pre-update snapshot above, so everything
+	// captured here is settled — nothing mutates it after the response.
+	utils.Go(c.Request.Context(), "issue.update.side-effects", func(ctx context.Context) {
+		activitiesCreated := false
+		if _, err := repo.CreateActivities(ctx, activities); err != nil {
+			slog.Error("failed to create issue activities", "issueID", issueID, "err", err)
+		} else if len(activities) > 0 {
+			activitiesCreated = true
+		}
+
+		if activityCtx.AssigneePresent && activityCtx.NewAssigneeID != nil {
+			if err := repo.SubscribeToIssue(ctx, issueID, *activityCtx.NewAssigneeID, currentUser.ID); err != nil {
+				slog.Error("failed to subscribe assignee to issue", "assigneeID", *activityCtx.NewAssigneeID, "issueID", issueID, "err", err)
+			}
+		}
+
+		assigneeChanged := false
+		messages := make([]string, 0, len(activities))
+		for _, activity := range activities {
+			if activity.ActivityField == models.ActivityFieldAssignee {
+				assigneeChanged = true
+				continue
+			}
+			messages = append(messages, activity.Message)
+		}
+
+		helpers.NotifySubscribersMulti(ctx, updatedIssue, currentUser, models.NotificationTypeActivity, messages)
+		if assigneeChanged && activityCtx.NewAssignee != nil {
+			helpers.NotifyAssignee(ctx, updatedIssue, currentUser, *activityCtx.NewAssignee)
+		}
+		if activitiesCreated {
+			realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
+		}
+	})
 }
 
 func diffTags(oldTags, newTags []models.Tag) (added []models.Tag, removed []models.Tag) {
@@ -796,16 +808,16 @@ func DeleteIssue(c *gin.Context) {
 		return
 	}
 
-	// The issue is already gone; a Storage hiccup leaves orphaned objects,
-	// which the account purge sweeps later, and must not fail the request.
-	if err := utils.RemoveSupabaseObjects(c.Request.Context(), helpers.IssueAttachmentBucket, attachmentPaths); err != nil {
-		slog.Error("failed to remove issue attachment objects", "issueId", issue.ID, "error", err)
-	}
-
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:deleted", issue)
 	publishUpdatedIssues(workspace.ID, updatedAncestors)
 
 	c.Status(http.StatusNoContent)
+
+	utils.Go(c.Request.Context(), "issue.delete.storage-cleanup", func(ctx context.Context) {
+		if err := utils.RemoveSupabaseObjects(ctx, helpers.IssueAttachmentBucket, attachmentPaths); err != nil {
+			slog.Error("failed to remove issue attachment objects", "issueId", issue.ID, "error", err)
+		}
+	})
 }
 
 func publishUpdatedIssues(workspaceID uuid.UUID, issues []models.Issue) {

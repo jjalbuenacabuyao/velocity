@@ -13,6 +13,7 @@ import (
 	"github.com/jjalbuenacabuyao/velocity/models"
 	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
+	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
 )
 
@@ -176,22 +177,6 @@ func UpdateIssueDependencies(c *gin.Context) {
 		activities = append(activities, acts...)
 	}
 
-	if len(activities) > 0 {
-		activitiesCreated := false
-		if _, err := repo.CreateActivities(c.Request.Context(), activities); err != nil {
-			slog.Error("failed to create dependency activities", "issueID", issueID, "err", err)
-		} else {
-			activitiesCreated = true
-		}
-
-		for _, activity := range activities {
-			helpers.NotifySubscribers(c.Request.Context(), i, currentUser, models.NotificationTypeActivity, activity.Message)
-		}
-		if activitiesCreated {
-			realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
-		}
-	}
-
 	// Re-fetch with preload so the response carries the updated dependency ids.
 	updated, err := repo.GetIssueByIDWithPreload(c.Request.Context(), issueID, repo.IssueDetailBlockedBy, repo.IssueDetailBlocking)
 	if err != nil {
@@ -202,6 +187,27 @@ func UpdateIssueDependencies(c *gin.Context) {
 	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:updated", updated)
 
 	c.JSON(http.StatusOK, updated)
+
+	if len(activities) > 0 {
+		utils.Go(c.Request.Context(), "issue.dependencies.side-effects", func(ctx context.Context) {
+			activitiesCreated := false
+			if _, err := repo.CreateActivities(ctx, activities); err != nil {
+				slog.Error("failed to create dependency activities", "issueID", issueID, "err", err)
+			} else {
+				activitiesCreated = true
+			}
+
+			messages := make([]string, 0, len(activities))
+			for _, activity := range activities {
+				messages = append(messages, activity.Message)
+			}
+			helpers.NotifySubscribersMulti(ctx, i, currentUser, models.NotificationTypeActivity, messages)
+
+			if activitiesCreated {
+				realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
+			}
+		})
+	}
 }
 
 // resolveIssueLinks parses a `[...issueIds]` blocker payload, validates every id

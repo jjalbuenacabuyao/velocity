@@ -11,27 +11,41 @@ import (
 )
 
 func NotifySubscribers(ctx context.Context, issue models.Issue, actor models.User, notifType models.NotificationType, message string) {
+	NotifySubscribersMulti(ctx, issue, actor, notifType, []string{message})
+}
+
+// NotifySubscribersMulti notifies every subscriber about several messages at
+// once. An update touching many fields produces one message per changed field,
+// so this loads the subscriber list once and inserts the whole batch in a
+// single round trip rather than repeating both per message.
+func NotifySubscribersMulti(ctx context.Context, issue models.Issue, actor models.User, notifType models.NotificationType, messages []string) {
+	if len(messages) == 0 {
+		return
+	}
+
 	subscriberIDs, err := repo.GetIssueSubscriberIDs(ctx, issue.ID)
 	if err != nil {
 		slog.Error("failed to load issue subscribers", "issueID", issue.ID, "err", err)
 		return
 	}
 
-	notifications := make([]models.Notification, 0, len(subscriberIDs))
+	notifications := make([]models.Notification, 0, len(subscriberIDs)*len(messages))
 	for _, subscriberID := range subscriberIDs {
 		if subscriberID == actor.ID {
 			continue
 		}
 
-		n := models.Notification{
-			RecipientID: subscriberID,
-			IssueID:     issue.ID,
-			ActorID:     &actor.ID,
-			Type:        notifType,
-			Message:     issueNotificationMessage(issue.IssueKey, actor.FirstName, actor.LastName, message),
+		for _, message := range messages {
+			n := models.Notification{
+				RecipientID: subscriberID,
+				IssueID:     issue.ID,
+				ActorID:     &actor.ID,
+				Type:        notifType,
+				Message:     issueNotificationMessage(issue.IssueKey, actor.FirstName, actor.LastName, message),
+			}
+			n.CreatedByID = actor.ID
+			notifications = append(notifications, n)
 		}
-		n.CreatedByID = actor.ID
-		notifications = append(notifications, n)
 	}
 
 	if len(notifications) == 0 {

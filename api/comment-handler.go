@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"net/http"
 	"strings"
@@ -231,11 +232,13 @@ func CreateComment(c *gin.Context) {
 		return
 	}
 
-	message := "commented on this issue"
-	helpers.NotifySubscribers(c.Request.Context(), issue, currentUser, models.NotificationTypeComment, message)
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
-
 	c.JSON(http.StatusCreated, comment)
+
+	utils.Go(c.Request.Context(), "comment.create.side-effects", func(ctx context.Context) {
+		message := "commented on this issue"
+		helpers.NotifySubscribers(ctx, issue, currentUser, models.NotificationTypeComment, message)
+		realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+	})
 }
 
 func UpdateComment(c *gin.Context) {
