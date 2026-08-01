@@ -44,3 +44,6 @@ __screenshots__/
 Thumbs.db
 
 .env
+
+# Claude Code project instructions — kept local only
+CLAUDE.md
