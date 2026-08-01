@@ -19,11 +19,16 @@ import type { FormValueControl, ValidationError } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideALargeSmall,
+  lucideArrowDown,
+  lucideArrowLeft,
+  lucideArrowRight,
+  lucideArrowUp,
   lucideBold,
   lucideCheck,
   lucideChevronDown,
   lucideCode,
   lucideCopy,
+  lucideEllipsis,
   lucideHeading1,
   lucideHeading2,
   lucideHeading3,
@@ -33,8 +38,11 @@ import {
   lucideList,
   lucideListChecks,
   lucideListOrdered,
+  lucidePlus,
   lucideSquareCode,
   lucideStrikethrough,
+  lucideTable,
+  lucideTrash2,
   lucideUnderline,
 } from '@ng-icons/lucide';
 import { MenuBar, MenuItem } from '@angular/aria/menu';
@@ -66,6 +74,21 @@ type ActiveStates = {
   unorderedList: boolean;
   checklist: boolean;
   link: boolean;
+  table: boolean;
+};
+
+type TableAction = {
+  label: string;
+  icon: string;
+  destructive: boolean;
+  apply: () => void;
+};
+
+/** Where the three table overlays sit, relative to the editor shell. */
+type TableControlPositions = {
+  addRow: OverlayPosition;
+  addColumn: OverlayPosition;
+  menu: OverlayPosition;
 };
 
 type FloatingMenuPosition = {
@@ -94,6 +117,9 @@ type SlashGroup = {
 const EMPTY_EDITOR_HTML = '<p><br></p>';
 const CODE_BLOCK_CLASS = 'code-block';
 const CODE_INDENT = '  ';
+const TABLE_CLASS = 'editor-table';
+/** Upper bound of the slash-menu size picker, and so of an inserted table. */
+const TABLE_PICKER_MAX = 6;
 
 @Component({
   selector: 'vel-editor',
@@ -110,11 +136,16 @@ const CODE_INDENT = '  ';
   styleUrl: './editor.css',
   viewProviders: [
     provideIcons({
+      lucideArrowDown,
+      lucideArrowLeft,
+      lucideArrowRight,
+      lucideArrowUp,
       lucideBold,
       lucideCheck,
       lucideChevronDown,
       lucideCode,
       lucideCopy,
+      lucideEllipsis,
       lucideHeading1,
       lucideHeading2,
       lucideHeading3,
@@ -124,9 +155,12 @@ const CODE_INDENT = '  ';
       lucideList,
       lucideListChecks,
       lucideListOrdered,
+      lucidePlus,
       lucideSquareCode,
       lucideStrikethrough,
       lucideALargeSmall,
+      lucideTable,
+      lucideTrash2,
       lucideUnderline,
     }),
   ],
@@ -177,11 +211,28 @@ export class Editor
     unorderedList: false,
     checklist: false,
     link: false,
+    table: false,
   });
 
   /** Position of the floating copy button, relative to the editor shell. */
   protected readonly copyButtonPosition = signal<OverlayPosition | null>(null);
   protected readonly codeCopied = signal(false);
+
+  /** Position of the table row/column overlays, relative to the editor shell. */
+  protected readonly tableControlPositions =
+    signal<TableControlPositions | null>(null);
+  protected readonly tableMenuOpen = signal(false);
+  protected readonly tableSizePickerOpen = signal(false);
+  protected readonly tableSizeRows = signal(3);
+  protected readonly tableSizeColumns = signal(3);
+  protected readonly tableSizeCells: readonly {
+    row: number;
+    column: number;
+  }[] = Array.from({ length: TABLE_PICKER_MAX ** 2 }, (_, index) => ({
+    row: Math.floor(index / TABLE_PICKER_MAX) + 1,
+    column: (index % TABLE_PICKER_MAX) + 1,
+  }));
+  protected readonly tableSizeColumnCount = TABLE_PICKER_MAX;
 
   protected readonly slashMenuOpen = signal(false);
   protected readonly slashMenuActiveIndex = signal(0);
@@ -278,6 +329,12 @@ export class Editor
       group: 'Code',
       apply: () => this.setBlockType('pre'),
     },
+    {
+      label: 'Table',
+      icon: 'lucideTable',
+      group: 'Table',
+      apply: () => this.openTableSizePicker(),
+    },
   ];
 
   /** The same commands, bucketed by `group` but keeping their flat index so
@@ -302,12 +359,33 @@ export class Editor
   private caretCodeBlock: HTMLElement | null = null;
   private copyTarget: HTMLElement | null = null;
   private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
+  private hoveredCell: HTMLTableCellElement | null = null;
+  private caretCell: HTMLTableCellElement | null = null;
+  /** The cell the overlay controls and the menu act on. */
+  private tableTarget: HTMLTableCellElement | null = null;
+  private pendingCaretPath: readonly number[] | null = null;
   private readonly onSelectionChange = () => {
     this.saveSelection();
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.updateSelectionMenu();
-    this.syncCopyButton();
+    this.syncOverlays();
+  };
+
+  private readonly onDocumentPointerDown = (event: Event) => {
+    if (!this.tableMenuOpen()) {
+      return;
+    }
+
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('.table-menu-trigger') !== null
+    ) {
+      return;
+    }
+
+    this.tableMenuOpen.set(false);
   };
 
   constructor() {
@@ -323,11 +401,12 @@ export class Editor
         editor.innerHTML = value;
         this.contentEmpty.set(this.isEditorEmpty(editor));
 
-        // Every code block just got replaced; drop the stale copy-button target.
+        // Every block just got replaced; drop the stale overlay targets.
         this.hoveredCodeBlock = null;
         this.caretCodeBlock = null;
         this.copyTarget = null;
         this.copyButtonPosition.set(null);
+        this.clearTableTargets();
       }
     });
   }
@@ -335,26 +414,46 @@ export class Editor
   ngAfterViewInit(): void {
     document.execCommand('defaultParagraphSeparator', false, 'p');
     document.addEventListener('selectionchange', this.onSelectionChange);
+    document.addEventListener('pointerdown', this.onDocumentPointerDown, true);
     this.refreshActiveStates();
   }
 
   ngOnDestroy(): void {
     document.removeEventListener('selectionchange', this.onSelectionChange);
+    document.removeEventListener(
+      'pointerdown',
+      this.onDocumentPointerDown,
+      true,
+    );
     this.clearCopyResetTimer();
   }
 
   protected onEditorInput(): void {
     this.clearEmptyEditor();
     this.normalizeChecklists();
+    this.normalizeTablesInPlace();
+    this.ensureTrailingEscapeBlock();
     this.saveSelection();
     this.emitHtml();
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.updateSlashMenu();
-    this.syncCopyButton();
+    this.syncOverlays();
   }
 
   protected onEditorKeydown(event: KeyboardEvent): void {
+    if (this.tableMenuOpen()) {
+      this.tableMenuOpen.set(false);
+    }
+
+    if (
+      this.slashMenuOpen() &&
+      this.tableSizePickerOpen() &&
+      this.handleTableSizePickerKeydown(event)
+    ) {
+      return;
+    }
+
     if (event.key === 'Escape') {
       if (this.anyMenuOpen()) {
         event.preventDefault();
@@ -386,6 +485,11 @@ export class Editor
         this.applySlashCommand(this.slashCommands[this.slashMenuActiveIndex()]);
         return;
       }
+    }
+
+    const cell = this.getCellAncestor();
+    if (cell && this.handleTableKeydown(event, cell)) {
+      return;
     }
 
     const codeBlock = this.getCodeBlockAncestor();
@@ -501,6 +605,162 @@ export class Editor
     return false;
   }
 
+  private handleTableKeydown(
+    event: KeyboardEvent,
+    cell: HTMLTableCellElement,
+  ): boolean {
+    const table = cell.closest('table');
+    if (!(table instanceof HTMLTableElement)) {
+      return false;
+    }
+
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      const next = event.shiftKey
+        ? this.getAdjacentCell(table, cell, -1)
+        : this.getAdjacentCell(table, cell, 1);
+
+      if (next) {
+        this.selectNodeContents(next);
+      } else if (!event.shiftKey) {
+        // Past the last cell, grow the table rather than dead-ending.
+        this.tableTarget = cell;
+        this.appendTableRow();
+        return true;
+      }
+
+      this.afterStructuralEdit();
+      return true;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+
+      if (event.metaKey || event.ctrlKey) {
+        this.exitTable(table);
+      } else {
+        // A cell holds inline content only, so Enter is a soft break.
+        document.execCommand('insertLineBreak');
+      }
+
+      this.afterStructuralEdit();
+      return true;
+    }
+
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      const down = event.key === 'ArrowDown';
+      if (!this.isCaretAtCellEdge(cell, down ? 'end' : 'start')) {
+        return false;
+      }
+
+      event.preventDefault();
+      const sibling = this.getVerticalCell(table, cell, down ? 1 : -1);
+      if (sibling) {
+        this.placeCaretIn(sibling);
+      } else if (down) {
+        this.exitTable(table);
+      } else {
+        this.enterBlockBefore(table);
+      }
+
+      this.afterStructuralEdit();
+      return true;
+    }
+
+    if (
+      event.key === 'Backspace' &&
+      this.isEditorEmpty(cell) &&
+      (table.textContent ?? '').trim().length === 0
+    ) {
+      event.preventDefault();
+      this.tableTarget = cell;
+      this.deleteTable();
+      return true;
+    }
+
+    return false;
+  }
+
+  /** Walks the grid in reading order; `step` is +1 forward, -1 back. */
+  private getAdjacentCell(
+    table: HTMLTableElement,
+    cell: HTMLTableCellElement,
+    step: number,
+  ): HTMLTableCellElement | null {
+    const cells = Array.from(
+      table.querySelectorAll<HTMLTableCellElement>('th, td'),
+    );
+    return cells[cells.indexOf(cell) + step] ?? null;
+  }
+
+  /** Same column, `step` rows away. */
+  private getVerticalCell(
+    table: HTMLTableElement,
+    cell: HTMLTableCellElement,
+    step: number,
+  ): HTMLTableCellElement | null {
+    const row = cell.parentElement;
+    if (!(row instanceof HTMLTableRowElement)) {
+      return null;
+    }
+
+    const rows = Array.from(table.rows);
+    const target = rows[rows.indexOf(row) + step];
+    if (!target) {
+      return null;
+    }
+
+    return (
+      target.cells[Math.min(cell.cellIndex, target.cells.length - 1)] ?? null
+    );
+  }
+
+  private isCaretAtCellEdge(
+    cell: HTMLTableCellElement,
+    edge: 'start' | 'end',
+  ): boolean {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !selection.isCollapsed) {
+      return false;
+    }
+
+    const range = selection.getRangeAt(0);
+    const probe = document.createRange();
+    probe.selectNodeContents(cell);
+
+    if (edge === 'start') {
+      probe.setEnd(range.startContainer, range.startOffset);
+    } else {
+      probe.setStart(range.endContainer, range.endOffset);
+    }
+
+    return probe.toString().length === 0;
+  }
+
+  private exitTable(table: HTMLTableElement): void {
+    const next = table.nextElementSibling;
+    if (next instanceof HTMLElement && this.isEditorEmpty(next)) {
+      this.placeCaretIn(next);
+      return;
+    }
+
+    const paragraph = this.createEmptyParagraph();
+    table.after(paragraph);
+    this.placeCaretIn(paragraph);
+  }
+
+  private enterBlockBefore(table: HTMLTableElement): void {
+    const previous = table.previousElementSibling;
+    if (previous instanceof HTMLElement) {
+      this.placeCaretIn(previous);
+      return;
+    }
+
+    const paragraph = this.createEmptyParagraph();
+    table.before(paragraph);
+    this.placeCaretIn(paragraph);
+  }
+
   protected onEditorPaste(event: ClipboardEvent): void {
     const pre = this.getCodeBlockAncestor();
     const code = pre ? this.getCodeElement(pre) : null;
@@ -537,7 +797,9 @@ export class Editor
       target instanceof HTMLElement
         ? target.closest<HTMLElement>(`pre.${CODE_BLOCK_CLASS}`)
         : null;
-    this.syncCopyButton();
+    this.hoveredCell =
+      target instanceof HTMLElement ? this.getCellAncestor(target) : null;
+    this.syncOverlays();
   }
 
   protected copyActiveCodeBlock(): void {
@@ -561,9 +823,13 @@ export class Editor
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.updateSelectionMenu();
-    this.syncCopyButton();
+    this.syncOverlays();
 
-    if (this.slashMenuOpen() && !this.isCaretAtSlashTrigger()) {
+    if (
+      this.slashMenuOpen() &&
+      !this.tableSizePickerOpen() &&
+      !this.isCaretAtSlashTrigger()
+    ) {
       this.closeSlashMenu();
     }
   }
@@ -662,6 +928,11 @@ export class Editor
   protected setBlockType(type: BlockType): void {
     this.restoreSelection();
 
+    if (this.getCellAncestor()) {
+      this.textMenuOpen.set(false);
+      return;
+    }
+
     const codeBlock = this.getCodeBlockAncestor();
     if (type === 'pre') {
       if (codeBlock) {
@@ -682,7 +953,7 @@ export class Editor
   protected setListType(type: ListType): void {
     this.restoreSelection();
 
-    if (this.getCodeBlockAncestor()) {
+    if (this.getCodeBlockAncestor() || this.getCellAncestor()) {
       this.listMenuOpen.set(false);
       return;
     }
@@ -702,6 +973,371 @@ export class Editor
 
     this.listMenuOpen.set(false);
     this.afterFormatting();
+  }
+
+  protected readonly tableActions: readonly TableAction[] = [
+    {
+      label: 'Insert row above',
+      icon: 'lucideArrowUp',
+      destructive: false,
+      apply: () => this.insertRow('before'),
+    },
+    {
+      label: 'Insert row below',
+      icon: 'lucideArrowDown',
+      destructive: false,
+      apply: () => this.insertRow('after'),
+    },
+    {
+      label: 'Insert column left',
+      icon: 'lucideArrowLeft',
+      destructive: false,
+      apply: () => this.insertColumn('before'),
+    },
+    {
+      label: 'Insert column right',
+      icon: 'lucideArrowRight',
+      destructive: false,
+      apply: () => this.insertColumn('after'),
+    },
+    {
+      label: 'Delete row',
+      icon: 'lucideTrash2',
+      destructive: true,
+      apply: () => this.deleteRow(),
+    },
+    {
+      label: 'Delete column',
+      icon: 'lucideTrash2',
+      destructive: true,
+      apply: () => this.deleteColumn(),
+    },
+    {
+      label: 'Delete table',
+      icon: 'lucideTrash2',
+      destructive: true,
+      apply: () => this.deleteTable(),
+    },
+  ];
+
+  protected openTableSizePicker(): void {
+    this.tableSizeRows.set(3);
+    this.tableSizeColumns.set(3);
+    this.tableSizePickerOpen.set(true);
+  }
+
+  protected setTableSize(rows: number, columns: number): void {
+    this.tableSizeRows.set(this.clampTableSize(rows));
+    this.tableSizeColumns.set(this.clampTableSize(columns));
+  }
+
+  protected isTableSizeSelected(row: number, column: number): boolean {
+    return row <= this.tableSizeRows() && column <= this.tableSizeColumns();
+  }
+
+  protected confirmTableSize(): void {
+    const rows = this.tableSizeRows();
+    const columns = this.tableSizeColumns();
+    this.closeSlashMenu();
+    this.insertTable(rows, columns);
+  }
+
+  private clampTableSize(value: number): number {
+    return Math.min(Math.max(value, 1), TABLE_PICKER_MAX);
+  }
+
+  private handleTableSizePickerKeydown(event: KeyboardEvent): boolean {
+    const rows = this.tableSizeRows();
+    const columns = this.tableSizeColumns();
+
+    switch (event.key) {
+      case 'ArrowDown':
+        this.setTableSize(rows + 1, columns);
+        break;
+      case 'ArrowUp':
+        this.setTableSize(rows - 1, columns);
+        break;
+      case 'ArrowRight':
+        this.setTableSize(rows, columns + 1);
+        break;
+      case 'ArrowLeft':
+        this.setTableSize(rows, columns - 1);
+        break;
+      case 'Enter':
+      case 'Tab':
+        this.confirmTableSize();
+        break;
+      case 'Escape':
+        // Back to the slash list rather than out of the menu entirely.
+        this.tableSizePickerOpen.set(false);
+        break;
+      default:
+        return false;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    return true;
+  }
+
+  protected insertTable(rows: number, columns: number): void {
+    this.restoreSelection();
+
+    if (this.getCodeBlockAncestor() || this.getCellAncestor()) {
+      return;
+    }
+
+    const block = this.getCurrentBlock();
+    const anchor = block ?? this.editor().nativeElement.lastElementChild;
+    const table = this.buildTable(
+      this.clampTableSize(rows),
+      this.clampTableSize(columns),
+    );
+
+    if (block && this.isEditorEmpty(block) && !block.closest('li')) {
+      block.replaceWith(table);
+    } else if (anchor) {
+      anchor.after(table);
+    } else {
+      this.editor().nativeElement.appendChild(table);
+    }
+
+    if (!(table.nextElementSibling instanceof HTMLElement)) {
+      table.after(this.createEmptyParagraph());
+    }
+
+    const firstCell = table.querySelector('th, td');
+    if (firstCell) {
+      this.placeCaretIn(firstCell);
+    }
+
+    this.afterStructuralEdit();
+  }
+
+  private buildTable(rows: number, columns: number): HTMLTableElement {
+    const table = document.createElement('table');
+    table.className = TABLE_CLASS;
+
+    const head = document.createElement('thead');
+    head.appendChild(this.buildRow(columns, true));
+
+    const body = document.createElement('tbody');
+    for (let row = 1; row < rows; row++) {
+      body.appendChild(this.buildRow(columns, false));
+    }
+
+    table.append(head, body);
+    return table;
+  }
+
+  private buildRow(columns: number, isHeader: boolean): HTMLTableRowElement {
+    const row = document.createElement('tr');
+    for (let column = 0; column < columns; column++) {
+      row.appendChild(this.normalizeTableCell(undefined, isHeader));
+    }
+    return row;
+  }
+
+  protected toggleTableMenu(): void {
+    this.tableMenuOpen.update((open) => !open);
+  }
+
+  protected onTableControlMouseDown(event: MouseEvent): void {
+    // Keep the caret (and therefore `caretCell`) where it is while clicking.
+    event.preventDefault();
+  }
+
+  protected runTableAction(action: TableAction): void {
+    action.apply();
+    this.tableMenuOpen.set(false);
+    this.refocusEditor();
+  }
+
+  protected appendTableRow(): void {
+    const table = this.getTargetTable();
+    const body = table?.tBodies[0] ?? null;
+    if (!table || !body) {
+      return;
+    }
+
+    const row = this.buildRow(this.getColumnCount(table), false);
+    body.appendChild(row);
+    this.moveCaretTo(row.cells[0] ?? row);
+    this.afterStructuralEdit();
+    this.refocusEditor();
+  }
+
+  protected appendTableColumn(): void {
+    const table = this.getTargetTable();
+    if (!table) {
+      return;
+    }
+
+    const index = this.getColumnCount(table);
+    this.insertColumnAt(table, index);
+    this.moveCaretTo(table.rows[0]?.cells[index] ?? table);
+    this.afterStructuralEdit();
+    this.refocusEditor();
+  }
+
+  private insertRow(where: 'before' | 'after'): void {
+    const cell = this.tableTarget;
+    const row = cell?.parentElement;
+    const table = this.getTargetTable();
+    if (!cell || !(row instanceof HTMLTableRowElement) || !table) {
+      return;
+    }
+
+    const body = table.tBodies[0];
+    if (!body) {
+      return;
+    }
+
+    const fresh = this.buildRow(this.getColumnCount(table), false);
+
+    // A row can never be inserted above the header — it would become the header.
+    if (row.parentElement === table.tHead) {
+      body.prepend(fresh);
+    } else if (where === 'before') {
+      row.before(fresh);
+    } else {
+      row.after(fresh);
+    }
+
+    this.moveCaretTo(fresh.cells[0] ?? fresh);
+    this.afterStructuralEdit();
+  }
+
+  private insertColumn(where: 'before' | 'after'): void {
+    const cell = this.tableTarget;
+    const table = this.getTargetTable();
+    const row = cell?.parentElement;
+    if (!cell || !table || !(row instanceof HTMLTableRowElement)) {
+      return;
+    }
+
+    const index = cell.cellIndex + (where === 'after' ? 1 : 0);
+    const rowIndex = Array.from(table.rows).indexOf(row);
+    this.insertColumnAt(table, index);
+    this.moveCaretTo(table.rows[rowIndex]?.cells[index] ?? table);
+    this.afterStructuralEdit();
+  }
+
+  private insertColumnAt(table: HTMLTableElement, index: number): void {
+    for (const row of Array.from(table.rows)) {
+      const isHeader = row.parentElement === table.tHead;
+      const cell = this.normalizeTableCell(undefined, isHeader);
+      const reference = row.cells[index] ?? null;
+
+      if (reference) {
+        reference.before(cell);
+      } else {
+        row.appendChild(cell);
+      }
+    }
+  }
+
+  private deleteRow(): void {
+    const cell = this.tableTarget;
+    const row = cell?.parentElement;
+    const table = this.getTargetTable();
+    if (!cell || !(row instanceof HTMLTableRowElement) || !table) {
+      return;
+    }
+
+    if (table.rows.length <= 1 || row.parentElement === table.tHead) {
+      this.deleteTable();
+      return;
+    }
+
+    const fallback = (row.nextElementSibling ??
+      row.previousElementSibling) as HTMLTableRowElement | null;
+    row.remove();
+
+    this.moveCaretTo(fallback?.cells[cell.cellIndex] ?? fallback ?? table);
+    this.afterStructuralEdit();
+  }
+
+  private deleteColumn(): void {
+    const cell = this.tableTarget;
+    const table = this.getTargetTable();
+    if (!cell || !table) {
+      return;
+    }
+
+    const index = cell.cellIndex;
+    if (this.getColumnCount(table) <= 1) {
+      this.deleteTable();
+      return;
+    }
+
+    for (const row of Array.from(table.rows)) {
+      row.cells[index]?.remove();
+    }
+
+    const firstRow = table.rows[0];
+    const nextCell =
+      firstRow?.cells[Math.min(index, firstRow.cells.length - 1)];
+    this.moveCaretTo(nextCell ?? table);
+    this.afterStructuralEdit();
+  }
+
+  private deleteTable(): void {
+    const table = this.getTargetTable();
+    if (!table) {
+      return;
+    }
+
+    const after = table.nextElementSibling;
+    if (after instanceof HTMLElement && this.isEditorEmpty(after)) {
+      table.remove();
+      this.moveCaretTo(after);
+    } else {
+      const paragraph = this.createEmptyParagraph();
+      table.replaceWith(paragraph);
+      this.moveCaretTo(paragraph);
+    }
+
+    this.clearTableTargets();
+    this.afterStructuralEdit();
+  }
+
+  private getTargetTable(): HTMLTableElement | null {
+    const table = this.tableTarget?.closest('table');
+    return table instanceof HTMLTableElement &&
+      this.editor().nativeElement.contains(table)
+      ? table
+      : null;
+  }
+
+  private getColumnCount(table: HTMLTableElement): number {
+    return Array.from(table.rows).reduce(
+      (widest, row) => Math.max(widest, row.cells.length),
+      0,
+    );
+  }
+
+  private getCellAncestor(node?: Node): HTMLTableCellElement | null {
+    const editor = this.getEditorElement();
+    const start = node ?? window.getSelection()?.anchorNode ?? null;
+    if (!editor || !start) {
+      return null;
+    }
+
+    const element =
+      start instanceof HTMLElement ? start : (start.parentElement ?? null);
+    const cell = element?.closest('td, th') ?? null;
+    return cell instanceof HTMLTableCellElement && editor.contains(cell)
+      ? cell
+      : null;
+  }
+
+  private clearTableTargets(): void {
+    this.hoveredCell = null;
+    this.caretCell = null;
+    this.tableTarget = null;
+    this.tableMenuOpen.set(false);
+    this.tableControlPositions.set(null);
   }
 
   protected createLink(): void {
@@ -817,7 +1453,7 @@ export class Editor
     this.saveSelection();
     this.updateActiveBlock();
     this.refreshActiveStates();
-    this.syncCopyButton();
+    this.syncOverlays();
     this.closeMenus();
     this.focusEditor();
   }
@@ -829,7 +1465,11 @@ export class Editor
     this.saveSelection();
     this.updateActiveBlock();
     this.refreshActiveStates();
-    this.syncCopyButton();
+    this.syncOverlays();
+  }
+
+  private afterStructuralEdit(): void {
+    this.afterCodeEdit();
   }
 
   private emitHtml(): void {
@@ -1066,6 +1706,7 @@ export class Editor
         unorderedList: false,
         checklist: false,
         link: false,
+        table: false,
       });
       return;
     }
@@ -1084,11 +1725,10 @@ export class Editor
       unorderedList: listType === 'ul',
       checklist: listType === 'checklist',
       link: !codeBlock && !!this.findClosestLink(),
+      table: !!this.getCellAncestor(),
     });
   }
 
-  /** Code blocks cannot become lists, so the option is disabled rather than
-   * silently doing nothing. */
   protected isInList(): boolean {
     return (
       this.isActive('orderedList') ||
@@ -1098,6 +1738,10 @@ export class Editor
   }
 
   protected isBlockTypeDisabled(type: BlockType): boolean {
+    if (this.isActive('table')) {
+      // Only the current inline formatting applies inside a cell.
+      return true;
+    }
     return type === 'pre' && this.isInList();
   }
 
@@ -1393,7 +2037,9 @@ export class Editor
       !endBlock ||
       startBlock !== endBlock ||
       startBlock.tagName === 'LI' ||
-      startBlock.tagName === 'PRE'
+      startBlock.tagName === 'PRE' ||
+      startBlock.tagName === 'TD' ||
+      startBlock.tagName === 'TH'
     ) {
       return false;
     }
@@ -1439,7 +2085,7 @@ export class Editor
     while (current && current !== this.editor().nativeElement) {
       if (
         current instanceof HTMLElement &&
-        /^(P|H1|H2|H3|H4|LI|PRE)$/.test(current.tagName)
+        /^(P|H1|H2|H3|H4|LI|PRE|TD|TH)$/.test(current.tagName)
       ) {
         return current;
       }
@@ -1501,7 +2147,7 @@ export class Editor
     while (node && node !== this.editor().nativeElement) {
       if (
         node instanceof HTMLElement &&
-        /^(P|H1|H2|H3|H4|LI|PRE)$/.test(node.tagName)
+        /^(P|H1|H2|H3|H4|LI|PRE|TD|TH)$/.test(node.tagName)
       ) {
         return node;
       }
@@ -1717,6 +2363,147 @@ export class Editor
     pre.replaceChildren(code);
   }
 
+  private normalizeTable(
+    table: HTMLTableElement,
+    mode: NormalizeMode,
+  ): boolean {
+    this.unwrapNestedTables(table);
+
+    const rows = Array.from(table.querySelectorAll('tr'));
+    if (rows.length === 0) {
+      return false;
+    }
+
+    const grid = rows.map((row) =>
+      Array.from(row.children).filter(
+        (cell): cell is HTMLTableCellElement =>
+          cell instanceof HTMLTableCellElement,
+      ),
+    );
+    const columns = grid.reduce((widest, cells) => {
+      return Math.max(widest, cells.length);
+    }, 0);
+
+    if (columns === 0) {
+      return false;
+    }
+
+    if (mode === 'output' && (table.textContent ?? '').trim().length === 0) {
+      return false;
+    }
+
+    const head = document.createElement('thead');
+    const body = document.createElement('tbody');
+
+    grid.forEach((cells, index) => {
+      const isHeader = index === 0;
+      const row = document.createElement('tr');
+
+      for (let column = 0; column < columns; column++) {
+        row.appendChild(this.normalizeTableCell(cells[column], isHeader));
+      }
+
+      (isHeader ? head : body).appendChild(row);
+    });
+
+    for (const attribute of Array.from(table.attributes)) {
+      table.removeAttribute(attribute.name);
+    }
+    table.className = TABLE_CLASS;
+    table.replaceChildren(head, body);
+    return true;
+  }
+
+  private normalizeTableCell(
+    source: HTMLTableCellElement | undefined,
+    isHeader: boolean,
+  ): HTMLTableCellElement {
+    const cell = document.createElement(isHeader ? 'th' : 'td');
+    if (isHeader) {
+      cell.setAttribute('scope', 'col');
+    }
+
+    if (source) {
+      const colspan = source.getAttribute('colspan');
+      const rowspan = source.getAttribute('rowspan');
+      if (colspan) {
+        cell.setAttribute('colspan', colspan);
+      }
+      if (rowspan) {
+        cell.setAttribute('rowspan', rowspan);
+      }
+      cell.append(...Array.from(source.childNodes));
+    }
+
+    this.seedEmptyCell(cell);
+    return cell;
+  }
+
+  private unwrapNestedTables(table: HTMLTableElement): void {
+    for (const nested of Array.from(table.querySelectorAll('table'))) {
+      nested.replaceWith(document.createTextNode(nested.textContent ?? ''));
+    }
+  }
+
+  private seedEmptyCell(cell: HTMLTableCellElement): void {
+    if (cell.childNodes.length === 0) {
+      cell.appendChild(document.createElement('br'));
+    }
+  }
+
+  private normalizeTablesInPlace(): void {
+    const editor = this.editor().nativeElement;
+
+    for (const table of Array.from(
+      editor.querySelectorAll<HTMLTableElement>(':scope > table'),
+    )) {
+      table.classList.add(TABLE_CLASS);
+      table.removeAttribute('style');
+      table.removeAttribute('width');
+      table.removeAttribute('border');
+      table.removeAttribute('cellpadding');
+      table.removeAttribute('cellspacing');
+      this.unwrapNestedTables(table);
+
+      const rows = Array.from(table.querySelectorAll('tr'));
+      const columns = rows.reduce(
+        (widest, row) => Math.max(widest, this.getRowCells(row).length),
+        0,
+      );
+
+      for (const row of rows) {
+        const cells = this.getRowCells(row);
+        for (const cell of cells) {
+          cell.removeAttribute('style');
+          cell.removeAttribute('width');
+          this.seedEmptyCell(cell);
+        }
+
+        for (let column = cells.length; column < columns; column++) {
+          const filler = document.createElement(
+            cells[0]?.tagName === 'TH' ? 'th' : 'td',
+          );
+          filler.appendChild(document.createElement('br'));
+          row.appendChild(filler);
+        }
+      }
+    }
+  }
+
+  private ensureTrailingEscapeBlock(): void {
+    const editor = this.editor().nativeElement;
+    if (this.needsTrailingEscapeBlock(editor)) {
+      editor.appendChild(this.createEmptyParagraph());
+    }
+  }
+
+  private getRowCells(row: HTMLTableRowElement): HTMLTableCellElement[] {
+    return Array.from(row.children).filter(
+      (cell): cell is HTMLTableCellElement =>
+        cell instanceof HTMLTableCellElement,
+    );
+  }
+
   private toggleInlineCode(): void {
     const existing = this.findInlineCode();
     if (existing) {
@@ -1783,6 +2570,44 @@ export class Editor
     return node instanceof HTMLElement ? node : (node.parentElement ?? null);
   }
 
+  /** `placeCaretIn`, but also remembered for `refocusEditor` — the caret set
+   * here does not survive if an overlay control currently holds focus. */
+  private moveCaretTo(node: Node): void {
+    this.pendingCaretPath = this.getNodePath(node);
+    this.placeCaretIn(node);
+  }
+
+  private getNodePath(node: Node): number[] | null {
+    const editor = this.getEditorElement();
+    if (!editor || !editor.contains(node)) {
+      return null;
+    }
+
+    const path: number[] = [];
+    let current: Node | null = node;
+    while (current && current !== editor) {
+      const parent: Node | null = current.parentNode;
+      if (!parent) {
+        return null;
+      }
+      path.unshift(Array.prototype.indexOf.call(parent.childNodes, current));
+      current = parent;
+    }
+
+    return path;
+  }
+
+  private resolveNodePath(path: readonly number[]): Node | null {
+    let node: Node | null = this.getEditorElement();
+    for (const index of path) {
+      node = node?.childNodes[index] ?? null;
+      if (!node) {
+        return null;
+      }
+    }
+    return node;
+  }
+
   private placeCaretIn(node: Node): void {
     const range = document.createRange();
     range.selectNodeContents(node);
@@ -1795,6 +2620,38 @@ export class Editor
     selection?.removeAllRanges();
     selection?.addRange(range);
     this.savedRange = range.cloneRange();
+  }
+
+  private syncOverlays(): void {
+    this.syncCopyButton();
+    this.syncTableControls();
+  }
+
+  private syncTableControls(): void {
+    this.caretCell = this.getCellAncestor();
+    const target = this.hoveredCell ?? this.caretCell;
+
+    if (!this.tableMenuOpen() && target !== this.tableTarget) {
+      this.tableTarget = target;
+    }
+
+    const table = this.getTargetTable();
+    const shell = this.getEditorShellElement();
+    if (!table || !shell) {
+      this.tableControlPositions.set(null);
+      return;
+    }
+
+    const rect = table.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const top = rect.top - shellRect.top;
+    const left = rect.left - shellRect.left;
+
+    this.tableControlPositions.set({
+      addRow: { top: top + rect.height, left: left + rect.width / 2 },
+      addColumn: { top: top + rect.height / 2, left: left + rect.width },
+      menu: { top: top - 30, left: left + rect.width },
+    });
   }
 
   /**
@@ -1845,11 +2702,13 @@ export class Editor
     this.selectionMenuOpen.set(false);
     this.closeNestedMenus();
     this.closeSlashMenu();
+    this.tableMenuOpen.set(false);
   }
 
   private closeSlashMenu(): void {
     this.slashMenuOpen.set(false);
     this.slashMenuTriggerRange = null;
+    this.tableSizePickerOpen.set(false);
   }
 
   private scrollActiveSlashItemIntoView(): void {
@@ -1857,6 +2716,27 @@ export class Editor
       '.slash-menu-item',
     );
     items?.[this.slashMenuActiveIndex()]?.scrollIntoView({ block: 'nearest' });
+  }
+
+  private refocusEditor(): void {
+    const editor = this.editor().nativeElement;
+    const path = this.pendingCaretPath;
+
+    const apply = () => {
+      editor.focus();
+      const target = path ? this.resolveNodePath(path) : null;
+      if (target) {
+        this.placeCaretIn(target);
+      } else {
+        this.restoreSelection();
+      }
+    };
+
+    apply();
+    setTimeout(() => {
+      apply();
+      this.pendingCaretPath = null;
+    });
   }
 
   private focusEditor(): void {
@@ -1978,7 +2858,16 @@ export class Editor
       normalized.appendChild(this.createEmptyParagraph());
     }
 
+    if (mode === 'editing' && this.needsTrailingEscapeBlock(normalized)) {
+      normalized.appendChild(this.createEmptyParagraph());
+    }
+
     return normalized;
+  }
+
+  private needsTrailingEscapeBlock(container: HTMLElement): boolean {
+    const last = container.lastElementChild;
+    return !!last && /^(TABLE|PRE)$/.test(last.tagName);
   }
 
   private appendNormalizedBlock(
@@ -1989,6 +2878,13 @@ export class Editor
     if (block instanceof HTMLPreElement) {
       this.normalizeCodeBlock(block, mode);
       parent.appendChild(block);
+      return;
+    }
+
+    if (block instanceof HTMLTableElement) {
+      if (this.normalizeTable(block, mode)) {
+        parent.appendChild(block);
+      }
       return;
     }
 
@@ -2079,7 +2975,7 @@ export class Editor
   }
 
   private isBlockElement(element: HTMLElement): boolean {
-    return /^(P|H1|H2|H3|H4|UL|OL|PRE)$/.test(element.tagName);
+    return /^(P|H1|H2|H3|H4|UL|OL|PRE|TABLE)$/.test(element.tagName);
   }
 
   private isIgnorableNode(node: Node): boolean {
@@ -2092,9 +2988,9 @@ export class Editor
 
   private isEditorEmpty(element: HTMLElement): boolean {
     const hasText = (element.textContent ?? '').trim().length > 0;
-    // A code block holding only newlines is still content the user placed.
     const hasMedia =
-      element.querySelector('img, video, iframe, svg, canvas, pre') !== null;
+      element.querySelector('img, video, iframe, svg, canvas, pre, table') !==
+      null;
 
     return !hasText && !hasMedia;
   }
@@ -2102,7 +2998,7 @@ export class Editor
   private isEditorVisuallyBlank(element: HTMLElement): boolean {
     return (
       this.isEditorEmpty(element) &&
-      element.querySelector('ul, ol, pre') === null
+      element.querySelector('ul, ol, pre, table') === null
     );
   }
 
@@ -2120,7 +3016,8 @@ export class Editor
       this.textMenuOpen() ||
       this.listMenuOpen() ||
       this.linkMenuOpen() ||
-      this.slashMenuOpen()
+      this.slashMenuOpen() ||
+      this.tableMenuOpen()
     );
   }
 
@@ -2136,6 +3033,7 @@ export class Editor
 
     this.closeMenus();
     this.hoveredCodeBlock = null;
+    this.clearTableTargets();
     editor.innerHTML = EMPTY_EDITOR_HTML;
     this.contentEmpty.set(true);
 
@@ -2153,6 +3051,6 @@ export class Editor
     this.emitHtml();
     this.updateActiveBlock();
     this.refreshActiveStates();
-    this.syncCopyButton();
+    this.syncOverlays();
   }
 }

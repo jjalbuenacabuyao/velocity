@@ -44,6 +44,82 @@
     </button>
   }
 
+  @if (tableControlPositions(); as controls) {
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="icon-xs"
+      class="table-control table-add-row bg-background text-muted-foreground hover:text-foreground"
+      aria-label="Add row"
+      [style.top.px]="controls.addRow.top"
+      [style.left.px]="controls.addRow.left"
+      (mousedown)="onTableControlMouseDown($event)"
+      (click)="appendTableRow()"
+    >
+      <ng-icon name="lucidePlus" />
+    </button>
+
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="icon-xs"
+      class="table-control table-add-column bg-background text-muted-foreground hover:text-foreground"
+      aria-label="Add column"
+      [style.top.px]="controls.addColumn.top"
+      [style.left.px]="controls.addColumn.left"
+      (mousedown)="onTableControlMouseDown($event)"
+      (click)="appendTableColumn()"
+    >
+      <ng-icon name="lucidePlus" />
+    </button>
+
+    <div
+      class="table-control table-menu-trigger"
+      [style.top.px]="controls.menu.top"
+      [style.left.px]="controls.menu.left"
+    >
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="icon-xs"
+        class="bg-background text-muted-foreground hover:text-foreground"
+        aria-label="Table options"
+        aria-haspopup="menu"
+        [attr.aria-expanded]="tableMenuOpen()"
+        (mousedown)="onTableControlMouseDown($event)"
+        (click)="toggleTableMenu()"
+      >
+        <ng-icon name="lucideEllipsis" />
+      </button>
+
+      @if (tableMenuOpen()) {
+        <div
+          ngMenuBar
+          class="table-menu bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 top-full right-0 mt-1 grid min-w-48 gap-0.5 rounded-md border p-1 shadow-md"
+          aria-label="Table options"
+          (mousedown)="onTableControlMouseDown($event)"
+        >
+          @for (action of tableActions; track action.label) {
+            <button
+              value="table-{{ action.label }}"
+              ngMenuItem
+              type="button"
+              class="submenu-item"
+              [class.text-destructive]="action.destructive"
+              (click)="runTableAction(action)"
+            >
+              <ng-icon [name]="action.icon" />
+              <span>{{ action.label }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+
   @if (selectionMenuOpen()) {
     <div
       #floatingMenu
@@ -191,6 +267,7 @@
             class="list-type-trigger"
             aria-haspopup="menu"
             aria-label="List type"
+            [disabled]="isActive('table')"
             [class.toolbar-button-active]="isInList()"
             [attr.aria-pressed]="isInList()"
             [attr.aria-expanded]="listMenuOpen()"
@@ -288,30 +365,61 @@
       [style.transform]="slashMenuPosition().transform"
       (mousedown)="onSlashMenuMouseDown($event)"
     >
-      @for (group of slashGroups; track group.label; let first = $first) {
-        @if (!first) {
-          <span
-            class="bg-border -mx-1 my-1 block h-px"
-            aria-hidden="true"
-          ></span>
-        }
-        <span class="text-muted-foreground block px-2 py-1.5 text-xs font-medium">
-          {{ group.label }}
+      @if (tableSizePickerOpen()) {
+        <span
+          class="text-muted-foreground block px-2 py-1.5 text-xs font-medium"
+        >
+          {{ tableSizeRows() }} × {{ tableSizeColumns() }} table
         </span>
-        @for (item of group.items; track item.command.label) {
-          <button
-            type="button"
-            role="option"
-            tabindex="-1"
-            class="slash-menu-item"
-            [class.is-active]="slashMenuActiveIndex() === item.index"
-            [attr.aria-selected]="slashMenuActiveIndex() === item.index"
-            (mouseenter)="slashMenuActiveIndex.set(item.index)"
-            (click)="applySlashCommand(item.command)"
+        <div
+          class="grid gap-1 p-1"
+          [style.gridTemplateColumns]="
+            'repeat(' + tableSizeColumnCount + ', 1rem)'
+          "
+        >
+          @for (
+            cell of tableSizeCells;
+            track cell.row * tableSizeColumnCount + cell.column
+          ) {
+            <button
+              type="button"
+              tabindex="-1"
+              class="table-size-cell"
+              [class.is-selected]="isTableSizeSelected(cell.row, cell.column)"
+              [attr.aria-label]="cell.row + ' by ' + cell.column + ' table'"
+              (mouseenter)="setTableSize(cell.row, cell.column)"
+              (click)="confirmTableSize()"
+            ></button>
+          }
+        </div>
+      } @else {
+        @for (group of slashGroups; track group.label; let first = $first) {
+          @if (!first) {
+            <span
+              class="bg-border -mx-1 my-1 block h-px"
+              aria-hidden="true"
+            ></span>
+          }
+          <span
+            class="text-muted-foreground block px-2 py-1.5 text-xs font-medium"
           >
-            <ng-icon [name]="item.command.icon" />
-            <span>{{ item.command.label }}</span>
-          </button>
+            {{ group.label }}
+          </span>
+          @for (item of group.items; track item.command.label) {
+            <button
+              type="button"
+              role="option"
+              tabindex="-1"
+              class="slash-menu-item"
+              [class.is-active]="slashMenuActiveIndex() === item.index"
+              [attr.aria-selected]="slashMenuActiveIndex() === item.index"
+              (mouseenter)="slashMenuActiveIndex.set(item.index)"
+              (click)="applySlashCommand(item.command)"
+            >
+              <ng-icon [name]="item.command.icon" />
+              <span>{{ item.command.label }}</span>
+            </button>
+          }
         }
       }
     </div>

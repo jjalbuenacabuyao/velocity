@@ -157,10 +157,15 @@ export class Sidebar {
       .filter((w): w is Workspace => !!w);
   });
 
-  // All workspaces except the currently selected one.
+  // Everything not already shown elsewhere in the switcher: neither the
+  // currently selected workspace (it's in the trigger) nor anything listed under
+  // "Recent", so no workspace ever appears in two groups at once.
   readonly otherWorkspaces = computed(() => {
     const currentId = this.workspace().id;
-    return (this.workspaces() ?? []).filter((w) => w.id !== currentId);
+    const recentIds = new Set(this.recentWorkspaces().map((w) => w.id));
+    return (this.workspaces() ?? []).filter(
+      (w) => w.id !== currentId && !recentIds.has(w.id),
+    );
   });
 
   // Labeled sections for the switcher; empty groups are dropped so their label

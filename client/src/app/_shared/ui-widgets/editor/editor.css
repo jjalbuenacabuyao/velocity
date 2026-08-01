@@ -70,7 +70,7 @@
 }
 
 
-.editor :where(p, h1, h2, h3, h4, ul, ol, pre) {
+.editor :where(p, h1, h2, h3, h4, ul, ol, pre, table) {
   margin-block: 1em;
 }
 
@@ -79,11 +79,11 @@
   min-height: 1lh;
 }
 
-.editor :where(p, h1, h2, h3, h4, ul, ol, pre):first-child {
+.editor :where(p, h1, h2, h3, h4, ul, ol, pre, table):first-child {
   margin-top: 0;
 }
 
-.editor :where(p, h1, h2, h3, h4, ul, ol, pre):last-child {
+.editor :where(p, h1, h2, h3, h4, ul, ol, pre, table):last-child {
   margin-bottom: 0;
 }
 
@@ -280,6 +280,126 @@ pre.code-block:hover .code-block-copy,
   text-decoration: line-through;
 }
 
+/* Tables ---------------------------------------------------------------- */
+
+.editor table.editor-table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  /* `separate`, not `collapse`: the collapsed model ignores `border-radius` on
+     cells, so the header corners could never round. `border-spacing: 0` makes
+     the two models pixel-identical here — the only other difference is that the
+     separated model does not render borders declared on `<tr>`, so the row rules
+     live on the cells below instead. */
+  border-collapse: separate;
+  border-spacing: 0;
+  caption-side: bottom;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.editor table.editor-table :where(thead, tbody, tr) {
+  border: 0;
+}
+
+.editor table.editor-table tr {
+  transition: background-color 150ms ease;
+}
+
+/* The 1px rules, on the cells rather than the row (see `border-collapse` above).
+   Adjacent cells sit flush at `border-spacing: 0`, so they read as one line. */
+.editor table.editor-table :is(th, td) {
+  border-bottom: 1px solid var(--border);
+}
+
+.editor table.editor-table tbody tr:last-child :is(th, td) {
+  border-bottom-width: 0;
+}
+
+/* Rounded top corners on the filled header row. */
+.editor table.editor-table thead tr:first-child th:first-child {
+  border-top-left-radius: var(--radius-md);
+}
+
+.editor table.editor-table thead tr:first-child th:last-child {
+  border-top-right-radius: var(--radius-md);
+}
+
+.editor table.editor-table tbody tr:hover {
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+.editor table.editor-table th {
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.4px;
+  line-height: 1rem;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.editor table.editor-table td {
+  padding: 0.5rem;
+  vertical-align: top;
+}
+
+.editor table.editor-table :is(th, td) {
+  white-space: normal;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.editor
+  table.editor-table
+  :is(th, td)
+  > :where(p, h1, h2, h3, h4, ul, ol, pre) {
+  margin-block: 0;
+}
+
+.editor table.editor-table :is(th, td) {
+  min-height: 1lh;
+}
+
+.table-control {
+  position: absolute;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.editor-shell:hover .table-control,
+.table-control:focus-visible,
+.table-control:focus-within,
+.table-control:has([aria-expanded='true']) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.table-add-row {
+  transform: translate(-50%, -50%);
+}
+
+.table-add-column {
+  transform: translate(-50%, -50%);
+}
+
+.table-menu-trigger {
+  transform: translate(-100%, 0);
+}
+
+.table-menu {
+  position: absolute;
+  z-index: 50;
+}
+
 /* Floating chrome — positioning only; appearance lives in editor.html
    ------------------------------------------------------------------------- */
 
@@ -364,7 +484,8 @@ pre.code-block:hover .code-block-copy,
   color: var(--accent-foreground);
 }
 
-.submenu-item:disabled {
+.submenu-item:disabled,
+.submenu-item[aria-disabled='true'] {
   pointer-events: none;
   opacity: 0.5;
 }
@@ -372,4 +493,19 @@ pre.code-block:hover .code-block-copy,
 .editor-shell ng-icon {
   display: inline-flex;
   flex-shrink: 0;
+}
+
+.table-size-cell {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: transparent;
+  cursor: default;
+  padding: 0;
+}
+
+.table-size-cell.is-selected {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 25%, transparent);
 }
