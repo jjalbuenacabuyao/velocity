@@ -15,7 +15,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Issue, Project } from '@_shared/types';
+import { Issue, Page, Project } from '@_shared/types';
 import { TeamQuery } from '@core/queries';
 import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
 import { NotificationPopover } from './notification-popover/notification-popover';
@@ -23,6 +23,8 @@ import { NotificationPopover } from './notification-popover/notification-popover
 type Breadcrumb = {
   label: string;
   link: string;
+  /** Keeps the whole trail on small screens, where it is the only way back. */
+  keepTrail: boolean;
 };
 
 @Component({
@@ -45,7 +47,9 @@ export class Header {
   private readonly teamQueryService = inject(TeamQuery);
   private readonly themeStore = inject(ThemeStore);
 
-  protected readonly isDark = computed(() => this.themeStore.theme() === 'dark');
+  protected readonly isDark = computed(
+    () => this.themeStore.theme() === 'dark',
+  );
 
   protected toggleTheme() {
     this.themeStore.theme.set(this.isDark() ? 'light' : 'dark');
@@ -53,6 +57,7 @@ export class Header {
 
   readonly issue = input<Issue | undefined>();
   readonly project = input<Project | undefined>();
+  readonly page = input<Page | undefined>();
 
   private readonly navigationEnd = toSignal(
     this.router.events.pipe(
@@ -123,6 +128,10 @@ export class Header {
     return breadcrumbs;
   });
 
+  protected readonly keepTrail = computed(
+    () => this.breadcrumbs().at(-1)?.keepTrail ?? false,
+  );
+
   private collectBreadcrumbs(
     route: ActivatedRouteSnapshot,
     parentSegments: string[],
@@ -136,6 +145,7 @@ export class Header {
       breadcrumbs.push({
         label,
         link: `/${segments.join('/')}`,
+        keepTrail: route.routeConfig?.path === ':pageId',
       });
     }
 
@@ -159,6 +169,10 @@ export class Header {
 
     if (route.routeConfig?.path === ':projectId') {
       return this.project()?.name ?? 'Project';
+    }
+
+    if (route.routeConfig?.path === ':pageId') {
+      return this.page()?.title ?? 'Page';
     }
 
     return breadcrumb;

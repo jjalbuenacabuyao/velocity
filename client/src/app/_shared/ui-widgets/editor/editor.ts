@@ -4,6 +4,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   ElementRef,
   effect,
   inject,
@@ -12,6 +13,7 @@ import {
   OnDestroy,
   output,
   signal,
+  untracked,
   ViewEncapsulation,
   viewChild,
 } from '@angular/core';
@@ -49,13 +51,10 @@ import { MenuBar, MenuItem } from '@angular/aria/menu';
 import { Toolbar, ToolbarWidget } from '@angular/aria/toolbar';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmInput } from '@spartan-ng/helm/input';
+import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { isApplePlatform } from '@_shared/utils/platform';
 
-type EditorCommand =
-  | 'bold'
-  | 'italic'
-  | 'underline'
-  | 'strikeThrough'
-  | 'code';
+type EditorCommand = 'bold' | 'italic' | 'underline' | 'strikeThrough' | 'code';
 type BlockType = 'p' | 'h1' | 'h2' | 'h3' | 'h4' | 'pre';
 type ListType = 'ul' | 'ol' | 'checklist';
 type NormalizeMode = 'editing' | 'output';
@@ -94,7 +93,6 @@ type TableControlPositions = {
 type FloatingMenuPosition = {
   top: number;
   left: number;
-  transform: string;
 };
 
 type OverlayPosition = {
@@ -102,14 +100,14 @@ type OverlayPosition = {
   left: number;
 };
 
-type SlashCommand = {
+export type SlashCommand = {
   label: string;
   icon: string;
   group: string;
   apply: () => void;
 };
 
-type SlashGroup = {
+export type SlashGroup = {
   label: string;
   items: readonly { command: SlashCommand; index: number }[];
 };
@@ -121,11 +119,39 @@ const TABLE_CLASS = 'editor-table';
 /** Upper bound of the slash-menu size picker, and so of an inserted table. */
 const TABLE_PICKER_MAX = 6;
 
+/**
+ * A `/` menu projected into the editor. While one is present it replaces the
+ * built-in menu.
+ */
+export abstract class ExternalSlashMenu {
+  abstract isOpen(): boolean;
+  /** Closes the menu as an Escape would, so typing on doesn't reopen it. */
+  abstract dismiss(): void;
+}
+
+/** The icons `slashCommands` name, for a projected menu to register. */
+export const SLASH_COMMAND_ICONS = {
+  lucideALargeSmall,
+  lucideHeading1,
+  lucideHeading2,
+  lucideHeading3,
+  lucideHeading4,
+  lucideList,
+  lucideListChecks,
+  lucideListOrdered,
+  lucideSquareCode,
+  lucideTable,
+};
+
+/** Keys an open slash menu handles itself. */
+const SLASH_MENU_KEYS = ['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'];
+
 @Component({
   selector: 'vel-editor',
   imports: [
     HlmButton,
     HlmInput,
+    HlmTooltipImports,
     MenuBar,
     MenuItem,
     NgIcon,
@@ -177,12 +203,8 @@ export class Editor
   readonly disabled = input(false);
   readonly invalid = input(false);
   readonly plain = input(false);
-  /**
-   * Native spellcheck on the contenteditable surface. Defaults to on; turn it
-   * off for content that is mostly identifiers, code, or product jargon, where
-   * the red underlines are noise rather than help.
-   */
-  readonly spellcheck = input(true);
+  /** Accessible name of the writing surface. */
+  readonly label = input<string | null>(null);
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
 
   readonly htmlChange = output<string>();
@@ -197,7 +219,6 @@ export class Editor
   protected readonly floatingPosition = signal<FloatingMenuPosition>({
     top: 0,
     left: 0,
-    transform: 'translateX(-50%)',
   });
   protected readonly activeBlockLabel = signal('Regular text');
   protected readonly activeStates = signal<ActiveStates>({
@@ -239,7 +260,6 @@ export class Editor
   protected readonly slashMenuPosition = signal<FloatingMenuPosition>({
     top: 0,
     left: 0,
-    transform: 'none',
   });
   private slashMenuTriggerRange: Range | null = null;
   protected readonly activeBlockIcon = computed(
@@ -250,6 +270,8 @@ export class Editor
   protected readonly showInvalid = computed(
     () => this.invalid() && (this.dirty() || this.touched()),
   );
+
+  protected readonly shortcutPrefix = isApplePlatform() ? '⌘' : 'Ctrl+';
 
   protected readonly textTypes: readonly {
     value: BlockType;
@@ -274,7 +296,7 @@ export class Editor
     { value: 'checklist', label: 'Checklist', icon: 'lucideListChecks' },
   ];
 
-  protected readonly slashCommands: readonly SlashCommand[] = [
+  readonly slashCommands: readonly SlashCommand[] = [
     {
       label: 'Paragraph',
       icon: 'lucideALargeSmall',
@@ -339,8 +361,7 @@ export class Editor
 
   /** The same commands, bucketed by `group` but keeping their flat index so
    * arrow-key navigation stays a single linear list. */
-  protected readonly slashGroups: readonly SlashGroup[] =
-    this.groupSlashCommands();
+  readonly slashGroups: readonly SlashGroup[] = this.groupSlashCommands();
 
   private readonly editorShell =
     viewChild.required<ElementRef<HTMLDivElement>>('editorShell');
@@ -352,6 +373,7 @@ export class Editor
     viewChild<ElementRef<HTMLInputElement>>('linkInput');
   private readonly slashMenu =
     viewChild<ElementRef<HTMLDivElement>>('slashMenu');
+  private readonly externalSlashMenu = contentChild(ExternalSlashMenu);
   private readonly clipboard = inject(Clipboard);
   private savedRange: Range | null = null;
   private readonly taskGutterWidth = 26;
@@ -364,7 +386,14 @@ export class Editor
   /** The cell the overlay controls and the menu act on. */
   private tableTarget: HTMLTableCellElement | null = null;
   private pendingCaretPath: readonly number[] | null = null;
+  private destroyed = false;
   private readonly onSelectionChange = () => {
+    // The link input takes the document selection with it. The bubble has to
+    // keep describing the text it was opened for.
+    if (this.isFocusInBubble()) {
+      return;
+    }
+
     this.saveSelection();
     this.updateActiveBlock();
     this.refreshActiveStates();
@@ -393,7 +422,12 @@ export class Editor
       const value = this.getEditableHtmlFromValue(this.value());
       const editor = this.getEditorElement();
 
-      if (editor === document.activeElement) {
+      // Never rewrite the text under someone working on it, which includes
+      // being in the bubble's link input or a dropdown.
+      if (
+        editor === document.activeElement ||
+        untracked(() => this.isFocusInBubble())
+      ) {
         return;
       }
 
@@ -419,6 +453,7 @@ export class Editor
   }
 
   ngOnDestroy(): void {
+    this.destroyed = true;
     document.removeEventListener('selectionchange', this.onSelectionChange);
     document.removeEventListener(
       'pointerdown',
@@ -428,8 +463,8 @@ export class Editor
     this.clearCopyResetTimer();
   }
 
-  protected onEditorInput(): void {
-    this.clearEmptyEditor();
+  protected onEditorInput(event?: Event): void {
+    this.clearEmptyEditor(event);
     this.normalizeChecklists();
     this.normalizeTablesInPlace();
     this.ensureTrailingEscapeBlock();
@@ -437,11 +472,30 @@ export class Editor
     this.emitHtml();
     this.updateActiveBlock();
     this.refreshActiveStates();
-    this.updateSlashMenu();
+    if (!this.externalSlashMenu()) {
+      this.updateSlashMenu();
+    }
     this.syncOverlays();
   }
 
   protected onEditorKeydown(event: KeyboardEvent): void {
+    // An open projected menu owns these keys.
+    const external = this.externalSlashMenu();
+    if (
+      external &&
+      SLASH_MENU_KEYS.includes(event.key) &&
+      (event.defaultPrevented || external.isOpen())
+    ) {
+      // The menu would dismiss from `document`, but a surrounding dialog hears
+      // Escape on `body` first and would close. Stop it here instead.
+      if (event.key === 'Escape') {
+        external.dismiss();
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      return;
+    }
+
     if (this.tableMenuOpen()) {
       this.tableMenuOpen.set(false);
     }
@@ -475,7 +529,8 @@ export class Editor
       if (event.key === 'ArrowUp') {
         event.preventDefault();
         this.slashMenuActiveIndex.update(
-          (i) => (i - 1 + this.slashCommands.length) % this.slashCommands.length,
+          (i) =>
+            (i - 1 + this.slashCommands.length) % this.slashCommands.length,
         );
         this.scrollActiveSlashItemIntoView();
         return;
@@ -530,7 +585,11 @@ export class Editor
 
     const range = selection.getRangeAt(0);
     const text = code.textContent ?? '';
-    const start = this.getCodeOffset(code, range.startContainer, range.startOffset);
+    const start = this.getCodeOffset(
+      code,
+      range.startContainer,
+      range.startOffset,
+    );
     const end = this.getCodeOffset(code, range.endContainer, range.endOffset);
     // The block always carries one trailing newline so the last line renders;
     // it is not part of what the user typed.
@@ -540,12 +599,16 @@ export class Editor
       event.preventDefault();
 
       const atEnd = start === end && start >= typed.length;
-      if ((event.metaKey || event.ctrlKey) || (atEnd && typed.endsWith('\n'))) {
+      if (event.metaKey || event.ctrlKey || (atEnd && typed.endsWith('\n'))) {
         this.exitCodeBlock(pre, typed.replace(/\n+$/, ''));
         return true;
       }
 
-      this.writeCodeText(code, text.slice(0, start) + '\n' + text.slice(end), start + 1);
+      this.writeCodeText(
+        code,
+        text.slice(0, start) + '\n' + text.slice(end),
+        start + 1,
+      );
       this.afterCodeEdit();
       return true;
     }
@@ -773,7 +836,11 @@ export class Editor
     const pasted = event.clipboardData?.getData('text/plain') ?? '';
     const range = selection.getRangeAt(0);
     const text = code.textContent ?? '';
-    const start = this.getCodeOffset(code, range.startContainer, range.startOffset);
+    const start = this.getCodeOffset(
+      code,
+      range.startContainer,
+      range.startOffset,
+    );
     const end = this.getCodeOffset(code, range.endContainer, range.endOffset);
 
     this.writeCodeText(
@@ -834,6 +901,14 @@ export class Editor
     }
   }
 
+  protected onEditorKeyup(event: KeyboardEvent): void {
+    // Escape moves no caret, and re-reading the selection would reopen the
+    // toolbar its keydown just closed.
+    if (event.key === 'Escape') return;
+
+    this.onEditorSelectionChange();
+  }
+
   protected onEditorMouseDown(event: MouseEvent): void {
     const target = event.target;
     if (!(target instanceof HTMLElement)) {
@@ -858,6 +933,27 @@ export class Editor
 
   protected onSlashMenuMouseDown(event: MouseEvent): void {
     event.preventDefault();
+  }
+
+  /** The contenteditable element, for a projected slash menu to attach to. */
+  surface(): HTMLElement {
+    return this.editor().nativeElement;
+  }
+
+  /** Runs a command picked in a projected menu; `range` covers what was typed. */
+  runSlashCommand(command: SlashCommand, range: Range): void {
+    this.slashMenuTriggerRange = range;
+    this.applySlashCommand(command);
+
+    // The table command goes on to ask for a size, in the built-in popup.
+    if (this.tableSizePickerOpen()) {
+      const position = this.getCaretFloatingPosition();
+      if (position) {
+        this.slashMenuPosition.set(position);
+      }
+      this.slashMenuOpen.set(true);
+      this.emitHtml();
+    }
   }
 
   protected applySlashCommand(command: SlashCommand): void {
@@ -890,6 +986,9 @@ export class Editor
   protected onEditorBlur(event: FocusEvent): void {
     this.touched.set(true);
     setTimeout(() => {
+      // Removing a focused editor blurs it; by now there is no one to tell.
+      if (this.destroyed) return;
+
       const activeElement = document.activeElement;
       const editor = this.editor().nativeElement;
       const menu = this.floatingMenu()?.nativeElement;
@@ -930,6 +1029,7 @@ export class Editor
 
     if (this.getCellAncestor()) {
       this.textMenuOpen.set(false);
+      this.returnToSelection();
       return;
     }
 
@@ -955,6 +1055,7 @@ export class Editor
 
     if (this.getCodeBlockAncestor() || this.getCellAncestor()) {
       this.listMenuOpen.set(false);
+      this.returnToSelection();
       return;
     }
 
@@ -1068,8 +1169,12 @@ export class Editor
         this.confirmTableSize();
         break;
       case 'Escape':
-        // Back to the slash list rather than out of the menu entirely.
-        this.tableSizePickerOpen.set(false);
+        // Back to the built-in list, or out entirely if it isn't the one in use.
+        if (this.externalSlashMenu()) {
+          this.closeSlashMenu();
+        } else {
+          this.tableSizePickerOpen.set(false);
+        }
         break;
       default:
         return false;
@@ -1345,14 +1450,18 @@ export class Editor
       return;
     }
 
+    const wasOpen = this.linkMenuOpen();
+
     const currentLink = this.findClosestLink();
     this.linkUrl.set(currentLink?.getAttribute('href') ?? '');
-    this.linkMenuOpen.update((open) => !open);
+    this.linkMenuOpen.set(!wasOpen);
     this.textMenuOpen.set(false);
     this.listMenuOpen.set(false);
 
     if (this.linkMenuOpen()) {
       setTimeout(() => this.linkInput()?.nativeElement.focus());
+    } else {
+      this.returnToSelection();
     }
   }
 
@@ -1372,7 +1481,7 @@ export class Editor
 
   protected cancelLink(): void {
     this.linkMenuOpen.set(false);
-    this.focusEditor();
+    this.returnToSelection();
   }
 
   protected onFloatingMenuMouseDown(event: MouseEvent): void {
@@ -1387,18 +1496,22 @@ export class Editor
   }
 
   protected onFloatingMenuKeydown(event: KeyboardEvent): void {
-    if (event.target instanceof HTMLInputElement) {
-      if (event.key === 'Escape') {
-        event.preventDefault();
+    const inInput = event.target instanceof HTMLInputElement;
+
+    if (event.key === 'Escape') {
+      // Hosts read Escape as "discard this edit", and dialogs as "close".
+      event.preventDefault();
+      event.stopPropagation();
+      if (inInput) {
         this.cancelLink();
+      } else {
+        this.closeMenus();
+        this.focusEditor();
       }
       return;
     }
 
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      this.closeMenus();
-      this.focusEditor();
+    if (inInput) {
       return;
     }
 
@@ -1419,22 +1532,30 @@ export class Editor
   }
 
   protected toggleTextMenu(): void {
-    this.textMenuOpen.update((open) => !open);
+    const wasOpen = this.textMenuOpen();
+    this.leaveLinkInput();
+    this.textMenuOpen.set(!wasOpen);
     this.listMenuOpen.set(false);
     this.linkMenuOpen.set(false);
 
     if (this.textMenuOpen()) {
       setTimeout(() => this.focusFirstMenuItem('.text-submenu'));
+    } else {
+      this.returnToSelection();
     }
   }
 
   protected toggleListMenu(): void {
-    this.listMenuOpen.update((open) => !open);
+    const wasOpen = this.listMenuOpen();
+    this.leaveLinkInput();
+    this.listMenuOpen.set(!wasOpen);
     this.textMenuOpen.set(false);
     this.linkMenuOpen.set(false);
 
     if (this.listMenuOpen()) {
       setTimeout(() => this.focusFirstMenuItem('.list-submenu'));
+    } else {
+      this.returnToSelection();
     }
   }
 
@@ -1454,8 +1575,13 @@ export class Editor
     this.updateActiveBlock();
     this.refreshActiveStates();
     this.syncOverlays();
-    this.closeMenus();
+    // Not `closeMenus`: taking the toolbar down only for the selection to bring
+    // it straight back is a visible flicker.
+    this.closeNestedMenus();
+    this.closeSlashMenu();
+    this.tableMenuOpen.set(false);
     this.focusEditor();
+    this.updateSelectionMenu();
   }
 
   /** Same as `afterFormatting`, minus the menu/focus churn — the caret is
@@ -1505,19 +1631,19 @@ export class Editor
   private updateSelectionMenu(): void {
     const selection = window.getSelection();
     if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
-      this.selectionMenuOpen.set(false);
+      this.hideSelectionMenu();
       return;
     }
 
     const range = selection.getRangeAt(0);
     if (!this.editor().nativeElement.contains(range.commonAncestorContainer)) {
-      this.selectionMenuOpen.set(false);
+      this.hideSelectionMenu();
       return;
     }
 
     const rect = range.getBoundingClientRect();
     if (rect.width === 0 && rect.height === 0) {
-      this.selectionMenuOpen.set(false);
+      this.hideSelectionMenu();
       return;
     }
 
@@ -1525,9 +1651,17 @@ export class Editor
     this.selectionMenuOpen.set(true);
   }
 
+  /** The dropdowns live in the bubble, so they never outlast it. */
+  private hideSelectionMenu(): void {
+    this.selectionMenuOpen.set(false);
+    this.closeNestedMenus();
+  }
+
   private getSelectionFloatingPosition(rect: DOMRect): FloatingMenuPosition {
-    const estimatedMenuWidth = 284;
-    const viewportPadding = 8;
+    const estimatedMenuWidth = 336;
+    // Wide enough that the end buttons' tooltips still fit above them; flipped
+    // to the side, they would cover the neighbouring button.
+    const viewportPadding = 20;
     const preferredLeft = rect.left + rect.width / 2;
     const minLeft = viewportPadding + estimatedMenuWidth / 2;
     const maxLeft =
@@ -1539,7 +1673,6 @@ export class Editor
     return {
       top,
       left,
-      transform: 'translateX(-50%)',
     };
   }
 
@@ -1594,7 +1727,12 @@ export class Editor
   private isCaretAtSlashTrigger(): boolean {
     const trigger = this.slashMenuTriggerRange;
     const selection = window.getSelection();
-    if (!trigger || !selection || selection.rangeCount === 0 || !selection.isCollapsed) {
+    if (
+      !trigger ||
+      !selection ||
+      selection.rangeCount === 0 ||
+      !selection.isCollapsed
+    ) {
       return false;
     }
 
@@ -1625,12 +1763,11 @@ export class Editor
     return {
       top: rect.bottom + 4,
       left: rect.left,
-      transform: 'none',
     };
   }
 
   private focusFirstMenuItem(containerSelector?: string): void {
-    const menu = this.floatingMenu()?.nativeElement;
+    const menu = this.menuHostElement();
     const container = containerSelector
       ? menu?.querySelector(containerSelector)
       : menu;
@@ -1641,7 +1778,7 @@ export class Editor
   }
 
   private focusMenuItem(key: string): void {
-    const menu = this.floatingMenu()?.nativeElement;
+    const menu = this.menuHostElement();
     if (!menu) {
       return;
     }
@@ -1679,10 +1816,16 @@ export class Editor
         : null;
     const menubar =
       activeElement instanceof HTMLElement
-        ? activeElement.closest('.floating-menubar')
+        ? activeElement.closest('.editor-menubar')
         : null;
 
     return (submenu ?? menubar ?? menu) as HTMLElement;
+  }
+
+  /** The element the open dropdown lives in, so keyboard navigation stays
+   * inside it. */
+  private menuHostElement(): HTMLElement | null {
+    return this.floatingMenu()?.nativeElement ?? null;
   }
 
   private getMenuItemSelector(): string {
@@ -2214,7 +2357,11 @@ export class Editor
     return restored;
   }
 
-  private getCodeOffset(code: Element, container: Node, offset: number): number {
+  private getCodeOffset(
+    code: Element,
+    container: Node,
+    offset: number,
+  ): number {
     const fallback = (code.textContent ?? '').length;
     if (container !== code && !code.contains(container)) {
       return fallback;
@@ -2699,8 +2846,7 @@ export class Editor
   }
 
   private closeMenus(): void {
-    this.selectionMenuOpen.set(false);
-    this.closeNestedMenus();
+    this.hideSelectionMenu();
     this.closeSlashMenu();
     this.tableMenuOpen.set(false);
   }
@@ -2712,9 +2858,10 @@ export class Editor
   }
 
   private scrollActiveSlashItemIntoView(): void {
-    const items = this.slashMenu()?.nativeElement.querySelectorAll<HTMLElement>(
-      '.slash-menu-item',
-    );
+    const items =
+      this.slashMenu()?.nativeElement.querySelectorAll<HTMLElement>(
+        '.slash-menu-item',
+      );
     items?.[this.slashMenuActiveIndex()]?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -2739,6 +2886,24 @@ export class Editor
     });
   }
 
+  /** The input holds the document selection; give the highlight back first. */
+  private leaveLinkInput(): void {
+    if (this.linkMenuOpen()) {
+      this.restoreSelection();
+    }
+  }
+
+  private isFocusInBubble(): boolean {
+    const bubble = this.floatingMenu()?.nativeElement;
+    return !!bubble?.contains(document.activeElement);
+  }
+
+  private returnToSelection(): void {
+    // Selection first: the editor's focus handler records whatever is selected.
+    this.restoreSelection();
+    this.focusEditor();
+  }
+
   private focusEditor(): void {
     const editor = this.editor().nativeElement;
     editor.focus();
@@ -2751,12 +2916,18 @@ export class Editor
     });
   }
 
-  private clearEmptyEditor(): void {
+  private clearEmptyEditor(event?: Event): void {
     const editor = this.editor().nativeElement;
     const isBlank = this.isEditorVisuallyBlank(editor);
     this.contentEmpty.set(isBlank);
 
-    if (isBlank && editor.innerHTML !== EMPTY_EDITOR_HTML) {
+    // Picking a heading on a blank page is an input too; only deleting may
+    // take the heading away again.
+    const keepsHeading =
+      editor.querySelector('h1, h2, h3, h4') !== null &&
+      !(event instanceof InputEvent && event.inputType.startsWith('delete'));
+
+    if (isBlank && !keepsHeading && editor.innerHTML !== EMPTY_EDITOR_HTML) {
       editor.innerHTML = EMPTY_EDITOR_HTML;
     }
   }
@@ -2772,6 +2943,15 @@ export class Editor
 
     const clone = editor.cloneNode(true) as HTMLDivElement;
     const normalized = this.normalizeTopLevelNodes(clone, 'output');
+
+    // Blank lines between blocks are spacing and are kept. Ones at the very end
+    // are not, and one is added there to type past a table or code block.
+    let last = normalized.lastElementChild;
+    while (last instanceof HTMLParagraphElement && this.isEditorEmpty(last)) {
+      last.remove();
+      last = normalized.lastElementChild;
+    }
+
     return `<div class="editor">${normalized.innerHTML}</div>`;
   }
 
@@ -2839,7 +3019,9 @@ export class Editor
 
       if (node instanceof HTMLDivElement) {
         flushParagraph();
-        if (mode === 'editing' && this.isEditorEmpty(node)) {
+        // `<div><br></div>` is how a pasted or browser-made blank line looks.
+        const isBlankLine = node.innerHTML === '<br>';
+        if (isBlankLine || (mode === 'editing' && this.isEditorEmpty(node))) {
           normalized.appendChild(this.createEmptyParagraph());
           continue;
         }
@@ -2912,7 +3094,8 @@ export class Editor
       return;
     }
 
-    if (mode === 'editing') {
+    // An empty paragraph is a blank line the writer left, so it is saved too.
+    if (mode === 'editing' || block instanceof HTMLParagraphElement) {
       parent.appendChild(this.createEmptyParagraph());
     }
   }

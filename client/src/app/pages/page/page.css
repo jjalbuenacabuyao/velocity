@@ -1,0 +1,4 @@
+/* The plain editor is one line tall; a document wants a page to click into. */
+:host ::ng-deep .editor.editor-plain {
+  min-height: 60vh;
+}

@@ -5,6 +5,7 @@ export * from './issue-query';
 export * from './issue-attachment-query';
 export * from './issue-subscription-query';
 export * from './notification-query';
+export * from './page-query';
 export * from './workspace-query';
 export * from './project-query';
 export * from './priority-level-query';

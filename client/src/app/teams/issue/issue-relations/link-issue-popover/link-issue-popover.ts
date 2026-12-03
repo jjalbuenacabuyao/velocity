@@ -67,13 +67,20 @@ export class LinkIssuePopover {
     }
   });
 
+  readonly showSearch = computed(
+    () => this.relationOptions().length === 0 || this.selectedRelation() !== null,
+  );
+
   readonly searchQuery = injectQuery(() => ({
     ...this.issueQueryService.searchWorkspaceIssues(
       this.workspaceId() ?? '',
       this.debouncedSearch(),
     ),
+    // Opening shows the relation choice first; nothing lists issues until then.
     enabled:
-      this.workspaceId() !== undefined && this.popoverState() === 'open',
+      this.workspaceId() !== undefined &&
+      this.popoverState() === 'open' &&
+      this.showSearch(),
   }));
 
   readonly results = computed(() => {
@@ -99,10 +106,6 @@ export class LinkIssuePopover {
     this.selectedRelation.set(null);
     this.search.set('');
   }
-
-  readonly showSearch = computed(
-    () => this.relationOptions().length === 0 || this.selectedRelation() !== null,
-  );
 
   select(issue: Issue) {
     this.picked.emit({ issue, relationId: this.selectedRelation() });

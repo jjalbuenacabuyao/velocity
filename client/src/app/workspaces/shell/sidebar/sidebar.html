@@ -84,11 +84,7 @@
                   routerLinkActive
                   hlmSidebarMenuButton
                   [routerLink]="link.routerLink"
-                  [class.bg-sidebar-accent]="rla.isActive"
-                  [class.font-medium]="rla.isActive"
-                  [class.hover:bg-sidebar-accent]="rla.isActive"
-                  [class.active:bg-sidebar-accent]="rla.isActive"
-                  [class.text-sidebar-accent-foreground]="rla.isActive"
+                  [isActive]="rla.isActive"
                 >
                   <ng-icon [svg]="link.icon" />
                   <span>{{ link.label }}</span>
@@ -108,14 +104,10 @@
                 <a
                   #rla="routerLinkActive"
                   routerLinkActive
-                  [routerLinkActiveOptions]="{ exact: !!link.exact }"
                   hlmSidebarMenuButton
+                  [routerLinkActiveOptions]="{ exact: !!link.exact }"
                   [routerLink]="link.routerLink"
-                  [class.bg-sidebar-accent]="rla.isActive"
-                  [class.font-medium]="rla.isActive"
-                  [class.hover:bg-sidebar-accent]="rla.isActive"
-                  [class.active:bg-sidebar-accent]="rla.isActive"
-                  [class.text-sidebar-accent-foreground]="rla.isActive"
+                  [isActive]="rla.isActive"
                 >
                   <ng-icon [svg]="link.icon" />
                   <span>{{ link.label }}</span>
@@ -174,23 +166,18 @@
                     </button>
                     <hlm-collapsible-content>
                       <ul hlmSidebarMenuSub>
+                        <!-- Style the active link from [isActive], never by
+                           toggling a colour class: the class merger would drop
+                           the muted colour and not put it back. -->
                         <li hlmSidebarMenuSubItem>
                           <a
                             #teamHomeRla="routerLinkActive"
                             routerLinkActive
                             hlmSidebarMenuSubButton
-                            class="group/link w-full text-accent-foreground/80"
+                            class="group/link text-accent-foreground/80 data-[active=true]:text-foreground w-full data-[active=true]:font-medium"
                             [routerLink]="['teams', team.id]"
                             [routerLinkActiveOptions]="{ exact: true }"
-                            [class.text-foreground]="teamHomeRla.isActive"
-                            [class.font-medium]="teamHomeRla.isActive"
-                            [class.bg-sidebar-accent]="teamHomeRla.isActive"
-                            [class.hover:bg-sidebar-accent]="
-                              teamHomeRla.isActive
-                            "
-                            [class.active:bg-sidebar-accent]="
-                              teamHomeRla.isActive
-                            "
+                            [isActive]="teamHomeRla.isActive"
                           >
                             <ng-icon
                               class="text-accent-foreground/80 group-hover/link:text-foreground"
@@ -205,17 +192,9 @@
                               #teamLinkRla="routerLinkActive"
                               routerLinkActive
                               hlmSidebarMenuSubButton
-                              class="group/link w-full text-accent-foreground/80"
+                              class="group/link text-accent-foreground/80 data-[active=true]:text-foreground w-full data-[active=true]:font-medium"
                               [routerLink]="['teams', team.id, item.path]"
-                              [class.text-foreground]="teamLinkRla.isActive"
-                              [class.font-medium]="teamLinkRla.isActive"
-                              [class.bg-sidebar-accent]="teamLinkRla.isActive"
-                              [class.hover:bg-sidebar-accent]="
-                                teamLinkRla.isActive
-                              "
-                              [class.active:bg-sidebar-accent]="
-                                teamLinkRla.isActive
-                              "
+                              [isActive]="teamLinkRla.isActive"
                             >
                               <ng-icon
                                 class="text-accent-foreground/80 group-hover/link:text-foreground"

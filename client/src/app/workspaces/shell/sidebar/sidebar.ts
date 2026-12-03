@@ -15,6 +15,7 @@ import {
   lucideCalendarRange,
   lucideChevronRight,
   lucideChevronsUpDown,
+  lucideFileText,
   lucideHouse,
   lucideLayers2,
   lucideOrbit,
@@ -128,7 +129,10 @@ export class Sidebar {
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
-  private readonly recentIds = storage<string[]>('velocity:recent-workspaces', []);
+  private readonly recentIds = storage<string[]>(
+    'velocity:recent-workspaces',
+    [],
+  );
 
   // Record the active workspace as most-recent whenever it changes (MRU, capped).
   private readonly recordRecentWorkspace = effect(() => {
@@ -249,6 +253,12 @@ export class Sidebar {
       exact: false,
     },
     {
+      label: 'Pages',
+      icon: lucideFileText,
+      routerLink: ['pages'],
+      exact: false,
+    },
+    {
       label: 'Teams',
       icon: lucideUsersRound,
       routerLink: ['teams'],
@@ -291,6 +301,11 @@ export class Sidebar {
       label: 'Projects',
       path: 'projects',
       icon: lucideBox,
+    },
+    {
+      label: 'Pages',
+      path: 'pages',
+      icon: lucideFileText,
     },
     {
       label: 'Sprint Planning',

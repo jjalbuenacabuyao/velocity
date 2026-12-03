@@ -69,7 +69,6 @@
   inset: 0;
 }
 
-
 .editor :where(p, h1, h2, h3, h4, ul, ol, pre, table) {
   margin-block: 1em;
 }
@@ -77,6 +76,11 @@
 .editor p {
   display: block;
   min-height: 1lh;
+}
+
+/* Typing near the bottom edge keeps this much room under the caret. */
+.editor * {
+  scroll-margin-bottom: min(8rem, 20vh);
 }
 
 .editor :where(p, h1, h2, h3, h4, ul, ol, pre, table):first-child {
@@ -408,11 +412,11 @@ pre.code-block:hover .code-block-copy,
   z-index: 50;
 }
 
-.floating-menubar button {
+.editor-menubar button {
   min-width: 2rem;
 }
 
-.floating-menubar .toolbar-button-active {
+.editor-menubar .toolbar-button-active {
   background: var(--accent);
   color: var(--accent-foreground);
 }
@@ -442,7 +446,7 @@ pre.code-block:hover .code-block-copy,
   position: absolute;
   top: calc(100% + 0.35rem);
   left: 50%;
-  transform: translateX(-50%);
+  translate: -50%;
 }
 
 .slash-menu {

@@ -1,15 +1,22 @@
 <header class="flex h-11 shrink-0 items-center justify-between gap-2 border-b">
-  <div class="flex items-center gap-2 px-2">
+  <div class="flex min-w-0 flex-1 items-center gap-2 px-2">
     <button
       type="button"
       hlmSidebarTrigger
+      class="shrink-0"
     ></button>
     <hlm-separator
       orientation="vertical"
       class="mr-2 mt-1 data-[orientation=vertical]:h-5"
     />
-    <nav hlmBreadcrumb>
-      <ol hlmBreadcrumbList>
+    <nav
+      hlmBreadcrumb
+      class="min-w-0"
+    >
+      <ol
+        hlmBreadcrumbList
+        class="flex-nowrap"
+      >
         @for (
           breadcrumb of breadcrumbs();
           track breadcrumb.link;
@@ -17,10 +24,21 @@
         ) {
           <li
             hlmBreadcrumbItem
-            [class]="last ? '' : 'hidden sm:block'"
+            [class]="
+              last
+                ? 'min-w-0'
+                : keepTrail()
+                  ? 'shrink-0 whitespace-nowrap'
+                  : 'hidden shrink-0 whitespace-nowrap sm:block'
+            "
           >
             @if (last) {
-              <a hlmBreadcrumbPage>{{ breadcrumb.label }}</a>
+              <a
+                hlmBreadcrumbPage
+                class="truncate"
+                [title]="breadcrumb.label"
+                >{{ breadcrumb.label }}</a
+              >
             } @else {
               <a
                 hlmBreadcrumbLink
@@ -33,14 +51,14 @@
           @if (!last) {
             <li
               hlmBreadcrumbSeparator
-              class="hidden sm:block"
+              [class]="keepTrail() ? 'shrink-0' : 'hidden sm:block'"
             ></li>
           }
         }
       </ol>
     </nav>
   </div>
-  <div class="flex items-center gap-2 px-2">
+  <div class="flex shrink-0 items-center gap-2 px-2">
     <vel-notification-popover />
     <button
       hlmBtn

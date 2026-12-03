@@ -45,8 +45,11 @@ export class IssueTitleInput {
     el.style.height = `${el.scrollHeight}px`;
   }
 
-  commitOnEnter(event: Event, el: HTMLTextAreaElement) {
+  /** Enter and Escape both leave the field, which saves it. */
+  commit(event: Event, el: HTMLTextAreaElement) {
     event.preventDefault();
+    // A surrounding dialog would otherwise close on the same Escape.
+    event.stopPropagation();
     el.blur();
   }
 
@@ -60,11 +63,6 @@ export class IssueTitleInput {
     const end = el.selectionEnd ?? el.value.length;
     el.setRangeText(text, start, end, 'end');
     el.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-
-  cancelEdit(el: HTMLTextAreaElement) {
-    this.model.set({ title: this.title() });
-    el.blur();
   }
 
   editTitle() {

@@ -23,9 +23,14 @@ export function routeHarness(
   const params$ = new BehaviorSubject<Params>(params);
   const queryParams$ = new BehaviorSubject<Params>(queryParams);
 
+  const title$ = new BehaviorSubject<string | undefined>(undefined);
+
   const route = {
     params: params$,
     queryParams: queryParams$,
+    // `title()` from @signality/core reads this; without it any component that
+    // sets a document title throws on construction.
+    title: title$,
     paramMap: params$.pipe(),
     queryParamMap: queryParams$.pipe(),
     snapshot: {
@@ -33,6 +38,7 @@ export function routeHarness(
       queryParams: queryParams$.value,
       paramMap: convertToParamMap(params$.value),
       queryParamMap: convertToParamMap(queryParams$.value),
+      title: undefined,
       data: {},
       url: [],
     },

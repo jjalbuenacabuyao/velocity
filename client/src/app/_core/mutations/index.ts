@@ -2,6 +2,7 @@ export * from './issue-mutation';
 export * from './issue-attachment-mutation';
 export * from './issue-subscription-mutation';
 export * from './notification-mutation';
+export * from './page-mutation';
 export * from './comment-mutation';
 export * from './team-mutation';
 export * from './user-mutation';

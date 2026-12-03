@@ -1,0 +1,140 @@
+<div class="grid gap-4 p-4">
+  <div class="flex items-center justify-between gap-3">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search pages"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+
+    <vel-new-page-popover />
+  </div>
+
+  <div hlmTableContainer>
+    <table
+      hlmTable
+      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1"
+    >
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th hlmTableHead>Title</th>
+          <th
+            hlmTableHead
+            class="w-48"
+          >
+            Last edited by
+          </th>
+          <th
+            hlmTableHead
+            class="w-40"
+          >
+            Last edited
+          </th>
+          <th
+            hlmTableHead
+            class="w-20"
+          ></th>
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @if (pagesQuery.isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-12"
+            >
+              <td hlmTableCell>
+                <div class="flex min-w-0 items-center gap-2">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                  <hlm-skeleton class="h-4 w-56" />
+                </div>
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-32" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-24" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-8" />
+              </td>
+            </tr>
+          }
+        } @else if (filteredPages().length === 0) {
+          <tr hlmTableRow>
+            <td colspan="4">
+              <vel-empty-state
+                title="No pages yet"
+                description="Write down anything the team needs to keep — specs, notes, decisions."
+                [icon]="fileIcon"
+              >
+                <vel-new-page-popover />
+              </vel-empty-state>
+            </td>
+          </tr>
+        } @else {
+          @for (page of filteredPages(); track page.id) {
+            <tr
+              hlmTableRow
+              class="group h-12 cursor-pointer"
+              [routerLink]="pageRoute(page.id)"
+            >
+              <td
+                hlmTableCell
+                class="font-medium"
+              >
+                <div class="min-w-0">
+                  <a
+                    class="truncate"
+                    [routerLink]="pageRoute(page.id)"
+                    >{{ page.title }}</a
+                  >
+                </div>
+              </td>
+              <td hlmTableCell>
+                <div class="flex min-w-0 items-center gap-2">
+                  <vel-user-avatar [user]="lastEditor(page)" />
+                  <span class="text-muted-foreground truncate">
+                    {{ lastEditor(page).firstName }}
+                    {{ lastEditor(page).lastName }}
+                  </span>
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                {{ formatUpdatedAt(page.updatedAt) }}
+              </td>
+              <!-- Swallows the click so the dialog trigger doesn't also
+                   navigate the row's routerLink. -->
+              <td
+                hlmTableCell
+                (click)="$event.stopPropagation()"
+              >
+                @if (canDelete(page)) {
+                  <div
+                    class="flex items-center md:invisible md:group-focus-within:visible md:group-hover:visible md:has-aria-expanded:visible"
+                  >
+                    <vel-delete-page-alert-dialog [pageId]="page.id" />
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

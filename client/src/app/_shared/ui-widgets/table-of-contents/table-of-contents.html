@@ -1,0 +1,56 @@
+@if (headings().length) {
+  <nav
+    aria-label="Table of contents"
+    class="absolute top-8 right-4 hidden max-h-[calc(100svh-10rem)] w-44 overflow-y-auto lg:top-16 @min-[62rem]:block @min-[72rem]:w-64"
+  >
+    <p class="text-muted-foreground mb-2 text-xs font-medium">On this page</p>
+    <ng-container [ngTemplateOutlet]="list" />
+  </nav>
+
+  <hlm-popover
+    align="end"
+    [state]="popoverState()"
+    (stateChanged)="popoverState.set($event)"
+    (closed)="onPopoverClosed()"
+  >
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      type="button"
+      variant="outline"
+      size="icon-sm"
+      class="bg-background dark:bg-background absolute top-1 right-2 @min-[62rem]:hidden"
+      aria-label="Table of contents"
+    >
+      <ng-icon name="lucideTableOfContents" />
+    </button>
+    <hlm-popover-content
+      *hlmPopoverPortal
+      class="max-h-[60svh] w-64 overflow-y-auto p-2"
+    >
+      <nav aria-label="Table of contents">
+        <ng-container [ngTemplateOutlet]="list" />
+      </nav>
+    </hlm-popover-content>
+  </hlm-popover>
+}
+
+<ng-template #list>
+  <ul class="border-l">
+    @for (heading of headings(); track heading.element) {
+      <li>
+        <button
+          type="button"
+          class="text-muted-foreground hover:text-foreground aria-[current=location]:border-primary aria-[current=location]:text-foreground -ml-px block w-full cursor-pointer border-l-2 border-transparent py-1 pr-1 text-left text-sm leading-snug wrap-break-word focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=location]:font-medium"
+          [style.padding-left.rem]="0.75 * (heading.level - topLevel() + 1)"
+          [attr.aria-current]="
+            heading.element === current() ? 'location' : null
+          "
+          (click)="jumpTo(heading)"
+        >
+          {{ heading.text }}
+        </button>
+      </li>
+    }
+  </ul>
+</ng-template>

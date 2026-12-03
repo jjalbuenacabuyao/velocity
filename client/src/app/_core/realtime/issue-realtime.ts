@@ -3,7 +3,7 @@ import { QueryClient } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { IssueQuery } from '@core/queries';
 import { Issue } from '@_shared/types';
-import { RealtimeSocket } from './realtime-socket';
+import { IssueRemoved, RealtimeSocket } from './realtime-socket';
 
 @Service()
 export class IssueRealtime {
@@ -91,7 +91,7 @@ export class IssueRealtime {
     this.invalidatePaginatedMyQueries(issue.workspaceId);
   }
 
-  private remove(issue: Issue) {
+  private remove(issue: IssueRemoved) {
     const teamKey = this.issueQuery.keys.teamIssues(issue.teamId);
 
     this.queryClient.setQueryData<Issue[]>(teamKey, (old) =>

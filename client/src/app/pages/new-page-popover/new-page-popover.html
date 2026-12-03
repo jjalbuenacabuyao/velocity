@@ -1,0 +1,70 @@
+<hlm-popover
+  align="end"
+  sideOffset="4"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event); reset()"
+>
+  <button
+    hlmPopoverTrigger
+    hlmBtn
+    type="button"
+  >
+    <ng-icon
+      hlm
+      size="sm"
+      name="lucidePlus"
+    />
+    New page
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="grid w-80 gap-4"
+  >
+    <h3 class="text-sm font-medium">New page</h3>
+
+    <form
+      id="new-page-popover-form"
+      class="grid gap-4"
+      [formRoot]="pageForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="popover-page-title"
+          >Title</label
+        >
+        <input
+          hlmInput
+          id="popover-page-title"
+          placeholder="e.g. Onboarding guide"
+          [formField]="pageForm.title"
+        />
+        @if (pageForm.title().invalid() && pageForm.title().touched()) {
+          @for (error of pageForm.title().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+
+      <div class="flex justify-end gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="mutation.isPending()"
+        >
+          {{ mutation.isPending() ? 'Creating…' : 'Create' }}
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

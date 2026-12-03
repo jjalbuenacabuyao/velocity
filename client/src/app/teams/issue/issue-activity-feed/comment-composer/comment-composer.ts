@@ -22,6 +22,7 @@ import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentMutation } from '@core/mutations';
 import { CurrentUserQuery } from '@core/queries';
 import { Comment } from '@_shared/types';
+import { isApplePlatform } from '@_shared/utils/platform';
 
 @Component({
   selector: 'vel-comment-composer',
@@ -144,8 +145,4 @@ export class CommentComposer {
   protected onDrop(event: DragEvent): void {
     this.uploader()?.onDrop(event);
   }
-}
-
-function isApplePlatform(): boolean {
-  return /Mac|iPhone|iPad/.test(navigator.userAgent);
 }

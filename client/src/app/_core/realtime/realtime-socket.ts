@@ -3,17 +3,22 @@ import { environment } from '../../../environments/environment';
 import { supabase } from '@core/auth';
 import { Issue, Notification, Sprint } from '@_shared/types';
 
-// The wire contract. The server pushes every event type to every connection —
-// there is no subscribe protocol (see Velocity.Server/realtime/hub.go, whose
-// readPump discards all inbound frames) — so consumers filter by type here.
+// The wire contract. There is no subscribe protocol (see
+// Velocity.Server/realtime/hub.go, whose readPump discards all inbound frames)
+// — the server decides who receives what (issue events only reach members who
+// can see the issue) — so consumers just filter by type here.
 export type RealtimeEvent =
   | { type: 'notification'; data: Notification }
   | { type: 'issue:created'; data: Issue }
   | { type: 'issue:updated'; data: Issue }
-  | { type: 'issue:deleted'; data: Issue }
+  | { type: 'issue:deleted'; data: IssueRemoved }
   | { type: 'issue:feed-updated'; data: { issueId: string } }
   | { type: 'sprint:upserted'; data: Sprint }
   | { type: 'sprint:removed'; data: { id: string; teamId: string } };
+
+// Id-only, so a member who just lost sight of an issue (e.g. it moved to a team
+// they aren't in) can drop it without receiving its contents.
+export type IssueRemoved = Pick<Issue, 'id' | 'teamId' | 'workspaceId'>;
 
 export type RealtimeEventHandler = (
   event: RealtimeEvent,

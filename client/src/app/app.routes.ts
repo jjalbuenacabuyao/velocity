@@ -76,6 +76,22 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'pages',
+        data: { breadcrumb: 'Pages' },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () => import('./pages/pages').then((m) => m.Pages),
+          },
+          {
+            path: ':pageId',
+            loadComponent: () =>
+              import('./pages/page/page').then((m) => m.PageDetail),
+          },
+        ],
+      },
+      {
         path: 'members',
         data: { breadcrumb: 'Members' },
         loadComponent: () =>
@@ -178,6 +194,23 @@ export const routes: Routes = [
                     path: ':issueId',
                     loadComponent: () =>
                       import('./teams/issue/issue').then((m) => m.Issue),
+                  },
+                ],
+              },
+              {
+                path: 'pages',
+                data: { breadcrumb: 'Pages' },
+                children: [
+                  {
+                    path: '',
+                    pathMatch: 'full',
+                    loadComponent: () =>
+                      import('./pages/pages').then((m) => m.Pages),
+                  },
+                  {
+                    path: ':pageId',
+                    loadComponent: () =>
+                      import('./pages/page/page').then((m) => m.PageDetail),
                   },
                 ],
               },

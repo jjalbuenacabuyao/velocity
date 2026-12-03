@@ -2,6 +2,8 @@ import {
   Comment,
   Issue,
   Notification,
+  Page,
+  PageSummary,
   PriorityLevel,
   Project,
   Sprint,
@@ -226,4 +228,24 @@ export function makeUser(over: Partial<User> = {}): User {
     thumbnail: null,
     ...over,
   };
+}
+
+export function makePage(over: Partial<Page> = {}): Page {
+  return {
+    ...base('page'),
+    title: 'A page',
+    content: '<p>Body</p>',
+    workspaceId: 'workspace-1',
+    teamId: null,
+    createdBy: makeUser({ id: 'user-creator' }),
+    updatedById: null,
+    ...over,
+  };
+}
+
+/** The same row as `makePage` minus the columns the list endpoints drop. */
+export function makePageSummary(over: Partial<PageSummary> = {}): PageSummary {
+  const { content, workspaceId, ...summary } = makePage(over as Partial<Page>);
+
+  return summary;
 }

@@ -7,6 +7,7 @@ export * from './issue';
 export * from './issue-attachment';
 export * from './issue-filter';
 export * from './notification';
+export * from './page';
 export * from './priority-level';
 export * from './project';
 export * from './status';

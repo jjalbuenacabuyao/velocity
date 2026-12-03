@@ -13,3 +13,4 @@ export * from './issue-sorting';
 export * from './api-error';
 export * from './find-route-param';
 export * from './format-bytes';
+export * from './platform';

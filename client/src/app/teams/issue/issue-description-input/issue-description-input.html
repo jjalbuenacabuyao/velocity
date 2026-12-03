@@ -8,11 +8,13 @@
   <vel-editor
     #editor
     id="description"
+    label="Description"
     placeholder="Describe the issue"
     [plain]="true"
-    [spellcheck]="false"
     [value]="description()"
     (blurred)="emitDescriptionChanged(editor.value())"
-    (keydown.escape)="cancelEdit()"
-  />
+    (keydown.escape)="leaveEditor($event)"
+  >
+    <vel-slash-command-menu />
+  </vel-editor>
 </hlm-field>

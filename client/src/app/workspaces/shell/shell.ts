@@ -16,6 +16,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import {
   CurrentUserQuery,
   IssueQuery,
+  PageQuery,
   ProjectQuery,
   WorkspaceQuery,
 } from '@core/queries';
@@ -44,6 +45,7 @@ export class Shell {
   private currentUserQuery = inject(CurrentUserQuery);
   private issueQueryService = inject(IssueQuery);
   private projectQueryService = inject(ProjectQuery);
+  private pageQueryService = inject(PageQuery);
   private readonly router = inject(Router);
   private readonly notificationRealtime = inject(NotificationRealtime);
   private readonly destroyRef = inject(DestroyRef);
@@ -71,6 +73,11 @@ export class Shell {
   private readonly projectId = computed(() => {
     this.navigationEnd();
     return findRouteParam(this.router.routerState.snapshot.root, 'projectId');
+  });
+
+  private readonly pageId = computed(() => {
+    this.navigationEnd();
+    return findRouteParam(this.router.routerState.snapshot.root, 'pageId');
   });
 
   readonly workspaceQuery = injectQuery(() => ({
@@ -102,6 +109,12 @@ export class Shell {
     enabled: this.workspaceId() !== undefined && this.projectId() !== undefined,
   }));
   readonly project = this.projectQuery.data;
+
+  readonly pageQuery = injectQuery(() => ({
+    ...this.pageQueryService.getPageById(this.workspaceId()!, this.pageId()!),
+    enabled: this.workspaceId() !== undefined && this.pageId() !== undefined,
+  }));
+  readonly page = this.pageQuery.data;
 
   private readonly syncRealtime = effect(() => {
     const workspaceId = this.workspaceId();
