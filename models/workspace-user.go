@@ -8,7 +8,7 @@ import (
 
 type WorkspaceUser struct {
 	WorkspaceID uuid.UUID     `gorm:"type:uuid;primaryKey" json:"workspaceId"`
-	UserID      uuid.UUID     `gorm:"type:uuid;primaryKey" json:"userId"`
+	UserID      uuid.UUID     `gorm:"type:uuid;primaryKey;index" json:"userId"`
 	Role        WorkspaceRole `gorm:"type:varchar(20);not null;default:member" json:"role"`
 	CreatedAt   time.Time     `json:"createdAt"`
 }

@@ -33,7 +33,7 @@ func WorkspaceFromContext(c *gin.Context) (models.Workspace, error) {
 var ErrNotAWorkspaceMember = errors.New("caller is not a member of this workspace")
 
 func RequireWorkspaceMembership(c context.Context, wID uuid.UUID, userID uuid.UUID) error {
-	_, err := repo.GetWorkspaceForMember(c, wID, userID)
+	_, _, err := repo.GetWorkspaceForMember(c, wID, userID)
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return ErrNotAWorkspaceMember

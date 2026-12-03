@@ -17,12 +17,12 @@ type Issue struct {
 	DonePercentage int        `gorm:"not null;default:0;check:done_percentage >= 0 AND done_percentage <= 100" json:"donePercentage"`
 	Order          string     `json:"order"`
 
-	ParentIssueID *uuid.UUID  `gorm:"type:uuid;index:idx_issues_team_parent,priority:2" json:"parentIssueId"`
+	ParentIssueID *uuid.UUID  `gorm:"type:uuid;index:idx_issues_team_parent,priority:2;index:idx_issues_workspace_parent,priority:2" json:"parentIssueId"`
 	ParentIssue   *Issue      `gorm:"foreignKey:ParentIssueID;references:ID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 	SubIssues     []Issue     `gorm:"foreignKey:ParentIssueID" json:"-"`
 	SubIssueIDs   []uuid.UUID `gorm:"-" json:"subIssueIds"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid;uniqueIndex:idx_issues_workspace_issue_key" json:"workspaceId"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid;uniqueIndex:idx_issues_workspace_issue_key;index:idx_issues_workspace_parent,priority:1" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	AssigneeID *uuid.UUID `gorm:"type:uuid;index" json:"assigneeId"`

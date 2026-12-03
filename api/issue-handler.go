@@ -12,7 +12,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
-	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
@@ -309,16 +308,9 @@ func CreateIssue(c *gin.Context) {
 		return
 	}
 
-	issueKey, err := repo.GenerateNextIssueKey(c.Request.Context(), workspace.ID, team.TeamCode)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
-		return
-	}
-
 	issueModel := models.Issue{
 		Title:           req.Title,
-		Description:     utils.Sanitize(req.Description),
-		IssueKey:        issueKey,
+		Description:     utils.SanitizeRichText(req.Description),
 		StartDate:       startDate,
 		DueDate:         dueDate,
 		Order:           req.Order,
@@ -333,14 +325,14 @@ func CreateIssue(c *gin.Context) {
 	}
 	issueModel.CreatedByID = currentUser.ID
 
-	issue, updatedAncestors, err := repo.CreateIssue(c.Request.Context(), issueModel)
+	issue, updatedAncestors, err := repo.CreateIssue(c.Request.Context(), issueModel, team.TeamCode)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
 		return
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:created", issue)
-	publishUpdatedIssues(workspace.ID, updatedAncestors)
+	helpers.PublishIssues(c.Request.Context(), workspace.ID, "issue:created", issue)
+	helpers.PublishIssues(c.Request.Context(), workspace.ID, "issue:updated", updatedAncestors...)
 
 	c.JSON(http.StatusCreated, issue)
 
@@ -357,7 +349,7 @@ func CreateIssue(c *gin.Context) {
 		if _, err := repo.CreateActivities(ctx, []models.Activity{createdActivity}); err != nil {
 			slog.Error("failed to create issue activity", "issueID", issue.ID, "err", err)
 		} else {
-			realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+			helpers.PublishIssueFeedUpdated(ctx, issue)
 		}
 
 		if assigneeID != nil {
@@ -447,7 +439,7 @@ func UpdateIssue(c *gin.Context) {
 			c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request"})
 			return
 		}
-		sanitizedDescription := utils.Sanitize(description)
+		sanitizedDescription := utils.SanitizeRichText(description)
 		updates["description"] = sanitizedDescription
 		activityCtx.DescriptionPresent = true
 		activityCtx.NewDescription = sanitizedDescription
@@ -681,8 +673,8 @@ func UpdateIssue(c *gin.Context) {
 		}
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:updated", updatedIssue)
-	publishUpdatedIssues(workspace.ID, updatedAncestors)
+	helpers.PublishIssueUpdated(c.Request.Context(), workspace.ID, issue, updatedIssue)
+	helpers.PublishIssues(c.Request.Context(), workspace.ID, "issue:updated", updatedAncestors...)
 
 	c.JSON(http.StatusOK, updatedIssue)
 
@@ -717,7 +709,7 @@ func UpdateIssue(c *gin.Context) {
 			helpers.NotifyAssignee(ctx, updatedIssue, currentUser, *activityCtx.NewAssignee)
 		}
 		if activitiesCreated {
-			realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
+			helpers.PublishIssueFeedUpdated(ctx, updatedIssue)
 		}
 	})
 }
@@ -808,8 +800,8 @@ func DeleteIssue(c *gin.Context) {
 		return
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:deleted", issue)
-	publishUpdatedIssues(workspace.ID, updatedAncestors)
+	helpers.PublishIssueDeleted(c.Request.Context(), workspace.ID, issue)
+	helpers.PublishIssues(c.Request.Context(), workspace.ID, "issue:updated", updatedAncestors...)
 
 	c.Status(http.StatusNoContent)
 
@@ -818,11 +810,5 @@ func DeleteIssue(c *gin.Context) {
 			slog.Error("failed to remove issue attachment objects", "issueId", issue.ID, "error", err)
 		}
 	})
-}
-
-func publishUpdatedIssues(workspaceID uuid.UUID, issues []models.Issue) {
-	for _, issue := range issues {
-		realtime.DefaultHub.PublishToWorkspace(workspaceID, "issue:updated", issue)
-	}
 }
 

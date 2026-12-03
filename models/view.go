@@ -9,9 +9,9 @@ type View struct {
 	IsPrivate bool   `json:"isPrivate"`
 	Payload   string `gorm:"type:text" json:"payload"`
 
-	TeamID *uuid.UUID `gorm:"type:uuid" json:"teamId"`
+	TeamID *uuid.UUID `gorm:"type:uuid;index" json:"teamId"`
 	Team   Team       `gorm:"foreignKey:TeamID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid;index" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 }

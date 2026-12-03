@@ -170,27 +170,70 @@ func GetIssuesByWorkspaceIDAndIDs(ctx context.Context, workspaceID uuid.UUID, id
 	return i, nil
 }
 
-func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode string) (string, error) {
-	var issueKeys []string
-	err := database.DB.
-		Unscoped().
-		Model(&models.Issue{}).
-		Where("workspace_id = ?", workspaceID).
-		Pluck("issue_key", &issueKeys).Error
+// nextIssueKeyTx claims the next "<teamCode>-<n>" key from the workspace's
+// counter. It must run inside the transaction that inserts the issue: the
+// counter row stays locked until that transaction ends, which serializes
+// concurrent creates for the same code, and a rolled-back create gives its
+// number back.
+func nextIssueKeyTx(tx *gorm.DB, workspaceID uuid.UUID, teamCode string) (string, error) {
+	var next int
+	err := tx.Raw(
+		`UPDATE issue_key_counters SET last_value = last_value + 1
+		WHERE workspace_id = ? AND team_code = ?
+		RETURNING last_value`,
+		workspaceID, teamCode,
+	).Scan(&next).Error
 	if err != nil {
 		return "", err
 	}
 
+	if next == 0 {
+		// No counter yet for this code: seed it from the keys already issued so
+		// numbering carries on from where it was. When two first-time creates
+		// race, the loser's insert waits on the winner's row and then takes the
+		// conflict branch, so it still gets the following number.
+		seed, err := maxIssueKeySequenceTx(tx, workspaceID, teamCode)
+		if err != nil {
+			return "", err
+		}
+
+		err = tx.Raw(
+			`INSERT INTO issue_key_counters (workspace_id, team_code, last_value)
+			VALUES (?, ?, ?)
+			ON CONFLICT (workspace_id, team_code) DO UPDATE
+			SET last_value = GREATEST(issue_key_counters.last_value + 1, EXCLUDED.last_value)
+			RETURNING last_value`,
+			workspaceID, teamCode, seed+1,
+		).Scan(&next).Error
+		if err != nil {
+			return "", err
+		}
+	}
+
+	return fmt.Sprintf("%s-%d", teamCode, next), nil
+}
+
+// maxIssueKeySequenceTx returns the highest n among the workspace's existing
+// "<teamCode>-<n>" keys, soft-deleted issues included since their keys still
+// occupy the unique index. Only used once per code, to seed its counter.
+func maxIssueKeySequenceTx(tx *gorm.DB, workspaceID uuid.UUID, teamCode string) (int, error) {
 	// Keys are formatted as "<teamCode>-<n>", so strip the full "<teamCode>-"
 	// prefix before parsing — trimming only teamCode leaves "-n", which Atoi
 	// reads as a negative number and never advances maxSequence.
 	prefix := teamCode + "-"
+
+	var issueKeys []string
+	err := tx.
+		Unscoped().
+		Model(&models.Issue{}).
+		Where("workspace_id = ? AND issue_key LIKE ?", workspaceID, escapeLike(prefix)+"%").
+		Pluck("issue_key", &issueKeys).Error
+	if err != nil {
+		return 0, err
+	}
+
 	maxSequence := 0
 	for _, issueKey := range issueKeys {
-		if !strings.HasPrefix(issueKey, prefix) {
-			continue
-		}
-
 		sequence, err := strconv.Atoi(strings.TrimPrefix(issueKey, prefix))
 		if err != nil {
 			continue
@@ -201,7 +244,7 @@ func GenerateNextIssueKey(ctx context.Context, workspaceID uuid.UUID, teamCode s
 		}
 	}
 
-	return fmt.Sprintf("%s-%d", teamCode, maxSequence+1), nil
+	return maxSequence, nil
 }
 
 // HardDeleteIssuesTx permanently removes the issues matching cond (plus their
@@ -236,14 +279,20 @@ func HardDeleteIssuesTx(tx *gorm.DB, cond string, args ...any) error {
 	return tx.Unscoped().Where("id IN ?", issueIDs).Delete(&models.Issue{}).Error
 }
 
-func CreateIssue(ctx context.Context, i models.Issue) (models.Issue, []models.Issue, error) {
+// CreateIssue assigns i its issue key from teamCode and inserts it.
+func CreateIssue(ctx context.Context, i models.Issue, teamCode string) (models.Issue, []models.Issue, error) {
 	var updatedAncestors []models.Issue
 	err := database.DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		issueKey, err := nextIssueKeyTx(tx, i.WorkspaceID, teamCode)
+		if err != nil {
+			return err
+		}
+		i.IssueKey = issueKey
+
 		if err := gorm.G[models.Issue](tx).Create(ctx, &i); err != nil {
 			return err
 		}
 
-		var err error
 		updatedAncestors, err = recalculateAncestorDonePercentages(ctx, tx, i.ParentIssueID, true)
 		return err
 	})

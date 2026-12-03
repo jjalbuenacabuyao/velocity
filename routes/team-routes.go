@@ -25,6 +25,9 @@ func registerTeamRoutes(workspace *gin.RouterGroup) {
 	team.GET("/projects", api.GetProjectsByTeamID)
 	team.GET("/projects/progress", api.GetProjectsWithDoneAndIssueCountByTeamID)
 
+	team.GET("/pages", api.GetTeamPages)
+	team.POST("/pages", api.CreateTeamPage)
+
 	team.GET("/views", api.GetViewsByTeamID)
 	team.POST("/views", api.CreateView)
 	team.PATCH("/views/:viewId", api.UpdateView)

@@ -10,7 +10,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
-	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
@@ -219,7 +218,7 @@ func CreateComment(c *gin.Context) {
 	}
 
 	commentModel := models.Comment{
-		Content:         utils.Sanitize(req.Content),
+		Content:         utils.SanitizeRichText(req.Content),
 		IssueID:         issue.ID,
 		ParentCommentID: parentCommentID,
 		Attachments:     attachments,
@@ -237,7 +236,7 @@ func CreateComment(c *gin.Context) {
 	utils.Go(c.Request.Context(), "comment.create.side-effects", func(ctx context.Context) {
 		message := "commented on this issue"
 		helpers.NotifySubscribers(ctx, issue, currentUser, models.NotificationTypeComment, message)
-		realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+		helpers.PublishIssueFeedUpdated(ctx, issue)
 	})
 }
 
@@ -349,7 +348,7 @@ func UpdateComment(c *gin.Context) {
 		}
 	}
 
-	updatedComment, err := repo.UpdateCommentContent(c.Request.Context(), comment.ID, utils.Sanitize(req.Content))
+	updatedComment, err := repo.UpdateCommentContent(c.Request.Context(), comment.ID, utils.SanitizeRichText(req.Content))
 	if err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Comment not found"})
@@ -360,7 +359,7 @@ func UpdateComment(c *gin.Context) {
 		return
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+	helpers.PublishIssueFeedUpdated(c.Request.Context(), issue)
 
 	c.JSON(http.StatusOK, updatedComment)
 }
@@ -426,7 +425,7 @@ func DeleteComment(c *gin.Context) {
 		return
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+	helpers.PublishIssueFeedUpdated(c.Request.Context(), issue)
 
 	c.Status(http.StatusNoContent)
 }

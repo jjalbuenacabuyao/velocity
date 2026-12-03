@@ -17,6 +17,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/jjalbuenacabuyao/velocity/ctxkeys"
+	repo "github.com/jjalbuenacabuyao/velocity/repository"
 )
 
 // The canonical keys live in ctxkeys, which depends on nothing — that is what
@@ -91,7 +92,8 @@ func SupabaseAuth(jwksURL, issuer string) gin.HandlerFunc {
 			c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), SupabaseEmailContextKey, email))
 		}
 		c.Set(SupabaseClaimsKey, claims)
-		c.Request = c.Request.WithContext(context.WithValue(c.Request.Context(), SupabaseUserIDContextKey, sub))
+		ctx := context.WithValue(c.Request.Context(), SupabaseUserIDContextKey, sub)
+		c.Request = c.Request.WithContext(repo.WithCurrentUserCache(ctx))
 
 		c.Next()
 	}

@@ -24,4 +24,5 @@ func registerWorkspaceRoutes(rg *gin.RouterGroup) {
 	registerWorkspaceMemberRoutes(workspace)
 	registerProjectRoutes(workspace)
 	registerTagRoutes(workspace)
+	registerPageRoutes(workspace)
 }

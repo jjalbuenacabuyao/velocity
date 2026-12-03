@@ -14,10 +14,10 @@ type Sprint struct {
 	EndDate     *time.Time `json:"endDate"`
 	Capacity    *int       `json:"capacity"`
 
-	WorkspaceID uuid.UUID `gorm:"type:uuid" json:"workspaceId"`
+	WorkspaceID uuid.UUID `gorm:"type:uuid;index" json:"workspaceId"`
 	Workspace   Workspace `gorm:"foreignKey:WorkspaceID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
-	TeamID uuid.UUID `gorm:"type:uuid" json:"teamId"`
+	TeamID uuid.UUID `gorm:"type:uuid;index" json:"teamId"`
 	Team   Team      `gorm:"foreignKey:TeamID;constraint:OnUpdate:CASCADE,OnDelete:SET NULL;" json:"-"`
 
 	SprintStatusID *uuid.UUID    `gorm:"type:uuid" json:"sprintStatusId"`

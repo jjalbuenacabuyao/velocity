@@ -24,7 +24,7 @@ func WorkspaceMember() gin.HandlerFunc {
 			return
 		}
 
-		workspace, err := repo.GetWorkspaceForMember(c.Request.Context(), workspaceID, currentUser.ID)
+		workspace, role, err := repo.GetWorkspaceForMember(c.Request.Context(), workspaceID, currentUser.ID)
 		if err != nil {
 			if errors.Is(err, gorm.ErrRecordNotFound) {
 				c.AbortWithStatusJSON(http.StatusNotFound, gin.H{"error": "Workspace not found"})
@@ -36,6 +36,9 @@ func WorkspaceMember() gin.HandlerFunc {
 		}
 
 		c.Set(ctxkeys.Workspace, workspace)
+		// The same row proved the caller's role; seed it so the admin, team and
+		// issue-permission checks downstream don't query it again.
+		c.Request = c.Request.WithContext(repo.WithMemberRole(c.Request.Context(), workspace.ID, currentUser.ID, role))
 
 		c.Next()
 	}

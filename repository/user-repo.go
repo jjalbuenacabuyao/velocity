@@ -3,6 +3,7 @@ package repo
 import (
 	"context"
 	"errors"
+	"sync"
 
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/ctxkeys"
@@ -40,7 +41,49 @@ func GetUserBySupabaseUserID(ctx context.Context, sub string) (models.User, erro
 
 var ErrNoCurrentUser = errors.New("current user not found")
 
+type currentUserCacheKey struct{}
+
+// currentUserCache memoizes the current user for one request. It rides in the
+// request context as a pointer, so the first successful GetCurrentUser fills it
+// for every later caller — middleware, handler and helpers alike. The mutex
+// covers background tasks, which keep the request's context values.
+type currentUserCache struct {
+	mu   sync.Mutex
+	user *models.User
+}
+
+// WithCurrentUserCache returns ctx carrying an empty current-user cache. The
+// auth middleware calls it once per request, after the token is verified.
+func WithCurrentUserCache(ctx context.Context) context.Context {
+	return context.WithValue(ctx, currentUserCacheKey{}, &currentUserCache{})
+}
+
+// GetCurrentUser resolves the caller from the verified token claims. Within a
+// request it queries at most once: a success is cached (failures are not, so a
+// caller that provisions the user can look again).
 func GetCurrentUser(ctx context.Context) (models.User, error) {
+	cache, _ := ctx.Value(currentUserCacheKey{}).(*currentUserCache)
+	if cache == nil {
+		return resolveCurrentUser(ctx)
+	}
+
+	cache.mu.Lock()
+	defer cache.mu.Unlock()
+
+	if cache.user != nil {
+		return *cache.user, nil
+	}
+
+	user, err := resolveCurrentUser(ctx)
+	if err != nil {
+		return models.User{}, err
+	}
+	cache.user = &user
+
+	return user, nil
+}
+
+func resolveCurrentUser(ctx context.Context) (models.User, error) {
 	sub, _ := ctx.Value(ctxkeys.SupabaseUserID).(string)
 	email, _ := ctx.Value(ctxkeys.SupabaseEmail).(string)
 	if sub == "" && email == "" {

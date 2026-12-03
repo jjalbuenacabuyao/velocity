@@ -10,7 +10,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
-	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
@@ -149,7 +148,7 @@ func CreateIssueAttachments(c *gin.Context) {
 		return
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+	helpers.PublishIssueFeedUpdated(c.Request.Context(), issue)
 
 	c.JSON(http.StatusCreated, created)
 }
@@ -196,7 +195,7 @@ func DeleteIssueAttachment(c *gin.Context) {
 		return
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issue.ID})
+	helpers.PublishIssueFeedUpdated(c.Request.Context(), issue)
 
 	c.Status(http.StatusNoContent)
 

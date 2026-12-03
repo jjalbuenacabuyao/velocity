@@ -75,6 +75,22 @@ func GetTeamMemberRole(ctx context.Context, teamID uuid.UUID, userID uuid.UUID) 
 	return member.Role, nil
 }
 
+// GetTeamUsersInWorkspace returns the membership rows of the given teams,
+// limited to users who are still members of the workspace.
+func GetTeamUsersInWorkspace(ctx context.Context, wID uuid.UUID, teamIDs []uuid.UUID) ([]models.TeamUser, error) {
+	var members []models.TeamUser
+
+	err := database.DB.WithContext(ctx).
+		Joins("JOIN workspace_user ON workspace_user.user_id = team_user.user_id").
+		Where("team_user.team_id IN ? AND workspace_user.workspace_id = ?", teamIDs, wID).
+		Find(&members).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return members, nil
+}
+
 func CountTeamLeads(ctx context.Context, teamID uuid.UUID) (int64, error) {
 	var count int64
 

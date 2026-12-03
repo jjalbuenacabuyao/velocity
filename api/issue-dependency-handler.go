@@ -11,7 +11,6 @@ import (
 	"github.com/google/uuid"
 	"github.com/jjalbuenacabuyao/velocity/helpers"
 	"github.com/jjalbuenacabuyao/velocity/models"
-	"github.com/jjalbuenacabuyao/velocity/realtime"
 	repo "github.com/jjalbuenacabuyao/velocity/repository"
 	"github.com/jjalbuenacabuyao/velocity/utils"
 	"gorm.io/gorm"
@@ -184,7 +183,7 @@ func UpdateIssueDependencies(c *gin.Context) {
 		return
 	}
 
-	realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:updated", updated)
+	helpers.PublishIssues(c.Request.Context(), workspace.ID, "issue:updated", updated)
 
 	c.JSON(http.StatusOK, updated)
 
@@ -204,7 +203,7 @@ func UpdateIssueDependencies(c *gin.Context) {
 			helpers.NotifySubscribersMulti(ctx, i, currentUser, models.NotificationTypeActivity, messages)
 
 			if activitiesCreated {
-				realtime.DefaultHub.PublishToWorkspace(workspace.ID, "issue:feed-updated", gin.H{"issueId": issueID})
+				helpers.PublishIssueFeedUpdated(ctx, i)
 			}
 		})
 	}

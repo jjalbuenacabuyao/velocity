@@ -145,6 +145,30 @@ func (h *Hub) PublishToUserInWorkspace(userID, workspaceID uuid.UUID, eventType 
 	}
 }
 
+// PublishToUsersInWorkspace sends an event to the given users' connections in
+// a workspace, marshalling it once for all of them.
+func (h *Hub) PublishToUsersInWorkspace(userIDs []uuid.UUID, workspaceID uuid.UUID, eventType string, data any) {
+	if len(userIDs) == 0 {
+		return
+	}
+
+	message, ok := marshalEvent(eventType, data)
+	if !ok {
+		return
+	}
+
+	h.mu.Lock()
+	defer h.mu.Unlock()
+
+	for _, userID := range userIDs {
+		for cl := range h.byUser[userID] {
+			if cl.workspaceID == workspaceID {
+				send(cl, message)
+			}
+		}
+	}
+}
+
 // PublishToWorkspace sends an event to every connection in a workspace.
 func (h *Hub) PublishToWorkspace(workspaceID uuid.UUID, eventType string, data any) {
 	h.PublishToWorkspaceExcept(workspaceID, uuid.Nil, eventType, data)
