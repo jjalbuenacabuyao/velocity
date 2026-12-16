@@ -8,10 +8,11 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - sign-up, sign-in and sign-out
 - workspaces: create, switch and delete
 - workspace members and their roles
+- teams, their members and team roles
 - each workspace's statuses, sprint statuses, priority levels and tags
 
-Teams, issues, projects, sprints, pages, notifications, account changes, file
-uploads and realtime updates are still to be ported. Their Angular screens are in
+Issues, projects, sprints, pages, notifications, account changes, file uploads
+and realtime updates are still to be ported. Their Angular screens are in
 `client/`, but the server has no endpoints for them yet.
 
 ## Layout

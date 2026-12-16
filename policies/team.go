@@ -1,0 +1,63 @@
+package policies
+
+import (
+	"context"
+
+	"go.laravel.com/auth"
+
+	"app/models"
+)
+
+// ViewTeam lets a team's members, and the workspace's admins, see the team.
+// Anyone else gets a 404, so they can't tell whether it exists.
+func ViewTeam(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
+	return func(ctx context.Context, user *models.User) error {
+		_, _, err := teamAccess(ctx, workspace, team, user)
+
+		return err
+	}
+}
+
+// ManageTeam covers changing a team and its members, which its leads and the
+// workspace's admins may do.
+func ManageTeam(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
+	return func(ctx context.Context, user *models.User) error {
+		workspaceRole, teamRole, err := teamAccess(ctx, workspace, team, user)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(workspaceRole == models.RoleAdmin || teamRole == models.TeamRoleLead)
+	}
+}
+
+// DeleteTeam is for the workspace's admins only.
+func DeleteTeam(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
+	return func(ctx context.Context, user *models.User) error {
+		workspaceRole, _, err := teamAccess(ctx, workspace, team, user)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(workspaceRole == models.RoleAdmin)
+	}
+}
+
+// teamAccess returns the user's roles in the workspace and the team, or a 404
+// if they may not see the team. The team role is "" for an admin who isn't in it.
+func teamAccess(ctx context.Context, workspace *models.Workspace, team *models.Team, user *models.User) (models.WorkspaceRole, models.TeamRole, error) {
+	workspaceRole, err := membership(ctx, workspace, user)
+	if err != nil {
+		return "", "", err
+	}
+
+	teamRole, err := team.RoleOf(ctx, user.ID)
+	if err != nil {
+		return "", "", err
+	}
+	if teamRole == "" && workspaceRole != models.RoleAdmin {
+		return "", "", auth.DenyAsNotFound()
+	}
+
+	return workspaceRole, teamRole, nil
+}

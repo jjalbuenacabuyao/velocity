@@ -20,6 +20,7 @@ type User struct {
 	UpdatedAt     time.Time `json:"updatedAt"`
 
 	Workspaces []Workspace `json:"-" model:"belongs_to_many,table=workspace_user"`
+	Teams      []Team      `json:"-" model:"belongs_to_many,table=team_user"`
 }
 
 func (u User) AuthIdentifier() string {

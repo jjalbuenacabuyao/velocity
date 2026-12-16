@@ -8,6 +8,8 @@ import (
 
 	"app/handlers/currentuser"
 	"app/handlers/members"
+	"app/handlers/myteamroles"
+	"app/handlers/myteams"
 	"app/handlers/myworkspaces"
 	"app/handlers/prioritylevels"
 	"app/handlers/registrations"
@@ -16,6 +18,8 @@ import (
 	"app/handlers/sprintstatuses"
 	"app/handlers/statuses"
 	"app/handlers/tags"
+	"app/handlers/teammembers"
+	"app/handlers/teams"
 	"app/handlers/workspaces"
 )
 
@@ -32,6 +36,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/logout", sessions.Destroy)
 		route.Get("/me", currentuser.Show)
 		route.Get("/me/workspaces", myworkspaces.Index)
+		route.Get("/me/teams", myteams.Index)
+		route.Get("/me/team-roles", myteamroles.Index)
 
 		route.Resource("workspaces", routing.Resource{
 			Store:     workspaces.Store,
@@ -83,4 +89,25 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   tags.Destroy,
 		Parameter: "tag",
 	})
+	route.Resource("teams", routing.Resource{
+		Index:     teams.Index,
+		Store:     teams.Store,
+		Show:      teams.Show,
+		Update:    teams.Update,
+		Destroy:   teams.Destroy,
+		Parameter: "team",
+	})
+	teamRoutes(route.Prefix("/teams/{team}").Name("teams."))
+}
+
+// teamRoutes registers what lives inside one team. Its names are prefixed, so
+// that "members" here doesn't collide with the workspace's members.
+func teamRoutes(route *routing.Router) {
+	route.Resource("members", routing.Resource{
+		Index:     teammembers.Index,
+		Store:     teammembers.Store,
+		Destroy:   teammembers.Destroy,
+		Parameter: "user",
+	})
+	route.Patch("/members/{user}/role", teammembers.Update).Name("members.update")
 }

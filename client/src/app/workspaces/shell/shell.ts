@@ -89,9 +89,6 @@ export class Shell {
   readonly teamsQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMyTeams(this.workspaceId() ?? ''),
     enabled: this.workspaceId() !== undefined,
-    // Until teams are on the new server, don't hold the sidebar in its loading
-    // state while retrying a request that can't succeed.
-    retry: false,
   }));
   readonly teams = this.teamsQuery.data;
 

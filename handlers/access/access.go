@@ -3,12 +3,16 @@
 package access
 
 import (
+	"net/http"
+	"uuid"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/models"
+	"app/policies"
 )
 
 // Workspace returns the workspace in the route if the user passes the ability
@@ -24,4 +28,43 @@ func Workspace(r *web.Request, ability func(*models.Workspace) auth.Ability[mode
 	}
 
 	return workspace, auth.Authorize(r, ability(&workspace))
+}
+
+// Team returns the workspace and team in the route if the user passes the
+// ability on them. A team is only found inside its own workspace.
+func Team(r *web.Request, ability func(*models.Workspace, *models.Team) auth.Ability[models.User]) (models.Workspace, models.Team, error) {
+	var none models.Team
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	team, err := model.Related[models.Team](&workspace, "teams").FromRoute(r, "team")
+	if db.IsNotFound(err) {
+		return workspace, none, auth.DenyAsNotFound()
+	}
+	if err != nil {
+		return workspace, none, err
+	}
+
+	return workspace, team, auth.Authorize(r, ability(&workspace, &team))
+}
+
+// WorkspaceQuery is for the /me endpoints, which name the workspace in the
+// workspaceId query parameter. It returns the workspace's ID and the user's
+// role in it.
+func WorkspaceQuery(r *web.Request) (models.Workspace, models.WorkspaceRole, error) {
+	id, err := uuid.Parse(r.URL.Query().Get("workspaceId"))
+	if err != nil {
+		return models.Workspace{}, "", web.Errorf(http.StatusBadRequest, "Invalid workspace id")
+	}
+
+	workspace := models.Workspace{ID: id}
+	role, err := workspace.RoleOf(r, r.User[models.User]().ID)
+	if err != nil {
+		return workspace, "", err
+	}
+
+	return workspace, role, auth.Allow(role != "")
 }

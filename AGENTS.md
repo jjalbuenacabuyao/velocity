@@ -11,7 +11,7 @@ the client's conventions.
 - `routes/web.go` — Every route. The JSON API lives here under `/api`, not in an `api.go`, because only web routes get the session and CSRF protection that cookie sign-in needs. The fallback serves the built Angular app.
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
-- `policies/` — Who may do what. `handlers/access` finds the workspace in a route and checks a policy on it.
+- `policies/` — Who may do what. `handlers/access` finds the workspace or team in a route and checks a policy on it.
 - `services/` — Application services built in `services.New`.
 - `database/` — Migrations, seeders, and factories.
 
@@ -28,6 +28,7 @@ the client's conventions.
 - Keys are UUIDs (`uuid.UUID`), and JSON fields are camelCase to match the Angular types.
 - Keep handlers lean and resource-oriented (`Index`, `Show`, `Store`, `Update`, `Destroy`).
 - Authentication is not authorization: check permissions explicitly on protected actions.
-- Inside a workspace route, call `access.Workspace` before anything else in the handler, then look records up through the workspace's relationships so one workspace can't reach another's.
-- Deletes are permanent. The ORM has no soft deletes; tables that belong to a workspace use `CascadeOnDelete`.
+- Inside a workspace route, call `access.Workspace` (or `access.Team` under `teams/{team}`) before anything else in the handler, then look records up through the workspace's or team's relationships so one can't reach another's.
+- A change that depends on who is in a workspace or its teams, or what role they have, takes `workspace.Lock` inside its transaction.
+- Deletes are permanent. The ORM has no soft deletes; tables that belong to a workspace or a team use `CascadeOnDelete`.
 - Don't add tests unless asked.

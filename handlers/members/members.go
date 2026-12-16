@@ -117,7 +117,7 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(models.Member{User: member.User, Role: form.Role})
 }
 
-// Destroy removes a member from the workspace.
+// Destroy removes a member from the workspace and from its teams.
 func Destroy(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ManageWorkspace)
 	if err != nil {
@@ -130,15 +130,31 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
-		_, err = model.Detach(ctx, &workspace, "members", member.ID)
+		if _, err := model.Detach(ctx, &workspace, "members", member.ID); err != nil {
+			return err
+		}
 
-		return err
+		return leaveTeams(ctx, &workspace, &member.User)
 	})
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return web.NoContent()
+}
+
+// leaveTeams takes a user out of every team of the workspace they're leaving.
+func leaveTeams(ctx context.Context, workspace *models.Workspace, user *models.User) error {
+	teams, err := model.Related[models.Team](user, "teams").
+		WhereEq("teams.workspace_id", workspace.ID).
+		Get(ctx)
+	if err != nil {
+		return err
+	}
+
+	_, err = model.Detach(ctx, user, "teams", teams...)
+
+	return err
 }
 
 // lockMember finds a member who is about to change, and refuses to take the
@@ -153,8 +169,7 @@ func lockMember(ctx context.Context, workspace *models.Workspace, id string, los
 		return none, notFound
 	}
 
-	_, err = model.Query[models.Workspace]().WhereEq("id", workspace.ID).LockForUpdate().First(ctx)
-	if err != nil {
+	if err := workspace.Lock(ctx); err != nil {
 		return none, err
 	}
 

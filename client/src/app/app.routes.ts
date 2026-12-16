@@ -7,7 +7,7 @@ import {
   workspaceRedirectGuard,
 } from '@core/guards';
 
-// Issues, projects, pages and teams aren't on the new server yet. Their entry
+// Issues, projects, sprints and pages aren't on the new server yet. Their entry
 // routes show this until they are; each one names what goes back.
 const notPorted = () =>
   import('./not-ported/not-ported').then((m) => m.NotPorted);
@@ -119,7 +119,10 @@ export const routes: Routes = [
             path: '',
             pathMatch: 'full',
             data: { breadcrumb: 'Teams' },
-            loadComponent: notPorted, // teams/workspace-teams: WorkspaceTeams
+            loadComponent: () =>
+              import('./teams/workspace-teams/workspace-teams').then(
+                (m) => m.WorkspaceTeams,
+              ),
           },
           {
             path: ':teamId',
@@ -137,10 +140,7 @@ export const routes: Routes = [
               {
                 path: 'sprints',
                 data: { breadcrumb: 'Sprints' },
-                loadComponent: () =>
-                  import('./teams/team-sprints/team-sprints').then(
-                    (m) => m.TeamSprints,
-                  ),
+                loadComponent: notPorted, // teams/team-sprints: TeamSprints
               },
               {
                 path: 'projects',
@@ -149,10 +149,7 @@ export const routes: Routes = [
                   {
                     path: '',
                     pathMatch: 'full',
-                    loadComponent: () =>
-                      import('./teams/team-projects/team-projects').then(
-                        (m) => m.TeamProjectsPage,
-                      ),
+                    loadComponent: notPorted, // teams/team-projects: TeamProjectsPage
                   },
                   {
                     path: ':projectId',
@@ -166,10 +163,7 @@ export const routes: Routes = [
               {
                 path: 'sprint-planning',
                 data: { breadcrumb: 'Sprint Planning' },
-                loadComponent: () =>
-                  import('./teams/team-sprint-planning/team-sprint-planning').then(
-                    (m) => m.TeamSprintPlanning,
-                  ),
+                loadComponent: notPorted, // teams/team-sprint-planning: TeamSprintPlanning
                 children: [
                   {
                     path: 'issues/:issueId',
@@ -186,10 +180,7 @@ export const routes: Routes = [
                 children: [
                   {
                     path: '',
-                    loadComponent: () =>
-                      import('./teams/team-issues/team-issues').then(
-                        (m) => m.TeamIssues,
-                      ),
+                    loadComponent: notPorted, // teams/team-issues: TeamIssues
                   },
                   {
                     path: ':issueId',
@@ -205,8 +196,7 @@ export const routes: Routes = [
                   {
                     path: '',
                     pathMatch: 'full',
-                    loadComponent: () =>
-                      import('./pages/pages').then((m) => m.Pages),
+                    loadComponent: notPorted, // pages/pages: Pages
                   },
                   {
                     path: ':pageId',

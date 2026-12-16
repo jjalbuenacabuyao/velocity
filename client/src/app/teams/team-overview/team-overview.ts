@@ -16,8 +16,7 @@ import { TeamMutation } from '@core/mutations';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { TeamMember, TeamRole } from '@_shared/types';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
-import { ActiveSprints } from './active-sprints/active-sprints';
-import { TeamProjects } from './team-projects/team-projects';
+import { NotPorted } from '../../not-ported/not-ported';
 import { TeamNameInput } from './team-name-input/team-name-input';
 import { TeamDescriptionInput } from './team-description-input/team-description-input';
 
@@ -26,8 +25,7 @@ import { TeamDescriptionInput } from './team-description-input/team-description-
   imports: [
     HlmSkeletonImports,
     UserAvatar,
-    ActiveSprints,
-    TeamProjects,
+    NotPorted,
     TeamNameInput,
     TeamDescriptionInput,
   ],

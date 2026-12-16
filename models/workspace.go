@@ -22,6 +22,7 @@ type Workspace struct {
 	SprintStatuses []SprintStatus  `json:"-" model:"has_many"`
 	PriorityLevels []PriorityLevel `json:"-" model:"has_many"`
 	Tags           []Tag           `json:"-" model:"has_many"`
+	Teams          []Team          `json:"-" model:"has_many"`
 }
 
 type WorkspaceRole string
@@ -47,6 +48,14 @@ type WorkspaceUser struct {
 type Member struct {
 	User
 	Role WorkspaceRole `json:"role"`
+}
+
+// Lock holds the workspace's row until the transaction ends, so changes that
+// depend on who is in it, or in its teams, happen one at a time.
+func (w *Workspace) Lock(ctx context.Context) error {
+	_, err := model.Query[Workspace]().WhereEq("id", w.ID).LockForUpdate().First(ctx)
+
+	return err
 }
 
 // RoleOf returns the user's role in the workspace, or "" if they aren't in it.
