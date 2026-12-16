@@ -1,0 +1,133 @@
+<vel-issue-context-menu [issueId]="issue().id">
+  <div class="flex min-w-0 flex-1 items-center gap-1.5">
+    <vel-priority-level-selection
+      align="start"
+      [iconOnly]="true"
+      [priorityLevelId]="issue().priorityLevelId"
+      (valueChange)="
+        update({
+          key: 'priorityLevelId',
+          value: $event,
+        })
+      "
+    />
+    <vel-status-selection
+      align="start"
+      [iconOnly]="true"
+      [statusId]="issue().statusId"
+      (valueChange)="
+        update({
+          key: 'statusId',
+          value: $event,
+        })
+      "
+    />
+    <a
+      class="shrink-0 text-muted-foreground"
+      [routerLink]="issueRoute()"
+      >{{ issue().issueKey }}</a
+    >
+    <h4 class="min-w-0 flex-1">
+      <a
+        class="block w-full truncate"
+        [routerLink]="issueRoute()"
+        >{{ issue().title }}</a
+      >
+    </h4>
+  </div>
+  <div class="flex shrink-0 items-center gap-0.5">
+    @if (hasSubIssues()) {
+      <vel-sub-issue-selection
+        [issueId]="issue().id"
+        [subIssueCount]="issue().subIssueIds.length"
+      />
+    }
+    @for (field of visibleListFields(); track field.id) {
+      @switch (field.id) {
+        @case ('assignee') {
+          <vel-assignee-selection
+            [iconOnly]="true"
+            [assigneeId]="issue().assigneeId"
+            (memberIdChanged)="
+              update({
+                key: 'assigneeId',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('tags') {
+          <vel-tag-selection
+            variant="chips"
+            [maxChips]="2"
+            [tagIds]="issue().tagIds"
+            (tagIdsChanged)="
+              update({
+                key: 'tagIds',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('sprint') {
+          <vel-sprint-selection
+            [iconOnly]="true"
+            [teamId]="issue().teamId"
+            [sprintId]="issue().sprintId"
+            (sprintIdChanged)="
+              update({
+                key: 'sprintId',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('project') {
+          <vel-project-selection
+            [iconOnly]="true"
+            [teamId]="issue().teamId"
+            [projectId]="issue().projectId"
+            (projectIdChanged)="
+              update({
+                key: 'projectId',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('startDate') {
+          <vel-date-selection
+            [label]="'Start'"
+            [iconType]="'calendarPlus'"
+            [iconOnly]="true"
+            [tooltipMessage]="'Set start date'"
+            [date]="issue().startDate"
+            [maxDate]="issue().dueDate"
+            (dateChanged)="
+              update({
+                key: 'startDate',
+                value: $event,
+              })
+            "
+          />
+        }
+        @case ('dueDate') {
+          <vel-date-selection
+            [label]="'Due'"
+            [iconType]="'calendarX'"
+            [iconOnly]="true"
+            [tooltipMessage]="'Set due date'"
+            [date]="issue().dueDate"
+            [minDate]="issue().startDate"
+            (dateChanged)="
+              update({
+                key: 'dueDate',
+                value: $event,
+              })
+            "
+          />
+        }
+      }
+    }
+  </div>
+</vel-issue-context-menu>

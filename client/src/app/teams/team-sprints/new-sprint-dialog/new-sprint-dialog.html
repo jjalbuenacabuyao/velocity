@@ -1,0 +1,136 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+    [showCloseButton]="false"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="absolute inset-e-4 top-4"
+      (click)="close()"
+    >
+      <span class="sr-only">Close</span>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
+    </button>
+
+    <hlm-dialog-header class="shrink flex-row items-center">
+      <vel-team-selection
+        [teams]="teams()"
+        [formField]="sprintForm.teamId"
+      />
+      <ng-icon name="lucideChevronRight" />
+      <h3
+        hlmDialogTitle
+        class="text-sm"
+      >
+        New sprint
+      </h3>
+    </hlm-dialog-header>
+
+    <form
+      id="new-sprint-form"
+      class="grid gap-4"
+      [formRoot]="sprintForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="sprint-title"
+          class="text-right"
+          >Title</label
+        >
+        <input
+          hlmInput
+          id="sprint-title"
+          placeholder="e.g. Sprint 1"
+          [formField]="sprintForm.title"
+        />
+        @if (
+          sprintForm.title().invalid() &&
+          sprintForm.title().touched()
+        ) {
+          @for (error of sprintForm.title().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="sprint-description"
+          class="text-right"
+          >Description</label
+        >
+        <input
+          hlmInput
+          id="sprint-description"
+          placeholder="Describe the sprint"
+          [formField]="sprintForm.description"
+        />
+      </hlm-field>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="sprint-capacity"
+          class="text-right"
+          >Capacity (pts)</label
+        >
+        <input
+          hlmInput
+          id="sprint-capacity"
+          type="number"
+          placeholder="e.g. 40"
+          [formField]="sprintForm.capacity"
+        />
+      </hlm-field>
+      <div class="flex flex-wrap items-center gap-2">
+        <vel-date-selection
+          label="Start date"
+          iconType="calendarPlus"
+          [placeholder]="'Set start date'"
+          [maxDate]="sprintModel().endDate"
+          [formField]="sprintForm.startDate"
+        />
+        <vel-date-selection
+          label="Due date"
+          iconType="calendarX"
+          [placeholder]="'Set due date'"
+          [minDate]="sprintModel().startDate"
+          [formField]="sprintForm.endDate"
+        />
+        <vel-sprint-status-selection
+          [sprintStatusId]="selectedSprintStatusId()"
+          (sprintStatusIdChanged)="selectedSprintStatusId.set($event)"
+        />
+      </div>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="new-sprint-form"
+        [disabled]="sprintForm().invalid() || mutation.isPending()"
+      >
+        Save
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

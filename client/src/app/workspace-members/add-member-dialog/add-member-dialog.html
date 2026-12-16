@@ -1,0 +1,89 @@
+<button
+  hlmBtn
+  type="button"
+  (click)="open()"
+>
+  <ng-icon name="lucidePlus" />
+  Add member
+</button>
+
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+    [showCloseButton]="false"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="absolute inset-e-4 top-4"
+      (click)="close()"
+    >
+      <span class="sr-only">Close</span>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
+    </button>
+
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Add member</h3>
+      <p hlmDialogDescription>
+        Add an existing user to this workspace by their email address.
+      </p>
+    </hlm-dialog-header>
+
+    <form
+      id="add-member-form"
+      class="grid gap-4"
+      [formRoot]="memberForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="add-member-email"
+          >Email</label
+        >
+        <input
+          hlmInput
+          id="add-member-email"
+          type="email"
+          placeholder="name@example.com"
+          [formField]="memberForm.email"
+        />
+        @if (memberForm.email().invalid() && memberForm.email().touched()) {
+          @for (error of memberForm.email().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+        @if (errorMessage(); as message) {
+          <hlm-field-error forceShow>{{ message }}</hlm-field-error>
+        }
+      </hlm-field>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="add-member-form"
+        [disabled]="memberForm().invalid() || mutation.isPending()"
+      >
+        Add
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

@@ -1,0 +1,117 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="flex flex-col max-h-[80dvh] sm:min-w-2xl"
+  >
+    <hlm-dialog-header class="shrink flex-row items-center">
+      <vel-team-selection [formField]="newIssueForm.teamId" />
+      <ng-icon [svg]="chevronIcon" />
+      <h3
+        hlmDialogTitle
+        class="text-sm"
+      >
+        New issue
+      </h3>
+    </hlm-dialog-header>
+    <form
+      id="new-issue-form"
+      class="grow min-h-0 overflow-y-auto p-1"
+      [formRoot]="newIssueForm"
+    >
+      <hlm-field-group class="gap-3">
+        <hlm-field>
+          <label
+            hlmLabel
+            for="title"
+            class="sr-only"
+            >Title</label
+          >
+          <textarea
+            hlmTextarea
+            id="title"
+            class="field-sizing-content min-h-0 resize-none font-semibold"
+            placeholder="Issue title"
+            [formField]="newIssueForm.title"
+          ></textarea>
+        </hlm-field>
+        <hlm-field>
+          <label
+            hlmLabel
+            for="description"
+            class="sr-only"
+            >Description</label
+          >
+          <vel-editor
+            placeholder="Describe the issue"
+            [formField]="newIssueForm.description"
+          />
+          <hlm-field-description
+            >Highlight the text to toggle formatting</hlm-field-description
+          >
+        </hlm-field>
+        <div class="flex gap-2 items-center flex-wrap">
+          <vel-status-selection
+            [statusId]="defaultStatusId()"
+            [formField]="newIssueForm.statusId"
+          />
+          <vel-priority-level-selection
+            [priorityLevelId]="defaultPriorityLevelId()"
+            [formField]="newIssueForm.priorityLevelId"
+          />
+          <vel-assignee-selection
+            [assigneeId]="defaultAssigneeId()"
+            [formField]="newIssueForm.assigneeId"
+          />
+          <vel-date-selection
+            label="Start date"
+            iconType="calendarPlus"
+            hlmTooltip="Set start date"
+            [maxDate]="newIssueModel().dueDate"
+            [formField]="newIssueForm.startDate"
+          />
+          <vel-date-selection
+            label="Due date"
+            iconType="calendarX"
+            hlmTooltip="Set due date"
+            [minDate]="newIssueModel().startDate"
+            [formField]="newIssueForm.dueDate"
+          />
+          <vel-project-selection
+            [teamId]="newIssueModel().teamId"
+            [formField]="newIssueForm.projectId"
+          />
+          <vel-sprint-selection
+            [sprintId]="defaultSprintId()"
+            [teamId]="newIssueModel().teamId"
+            [formField]="newIssueForm.sprintId"
+          />
+          <vel-tag-selection [formField]="newIssueForm.tagIds" />
+        </div>
+      </hlm-field-group>
+    </form>
+
+    <hlm-dialog-footer class="shrink">
+      <button
+        hlmBtn
+        hlmDialogClose
+        variant="outline"
+        type="button"
+        [disabled]="mutation.isPending()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="new-issue-form"
+        [disabled]="
+          newIssueForm().invalid() ||
+          !newIssueForm().dirty ||
+          mutation.isPending()
+        "
+      >
+        Create issue
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

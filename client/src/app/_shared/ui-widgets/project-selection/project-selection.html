@@ -1,0 +1,83 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="project"
+    class="sr-only"
+    >Project</label
+  >
+  <hlm-combobox
+    autoFocus="first-tabbable"
+    [align]="align()"
+    [value]="selectedProject()"
+    (valueChange)="selectProject($event)"
+  >
+    <hlm-combobox-trigger
+      buttonId="project"
+      [class]="{
+        'justify-between font-normal h-7': !iconOnly(),
+        'size-6 border-0 shadow-none aria-expanded:border':
+          iconOnly() && !selectedProject(),
+        'h-6 gap-1 px-2.5 text-xs border-0 shadow-none':
+          iconOnly() && selectedProject(),
+        'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
+      }"
+      [attr.data-icon-only]="iconOnly() && !selectedProject()"
+      [hideIcon]="true"
+      [hlmTooltip]="selectedProject() ? selectedProject()!.name : 'Set project'"
+    >
+      <hlm-combobox-placeholder>
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="projectIcon"
+        />
+        @if (!iconOnly()) {
+          <span class="truncate text-xs">Add to project</span>
+        }
+      </hlm-combobox-placeholder>
+      <ng-template
+        let-value
+        hlmComboboxValueTemplate
+      >
+        <div class="flex min-w-0 items-center gap-1">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="projectIcon"
+          />
+          @if (!iconOnly() || selectedProject()) {
+            <span class="truncate text-xs">{{ value.name }}</span>
+          }
+        </div>
+      </ng-template>
+    </hlm-combobox-trigger>
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
+      <hlm-combobox-input
+        showTrigger="false"
+        placeholder="Search"
+        showClear
+      />
+      <hlm-combobox-empty>No projects found.</hlm-combobox-empty>
+      <div hlmComboboxList>
+        <hlm-combobox-item [value]="null">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="noProjectIcon"
+          />
+          <span>No project</span>
+        </hlm-combobox-item>
+        @for (project of projects(); track project.id) {
+          <hlm-combobox-item [value]="project">
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="projectIcon"
+            />
+            <span>{{ project.name }}</span>
+          </hlm-combobox-item>
+        }
+      </div>
+    </hlm-combobox-content>
+  </hlm-combobox>
+</hlm-field>

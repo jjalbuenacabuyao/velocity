@@ -1,0 +1,17 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="project-description"
+    class="sr-only"
+    >Project description</label
+  >
+  <vel-editor
+    #editor
+    id="project-description"
+    placeholder="Describe the project"
+    [plain]="true"
+    [disabled]="disabled()"
+    [value]="description()"
+    (blurred)="emitDescriptionChanged(editor.value())"
+  />
+</hlm-field>

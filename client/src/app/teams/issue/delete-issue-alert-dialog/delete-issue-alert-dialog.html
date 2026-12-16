@@ -1,0 +1,44 @@
+<hlm-alert-dialog>
+  <button
+    hlmBtn
+    hlmAlertDialogTrigger
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="text-muted-foreground"
+    hlmTooltip="Delete issue"
+    [disabled]="disabled()"
+  >
+    <ng-icon name="lucideTrash" />
+    <span class="sr-only">Delete issue</span>
+  </button>
+
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-72!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Delete issue?</h2>
+      <p hlmAlertDialogDescription>
+        This action cannot be undone. Its comments will be deleted, and any
+        sub-issues will become top-level issues.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="deleteIssue(); ctx.close()"
+      >
+        Delete
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

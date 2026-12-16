@@ -1,0 +1,260 @@
+@if (isPending()) {
+  <div class="grid gap-6 p-8">
+    <hlm-skeleton class="h-8 w-64" />
+    <hlm-skeleton class="h-4 w-96" />
+    <hlm-skeleton class="h-24 w-full" />
+  </div>
+} @else if (project(); as project) {
+  <div class="flex flex-1 flex-col px-8 py-6">
+    <div
+      class="mx-auto flex w-full max-w-5xl flex-col gap-7 lg:flex-row lg:items-start"
+    >
+      <main class="flex min-w-0 flex-1 flex-col gap-7">
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-2.5">
+            @if (canEdit()) {
+              <vel-project-name-input
+                class="min-w-0 flex-1"
+                [name]="project.name"
+                (nameChanged)="saveName($event)"
+              />
+            } @else {
+              <h1 class="min-w-0 flex-1 truncate text-2xl font-bold">
+                {{ project.name }}
+              </h1>
+            }
+          </div>
+          <vel-project-description-input
+            [description]="project.description"
+            [disabled]="!canEdit()"
+            (descriptionChanged)="saveDescription($event)"
+          />
+        </div>
+
+        <!-- Progress -->
+        <section>
+          <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
+            Progress
+          </h2>
+
+          <div class="flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="w-full flex items-baseline justify-between gap-2.5">
+                <span class="text-base font-semibold"
+                  >{{ progress().pct }}% complete</span
+                >
+                <span class="text-xs text-muted-foreground">
+                  {{ progress().done }} / {{ progress().total }} issues done
+                </span>
+              </div>
+            </div>
+
+            <div
+              hlmProgress
+              [value]="progress().pct"
+            >
+              <div hlmProgressIndicator></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Issues, grouped by status -->
+        <section>
+          <div class="mb-3 flex items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-muted-foreground">Issues</h2>
+            <span class="text-xs text-muted-foreground">{{
+              issueCountLabel(progress().total)
+            }}</span>
+          </div>
+
+          <div class="flex flex-col gap-5">
+            @for (group of statusGroups(); track group.status.id) {
+              <div class="flex flex-col gap-0.5">
+                <div class="mb-1 flex items-center gap-2">
+                  <ng-icon
+                    class="shrink-0 text-base"
+                    [class]="group.colorClass"
+                    [svg]="group.icon"
+                  />
+                  <span class="text-sm font-medium">{{
+                    group.status.name
+                  }}</span>
+                  <span class="text-xs text-muted-foreground">{{
+                    group.issues.length
+                  }}</span>
+                </div>
+
+                @for (issue of group.issues; track issue.id) {
+                  <a
+                    class="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-2.5 hover:bg-muted"
+                    [routerLink]="[
+                      '/workspaces',
+                      workspaceId(),
+                      'teams',
+                      issue.teamId,
+                      'issues',
+                      issue.id,
+                    ]"
+                  >
+                    <span
+                      class="shrink-0 text-xs tabular-nums text-muted-foreground"
+                      >{{ issue.issueKey }}</span
+                    >
+                    <span class="min-w-0 flex-1 truncate text-sm">{{
+                      issue.title
+                    }}</span>
+                    @if (issue.dueDate) {
+                      <span class="shrink-0 text-xs text-muted-foreground">{{
+                        issue.dueDate | date: 'MMM d'
+                      }}</span>
+                    }
+                    @if (assignee(issue.assigneeId); as assignee) {
+                      <vel-user-avatar
+                        size="sm"
+                        [user]="assignee"
+                      />
+                    }
+                  </a>
+                }
+              </div>
+            } @empty {
+              <p
+                class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
+              >
+                No issues yet.
+              </p>
+            }
+          </div>
+        </section>
+      </main>
+
+      <!-- Sidebar: editable properties, then the teams the project involves -->
+      <aside class="w-full shrink-0 lg:w-72">
+        <!-- Properties -->
+        <section class="mb-6">
+          <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
+            Properties
+          </h2>
+
+          <div class="flex flex-col gap-0.5">
+            <div
+              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+            >
+              <span class="w-20 shrink-0 text-xs text-muted-foreground"
+                >Priority</span
+              >
+              @if (canEdit()) {
+                <vel-priority-level-selection
+                  class="min-w-0 flex-1"
+                  [plain]="true"
+                  [block]="true"
+                  [priorityLevelId]="project.priorityLevelId"
+                  (priorityLevelIdChanged)="savePriorityLevel($event)"
+                />
+              } @else {
+                <span
+                  class="flex min-w-0 flex-1 items-center gap-1.5 text-sm"
+                >
+                  <ng-icon
+                    class="shrink-0 text-base"
+                    [class]="priorityColorClass(project.priorityLevelId)"
+                    [svg]="priorityIcon(project.priorityLevelId)"
+                  />
+                  {{ priorityLabel(project.priorityLevelId) }}
+                </span>
+              }
+            </div>
+
+            <div
+              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+            >
+              <span class="w-20 shrink-0 text-xs text-muted-foreground"
+                >Start date</span
+              >
+              @if (canEdit()) {
+                <vel-date-selection
+                  class="min-w-0 flex-1"
+                  label="Start date"
+                  iconType="calendarPlus"
+                  placeholder="Set start date"
+                  [plain]="true"
+                  [block]="true"
+                  [date]="project.startDate"
+                  [maxDate]="project.dueDate"
+                  (dateChanged)="saveStartDate($event)"
+                />
+              } @else {
+                <span class="min-w-0 flex-1 text-sm">
+                  {{
+                    project.startDate
+                      ? (project.startDate | date: 'MMM d, yyyy')
+                      : 'No start date'
+                  }}
+                </span>
+              }
+            </div>
+
+            <div
+              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+            >
+              <span class="w-20 shrink-0 text-xs text-muted-foreground"
+                >Due date</span
+              >
+              @if (canEdit()) {
+                <vel-date-selection
+                  class="min-w-0 flex-1"
+                  label="Due date"
+                  iconType="calendarX"
+                  placeholder="Set due date"
+                  [plain]="true"
+                  [block]="true"
+                  [date]="project.dueDate"
+                  [minDate]="project.startDate"
+                  (dateChanged)="saveDueDate($event)"
+                />
+              } @else {
+                <span class="min-w-0 flex-1 text-sm">
+                  {{
+                    project.dueDate
+                      ? (project.dueDate | date: 'MMM d, yyyy')
+                      : 'No due date'
+                  }}
+                </span>
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Team -->
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-muted-foreground">Team</h2>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          @if (team(); as team) {
+            <a
+              class="flex items-center gap-2.5 rounded-md px-1.5 py-2 hover:bg-muted"
+              [routerLink]="['/workspaces', workspaceId(), 'teams', team.id]"
+            >
+              <span
+                class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+                >{{ team.teamCode }}</span
+              >
+              <span class="min-w-0 flex-1 truncate text-sm font-medium">{{
+                team.name
+              }}</span>
+            </a>
+          } @else {
+            <p class="text-sm text-muted-foreground">No team assigned.</p>
+          }
+        </div>
+      </aside>
+    </div>
+  </div>
+} @else {
+  <vel-not-found
+    inline
+    heading="We couldn’t find that project"
+    description="The project may have been deleted, or the link may be broken. Check the URL, or head back to your projects."
+  />
+}

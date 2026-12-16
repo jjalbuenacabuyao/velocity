@@ -1,0 +1,84 @@
+<!-- A container, so the table of contents knows whether there is a margin. -->
+<div class="@container flow-root">
+  <vel-table-of-contents [content]="body()?.nativeElement" />
+
+  <div
+    class="mx-auto grid w-full max-w-[70ch] gap-4 px-4 mt-8 mb-12 md:mt-16 md:mb-32"
+  >
+    @if (pageQuery.isPending()) {
+      <hlm-skeleton class="h-9 w-2/3" />
+      <hlm-skeleton class="h-4 w-40" />
+      <hlm-skeleton class="h-64 w-full" />
+    } @else if (pageQuery.isError() && !hasDraft()) {
+      <p class="text-muted-foreground py-12 text-center text-sm">
+        This page doesn't exist, or you don't have access to it.
+      </p>
+    } @else if (page(); as page) {
+      <textarea
+        #titleInput
+        class="field-sizing-content w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-3xl font-semibold outline-none"
+        aria-label="Page title"
+        placeholder="Untitled"
+        rows="1"
+        [value]="draft().title ?? page.title"
+        (input)="joinTitleLines(titleInput)"
+        (blur)="leaveTitle(titleInput)"
+        (keydown)="onTitleKeydown($event, titleInput)"
+      ></textarea>
+
+      @if (lastEditor(); as editor) {
+        <div class="text-muted-foreground flex items-center gap-2 text-xs mb-4">
+          <vel-user-avatar [user]="editor" />
+          <span> Edited by {{ editor.firstName }} {{ editor.lastName }} </span>
+          <span>·</span>
+          <span>{{ formatUpdatedAt(page.updatedAt) }}</span>
+          <span>·</span>
+          @switch (saveStatus()) {
+            @case ('saving') {
+              <span>Saving…</span>
+            }
+            @case ('saved') {
+              <span>Saved</span>
+            }
+            @case ('retrying') {
+              <span
+                class="text-destructive"
+                role="alert"
+                >Not saved, retrying…</span
+              >
+            }
+            @case ('failed') {
+              <span
+                class="text-destructive"
+                role="alert"
+                >Not saved</span
+              >
+            }
+          }
+        </div>
+      }
+
+      <div
+        #body
+        class="grid"
+      >
+        <!-- Keyed, so one page's text can never carry over into another. -->
+        @for (id of [page.id]; track id) {
+          <vel-editor
+            #editorRef
+            label="Page content"
+            placeholder="Start writing, or press / for commands"
+            [plain]="true"
+            [disabled]="pageQuery.isPlaceholderData()"
+            [value]="draft().content ?? page.content"
+            (htmlChange)="editContent($event)"
+            (blurred)="saveContent(editorRef.value())"
+            (keydown.escape)="leaveContent()"
+          >
+            <vel-slash-command-menu />
+          </vel-editor>
+        }
+      </div>
+    }
+  </div>
+</div>

@@ -1,0 +1,113 @@
+<hlm-popover
+  sideOffset="4"
+  [align]="alignMent()"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event); clearForm()"
+>
+  <button
+    hlmBtn
+    hlmPopoverTrigger
+    type="button"
+    class="text-muted-foreground"
+    [variant]="iconOnly() ? 'outline' : 'ghost'"
+    [size]="iconOnly() ? 'icon-sm' : 'default'"
+  >
+    <ng-icon name="lucidePlus" />
+    <span [class]="iconOnly() ? 'sr-only' : ''">Add sub-issue</span>
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="max-h-[80dvh] w-152 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto"
+  >
+    <div class="flex items-center gap-2">
+      <vel-team-selection [formField]="newSubIssueForm.teamId" />
+      <h2 class="font-medium">New sub-issue</h2>
+    </div>
+
+    <form
+      class="grid gap-3"
+      [formRoot]="newSubIssueForm"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="sub-issue-title"
+          class="sr-only"
+          >Title</label
+        >
+        <textarea
+          hlmTextarea
+          id="sub-issue-title"
+          class="field-sizing-content min-h-0 resize-none font-semibold"
+          placeholder="Issue title"
+          [formField]="newSubIssueForm.title"
+        ></textarea>
+      </hlm-field>
+
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="sub-issue-description"
+          class="sr-only"
+          >Description</label
+        >
+        <vel-editor
+          placeholder="Describe the issue"
+          [formField]="newSubIssueForm.description"
+        />
+        <hlm-field-description
+          >Highlight the text to toggle formatting</hlm-field-description
+        >
+      </hlm-field>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <vel-status-selection
+          [statusId]="resolvedDefaultStatusId()"
+          [formField]="newSubIssueForm.statusId"
+        />
+        <vel-priority-level-selection
+          [formField]="newSubIssueForm.priorityLevelId"
+        />
+        <vel-assignee-selection [formField]="newSubIssueForm.assigneeId" />
+        <vel-date-selection
+          label="Start date"
+          iconType="calendarPlus"
+          [maxDate]="newSubIssueModel().dueDate"
+          [formField]="newSubIssueForm.startDate"
+        />
+        <vel-date-selection
+          label="Due date"
+          iconType="calendarX"
+          [minDate]="newSubIssueModel().startDate"
+          [formField]="newSubIssueForm.dueDate"
+        />
+        <vel-project-selection
+          [teamId]="newSubIssueModel().teamId"
+          [formField]="newSubIssueForm.projectId"
+        />
+        <vel-tag-selection [formField]="newSubIssueForm.tagIds" />
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="mutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="newSubIssueForm().invalid() || mutation.isPending()"
+        >
+          Create sub-issue
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

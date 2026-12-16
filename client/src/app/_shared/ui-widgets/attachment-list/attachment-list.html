@@ -1,0 +1,79 @@
+@if (images().length > 0) {
+  <ul class="flex flex-wrap gap-2">
+    @for (image of images(); track image.id) {
+      <li class="group relative">
+        <a
+          class="block overflow-hidden rounded-md border border-border"
+          target="_blank"
+          rel="noopener"
+          [href]="image.url"
+          [title]="image.fileName"
+        >
+          <img
+            class="h-28 w-28 object-cover"
+            loading="lazy"
+            [src]="image.url"
+            [alt]="image.fileName"
+          />
+        </a>
+        @if (removable()) {
+          <button
+            type="button"
+            class="absolute right-1 top-1 rounded-full bg-background/90 p-1 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 leading-0"
+            [attr.aria-label]="'Remove ' + image.fileName"
+            (click)="removed.emit(image)"
+          >
+            <ng-icon
+              size="14"
+              name="lucideX"
+            />
+          </button>
+        }
+      </li>
+    }
+  </ul>
+}
+
+@if (files().length > 0) {
+  <ul class="grid gap-1.5">
+    @for (file of files(); track file.id) {
+      <li class="flex items-center gap-1">
+        <a
+          class="flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5 text-xs transition-colors hover:bg-accent"
+          target="_blank"
+          rel="noopener"
+          [href]="file.url"
+          [download]="file.fileName"
+        >
+          <ng-icon
+            class="shrink-0 text-muted-foreground"
+            size="16"
+            name="lucideFile"
+          />
+          <span class="truncate text-foreground">{{ file.fileName }}</span>
+          <span class="shrink-0 text-muted-foreground">
+            {{ formatBytes(file.size) }}
+          </span>
+          <ng-icon
+            class="ml-auto shrink-0 text-muted-foreground"
+            size="14"
+            name="lucideDownload"
+          />
+        </a>
+        @if (removable()) {
+          <button
+            type="button"
+            class="shrink-0 rounded-md p-1.5 text-muted-foreground transition-colors hover:text-foreground"
+            [attr.aria-label]="'Remove ' + file.fileName"
+            (click)="removed.emit(file)"
+          >
+            <ng-icon
+              size="14"
+              name="lucideX"
+            />
+          </button>
+        }
+      </li>
+    }
+  </ul>
+}

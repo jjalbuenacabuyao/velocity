@@ -1,0 +1,354 @@
+<div class="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2">
+  <h2 class="text-sm font-medium">Sprint Planning</h2>
+  <div class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+      <hlm-input-group-addon>
+        <ng-icon
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search issues"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      (click)="newIssueDialog.open()"
+    >
+      <ng-icon
+        name="lucidePlus"
+      />
+      <span class="hidden sm:inline">New issue</span>
+    </button>
+    <vel-sprint-planning-view-settings [(fields)]="fieldConfig" />
+  </div>
+</div>
+
+@if (isPending()) {
+  <div class="flex flex-1 items-center justify-center p-8">
+    <p class="text-sm text-muted-foreground">Loading…</p>
+  </div>
+} @else if (!activeSprint()) {
+  <div
+    class="flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center"
+  >
+    <h3 class="font-medium">No sprint to plan</h3>
+    <p class="max-w-sm text-sm text-muted-foreground">
+      Create or activate a sprint from the Sprints tab to start planning
+      issues into it.
+    </p>
+    <a
+      hlmBtn
+      variant="outline"
+      size="sm"
+      routerLink="../sprints"
+      >Go to Sprints</a
+    >
+  </div>
+} @else {
+  <div
+    class="flex shrink-0 flex-wrap items-center justify-between gap-6 border-b border-border px-4 py-3 border-t"
+  >
+    <div class="flex min-w-0 items-baseline gap-2.5">
+      <hlm-combobox
+        [value]="activeSprint()"
+        [itemToString]="sprintToString"
+        [isItemEqualToValue]="isSprintEqual"
+        (valueChange)="selectSprint($event)"
+      >
+        <button
+          brnComboboxAnchor
+          brnComboboxTrigger
+          brnComboboxPopoverTrigger
+          type="button"
+          class="flex max-w-60 min-w-0 items-center gap-1 text-base font-semibold"
+        >
+          <span class="min-w-0 truncate">{{ activeSprint()?.title }}</span>
+          <ng-icon
+            name="lucideChevronDown"
+            class="shrink-0 text-muted-foreground"
+          />
+        </button>
+        <hlm-combobox-content
+          *hlmComboboxPortal
+          class="w-64"
+        >
+          <hlm-combobox-input
+            placeholder="Search sprints"
+            showTrigger="false"
+            showClear
+          />
+          <hlm-combobox-empty>No sprints found.</hlm-combobox-empty>
+          <div hlmComboboxList>
+            @for (sprint of plannableSprints(); track sprint.id) {
+              <hlm-combobox-item [value]="sprint">
+                <span class="min-w-0 truncate">{{ sprint.title }}</span>
+              </hlm-combobox-item>
+            }
+          </div>
+        </hlm-combobox-content>
+      </hlm-combobox>
+      @if (dateRangeLabel()) {
+        <span class="text-xs text-muted-foreground">{{
+          dateRangeLabel()
+        }}</span>
+      }
+    </div>
+    <div class="flex items-center gap-7">
+      <div class="flex min-w-40 flex-col gap-1">
+        <div class="flex justify-between text-[11px] text-muted-foreground">
+          <span>Time elapsed</span>
+          <span>{{ timeElapsedPct() }}%</span>
+        </div>
+        <div
+          hlmProgress
+          [value]="timeElapsedPct()"
+        >
+          <div hlmProgressIndicator></div>
+        </div>
+      </div>
+      @if (activeSprint()!.capacity) {
+        <div class="flex min-w-40 flex-col gap-1">
+          <div class="flex justify-between text-[11px] text-muted-foreground">
+            <span>Capacity</span>
+            <span
+              >{{ capacityUsed() }} / {{ activeSprint()!.capacity }} pts</span
+            >
+          </div>
+          <div
+            hlmProgress
+            [value]="capacityPct()"
+          >
+            <div hlmProgressIndicator></div>
+          </div>
+        </div>
+      }
+      <vel-sprint-status-selection
+        [sprintStatusId]="activeSprint()!.sprintStatusId"
+        (sprintStatusIdChanged)="onSprintStatusChange($event)"
+      />
+    </div>
+  </div>
+
+  <hlm-resizable-group
+    class="min-h-0 flex-1"
+    [direction]="isMobile() ? 'vertical' : 'horizontal'"
+    [layout]="panelLayout()"
+    (layoutChange)="panelLayout.set($event)"
+  >
+    <hlm-resizable-panel
+      class="flex min-w-0 flex-col overflow-hidden"
+      [minSize]="40"
+    >
+      <div
+        class="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5"
+      >
+        <span class="text-sm font-semibold">Backlog</span>
+        <span
+          class="rounded-full bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
+          >{{ backlogCount() }}</span
+        >
+      </div>
+      <!-- Headless feeds: one per expanded lane, rendering nothing themselves.
+           A collapsed lane keeps its feed out of the tree, so it runs no query
+           at all — the same as a collapsed group in the list view. -->
+      @for (status of backlogGroupOptions(); track status.id) {
+        @if (!isCollapsed(backlogCollapseKey(status))) {
+          <ng-container
+            velIssueGroupFeed
+            viewMode="sprint-planning"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="backlogBaseFilters()"
+            [search]="debouncedSearch()"
+            [groupField]="'status'"
+            [groupValue]="status.id"
+          />
+        }
+      }
+
+      <!-- Kept outside the viewport so the viewport stays mounted (and so an
+           empty backlog is still a drop target for issues leaving the sprint). -->
+      @if (backlogRows().length === 0) {
+        <p class="shrink-0 px-4 py-1.5 text-muted-foreground">
+          Backlog is empty.
+        </p>
+      }
+
+      <cdk-virtual-scroll-viewport
+        #backlogViewport
+        id="backlog-list"
+        cdkDropList
+        cdkDropListSortingDisabled
+        itemSize="32"
+        minBufferPx="400"
+        maxBufferPx="800"
+        class="min-h-0 flex-1 px-2"
+        [cdkDropListConnectedTo]="['sprint-list']"
+        [cdkDropListData]="backlogRows()"
+        (cdkDropListDropped)="onDropToBacklog($event)"
+      >
+        <div
+          *cdkVirtualFor="let row of backlogRows(); trackBy: trackVirtualRow"
+          cdkDrag
+          class="h-8 min-w-0"
+          [cdkDragData]="row"
+          [cdkDragDisabled]="row.kind !== 'issue'"
+        >
+          @switch (row.kind) {
+            @case ('group') {
+              <div
+                class="flex h-8 items-center rounded-sm bg-foreground/10 px-2 hover:bg-foreground/15"
+              >
+                <h3 class="flex min-w-0 grow">
+                  <button
+                    type="button"
+                    class="flex min-w-0 grow items-center gap-2 text-start text-xs font-medium"
+                    [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                    (click)="toggleCollapse(row.bucket.key)"
+                  >
+                    <ng-icon
+                      name="lucideChevronRight"
+                      class="shrink-0 transition-transform"
+                      [class.rotate-90]="!isCollapsed(row.bucket.key)"
+                    />
+                    <span class="truncate">{{ row.bucket.group?.label }}</span>
+                    <span class="shrink-0 text-xs text-muted-foreground">{{
+                      row.bucket.group?.count ?? 0
+                    }}</span>
+                  </button>
+                </h3>
+              </div>
+            }
+            @case ('issue') {
+              <div class="h-8 min-w-0 pb-1">
+                <vel-sprint-planning-issue-row
+                  [issue]="row.issue"
+                  [fieldConfig]="fieldConfig()"
+                  [activeSprintId]="activeSprint()!.id"
+                />
+              </div>
+            }
+            @case ('load-more') {
+              <!-- The load-more slot must persist so scrolling to it triggers
+                   the next page, but the skeleton only shows while a fetch is
+                   actually in flight. -->
+              @if (row.isFetchingNextPage) {
+                <div class="flex h-7 items-center gap-2 px-2">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                  <hlm-skeleton class="h-4 flex-1" />
+                </div>
+              }
+            }
+            @default {
+              <div class="flex h-7 items-center gap-2 px-2">
+                <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                <hlm-skeleton class="h-4 flex-1" />
+              </div>
+            }
+          }
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </hlm-resizable-panel>
+
+    <hlm-resizable-handle withHandle />
+
+    <hlm-resizable-panel
+      class="flex flex-col overflow-hidden"
+      [class.min-w-80]="!isMobile()"
+      [minSize]="40"
+    >
+      <div
+        class="flex shrink-0 items-center gap-2 border-b border-border px-4 py-2.5"
+      >
+        <span class="text-sm font-semibold">{{ activeSprint()!.title }}</span>
+        <span
+          class="rounded-full bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
+          >{{ sprintCount() }}</span
+        >
+      </div>
+      <ng-container
+        velIssueGroupFeed
+        viewMode="sprint-planning"
+        feedKey="__sprint"
+        [workspaceId]="workspaceId() ?? ''"
+        [feedScope]="feedScope()"
+        [filters]="sprintFilters()"
+        [search]="debouncedSearch()"
+      />
+
+      <!-- Outside the viewport, so an empty sprint still renders a drop target
+           (and so the hint isn't clipped to a single virtual row's height). -->
+      @if (sprintIsEmpty()) {
+        <p class="shrink-0 px-4 py-1.5 text-muted-foreground">
+          Drag issues here, or use the move button on a backlog issue, to add
+          them to the sprint.
+        </p>
+      }
+
+      <cdk-virtual-scroll-viewport
+        #sprintViewport
+        id="sprint-list"
+        cdkDropList
+        cdkDropListSortingDisabled
+        itemSize="32"
+        minBufferPx="400"
+        maxBufferPx="800"
+        class="min-h-0 flex-1 px-2"
+        [cdkDropListConnectedTo]="['backlog-list']"
+        [cdkDropListData]="sprintRows()"
+        (cdkDropListDropped)="onDropToSprint($event)"
+      >
+        <div
+          *cdkVirtualFor="let row of sprintRows(); trackBy: trackVirtualRow"
+          cdkDrag
+          class="h-8 min-w-0"
+          [cdkDragData]="row"
+          [cdkDragDisabled]="row.kind !== 'issue'"
+        >
+          @switch (row.kind) {
+            @case ('issue') {
+              <div class="h-8 min-w-0 pb-1">
+                <vel-sprint-planning-issue-row
+                  [issue]="row.issue"
+                  [fieldConfig]="fieldConfig()"
+                  [activeSprintId]="activeSprint()!.id"
+                />
+              </div>
+            }
+            @case ('empty') {
+              <!-- Rendered above the viewport instead. -->
+            }
+            @case ('load-more') {
+              @if (row.isFetchingNextPage) {
+                <div class="flex h-7 items-center gap-2 px-2">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                  <hlm-skeleton class="h-4 flex-1" />
+                </div>
+              }
+            }
+            @default {
+              <div class="flex h-7 items-center gap-2 px-2">
+                <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+                <hlm-skeleton class="h-4 flex-1" />
+              </div>
+            }
+          }
+        </div>
+      </cdk-virtual-scroll-viewport>
+    </hlm-resizable-panel>
+  </hlm-resizable-group>
+}
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultSprintId]="null"
+/>
+<router-outlet />

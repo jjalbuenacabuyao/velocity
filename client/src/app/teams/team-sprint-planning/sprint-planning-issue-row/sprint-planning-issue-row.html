@@ -1,0 +1,99 @@
+<div
+  class="flex h-7 min-w-0 max-w-full items-center gap-4 rounded-md px-2 hover:bg-foreground/5"
+>
+  <div class="flex min-w-0 flex-1 items-center gap-1.5">
+    @if (visible().priority) {
+      <vel-priority-level-selection
+        [iconOnly]="true"
+        [priorityLevelId]="issue().priorityLevelId"
+        (priorityLevelIdChanged)="
+          update({
+            key: 'priorityLevelId',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (visible().status) {
+      <vel-status-selection
+        [iconOnly]="true"
+        [statusId]="issue().statusId"
+        (statusIdChanged)="
+          update({
+            key: 'statusId',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (visible().issueKey) {
+      <a
+        class="shrink-0 text-muted-foreground"
+        [routerLink]="['issues', issue().id]"
+        >{{ issue().issueKey }}</a
+      >
+    }
+    @if (visible().title) {
+      <h4 class="min-w-0 flex-1">
+        <a
+          class="block w-full truncate"
+          [routerLink]="['issues', issue().id]"
+          >{{ issue().title }}</a
+        >
+      </h4>
+    }
+  </div>
+  <div class="flex shrink-0 items-center gap-0.5">
+    @if (visible().storyPoints) {
+      <vel-story-points-selection
+        [iconOnly]="true"
+        [storyPoints]="issue().storyPoints"
+        (storyPointsChanged)="
+          update({
+            key: 'storyPoints',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (visible().assignee) {
+      <vel-assignee-selection
+        [iconOnly]="true"
+        [assigneeId]="issue().assigneeId"
+        (memberIdChanged)="
+          update({
+            key: 'assigneeId',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (visible().tags) {
+      <vel-tag-selection
+        variant="icon"
+        [tagIds]="issue().tagIds"
+        (tagIdsChanged)="
+          update({
+            key: 'tagIds',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (activeSprintId()) {
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        [hlmTooltip]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
+        [attr.aria-label]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
+        (click)="inSprint() ? moveToBacklog() : moveToSprint()"
+      >
+        <ng-icon
+          [name]="inSprint() ? 'lucideArrowLeftToLine' : 'lucideArrowRightToLine'"
+        />
+      </button>
+    }
+  </div>
+</div>

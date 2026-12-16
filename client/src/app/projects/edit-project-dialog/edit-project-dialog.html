@@ -1,0 +1,148 @@
+<button
+  hlmBtn
+  type="button"
+  variant="ghost"
+  size="icon-sm"
+  (click)="open()"
+>
+  <ng-icon
+    hlm
+    size="sm"
+    name="lucidePencil"
+  />
+  <span class="sr-only">Edit</span>
+</button>
+
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+    [showCloseButton]="false"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="absolute inset-e-4 top-4"
+      (click)="close()"
+    >
+      <span class="sr-only">Close</span>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
+    </button>
+
+    <hlm-dialog-header class="shrink flex-row items-center">
+      <vel-team-selection
+        [initialTeamId]="projectTeamId()"
+        [formField]="projectForm.teamId"
+      />
+      <ng-icon name="lucideChevronRight" />
+      <h3
+        hlmDialogTitle
+        class="text-sm"
+      >
+        Edit project
+      </h3>
+    </hlm-dialog-header>
+
+    <form
+      id="edit-project-form"
+      class="grid gap-4"
+      [formRoot]="projectForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="edit-project-name"
+          class="text-right"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="edit-project-name"
+          placeholder="e.g. Website Redesign"
+          [formField]="projectForm.name"
+        />
+        @if (
+          projectForm.name().invalid() &&
+          projectForm.name().touched()
+        ) {
+          @for (error of projectForm.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="edit-project-description"
+          class="text-right"
+          >Description</label
+        >
+        <input
+          hlmInput
+          id="edit-project-description"
+          placeholder="Describe the project"
+          [formField]="projectForm.description"
+        />
+        @if (
+          projectForm.description().invalid() &&
+          projectForm.description().touched()
+        ) {
+          @for (error of projectForm.description().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <div class="flex flex-wrap gap-2">
+        <vel-priority-level-selection
+          [priorityLevelId]="projectPriorityLevelId()"
+          [formField]="projectForm.priorityLevelId"
+        />
+        <vel-date-selection
+          label="Start date"
+          iconType="calendarPlus"
+          [placeholder]="'Set start date'"
+          [date]="projectStartDate()"
+          [maxDate]="projectForm.dueDate().value()"
+          [formField]="projectForm.startDate"
+        />
+        <vel-date-selection
+          label="Due date"
+          iconType="calendarX"
+          [placeholder]="'Set due date'"
+          [date]="projectDueDate()"
+          [minDate]="projectForm.startDate().value()"
+          [formField]="projectForm.dueDate"
+        />
+      </div>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="edit-project-form"
+        [disabled]="
+          projectForm().invalid() || mutation.isPending() || !valueChanged()
+        "
+      >
+        Save
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

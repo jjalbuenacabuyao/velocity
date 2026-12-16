@@ -1,0 +1,59 @@
+<hlm-alert-dialog>
+  <button
+    hlmBtn
+    hlmAlertDialogTrigger
+    type="button"
+    variant="destructive"
+    size="sm"
+    (click)="confirmation.set('')"
+  >
+    Delete workspace
+  </button>
+
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Delete {{ workspaceName() }}?</h2>
+      <p hlmAlertDialogDescription>
+        This permanently deletes the workspace and all its teams, issues, and
+        settings. This can&rsquo;t be undone.
+      </p>
+    </hlm-alert-dialog-header>
+
+    <hlm-field>
+      <label
+        hlmFieldLabel
+        for="delete-workspace-confirm"
+      >
+        Type <span class="font-medium">{{ workspaceName() }}</span> to confirm
+      </label>
+      <input
+        hlmInput
+        id="delete-workspace-confirm"
+        type="text"
+        autocomplete="off"
+        [value]="confirmation()"
+        (input)="confirmation.set($any($event.target).value)"
+      />
+    </hlm-field>
+
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        hlmAlertDialogAction
+        type="button"
+        variant="destructive"
+        [disabled]="!canDelete() || deleteMutation.isPending()"
+        (click)="delete(ctx)"
+      >
+        Delete workspace
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

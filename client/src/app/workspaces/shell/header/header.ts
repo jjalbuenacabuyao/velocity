@@ -1,0 +1,180 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
+import { injectQuery } from '@tanstack/angular-query-experimental';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideMoon, lucideSun } from '@ng-icons/lucide';
+import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
+import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { filter, map, startWith } from 'rxjs';
+import { Issue, Page, Project } from '@_shared/types';
+import { TeamQuery } from '@core/queries';
+import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
+import { NotificationPopover } from './notification-popover/notification-popover';
+
+type Breadcrumb = {
+  label: string;
+  link: string;
+  /** Keeps the whole trail on small screens, where it is the only way back. */
+  keepTrail: boolean;
+};
+
+@Component({
+  selector: 'vel-header',
+  imports: [
+    HlmSidebarImports,
+    HlmSeparatorImports,
+    HlmBreadcrumbImports,
+    HlmButtonImports,
+    NgIcon,
+    NotificationPopover,
+  ],
+  templateUrl: './header.html',
+  styleUrl: './header.css',
+  providers: [provideIcons({ lucideMoon, lucideSun })],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class Header {
+  private router = inject(Router);
+  private readonly teamQueryService = inject(TeamQuery);
+  private readonly themeStore = inject(ThemeStore);
+
+  protected readonly isDark = computed(
+    () => this.themeStore.theme() === 'dark',
+  );
+
+  protected toggleTheme() {
+    this.themeStore.theme.set(this.isDark() ? 'light' : 'dark');
+  }
+
+  readonly issue = input<Issue | undefined>();
+  readonly project = input<Project | undefined>();
+  readonly page = input<Page | undefined>();
+
+  private readonly navigationEnd = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map(() => this.router.url),
+      startWith(this.router.url),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  // The header renders above the team route, so its own params never carry a
+  // teamId — walk the snapshot for it, on the same trigger as breadcrumbs().
+  private readonly teamRouteParams = computed(() => {
+    this.navigationEnd();
+    return this.findTeamRouteParams(this.router.routerState.snapshot.root);
+  });
+
+  private readonly teamQuery = injectQuery(() => ({
+    ...this.teamQueryService.getTeamById(
+      this.teamRouteParams()?.workspaceId ?? '',
+      this.teamRouteParams()?.teamId ?? '',
+    ),
+    enabled: this.teamRouteParams() !== undefined,
+  }));
+  private readonly team = this.teamQuery.data;
+
+  private findTeamRouteParams(
+    route: ActivatedRouteSnapshot,
+  ): { workspaceId: string; teamId: string } | undefined {
+    if (route.routeConfig?.path === ':teamId') {
+      const { teamId } = route.params;
+
+      // workspaceId lives on the `workspaces/:workspaceId` ancestor, not the
+      // immediate parent (the componentless `teams` container). Angular's
+      // default emptyOnly inheritance doesn't copy it onto this snapshot, so
+      // walk up until an ancestor carries it.
+      let workspaceId: string | undefined;
+      for (
+        let ancestor: ActivatedRouteSnapshot | null = route.parent;
+        ancestor;
+        ancestor = ancestor.parent
+      ) {
+        if (ancestor.params['workspaceId']) {
+          workspaceId = ancestor.params['workspaceId'];
+          break;
+        }
+      }
+
+      if (workspaceId && teamId) return { workspaceId, teamId };
+    }
+
+    for (const child of route.children) {
+      const found = this.findTeamRouteParams(child);
+      if (found) return found;
+    }
+
+    return undefined;
+  }
+
+  protected readonly breadcrumbs = computed(() => {
+    this.navigationEnd();
+    const breadcrumbs: Breadcrumb[] = [];
+    this.collectBreadcrumbs(
+      this.router.routerState.snapshot.root,
+      [],
+      breadcrumbs,
+    );
+    return breadcrumbs;
+  });
+
+  protected readonly keepTrail = computed(
+    () => this.breadcrumbs().at(-1)?.keepTrail ?? false,
+  );
+
+  private collectBreadcrumbs(
+    route: ActivatedRouteSnapshot,
+    parentSegments: string[],
+    breadcrumbs: Breadcrumb[],
+  ) {
+    const currentSegments = route.url.map((segment) => segment.path);
+    const segments = [...parentSegments, ...currentSegments];
+    const label = this.getBreadcrumbLabel(route);
+
+    if (label) {
+      breadcrumbs.push({
+        label,
+        link: `/${segments.join('/')}`,
+        keepTrail: route.routeConfig?.path === ':pageId',
+      });
+    }
+
+    for (const child of route.children) {
+      this.collectBreadcrumbs(child, segments, breadcrumbs);
+    }
+  }
+
+  private getBreadcrumbLabel(route: ActivatedRouteSnapshot) {
+    const breadcrumb = route.routeConfig?.data?.['breadcrumb'] as
+      | string
+      | undefined;
+
+    if (route.routeConfig?.path === ':teamId') {
+      return this.team()?.teamCode ?? breadcrumb;
+    }
+
+    if (route.routeConfig?.path === ':issueId') {
+      return this.issue()?.issueKey ?? 'Issue';
+    }
+
+    if (route.routeConfig?.path === ':projectId') {
+      return this.project()?.name ?? 'Project';
+    }
+
+    if (route.routeConfig?.path === ':pageId') {
+      return this.page()?.title ?? 'Page';
+    }
+
+    return breadcrumb;
+  }
+}

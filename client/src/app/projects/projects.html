@@ -1,0 +1,186 @@
+<div class="p-4 grid gap-4">
+  <div class="flex items-center justify-between gap-3">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search projects"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    <button
+      hlmBtn
+      type="button"
+      (click)="newProjectDialog.open()"
+    >
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucidePlus"
+      />
+      <span class="hidden sm:inline">New Project</span>
+    </button>
+  </div>
+
+  <div hlmTableContainer>
+    <table
+      hlmTable
+      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1"
+    >
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th
+            hlmTableHead
+            class="w-64"
+          >
+            Name
+          </th>
+          <th hlmTableHead>Description</th>
+          <th
+            hlmTableHead
+            class="w-32"
+          >
+            Due Date
+          </th>
+          <th
+            hlmTableHead
+            class="w-20"
+          ></th>
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @if (isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-12"
+            >
+              <td hlmTableCell>
+                <div class="flex items-center gap-2 min-w-0">
+                  <hlm-skeleton class="size-4 rounded-sm shrink-0" />
+                  <hlm-skeleton class="h-4 w-40" />
+                </div>
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-56" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-20" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-8" />
+              </td>
+            </tr>
+          }
+        } @else if (filteredProjects().length === 0) {
+          <tr hlmTableRow>
+            <td colspan="4">
+              <vel-empty-state
+                title="No projects yet"
+                description="Create a project to organize your team's work."
+                [icon]="folderIcon"
+              >
+                <button
+                  hlmBtn
+                  type="button"
+                  size="sm"
+                  (click)="newProjectDialog.open()"
+                >
+                  <ng-icon
+                    hlm
+                    size="sm"
+                    name="lucidePlus"
+                  />
+                  New project
+                </button>
+              </vel-empty-state>
+            </td>
+          </tr>
+        } @else {
+          @for (project of filteredProjects(); track project.id) {
+            <tr
+              hlmTableRow
+              class="group h-12 cursor-pointer"
+              [routerLink]="[
+                '/workspaces',
+                workspaceId(),
+                'projects',
+                project.id,
+              ]"
+            >
+              <td
+                hlmTableCell
+                class="font-medium"
+              >
+                <div class="flex items-center gap-2 min-w-0">
+                  <ng-icon
+                    class="text-muted-foreground shrink-0 text-lg"
+                    [svg]="getPriorityIcon(project.priorityLevelId)"
+                  />
+                  <!-- Also a link, so the row is keyboard-reachable and can be
+                       opened in a new tab; the duplicate navigation is a no-op. -->
+                  <a
+                    class="truncate"
+                    [routerLink]="[
+                      '/workspaces',
+                      workspaceId(),
+                      'projects',
+                      project.id,
+                    ]"
+                    >{{ project.name }}</a
+                  >
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                <span class="block truncate">
+                  {{ project.description | plainText }}
+                </span>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                {{ formatDueDate(project.dueDate) }}
+              </td>
+              <!-- Swallows the click so the dialog triggers don't also
+                   navigate the row's routerLink. -->
+              <td
+                hlmTableCell
+                (click)="$event.stopPropagation()"
+              >
+                <div
+                  class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
+                >
+                  <vel-edit-project-dialog
+                    [projectId]="project.id"
+                    [projectName]="project.name"
+                    [projectDescription]="project.description"
+                    [projectPriorityLevelId]="project.priorityLevelId"
+                    [projectStartDate]="project.startDate"
+                    [projectDueDate]="project.dueDate"
+                    [projectTeamId]="project.teamId"
+                  />
+                  <vel-delete-project-alert-dialog [projectId]="project.id" />
+                </div>
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<vel-new-project-dialog #newProjectDialog />

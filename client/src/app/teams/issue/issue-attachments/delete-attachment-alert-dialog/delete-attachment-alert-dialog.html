@@ -1,0 +1,30 @@
+<hlm-alert-dialog>
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-72!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Remove attachment?</h2>
+      <p hlmAlertDialogDescription>
+        {{ target()?.fileName }} will be deleted for everyone. This action
+        cannot be undone.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="delete(); ctx.close()"
+      >
+        Remove
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

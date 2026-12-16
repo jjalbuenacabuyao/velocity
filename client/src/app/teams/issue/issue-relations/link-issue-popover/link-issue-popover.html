@@ -1,0 +1,119 @@
+<hlm-popover
+  align="end"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event)"
+>
+  @if (showLabel()) {
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      type="button"
+      variant="ghost"
+      size="sm"
+      class="h-7 gap-1 text-muted-foreground hover:text-foreground"
+    >
+      <ng-icon
+        name="lucidePlus"
+        size="0.875rem"
+      />
+      <span class="text-xs">{{ label() }}</span>
+    </button>
+  } @else {
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      class="text-muted-foreground hover:text-foreground"
+      [hlmTooltip]="label()"
+    >
+      <ng-icon
+        name="lucidePlus"
+        size="0.875rem"
+      />
+      <span class="sr-only">{{ label() }}</span>
+    </button>
+  }
+
+  <hlm-popover-content
+    *hlmPopoverPortal
+    class="w-72 p-0"
+  >
+    @if (!showSearch()) {
+      <div class="grid gap-1 p-1">
+        @for (option of relationOptions(); track option.id) {
+          <button
+            type="button"
+            class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start text-sm hover:bg-accent"
+            (click)="chooseRelation(option.id)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    } @else {
+      @if (relationOptions().length > 0) {
+        <button
+          type="button"
+          class="flex w-full items-center gap-1 border-b px-3 py-2 text-start text-xs text-muted-foreground hover:text-foreground"
+          (click)="back()"
+        >
+          <ng-icon
+            name="lucideChevronLeft"
+            size="0.875rem"
+          />
+          <span>Back</span>
+        </button>
+      }
+      <div class="flex items-center gap-2 border-b px-3">
+      <ng-icon
+        class="text-muted-foreground"
+        name="lucideSearch"
+        size="1rem"
+      />
+      <input
+        hlmInput
+        class="h-9 border-0 bg-transparent! px-0 shadow-none focus-visible:ring-0"
+        placeholder="Search issues"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </div>
+    <div class="p-1">
+      @if (searchQuery.isPending()) {
+        <div class="grid gap-1 p-1">
+          @for (i of [0, 1, 2]; track i) {
+            <hlm-skeleton class="h-8 w-full rounded-sm" />
+          }
+        </div>
+      } @else if (results().length === 0) {
+        <p class="px-2 py-6 text-center text-sm text-muted-foreground">
+          No issues found.
+        </p>
+      } @else {
+        <cdk-virtual-scroll-viewport
+          itemSize="32"
+          minBufferPx="600"
+          maxBufferPx="1200"
+          class="w-full"
+          [style.height.px]="viewportHeight()"
+        >
+          <button
+            *cdkVirtualFor="let issue of results(); trackBy: trackIssueId"
+            type="button"
+            class="flex h-8 w-full items-center gap-2 rounded-sm px-2 text-start text-sm hover:bg-accent"
+            (click)="select(issue)"
+          >
+            <span
+              class="shrink-0 text-xs text-muted-foreground tabular-nums"
+              >{{ issue.issueKey }}</span
+            >
+            <span class="truncate">{{ issue.title }}</span>
+          </button>
+        </cdk-virtual-scroll-viewport>
+      }
+      </div>
+    }
+  </hlm-popover-content>
+</hlm-popover>

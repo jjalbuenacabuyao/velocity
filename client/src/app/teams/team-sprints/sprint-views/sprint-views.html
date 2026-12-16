@@ -1,0 +1,91 @@
+<div class="flex min-w-0 items-center gap-1 overflow-x-auto">
+  <button
+    hlmBtn
+    type="button"
+    size="sm"
+    class="h-7 shrink-0 text-xs"
+    [variant]="activeViewId() === null ? 'secondary' : 'ghost'"
+    (click)="selectAllSprints()"
+  >
+    All sprints
+  </button>
+
+  @if (viewsQuery.isPending()) {
+    <hlm-skeleton class="h-7 w-20 shrink-0" />
+  }
+
+  @for (view of views() ?? []; track view.id) {
+    <div class="flex shrink-0 items-center">
+      <button
+        hlmBtn
+        type="button"
+        size="sm"
+        class="h-7 gap-1.5 text-xs"
+        [variant]="activeViewId() === view.id ? 'secondary' : 'ghost'"
+        [cdkContextMenuTriggerFor]="viewMenu"
+        [cdkContextMenuDisabled]="!canEditView(view)"
+        (click)="selectView(view)"
+      >
+        @if (view.isPrivate) {
+          <ng-icon
+            class="text-muted-foreground"
+            name="lucideLock"
+          />
+        }
+        <span class="max-w-32 truncate">{{ view.name }}</span>
+      </button>
+      <ng-template #viewMenu>
+        <hlm-dropdown-menu class="min-w-44">
+          <hlm-dropdown-menu-group>
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              (triggered)="renameDialog.open()"
+            >
+              Rename
+            </button>
+            <hlm-dropdown-menu-separator />
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              (triggered)="deleteDialog.open()"
+            >
+              Delete
+            </button>
+          </hlm-dropdown-menu-group>
+        </hlm-dropdown-menu>
+      </ng-template>
+      <vel-rename-view-dialog
+        #renameDialog
+        viewType="sprints"
+        [view]="view"
+      />
+      <vel-delete-view-alert-dialog
+        #deleteDialog
+        viewType="sprints"
+        [view]="view"
+        (deleted)="onViewDeleted()"
+      />
+    </div>
+  }
+
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="h-7 shrink-0"
+    hlmTooltip="Save current view"
+    (click)="saveDialog.open()"
+  >
+    <ng-icon name="lucidePlus" />
+    <span class="sr-only">Save current view</span>
+  </button>
+</div>
+
+<vel-save-sprint-view-dialog
+  #saveDialog
+  [settings]="settings()"
+  [filters]="filters()"
+  (created)="onViewCreated($event)"
+/>

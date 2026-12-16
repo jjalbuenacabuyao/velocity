@@ -1,0 +1,38 @@
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.gantt-scroll {
+  scrollbar-gutter: stable;
+}
+
+.gantt-left {
+  box-shadow: 3px 0 8px rgb(0 0 0 / 0.06);
+}
+
+.gantt-column-resizer:hover,
+.gantt-column-resizer:focus-visible {
+  background: color-mix(in oklab, var(--primary) 25%, transparent);
+}
+
+.gantt-body {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 35px,
+    var(--border) 35px,
+    var(--border) 36px
+  );
+}
+
+.dependency-label {
+  fill: var(--muted-foreground);
+  stroke: var(--background);
+  stroke-width: 4px;
+  paint-order: stroke fill;
+  font-size: 10px;
+  font-weight: 500;
+}

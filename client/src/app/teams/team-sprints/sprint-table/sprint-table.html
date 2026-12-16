@@ -1,0 +1,332 @@
+@if (isPending()) {
+  <div
+    hlmTableContainer
+    class="h-full px-4"
+  >
+    <table
+      hlmTable
+      class="w-max min-w-full table-fixed"
+    >
+      <colgroup>
+        @for (column of visibleColumns(); track column.id) {
+          <col [style.width.px]="column.width" />
+        }
+      </colgroup>
+
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          @for (column of visibleColumns(); track column.id) {
+            <th hlmTableHead>
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @for (row of skeletonRows; track row) {
+          <tr
+            hlmTableRow
+            class="h-11"
+          >
+            @for (column of visibleColumns(); track column.id) {
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-full" />
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <!-- Every sprint (and sub-group) renders through ONE
+       `cdk-virtual-scroll-viewport` over the flat row model shared with the
+       sprints list view, so the table has a single scroller. CDK's viewport
+       can't live inside a real <table>, so only the header stays a real
+       <table>; the body is div-based (`IssueTableRowCells`) with explicit
+       per-column widths. Header and body share totalColumnsWidth() so the one
+       horizontal scrollbar keeps them aligned. -->
+  <div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
+    <!-- No `min-w-full` here: the body rows are laid out at exactly
+         `totalColumnsWidth()`, so stretching the header to fill a wider
+         container would shift its columns out of line with them. -->
+    <table
+      hlmTable
+      class="w-max table-fixed"
+    >
+      <colgroup>
+        @for (column of visibleColumns(); track column.id) {
+          <col [style.width.px]="column.width" />
+        }
+      </colgroup>
+
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          @for (column of visibleColumns(); track column.id) {
+            <th
+              hlmTableHead
+              class="relative"
+            >
+              <span class="truncate">{{ columnLabel(column.id) }}</span>
+              <span
+                velColumnResize
+                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
+                [width]="column.width"
+                [minWidth]="columnMinWidth(column.id)"
+                (resized)="resizeColumn(column.id, $event)"
+                (resizeEnd)="persistColumn(column.id, $event)"
+              ></span>
+            </th>
+          }
+        </tr>
+      </thead>
+    </table>
+
+    <!-- Headless data directives: one paginated feed per rendered bucket, plus
+         a sub-group summary per expanded sprint. They render nothing — every
+         row is drawn by the viewport below. -->
+    @if (!hasSubGrouping()) {
+      @for (group of sprintGroupOptions(); track group.id) {
+        <ng-container
+          velIssueGroupFeed
+          viewMode="sprint-table"
+          [workspaceId]="workspaceId() ?? ''"
+          [feedScope]="feedScope()"
+          [filters]="filters()"
+          [sortField]="settings().sortField"
+          [sortDirection]="settings().sortDirection"
+          [groupField]="'sprint'"
+          [groupValue]="group.id"
+          [subGrouping]="settings().subGrouping"
+        />
+      }
+    } @else {
+      @for (group of sprintGroupOptions(); track group.id) {
+        @if (!isCollapsed(primaryCollapseKey(group))) {
+          <ng-container
+            #sub="issueGroupSummary"
+            velIssueGroupSummary
+            [summaryKey]="group.id"
+            [groupBy]="settings().subGrouping"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="subScopedFilters(group)"
+          />
+          @for (opt of subOptionsFor(sub.counts()); track opt.id) {
+            @if (!isCollapsed(subCollapseKey(group, opt))) {
+              <ng-container
+                velIssueGroupFeed
+                viewMode="sprint-table"
+                [feedKey]="group.id + '/' + opt.id"
+                [workspaceId]="workspaceId() ?? ''"
+                [feedScope]="feedScope()"
+                [filters]="subScopedFilters(group)"
+                [sortField]="settings().sortField"
+                [sortDirection]="settings().sortDirection"
+                [groupField]="subFilterField()!"
+                [groupValue]="opt.id"
+              />
+            }
+          }
+        }
+      }
+    }
+
+    @if (sprintGroupOptions().length === 0) {
+      <vel-empty-state
+        title="No sprints yet"
+        description="Create a sprint to plan your team's work."
+        [icon]="inboxIcon"
+      />
+    } @else if (isWaitingForFeeds()) {
+      <div
+        class="grid content-start"
+        [style.width.px]="totalColumnsWidth()"
+      >
+        @for (row of feedSkeletonRows; track row) {
+          <div class="flex h-11 items-center border-b">
+            @for (column of visibleColumns(); track column.id) {
+              <div
+                class="shrink-0 px-2"
+                [style.width.px]="column.width"
+              >
+                <hlm-skeleton class="h-4 w-full" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <cdk-virtual-scroll-viewport
+        itemSize="44"
+        minBufferPx="600"
+        maxBufferPx="1200"
+        class="min-h-0 flex-1"
+        [style.width.px]="totalColumnsWidth()"
+      >
+        <div
+          *cdkVirtualFor="let row of virtualRows(); trackBy: trackVirtualRow"
+          class="h-11"
+        >
+          @switch (row.kind) {
+            @case ('group') {
+              @let sprint = sprintFor(row.bucket.group);
+              <div
+                class="flex h-11 w-full items-center gap-2 bg-muted/40 px-2"
+              >
+                <button
+                  type="button"
+                  class="flex shrink-0 items-center"
+                  [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                  (click)="toggleCollapse(row.bucket.key)"
+                >
+                  <ng-icon
+                    class="text-muted-foreground transition-transform"
+                    name="lucideChevronRight"
+                    size="1em"
+                    [class.rotate-90]="!isCollapsed(row.bucket.key)"
+                  />
+                  <span class="sr-only">Toggle sprint</span>
+                </button>
+                @if (sprint) {
+                  <vel-sprint-status-cell
+                    class="shrink-0"
+                    [sprint]="sprint"
+                    [readonly]="!canManageSprints()"
+                  />
+                }
+                <button
+                  type="button"
+                  class="flex min-w-0 grow items-center gap-2 text-start"
+                  (click)="toggleCollapse(row.bucket.key)"
+                >
+                  <span class="truncate text-sm font-medium">{{
+                    row.bucket.group?.label
+                  }}</span>
+                  <span class="text-xs text-muted-foreground">{{
+                    row.bucket.group?.count ?? 0
+                  }}</span>
+                  @if (sprint && formatDateRange(sprint)) {
+                    <span class="text-xs text-muted-foreground">{{
+                      formatDateRange(sprint)
+                    }}</span>
+                  }
+                </button>
+                @if (sprint && canManageSprints()) {
+                  <div class="flex shrink-0 items-center gap-2">
+                    <vel-edit-sprint-dialog
+                      [sprintId]="sprint.id"
+                      [sprintTitle]="sprint.title"
+                      [sprintDescription]="sprint.description"
+                      [sprintStartDate]="sprint.startDate"
+                      [sprintEndDate]="sprint.endDate"
+                      [sprintCapacity]="sprint.capacity"
+                      [sprintStatusId]="sprint.sprintStatusId"
+                    />
+                    <vel-delete-sprint-alert-dialog [sprintId]="sprint.id" />
+                  </div>
+                }
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0 hover:bg-background"
+                  hlmTooltip="Add issue"
+                  (click)="openNewIssue(row.bucket.group, null)"
+                >
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('subgroup') {
+              <div
+                class="flex h-11 items-center gap-2 bg-muted/20 px-2 ps-6 hover:bg-muted/40"
+              >
+                <button
+                  type="button"
+                  class="flex min-w-0 grow items-center gap-2 text-start text-sm"
+                  [attr.aria-expanded]="!isCollapsed(row.bucket.key)"
+                  (click)="toggleCollapse(row.bucket.key)"
+                >
+                  <ng-icon
+                    name="lucideChevronRight"
+                    class="shrink-0 transition-transform"
+                    [class.rotate-90]="!isCollapsed(row.bucket.key)"
+                  />
+                  <span class="truncate">{{ row.bucket.subGroup?.label }}</span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    row.bucket.subGroup?.count ?? 0
+                  }}</span>
+                </button>
+                <button
+                  hlmBtn
+                  size="icon-xs"
+                  type="button"
+                  variant="ghost"
+                  class="shrink-0 hover:bg-background"
+                  (click)="openNewIssue(row.bucket.group, row.bucket.subGroup)"
+                >
+                  <ng-icon name="lucidePlus" />
+                  <span class="sr-only">New issue</span>
+                </button>
+              </div>
+            }
+            @case ('issue') {
+              <div
+                velIssueTableRowCells
+                [issue]="row.issue"
+                [columns]="visibleColumns()"
+              ></div>
+            }
+            @case ('empty') {
+              <p class="py-3 pl-3 text-sm text-muted-foreground">
+                No issues yet.
+              </p>
+            }
+            @case ('load-more') {
+              <!-- The load-more slot must persist so scrolling to it triggers
+                   the next page, but the skeleton only shows while a fetch is
+                   actually in flight (otherwise it reads as "always loading"). -->
+              @if (row.isFetchingNextPage) {
+                <div class="flex h-11 items-center border-b">
+                  @for (column of visibleColumns(); track column.id) {
+                    <div
+                      class="shrink-0 px-2"
+                      [style.width.px]="column.width"
+                    >
+                      <hlm-skeleton class="h-4 w-full" />
+                    </div>
+                  }
+                </div>
+              }
+            }
+            @default {
+              <div class="flex h-11 items-center border-b">
+                @for (column of visibleColumns(); track column.id) {
+                  <div
+                    class="shrink-0 px-2"
+                    [style.width.px]="column.width"
+                  >
+                    <hlm-skeleton class="h-4 w-full" />
+                  </div>
+                }
+              </div>
+            }
+          }
+        </div>
+      </cdk-virtual-scroll-viewport>
+    }
+  </div>
+}
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultStatusId]="issueCreationDefaults().defaultStatusId"
+  [defaultPriorityLevelId]="issueCreationDefaults().defaultPriorityLevelId"
+  [defaultAssigneeId]="issueCreationDefaults().defaultAssigneeId"
+  [defaultSprintId]="issueCreationDefaults().defaultSprintId"
+  [defaultProjectId]="issueCreationDefaults().defaultProjectId"
+/>

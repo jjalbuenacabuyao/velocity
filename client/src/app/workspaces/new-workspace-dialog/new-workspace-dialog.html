@@ -1,0 +1,99 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+    [showCloseButton]="false"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="absolute inset-e-4 top-4"
+      (click)="close()"
+    >
+      <span class="sr-only">Close</span>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
+    </button>
+
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Create workspace</h3>
+    </hlm-dialog-header>
+
+    <form
+      id="new-workspace-form"
+      class="grid gap-4"
+      [formRoot]="workspaceForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="name"
+          class="text-right"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="name"
+          placeholder="e.g. Q3 Momentum Build"
+          [formField]="workspaceForm.workspaceName"
+        />
+        @if (
+          workspaceForm.workspaceName().invalid() &&
+          workspaceForm.workspaceName().touched()
+        ) {
+          @for (error of workspaceForm.workspaceName().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="description"
+          class="text-right"
+          >Description</label
+        >
+        <input
+          hlmInput
+          id="description"
+          placeholder="Describe the workspace"
+          [formField]="workspaceForm.description"
+        />
+        @if (
+          workspaceForm.description().invalid() &&
+          workspaceForm.description().touched()
+        ) {
+          @for (error of workspaceForm.description().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="new-workspace-form"
+        [disabled]="workspaceForm().invalid() || mutation.isPending()"
+      >
+        Save
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

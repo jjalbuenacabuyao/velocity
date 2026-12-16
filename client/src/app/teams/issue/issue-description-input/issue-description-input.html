@@ -1,0 +1,20 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="description"
+    class="sr-only"
+    >Description</label
+  >
+  <vel-editor
+    #editor
+    id="description"
+    label="Description"
+    placeholder="Describe the issue"
+    [plain]="true"
+    [value]="description()"
+    (blurred)="emitDescriptionChanged(editor.value())"
+    (keydown.escape)="leaveEditor($event)"
+  >
+    <vel-slash-command-menu />
+  </vel-editor>
+</hlm-field>

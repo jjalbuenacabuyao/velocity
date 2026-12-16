@@ -1,0 +1,515 @@
+.editor-shell {
+  position: relative;
+}
+
+.editor {
+  position: relative;
+  min-height: 4lh;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--input);
+  background: transparent;
+  color: var(--foreground);
+  padding: 0.5rem 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.625;
+  outline: none;
+  box-shadow: 0 1px 2px 0 color-mix(in oklab, var(--foreground) 5%, transparent);
+  transition:
+    color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+:root.dark .editor-shell > .editor:not(.editor-plain) {
+  background: color-mix(in oklab, var(--input) 30%, transparent);
+}
+
+.editor:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+.editor.editor-invalid,
+.editor.editor-invalid:focus {
+  border-color: var(--destructive);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 20%, transparent);
+}
+
+:root.dark .editor.editor-invalid,
+:root.dark .editor.editor-invalid:focus {
+  border-color: color-mix(in oklab, var(--destructive) 50%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--destructive) 40%, transparent);
+}
+
+.editor.editor-plain {
+  min-height: 1lh;
+}
+
+.editor.editor-plain,
+.editor.editor-plain:focus,
+.editor.editor-plain.editor-invalid,
+.editor.editor-plain.editor-invalid:focus {
+  border-color: transparent;
+  border-width: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.editor[data-empty]::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  inset: 0.5rem 0.625rem auto;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.editor.editor-plain[data-empty]::before {
+  inset: 0;
+}
+
+.editor :where(p, h1, h2, h3, h4, ul, ol, pre, table) {
+  margin-block: 1em;
+}
+
+.editor p {
+  display: block;
+  min-height: 1lh;
+}
+
+/* Typing near the bottom edge keeps this much room under the caret. */
+.editor * {
+  scroll-margin-bottom: min(8rem, 20vh);
+}
+
+.editor :where(p, h1, h2, h3, h4, ul, ol, pre, table):first-child {
+  margin-top: 0;
+}
+
+.editor :where(p, h1, h2, h3, h4, ul, ol, pre, table):last-child {
+  margin-bottom: 0;
+}
+
+.editor :where(h1, h2, h3, h4) {
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.editor h1 {
+  font-size: 1.75rem;
+}
+
+.editor h2 {
+  font-size: 1.45rem;
+}
+
+.editor h3 {
+  font-size: 1.2rem;
+}
+
+.editor h4 {
+  font-size: 1rem;
+}
+
+.editor :where(ul, ol) {
+  display: block;
+  padding-left: 1.35rem;
+}
+
+.editor ul {
+  list-style: disc;
+}
+
+.editor ol {
+  list-style: decimal;
+}
+
+.editor li {
+  display: list-item;
+  margin-block: 0;
+}
+
+.editor li > :where(p, h1, h2, h3, h4, ul, ol, pre) {
+  margin-block: 0;
+}
+
+.editor a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Code
+   ------------------------------------------------------------------------- */
+
+.editor pre.code-block {
+  position: relative;
+  display: block;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  padding: 0.75rem 0.875rem;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+.editor pre.code-block > code {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-variant-ligatures: none;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 0;
+}
+
+.editor :not(pre) > code {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-variant-ligatures: none;
+  padding: 0.1em 0.32em;
+}
+
+.code-copy-button {
+  transform: translateX(-100%);
+}
+
+.code-copy-button,
+.code-block-copy {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.editor-shell:hover .code-copy-button,
+.code-copy-button:focus-visible,
+pre.code-block:hover .code-block-copy,
+.code-block-copy:focus-visible,
+.code-block-copy[data-copied] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.code-block-copy {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 0;
+  border-radius: min(var(--radius-md), 8px);
+  background: color-mix(in oklab, var(--background) 80%, transparent);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  outline: none;
+  padding: 0;
+}
+
+.code-block-copy:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.code-block-copy:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 50%, transparent);
+}
+
+.code-block-copy svg {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+/* Checklists
+   ------------------------------------------------------------------------- */
+
+.editor ul.task-list {
+  list-style: none;
+  padding-left: 0;
+}
+
+.editor li.task-item {
+  position: relative;
+  padding-left: 1.6rem;
+  list-style: none;
+}
+
+.editor li.task-item::before {
+  content: '';
+  position: absolute;
+  left: 0.05rem;
+  top: 0.3rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--background);
+  cursor: pointer;
+}
+
+.editor li.task-item[data-checked='true']::before {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.editor li.task-item[data-checked='true']::after {
+  content: '';
+  position: absolute;
+  left: 0.36rem;
+  top: 0.5rem;
+  width: 0.3rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--primary-foreground);
+  border-bottom: 2px solid var(--primary-foreground);
+  transform: rotate(45deg);
+}
+
+.editor li.task-item[data-checked='true'] {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+/* Tables ---------------------------------------------------------------- */
+
+.editor table.editor-table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+  /* `separate`, not `collapse`: the collapsed model ignores `border-radius` on
+     cells, so the header corners could never round. `border-spacing: 0` makes
+     the two models pixel-identical here — the only other difference is that the
+     separated model does not render borders declared on `<tr>`, so the row rules
+     live on the cells below instead. */
+  border-collapse: separate;
+  border-spacing: 0;
+  caption-side: bottom;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.editor table.editor-table :where(thead, tbody, tr) {
+  border: 0;
+}
+
+.editor table.editor-table tr {
+  transition: background-color 150ms ease;
+}
+
+/* The 1px rules, on the cells rather than the row (see `border-collapse` above).
+   Adjacent cells sit flush at `border-spacing: 0`, so they read as one line. */
+.editor table.editor-table :is(th, td) {
+  border-bottom: 1px solid var(--border);
+}
+
+.editor table.editor-table tbody tr:last-child :is(th, td) {
+  border-bottom-width: 0;
+}
+
+/* Rounded top corners on the filled header row. */
+.editor table.editor-table thead tr:first-child th:first-child {
+  border-top-left-radius: var(--radius-md);
+}
+
+.editor table.editor-table thead tr:first-child th:last-child {
+  border-top-right-radius: var(--radius-md);
+}
+
+.editor table.editor-table tbody tr:hover {
+  background: color-mix(in oklab, var(--muted) 50%, transparent);
+}
+
+.editor table.editor-table th {
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.4px;
+  line-height: 1rem;
+  text-align: start;
+  vertical-align: middle;
+}
+
+.editor table.editor-table td {
+  padding: 0.5rem;
+  vertical-align: top;
+}
+
+.editor table.editor-table :is(th, td) {
+  white-space: normal;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.editor
+  table.editor-table
+  :is(th, td)
+  > :where(p, h1, h2, h3, h4, ul, ol, pre) {
+  margin-block: 0;
+}
+
+.editor table.editor-table :is(th, td) {
+  min-height: 1lh;
+}
+
+.table-control {
+  position: absolute;
+  z-index: 20;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.editor-shell:hover .table-control,
+.table-control:focus-visible,
+.table-control:focus-within,
+.table-control:has([aria-expanded='true']) {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.table-add-row {
+  transform: translate(-50%, -50%);
+}
+
+.table-add-column {
+  transform: translate(-50%, -50%);
+}
+
+.table-menu-trigger {
+  transform: translate(-100%, 0);
+}
+
+.table-menu {
+  position: absolute;
+  z-index: 50;
+}
+
+/* Floating chrome — positioning only; appearance lives in editor.html
+   ------------------------------------------------------------------------- */
+
+.floating-menu {
+  position: fixed;
+  z-index: 50;
+}
+
+.editor-menubar button {
+  min-width: 2rem;
+}
+
+.editor-menubar .toolbar-button-active {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.text-type-trigger,
+.list-type-trigger {
+  width: auto;
+  min-width: 4.25rem;
+  justify-content: space-between;
+  padding-inline: 0.5rem;
+}
+
+.submenu {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+}
+
+.text-submenu {
+  left: 0;
+}
+
+.list-submenu {
+  right: 0;
+}
+
+.link-popover {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 50%;
+  translate: -50%;
+}
+
+.slash-menu {
+  position: fixed;
+  z-index: 50;
+}
+
+.submenu-item,
+.slash-menu-item {
+  position: relative;
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  cursor: default;
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  padding: 0.375rem 0.5rem;
+  text-align: left;
+  outline: none;
+  user-select: none;
+}
+
+.submenu-item ng-icon,
+.slash-menu-item ng-icon {
+  color: var(--muted-foreground);
+}
+
+.submenu-item:hover,
+.submenu-item:focus-visible,
+.slash-menu-item:hover,
+.slash-menu-item.is-active {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.submenu-item:disabled,
+.submenu-item[aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+.editor-shell ng-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.table-size-cell {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  background: transparent;
+  cursor: default;
+  padding: 0;
+}
+
+.table-size-cell.is-selected {
+  border-color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 25%, transparent);
+}

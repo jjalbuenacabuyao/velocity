@@ -1,0 +1,87 @@
+@if (isPending()) {
+  <div class="grid gap-6 p-8">
+    <hlm-skeleton class="h-8 w-64" />
+    <hlm-skeleton class="h-4 w-96" />
+    <hlm-skeleton class="h-24 w-full" />
+  </div>
+} @else if (team(); as team) {
+  <div class="flex flex-1 flex-col px-8 py-6">
+    <div
+      class="mx-auto flex w-full max-w-5xl flex-col gap-7 lg:flex-row lg:items-start"
+    >
+      <main class="flex min-w-0 flex-1 flex-col gap-7">
+        <div class="flex flex-col gap-3">
+          <div class="flex items-center gap-2.5">
+            @if (canEdit()) {
+              <vel-team-name-input
+                class="min-w-0 flex-1"
+                [name]="team.name"
+                (nameChanged)="saveName($event)"
+              />
+            } @else {
+              <h1 class="min-w-0 flex-1 truncate text-2xl font-bold">
+                {{ team.name }}
+              </h1>
+            }
+          </div>
+          <vel-team-description-input
+            [description]="team.description"
+            [disabled]="!canEdit()"
+            (descriptionChanged)="saveDescription($event)"
+          />
+        </div>
+
+        <vel-active-sprints
+          [workspaceId]="workspaceId()"
+          [teamId]="teamId()"
+        />
+
+        <vel-team-projects
+          [workspaceId]="workspaceId()"
+          [teamId]="teamId()"
+        />
+      </main>
+
+      <!-- Members (view-only, grouped by role; CRUD lives on the Members page) -->
+      <aside class="w-full shrink-0 lg:w-72">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-muted-foreground">Members</h2>
+          <span class="text-xs text-muted-foreground">{{
+            members().length
+          }}</span>
+        </div>
+
+        @for (group of memberGroups(); track group.role) {
+          <div class="mb-4">
+            <h3
+              class="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground"
+            >
+              {{ group.label }}
+              <span class="text-muted-foreground/70">{{
+                group.members.length
+              }}</span>
+            </h3>
+
+            <div class="flex flex-col gap-0.5">
+              @for (member of group.members; track member.id) {
+                <div
+                  class="flex items-center gap-2.5 rounded-md px-1.5 py-2 hover:bg-muted"
+                >
+                  <vel-user-avatar
+                    size="md"
+                    [user]="member"
+                  />
+                  <span class="min-w-0 flex-1 truncate text-sm font-medium">
+                    {{ member.firstName }} {{ member.lastName }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        } @empty {
+          <p class="text-sm text-muted-foreground">No members yet.</p>
+        }
+      </aside>
+    </div>
+  </div>
+}

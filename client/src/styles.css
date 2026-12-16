@@ -1,0 +1,238 @@
+@layer ui-sdk;
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/preflight.css' layer(base);
+@import 'tailwindcss/utilities.css';
+
+/* You can add global styles to this file, and also import other style files */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import '@spartan-ng/brain/hlm-tailwind-preset.css';
+
+:root {
+  color-scheme: light;
+
+  --font-sans:
+    'Google Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+  --font-mono: 'Google Sans Mono', monospace;
+
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+:root.dark {
+  color-scheme: dark;
+
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.985 0 0);
+  --sidebar-primary-foreground: oklch(0.205 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  :root {
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+  }
+
+  .dark {
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.985 0 0);
+    --sidebar-primary-foreground: oklch(0.205 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.439 0 0);
+  }
+
+  body {
+    @apply bg-background text-foreground text-sm tracking-[0.25px];
+  }
+}
+
+/* Icon-only combobox selection widgets (priority / status / assignee /
+   sprint / tag) use a fixed size-6 trigger. The default button padding
+   (px-2.5) shrinks the content box below the icon/avatar size, so the
+   content overflows to one side and reads as off-center (most visible on
+   the 20px assignee avatar). Zero inline padding lets the fixed-size
+   icon/avatar center within the square button. */
+[data-icon-only='true'] [data-slot='combobox-trigger'] {
+  padding-inline: 0;
+}
+
+/* Issue sidebar property fields: each single-value selection widget fills the
+   remaining row width (left-aligned value, full-width click target) and
+   drops the default outline-button chrome — the `dark:bg-input/30`
+   background in particular reads as a noticeable box against the sidebar.
+   Row-level hover (hover:bg-accent/50) provides the interaction feedback.
+   `vel-tag-selection` is deliberately excluded: its chips variant renders
+   multiple colored chip triggers that must keep their own width and color. */
+vel-issue-properties
+  :is(
+    vel-status-selection,
+    vel-priority-level-selection,
+    vel-assignee-selection,
+    vel-story-points-selection,
+    vel-project-selection,
+    vel-date-selection
+  )
+  [data-slot='combobox-trigger'],
+vel-issue-properties hlm-date-picker button {
+  width: 100% !important;
+  min-width: 0;
+  background-color: transparent !important;
+}
+
+/* Renders a stored vel-editor value (`<div class="editor">…</div>`) as
+   read-only content: drop the input-box chrome only. Type size, line height and
+   block spacing are deliberately left to editor.css so a posted comment reads
+   exactly like the editor it was written in. */
+.comment-body .editor {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+}
+
+/* CDK renders the drag preview as a `[popover]` element (top layer). The UA
+   stylesheet for popovers defaults to `overflow: auto`, and CDK's reset only
+   clears background/border/padding/color/inset — not overflow. Because CDK
+   sizes the preview to the source's fractional getBoundingClientRect(), the
+   cloned content overflows by a sub-pixel and the UA rule paints scrollbars.
+   Clip the preview so the drag snapshot renders without them. */
+.cdk-drag-preview {
+  overflow: hidden;
+}
+
+/* CDK's virtual-scroll content wrapper is `position: absolute` with only
+   `top`/`left` set, so with no `@angular/material` theming imported (this
+   project only depends on bare `@angular/cdk`) it has no default width and
+   shrink-wraps to its widest child instead of filling the viewport — rows/
+   cards inside a `cdk-virtual-scroll-viewport` end up narrower than the
+   surrounding layout. Stretch it explicitly. */
+.cdk-virtual-scroll-content-wrapper {
+  width: 100%;
+  /* CDK repositions this wrapper via `transform: translateY(...)` on every
+     scroll frame. Promoting it to its own compositor layer keeps that movement
+     off the main-thread paint path, so fast scrolling stays smooth instead of
+     stuttering as rows recycle. */
+  will-change: transform;
+}
+
+/* Thin, theme-matched scrollbars across the whole app (promoted from the
+   board's local `.styled-scrollbar` so every view — lists, tables, boards,
+   sprints, dialogs, sidebars — reads consistently). Colors come from the OKLCH
+   theme tokens, so they adapt to light/dark with no separate rules. */
+* {
+  /* Firefox */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent)
+    transparent;
+}
+
+/* WebKit / Blink */
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: color-mix(in oklab, var(--muted-foreground) 32%, transparent);
+  border-radius: 9999px;
+  /* transparent border → padding effect so the thumb reads slimmer and inset */
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in oklab, var(--muted-foreground) 55%, transparent);
+}
+
+*::-webkit-scrollbar-thumb:active {
+  background-color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Global reduced-motion safety net. Neutralizes every animation/transition
+   app-wide — including the spartan overlay (dialog/popover/dropdown/sheet/
+   tooltip) animations that aren't individually gated — so a user who asks
+   their OS for no motion truly gets none. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

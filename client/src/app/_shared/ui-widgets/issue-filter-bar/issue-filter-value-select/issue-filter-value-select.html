@@ -1,0 +1,65 @@
+<div class="flex w-56 flex-col">
+  <hlm-input-group
+    class="border-input has-[[data-slot=input-group-control]:focus-visible]:border-input m-1 mt-2 mb-0 h-8 w-auto shadow-none has-[[data-slot=input-group-control]:focus-visible]:ring-0"
+  >
+    <input
+      hlmInputGroupInput
+      type="text"
+      placeholder="Search"
+      [value]="search()"
+      (input)="updateSearch($event)"
+    />
+  </hlm-input-group>
+  <div class="max-h-64 overflow-y-auto p-1">
+    @if (isPending()) {
+      <div class="flex flex-col gap-1 p-1">
+        <hlm-skeleton class="h-6 w-full" />
+        <hlm-skeleton class="h-6 w-full" />
+        <hlm-skeleton class="h-6 w-full" />
+      </div>
+    } @else {
+      @for (option of visibleOptions(); track option.id) {
+        <button
+          type="button"
+          class="hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5"
+          (click)="toggle(option.id)"
+        >
+          @if (option.icon) {
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="option.icon"
+            />
+          }
+          @if (option.colorClass) {
+            <span
+              class="size-2 rounded-full"
+              [class]="option.colorClass"
+            ></span>
+          }
+          <span class="flex-1 truncate text-left">{{ option.label }}</span>
+          @if (isSelected(option.id)) {
+            <ng-icon [svg]="checkIcon" />
+          }
+        </button>
+      } @empty {
+        <p class="text-muted-foreground px-2 py-1.5">
+          No options found.
+        </p>
+      }
+    }
+  </div>
+  @if (supportsRange()) {
+    <div class="border-t p-2">
+      <p class="text-muted-foreground mb-1 px-1 text-xs font-medium">
+        Custom range
+      </p>
+      <hlm-date-range-picker
+        class="w-full"
+        [date]="rangeDate()"
+        (dateChange)="applyRange($event)"
+      >
+        Pick a range
+      </hlm-date-range-picker>
+    </div>
+  }
+</div>

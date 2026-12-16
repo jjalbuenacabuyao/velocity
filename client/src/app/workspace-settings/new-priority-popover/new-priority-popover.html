@@ -1,0 +1,109 @@
+<hlm-popover
+  #popover
+  align="end"
+  sideOffset="4"
+  [state]="popoverState()"
+  (stateChanged)="popoverState.set($event); clearForm()"
+>
+  <button
+    hlmPopoverTrigger
+    hlmBtn
+    type="button"
+    variant="outline"
+  >
+    <ng-icon name="lucidePlus" />
+    <span>New Priority</span>
+  </button>
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="w-72 grid gap-4"
+  >
+    <h1 class="font-medium">New priority level</h1>
+    <form [formRoot]="form">
+      <div
+        hlmField
+        class="pb-4"
+      >
+        <label
+          hlmFieldLabel
+          for="priority-level-name"
+          class="sr-only"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="priority-level-name"
+          type="text"
+          placeholder="Name"
+          [formField]="form.name"
+        />
+        <hlm-field-description>e.g. High</hlm-field-description>
+        @if (form.name().invalid() && form.name().touched()) {
+          @for (error of form.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div
+        hlmField
+        class="pb-4"
+      >
+        <span
+          hlmFieldLabel
+          class="text-xs"
+          >Icon</span
+        >
+        <vel-priority-icon-select [formField]="form.icon" />
+        @if (form.icon().invalid() && form.icon().touched()) {
+          @for (error of form.icon().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div
+        hlmField
+        class="pb-4"
+      >
+        <span
+          hlmFieldLabel
+          class="text-xs"
+          >Color</span
+        >
+        <vel-color-select [formField]="form.color" />
+        @if (form.color().invalid() && form.color().touched()) {
+          @for (error of form.color().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </div>
+      <div
+        hlmField
+        orientation="horizontal"
+        class="justify-end"
+      >
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="priorityLevelMutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="
+            priorityLevelMutation.isPending() ||
+            form().invalid() ||
+            !form().dirty()
+          "
+        >
+          Create
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

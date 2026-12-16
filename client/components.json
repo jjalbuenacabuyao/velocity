@@ -1,0 +1,4 @@
+{
+  "componentsPath": "src/app/_shared/ui",
+  "importAlias": "@spartan-ng/helm"
+}

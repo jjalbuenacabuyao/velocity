@@ -1,0 +1,121 @@
+@switch (variant()) {
+  @case ('chips') {
+    <div class="flex min-w-0 flex-wrap items-center gap-1">
+      <span class="sr-only">Tags</span>
+
+      @for (tag of chipTags(); track tag.id) {
+        <vel-tag-picker
+          [align]="align()"
+          [tags]="tags() ?? []"
+          [selected]="selectedTags()"
+          [triggerClass]="chipTriggerClass(tag)"
+          (valueChange)="selectTags($event)"
+        >
+          <span
+            class="size-1.5 shrink-0 rounded-full"
+            [class]="colorClass[tag.color] ?? colorClass['gray']"
+          ></span>
+          <span class="truncate">{{ tag.name }}</span>
+        </vel-tag-picker>
+      }
+
+      @if (overflowCount() > 0) {
+        <vel-tag-picker
+          [align]="align()"
+          triggerClass="h-auto rounded-full border bg-muted border-border px-1.5 py-0.5 text-xs font-normal text-foreground"
+          [tags]="tags() ?? []"
+          [selected]="selectedTags()"
+          (valueChange)="selectTags($event)"
+        >
+          +{{ overflowCount() }}
+        </vel-tag-picker>
+      }
+
+      <vel-tag-picker
+        [align]="align()"
+        triggerClass="size-6"
+        [iconOnly]="true"
+        [tooltip]="tagsTooltip()"
+        [tags]="tags() ?? []"
+        [selected]="selectedTags()"
+        (valueChange)="selectTags($event)"
+      >
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="tagIcon"
+        />
+      </vel-tag-picker>
+    </div>
+  }
+
+  @case ('icon') {
+    <vel-tag-picker
+      [align]="align()"
+      [iconOnly]="selectedTags().length === 0"
+      [triggerClass]="iconTriggerClass()"
+      [tags]="tags() ?? []"
+      [selected]="selectedTags()"
+      (valueChange)="selectTags($event)"
+    >
+      @if (selectedTags().length === 0) {
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="tagIcon"
+        />
+      } @else {
+        <span
+          class="inline-flex min-w-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-xs text-foreground"
+          [class]="chipClass[selectedTags()[0].color] ?? chipClass['gray']"
+        >
+          <span
+            class="size-1.5 shrink-0 rounded-full"
+            [class]="colorClass[selectedTags()[0].color] ?? colorClass['gray']"
+          ></span>
+          <span class="truncate">{{ selectedTags()[0].name }}</span>
+        </span>
+        @if (selectedTags().length > 1) {
+          <span class="text-xs text-muted-foreground"
+            >+{{ selectedTags().length - 1 }}</span
+          >
+        }
+      }
+    </vel-tag-picker>
+  }
+
+  @default {
+    <vel-tag-picker
+      [align]="align()"
+      variant="outline"
+      triggerClass="h-7 w-full min-w-0 justify-between gap-2 font-normal"
+      [tags]="tags() ?? []"
+      [selected]="selectedTags()"
+      (valueChange)="selectTags($event)"
+    >
+      @if (selectedTags().length === 0) {
+        <span class="flex min-w-0 items-center gap-2">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="tagIcon"
+          />
+          <span class="truncate text-xs">Set tags</span>
+        </span>
+      } @else if (selectedTags().length === 1) {
+        <span class="flex min-w-0 items-center gap-2">
+          <span
+            class="size-2.5 shrink-0 rounded-full"
+            [class]="colorClass[selectedTags()[0].color] ?? colorClass['gray']"
+          ></span>
+          <span class="truncate text-xs">{{ selectedTags()[0].name }}</span>
+        </span>
+      } @else {
+        <span class="flex min-w-0 items-center gap-2">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="tagIcon"
+          />
+          <span class="truncate text-xs">{{ selectedTags().length }} tags</span>
+        </span>
+      }
+    </vel-tag-picker>
+  }
+}

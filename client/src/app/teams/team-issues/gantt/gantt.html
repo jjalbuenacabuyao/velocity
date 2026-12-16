@@ -1,0 +1,288 @@
+<div class="flex h-full min-h-0 flex-col">
+  <div class="flex shrink-0 items-center justify-start border-y px-4 py-2">
+    <hlm-toggle-group
+      type="single"
+      variant="outline"
+      size="sm"
+      aria-label="Gantt zoom"
+      [value]="zoom()"
+      [nullable]="false"
+      (valueChange)="selectZoom($event)"
+    >
+      <button
+        hlmToggleGroupItem
+        type="button"
+        value="day"
+      >
+        Day
+      </button>
+      <button
+        hlmToggleGroupItem
+        type="button"
+        value="week"
+      >
+        Week
+      </button>
+      <button
+        hlmToggleGroupItem
+        type="button"
+        value="month"
+      >
+        Month
+      </button>
+    </hlm-toggle-group>
+
+    @if (hasReachedAutoDrainCap()) {
+      <div class="ml-3 flex items-center gap-2 text-xs text-muted-foreground">
+        <span>Showing first 1,000 matching issues.</span>
+        <button
+          hlmBtn
+          variant="link"
+          size="sm"
+          type="button"
+          class="h-auto p-0 text-xs"
+          (click)="loadMoreGanttIssues()"
+        >
+          Load more
+        </button>
+      </div>
+    }
+  </div>
+
+  @if (isPending()) {
+    <div class="flex gap-4 p-4">
+      <hlm-skeleton class="h-48 w-60 shrink-0" />
+      <hlm-skeleton class="h-48 min-w-0 flex-1" />
+    </div>
+  } @else if (layout().rows.length === 0) {
+    <vel-empty-state
+      title="No scheduled issues"
+      description="Add a start date or due date to show an issue on the timeline."
+      [icon]="ganttIcon"
+    />
+  } @else {
+    <div
+      #ganttScroll
+      class="gantt-scroll min-h-0 flex-1 overflow-auto"
+      (scroll)="onGanttScroll($event)"
+    >
+      <div class="flex min-h-full min-w-full w-max">
+        <section
+          class="gantt-left sticky left-0 z-40 shrink-0 border-r bg-background"
+          [style.width.px]="issueColumnWidth()"
+        >
+          <header
+            class="sticky top-0 z-50 flex h-11 items-center border-b bg-background px-3 text-xs font-medium text-muted-foreground"
+          >
+            Issue
+          </header>
+          <div
+            class="relative"
+            [style.height.px]="layout().bodyHeight"
+          >
+            @for (entry of visibleDisplayRows(); track entry.row.key) {
+              @if (entry.row.kind === 'group') {
+                <div
+                  class="absolute inset-x-0 flex items-center gap-2 border-b pr-3 text-sm"
+                  [class]="
+                    entry.row.depth === 0
+                      ? 'bg-muted/70 pl-3 font-semibold'
+                      : 'bg-muted/35 pl-6 font-medium'
+                  "
+                  [style.top.px]="entry.index * rowHeight"
+                  [style.height.px]="rowHeight"
+                >
+                  <vel-gantt-group-decoration
+                    [decoration]="entry.row.decoration"
+                  />
+                  <span class="min-w-0 truncate">{{ entry.row.label }}</span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    entry.row.count
+                  }}</span>
+                </div>
+              } @else {
+                <a
+                  class="absolute inset-x-0 flex items-center gap-2 border-b pr-3 text-sm hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  [class]="
+                    entry.row.depth === 2
+                      ? 'pl-9'
+                      : entry.row.depth === 1
+                        ? 'pl-6'
+                        : 'pl-3'
+                  "
+                  [style.top.px]="entry.index * rowHeight"
+                  [style.height.px]="rowHeight"
+                  [routerLink]="[
+                    '/workspaces',
+                    entry.row.issue.workspaceId,
+                    'teams',
+                    entry.row.issue.teamId,
+                    'issues',
+                    entry.row.issue.id,
+                  ]"
+                  [title]="
+                    entry.row.issue.issueKey + ' — ' + entry.row.issue.title
+                  "
+                >
+                  <span
+                    class="size-2 shrink-0 rounded-full"
+                    [class]="issueColorClass(entry.row.issue)"
+                  ></span>
+                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                    entry.row.issue.issueKey
+                  }}</span>
+                  <span class="min-w-0 truncate">{{
+                    entry.row.issue.title
+                  }}</span>
+                </a>
+              }
+            }
+          </div>
+          <button
+            class="gantt-column-resizer absolute inset-y-0 right-0 z-50 w-2 translate-x-1/2 cursor-col-resize touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            type="button"
+            role="separator"
+            aria-label="Resize Issue column"
+            aria-orientation="vertical"
+            [attr.aria-valuemin]="minIssueColumnWidth"
+            [attr.aria-valuemax]="maxIssueColumnWidth"
+            [attr.aria-valuenow]="issueColumnWidth()"
+            (pointerdown)="startColumnResize($event)"
+            (pointermove)="resizeColumn($event)"
+            (pointerup)="finishColumnResize($event)"
+            (pointercancel)="finishColumnResize($event)"
+            (keydown)="resizeColumnWithKeyboard($event)"
+          ></button>
+        </section>
+
+        <section
+          class="relative shrink-0"
+          [style.width.px]="layout().timelineWidth"
+        >
+          <header class="sticky top-0 z-30 h-11 border-b bg-background">
+            @for (tick of layout().ticks; track tick.key) {
+              <div
+                class="absolute inset-y-0 border-l px-1.5 pt-3 text-[11px] text-muted-foreground"
+                [style.left.px]="tick.x"
+              >
+                <span class="whitespace-nowrap">{{ tick.label }}</span>
+              </div>
+            }
+          </header>
+
+          <div
+            class="gantt-body relative"
+            [style.height.px]="layout().bodyHeight"
+          >
+            @for (entry of visibleDisplayRows(); track entry.row.key) {
+              @if (entry.row.kind === 'group') {
+                <div
+                  class="pointer-events-none absolute inset-x-0 border-b"
+                  [class]="
+                    entry.row.depth === 0 ? 'bg-muted/70' : 'bg-muted/35'
+                  "
+                  [style.height.px]="rowHeight"
+                  [style.top.px]="entry.index * rowHeight"
+                ></div>
+              }
+            }
+            @for (tick of layout().ticks; track tick.key) {
+              <div
+                class="pointer-events-none absolute inset-y-0 border-l"
+                [style.left.px]="tick.x"
+              ></div>
+            }
+
+            @if (layout().todayX !== null) {
+              <div
+                class="pointer-events-none absolute inset-y-0 z-10 border-l-2 border-destructive/70"
+                title="Today"
+                [style.left.px]="layout().todayX"
+              ></div>
+            }
+
+            <svg
+              class="pointer-events-none absolute inset-0 z-10 overflow-visible"
+              aria-hidden="true"
+              [attr.width]="layout().timelineWidth"
+              [attr.height]="layout().bodyHeight"
+              [attr.viewBox]="
+                '0 0 ' + layout().timelineWidth + ' ' + layout().bodyHeight
+              "
+            >
+              <defs>
+                <marker
+                  id="gantt-arrowhead"
+                  markerWidth="7"
+                  markerHeight="7"
+                  refX="6"
+                  refY="3.5"
+                  orient="auto"
+                  markerUnits="strokeWidth"
+                >
+                  <path
+                    d="M 0 0 L 7 3.5 L 0 7 z"
+                    fill="currentColor"
+                  />
+                </marker>
+              </defs>
+              @for (arrow of layout().arrows; track arrow.key) {
+                <path
+                  class="text-muted-foreground"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  marker-end="url(#gantt-arrowhead)"
+                  [attr.d]="arrow.path"
+                />
+                <text
+                  class="dependency-label"
+                  text-anchor="middle"
+                  [attr.x]="arrow.labelX"
+                  [attr.y]="arrow.labelY"
+                >
+                  {{ arrow.label }}
+                </text>
+              }
+            </svg>
+
+            @for (row of visibleBars(); track row.key) {
+              <a
+                class="absolute z-20 h-6 overflow-hidden rounded-sm border shadow-sm outline-none ring-offset-background transition-opacity hover:opacity-85 focus-visible:ring-2 focus-visible:ring-ring"
+                [class]="row.remainingColorClass"
+                [style.left.px]="row.x"
+                [style.top.px]="row.y + 6"
+                [style.width.px]="row.width"
+                [routerLink]="row.route"
+                [title]="
+                  row.issue.issueKey +
+                  ' — ' +
+                  row.issue.title +
+                  ' (' +
+                  row.progress +
+                  '%)'
+                "
+              >
+                <span
+                  class="absolute inset-y-0 left-0"
+                  [class]="row.progressColorClass"
+                  [style.width.%]="row.progress"
+                ></span>
+                <span
+                  class="absolute inset-0 z-10 flex min-w-0 items-center px-1.5"
+                >
+                  <span
+                    class="truncate rounded-sm px-1 text-[10px] font-semibold leading-4 text-foreground"
+                  >
+                    {{ row.issue.issueKey }}
+                  </span>
+                </span>
+                <span class="sr-only">Open issue {{ row.issue.issueKey }}</span>
+              </a>
+            }
+          </div>
+        </section>
+      </div>
+    </div>
+  }
+</div>

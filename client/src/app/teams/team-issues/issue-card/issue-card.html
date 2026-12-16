@@ -1,0 +1,59 @@
+<article
+  class="box-border grid gap-2 rounded-md border bg-background p-3 shadow-xs"
+>
+  <div class="flex items-center justify-between gap-2">
+    <a
+      class="w-fit text-xs font-medium text-muted-foreground hover:text-foreground"
+      [routerLink]="issueRoute()"
+    >
+      {{ issue().issueKey }}
+    </a>
+    <vel-assignee-selection
+      [iconOnly]="true"
+      [assigneeId]="issue().assigneeId"
+      (memberIdChanged)="
+        update({
+          key: 'assigneeId',
+          value: $event,
+        })
+      "
+    />
+  </div>
+
+  <div class="flex min-w-0 items-start gap-1.5">
+    <vel-status-selection
+      align="start"
+      [iconOnly]="true"
+      [statusId]="issue().statusId"
+      (valueChange)="
+        update({
+          key: 'statusId',
+          value: $event,
+        })
+      "
+    />
+    <h4 class="min-w-0 flex-1 text-sm font-medium leading-5">
+      <a
+        class="line-clamp-3"
+        [routerLink]="issueRoute()"
+      >
+        {{ issue().title }}
+      </a>
+    </h4>
+  </div>
+
+  <div class="h-6 overflow-hidden">
+    <vel-tag-selection
+      variant="chips"
+      align="start"
+      [maxChips]="3"
+      [tagIds]="issue().tagIds"
+      (tagIdsChanged)="
+        update({
+          key: 'tagIds',
+          value: $event,
+        })
+      "
+    />
+  </div>
+</article>

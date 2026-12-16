@@ -1,0 +1,16 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="team-name"
+    class="sr-only"
+    >Team name</label
+  >
+  <input
+    hlmInput
+    type="text"
+    id="team-name"
+    class="border-none bg-transparent! p-0 text-2xl! font-bold shadow-none focus-visible:border-ring focus-visible:ring-0"
+    [formField]="form.name"
+    (blur)="editName()"
+  />
+</hlm-field>

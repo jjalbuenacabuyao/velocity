@@ -1,0 +1,163 @@
+<div
+  class="grid gap-2 rounded-md transition-colors"
+  [class.ring-2]="dragging()"
+  [class.ring-ring]="dragging()"
+  [class.ring-offset-2]="dragging()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+  @if (items().length > 0) {
+    @if (compact()) {
+      <ul class="flex flex-wrap gap-2">
+        @for (item of items(); track item.key) {
+          <li
+            class="relative flex max-w-full items-center gap-1.5 overflow-hidden rounded-md bg-muted py-1 pl-2 pr-1"
+          >
+            <ng-icon
+              class="shrink-0 text-muted-foreground"
+              size="12"
+              [name]="isImage(item.mimeType) ? 'lucideImage' : 'lucideFile'"
+            />
+            <span class="truncate text-xs text-foreground">
+              {{ item.fileName }}
+            </span>
+
+            @if (item.state === 'uploading') {
+              <span class="shrink-0 text-xs text-muted-foreground">
+                {{ item.progress }}%
+              </span>
+            } @else if (item.state === 'error') {
+              <button
+                hlmBtn
+                type="button"
+                variant="link"
+                size="sm"
+                class="h-auto shrink-0 p-0 text-xs text-destructive"
+                (click)="retry(item.key)"
+              >
+                Retry
+              </button>
+            } @else {
+              <span class="shrink-0 text-xs text-muted-foreground">
+                {{ formatBytes(item.size) }}
+              </span>
+            }
+
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              class="size-5 shrink-0 text-muted-foreground"
+              [disabled]="disabled()"
+              (click)="remove(item.key)"
+            >
+              <ng-icon
+                size="12"
+                name="lucideX"
+              />
+              <span class="sr-only">Remove {{ item.fileName }}</span>
+            </button>
+
+            @if (item.state === 'uploading') {
+              <div
+                class="absolute inset-x-0 bottom-0 h-0.5 rounded-none"
+                hlmProgress
+                [value]="item.progress"
+              >
+                <div hlmProgressIndicator></div>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <ul class="grid gap-1.5">
+        @for (item of items(); track item.key) {
+          <li
+            class="flex items-center gap-2 rounded-md border border-border bg-card px-2 py-1.5"
+          >
+            <ng-icon
+              class="shrink-0 text-muted-foreground"
+              size="16"
+              [name]="isImage(item.mimeType) ? 'lucideImage' : 'lucideFile'"
+            />
+
+            <div class="grid min-w-0 flex-1 gap-1">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="truncate text-foreground">{{ item.fileName }}</span>
+                <span class="shrink-0 text-muted-foreground">
+                  {{ formatBytes(item.size) }}
+                </span>
+                @if (item.state === 'error') {
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="link"
+                    size="sm"
+                    class="h-auto shrink-0 p-0 text-xs text-destructive"
+                    (click)="retry(item.key)"
+                  >
+                    Upload failed — retry
+                  </button>
+                }
+              </div>
+
+              @if (item.state === 'uploading') {
+                <div
+                  class="w-full"
+                  hlmProgress
+                  [value]="item.progress"
+                >
+                  <div hlmProgressIndicator></div>
+                </div>
+              }
+            </div>
+
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              class="shrink-0 text-muted-foreground"
+              [disabled]="disabled()"
+              (click)="remove(item.key)"
+            >
+              <ng-icon name="lucideX" />
+              <span class="sr-only">Remove {{ item.fileName }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+
+  <input
+    #fileInput
+    class="hidden"
+    type="file"
+    multiple
+    (change)="onFilesSelected($event)"
+  />
+
+  @if (!hideTrigger()) {
+    <div class="flex items-center gap-2">
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="sm"
+        class="text-muted-foreground"
+        [disabled]="disabled()"
+        (click)="openFilePicker()"
+      >
+        <ng-icon name="lucidePaperclip" />
+        Attach files
+      </button>
+      @if (dragging()) {
+        <span class="text-xs text-muted-foreground">Drop to attach</span>
+      }
+    </div>
+  }
+</div>

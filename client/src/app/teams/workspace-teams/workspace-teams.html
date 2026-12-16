@@ -1,0 +1,139 @@
+<div class="p-4 grid gap-4">
+  <div class="flex items-center justify-between gap-3">
+    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+      <hlm-input-group-addon>
+        <ng-icon
+          hlm
+          size="sm"
+          name="lucideSearch"
+        />
+      </hlm-input-group-addon>
+      <input
+        hlmInputGroupInput
+        type="text"
+        placeholder="Search teams"
+        [value]="search()"
+        (input)="updateSearch($any($event.target).value)"
+      />
+    </hlm-input-group>
+    <div>
+      @if (isAdmin()) {
+        <button
+          hlmBtn
+          type="button"
+          (click)="newTeamDialog.open()"
+        >
+          <ng-icon
+            size="sm"
+            name="ludicePlus"
+          />
+          New team
+        </button>
+      }
+    </div>
+  </div>
+
+  <div hlmTableContainer>
+    <table
+      hlmTable
+      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1"
+    >
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th hlmTableHead>Team</th>
+          <th
+            hlmTableHead
+            class="w-32"
+          >
+            Code
+          </th>
+          <th hlmTableHead>Description</th>
+          @if (isAdmin()) {
+            <th
+              hlmTableHead
+              class="w-16 text-right"
+            >
+              <span class="sr-only">Actions</span>
+            </th>
+          }
+        </tr>
+      </thead>
+
+      <tbody hlmTableBody>
+        @if (isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-14"
+            >
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-40" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-16" />
+              </td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-56" />
+              </td>
+              @if (isAdmin()) {
+                <td hlmTableCell>
+                  <hlm-skeleton class="ml-auto h-4 w-8" />
+                </td>
+              }
+            </tr>
+          }
+        } @else {
+          @for (team of filteredTeams(); track team.id) {
+            <tr
+              hlmTableRow
+              class="group h-14 cursor-pointer"
+              [routerLink]="[team.id]"
+            >
+              <td
+                hlmTableCell
+                class="font-medium"
+              >
+                <span class="block truncate">{{ team.name }}</span>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+              >
+                <span class="block truncate">{{ team.teamCode }}</span>
+              </td>
+              <td hlmTableCell>
+                <span class="text-muted-foreground block truncate text-sm">
+                  {{ team.description | plainText }}
+                </span>
+              </td>
+              @if (isAdmin()) {
+                <td
+                  hlmTableCell
+                  class="text-right"
+                  (click)="$event.stopPropagation()"
+                >
+                  <vel-delete-team-alert-dialog
+                    [teamId]="team.id"
+                    [teamName]="team.name"
+                  />
+                </td>
+              }
+            </tr>
+          } @empty {
+            <tr hlmTableRow>
+              <td [attr.colspan]="isAdmin() ? 4 : 3">
+                <vel-empty-state
+                  title="No teams found"
+                  [description]="emptyDescription()"
+                  [icon]="teamsIcon"
+                />
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<vel-new-team-dialog #newTeamDialog />

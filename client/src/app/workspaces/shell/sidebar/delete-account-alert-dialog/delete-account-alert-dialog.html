@@ -1,0 +1,48 @@
+<hlm-alert-dialog>
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Delete account?</h2>
+      <p hlmAlertDialogDescription>
+        This permanently deletes your account and all workspaces, teams, and
+        issues you own. This can&rsquo;t be undone.
+      </p>
+    </hlm-alert-dialog-header>
+
+    <hlm-field>
+      <label
+        hlmFieldLabel
+        for="delete-account-confirm"
+      >
+        Type <span class="font-medium">{{ confirmationWord }}</span> to confirm
+      </label>
+      <input
+        hlmInput
+        id="delete-account-confirm"
+        type="text"
+        autocomplete="off"
+        [value]="confirmation()"
+        (input)="confirmation.set($any($event.target).value)"
+      />
+    </hlm-field>
+
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        hlmAlertDialogAction
+        type="button"
+        variant="destructive"
+        [disabled]="!canDelete() || deleteMutation.isPending()"
+        (click)="delete(ctx)"
+      >
+        Delete account
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

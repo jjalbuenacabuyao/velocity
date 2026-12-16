@@ -1,0 +1,20 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    for="title"
+    class="sr-only"
+    >Issue title</label
+  >
+  <textarea
+    #titleInput
+    hlmInput
+    id="title"
+    rows="1"
+    class="resize-none overflow-hidden border-none shadow-none font-semibold text-2xl! focus-visible:border-ring focus-visible:ring-0 p-0 bg-transparent!"
+    [formField]="form.title"
+    (blur)="editTitle()"
+    (keydown.enter)="commit($event, titleInput)"
+    (keydown.escape)="commit($event, titleInput)"
+    (paste)="sanitizePaste($event, titleInput)"
+  ></textarea>
+</hlm-field>

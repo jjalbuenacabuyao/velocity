@@ -1,0 +1,142 @@
+import { DestroyRef, effect, inject, Service } from '@angular/core';
+import { QueryClient } from '@tanstack/angular-query-experimental';
+import { params } from '@signality/core';
+import { IssueQuery } from '@core/queries';
+import { Issue } from '@_shared/types';
+import { IssueRemoved, RealtimeSocket } from './realtime-socket';
+
+@Service()
+export class IssueRealtime {
+  private queryClient = inject(QueryClient);
+  private issueQuery = inject(IssueQuery);
+  private socket = inject(RealtimeSocket);
+
+  private refs = 0;
+  private missed = false;
+
+  private readonly listening = this.listen();
+
+  subscribe(workspaceId: string): () => void {
+    this.refs += 1;
+    const release = this.socket.acquire(workspaceId);
+
+    if (this.refs === 1 && this.missed) {
+      this.missed = false;
+      this.invalidate();
+    }
+
+    let unsubscribed = false;
+    return () => {
+      if (unsubscribed) return;
+      unsubscribed = true;
+
+      release();
+      this.refs = Math.max(0, this.refs - 1);
+    };
+  }
+
+  resync() {
+    if (!this.claim()) return;
+
+    this.invalidate();
+  }
+
+  private listen() {
+    this.socket.subscribe((event) => {
+      switch (event.type) {
+        case 'issue:created':
+        case 'issue:updated':
+          if (this.claim()) this.upsert(event.data);
+          break;
+        case 'issue:deleted':
+          if (this.claim()) this.remove(event.data);
+          break;
+      }
+    });
+
+    this.socket.onOpen(() => this.resync());
+  }
+
+  private claim(): boolean {
+    if (this.refs > 0) return true;
+
+    this.missed = true;
+    return false;
+  }
+
+  private invalidate() {
+    this.queryClient.invalidateQueries({ queryKey: ['issue'] });
+  }
+
+  private upsert(issue: Issue) {
+    const teamKey = this.issueQuery.keys.teamIssues(issue.teamId);
+
+    this.queryClient.setQueryData<Issue[]>(teamKey, (old) => {
+      if (!old) return old;
+      if (old.some((i) => i.id === issue.id)) {
+        return old.map((i) => (i.id === issue.id ? issue : i));
+      }
+
+      if (issue.parentIssueId !== null) return old;
+
+      return [...old, issue];
+    });
+
+    this.queryClient.setQueryData<Issue>(
+      this.issueQuery.keys.issue(issue.id),
+      (old) => (old ? issue : old),
+    );
+
+    this.invalidatePaginatedTeamQueries(issue.teamId);
+    this.invalidatePaginatedMyQueries(issue.workspaceId);
+  }
+
+  private remove(issue: IssueRemoved) {
+    const teamKey = this.issueQuery.keys.teamIssues(issue.teamId);
+
+    this.queryClient.setQueryData<Issue[]>(teamKey, (old) =>
+      old ? old.filter((i) => i.id !== issue.id) : old,
+    );
+
+    this.invalidatePaginatedTeamQueries(issue.teamId);
+    this.invalidatePaginatedMyQueries(issue.workspaceId);
+  }
+
+  private invalidatePaginatedTeamQueries(teamId: string) {
+    this.queryClient.invalidateQueries({
+      predicate: (query) =>
+        query.queryKey[0] === 'issue' &&
+        query.queryKey[1] === 'team' &&
+        query.queryKey[2] === teamId &&
+        (query.queryKey[3] === 'list' || query.queryKey[3] === 'summary'),
+    });
+  }
+
+  private invalidatePaginatedMyQueries(workspaceId: string) {
+    this.queryClient.invalidateQueries({
+      predicate: (query) =>
+        query.queryKey[0] === 'issue' &&
+        query.queryKey[1] === 'me' &&
+        query.queryKey[2] === workspaceId &&
+        (query.queryKey[3] === 'list' || query.queryKey[3] === 'summary'),
+    });
+  }
+
+}
+
+export function injectIssueRealtime(): void {
+  const issueRealtime = inject(IssueRealtime);
+  const routeParams = params<{ workspaceId: string }>();
+  const destroyRef = inject(DestroyRef);
+  let unsubscribe: (() => void) | null = null;
+
+  effect(() => {
+    const workspaceId = routeParams().workspaceId;
+    if (!workspaceId) return;
+
+    unsubscribe?.();
+    unsubscribe = issueRealtime.subscribe(workspaceId);
+  });
+
+  destroyRef.onDestroy(() => unsubscribe?.());
+}
