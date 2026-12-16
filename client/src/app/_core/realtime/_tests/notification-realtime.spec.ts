@@ -6,7 +6,6 @@ import { NotificationQuery } from '@core/queries/notification-query';
 import { NotificationsResponse } from '@_shared/types';
 import { makeNotification } from '@testing/fixtures';
 import { flushAsync } from '@testing/query';
-import { stubSession } from '@testing/supabase';
 import { installFakeWebSocket, lastSocket } from '@testing/websocket';
 
 describe('NotificationRealtime', () => {
@@ -16,7 +15,6 @@ describe('NotificationRealtime', () => {
 
   beforeEach(() => {
     installFakeWebSocket();
-    stubSession();
     realtime = TestBed.inject(NotificationRealtime);
     client = TestBed.inject(QueryClient);
     key = TestBed.inject(NotificationQuery).keys.list('w1');

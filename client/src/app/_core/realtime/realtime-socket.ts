@@ -1,6 +1,4 @@
 import { Service } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { supabase } from '@core/auth';
 import { Issue, Notification, Sprint } from '@_shared/types';
 
 // The wire contract. There is no subscribe protocol (see
@@ -96,29 +94,12 @@ export class RealtimeSocket {
     this.connectedWorkspaceId = workspaceId;
     this.closedByClient = false;
 
-    void this.openSocket(workspaceId);
+    this.openSocket(workspaceId);
   }
 
-  private async openSocket(workspaceId: string) {
-    const { data } = await supabase.auth.getSession();
-    const token = data.session?.access_token;
-    if (!token) return;
-
-    if (this.closedByClient || this.connectedWorkspaceId !== workspaceId)
-      return;
-
-    const base = environment.apiBaseUrl;
-    const { host, secure } = base
-      ? {
-          host: new URL(base).host,
-          secure: new URL(base).protocol === 'https:',
-        }
-      : {
-          host: location.host,
-          secure: location.protocol === 'https:',
-        };
-    const scheme = secure ? 'wss' : 'ws';
-    const url = `${scheme}://${host}/api/workspaces/${workspaceId}/ws?token=${encodeURIComponent(token)}`;
+  private openSocket(workspaceId: string) {
+    const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
+    const url = `${scheme}://${location.host}/api/workspaces/${workspaceId}/ws`;
     const socket = new WebSocket(url);
     this.socket = socket;
 
@@ -152,7 +133,7 @@ export class RealtimeSocket {
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       if (this.connectedWorkspaceId === workspaceId) {
-        void this.openSocket(workspaceId);
+        this.openSocket(workspaceId);
       }
     }, delay);
   }

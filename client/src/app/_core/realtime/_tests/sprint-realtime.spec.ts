@@ -6,7 +6,6 @@ import { SprintQuery } from '@core/queries/sprint-query';
 import { Sprint } from '@_shared/types';
 import { makeSprint } from '@testing/fixtures';
 import { flushAsync } from '@testing/query';
-import { stubSession } from '@testing/supabase';
 import { installFakeWebSocket, lastSocket } from '@testing/websocket';
 
 describe('SprintRealtime', () => {
@@ -16,7 +15,6 @@ describe('SprintRealtime', () => {
 
   beforeEach(() => {
     installFakeWebSocket();
-    stubSession();
     realtime = TestBed.inject(SprintRealtime);
     client = TestBed.inject(QueryClient);
     query = TestBed.inject(SprintQuery);

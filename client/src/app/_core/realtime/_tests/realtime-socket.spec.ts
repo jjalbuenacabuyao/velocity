@@ -1,95 +1,30 @@
 import { TestBed } from '@angular/core/testing';
-import { supabase } from '@core/auth';
 import { RealtimeEvent, RealtimeSocket } from '@core/realtime/realtime-socket';
 import { makeIssue } from '@testing/fixtures';
 import { flushAsync } from '@testing/query';
-import { stubNoSession, stubSession } from '@testing/supabase';
 import {
   FakeWebSocket,
   installFakeWebSocket,
   lastSocket,
 } from '@testing/websocket';
-import { environment } from '../../../../environments/environment';
 
 describe('RealtimeSocket', () => {
   let socket: RealtimeSocket;
-  const originalBaseUrl = environment.apiBaseUrl;
-
-  const setApiBaseUrl = (value: string) =>
-    ((environment as { apiBaseUrl: string }).apiBaseUrl = value);
-
   beforeEach(() => {
     installFakeWebSocket();
-    stubSession('token-1');
     socket = TestBed.inject(RealtimeSocket);
   });
 
-  afterEach(() => {
-    setApiBaseUrl(originalBaseUrl);
-  });
-
   describe('connecting', () => {
-    it('opens one socket carrying the workspace and the access token', async () => {
+    it('opens one socket for the workspace on the page origin', async () => {
       socket.acquire('w1');
       await flushAsync();
 
       expect(FakeWebSocket.instances).toHaveLength(1);
-      expect(lastSocket().url).toContain('/api/workspaces/w1/ws');
-      expect(lastSocket().url).toContain('token=token-1');
+      expect(lastSocket().url).toBe(
+        `ws://${location.host}/api/workspaces/w1/ws`,
+      );
       expect(socket.workspaceId).toBe('w1');
-    });
-
-    it('percent-encodes the token', async () => {
-      stubSession('a b+c/d');
-      socket.acquire('w1');
-      await flushAsync();
-
-      expect(lastSocket().url).toContain(
-        `token=${encodeURIComponent('a b+c/d')}`,
-      );
-    });
-
-    it('derives the socket host from the configured API base', async () => {
-      setApiBaseUrl('https://api.test');
-      socket.acquire('w1');
-      await flushAsync();
-
-      expect(lastSocket().url.startsWith('wss://api.test/')).toBe(true);
-    });
-
-    it('falls back to the page origin when no API base is configured', async () => {
-      // This is the dev-server case, where /api/** is proxied.
-      setApiBaseUrl('');
-      socket.acquire('w1');
-      await flushAsync();
-
-      expect(lastSocket().url.startsWith('ws://localhost')).toBe(true);
-    });
-
-    it('never opens a socket without a session', async () => {
-      stubNoSession();
-
-      socket.acquire('w1');
-      await flushAsync();
-
-      expect(FakeWebSocket.instances).toHaveLength(0);
-    });
-
-    it('abandons the connection if the workspace changed while awaiting the token', async () => {
-      // Between requesting the token and receiving it the user may have
-      // navigated away; opening then would connect to the wrong workspace.
-      let resolveSession!: (value: unknown) => void;
-      vi.spyOn(supabase.auth, 'getSession').mockReturnValue(
-        new Promise((r) => (resolveSession = r)) as never,
-      );
-
-      const release = socket.acquire('w1');
-      release();
-
-      resolveSession({ data: { session: { access_token: 't' } } });
-      await flushAsync();
-
-      expect(FakeWebSocket.instances).toHaveLength(0);
     });
   });
 

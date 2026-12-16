@@ -5,14 +5,19 @@ import {
 } from '@angular/router';
 import { TestBed } from '@angular/core/testing';
 import { authGuard } from '@core/guards/auth-guard';
-import { stubNoSession, stubSession } from '@testing/supabase';
+import { Session } from '@core/auth';
 
 describe('authGuard', () => {
   const router = { navigate: vi.fn().mockResolvedValue(true) };
 
+  const session = { isSignedIn: vi.fn() };
+
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: Router, useValue: router }],
+      providers: [
+        { provide: Router, useValue: router },
+        { provide: Session, useValue: session },
+      ],
     });
   });
 
@@ -22,14 +27,14 @@ describe('authGuard', () => {
     );
 
   it('lets an authenticated user through', async () => {
-    stubSession();
+    session.isSignedIn.mockResolvedValue(true);
 
     await expect(run()).resolves.toBe(true);
     expect(router.navigate).not.toHaveBeenCalled();
   });
 
   it('sends an anonymous visitor to the login page', async () => {
-    stubNoSession();
+    session.isSignedIn.mockResolvedValue(false);
 
     await expect(run()).resolves.toBe(false);
     expect(router.navigate).toHaveBeenCalledWith(['/login']);
@@ -38,7 +43,7 @@ describe('authGuard', () => {
   it('waits for the redirect before reporting the decision', async () => {
     // Returning false before the navigation settles would let the guarded
     // component start rendering behind the login page.
-    stubNoSession();
+    session.isSignedIn.mockResolvedValue(false);
     let resolveNavigation!: (value: boolean) => void;
     router.navigate.mockReturnValue(
       new Promise<boolean>((r) => (resolveNavigation = r)),

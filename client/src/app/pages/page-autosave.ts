@@ -1,7 +1,14 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, inject, Service, signal } from '@angular/core';
+import {
+  DestroyRef,
+  effect,
+  inject,
+  Service,
+  signal,
+  untracked,
+} from '@angular/core';
 import { QueryClient } from '@tanstack/angular-query-experimental';
-import { supabase } from '@core/auth';
+import { Session } from '@core/auth';
 import { PageMutation } from '@core/mutations';
 import { PageQuery } from '@core/queries';
 import { Page, UpdatePageRequest } from '@_shared/types';
@@ -51,9 +58,22 @@ export class PageAutosave {
   private readonly queryClient = inject(QueryClient);
   private readonly pageQuery = inject(PageQuery);
   private readonly pageMutation = inject(PageMutation);
+  private readonly session = inject(Session);
 
   private readonly drafts = signal<ReadonlyMap<string, PageDraft>>(new Map());
   private readonly timers = new Map<string, SaveTimers>();
+
+  // Signing in as someone else must never send the last person's text.
+  private previousUserId: string | null = null;
+  private readonly discardOnAccountSwitch = effect(() => {
+    const userId = this.session.userId();
+    if (!userId) return;
+
+    if (this.previousUserId && this.previousUserId !== userId) {
+      untracked(() => this.discardAll());
+    }
+    this.previousUserId = userId;
+  });
 
   constructor() {
     const saveIfHidden = () => {
@@ -71,19 +91,10 @@ export class PageAutosave {
     window.addEventListener('online', saveAll);
     window.addEventListener('beforeunload', warnIfUnsaved);
 
-    // Signing in as someone else must never send the last person's text.
-    let userId: string | undefined;
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) return;
-      if (userId && userId !== session.user.id) this.discardAll();
-      userId = session.user.id;
-    });
-
     inject(DestroyRef).onDestroy(() => {
       document.removeEventListener('visibilitychange', saveIfHidden);
       window.removeEventListener('online', saveAll);
       window.removeEventListener('beforeunload', warnIfUnsaved);
-      data.subscription.unsubscribe();
       this.timers.forEach((_, pageId) => this.clearTimers(pageId));
     });
   }

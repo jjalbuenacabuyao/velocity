@@ -4,7 +4,6 @@ import { IssueFeedRealtime } from '@core/realtime/issue-feed-realtime';
 import { ActivityQuery } from '@core/queries/activity-query';
 import { CommentQuery } from '@core/queries/comment-query';
 import { flushAsync } from '@testing/query';
-import { stubSession } from '@testing/supabase';
 import { installFakeWebSocket, lastSocket } from '@testing/websocket';
 
 describe('IssueFeedRealtime', () => {
@@ -15,7 +14,6 @@ describe('IssueFeedRealtime', () => {
 
   beforeEach(() => {
     installFakeWebSocket();
-    stubSession();
     realtime = TestBed.inject(IssueFeedRealtime);
     client = TestBed.inject(QueryClient);
     activityKey = TestBed.inject(ActivityQuery).keys.issueActivities('i1');

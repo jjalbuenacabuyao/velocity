@@ -18,7 +18,7 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { toast } from '@spartan-ng/brain/sonner';
-import { AuthProvisioning, supabase } from '@core/auth';
+import { authErrorMessage, Session } from '@core/auth';
 
 @Component({
   selector: 'vel-login',
@@ -36,7 +36,7 @@ import { AuthProvisioning, supabase } from '@core/auth';
 })
 export class Login {
   private router = inject(Router);
-  private readonly authProvisioning = inject(AuthProvisioning);
+  private readonly session = inject(Session);
 
   readonly loginModel = signal({
     email: '',
@@ -74,19 +74,16 @@ export class Login {
 
     this.isSubmitting.set(true);
 
-    const { error } = await supabase.auth.signInWithPassword({
-      email: this.loginModel().email,
-      password: this.loginModel().password,
-    });
-
-    if (error) {
+    try {
+      await this.session.login(this.loginModel());
+    } catch (error) {
       this.isSubmitting.set(false);
 
-      toast.error('Email or password was incorrect');
+      toast.error(
+        authErrorMessage(error, 'Could not sign you in. Please try again.'),
+      );
       return;
     }
-
-    await this.authProvisioning.ensureCurrentUserProvisioned();
 
     this.router.navigate(['/workspaces']);
   }

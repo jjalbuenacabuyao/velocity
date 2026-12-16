@@ -12,10 +12,9 @@
 /.zed
 /app
 /app.exe
-/bootstrap/ssr
 /node_modules
-/public/build
-/public/hot
+# Angular build output
+/public/
 /storage/framework/air
 /storage/framework/air-queue
 Thumbs.db

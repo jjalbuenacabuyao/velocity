@@ -1,34 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Velocity
 
-## About Laravel
+A project management app: a [Laravel Go](https://laravel.com/go) server with an
+Angular client, in one repository.
 
-Laravel for Go is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+The app is being moved over from a Gin server and Supabase. So far **sign-up,
+sign-in and sign-out** work. Workspaces, teams, issues, sprints, pages, file
+uploads and realtime updates are still to be ported; their Angular screens are in
+`client/`, but the server has no endpoints for them yet.
 
-- [Simple, fast routing engine](https://laravel.com/go/docs/routing).
-- Expressive [request validation](https://laravel.com/go/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/go/docs/session) and [cache](https://laravel.com/go/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/go/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/go/docs/migrations).
-- [Robust background job processing](https://laravel.com/go/docs/queues).
-- [Concurrent task management](https://laravel.com/go/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/go/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/go/docs/broadcasting).
-- Modern full-stack frontend integration with [Inertia](https://laravel.com/go/docs/inertia).
+## Layout
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Path | What it holds |
+| --- | --- |
+| `bootstrap/`, `routes/`, `handlers/`, `models/`, `database/` | The Laravel Go server |
+| `client/` | The Angular app |
+| `public/` | The built Angular app (generated, not committed) |
 
-## Learning Laravel
+## Setup
 
-Laravel for Go has extensive and thorough [documentation](https://laravel.com/go/docs), making it a breeze to get started with the framework. If you're new to Laravel for Go, start with the [installation guide](https://laravel.com/go/docs/installation).
+You need Go 1.27 or later, Node.js 24, pnpm, PostgreSQL and the
+[`laravel` CLI](https://laravel.com/go/docs/installation).
 
-## Code of Conduct
+```sh
+cp .env.example .env          # then set DATABASE_URL
+createdb velocity_laravel
+laravel key:generate
+npm install
+(cd client && pnpm install)
+laravel migrate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Development
 
-## Security Vulnerabilities
+```sh
+laravel dev
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Open <http://localhost:4200>. This runs the server on port 8000, a queue worker,
+and `ng serve`, which proxies `/api` to the server.
 
-## License
+## Production
 
-Laravel for Go is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+One binary serves both the API and the client, from the same origin:
+
+```sh
+npm run build                 # builds the Angular app into public/
+go build -o app .
+./app migrate
+./app
+```
+
+Run it from the directory that holds `public/` and `storage/`.
+
+## Sign-in
+
+The server keeps the session in an HTTP-only cookie and a "remember me" cookie
+keeps people signed in. Requests that change data are protected against
+cross-site forgery, which Angular's `HttpClient` handles without extra code.
+The client has to be on the same origin as the server for this to work.

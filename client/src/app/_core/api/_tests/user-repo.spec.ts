@@ -1,6 +1,5 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { UserRepo } from '@core/api/user-repo';
-import { makeUser } from '@testing/fixtures';
 import { expectCall, injectRepo } from '@testing/http';
 
 describe('UserRepo', () => {
@@ -9,24 +8,6 @@ describe('UserRepo', () => {
 
   beforeEach(() => ({ repo, http } = injectRepo(UserRepo)));
   afterEach(() => http.verify());
-
-  it('provisions the signed-in user against /api/signup', async () => {
-    const req = {
-      firstName: 'Ada',
-      lastName: 'Lovelace',
-      email: 'ada@example.com',
-    };
-    const user = makeUser(req);
-
-    await expect(
-      expectCall(
-        http,
-        repo.signUp(req),
-        { method: 'POST', url: '/api/signup', body: req },
-        user,
-      ),
-    ).resolves.toEqual(user);
-  });
 
   it('lists the members of a workspace', async () => {
     await expectCall(http, repo.getWorkspaceMembers('w1'), {

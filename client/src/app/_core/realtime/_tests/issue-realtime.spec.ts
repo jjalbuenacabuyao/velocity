@@ -5,7 +5,6 @@ import { IssueQuery } from '@core/queries/issue-query';
 import { Issue } from '@_shared/types';
 import { makeIssue } from '@testing/fixtures';
 import { flushAsync } from '@testing/query';
-import { stubSession } from '@testing/supabase';
 import { installFakeWebSocket, lastSocket } from '@testing/websocket';
 
 describe('IssueRealtime', () => {
@@ -15,7 +14,6 @@ describe('IssueRealtime', () => {
 
   beforeEach(() => {
     installFakeWebSocket();
-    stubSession();
     realtime = TestBed.inject(IssueRealtime);
     client = TestBed.inject(QueryClient);
     query = TestBed.inject(IssueQuery);

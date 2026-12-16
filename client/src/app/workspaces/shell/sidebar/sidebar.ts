@@ -30,7 +30,7 @@ import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
 import { CurrentUserQuery, UserQuery } from '@core/queries';
-import { injectQuery, QueryClient } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query-experimental';
 import {
   NavigationEnd,
   Router,
@@ -48,7 +48,7 @@ import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { findRouteParam } from '@_shared/utils';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
 import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
-import { supabase } from '@core/auth';
+import { Session } from '@core/auth';
 import { filter, map, startWith } from 'rxjs';
 
 const MAX_RECENT_WORKSPACES = 3;
@@ -88,7 +88,7 @@ export class Sidebar {
   private currentUserQuery = inject(CurrentUserQuery);
   private userQuery = inject(UserQuery);
   private router = inject(Router);
-  private queryClient = inject(QueryClient);
+  private session = inject(Session);
 
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
@@ -320,10 +320,7 @@ export class Sidebar {
   ];
 
   async logout() {
-    await supabase.auth.signOut();
-    // Drop every cached query so the next account that signs in cannot inherit
-    // this user's cached identity/workspaces.
-    this.queryClient.clear();
+    await this.session.logout();
     await this.router.navigate(['/login']);
   }
 }

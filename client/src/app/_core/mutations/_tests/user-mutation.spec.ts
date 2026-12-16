@@ -1,7 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { QueryClient } from '@tanstack/angular-query-experimental';
 import { CurrentUserRepo } from '@core/api/current-user-repo';
-import { UserRepo } from '@core/api/user-repo';
 import { UserMutation } from '@core/mutations/user-mutation';
 import { CurrentUserQuery } from '@core/queries/current-user-query';
 import { User } from '@_shared/types';
@@ -9,7 +8,6 @@ import { makeUser } from '@testing/fixtures';
 import { flushAsync, runMutation } from '@testing/query';
 
 describe('UserMutation', () => {
-  const userRepo = { signUp: vi.fn() };
   const currentUserRepo = { deleteMe: vi.fn(), updateMe: vi.fn() };
 
   let mutation: UserMutation;
@@ -19,10 +17,7 @@ describe('UserMutation', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        { provide: UserRepo, useValue: userRepo },
-        { provide: CurrentUserRepo, useValue: currentUserRepo },
-      ],
+      providers: [{ provide: CurrentUserRepo, useValue: currentUserRepo }],
     });
     mutation = TestBed.inject(UserMutation);
     client = TestBed.inject(QueryClient);
@@ -33,24 +28,6 @@ describe('UserMutation', () => {
   });
 
   const cached = () => client.getQueryData<User>(key)!;
-
-  describe('create', () => {
-    it('provisions the user without touching the cache', async () => {
-      // Signup runs before there is any cached identity to update.
-      const invalidate = vi.spyOn(client, 'invalidateQueries');
-      userRepo.signUp.mockResolvedValue(makeUser());
-      const req = {
-        firstName: 'Ada',
-        lastName: 'Lovelace',
-        email: 'ada@example.com',
-      };
-
-      await runMutation(client, mutation.create(), req);
-
-      expect(userRepo.signUp).toHaveBeenCalledWith(req);
-      expect(invalidate).not.toHaveBeenCalled();
-    });
-  });
 
   describe('deleteAccount', () => {
     it('calls the current-user endpoint', async () => {

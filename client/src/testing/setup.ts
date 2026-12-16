@@ -1,4 +1,3 @@
-import { supabase } from '@core/auth';
 import { resetFixtureIds } from './fixtures';
 import { thawClock } from './time';
 
@@ -52,12 +51,6 @@ Element.prototype.scrollIntoView ??= function scrollIntoView() {};
 document.execCommand ??= (() => false) as typeof document.execCommand;
 document.queryCommandState ??= (() =>
   false) as typeof document.queryCommandState;
-
-// --- Supabase ---------------------------------------------------------------
-// The client is constructed at module load with `autoRefreshToken: true`, which
-// starts a setInterval. The builder runs with `isolate: false`, so that ticker
-// would otherwise live for the whole run.
-void supabase.auth.stopAutoRefresh();
 
 // --- per-test hygiene -------------------------------------------------------
 

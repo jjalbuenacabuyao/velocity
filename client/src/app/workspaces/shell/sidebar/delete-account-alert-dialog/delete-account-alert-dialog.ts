@@ -19,7 +19,6 @@ import {
   QueryClient,
 } from '@tanstack/angular-query-experimental';
 import { UserMutation } from '@core/mutations';
-import { supabase } from '@core/auth';
 
 const CONFIRMATION_WORD = 'delete';
 
@@ -62,7 +61,6 @@ export class DeleteAccountAlertDialog {
     this.deleteMutation.mutate(undefined, {
       onSuccess: async () => {
         ctx.close();
-        await supabase.auth.signOut({ scope: 'local' });
         this.queryClient.clear();
         await this.router.navigate(['/login']);
       },

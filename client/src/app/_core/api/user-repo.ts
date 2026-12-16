@@ -3,19 +3,13 @@ import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import {
   AddWorkspaceMemberRequest,
-  CreateUserRequest,
   UpdateWorkspaceMemberRoleRequest,
-  User,
   WorkspaceMember,
 } from '@_shared/types';
 
 @Service()
 export class UserRepo {
   private http = inject(HttpClient);
-
-  signUp(req: CreateUserRequest) {
-    return lastValueFrom(this.http.post<User>('/api/signup', req));
-  }
 
   getWorkspaceMembers(workspaceId: string) {
     return lastValueFrom(

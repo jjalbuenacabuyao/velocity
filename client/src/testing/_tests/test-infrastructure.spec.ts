@@ -1,22 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { QueryClient } from '@tanstack/angular-query-experimental';
-import { supabase } from '@core/auth';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { StatusRepo } from '@core/api/status-repo';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { makeTestQueryClient, runMutation } from '../query';
-import { stubNoSession } from '../supabase';
 import { makeStatus } from '../fixtures';
 
 describe('test infrastructure', () => {
-  it('S1: supabase.auth can be spied on and reports no session', async () => {
-    stubNoSession();
-
-    const { data } = await supabase.auth.getSession();
-
-    expect(data.session).toBeNull();
-  });
-
   it('S3: MutationObserver drives onMutate/onError/onSettled with a client', async () => {
     const client = makeTestQueryClient();
     const seen: string[] = [];

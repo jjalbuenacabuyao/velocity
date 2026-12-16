@@ -19,7 +19,8 @@ import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { whitespace } from '@_shared/validators';
-import { AuthProvisioning, supabase } from '@core/auth';
+import { toast } from '@spartan-ng/brain/sonner';
+import { authErrorMessage, Session } from '@core/auth';
 
 @Component({
   selector: 'vel-signup',
@@ -37,7 +38,7 @@ import { AuthProvisioning, supabase } from '@core/auth';
 })
 export class Signup {
   private readonly router = inject(Router);
-  private readonly authProvisioning = inject(AuthProvisioning);
+  private readonly session = inject(Session);
 
   readonly registrationModel = signal({
     firstName: '',
@@ -124,32 +125,22 @@ export class Signup {
 
     this.isSubmitting.set(true);
 
-    const { firstName, lastName, email, password } = this.registrationModel();
+    const { confirmPassword, ...account } = this.registrationModel();
 
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          first_name: firstName,
-          last_name: lastName,
-          full_name: `${firstName} ${lastName}`,
-        },
-      },
-    });
-
-    if (error) {
-      this.isSubmitting.set(false);
-      return;
-    }
-
-    // The new account already holds a session. Provision its app-DB row before
-    // entering the app, since the workspace guards immediately query /api/me
-    // and /api/me/workspaces.
     try {
-      await this.authProvisioning.ensureCurrentUserProvisioned();
-    } catch {
+      await this.session.register({
+        ...account,
+        password_confirmation: confirmPassword,
+      });
+    } catch (error) {
       this.isSubmitting.set(false);
+
+      toast.error(
+        authErrorMessage(
+          error,
+          'Could not create your account. Please try again.',
+        ),
+      );
       return;
     }
 

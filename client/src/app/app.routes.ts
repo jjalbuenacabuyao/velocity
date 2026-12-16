@@ -4,7 +4,6 @@ import {
   authGuard,
   guestGuard,
   onboardingGuard,
-  workspaceRedirectGuard,
 } from '@core/guards';
 
 export const routes: Routes = [
@@ -32,12 +31,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./onboarding/onboarding').then((m) => m.Onboarding),
   },
+  // Until workspaces are ported, this is a placeholder. It goes back to
+  // `workspaceRedirectGuard` and the workspace shell after that.
   {
     path: 'workspaces',
     pathMatch: 'full',
-    canActivate: [authGuard, workspaceRedirectGuard],
-    loadComponent: () =>
-      import('./workspaces/workspaces').then((m) => m.Workspaces),
+    title: 'Home',
+    canActivate: [authGuard],
+    loadComponent: () => import('./home/home').then((m) => m.Home),
   },
   {
     path: 'workspaces/:workspaceId',

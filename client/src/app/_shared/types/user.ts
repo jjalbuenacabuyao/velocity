@@ -9,10 +9,17 @@ export type User = {
   thumbnail: string | null;
 };
 
-export type CreateUserRequest = {
+export type RegisterRequest = {
   firstName: string;
   lastName: string;
   email: string;
+  password: string;
+  password_confirmation: string;
+};
+
+export type LoginRequest = {
+  email: string;
+  password: string;
 };
 
 export type UpdateCurrentUserRequest = {
