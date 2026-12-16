@@ -1,0 +1,249 @@
+package issues
+
+import (
+	"context"
+	"net/http"
+	"uuid"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/handlers/access"
+	"app/models"
+	"app/policies"
+)
+
+// StoreIssue is a new issue. Its order key comes from the client.
+type StoreIssue struct {
+	Title           string      `json:"title"`
+	Description     string      `json:"description"`
+	Order           string      `json:"order"`
+	StatusID        uuid.UUID   `json:"statusId"`
+	TeamID          uuid.UUID   `json:"teamId"`
+	ParentIssueID   *uuid.UUID  `json:"parentIssueId"`
+	StartDate       *string     `json:"startDate"`
+	DueDate         *string     `json:"dueDate"`
+	AssigneeID      *uuid.UUID  `json:"assigneeId"`
+	PriorityLevelID *uuid.UUID  `json:"priorityLevelId"`
+	ProjectID       *uuid.UUID  `json:"projectId"`
+	SprintID        *uuid.UUID  `json:"sprintId"`
+	TagIDs          []uuid.UUID `json:"tagIds"`
+}
+
+func (f *StoreIssue) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Title, rule.Required, rule.Max(255)),
+		rule.Field(&f.Description, rule.Required),
+		rule.Field(&f.Order, rule.Required, rule.Max(255)),
+		rule.Field(&f.StatusID, rule.Required),
+		rule.Field(&f.TeamID, rule.Required),
+		rule.Field(&f.TagIDs, rule.Max(100)),
+	)
+}
+
+// Index searches the workspace's issues by key and title, for the pickers that
+// link one issue to another.
+func Index(r *web.Request) *web.Response {
+	workspace, err := access.Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := r.User[models.User]()
+	role, err := workspace.RoleOf(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	visibility, err := workspace.VisibilityFor(r, user, role)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	query := visibility.Scope(db.Table("issues").WhereEq("issues.workspace_id", workspace.ID))
+	if term := r.URL.Query().Get("search"); term != "" {
+		query = models.SearchIssues(query, term)
+	}
+
+	found, err := query.OrderByDesc("issues.created_at").Limit(20).Get[models.Issue](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	described, err := models.DescribeIssues(r, found)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(described)
+}
+
+func Store(r *web.Request) *web.Response {
+	workspace, err := access.Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[StoreIssue]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := r.User[models.User]()
+	var issue models.Issue
+
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := workspace.Lock(ctx); err != nil {
+			return err
+		}
+
+		// Which team the user may file the issue in comes before the rest.
+		team, err := teamIn(ctx, &workspace, form.TeamID)
+		if err != nil {
+			return err
+		}
+		if err := auth.Authorize(ctx, policies.JoinTeamIssues(&workspace, &team)); err != nil {
+			return err
+		}
+
+		issue = models.Issue{
+			WorkspaceID: workspace.ID,
+			TeamID:      team.ID,
+			CreatedByID: &user.ID,
+			Title:       form.Title,
+			Description: models.SanitizeRichText(form.Description),
+			Order:       form.Order,
+		}
+
+		status, err := statusIn(ctx, &workspace, form.StatusID)
+		if err != nil {
+			return err
+		}
+		issue.StatusID = status.ID
+
+		if form.PriorityLevelID != nil {
+			priority, err := priorityIn(ctx, &workspace, *form.PriorityLevelID)
+			if err != nil {
+				return err
+			}
+			issue.PriorityLevelID = &priority.ID
+		}
+		if form.AssigneeID != nil {
+			assignee, err := assigneeIn(ctx, &workspace, *form.AssigneeID)
+			if err != nil {
+				return err
+			}
+			issue.AssigneeID = &assignee.ID
+		}
+		if err := refuseUnported(form.ProjectID, form.SprintID); err != nil {
+			return err
+		}
+
+		if issue.StartDate, err = parseDate(form.StartDate); err != nil {
+			return err
+		}
+		if issue.DueDate, err = parseDate(form.DueDate); err != nil {
+			return err
+		}
+
+		if form.ParentIssueID != nil {
+			parent, err := model.Related[models.Issue](&workspace, "issues").Find(ctx, *form.ParentIssueID)
+			if db.IsNotFound(err) {
+				return invalid("parent issue")
+			}
+			if err != nil {
+				return err
+			}
+			if err := auth.Authorize(ctx, policies.ViewIssue(&workspace, &parent)); err != nil {
+				return err
+			}
+			issue.ParentIssueID = &parent.ID
+		}
+
+		tags, err := tagsIn(ctx, &workspace, form.TagIDs)
+		if err != nil {
+			return err
+		}
+
+		if issue.IssueKey, err = workspace.NextIssueKey(ctx, team.TeamCode); err != nil {
+			return err
+		}
+		if err := model.Create(ctx, &issue); err != nil {
+			return err
+		}
+		if _, err := model.Sync(ctx, &issue, "tags", tagIDs(tags)); err != nil {
+			return err
+		}
+
+		if err := issue.Record(ctx, user.ID, models.Change{Field: models.ActivityCreated, Message: "created this issue"}); err != nil {
+			return err
+		}
+		if issue.AssigneeID != nil {
+			if err := issue.Subscribe(ctx, *issue.AssigneeID); err != nil {
+				return err
+			}
+		}
+
+		return models.RecalculateProgress(ctx, issue.ParentIssueID)
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	described, err := issue.Describe(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Created(described)
+}
+
+func Show(r *web.Request) *web.Response {
+	_, issue, err := access.Issue(r, policies.ViewIssue)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	described, err := issue.Describe(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(described)
+}
+
+// Destroy removes the issue with its comments and history. Its sub-issues
+// become top-level issues.
+func Destroy(r *web.Request) *web.Response {
+	workspace, issue, err := access.Issue(r, policies.EditIssue)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := workspace.Lock(ctx); err != nil {
+			return err
+		}
+
+		issue, err := model.Related[models.Issue](&workspace, "issues").Find(ctx, issue.ID)
+		if err != nil {
+			return err
+		}
+		if err := model.Delete(ctx, &issue); err != nil {
+			return err
+		}
+
+		return models.RecalculateProgress(ctx, issue.ParentIssueID)
+	})
+	if db.IsNotFound(err) {
+		return web.Abort(http.StatusNotFound)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.NoContent()
+}

@@ -7,8 +7,8 @@ import {
   workspaceRedirectGuard,
 } from '@core/guards';
 
-// Issues, projects, sprints and pages aren't on the new server yet. Their entry
-// routes show this until they are; each one names what goes back.
+// Projects, sprints and pages aren't on the new server yet. Their entry routes
+// show this until they are; each one names what goes back.
 const notPorted = () =>
   import('./not-ported/not-ported').then((m) => m.NotPorted);
 
@@ -53,13 +53,13 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        // Goes back to 'my-issues' with issues.
-        redirectTo: 'members',
+        redirectTo: 'my-issues',
       },
       {
         path: 'my-issues',
         data: { breadcrumb: 'My Issues' },
-        loadComponent: notPorted, // teams/my-issues: MyIssues
+        loadComponent: () =>
+          import('./teams/my-issues/my-issues').then((m) => m.MyIssues),
       },
       {
         path: 'projects',
@@ -180,7 +180,10 @@ export const routes: Routes = [
                 children: [
                   {
                     path: '',
-                    loadComponent: notPorted, // teams/team-issues: TeamIssues
+                    loadComponent: () =>
+                      import('./teams/team-issues/team-issues').then(
+                        (m) => m.TeamIssues,
+                      ),
                   },
                   {
                     path: ':issueId',

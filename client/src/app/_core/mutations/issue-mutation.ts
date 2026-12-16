@@ -12,13 +12,14 @@ import {
   mutationOptions,
   QueryClient,
 } from '@tanstack/angular-query-experimental';
-import { IssueQuery } from '@core/queries';
+import { IssueQuery, IssueSubscriptionQuery } from '@core/queries';
 import { compareOrder, generateLexicographicalOrder } from '@_shared/utils';
 
 @Service()
 export class IssueMutation {
   private issueRepo = inject(IssueRepo);
   private issueQuery = inject(IssueQuery);
+  private subscriptionQuery = inject(IssueSubscriptionQuery);
   private queryClient = inject(QueryClient);
   private updateAbortControllers = new Map<string, AbortController>();
 
@@ -70,6 +71,8 @@ export class IssueMutation {
             return [...old, data];
           },
         );
+
+        this.refetchIssues();
       },
     });
   }
@@ -113,13 +116,19 @@ export class IssueMutation {
 
         return previousIssues;
       },
+      onSuccess: () => {
+        this.refetchIssues();
+        // Being made the assignee subscribes you.
+        this.queryClient.invalidateQueries({
+          queryKey: this.subscriptionQuery.keys.subscription(issueId),
+        });
+      },
       onError: (error, _req, previousIssues) => {
         if (this.isAbortError(error)) return;
 
         this.restoreTeamIssues(teamId, previousIssues);
-        // No realtime echo fires on a rejected update, so reconcile the
-        // optimistic infinite-cache patch here (scoped, not a broad sweep).
-        // The success path relies on the `issue:updated` echo instead.
+        // Reconcile the optimistic infinite-cache patch (scoped, not a broad
+        // sweep).
         this.invalidateScopedIssueQueries(teamId, workspaceId);
       },
     });
@@ -155,16 +164,7 @@ export class IssueMutation {
         );
       },
       onSettled: () => {
-        // The detail issue reconciles via the `issue:updated` echo and the
-        // activity feed via `issue:feed-updated`, but the blocked-by/blocking
-        // lists (which hold the linked issues) aren't touched by realtime —
-        // refresh just those, not the whole ['issue'] tree.
-        this.queryClient.invalidateQueries({
-          queryKey: this.issueQuery.keys.blockedBy(issueId),
-        });
-        this.queryClient.invalidateQueries({
-          queryKey: this.issueQuery.keys.blocking(issueId),
-        });
+        this.refetchIssues();
       },
     });
   }
@@ -184,11 +184,12 @@ export class IssueMutation {
 
         return previousIssues;
       },
+      onSuccess: (_data, issueId) => {
+        this.refetchIssues(issueId);
+      },
       onError: (_error, _issueId, previousIssues) => {
         this.restoreTeamIssues(teamId, previousIssues);
       },
-      // The paginated list/summary caches reconcile via the `issue:deleted`
-      // realtime echo (IssueRealtime.remove); no broad invalidate needed.
     });
   }
 
@@ -214,12 +215,27 @@ export class IssueMutation {
 
         return previousIssues;
       },
+      onSuccess: () => {
+        this.refetchIssues();
+      },
       onError: (_error, _vars, previousIssues) => {
         this.restoreTeamIssues(teamId, previousIssues);
-        // No echo on a rejected reorder — reconcile the optimistic infinite
-        // patch (scoped). The success path relies on the `issue:updated` echo.
+        // Reconcile the optimistic infinite patch (scoped).
         this.invalidateScopedIssueQueries(teamId, workspaceId);
       },
+    });
+  }
+
+  // Live updates aren't on the server yet, so a change is picked up by
+  // refetching: it can move rows between lists and groups, add history and
+  // change a parent's progress. A deleted issue's own queries are left alone,
+  // as refetching them would only fail.
+  private refetchIssues(deletedIssueId?: string) {
+    this.queryClient.invalidateQueries({
+      queryKey: ['issue'],
+      predicate: (query) =>
+        deletedIssueId === undefined ||
+        !query.queryKey.includes(deletedIssueId),
     });
   }
 
@@ -277,8 +293,8 @@ export class IssueMutation {
   // hold InfiniteData<IssueListPage>, not a flat Issue[] — an optimistic
   // update has to walk every cached issue infinite-query and patch the
   // matching row in place, since there's no single flat array to patch like
-  // the legacy team/my-issues cache. On success the `issue:updated` realtime
-  // echo reconciles placement; on error the caller's scoped invalidation
+  // the legacy team/my-issues cache. On success the refetch reconciles
+  // placement; on error the caller's scoped invalidation
   // (invalidateScopedIssueQueries) undoes this best-effort patch.
   private patchInfiniteIssueCaches(issueId: string, patch: Partial<Issue>) {
     const queries = this.queryClient
@@ -314,8 +330,8 @@ export class IssueMutation {
 
   // Reconcile only the paginated list/summary caches for the affected surfaces,
   // mirroring IssueRealtime.invalidatePaginatedTeamQueries/...MyQueries. Used by
-  // the update/reorder error paths, where no realtime echo fires to reconcile
-  // the optimistic infinite-cache patch. Success paths rely on that echo.
+  // the update/reorder error paths, to undo the optimistic infinite-cache
+  // patch.
   private invalidateScopedIssueQueries(
     teamId?: string | null,
     workspaceId?: string,

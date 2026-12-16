@@ -197,7 +197,7 @@ export class Onboarding {
           workspace.id,
           'teams',
           team.id,
-          // Add 'issues' back here with issues.
+          'issues',
         ]);
       },
     });

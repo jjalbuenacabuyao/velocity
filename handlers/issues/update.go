@@ -1,0 +1,328 @@
+package issues
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"slices"
+	"strings"
+	"time"
+	"uuid"
+
+	"go.laravel.com/auth"
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/handlers/access"
+	"app/models"
+	"app/policies"
+)
+
+// UpdateIssue changes only the fields the request sends. A null clears the
+// fields that may be empty.
+type UpdateIssue struct {
+	Title           validation.Sometimes[string]      `json:"title"`
+	Description     validation.Sometimes[*string]     `json:"description"`
+	Order           validation.Sometimes[string]      `json:"order"`
+	StatusID        validation.Sometimes[uuid.UUID]   `json:"statusId"`
+	TeamID          validation.Sometimes[uuid.UUID]   `json:"teamId"`
+	StartDate       validation.Sometimes[*string]     `json:"startDate"`
+	DueDate         validation.Sometimes[*string]     `json:"dueDate"`
+	AssigneeID      validation.Sometimes[*uuid.UUID]  `json:"assigneeId"`
+	PriorityLevelID validation.Sometimes[*uuid.UUID]  `json:"priorityLevelId"`
+	ProjectID       validation.Sometimes[*uuid.UUID]  `json:"projectId"`
+	SprintID        validation.Sometimes[*uuid.UUID]  `json:"sprintId"`
+	StoryPoints     validation.Sometimes[*int]        `json:"storyPoints"`
+	DonePercentage  validation.Sometimes[*int]        `json:"donePercentage"`
+	TagIDs          validation.Sometimes[[]uuid.UUID] `json:"tagIds"`
+}
+
+func (f *UpdateIssue) Rules() validation.Rules {
+	return validation.For(f,
+		rule.Field(&f.Title, rule.Required, rule.Max(255)),
+		rule.Field(&f.Order, rule.Required, rule.Max(255)),
+		rule.Field(&f.TagIDs, rule.Max(100)),
+	)
+}
+
+func Update(r *web.Request) *web.Response {
+	workspace, issue, err := access.Issue(r, policies.EditIssue)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[UpdateIssue]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := r.User[models.User]()
+
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := workspace.Lock(ctx); err != nil {
+			return err
+		}
+
+		// Read it again now that nothing else can change it.
+		issue, err = model.Related[models.Issue](&workspace, "issues").Find(ctx, issue.ID)
+		if err != nil {
+			return err
+		}
+		if err := auth.Authorize(ctx, policies.EditIssue(&workspace, &issue)); err != nil {
+			return err
+		}
+
+		return apply(ctx, &workspace, &issue, user, form)
+	})
+	if db.IsNotFound(err) {
+		return web.Abort(http.StatusNotFound)
+	}
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	described, err := issue.Describe(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(described)
+}
+
+// apply writes the request's changes to the issue and records them in its
+// history.
+func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User, form UpdateIssue) error {
+	values := db.Values{}
+	var changes []models.Change
+	change := func(field models.ActivityField, format string, args ...any) {
+		changes = append(changes, models.Change{Field: field, Message: fmt.Sprintf(format, args...)})
+	}
+
+	if teamID, ok := form.TeamID.Get(); ok && teamID != issue.TeamID {
+		team, err := teamIn(ctx, workspace, teamID)
+		if err != nil {
+			return err
+		}
+		// Moving an issue takes it off one team and puts it on another, so
+		// the user must belong to both.
+		current, err := teamIn(ctx, workspace, issue.TeamID)
+		if err != nil {
+			return err
+		}
+		for _, side := range []*models.Team{&current, &team} {
+			if err := auth.Authorize(ctx, policies.JoinTeamIssues(workspace, side)); err != nil {
+				return err
+			}
+		}
+		values["team_id"] = team.ID
+		change(models.ActivityTeam, "moved to team %q", team.Name)
+	}
+
+	if title, ok := form.Title.Get(); ok {
+		values["title"] = title
+		if title != issue.Title {
+			change(models.ActivityTitle, "changed title to %q", title)
+		}
+	}
+
+	if description, ok := form.Description.Get(); ok {
+		clean := ""
+		if description != nil {
+			clean = models.SanitizeRichText(*description)
+		}
+		values["description"] = clean
+		if clean != issue.Description {
+			change(models.ActivityDescription, "updated description")
+		}
+	}
+
+	if order, ok := form.Order.Get(); ok {
+		values["sort_order"] = order
+	}
+
+	if statusID, ok := form.StatusID.Get(); ok {
+		status, err := statusIn(ctx, workspace, statusID)
+		if err != nil {
+			return err
+		}
+		values["status_id"] = status.ID
+		if status.ID != issue.StatusID {
+			change(models.ActivityStatus, "changed status to %s", status.Name)
+		}
+	}
+
+	var newAssignee *uuid.UUID
+	if assigneeID, ok := form.AssigneeID.Get(); ok && !same(assigneeID, issue.AssigneeID) {
+		if assigneeID == nil {
+			change(models.ActivityAssignee, "removed assignee")
+		} else {
+			assignee, err := assigneeIn(ctx, workspace, *assigneeID)
+			if err != nil {
+				return err
+			}
+			verb := "changed assignee to"
+			if issue.AssigneeID == nil {
+				verb = "assigned to"
+			}
+			change(models.ActivityAssignee, "%s %s %s", verb, assignee.FirstName, assignee.LastName)
+			newAssignee = &assignee.ID
+		}
+		values["assignee_id"] = assigneeID
+	}
+
+	if priorityID, ok := form.PriorityLevelID.Get(); ok && !same(priorityID, issue.PriorityLevelID) {
+		if priorityID == nil {
+			change(models.ActivityPriority, "removed priority")
+		} else {
+			priority, err := priorityIn(ctx, workspace, *priorityID)
+			if err != nil {
+				return err
+			}
+			change(models.ActivityPriority, "changed priority to %s", priority.Name)
+		}
+		values["priority_level_id"] = priorityID
+	}
+
+	// Projects and sprints can only be empty here, which they already are.
+	if err := refuseUnported(form.ProjectID.Value, form.SprintID.Value); err != nil {
+		return err
+	}
+
+	dates := []struct {
+		sent    validation.Sometimes[*string]
+		current *time.Time
+		column  string
+		name    string
+		field   models.ActivityField
+	}{
+		{form.StartDate, issue.StartDate, "start_date", "start date", models.ActivityStartDate},
+		{form.DueDate, issue.DueDate, "due_date", "due date", models.ActivityDueDate},
+	}
+	for _, date := range dates {
+		value, ok := date.sent.Get()
+		if !ok {
+			continue
+		}
+		parsed, err := parseDate(value)
+		if err != nil {
+			return err
+		}
+		values[date.column] = parsed
+
+		switch {
+		case parsed == nil && date.current != nil:
+			change(date.field, "removed %s", date.name)
+		case parsed != nil && (date.current == nil || !date.current.Equal(*parsed)):
+			change(date.field, "set %s to %s", date.name, parsed.Format("Jan 2, 2006"))
+		}
+	}
+
+	if points, ok := form.StoryPoints.Get(); ok {
+		if points != nil && (*points < 0 || *points > 1000) {
+			return invalid("story points")
+		}
+		values["story_points"] = points
+	}
+
+	percentage, percentageSent := form.DonePercentage.Get()
+	if percentageSent {
+		if percentage == nil || *percentage < 0 || *percentage > 100 {
+			return invalid("done percentage")
+		}
+		calculated, err := db.Table("issues").WhereEq("parent_issue_id", issue.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if calculated {
+			return web.Errorf(http.StatusBadRequest, "Done percentage is calculated from sub-issues")
+		}
+		values["done_percentage"] = *percentage
+	}
+
+	if ids, ok := form.TagIDs.Get(); ok {
+		message, err := retag(ctx, workspace, issue, ids)
+		if err != nil {
+			return err
+		}
+		if message != "" {
+			change(models.ActivityTags, "%s", message)
+			values["updated_at"] = time.Now().UTC()
+		}
+	}
+
+	if len(values) > 0 {
+		if err := model.Update(ctx, issue, values); err != nil {
+			return err
+		}
+	}
+	if err := issue.Record(ctx, user.ID, changes...); err != nil {
+		return err
+	}
+	if newAssignee != nil {
+		if err := issue.Subscribe(ctx, *newAssignee); err != nil {
+			return err
+		}
+	}
+	if percentageSent {
+		return models.RecalculateProgress(ctx, issue.ParentIssueID)
+	}
+
+	return nil
+}
+
+// retag gives the issue exactly these tags, and describes what changed: "" if
+// nothing did.
+func retag(ctx context.Context, workspace *models.Workspace, issue *models.Issue, ids []uuid.UUID) (string, error) {
+	tags, err := tagsIn(ctx, workspace, ids)
+	if err != nil {
+		return "", err
+	}
+	before, err := model.Related[models.Tag](issue, "tags").Get(ctx)
+	if err != nil {
+		return "", err
+	}
+	if _, err := model.Sync(ctx, issue, "tags", tagIDs(tags)); err != nil {
+		return "", err
+	}
+
+	var clauses []string
+	if added := missingFrom(before, tags); added != "" {
+		clauses = append(clauses, "added "+added)
+	}
+	if removed := missingFrom(tags, before); removed != "" {
+		clauses = append(clauses, "removed "+removed)
+	}
+
+	return strings.Join(clauses, " and "), nil
+}
+
+// missingFrom names the tags of others that aren't among tags, as "tag bug" or
+// "tags bug, urgent".
+func missingFrom(tags, others []models.Tag) string {
+	var names []string
+	for _, other := range others {
+		if !slices.ContainsFunc(tags, func(tag models.Tag) bool { return tag.ID == other.ID }) {
+			names = append(names, other.Name)
+		}
+	}
+
+	switch len(names) {
+	case 0:
+		return ""
+	case 1:
+		return "tag " + names[0]
+	}
+
+	return "tags " + strings.Join(names, ", ")
+}
+
+func same(a, b *uuid.UUID) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+
+	return *a == *b
+}

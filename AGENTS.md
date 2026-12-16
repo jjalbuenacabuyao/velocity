@@ -30,5 +30,8 @@ the client's conventions.
 - Authentication is not authorization: check permissions explicitly on protected actions.
 - Inside a workspace route, call `access.Workspace` (or `access.Team` under `teams/{team}`) before anything else in the handler, then look records up through the workspace's or team's relationships so one can't reach another's.
 - A change that depends on who is in a workspace or its teams, or what role they have, takes `workspace.Lock` inside its transaction.
+- Under `issues/{issue}`, call `access.Issue` first, with `policies.ViewIssue`, `EditIssue` or `LinkIssue`. A response that lists issues only includes what the user may see: narrow the query with `workspace.VisibilityFor(...).Scope`.
+- Creating, changing and deleting issues takes `workspace.Lock` too, as does deleting a status or a team, since issues point at them.
+- Pass HTML from the editor through `models.SanitizeRichText` before saving it.
 - Deletes are permanent. The ORM has no soft deletes; tables that belong to a workspace or a team use `CascadeOnDelete`.
 - Don't add tests unless asked.

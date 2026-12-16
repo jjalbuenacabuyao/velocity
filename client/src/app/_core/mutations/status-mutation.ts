@@ -6,6 +6,8 @@ import {
 } from '@tanstack/angular-query-experimental';
 import { CreateStatusRequest, Status, UpdateStatusRequest } from '@_shared/types';
 import { StatusQuery } from '@core/queries';
+import { apiErrorMessage } from '@_shared/utils';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Service()
 export class StatusMutation {
@@ -119,6 +121,9 @@ export class StatusMutation {
           context,
           onMutateResult?.prevStatus,
         );
+        // Here rather than on the dialog, which is gone by now: the status was
+        // already taken out of the list.
+        toast.error(apiErrorMessage(error));
       },
       onSettled: (data, error, variables, onMutateResult, context) => {
         this.invalidateWorkspaceStatusQuery(workspaceId, context);

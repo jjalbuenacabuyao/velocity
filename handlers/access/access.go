@@ -51,6 +51,27 @@ func Team(r *web.Request, ability func(*models.Workspace, *models.Team) auth.Abi
 	return workspace, team, auth.Authorize(r, ability(&workspace, &team))
 }
 
+// Issue returns the workspace and issue in the route if the user passes the
+// ability on them. An issue is only found inside its own workspace.
+func Issue(r *web.Request, ability func(*models.Workspace, *models.Issue) auth.Ability[models.User]) (models.Workspace, models.Issue, error) {
+	var none models.Issue
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	issue, err := model.Related[models.Issue](&workspace, "issues").FromRoute(r, "issue")
+	if db.IsNotFound(err) {
+		return workspace, none, auth.DenyAsNotFound()
+	}
+	if err != nil {
+		return workspace, none, err
+	}
+
+	return workspace, issue, auth.Authorize(r, ability(&workspace, &issue))
+}
+
 // WorkspaceQuery is for the /me endpoints, which name the workspace in the
 // workspaceId query parameter. It returns the workspace's ID and the user's
 // role in it.

@@ -10,10 +10,15 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - workspace members and their roles
 - teams, their members and team roles
 - each workspace's statuses, sprint statuses, priority levels and tags
+- issues: list, board, table and Gantt views with search, filters, grouping and
+  saved views
+- on an issue: sub-issues, dependencies, comments, history and subscriptions
 
-Issues, projects, sprints, pages, notifications, account changes, file uploads
-and realtime updates are still to be ported. Their Angular screens are in
-`client/`, but the server has no endpoints for them yet.
+Projects, sprints, pages, notifications, account changes, file uploads and
+realtime updates are still to be ported. Their Angular screens are in `client/`,
+but the server has no endpoints for them yet. On the issue screens this means the
+project and sprint pickers are empty, attaching a file fails, and other people's
+changes appear only after a reload.
 
 ## Layout
 

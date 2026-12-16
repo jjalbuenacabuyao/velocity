@@ -159,12 +159,37 @@ func Update(r *web.Request) *web.Response {
 
 // Destroy deletes the team. The database removes everything that belongs to it.
 func Destroy(r *web.Request) *web.Response {
-	_, team, err := access.Team(r, policies.DeleteTeam)
+	workspace, team, err := access.Team(r, policies.DeleteTeam)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if err := model.Delete(r, &team); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := workspace.Lock(ctx); err != nil {
+			return err
+		}
+
+		// The team's issues go with it, and some may be sub-issues of issues
+		// that stay, whose progress then changes.
+		parents, err := db.Table("issues").
+			WhereEq("team_id", team.ID).
+			WhereNotNull("parent_issue_id").
+			Pluck[uuid.UUID](ctx, "parent_issue_id")
+		if err != nil {
+			return err
+		}
+		if err := model.Delete(ctx, &team); err != nil {
+			return err
+		}
+		for _, parent := range parents {
+			if err := models.RecalculateProgress(ctx, &parent); err != nil {
+				return err
+			}
+		}
+
+		return nil
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 

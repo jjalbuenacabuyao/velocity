@@ -329,8 +329,8 @@ describe('IssueMutation', () => {
     });
 
     it('invalidates only the affected list/summary caches on failure', async () => {
-      // No realtime echo fires on a rejected update, so the optimistic patch is
-      // reconciled here — but scoped, not as a broad ['issue'] sweep.
+      // The optimistic patch is reconciled here — but scoped, not as a broad
+      // ['issue'] sweep.
       seedPaged([makeIssue({ id: 'i1' })]);
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.updateIssue.mockRejectedValue(new Error('boom'));
@@ -374,8 +374,7 @@ describe('IssueMutation', () => {
       );
     });
 
-    it('does not invalidate at all on success', async () => {
-      // The `issue:updated` realtime echo reconciles the success path.
+    it('refetches the issue and subscription caches on success', async () => {
       seedPaged([makeIssue({ id: 'i1' })]);
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.updateIssue.mockResolvedValue(undefined);
@@ -384,7 +383,12 @@ describe('IssueMutation', () => {
         title: 'Edited',
       });
 
-      expect(invalidate).not.toHaveBeenCalled();
+      expect(invalidate).toHaveBeenCalledWith(
+        expect.objectContaining({ queryKey: ['issue'] }),
+      );
+      expect(invalidate).toHaveBeenCalledWith({
+        queryKey: ['issue-subscription', 'i1'],
+      });
     });
   });
 
@@ -428,9 +432,7 @@ describe('IssueMutation', () => {
       expect(issue()).toEqual(before);
     });
 
-    it('refreshes only the two dependency lists on settle', async () => {
-      // The issue detail and activity feed arrive via realtime; the blocked-by
-      // and blocking lists do not, so only those are invalidated.
+    it('refetches the issue caches on settle', async () => {
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.updateIssueDependencies.mockResolvedValue(makeIssue({ id: 'i1' }));
 
@@ -438,13 +440,9 @@ describe('IssueMutation', () => {
         blockedByIssueIds: ['i2'],
       });
 
-      expect(invalidate).toHaveBeenCalledWith({
-        queryKey: query.keys.blockedBy('i1'),
-      });
-      expect(invalidate).toHaveBeenCalledWith({
-        queryKey: query.keys.blocking('i1'),
-      });
-      expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ['issue'] });
+      expect(invalidate).toHaveBeenCalledWith(
+        expect.objectContaining({ queryKey: ['issue'] }),
+      );
     });
   });
 
@@ -481,13 +479,18 @@ describe('IssueMutation', () => {
       expect(teamIssues()).toEqual(seeded);
     });
 
-    it('does not invalidate — the realtime echo reconciles the lists', async () => {
+    it('refetches the issue caches, but not the deleted issue’s', async () => {
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.deleteIssue.mockResolvedValue(undefined);
 
       await runMutation(client, mutation.delete('w1', 't1'), 'i1');
 
-      expect(invalidate).not.toHaveBeenCalled();
+      const predicate = invalidate.mock.calls.at(-1)?.[0]?.predicate as (q: {
+        queryKey: readonly unknown[];
+      }) => boolean;
+      expect(predicate({ queryKey: query.keys.teamIssues('t1') })).toBe(true);
+      expect(predicate({ queryKey: query.keys.issue('i1') })).toBe(false);
+      expect(predicate({ queryKey: query.keys.subIssues('i1') })).toBe(false);
     });
   });
 

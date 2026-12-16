@@ -6,20 +6,30 @@ import (
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
 
+	"app/handlers/activities"
+	"app/handlers/comments"
 	"app/handlers/currentuser"
+	"app/handlers/dependencies"
+	"app/handlers/issuelists"
+	"app/handlers/issues"
 	"app/handlers/members"
 	"app/handlers/myteamroles"
 	"app/handlers/myteams"
+	"app/handlers/myviews"
 	"app/handlers/myworkspaces"
 	"app/handlers/prioritylevels"
 	"app/handlers/registrations"
+	"app/handlers/relatedissues"
 	"app/handlers/sessions"
 	"app/handlers/spa"
 	"app/handlers/sprintstatuses"
 	"app/handlers/statuses"
+	"app/handlers/subscriptions"
 	"app/handlers/tags"
+	"app/handlers/teamissues"
 	"app/handlers/teammembers"
 	"app/handlers/teams"
+	"app/handlers/teamviews"
 	"app/handlers/workspaces"
 )
 
@@ -38,6 +48,15 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/me/workspaces", myworkspaces.Index)
 		route.Get("/me/teams", myteams.Index)
 		route.Get("/me/team-roles", myteamroles.Index)
+		route.Get("/me/issues/list", issuelists.Mine)
+		route.Get("/me/issues/summary", issuelists.MineSummary)
+		route.Prefix("/me").Name("me.").Resource("views", routing.Resource{
+			Index:     myviews.Index,
+			Store:     myviews.Store,
+			Update:    myviews.Update,
+			Destroy:   myviews.Destroy,
+			Parameter: "view",
+		})
 
 		route.Resource("workspaces", routing.Resource{
 			Store:     workspaces.Store,
@@ -98,6 +117,34 @@ func workspaceRoutes(route *routing.Router) {
 		Parameter: "team",
 	})
 	teamRoutes(route.Prefix("/teams/{team}").Name("teams."))
+	route.Resource("issues", routing.Resource{
+		Index:     issues.Index,
+		Store:     issues.Store,
+		Show:      issues.Show,
+		Update:    issues.Update,
+		Destroy:   issues.Destroy,
+		Parameter: "issue",
+	})
+	issueRoutes(route.Prefix("/issues/{issue}").Name("issues."))
+}
+
+// issueRoutes registers what hangs off one issue.
+func issueRoutes(route *routing.Router) {
+	route.Get("/sub-issues", relatedissues.SubIssues)
+	route.Get("/blocked-by", relatedissues.BlockedBy)
+	route.Get("/blocking", relatedissues.Blocking)
+	route.Patch("/dependencies", dependencies.Update)
+	route.Get("/activities", activities.Index)
+	route.Get("/subscription", subscriptions.Show)
+	route.Post("/subscription", subscriptions.Store)
+	route.Delete("/subscription", subscriptions.Destroy)
+	route.Resource("comments", routing.Resource{
+		Index:     comments.Index,
+		Store:     comments.Store,
+		Update:    comments.Update,
+		Destroy:   comments.Destroy,
+		Parameter: "comment",
+	})
 }
 
 // teamRoutes registers what lives inside one team. Its names are prefixed, so
@@ -110,4 +157,14 @@ func teamRoutes(route *routing.Router) {
 		Parameter: "user",
 	})
 	route.Patch("/members/{user}/role", teammembers.Update).Name("members.update")
+	route.Get("/issues", teamissues.Index)
+	route.Get("/issues/list", issuelists.Team)
+	route.Get("/issues/summary", issuelists.TeamSummary)
+	route.Resource("views", routing.Resource{
+		Index:     teamviews.Index,
+		Store:     teamviews.Store,
+		Update:    teamviews.Update,
+		Destroy:   teamviews.Destroy,
+		Parameter: "view",
+	})
 }
