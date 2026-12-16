@@ -4,7 +4,7 @@ import { supabase } from '@core/auth';
 import { Issue, Notification, Sprint } from '@_shared/types';
 
 // The wire contract. There is no subscribe protocol (see
-// Velocity.Server/realtime/hub.go, whose readPump discards all inbound frames)
+// Velocity.Server/internal/realtime/hub.go, whose readPump discards all inbound frames)
 // — the server decides who receives what (issue events only reach members who
 // can see the issue) — so consumers just filter by type here.
 export type RealtimeEvent =
