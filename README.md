@@ -29,7 +29,7 @@ You need Go 1.27 or later, Node.js 24, pnpm, PostgreSQL and the
 
 ```sh
 cp .env.example .env          # then set DATABASE_URL
-createdb velocity_laravel
+createdb velocity
 laravel key:generate
 npm install
 (cd client && pnpm install)
