@@ -40,7 +40,7 @@ error.
 
 ### PostgreSQL — all required
 
-The DSN is assembled from these in `database/database.go`:
+The DSN is assembled from these in `internal/config/config.go`:
 
 | Variable | Notes |
 | --- | --- |
@@ -85,7 +85,7 @@ cp .env.example .env      # then fill in real values
 
 go tool air               # live reload (air is a tool dependency in go.mod)
 # or
-go run .                  # plain run, no reload
+go run ./cmd              # plain run, no reload
 ```
 
 The server listens on `http://localhost:5101` by default, which is exactly what
@@ -97,13 +97,13 @@ the frontend's `proxy.conf.json` targets — so with both running, the SPA on
 
 ### Database schema
 
-There is no migration tool and no manual migration step. `database.InitDB()`
+There is no migration tool and no manual migration step. `database.Migrate()`
 runs GORM's `AutoMigrate` over every registered model at boot, then adds the
 issue-list indexes that struct tags cannot express. You only need to create an
 **empty database** — the tables appear on first start.
 
 A new model must be added to the `AutoMigrate` list in
-`database/migration.go`, or its table will never be created.
+`internal/database/migration.go`, or its table will never be created.
 
 ### Tests
 
@@ -112,7 +112,7 @@ This repo currently has no test suite.
 ## Production
 
 ```bash
-go build -o ./tmp/main .
+go build -o ./tmp/main ./cmd
 ./tmp/main
 ```
 
@@ -136,7 +136,7 @@ The `.env.example` defaults assume Render with its managed Postgres:
 - Create the Postgres instance first and copy the values from its **Connections**
   panel into `HOST` / `DB_USER` / `PASSWORD` / `DBNAME` / `DB_PORT`, with
   `SSLMODE=require`.
-- Create a Web Service from this repo. Build command `go build -o ./tmp/main .`,
+- Create a Web Service from this repo. Build command `go build -o ./tmp/main ./cmd`,
   start command `./tmp/main`.
 - Set every variable above under the service's **Environment** settings. Do not
   commit a `.env` — it is gitignored.
