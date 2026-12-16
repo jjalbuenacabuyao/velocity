@@ -4,7 +4,13 @@ import {
   authGuard,
   guestGuard,
   onboardingGuard,
+  workspaceRedirectGuard,
 } from '@core/guards';
+
+// Issues, projects, pages and teams aren't on the new server yet. Their entry
+// routes show this until they are; each one names what goes back.
+const notPorted = () =>
+  import('./not-ported/not-ported').then((m) => m.NotPorted);
 
 export const routes: Routes = [
   {
@@ -31,14 +37,12 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./onboarding/onboarding').then((m) => m.Onboarding),
   },
-  // Until workspaces are ported, this is a placeholder. It goes back to
-  // `workspaceRedirectGuard` and the workspace shell after that.
   {
     path: 'workspaces',
     pathMatch: 'full',
-    title: 'Home',
-    canActivate: [authGuard],
-    loadComponent: () => import('./home/home').then((m) => m.Home),
+    canActivate: [authGuard, workspaceRedirectGuard],
+    loadComponent: () =>
+      import('./workspaces/workspaces').then((m) => m.Workspaces),
   },
   {
     path: 'workspaces/:workspaceId',
@@ -49,13 +53,13 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'my-issues',
+        // Goes back to 'my-issues' with issues.
+        redirectTo: 'members',
       },
       {
         path: 'my-issues',
         data: { breadcrumb: 'My Issues' },
-        loadComponent: () =>
-          import('./teams/my-issues/my-issues').then((m) => m.MyIssues),
+        loadComponent: notPorted, // teams/my-issues: MyIssues
       },
       {
         path: 'projects',
@@ -64,8 +68,7 @@ export const routes: Routes = [
           {
             path: '',
             pathMatch: 'full',
-            loadComponent: () =>
-              import('./projects/projects').then((m) => m.Projects),
+            loadComponent: notPorted, // projects/projects: Projects
           },
           {
             path: ':projectId',
@@ -83,7 +86,7 @@ export const routes: Routes = [
           {
             path: '',
             pathMatch: 'full',
-            loadComponent: () => import('./pages/pages').then((m) => m.Pages),
+            loadComponent: notPorted, // pages/pages: Pages
           },
           {
             path: ':pageId',
@@ -116,10 +119,7 @@ export const routes: Routes = [
             path: '',
             pathMatch: 'full',
             data: { breadcrumb: 'Teams' },
-            loadComponent: () =>
-              import('./teams/workspace-teams/workspace-teams').then(
-                (m) => m.WorkspaceTeams,
-              ),
+            loadComponent: notPorted, // teams/workspace-teams: WorkspaceTeams
           },
           {
             path: ':teamId',

@@ -11,6 +11,7 @@ the client's conventions.
 - `routes/web.go` — Every route. The JSON API lives here under `/api`, not in an `api.go`, because only web routes get the session and CSRF protection that cookie sign-in needs. The fallback serves the built Angular app.
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
+- `policies/` — Who may do what. `handlers/access` finds the workspace in a route and checks a policy on it.
 - `services/` — Application services built in `services.New`.
 - `database/` — Migrations, seeders, and factories.
 
@@ -27,4 +28,6 @@ the client's conventions.
 - Keys are UUIDs (`uuid.UUID`), and JSON fields are camelCase to match the Angular types.
 - Keep handlers lean and resource-oriented (`Index`, `Show`, `Store`, `Update`, `Destroy`).
 - Authentication is not authorization: check permissions explicitly on protected actions.
+- Inside a workspace route, call `access.Workspace` before anything else in the handler, then look records up through the workspace's relationships so one workspace can't reach another's.
+- Deletes are permanent. The ORM has no soft deletes; tables that belong to a workspace use `CascadeOnDelete`.
 - Don't add tests unless asked.

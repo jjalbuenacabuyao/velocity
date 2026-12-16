@@ -18,6 +18,8 @@ type User struct {
 	Thumbnail     *string   `json:"thumbnail"`
 	CreatedAt     time.Time `json:"createdAt"`
 	UpdatedAt     time.Time `json:"updatedAt"`
+
+	Workspaces []Workspace `json:"-" model:"belongs_to_many,table=workspace_user"`
 }
 
 func (u User) AuthIdentifier() string {

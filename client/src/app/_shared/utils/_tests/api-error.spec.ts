@@ -7,7 +7,7 @@ describe('apiErrorMessage', () => {
   it('surfaces the server-supplied message', () => {
     const error = new HttpErrorResponse({
       status: 409,
-      error: { error: 'A status with that name already exists' },
+      error: { message: 'A status with that name already exists' },
     });
 
     expect(apiErrorMessage(error)).toBe(
@@ -27,14 +27,14 @@ describe('apiErrorMessage', () => {
   it('falls back when the message is empty or not a string', () => {
     expect(
       apiErrorMessage(
-        new HttpErrorResponse({ status: 400, error: { error: '' } }),
+        new HttpErrorResponse({ status: 400, error: { message: '' } }),
       ),
     ).toBe(DEFAULT_FALLBACK);
     expect(
       apiErrorMessage(
         new HttpErrorResponse({
           status: 400,
-          error: { error: { nested: true } },
+          error: { message: { nested: true } },
         }),
       ),
     ).toBe(DEFAULT_FALLBACK);

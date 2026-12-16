@@ -3,16 +3,22 @@
 A project management app: a [Laravel Go](https://laravel.com/go) server with an
 Angular client, in one repository.
 
-The app is being moved over from a Gin server and Supabase. So far **sign-up,
-sign-in and sign-out** work. Workspaces, teams, issues, sprints, pages, file
-uploads and realtime updates are still to be ported; their Angular screens are in
+The app is being moved over from a Gin server and Supabase. So far these work:
+
+- sign-up, sign-in and sign-out
+- workspaces: create, switch and delete
+- workspace members and their roles
+- each workspace's statuses, sprint statuses, priority levels and tags
+
+Teams, issues, projects, sprints, pages, notifications, account changes, file
+uploads and realtime updates are still to be ported. Their Angular screens are in
 `client/`, but the server has no endpoints for them yet.
 
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/`, `routes/`, `handlers/`, `models/`, `database/` | The Laravel Go server |
+| `bootstrap/`, `routes/`, `handlers/`, `models/`, `policies/`, `database/` | The Laravel Go server |
 | `client/` | The Angular app |
 | `public/` | The built Angular app (generated, not committed) |
 

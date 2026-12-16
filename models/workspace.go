@@ -1,0 +1,63 @@
+package models
+
+import (
+	"context"
+	"time"
+	"uuid"
+
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+)
+
+type Workspace struct {
+	ID          uuid.UUID  `json:"id"`
+	Name        string     `json:"name"`
+	Description string     `json:"description"`
+	CreatedByID *uuid.UUID `json:"createdById"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	UpdatedAt   time.Time  `json:"updatedAt"`
+
+	Members        []WorkspaceUser `json:"-" model:"belongs_to_many,table=workspace_user,related_column=user_id"`
+	Statuses       []Status        `json:"-" model:"has_many"`
+	SprintStatuses []SprintStatus  `json:"-" model:"has_many"`
+	PriorityLevels []PriorityLevel `json:"-" model:"has_many"`
+	Tags           []Tag           `json:"-" model:"has_many"`
+}
+
+type WorkspaceRole string
+
+const (
+	RoleAdmin  WorkspaceRole = "admin"
+	RoleMember WorkspaceRole = "member"
+)
+
+// Membership is a row of workspace_user.
+type Membership struct {
+	Role      WorkspaceRole
+	CreatedAt time.Time
+}
+
+// WorkspaceUser is one of a workspace's users, with their row of workspace_user.
+type WorkspaceUser struct {
+	User
+	Join Membership `json:"-" model:"join"`
+}
+
+// Member is how the API describes a user of a workspace.
+type Member struct {
+	User
+	Role WorkspaceRole `json:"role"`
+}
+
+// RoleOf returns the user's role in the workspace, or "" if they aren't in it.
+func (w *Workspace) RoleOf(ctx context.Context, userID uuid.UUID) (WorkspaceRole, error) {
+	user, err := model.Related[WorkspaceUser](w, "members").Find(ctx, userID)
+	if db.IsNotFound(err) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+
+	return user.Join.Role, nil
+}

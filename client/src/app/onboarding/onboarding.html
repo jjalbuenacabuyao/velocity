@@ -1,12 +1,14 @@
 <div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
   <div class="w-full max-w-sm">
-    <div class="text-muted-foreground mb-4 flex items-center gap-4 text-sm">
-      <span [class.text-foreground]="step() === 'workspace'"
-        >Create workspace</span
-      >
-      <ng-icon name="lucideMoveRight" />
-      <span [class.text-foreground]="step() === 'team'">Create team</span>
-    </div>
+    @if (teamsPorted) {
+      <div class="text-muted-foreground mb-4 flex items-center gap-4 text-sm">
+        <span [class.text-foreground]="step() === 'workspace'"
+          >Create workspace</span
+        >
+        <ng-icon name="lucideMoveRight" />
+        <span [class.text-foreground]="step() === 'team'">Create team</span>
+      </div>
+    }
 
     @if (step() === 'workspace') {
       <hlm-card>

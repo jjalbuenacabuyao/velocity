@@ -53,6 +53,10 @@ export class Onboarding {
   private readonly MIN_CODE_LENGTH = 3;
   private readonly MAX_CODE_LENGTH = 6;
 
+  // Teams aren't on the new server yet, so setup ends at the workspace. Set
+  // this once they are.
+  protected readonly teamsPorted: boolean = false;
+
   readonly step = signal<'workspace' | 'team'>('workspace');
   readonly createdWorkspace = signal<Workspace | null>(null);
 
@@ -170,6 +174,11 @@ export class Onboarding {
       },
       {
         onSuccess: (workspace) => {
+          if (!this.teamsPorted) {
+            this.router.navigate(['/workspaces', workspace.id]);
+            return;
+          }
+
           this.createdWorkspace.set(workspace);
           this.step.set('team');
         },
