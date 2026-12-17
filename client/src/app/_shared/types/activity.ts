@@ -6,5 +6,5 @@ export type Activity = Base & {
   message: string;
   activityField: ActivityField;
   issueId: string;
-  createdBy: Pick<User, 'id' | 'firstName' | 'lastName'>;
+  createdBy: Pick<User, 'id' | 'firstName' | 'lastName' | 'thumbnail'>;
 };

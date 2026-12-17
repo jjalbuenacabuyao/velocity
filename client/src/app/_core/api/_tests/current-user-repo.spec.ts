@@ -19,19 +19,24 @@ describe('CurrentUserRepo', () => {
     ).resolves.toEqual(user);
   });
 
-  it('patches the current user', async () => {
-    await expectCall(http, repo.updateMe({ thumbnail: 'https://cdn/x.png' }), {
-      method: 'PATCH',
-      url: '/api/me',
-      body: { thumbnail: 'https://cdn/x.png' },
-    });
+  it('uploads a profile picture as a form', async () => {
+    const picture = new Blob(['jpeg'], { type: 'image/jpeg' });
+
+    const call = repo.uploadThumbnail(picture);
+    const request = http.expectOne('/api/me/thumbnail');
+    request.flush(makeUser());
+    await call;
+
+    expect(request.request.method).toBe('POST');
+    expect((request.request.body as FormData).get('thumbnail')).toBeInstanceOf(
+      Blob,
+    );
   });
 
-  it('clears the thumbnail with an explicit null', async () => {
-    await expectCall(http, repo.updateMe({ thumbnail: null }), {
-      method: 'PATCH',
-      url: '/api/me',
-      body: { thumbnail: null },
+  it('removes the profile picture', async () => {
+    await expectCall(http, repo.removeThumbnail(), {
+      method: 'DELETE',
+      url: '/api/me/thumbnail',
     });
   });
 

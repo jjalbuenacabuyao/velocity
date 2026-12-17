@@ -3,8 +3,10 @@
     <hlm-alert-dialog-header>
       <h2 hlmAlertDialogTitle>Delete account?</h2>
       <p hlmAlertDialogDescription>
-        This permanently deletes your account and all workspaces, teams, and
-        issues you own. This can&rsquo;t be undone.
+        This permanently deletes your account, the workspaces you created and
+        still run or are alone in, and the issues, projects, comments (with
+        their replies) and files you added to other workspaces. This can&rsquo;t
+        be undone.
       </p>
     </hlm-alert-dialog-header>
 
@@ -24,6 +26,15 @@
         (input)="confirmation.set($any($event.target).value)"
       />
     </hlm-field>
+
+    @if (errorMessage(); as message) {
+      <p
+        class="text-destructive text-xs"
+        role="alert"
+      >
+        {{ message }}
+      </p>
+    }
 
     <hlm-alert-dialog-footer>
       <button

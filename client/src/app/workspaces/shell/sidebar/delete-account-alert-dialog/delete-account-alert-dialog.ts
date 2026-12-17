@@ -6,6 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import {
   HlmAlertDialog,
@@ -50,8 +51,22 @@ export class DeleteAccountAlertDialog {
     ...this.userMutationService.deleteAccount(),
   }));
 
+  readonly errorMessage = computed(() => {
+    const error = this.deleteMutation.error();
+    if (!error) return null;
+
+    // A 400 carries the server's reason, such as being a workspace's only admin.
+    const refused = error instanceof HttpErrorResponse && error.status === 400;
+
+    return (
+      (refused && error.error?.message) ||
+      'Could not delete your account. Please try again.'
+    );
+  });
+
   open() {
     this.confirmation.set('');
+    this.deleteMutation.reset();
     this.dialog().open();
   }
 

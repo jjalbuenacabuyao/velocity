@@ -21,7 +21,3 @@ export type LoginRequest = {
   email: string;
   password: string;
 };
-
-export type UpdateCurrentUserRequest = {
-  thumbnail: string | null;
-};

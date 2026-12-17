@@ -4,7 +4,6 @@ import { lastValueFrom } from 'rxjs';
 import {
   MyTeamRole,
   Team,
-  UpdateCurrentUserRequest,
   User,
   Workspace,
 } from '@_shared/types';
@@ -17,8 +16,15 @@ export class CurrentUserRepo {
     return lastValueFrom(this.http.get<User>('/api/me'));
   }
 
-  updateMe(req: UpdateCurrentUserRequest) {
-    return lastValueFrom(this.http.patch<User>('/api/me', req));
+  uploadThumbnail(picture: Blob) {
+    const form = new FormData();
+    form.set('thumbnail', picture, 'thumbnail.jpg');
+
+    return lastValueFrom(this.http.post<User>('/api/me/thumbnail', form));
+  }
+
+  removeThumbnail() {
+    return lastValueFrom(this.http.delete<User>('/api/me/thumbnail'));
   }
 
   deleteMe() {

@@ -194,7 +194,12 @@ export function makeComment(over: Partial<Comment> = {}): Comment {
     parentCommentId: null,
     replies: [],
     attachments: [],
-    createdBy: { id: 'user-1', firstName: 'Ada', lastName: 'Lovelace' },
+    createdBy: {
+      id: 'user-1',
+      firstName: 'Ada',
+      lastName: 'Lovelace',
+      thumbnail: null,
+    },
     ...over,
   };
 }

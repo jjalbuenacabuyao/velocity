@@ -1,0 +1,191 @@
+package models
+
+import (
+	"context"
+	"strings"
+	"uuid"
+
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+)
+
+// SoleAdminError stops an account from being deleted: these workspaces have
+// other members, who would be left without an admin.
+type SoleAdminError struct {
+	Workspaces []string
+}
+
+func (e *SoleAdminError) Error() string {
+	return "You're the only admin of " + strings.Join(e.Workspaces, ", ") +
+		". Make someone else an admin before deleting your account."
+}
+
+// DeleteAccount deletes the user along with what they made: the workspaces they
+// created and still run, those nobody else is in, and their issues, projects,
+// comments and files elsewhere. It returns the attachments whose files should
+// be removed once the transaction has committed. Call it inside one.
+func DeleteAccount(ctx context.Context, user *User) ([]Attachment, error) {
+	workspaces, err := lockWorkspacesOf(ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	// Decide every workspace's fate before touching any of them.
+	var purged, kept []Workspace
+	var stranded []string
+	for _, workspace := range workspaces {
+		members, err := model.Related[WorkspaceUser](&workspace, "members").Get(ctx)
+		if err != nil {
+			return nil, err
+		}
+
+		var role WorkspaceRole
+		others, otherAdmins := 0, 0
+		for _, member := range members {
+			switch {
+			case member.ID == user.ID:
+				role = member.Join.Role
+			case member.Join.Role == RoleAdmin:
+				others, otherAdmins = others+1, otherAdmins+1
+			default:
+				others++
+			}
+		}
+		created := workspace.CreatedByID != nil && *workspace.CreatedByID == user.ID
+
+		switch {
+		// Having created a workspace is no claim on it after being removed or
+		// demoted.
+		case role != "" && (others == 0 || role == RoleAdmin && created):
+			purged = append(purged, workspace)
+		case role == RoleAdmin && otherAdmins == 0:
+			stranded = append(stranded, workspace.Name)
+		default:
+			kept = append(kept, workspace)
+		}
+	}
+	if len(stranded) > 0 {
+		return nil, &SoleAdminError{Workspaces: stranded}
+	}
+
+	var files []Attachment
+	for _, workspace := range purged {
+		gone, err := workspace.Purge(ctx)
+		if err != nil {
+			return nil, err
+		}
+		files = append(files, gone...)
+	}
+
+	gone, err := deleteWorkOf(ctx, user.ID)
+	if err != nil {
+		return nil, err
+	}
+	files = append(files, gone...)
+
+	for _, workspace := range kept {
+		if err := handOverPages(ctx, &workspace, user.ID); err != nil {
+			return nil, err
+		}
+	}
+
+	// The database removes their memberships, subscriptions and saved views.
+	return files, model.Delete(ctx, user)
+}
+
+// lockWorkspacesOf locks every workspace the user is in or has made something
+// in, always in the same order.
+func lockWorkspacesOf(ctx context.Context, userID uuid.UUID) ([]Workspace, error) {
+	return model.Query[Workspace]().
+		WhereRaw(`id in (
+			select workspace_id from workspace_user where user_id = ?
+			union select workspace_id from issues where created_by_id = ?
+			union select workspace_id from projects where created_by_id = ?
+			union select workspace_id from sprints where created_by_id = ?
+			union select workspace_id from pages where created_by_id = ?
+		)`, userID, userID, userID, userID, userID).
+		OrderBy("id").
+		LockForUpdate().
+		Get(ctx)
+}
+
+// deleteWorkOf deletes what the user wrote and uploaded in the workspaces that
+// outlive them, and returns the attachments that went with it.
+func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
+	// Their uploads, and whatever goes down with their issues and comments.
+	files, err := model.Query[Attachment]().
+		WhereRaw(`created_by_id = ?
+			or issue_id in (select id from issues where created_by_id = ?)
+			or comment_id in (
+				select comments.id from comments
+				left join comments parents on parents.id = comments.parent_comment_id
+				where comments.created_by_id = ? or parents.created_by_id = ?
+			)`, userID, userID, userID, userID).
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// The issues above theirs, whose progress is about to change.
+	parents, err := db.Table("issues").
+		WhereEq("created_by_id", userID).
+		WhereNotNull("parent_issue_id").
+		Pluck[uuid.UUID](ctx, "parent_issue_id")
+	if err != nil {
+		return nil, err
+	}
+
+	// A draft sprint is its creator's alone, so nobody would ever see it again.
+	_, err = db.Table("sprints").
+		WhereEq("created_by_id", userID).
+		WhereIn("sprint_status_id", db.Table("sprint_statuses").
+			WhereEq("sprint_status_type", SprintDraft).
+			Select("id")).
+		Delete(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, table := range []string{"attachments", "activities", "comments", "issues", "projects"} {
+		if _, err := db.Table(table).WhereEq("created_by_id", userID).Delete(ctx); err != nil {
+			return nil, err
+		}
+	}
+
+	for _, id := range parents {
+		if err := RecalculateProgress(ctx, &id); err != nil {
+			return nil, err
+		}
+	}
+
+	return files, nil
+}
+
+// handOverPages gives the user's pages to an admin of the workspace: its creator
+// if they are one, or else the longest-standing. A team's page stays reachable
+// that way.
+func handOverPages(ctx context.Context, workspace *Workspace, userID uuid.UUID) error {
+	admins, err := model.Related[WorkspaceUser](workspace, "members").
+		WhereEq("workspace_user.role", RoleAdmin).
+		Where("users.id", "!=", userID).
+		OrderBy("workspace_user.created_at").
+		OrderBy("users.id").
+		Get(ctx)
+	if err != nil || len(admins) == 0 {
+		return err
+	}
+
+	heir := admins[0].ID
+	for _, admin := range admins {
+		if workspace.CreatedByID != nil && admin.ID == *workspace.CreatedByID {
+			heir = admin.ID
+		}
+	}
+
+	_, err = db.Table("pages").
+		WhereEq("workspace_id", workspace.ID).
+		WhereEq("created_by_id", userID).
+		Update(ctx, db.Values{"created_by_id": heir})
+
+	return err
+}

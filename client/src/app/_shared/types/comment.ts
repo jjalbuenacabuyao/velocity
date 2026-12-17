@@ -9,7 +9,7 @@ export type Comment = Base & {
   parentCommentId: string | null;
   replies: Comment[];
   attachments: CommentAttachment[];
-  createdBy: Pick<User, 'id' | 'firstName' | 'lastName'>;
+  createdBy: Pick<User, 'id' | 'firstName' | 'lastName' | 'thumbnail'>;
 };
 
 export type CreateCommentRequest = {

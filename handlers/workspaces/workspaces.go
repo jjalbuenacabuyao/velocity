@@ -119,14 +119,9 @@ func Destroy(r *web.Request) *web.Response {
 		}
 
 		var err error
-		files, err = model.Query[models.Attachment]().
-			WhereIn("issue_id", db.Table("issues").WhereEq("workspace_id", workspace.ID).Select("id")).
-			Get(ctx)
-		if err != nil {
-			return err
-		}
+		files, err = workspace.Purge(ctx)
 
-		return model.Delete(ctx, &workspace)
+		return err
 	})
 	if err != nil {
 		return web.Fail(err)

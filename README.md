@@ -17,10 +17,10 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - sprints, with saved views and sprint planning
 - pages, for the workspace and for each team
 - file attachments on issues and comments
+- your account: a profile picture, and deleting it
 
-Notifications, account changes (the profile picture included) and realtime
-updates are still to be ported, and the server has no endpoints for them yet.
-Other people's changes appear only after a reload.
+Notifications and realtime updates are still to be ported, and the server has no
+endpoints for them yet. Other people's changes appear only after a reload.
 
 ## Layout
 
@@ -81,6 +81,22 @@ They're only served to people who may see the issue. The browser uploads them
 in 1 MB parts over the [tus protocol](https://tus.io), so a dropped connection
 doesn't start the file again. A file can be up to 20 MB, with 20 on an issue and
 10 on a comment.
+
+Profile pictures are on the same disk, in `avatars`. Anyone signed in may see
+them.
+
+## Deleting an account
+
+It can't be undone, and it takes these with it:
+
+- every workspace the person created and is still an admin of, and every
+  workspace nobody else is in
+- in all other workspaces, their issues, projects, draft sprints, comments and
+  uploads, along with replies to their comments and the files on their issues
+
+Their pages stay, and go to one of the workspace's admins. It's refused while
+they're the only admin of a workspace that has other members and wouldn't be
+deleted with them.
 
 ## Sign-in
 

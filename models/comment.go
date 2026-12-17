@@ -23,6 +23,7 @@ type Author struct {
 	ID        uuid.UUID `json:"id"`
 	FirstName string    `json:"firstName"`
 	LastName  string    `json:"lastName"`
+	Thumbnail *string   `json:"thumbnail"`
 }
 
 // Authors returns the users with these IDs, ready to be looked up by the
@@ -42,7 +43,9 @@ func Authors(ctx context.Context, ids []*uuid.UUID) (func(*uuid.UUID) Author, er
 			return nil, err
 		}
 		for _, user := range users {
-			authors[user.ID] = Author{ID: user.ID, FirstName: user.FirstName, LastName: user.LastName}
+			authors[user.ID] = Author{
+				ID: user.ID, FirstName: user.FirstName, LastName: user.LastName, Thumbnail: user.Thumbnail,
+			}
 		}
 	}
 

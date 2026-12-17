@@ -31,7 +31,7 @@
           type="button"
           variant="outline"
           size="sm"
-          [disabled]="isProcessing() || isSaving() || mutation.isPending()"
+          [disabled]="isProcessing() || mutation.isPending()"
           (click)="chooseFile()"
         >
           Choose image
@@ -42,7 +42,7 @@
             type="button"
             variant="ghost"
             size="sm"
-            [disabled]="isProcessing() || isSaving() || mutation.isPending()"
+            [disabled]="isProcessing() || mutation.isPending()"
             (click)="removeThumbnail()"
           >
             Remove
@@ -60,7 +60,7 @@
         hlmBtn
         type="button"
         variant="outline"
-        [disabled]="isSaving() || mutation.isPending()"
+        [disabled]="mutation.isPending()"
         (click)="close()"
       >
         Cancel
@@ -68,9 +68,7 @@
       <button
         hlmBtn
         type="button"
-        [disabled]="
-          !hasChanges() || isProcessing() || isSaving() || mutation.isPending()
-        "
+        [disabled]="!hasChanges() || isProcessing() || mutation.isPending()"
         (click)="save()"
       >
         Save

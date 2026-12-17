@@ -40,4 +40,5 @@ the client's conventions.
 - Deletes are permanent. The ORM has no soft deletes; tables that belong to a workspace or a team use `CascadeOnDelete`.
 - Files arrive through `issues/{issue}/uploads` (the tus protocol) and are then claimed by ID with `models.ClaimUploads`. The database only removes attachment rows, so whatever deletes issues or comments collects their attachments inside the transaction and calls `models.DeleteAttachmentFiles` after it.
 - Serve an attachment only through `handlers/attachments`, which checks access. Only the image types it lists may be shown inline.
+- A new table that records who made something must be handled in `models.DeleteAccount`: otherwise a deleted user's rows stay behind with no author.
 - Don't add tests unless asked.

@@ -61,6 +61,20 @@ func (w *Workspace) Lock(ctx context.Context) error {
 	return err
 }
 
+// Purge deletes the workspace, and with it everything that belongs to it. It
+// returns the attachments whose files should be removed once the transaction
+// has committed. Call it inside one, with the workspace locked.
+func (w *Workspace) Purge(ctx context.Context) ([]Attachment, error) {
+	files, err := model.Query[Attachment]().
+		WhereIn("issue_id", db.Table("issues").WhereEq("workspace_id", w.ID).Select("id")).
+		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	return files, model.Delete(ctx, w)
+}
+
 // RoleOf returns the user's role in the workspace, or "" if they aren't in it.
 func (w *Workspace) RoleOf(ctx context.Context, userID uuid.UUID) (WorkspaceRole, error) {
 	user, err := model.Related[WorkspaceUser](w, "members").Find(ctx, userID)

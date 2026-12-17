@@ -36,6 +36,7 @@ import (
 	"app/handlers/teamprojects"
 	"app/handlers/teams"
 	"app/handlers/teamviews"
+	"app/handlers/thumbnails"
 	"app/handlers/uploads"
 	"app/handlers/workspaces"
 )
@@ -52,6 +53,10 @@ func Web(route *routing.Router, cfg *config.Config) {
 	api.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy)
 		route.Get("/me", currentuser.Show)
+		route.Delete("/me", currentuser.Destroy)
+		route.Post("/me/thumbnail", thumbnails.Store)
+		route.Delete("/me/thumbnail", thumbnails.Destroy)
+		route.Get("/users/{user}/thumbnail", thumbnails.Show)
 		route.Get("/me/workspaces", myworkspaces.Index)
 		route.Get("/me/teams", myteams.Index)
 		route.Get("/me/team-roles", myteamroles.Index)

@@ -5,10 +5,14 @@ import { UserMutation } from '@core/mutations/user-mutation';
 import { CurrentUserQuery } from '@core/queries/current-user-query';
 import { User } from '@_shared/types';
 import { makeUser } from '@testing/fixtures';
-import { flushAsync, runMutation } from '@testing/query';
+import { runMutation } from '@testing/query';
 
 describe('UserMutation', () => {
-  const currentUserRepo = { deleteMe: vi.fn(), updateMe: vi.fn() };
+  const currentUserRepo = {
+    deleteMe: vi.fn(),
+    uploadThumbnail: vi.fn(),
+    removeThumbnail: vi.fn(),
+  };
 
   let mutation: UserMutation;
   let client: QueryClient;
@@ -40,54 +44,42 @@ describe('UserMutation', () => {
   });
 
   describe('updateThumbnail', () => {
-    it('swaps the thumbnail before the request settles', async () => {
-      let resolve!: (value: User) => void;
-      currentUserRepo.updateMe.mockReturnValue(
-        new Promise<User>((r) => (resolve = r)),
+    const picture = new Blob(['jpeg'], { type: 'image/jpeg' });
+
+    it('uploads a picture and caches the returned user', async () => {
+      const saved = makeUser({ id: 'u1', thumbnail: '/api/new' });
+      currentUserRepo.uploadThumbnail.mockResolvedValue(saved);
+
+      await runMutation(client, mutation.updateThumbnail(), picture);
+
+      expect(currentUserRepo.uploadThumbnail).toHaveBeenCalledWith(picture);
+      expect(cached()).toEqual(saved);
+    });
+
+    it('removes the picture when there is none', async () => {
+      currentUserRepo.removeThumbnail.mockResolvedValue(
+        makeUser({ id: 'u1', thumbnail: null }),
       );
 
-      const pending = runMutation(client, mutation.updateThumbnail(), {
-        thumbnail: 'https://cdn/new.png',
-      });
-      await flushAsync();
+      await runMutation(client, mutation.updateThumbnail(), null);
 
-      expect(cached().thumbnail).toBe('https://cdn/new.png');
-      expect(cached().firstName).toBe(seeded.firstName);
-
-      resolve(makeUser());
-      await pending;
-    });
-
-    it('clears the thumbnail with an explicit null', async () => {
-      currentUserRepo.updateMe.mockResolvedValue(makeUser());
-
-      await runMutation(client, mutation.updateThumbnail(), {
-        thumbnail: null,
-      });
-
+      expect(currentUserRepo.removeThumbnail).toHaveBeenCalledWith();
       expect(cached().thumbnail).toBeNull();
-      expect(currentUserRepo.updateMe).toHaveBeenCalledWith({
-        thumbnail: null,
-      });
     });
 
-    it('rolls back on failure', async () => {
-      currentUserRepo.updateMe.mockRejectedValue(new Error('boom'));
+    it('keeps the cached user on failure', async () => {
+      currentUserRepo.uploadThumbnail.mockRejectedValue(new Error('boom'));
 
-      await runMutation(client, mutation.updateThumbnail(), {
-        thumbnail: 'https://cdn/new.png',
-      });
+      await runMutation(client, mutation.updateThumbnail(), picture);
 
       expect(cached()).toEqual(seeded);
     });
 
     it('invalidates the identity cache on settle', async () => {
       const invalidate = vi.spyOn(client, 'invalidateQueries');
-      currentUserRepo.updateMe.mockResolvedValue(makeUser());
+      currentUserRepo.uploadThumbnail.mockResolvedValue(makeUser());
 
-      await runMutation(client, mutation.updateThumbnail(), {
-        thumbnail: 'https://cdn/new.png',
-      });
+      await runMutation(client, mutation.updateThumbnail(), picture);
 
       expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
     });

@@ -16,7 +16,6 @@ import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { UserMutation } from '@core/mutations';
 import { CurrentUserQuery } from '@core/queries';
-import { AvatarStorage } from '@core/storage/avatar-storage';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 
 const THUMBNAIL_SIZE = 256;
@@ -37,7 +36,6 @@ const THUMBNAIL_QUALITY = 0.85;
 export class ChangeThumbnailDialog {
   private readonly userMutationService = inject(UserMutation);
   private readonly currentUserQuery = inject(CurrentUserQuery);
-  private readonly avatarStorage = inject(AvatarStorage);
 
   private readonly dialog = viewChild.required(HlmDialog);
   private readonly fileInput =
@@ -54,7 +52,6 @@ export class ChangeThumbnailDialog {
   readonly pendingBlob = signal<Blob | null>(null);
   readonly error = signal<string | null>(null);
   readonly isProcessing = signal(false);
-  readonly isSaving = signal(false);
 
   readonly previewUser = computed(() => {
     const me = this.me();
@@ -123,28 +120,18 @@ export class ChangeThumbnailDialog {
     }
   }
 
-  async save() {
-    if (!this.hasChanges() || this.isSaving() || this.mutation.isPending()) return;
+  save() {
+    if (!this.hasChanges() || this.mutation.isPending()) return;
 
-    this.isSaving.set(true);
     this.error.set(null);
+    const picture =
+      this.pendingThumbnail() === null ? null : this.pendingBlob();
 
-    try {
-      let thumbnail: string | null;
-      if (this.pendingThumbnail() === null) {
-        // Explicit remove: drop the stored object (best-effort) and clear it.
-        await this.avatarStorage.remove();
-        thumbnail = null;
-      } else {
-        thumbnail = await this.avatarStorage.upload(this.pendingBlob()!);
-      }
-
-      this.mutation.mutate({ thumbnail }, { onSuccess: () => this.close() });
-    } catch {
-      this.error.set('Could not upload the image. Please try again.');
-    } finally {
-      this.isSaving.set(false);
-    }
+    this.mutation.mutate(picture, {
+      onSuccess: () => this.close(),
+      onError: () =>
+        this.error.set('Could not save your picture. Please try again.'),
+    });
   }
 
   private resizeToSquare(
