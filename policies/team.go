@@ -61,3 +61,23 @@ func teamAccess(ctx context.Context, workspace *models.Workspace, team *models.T
 
 	return workspaceRole, teamRole, nil
 }
+
+// ManageProject covers changing and deleting a project, which its team's leads
+// and the workspace's admins may do. Every member may see it, so others are
+// refused with a 403.
+func ManageProject(workspace *models.Workspace, project *models.Project) auth.Ability[models.User] {
+	return func(ctx context.Context, user *models.User) error {
+		role, err := membership(ctx, workspace, user)
+		if err != nil || role == models.RoleAdmin {
+			return err
+		}
+
+		team := models.Team{ID: project.TeamID}
+		teamRole, err := team.RoleOf(ctx, user.ID)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(teamRole == models.TeamRoleLead)
+	}
+}

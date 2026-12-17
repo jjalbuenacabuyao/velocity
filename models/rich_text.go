@@ -28,3 +28,14 @@ var richText = func() *bluemonday.Policy {
 func SanitizeRichText(html string) string {
 	return richText.Sanitize(strings.TrimSpace(html))
 }
+
+// SanitizeDescription cleans a description that both a plain input and the
+// editor write. Only markup needs cleaning: escaping plain text would show as
+// entities in the plain input.
+func SanitizeDescription(text string) string {
+	if !strings.Contains(text, "<") {
+		return strings.TrimSpace(text)
+	}
+
+	return SanitizeRichText(text)
+}

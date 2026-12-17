@@ -138,8 +138,19 @@ func Store(r *web.Request) *web.Response {
 			}
 			issue.AssigneeID = &assignee.ID
 		}
-		if err := refuseUnported(form.ProjectID, form.SprintID); err != nil {
-			return err
+		if form.ProjectID != nil {
+			project, err := projectIn(ctx, &team, *form.ProjectID)
+			if err != nil {
+				return err
+			}
+			issue.ProjectID = &project.ID
+		}
+		if form.SprintID != nil {
+			sprint, err := sprintIn(ctx, &team, user, *form.SprintID)
+			if err != nil {
+				return err
+			}
+			issue.SprintID = &sprint.ID
 		}
 
 		if issue.StartDate, err = parseDate(form.StartDate); err != nil {

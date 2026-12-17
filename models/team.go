@@ -19,7 +19,9 @@ type Team struct {
 	CreatedAt   time.Time  `json:"createdAt"`
 	UpdatedAt   time.Time  `json:"updatedAt"`
 
-	Members []TeamUser `json:"-" model:"belongs_to_many,table=team_user,related_column=user_id"`
+	Members  []TeamUser `json:"-" model:"belongs_to_many,table=team_user,related_column=user_id"`
+	Projects []Project  `json:"-" model:"has_many"`
+	Sprints  []Sprint   `json:"-" model:"has_many"`
 }
 
 type TeamRole string

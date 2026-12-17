@@ -84,7 +84,7 @@ func Store(r *web.Request) *web.Response {
 		WorkspaceID: workspace.ID,
 		Name:        form.Name,
 		TeamCode:    form.TeamCode,
-		Description: form.Description,
+		Description: models.SanitizeDescription(form.Description),
 		CreatedByID: &user.ID,
 	}
 
@@ -146,7 +146,7 @@ func Update(r *web.Request) *web.Response {
 	if description, sent := form.Description.Get(); sent {
 		values["description"] = ""
 		if description != nil {
-			values["description"] = *description
+			values["description"] = models.SanitizeDescription(*description)
 		}
 	}
 

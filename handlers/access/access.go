@@ -89,3 +89,18 @@ func WorkspaceQuery(r *web.Request) (models.Workspace, models.WorkspaceRole, err
 
 	return workspace, role, auth.Allow(role != "")
 }
+
+// Project returns the workspace and the project in the route. Every member of
+// a workspace may see its projects; changing one is for policies.ManageProject.
+func Project(r *web.Request) (models.Workspace, models.Project, error) {
+	var none models.Project
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	project, err := model.Related[models.Project](&workspace, "projects").FromRoute(r, "project")
+
+	return workspace, project, err
+}

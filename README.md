@@ -13,11 +13,12 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - issues: list, board, table and Gantt views with search, filters, grouping and
   saved views
 - on an issue: sub-issues, dependencies, comments, history and subscriptions
+- projects, with their issues and progress
+- sprints, with saved views and sprint planning
 
-Projects, sprints, pages, notifications, account changes, file uploads and
-realtime updates are still to be ported. Their Angular screens are in `client/`,
-but the server has no endpoints for them yet. On the issue screens this means the
-project and sprint pickers are empty, attaching a file fails, and other people's
+Pages, notifications, account changes, file uploads and realtime updates are
+still to be ported, and the server has no endpoints for them yet. The pages
+screens say so. On the issue screens, attaching a file fails and other people's
 changes appear only after a reload.
 
 ## Layout

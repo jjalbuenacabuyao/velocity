@@ -7,8 +7,8 @@ import {
   workspaceRedirectGuard,
 } from '@core/guards';
 
-// Projects, sprints and pages aren't on the new server yet. Their entry routes
-// show this until they are; each one names what goes back.
+// Pages aren't on the new server yet. Their entry routes show this until they
+// are.
 const notPorted = () =>
   import('./not-ported/not-ported').then((m) => m.NotPorted);
 
@@ -68,7 +68,8 @@ export const routes: Routes = [
           {
             path: '',
             pathMatch: 'full',
-            loadComponent: notPorted, // projects/projects: Projects
+            loadComponent: () =>
+              import('./projects/projects').then((m) => m.Projects),
           },
           {
             path: ':projectId',
@@ -140,7 +141,10 @@ export const routes: Routes = [
               {
                 path: 'sprints',
                 data: { breadcrumb: 'Sprints' },
-                loadComponent: notPorted, // teams/team-sprints: TeamSprints
+                loadComponent: () =>
+                  import('./teams/team-sprints/team-sprints').then(
+                    (m) => m.TeamSprints,
+                  ),
               },
               {
                 path: 'projects',
@@ -149,7 +153,10 @@ export const routes: Routes = [
                   {
                     path: '',
                     pathMatch: 'full',
-                    loadComponent: notPorted, // teams/team-projects: TeamProjectsPage
+                    loadComponent: () =>
+                      import('./teams/team-projects/team-projects').then(
+                        (m) => m.TeamProjectsPage,
+                      ),
                   },
                   {
                     path: ':projectId',
@@ -163,7 +170,10 @@ export const routes: Routes = [
               {
                 path: 'sprint-planning',
                 data: { breadcrumb: 'Sprint Planning' },
-                loadComponent: notPorted, // teams/team-sprint-planning: TeamSprintPlanning
+                loadComponent: () =>
+                  import('./teams/team-sprint-planning/team-sprint-planning').then(
+                    (m) => m.TeamSprintPlanning,
+                  ),
                 children: [
                   {
                     path: 'issues/:issueId',

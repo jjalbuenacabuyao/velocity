@@ -101,22 +101,25 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		changes = append(changes, models.Change{Field: field, Message: fmt.Sprintf(format, args...)})
 	}
 
+	// The team the issue will be in once this is done.
+	team, err := teamIn(ctx, workspace, issue.TeamID)
+	if err != nil {
+		return err
+	}
+	moved := false
 	if teamID, ok := form.TeamID.Get(); ok && teamID != issue.TeamID {
-		team, err := teamIn(ctx, workspace, teamID)
+		next, err := teamIn(ctx, workspace, teamID)
 		if err != nil {
 			return err
 		}
 		// Moving an issue takes it off one team and puts it on another, so
 		// the user must belong to both.
-		current, err := teamIn(ctx, workspace, issue.TeamID)
-		if err != nil {
-			return err
-		}
-		for _, side := range []*models.Team{&current, &team} {
+		for _, side := range []*models.Team{&team, &next} {
 			if err := auth.Authorize(ctx, policies.JoinTeamIssues(workspace, side)); err != nil {
 				return err
 			}
 		}
+		team, moved = next, true
 		values["team_id"] = team.ID
 		change(models.ActivityTeam, "moved to team %q", team.Name)
 	}
@@ -186,9 +189,40 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		values["priority_level_id"] = priorityID
 	}
 
-	// Projects and sprints can only be empty here, which they already are.
-	if err := refuseUnported(form.ProjectID.Value, form.SprintID.Value); err != nil {
-		return err
+	// An issue's project and sprint are its team's, so a move leaves the old
+	// ones behind unless new ones are sent with it.
+	projectID, projectSent := form.ProjectID.Get()
+	if moved && (!projectSent || same(projectID, issue.ProjectID)) {
+		projectID, projectSent = nil, true
+	}
+	if projectSent && !same(projectID, issue.ProjectID) {
+		if projectID == nil {
+			change(models.ActivityProject, "removed from project")
+		} else {
+			project, err := projectIn(ctx, &team, *projectID)
+			if err != nil {
+				return err
+			}
+			change(models.ActivityProject, "moved to project %q", project.Name)
+		}
+		values["project_id"] = projectID
+	}
+
+	sprintID, sprintSent := form.SprintID.Get()
+	if moved && (!sprintSent || same(sprintID, issue.SprintID)) {
+		sprintID, sprintSent = nil, true
+	}
+	if sprintSent && !same(sprintID, issue.SprintID) {
+		if sprintID == nil {
+			change(models.ActivitySprint, "removed from sprint")
+		} else {
+			sprint, err := sprintIn(ctx, &team, user, *sprintID)
+			if err != nil {
+				return err
+			}
+			change(models.ActivitySprint, "added to sprint %q", sprint.Title)
+		}
+		values["sprint_id"] = sprintID
 	}
 
 	dates := []struct {

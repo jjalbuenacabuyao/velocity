@@ -18,16 +18,19 @@ import (
 	"app/handlers/myviews"
 	"app/handlers/myworkspaces"
 	"app/handlers/prioritylevels"
+	"app/handlers/projects"
 	"app/handlers/registrations"
 	"app/handlers/relatedissues"
 	"app/handlers/sessions"
 	"app/handlers/spa"
+	"app/handlers/sprints"
 	"app/handlers/sprintstatuses"
 	"app/handlers/statuses"
 	"app/handlers/subscriptions"
 	"app/handlers/tags"
 	"app/handlers/teamissues"
 	"app/handlers/teammembers"
+	"app/handlers/teamprojects"
 	"app/handlers/teams"
 	"app/handlers/teamviews"
 	"app/handlers/workspaces"
@@ -117,6 +120,17 @@ func workspaceRoutes(route *routing.Router) {
 		Parameter: "team",
 	})
 	teamRoutes(route.Prefix("/teams/{team}").Name("teams."))
+	route.Resource("projects", routing.Resource{
+		Index:     projects.Index,
+		Store:     projects.Store,
+		Show:      projects.Show,
+		Update:    projects.Update,
+		Destroy:   projects.Destroy,
+		Parameter: "project",
+	})
+	route.Get("/projects/{project}/issues", projects.Issues)
+	route.Get("/projects/{project}/issues/list", issuelists.Project)
+	route.Get("/projects/{project}/issues/summary", issuelists.ProjectSummary)
 	route.Resource("issues", routing.Resource{
 		Index:     issues.Index,
 		Store:     issues.Store,
@@ -160,6 +174,16 @@ func teamRoutes(route *routing.Router) {
 	route.Get("/issues", teamissues.Index)
 	route.Get("/issues/list", issuelists.Team)
 	route.Get("/issues/summary", issuelists.TeamSummary)
+	route.Get("/projects", teamprojects.Index)
+	route.Get("/projects/progress", teamprojects.Progress)
+	route.Get("/sprints/progress", sprints.Progress)
+	route.Resource("sprints", routing.Resource{
+		Index:     sprints.Index,
+		Store:     sprints.Store,
+		Update:    sprints.Update,
+		Destroy:   sprints.Destroy,
+		Parameter: "sprint",
+	})
 	route.Resource("views", routing.Resource{
 		Index:     teamviews.Index,
 		Store:     teamviews.Store,

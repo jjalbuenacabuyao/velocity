@@ -85,6 +85,17 @@ export class SprintSelection implements FormValueControl<string | null> {
     this.value.set(sprint.id);
   });
 
+  // A sprint picked for one team doesn't carry over to another.
+  private readonly dropOtherTeamsSprint = effect(() => {
+    const sprints = this.sprints();
+    const selected = untracked(this.selectedSprint);
+    if (!sprints || !selected) return;
+    if (sprints.some((sprint) => sprint.id === selected.id)) return;
+
+    this.selectedSprint.set(null);
+    this.value.set(null);
+  });
+
   selectSprint(sprint: Sprint | null | undefined) {
     const selectedSprintId = sprint?.id ?? null;
     const selectedSprint = sprint ?? null;

@@ -9,6 +9,8 @@ import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { SprintMutation } from '@core/mutations';
 import { Sprint } from '@_shared/types';
+import { apiErrorMessage } from '@_shared/utils';
+import { toast } from '@spartan-ng/brain/sonner';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 
 @Component({
@@ -53,6 +55,9 @@ export class SprintStatusCell {
     if (this.readonly()) return;
     if (this.sprint().sprintStatusId === sprintStatusId) return;
 
-    this.mutation.mutate({ sprintStatusId });
+    this.mutation.mutate(
+      { sprintStatusId },
+      { onError: (error) => toast.error(apiErrorMessage(error)) },
+    );
   }
 }

@@ -16,8 +16,7 @@ func createIssuesTables(ctx context.Context) error {
 		table.ForeignUUID("priority_level_id").Nullable().References("priority_levels").NullOnDelete()
 		table.ForeignUUID("assignee_id").Nullable().References("users").NullOnDelete()
 		table.UUID("parent_issue_id").Nullable()
-		// Projects and sprints aren't on this server yet, so these refer to
-		// nothing and are always empty.
+		// Their keys come with the projects and sprints tables.
 		table.UUID("project_id").Nullable()
 		table.UUID("sprint_id").Nullable()
 		table.ForeignUUID("created_by_id").Nullable().References("users").NullOnDelete()

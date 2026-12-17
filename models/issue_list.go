@@ -82,6 +82,7 @@ var IssueFilterFields = []string{
 type IssueSearch struct {
 	WorkspaceID uuid.UUID
 	TeamID      *uuid.UUID
+	ProjectID   *uuid.UUID
 	AssigneeID  *uuid.UUID
 	Visibility  Visibility
 	Filters     []IssueFilter
@@ -94,6 +95,9 @@ func (s IssueSearch) query() *db.Query {
 		WhereNull("issues.parent_issue_id")
 	if s.TeamID != nil {
 		query = query.WhereEq("issues.team_id", *s.TeamID)
+	}
+	if s.ProjectID != nil {
+		query = query.WhereEq("issues.project_id", *s.ProjectID)
 	}
 	if s.AssigneeID != nil {
 		query = query.WhereEq("issues.assignee_id", *s.AssigneeID)

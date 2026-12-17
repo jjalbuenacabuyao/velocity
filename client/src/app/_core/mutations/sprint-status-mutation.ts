@@ -10,6 +10,8 @@ import {
   UpdateSprintStatusRequest,
 } from '@_shared/types';
 import { SprintStatusQuery } from '@core/queries';
+import { apiErrorMessage } from '@_shared/utils';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Service()
 export class SprintStatusMutation {
@@ -128,6 +130,9 @@ export class SprintStatusMutation {
           context,
           onMutateResult?.prevSprintStatus,
         );
+        // Here rather than on the dialog, which is gone by now: the status was
+        // already taken out of the list.
+        toast.error(apiErrorMessage(error));
       },
       onSettled: (data, error, variables, onMutateResult, context) => {
         this.invalidateWorkspaceSprintStatusQuery(workspaceId, context);

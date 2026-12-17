@@ -1,6 +1,9 @@
 package sprintstatuses
 
 import (
+	"context"
+	"net/http"
+
 	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -122,7 +125,23 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	if err := model.Delete(r, &sprintStatus); err != nil {
+	// Under the lock, no sprint can move into the status while it's deleted.
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := workspace.Lock(ctx); err != nil {
+			return err
+		}
+
+		used, err := db.Table("sprints").WhereEq("sprint_status_id", sprintStatus.ID).Exists(ctx)
+		if err != nil {
+			return err
+		}
+		if used {
+			return web.Errorf(http.StatusConflict, "Sprints still have this status. Move them to another one first; some may be other people's drafts.")
+		}
+
+		return model.Delete(ctx, &sprintStatus)
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 

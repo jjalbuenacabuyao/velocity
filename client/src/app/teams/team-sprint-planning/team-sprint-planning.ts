@@ -32,6 +32,8 @@ import {
   lucideSearch,
 } from '@ng-icons/lucide';
 import { DateTime } from 'luxon';
+import { toast } from '@spartan-ng/brain/sonner';
+import { apiErrorMessage } from '@_shared/utils';
 import {
   BrnComboboxAnchor,
   BrnComboboxPopoverTrigger,
@@ -541,7 +543,10 @@ export class TeamSprintPlanning {
     const active = this.activeSprint();
     if (!active || active.sprintStatusId === sprintStatusId) return;
 
-    this.sprintStatusMutation.mutate({ sprintStatusId });
+    this.sprintStatusMutation.mutate(
+      { sprintStatusId },
+      { onError: (error) => toast.error(apiErrorMessage(error)) },
+    );
   }
 
   protected readonly sprintToString = (sprint: Sprint) => sprint.title;

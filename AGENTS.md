@@ -11,7 +11,7 @@ the client's conventions.
 - `routes/web.go` — Every route. The JSON API lives here under `/api`, not in an `api.go`, because only web routes get the session and CSRF protection that cookie sign-in needs. The fallback serves the built Angular app.
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
-- `policies/` — Who may do what. `handlers/access` finds the workspace or team in a route and checks a policy on it.
+- `policies/` — Who may do what. `handlers/access` finds the workspace, team, issue or project in a route and checks who may see it.
 - `services/` — Application services built in `services.New`.
 - `database/` — Migrations, seeders, and factories.
 
@@ -31,7 +31,10 @@ the client's conventions.
 - Inside a workspace route, call `access.Workspace` (or `access.Team` under `teams/{team}`) before anything else in the handler, then look records up through the workspace's or team's relationships so one can't reach another's.
 - A change that depends on who is in a workspace or its teams, or what role they have, takes `workspace.Lock` inside its transaction.
 - Under `issues/{issue}`, call `access.Issue` first, with `policies.ViewIssue`, `EditIssue` or `LinkIssue`. A response that lists issues only includes what the user may see: narrow the query with `workspace.VisibilityFor(...).Scope`.
-- Creating, changing and deleting issues takes `workspace.Lock` too, as does deleting a status or a team, since issues point at them.
-- Pass HTML from the editor through `models.SanitizeRichText` before saving it.
+- Under `projects/{project}`, call `access.Project` first. Changing the project also needs `policies.ManageProject`.
+- Look sprints up through `models.VisibleSprints`: someone else's draft is theirs alone.
+- An issue's project and sprint belong to the issue's team. Whatever moves an issue or a project to another team has to clear them.
+- Creating, changing and deleting issues, projects and sprints takes `workspace.Lock` too, as does deleting a status, a sprint status or a team, since those point at each other.
+- Pass HTML from the editor through `models.SanitizeRichText` before saving it. For a description that a plain input also writes, use `models.SanitizeDescription`.
 - Deletes are permanent. The ORM has no soft deletes; tables that belong to a workspace or a team use `CascadeOnDelete`.
 - Don't add tests unless asked.

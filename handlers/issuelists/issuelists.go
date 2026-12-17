@@ -1,5 +1,5 @@
-// Package issuelists serves the paginated issue lists, over a team's issues and
-// over the user's own, and the counts of their groups.
+// Package issuelists serves the paginated issue lists, over a team's issues, a
+// project's and the user's own, and the counts of their groups.
 package issuelists
 
 import (
@@ -37,6 +37,35 @@ func TeamSummary(r *web.Request) *web.Response {
 	}
 
 	search, err := teamSearch(r, &workspace, &team)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return summarize(r, search)
+}
+
+// Project lists a page of a project's top-level issues.
+func Project(r *web.Request) *web.Response {
+	workspace, project, err := access.Project(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	search, err := projectSearch(r, &workspace, &project)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return list(r, search)
+}
+
+func ProjectSummary(r *web.Request) *web.Response {
+	workspace, project, err := access.Project(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	search, err := projectSearch(r, &workspace, &project)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -82,6 +111,19 @@ func teamSearch(r *web.Request, workspace *models.Workspace, team *models.Team) 
 
 	search, err := searchOf(r, r, workspace, user, role)
 	search.TeamID = &team.ID
+
+	return search, err
+}
+
+func projectSearch(r *web.Request, workspace *models.Workspace, project *models.Project) (models.IssueSearch, error) {
+	user := r.User[models.User]()
+	role, err := workspace.RoleOf(r, user.ID)
+	if err != nil {
+		return models.IssueSearch{}, err
+	}
+
+	search, err := searchOf(r, r, workspace, user, role)
+	search.ProjectID = &project.ID
 
 	return search, err
 }

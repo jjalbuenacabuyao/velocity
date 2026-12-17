@@ -87,31 +87,34 @@ func tagIDs(tags []models.Tag) []uuid.UUID {
 	return ids
 }
 
-// refuseUnported rejects a project or sprint: there are none on this server yet.
-func refuseUnported(projectID, sprintID *uuid.UUID) error {
-	if projectID != nil {
-		return invalid("project")
-	}
-	if sprintID != nil {
-		return invalid("sprint")
+// projectIn and sprintIn find what an issue of the team may be put in: the
+// team's own projects and sprints.
+
+func projectIn(ctx context.Context, team *models.Team, id uuid.UUID) (models.Project, error) {
+	project, err := model.Related[models.Project](team, "projects").Find(ctx, id)
+	if db.IsNotFound(err) {
+		err = invalid("project")
 	}
 
-	return nil
+	return project, err
+}
+
+// sprintIn leaves out other people's drafts, which the user can't see.
+func sprintIn(ctx context.Context, team *models.Team, user *models.User, id uuid.UUID) (models.Sprint, error) {
+	sprint, err := models.VisibleSprints(model.Related[models.Sprint](team, "sprints"), user.ID).Find(ctx, id)
+	if db.IsNotFound(err) {
+		err = invalid("sprint")
+	}
+
+	return sprint, err
 }
 
 // parseDate reads a calendar date or a full timestamp. No value is no date.
 func parseDate(value *string) (*time.Time, error) {
-	if value == nil || *value == "" {
-		return nil, nil
+	date, ok := models.ParseDate(value)
+	if !ok {
+		return nil, invalid("date")
 	}
 
-	for _, layout := range []string{time.DateOnly, time.RFC3339} {
-		if date, err := time.Parse(layout, *value); err == nil {
-			date = date.UTC()
-
-			return &date, nil
-		}
-	}
-
-	return nil, invalid("date")
+	return date, nil
 }

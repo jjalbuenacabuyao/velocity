@@ -85,6 +85,17 @@ export class ProjectSelection implements FormValueControl<string | null> {
     this.value.set(project.id);
   });
 
+  // A project picked for one team doesn't carry over to another.
+  private readonly dropOtherTeamsProject = effect(() => {
+    const projects = this.projects();
+    const selected = untracked(this.selectedProject);
+    if (!projects || !selected) return;
+    if (projects.some((project) => project.id === selected.id)) return;
+
+    this.selectedProject.set(null);
+    this.value.set(null);
+  });
+
   selectProject(project: Project | null | undefined) {
     const selectedProjectId = project?.id ?? null;
     const selectedProject = project ?? null;
