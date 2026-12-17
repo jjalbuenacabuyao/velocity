@@ -25,6 +25,7 @@ type Workspace struct {
 	Teams          []Team          `json:"-" model:"has_many"`
 	Issues         []Issue         `json:"-" model:"has_many"`
 	Projects       []Project       `json:"-" model:"has_many"`
+	Pages          []Page          `json:"-" model:"has_many"`
 }
 
 type WorkspaceRole string

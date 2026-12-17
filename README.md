@@ -15,11 +15,11 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - on an issue: sub-issues, dependencies, comments, history and subscriptions
 - projects, with their issues and progress
 - sprints, with saved views and sprint planning
+- pages, for the workspace and for each team
 
-Pages, notifications, account changes, file uploads and realtime updates are
-still to be ported, and the server has no endpoints for them yet. The pages
-screens say so. On the issue screens, attaching a file fails and other people's
-changes appear only after a reload.
+Notifications, account changes, file uploads and realtime updates are still to
+be ported, and the server has no endpoints for them yet. On the issue screens,
+attaching a file fails and other people's changes appear only after a reload.
 
 ## Layout
 

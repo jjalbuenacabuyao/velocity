@@ -104,3 +104,24 @@ func Project(r *web.Request) (models.Workspace, models.Project, error) {
 
 	return workspace, project, err
 }
+
+// Page returns the workspace and page in the route if the user passes the
+// ability on them. A page is only found inside its own workspace.
+func Page(r *web.Request, ability func(*models.Workspace, *models.Page) auth.Ability[models.User]) (models.Workspace, models.Page, error) {
+	var none models.Page
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	page, err := model.Related[models.Page](&workspace, "pages").FromRoute(r, "page")
+	if db.IsNotFound(err) {
+		return workspace, none, auth.DenyAsNotFound()
+	}
+	if err != nil {
+		return workspace, none, err
+	}
+
+	return workspace, page, auth.Authorize(r, ability(&workspace, &page))
+}

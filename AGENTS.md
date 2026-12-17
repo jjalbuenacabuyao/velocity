@@ -11,7 +11,7 @@ the client's conventions.
 - `routes/web.go` — Every route. The JSON API lives here under `/api`, not in an `api.go`, because only web routes get the session and CSRF protection that cookie sign-in needs. The fallback serves the built Angular app.
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
-- `policies/` — Who may do what. `handlers/access` finds the workspace, team, issue or project in a route and checks who may see it.
+- `policies/` — Who may do what. `handlers/access` finds the workspace, team, issue, project or page in a route and checks who may see it.
 - `services/` — Application services built in `services.New`.
 - `database/` — Migrations, seeders, and factories.
 
@@ -32,6 +32,7 @@ the client's conventions.
 - A change that depends on who is in a workspace or its teams, or what role they have, takes `workspace.Lock` inside its transaction.
 - Under `issues/{issue}`, call `access.Issue` first, with `policies.ViewIssue`, `EditIssue` or `LinkIssue`. A response that lists issues only includes what the user may see: narrow the query with `workspace.VisibilityFor(...).Scope`.
 - Under `projects/{project}`, call `access.Project` first. Changing the project also needs `policies.ManageProject`.
+- Under `pages/{page}`, call `access.Page` first. These routes are the workspace's, also for a team's page, so the page's policy is what keeps others out. Deleting takes `policies.DeletePage`.
 - Look sprints up through `models.VisibleSprints`: someone else's draft is theirs alone.
 - An issue's project and sprint belong to the issue's team. Whatever moves an issue or a project to another team has to clear them.
 - Creating, changing and deleting issues, projects and sprints takes `workspace.Lock` too, as does deleting a status, a sprint status or a team, since those point at each other.

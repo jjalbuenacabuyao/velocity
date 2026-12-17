@@ -22,6 +22,7 @@ type Team struct {
 	Members  []TeamUser `json:"-" model:"belongs_to_many,table=team_user,related_column=user_id"`
 	Projects []Project  `json:"-" model:"has_many"`
 	Sprints  []Sprint   `json:"-" model:"has_many"`
+	Pages    []Page     `json:"-" model:"has_many"`
 }
 
 type TeamRole string

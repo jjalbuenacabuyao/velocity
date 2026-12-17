@@ -1,0 +1,237 @@
+// Package pages is a workspace's pages. The workspace lists and creates the
+// ones without a team; a single page is read and changed here whichever it is.
+package pages
+
+import (
+	"cmp"
+	"net/http"
+	"time"
+	"uuid"
+
+	"go.laravel.com/db"
+	"go.laravel.com/model"
+	"go.laravel.com/validation"
+	"go.laravel.com/validation/rule"
+	"go.laravel.com/web"
+
+	"app/handlers/access"
+	"app/models"
+	"app/policies"
+)
+
+const untitled = "Untitled"
+
+type StorePage struct {
+	Title   string `json:"title"`
+	Content string `json:"content"`
+}
+
+func (f *StorePage) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Title, rule.Max(255)))
+}
+
+// UpdatePage changes only the fields the request sends. An empty string arrives
+// as null, so both fields have to be able to hold it.
+type UpdatePage struct {
+	Title   validation.Sometimes[*string] `json:"title"`
+	Content validation.Sometimes[*string] `json:"content"`
+}
+
+func (f *UpdatePage) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.Title, rule.Max(255)))
+}
+
+// summary is a page as lists show it: without its content, so that they stay
+// small however long the pages get.
+type summary struct {
+	ID          uuid.UUID      `json:"id"`
+	TeamID      *uuid.UUID     `json:"teamId"`
+	CreatedByID *uuid.UUID     `json:"createdById"`
+	UpdatedByID *uuid.UUID     `json:"updatedById"`
+	Title       string         `json:"title"`
+	CreatedAt   time.Time      `json:"createdAt"`
+	UpdatedAt   time.Time      `json:"updatedAt"`
+	CreatedBy   models.Author  `json:"createdBy"`
+	UpdatedBy   *models.Author `json:"updatedBy,omitzero"`
+}
+
+// page is a single page as the API describes it.
+type page struct {
+	summary
+	WorkspaceID uuid.UUID `json:"workspaceId"`
+	Content     string    `json:"content"`
+}
+
+// Index lists the pages that belong to no team.
+func Index(r *web.Request) *web.Response {
+	workspace, err := access.Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return List(r, model.Related[models.Page](&workspace, "pages").WhereNull("team_id"))
+}
+
+func Show(r *web.Request) *web.Response {
+	_, record, err := access.Page(r, policies.ViewPage)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return respond(r, record, web.JSON)
+}
+
+func Store(r *web.Request) *web.Response {
+	workspace, err := access.Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return Create(r, &workspace, nil)
+}
+
+func Update(r *web.Request) *web.Response {
+	_, record, err := access.Page(r, policies.ViewPage)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[UpdatePage]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	values := db.Values{}
+	if title, sent := form.Title.Get(); sent {
+		values["title"] = cmp.Or(text(title), untitled)
+	}
+	if content, sent := form.Content.Get(); sent {
+		values["content"] = models.SanitizeRichText(text(content))
+	}
+	if len(values) == 0 {
+		return web.Abortf(http.StatusBadRequest, "Nothing to change")
+	}
+	values["updated_by_id"] = r.User[models.User]().ID
+
+	if err := model.Update(r, &record, values); err != nil {
+		if db.IsNotFound(err) {
+			return web.Abort(http.StatusNotFound)
+		}
+
+		return web.Fail(err)
+	}
+
+	return respond(r, record, web.JSON)
+}
+
+func Destroy(r *web.Request) *web.Response {
+	_, record, err := access.Page(r, policies.DeletePage)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := model.Delete(r, &record); err != nil {
+		return web.Fail(err)
+	}
+
+	return web.NoContent()
+}
+
+// List answers with the pages the query finds, the latest edit first. The
+// caller has checked that the user may see them.
+func List(r *web.Request, query *model.Builder[models.Page]) *web.Response {
+	records, err := query.
+		Select("id", "team_id", "created_by_id", "updated_by_id", "title", "created_at", "updated_at").
+		OrderByDesc("updated_at").
+		OrderByDesc("id").
+		Get[models.Page](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	authorOf, err := authors(r, records...)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	summaries := make([]summary, len(records))
+	for i, record := range records {
+		summaries[i] = summarize(record, authorOf)
+	}
+
+	return web.JSON(summaries)
+}
+
+// Create adds the request's page to the workspace, or to the team if there is
+// one. The caller has checked that the user may write there.
+func Create(r *web.Request, workspace *models.Workspace, teamID *uuid.UUID) *web.Response {
+	form, err := r.Validate[StorePage]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := r.User[models.User]()
+	record := models.Page{
+		WorkspaceID: workspace.ID,
+		TeamID:      teamID,
+		CreatedByID: &user.ID,
+		Title:       cmp.Or(form.Title, untitled),
+		Content:     models.SanitizeRichText(form.Content),
+	}
+	if err := model.Create(r, &record); err != nil {
+		return web.Fail(err)
+	}
+
+	return respond(r, record, web.Created)
+}
+
+func respond(r *web.Request, record models.Page, with func(any) *web.Response) *web.Response {
+	authorOf, err := authors(r, record)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return with(page{
+		summary:     summarize(record, authorOf),
+		WorkspaceID: record.WorkspaceID,
+		Content:     record.Content,
+	})
+}
+
+// authors looks up everyone who wrote or last edited one of the pages.
+func authors(r *web.Request, records ...models.Page) (func(*uuid.UUID) models.Author, error) {
+	ids := make([]*uuid.UUID, 0, 2*len(records))
+	for _, record := range records {
+		ids = append(ids, record.CreatedByID, record.UpdatedByID)
+	}
+
+	return models.Authors(r, ids)
+}
+
+func summarize(record models.Page, authorOf func(*uuid.UUID) models.Author) summary {
+	result := summary{
+		ID:          record.ID,
+		TeamID:      record.TeamID,
+		CreatedByID: record.CreatedByID,
+		UpdatedByID: record.UpdatedByID,
+		Title:       record.Title,
+		CreatedAt:   record.CreatedAt,
+		UpdatedAt:   record.UpdatedAt,
+		CreatedBy:   authorOf(record.CreatedByID),
+	}
+	if record.UpdatedByID != nil {
+		editor := authorOf(record.UpdatedByID)
+		result.UpdatedBy = &editor
+	}
+
+	return result
+}
+
+// text reads a string that may have arrived as null.
+func text(value *string) string {
+	if value == nil {
+		return ""
+	}
+
+	return *value
+}

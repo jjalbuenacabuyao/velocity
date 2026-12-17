@@ -7,11 +7,6 @@ import {
   workspaceRedirectGuard,
 } from '@core/guards';
 
-// Pages aren't on the new server yet. Their entry routes show this until they
-// are.
-const notPorted = () =>
-  import('./not-ported/not-ported').then((m) => m.NotPorted);
-
 export const routes: Routes = [
   {
     path: '',
@@ -87,7 +82,8 @@ export const routes: Routes = [
           {
             path: '',
             pathMatch: 'full',
-            loadComponent: notPorted, // pages/pages: Pages
+            loadComponent: () =>
+              import('./pages/pages').then((m) => m.Pages),
           },
           {
             path: ':pageId',
@@ -209,7 +205,8 @@ export const routes: Routes = [
                   {
                     path: '',
                     pathMatch: 'full',
-                    loadComponent: notPorted, // pages/pages: Pages
+                    loadComponent: () =>
+                      import('./pages/pages').then((m) => m.Pages),
                   },
                   {
                     path: ':pageId',

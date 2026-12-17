@@ -17,6 +17,7 @@ import (
 	"app/handlers/myteams"
 	"app/handlers/myviews"
 	"app/handlers/myworkspaces"
+	"app/handlers/pages"
 	"app/handlers/prioritylevels"
 	"app/handlers/projects"
 	"app/handlers/registrations"
@@ -30,6 +31,7 @@ import (
 	"app/handlers/tags"
 	"app/handlers/teamissues"
 	"app/handlers/teammembers"
+	"app/handlers/teampages"
 	"app/handlers/teamprojects"
 	"app/handlers/teams"
 	"app/handlers/teamviews"
@@ -111,6 +113,14 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   tags.Destroy,
 		Parameter: "tag",
 	})
+	route.Resource("pages", routing.Resource{
+		Index:     pages.Index,
+		Store:     pages.Store,
+		Show:      pages.Show,
+		Update:    pages.Update,
+		Destroy:   pages.Destroy,
+		Parameter: "page",
+	})
 	route.Resource("teams", routing.Resource{
 		Index:     teams.Index,
 		Store:     teams.Store,
@@ -171,6 +181,11 @@ func teamRoutes(route *routing.Router) {
 		Parameter: "user",
 	})
 	route.Patch("/members/{user}/role", teammembers.Update).Name("members.update")
+	route.Resource("pages", routing.Resource{
+		Index:     teampages.Index,
+		Store:     teampages.Store,
+		Parameter: "page",
+	})
 	route.Get("/issues", teamissues.Index)
 	route.Get("/issues/list", issuelists.Team)
 	route.Get("/issues/summary", issuelists.TeamSummary)
