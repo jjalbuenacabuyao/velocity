@@ -196,6 +196,9 @@ func Store(r *web.Request) *web.Response {
 			if err := issue.Subscribe(ctx, *issue.AssigneeID); err != nil {
 				return err
 			}
+			if err := issue.NotifyAssignee(ctx, user, *issue.AssigneeID); err != nil {
+				return err
+			}
 		}
 
 		return models.RecalculateProgress(ctx, issue.ParentIssueID)

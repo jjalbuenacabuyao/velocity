@@ -146,6 +146,12 @@ func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
 		return nil, err
 	}
 
+	// Notifications about what they did go with it. Those they received go with
+	// the user, and those about their issues with the issues.
+	if _, err := db.Table("notifications").WhereEq("actor_id", userID).Delete(ctx); err != nil {
+		return nil, err
+	}
+
 	for _, table := range []string{"attachments", "activities", "comments", "issues", "projects"} {
 		if _, err := db.Table(table).WhereEq("created_by_id", userID).Delete(ctx); err != nil {
 			return nil, err

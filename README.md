@@ -18,9 +18,11 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - pages, for the workspace and for each team
 - file attachments on issues and comments
 - your account: a profile picture, and deleting it
+- notifications, for what happens on the issues you follow
 
-Notifications and realtime updates are still to be ported, and the server has no
-endpoints for them yet. Other people's changes appear only after a reload.
+Realtime updates are still to be ported, and the server has no socket for them
+yet. Other people's changes appear only after a reload, and new notifications
+when you come back to the tab.
 
 ## Layout
 
@@ -84,6 +86,13 @@ doesn't start the file again. A file can be up to 20 MB, with 20 on an issue and
 
 Profile pictures are on the same disk, in `avatars`. Anyone signed in may see
 them.
+
+## Notifications
+
+Someone who follows an issue is told when another person comments on it, changes
+it, or links it to another issue, and the person an issue is given to is told
+so. You aren't told about what you did yourself, or about issues you can no
+longer see. They are listed per workspace, newest first.
 
 ## Deleting an account
 

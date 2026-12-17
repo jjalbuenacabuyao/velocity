@@ -157,7 +157,11 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
-		return claim(ctx, record, user.ID, files)
+		if err := claim(ctx, record, user.ID, files); err != nil {
+			return err
+		}
+
+		return issue.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this issue")
 	})
 	if err != nil {
 		return web.Fail(err)

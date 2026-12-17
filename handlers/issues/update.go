@@ -300,11 +300,34 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 			return err
 		}
 	}
+	if err := notify(ctx, issue, user, changes, newAssignee); err != nil {
+		return err
+	}
 	if percentageSent {
 		return models.RecalculateProgress(ctx, issue.ParentIssueID)
 	}
 
 	return nil
+}
+
+// notify tells the issue's followers what changed, and a new assignee that the
+// issue is theirs. The assignee isn't told twice: a change of assignee only
+// reaches them as the assignment.
+func notify(ctx context.Context, issue *models.Issue, user *models.User, changes []models.Change, newAssignee *uuid.UUID) error {
+	var messages []string
+	for _, change := range changes {
+		if change.Field != models.ActivityAssignee {
+			messages = append(messages, change.Message)
+		}
+	}
+	if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, messages...); err != nil {
+		return err
+	}
+	if newAssignee == nil {
+		return nil
+	}
+
+	return issue.NotifyAssignee(ctx, user, *newAssignee)
 }
 
 // retag gives the issue exactly these tags, and describes what changed: "" if

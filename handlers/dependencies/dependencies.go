@@ -148,7 +148,16 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		changes = append(changes, side.changes("removed", side.before, linked)...)
 	}
 
-	return issue.Record(ctx, user.ID, changes...)
+	if err := issue.Record(ctx, user.ID, changes...); err != nil {
+		return err
+	}
+
+	messages := make([]string, len(changes))
+	for i, change := range changes {
+		messages[i] = change.Message
+	}
+
+	return issue.NotifyFollowers(ctx, user, models.NotificationActivity, messages...)
 }
 
 // changes records each issue of issues that isn't among others.

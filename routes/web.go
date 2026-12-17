@@ -18,6 +18,7 @@ import (
 	"app/handlers/myteams"
 	"app/handlers/myviews"
 	"app/handlers/myworkspaces"
+	"app/handlers/notifications"
 	"app/handlers/pages"
 	"app/handlers/prioritylevels"
 	"app/handlers/projects"
@@ -120,6 +121,9 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   tags.Destroy,
 		Parameter: "tag",
 	})
+	route.Get("/notifications", notifications.Index)
+	route.Patch("/notifications/read-all", notifications.ReadAll)
+	route.Patch("/notifications/{notification}/read", notifications.Read)
 	route.Resource("pages", routing.Resource{
 		Index:     pages.Index,
 		Store:     pages.Store,

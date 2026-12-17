@@ -15,7 +15,7 @@ export type Notification = Base & {
   issueId: string;
   issue?: NotificationIssue;
   actorId: string | null;
-  actor?: User;
+  actor?: Pick<User, 'id' | 'firstName' | 'lastName' | 'thumbnail'> | null;
   type: NotificationType;
   message: string;
   read: boolean;
