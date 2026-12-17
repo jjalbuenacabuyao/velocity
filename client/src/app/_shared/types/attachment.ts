@@ -7,17 +7,11 @@ import { Base } from './base';
  */
 export type AttachmentView = Base & {
   fileName: string;
-  /** Object path inside the attachment's Storage bucket. */
-  path: string;
+  /** Where the file is served from, to anyone who may see the issue. */
   url: string;
   mimeType: string;
   size: number;
 };
 
-/**
- * What the client posts once the bytes are already in Storage.
- */
-export type AttachmentInput = Pick<
-  AttachmentView,
-  'fileName' | 'path' | 'url' | 'mimeType' | 'size'
->;
+/** Names a finished upload, or a file a comment already has. */
+export type AttachmentInput = { id: string };

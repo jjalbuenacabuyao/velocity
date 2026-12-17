@@ -16,10 +16,11 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - projects, with their issues and progress
 - sprints, with saved views and sprint planning
 - pages, for the workspace and for each team
+- file attachments on issues and comments
 
-Notifications, account changes, file uploads and realtime updates are still to
-be ported, and the server has no endpoints for them yet. On the issue screens,
-attaching a file fails and other people's changes appear only after a reload.
+Notifications, account changes (the profile picture included) and realtime
+updates are still to be ported, and the server has no endpoints for them yet.
+Other people's changes appear only after a reload.
 
 ## Layout
 
@@ -64,6 +65,22 @@ go build -o app .
 ```
 
 Run it from the directory that holds `public/` and `storage/`.
+
+Abandoned uploads are cleared out once a day by the scheduler, so have cron run
+`./app schedule:run` every minute, as the
+[scheduling docs](https://laravel.com/go/docs/scheduling) show.
+
+## Attached files
+
+Files are kept on Laravel Go's default storage disk, which is
+`storage/app/private/attachments` unless `FILESYSTEM_DISK` says otherwise, so
+back it up along with the database. More than one server needs a shared disk,
+such as [S3](https://laravel.com/go/docs/filesystem#s3-compatible-disks).
+
+They're only served to people who may see the issue. The browser uploads them
+in 1 MB parts over the [tus protocol](https://tus.io), so a dropped connection
+doesn't start the file again. A file can be up to 20 MB, with 20 on an issue and
+10 on a comment.
 
 ## Sign-in
 

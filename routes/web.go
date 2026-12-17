@@ -7,6 +7,7 @@ import (
 	"go.laravel.com/routing"
 
 	"app/handlers/activities"
+	"app/handlers/attachments"
 	"app/handlers/comments"
 	"app/handlers/currentuser"
 	"app/handlers/dependencies"
@@ -35,6 +36,7 @@ import (
 	"app/handlers/teamprojects"
 	"app/handlers/teams"
 	"app/handlers/teamviews"
+	"app/handlers/uploads"
 	"app/handlers/workspaces"
 )
 
@@ -168,6 +170,22 @@ func issueRoutes(route *routing.Router) {
 		Update:    comments.Update,
 		Destroy:   comments.Destroy,
 		Parameter: "comment",
+	})
+	route.Resource("attachments", routing.Resource{
+		Index:     attachments.Index,
+		Store:     attachments.Store,
+		Destroy:   attachments.Destroy,
+		Parameter: "attachment",
+	})
+	route.Get("/attachments/{attachment}/file", attachments.Show)
+	// Files arrive here first, in parts, and are then put on the issue or on a
+	// comment.
+	route.Resource("uploads", routing.Resource{
+		Store:     uploads.Store,
+		Show:      uploads.Show,
+		Update:    uploads.Update,
+		Destroy:   uploads.Destroy,
+		Parameter: "upload",
 	})
 }
 

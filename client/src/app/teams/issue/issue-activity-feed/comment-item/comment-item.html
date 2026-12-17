@@ -47,7 +47,6 @@
               [workspaceId]="workspaceId()"
               [issueId]="issueId()"
               [hasReplies]="!isReply() && comment().replies.length > 0"
-              [attachmentPaths]="attachmentPaths()"
               [disabled]="actionsDisabled()"
             />
           }
@@ -77,6 +76,7 @@
           [(value)]="editDraft"
         />
         <vel-attachment-uploader
+          [workspaceId]="workspaceId()"
           [issueId]="issueId()"
           [disabled]="updateCommentMutation.isPending()"
         />

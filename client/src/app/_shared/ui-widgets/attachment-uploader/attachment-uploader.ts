@@ -19,12 +19,13 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { toast } from '@spartan-ng/brain/sonner';
 import {
+  AttachmentStorage,
+  AttachmentTarget,
   AttachmentUploadHandle,
-  CommentAttachmentStorage,
   MAX_ATTACHMENTS_PER_COMMENT,
   MAX_ATTACHMENT_BYTES,
-} from '@core/storage/comment-attachment-storage';
-import { CommentAttachment, CommentAttachmentInput } from '@_shared/types';
+} from '@core/storage/attachment-storage';
+import { AttachmentInput, CommentAttachment } from '@_shared/types';
 import { formatBytes } from '@_shared/utils';
 
 type UploadItem = {
@@ -35,7 +36,7 @@ type UploadItem = {
   mimeType: string;
   state: 'uploading' | 'done' | 'error';
   progress: number;
-  attachment?: CommentAttachmentInput;
+  attachment?: AttachmentInput;
   handle?: AttachmentUploadHandle;
   /** Kept so a failed upload can be retried without re-picking the file. */
   file?: File;
@@ -52,8 +53,9 @@ type UploadItem = {
   ],
 })
 export class AttachmentUploader {
-  private storage = inject(CommentAttachmentStorage);
+  private storage = inject(AttachmentStorage);
 
+  readonly workspaceId = input.required<string>();
   readonly issueId = input.required<string>();
   readonly disabled = input(false);
   readonly hideTrigger = input(false);
@@ -65,7 +67,8 @@ export class AttachmentUploader {
   protected readonly items = signal<UploadItem[]>([]);
   protected readonly dragging = signal(false);
 
-  private persistedPaths = new Set<string>();
+  /** The files the comment already has, which the server removes on save. */
+  private persistedIds = new Set<string>();
 
   readonly attachments = computed(() =>
     this.items()
@@ -79,13 +82,10 @@ export class AttachmentUploader {
 
   readonly hasItems = computed(() => this.items().length > 0);
 
-  readonly removedPersistedPaths = signal<string[]>([]);
-
   protected readonly formatBytes = formatBytes;
 
   seed(attachments: CommentAttachment[]): void {
-    this.persistedPaths = new Set(attachments.map((a) => a.path));
-    this.removedPersistedPaths.set([]);
+    this.persistedIds = new Set(attachments.map((a) => a.id));
     this.items.set(
       attachments.map((attachment) => ({
         key: attachment.id,
@@ -94,14 +94,7 @@ export class AttachmentUploader {
         mimeType: attachment.mimeType,
         state: 'done' as const,
         progress: 100,
-        attachment: {
-          id: attachment.id,
-          fileName: attachment.fileName,
-          path: attachment.path,
-          url: attachment.url,
-          mimeType: attachment.mimeType,
-          size: attachment.size,
-        },
+        attachment: { id: attachment.id },
       })),
     );
   }
@@ -113,14 +106,14 @@ export class AttachmentUploader {
   }
 
   reset(): void {
-    this.persistedPaths = new Set();
-    this.removedPersistedPaths.set([]);
+    this.persistedIds = new Set();
     this.items.set([]);
   }
 
   async discard(): Promise<void> {
     const items = this.items();
-    const persisted = this.persistedPaths;
+    const persisted = this.persistedIds;
+    const target = this.target();
     this.reset();
 
     await Promise.all(
@@ -129,12 +122,13 @@ export class AttachmentUploader {
         .map((item) => item.handle?.abort()),
     );
 
-    const paths = items
-      .map((item) => item.attachment?.path)
-      .filter((path) => path !== undefined)
-      .filter((path) => !persisted.has(path));
-
-    await this.storage.remove(paths);
+    await Promise.all(
+      items
+        .map((item) => item.attachment?.id)
+        .filter((id) => id !== undefined)
+        .filter((id) => !persisted.has(id))
+        .map((id) => this.storage.discard(target, id)),
+    );
   }
 
   protected onFilesSelected(event: Event): void {
@@ -172,15 +166,10 @@ export class AttachmentUploader {
 
     if (item.state === 'uploading') await item.handle?.abort();
 
-    const path = item.attachment?.path;
-    if (!path) return;
+    const id = item.attachment?.id;
+    if (!id || this.persistedIds.has(id)) return;
 
-    if (this.persistedPaths.has(path)) {
-      this.removedPersistedPaths.update((paths) => [...paths, path]);
-      return;
-    }
-
-    await this.storage.remove([path]);
+    await this.storage.discard(this.target(), id);
   }
 
   protected retry(key: string): void {
@@ -224,10 +213,14 @@ export class AttachmentUploader {
     }
   }
 
+  private target(): AttachmentTarget {
+    return { workspaceId: this.workspaceId(), issueId: this.issueId() };
+  }
+
   private startUpload(file: File): void {
     const key = crypto.randomUUID();
 
-    const handle = this.storage.upload(file, this.issueId(), (percent) =>
+    const handle = this.storage.upload(file, this.target(), (percent) =>
       this.patchItem(key, { progress: percent }),
     );
 

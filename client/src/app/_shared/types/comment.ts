@@ -1,5 +1,6 @@
 import { Base } from './base';
-import { CommentAttachment, CommentAttachmentInput } from './comment-attachment';
+import { AttachmentInput } from './attachment';
+import { CommentAttachment } from './comment-attachment';
 import { User } from './user';
 
 export type Comment = Base & {
@@ -14,11 +15,11 @@ export type Comment = Base & {
 export type CreateCommentRequest = {
   content: string;
   parentCommentId?: string;
-  attachments?: CommentAttachmentInput[];
+  attachments?: AttachmentInput[];
 };
 
 export type UpdateCommentRequest = {
   content: string;
   /** Omit to leave the attachments untouched; send a set to replace them. */
-  attachments?: CommentAttachmentInput[];
+  attachments?: AttachmentInput[];
 };

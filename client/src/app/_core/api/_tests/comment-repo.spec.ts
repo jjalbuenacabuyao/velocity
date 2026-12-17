@@ -46,7 +46,7 @@ describe('CommentRepo', () => {
   it('sends attachments alongside the content', async () => {
     const req = {
       content: 'See the log',
-      attachments: [{ path: 'a/b.log', name: 'b.log', size: 12 }] as never,
+      attachments: [{ id: 'a1' }],
     };
 
     await expectCall(http, repo.createComment('w1', 'i1', req), {

@@ -27,12 +27,18 @@ import { IssueAttachmentQuery } from '@core/queries';
 import { IssueAttachmentMutation } from '@core/mutations';
 import { injectIssueFeedRealtime } from '@core/realtime';
 import {
+  AttachmentStorage,
+  AttachmentTarget,
   AttachmentUploadHandle,
-  IssueAttachmentStorage,
   MAX_ATTACHMENTS_PER_ISSUE,
   MAX_ATTACHMENT_BYTES,
-} from '@core/storage/issue-attachment-storage';
-import { AttachmentView, Issue, IssueAttachment } from '@_shared/types';
+} from '@core/storage/attachment-storage';
+import {
+  AttachmentInput,
+  AttachmentView,
+  Issue,
+  IssueAttachment,
+} from '@_shared/types';
 import { AttachmentList } from '@_shared/ui-widgets/attachment-list/attachment-list';
 import { formatBytes } from '@_shared/utils';
 import { DeleteAttachmentAlertDialog } from './delete-attachment-alert-dialog/delete-attachment-alert-dialog';
@@ -67,7 +73,7 @@ type UploadItem = {
   ],
 })
 export class IssueAttachments {
-  private storage = inject(IssueAttachmentStorage);
+  private storage = inject(AttachmentStorage);
   private issueAttachmentQueryService = inject(IssueAttachmentQuery);
   private issueAttachmentMutationService = inject(IssueAttachmentMutation);
 
@@ -207,8 +213,12 @@ export class IssueAttachments {
    */
   private startUpload(file: File): void {
     const key = crypto.randomUUID();
+    const target = {
+      workspaceId: this.workspaceId()!,
+      issueId: this.issue().id,
+    };
 
-    const handle = this.storage.upload(file, this.issue().id, (percent) =>
+    const handle = this.storage.upload(file, target, (percent) =>
       this.patchItem(key, { progress: percent }),
     );
 
@@ -227,25 +237,29 @@ export class IssueAttachments {
     ]);
 
     handle.done
-      .then((attachment) => {
-        this.patchItem(key, { state: 'saving', progress: 100 });
-
-        this.createMutation.mutate(
-          { attachments: [attachment] },
-          {
-            onSuccess: () => this.dropItem(key),
-            // The object is already in Storage but has no row pointing at it.
-            // Delete it so a retry doesn't leave the first copy orphaned.
-            onError: () => {
-              this.patchItem(key, { state: 'error' });
-              void this.storage.remove([attachment.path]);
-            },
-          },
-        );
-      })
+      .then((attachment) => this.save(key, target, attachment))
       .catch(() => {
         this.patchItem(key, { state: 'error' });
       });
+  }
+
+  private async save(
+    key: string,
+    target: AttachmentTarget,
+    attachment: AttachmentInput,
+  ): Promise<void> {
+    this.patchItem(key, { state: 'saving', progress: 100 });
+
+    try {
+      // Not mutate(): the callbacks passed to it only run for the latest call,
+      // and several files can be saving at once.
+      await this.createMutation.mutateAsync({ attachments: [attachment] });
+      this.dropItem(key);
+    } catch {
+      this.patchItem(key, { state: 'error' });
+      // A retry uploads the file again, so don't keep this copy.
+      await this.storage.discard(target, attachment.id);
+    }
   }
 
   private patchItem(key: string, patch: Partial<UploadItem>): void {

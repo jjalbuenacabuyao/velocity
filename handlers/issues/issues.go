@@ -234,12 +234,17 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	var files []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
 
 		issue, err := model.Related[models.Issue](&workspace, "issues").Find(ctx, issue.ID)
+		if err != nil {
+			return err
+		}
+		files, err = model.Query[models.Attachment]().WhereEq("issue_id", issue.ID).Get(ctx)
 		if err != nil {
 			return err
 		}
@@ -255,6 +260,7 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	models.DeleteAttachmentFiles(r, files)
 
 	return web.NoContent()
 }

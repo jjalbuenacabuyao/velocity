@@ -21,7 +21,6 @@ import { AttachmentUploader } from '@_shared/ui-widgets/attachment-uploader/atta
 import { CodeBlockActions } from '@_shared/ui-widgets/code-block-actions/code-block-actions';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
-import { CommentAttachmentStorage } from '@core/storage/comment-attachment-storage';
 import { CommentMutation } from '@core/mutations';
 import { Comment } from '@_shared/types';
 import { DeleteCommentAlertDialog } from '../delete-comment-alert-dialog/delete-comment-alert-dialog';
@@ -46,7 +45,6 @@ import { DeleteCommentAlertDialog } from '../delete-comment-alert-dialog/delete-
 })
 export class CommentItem {
   private commentMutationService = inject(CommentMutation);
-  private attachmentStorage = inject(CommentAttachmentStorage);
 
   readonly comment = input.required<Comment>();
   readonly isReply = input(false);
@@ -64,17 +62,6 @@ export class CommentItem {
   readonly isOwn = computed(
     () => this.currentUserId() === this.comment().createdBy.id,
   );
-
-  readonly attachmentPaths = computed(() => {
-    const comment = this.comment();
-
-    return [
-      ...comment.attachments.map((attachment) => attachment.path),
-      ...comment.replies.flatMap((reply) =>
-        reply.attachments.map((attachment) => attachment.path),
-      ),
-    ];
-  });
 
   readonly editDraft = signal('');
 
@@ -128,14 +115,10 @@ export class CommentItem {
       return;
     }
 
-    const removedPaths = uploader?.removedPersistedPaths() ?? [];
-
     this.updateCommentMutation.mutate(
       { content: this.editDraft(), attachments: uploader?.attachments() },
       {
         onSuccess: () => {
-          // Only drop the stored objects once the new set is persisted.
-          void this.attachmentStorage.remove(removedPaths);
           uploader?.reset();
           this.editSaved.emit();
         },
