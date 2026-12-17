@@ -22,7 +22,8 @@ func (e *SoleAdminError) Error() string {
 
 // DeleteAccount deletes the user along with what they made: the workspaces they
 // created and still run, those nobody else is in, and their issues, projects,
-// comments and files elsewhere. It returns the attachments whose files should
+// comments and files elsewhere, and the invitations they sent, which the
+// database removes with them. It returns the attachments whose files should
 // be removed once the transaction has committed. Call it inside one.
 func DeleteAccount(ctx context.Context, user *User) ([]Attachment, error) {
 	workspaces, err := lockWorkspacesOf(ctx, user.ID)

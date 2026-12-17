@@ -1,5 +1,8 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
 import { params, title } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
@@ -15,7 +18,8 @@ import { CurrentUserQuery, UserQuery } from '@core/queries';
 import { WorkspaceMemberMutation } from '@core/mutations';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { WorkspaceMember, WorkspaceRole } from '@_shared/types';
-import { AddMemberDialog } from './add-member-dialog/add-member-dialog';
+import { InviteDialog } from '@_shared/ui-widgets/invite-dialog/invite-dialog';
+import { PendingInvitations } from '@_shared/ui-widgets/pending-invitations/pending-invitations';
 
 @Component({
   selector: 'vel-workspace-members',
@@ -29,7 +33,8 @@ import { AddMemberDialog } from './add-member-dialog/add-member-dialog';
     HlmInputGroupImports,
     NgIcon,
     UserAvatar,
-    AddMemberDialog,
+    InviteDialog,
+    PendingInvitations,
     EmptyState,
   ],
   templateUrl: './workspace-members.html',
@@ -63,7 +68,8 @@ export class WorkspaceMembers {
   );
 
   private readonly adminCount = computed(
-    () => this.members()?.filter((member) => member.role === 'admin').length ?? 0,
+    () =>
+      this.members()?.filter((member) => member.role === 'admin').length ?? 0,
   );
 
   readonly isPending = computed(() => this.membersQuery.isPending());

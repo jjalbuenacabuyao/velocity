@@ -6,10 +6,6 @@ export type WorkspaceMember = User & {
   role: WorkspaceRole;
 };
 
-export type AddWorkspaceMemberRequest = {
-  email: string;
-};
-
 export type UpdateWorkspaceMemberRoleRequest = {
   role: WorkspaceRole;
 };

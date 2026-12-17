@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import {
-  AddWorkspaceMemberRequest,
   UpdateWorkspaceMemberRoleRequest,
   WorkspaceMember,
 } from '@_shared/types';
@@ -15,15 +14,6 @@ export class UserRepo {
     return lastValueFrom(
       this.http.get<WorkspaceMember[]>(
         `/api/workspaces/${workspaceId}/members`,
-      ),
-    );
-  }
-
-  addWorkspaceMember(workspaceId: string, req: AddWorkspaceMemberRequest) {
-    return lastValueFrom(
-      this.http.post<WorkspaceMember>(
-        `/api/workspaces/${workspaceId}/members`,
-        req,
       ),
     );
   }

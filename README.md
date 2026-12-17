@@ -1,39 +1,82 @@
 # Velocity
 
-A project management app: a [Laravel Go](https://laravel.com/go) server with an
-Angular client, in one repository.
+A project management app for teams, in the spirit of Linear. A workspace holds
+teams, teams track issues, and issues roll up into projects and sprints. People
+see the same data change under them, as it happens.
 
-The app is being moved over from a Gin server and Supabase. So far these work:
+It is a [Laravel Go](https://laravel.com/go) server and an Angular client in one
+repository, built into a single binary that serves both from the same origin.
+It began as a Gin server on Supabase and now runs entirely on Laravel Go.
 
-- sign-up, sign-in and sign-out
-- workspaces: create, switch and delete
-- workspace members and their roles
-- teams, their members and team roles
-- each workspace's statuses, sprint statuses, priority levels and tags
-- issues: list, board, table and Gantt views with search, filters, grouping and
-  saved views
-- on an issue: sub-issues, dependencies, comments, history and subscriptions
-- projects, with their issues and progress
-- sprints, with saved views and sprint planning
-- pages, for the workspace and for each team
-- file attachments on issues and comments
-- your account: a profile picture, and deleting it
-- notifications, for what happens on the issues you follow
-- live updates: other people's changes to issues, comments, files and sprints,
-  and new notifications, appear as they happen
+## What it does
+
+- **Accounts and workspaces.** Sign up, sign in, set a profile picture, create
+  and switch workspaces, and [invite people](#invitations) to one by email as
+  admins or members. You can also delete your account.
+- **Teams.** Each workspace has teams with their own members, who are leads,
+  members or reporters. Admins and a team's leads can invite people to it.
+- **Issues.** List, board, table and Gantt views, with search, filters, grouping
+  and saved views, for a team, a project or just the issues given to you. An
+  issue has sub-issues, dependencies, comments, a history, file attachments and
+  followers.
+- **Projects and sprints.** Projects with their issues and progress, and sprints
+  with saved views and sprint planning.
+- **Pages.** Rich-text pages for the workspace and for each team.
+- **Configuration.** Each workspace has its own statuses, sprint statuses,
+  priority levels and tags.
+- **Notifications.** Followers hear about comments, changes and links on the
+  issues they follow.
+- **Live updates.** Other people's changes to issues, comments, files and
+  sprints, and new notifications, appear without a reload.
+
+### Who sees what
+
+A workspace's **admins** see everything in it. Everyone else sees the issues of
+the teams they're in, except that a team's **reporters** only see the issues
+they filed themselves. The server checks this on every request, in `policies/`,
+and the same rules decide who is told about a change over the WebSocket.
+
+## Built with
+
+| | |
+| --- | --- |
+| Server | Go 1.27, [Laravel Go](https://laravel.com/go) (`go.laravel.com`), PostgreSQL |
+| Client | Angular 22 with signals and standalone components, TanStack Query, [spartan/ui](https://spartan.ng), Tailwind CSS 4 |
+| Realtime | One WebSocket per open workspace ([gorilla/websocket](https://github.com/gorilla/websocket)) |
+| Mail | Laravel Go's `mail` package: the log locally, [Resend](https://resend.com) in production |
+| Uploads | The [tus protocol](https://tus.io), in 1 MB parts |
+| Tests | Vitest for the client |
+
+The server only speaks JSON under `/api`: handlers return `web.JSON` and the
+Angular app does all of the rendering. Sign-in is a session cookie, which is why
+both have to be on one origin. Rich text from the editor is sanitized with
+[bluemonday](https://github.com/microcosm-cc/bluemonday) before it is saved.
 
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/`, `routes/`, `handlers/`, `models/`, `policies/`, `database/` | The Laravel Go server |
+| `bootstrap/` | The application's options: middleware, database, migrations, commands, listeners and services |
+| `routes/` | Every route. The JSON API is under `/api`, and the fallback serves the Angular app |
+| `handlers/` | Request handlers, one package per resource |
+| `models/` | Database models and the rules about who can see what |
+| `policies/` | Who may do what |
+| `services/` | Application services, including the realtime hub |
+| `realtime/`, `events/`, `listeners/` | The hub that holds each browser's WebSocket, what happened, and who is told |
+| `commands/`, `jobs/` | Console commands, the schedule and queue jobs |
+| `mails/`, `resources/` | Emails, and the views they are rendered from |
+| `database/` | Migrations, seeders and factories |
+| `storage/` | Uploaded files and framework files at runtime |
 | `client/` | The Angular app |
 | `public/` | The built Angular app (generated, not committed) |
 
+Conventions for the server are in [AGENTS.md](AGENTS.md), and for the client in
+[client/CLAUDE.md](client/CLAUDE.md).
+
 ## Setup
 
-You need Go 1.27 or later, Node.js 24, pnpm, PostgreSQL and the
-[`laravel` CLI](https://laravel.com/go/docs/installation).
+You need Go 1.27 or later, Node.js (22.22.3, 24.15 or any later release), pnpm,
+PostgreSQL and the [`laravel` CLI](https://laravel.com/go/docs/installation).
 
 ```sh
 cp .env.example .env          # then set DATABASE_URL
@@ -53,6 +96,16 @@ laravel dev
 Open <http://localhost:4200>. This runs the server on port 8000, a queue worker,
 and `ng serve`, which proxies `/api` to the server.
 
+To check your work:
+
+```sh
+go vet ./... && gofmt -l . && go test ./...        # server
+cd client && npx ng test --watch=false              # client tests
+cd client && npx eslint . && npx ng build           # client lint and build
+```
+
+`laravel route:list` shows every route.
+
 ## Production
 
 One binary serves both the API and the client, from the same origin:
@@ -66,9 +119,40 @@ go build -o app .
 
 Run it from the directory that holds `public/` and `storage/`.
 
+Invitation emails are sent by a queue worker, so run `./app queue:work` under
+your process manager next to the server, and `./app queue:restart` after each
+deploy so that it picks up the new binary, as the
+[deployment guide](https://laravel.com/go/docs/deployment#queue-workers-and-the-scheduler)
+shows.
+
 Abandoned uploads are cleared out once a day by the scheduler, so have cron run
 `./app schedule:run` every minute, as the
 [scheduling docs](https://laravel.com/go/docs/scheduling) show.
+
+## Invitations
+
+An admin invites someone to the workspace from its Members page. An admin or a
+team's lead invites someone to a team from the team's Members page, and a
+newcomer who is invited to a team joins the workspace as a member too. The
+invitee gets an email with a link that works for that address, once, for 7 days.
+
+- Someone with no account follows the link, signs up with the address fixed, and
+  is in.
+- Someone with an account signs in and accepts.
+- Pending invitations are listed on the page they were sent from, where they can
+  be resent, which gives them a new link, or cancelled.
+- An invitation is only as good as the person who sent it: if they can no longer
+  send it when it is used, it doesn't work.
+
+Mail is set with `MAIL_MAILER` and `MAIL_FROM_ADDRESS`. It is `log` by default,
+which writes each email to the application log, link included, so that is how to
+try it locally. In production, set `MAIL_MAILER=resend` and `RESEND_API_KEY`.
+Links start with `APP_URL`, so that has to be the address people use.
+
+The email is queued when the invitation is saved, and a worker sends it,
+retrying if the provider fails. If the provider refuses the address for good,
+the invitation stays listed as pending and `queue:failed` shows the failed send,
+so cancel it or send it again.
 
 ## Attached files
 

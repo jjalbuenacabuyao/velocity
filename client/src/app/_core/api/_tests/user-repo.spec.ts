@@ -16,16 +16,6 @@ describe('UserRepo', () => {
     });
   });
 
-  it('adds a workspace member', async () => {
-    const req = { email: 'new@example.com', role: 'member' } as never;
-
-    await expectCall(http, repo.addWorkspaceMember('w1', req), {
-      method: 'POST',
-      url: '/api/workspaces/w1/members',
-      body: req,
-    });
-  });
-
   it('patches a member role by user id', async () => {
     const req = { role: 'admin' } as never;
 

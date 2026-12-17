@@ -11,6 +11,7 @@ import (
 	"app/handlers/comments"
 	"app/handlers/currentuser"
 	"app/handlers/dependencies"
+	"app/handlers/invitations"
 	"app/handlers/issuelists"
 	"app/handlers/issues"
 	"app/handlers/members"
@@ -32,6 +33,7 @@ import (
 	"app/handlers/statuses"
 	"app/handlers/subscriptions"
 	"app/handlers/tags"
+	"app/handlers/teaminvitations"
 	"app/handlers/teamissues"
 	"app/handlers/teammembers"
 	"app/handlers/teampages"
@@ -40,8 +42,15 @@ import (
 	"app/handlers/teamviews"
 	"app/handlers/thumbnails"
 	"app/handlers/uploads"
+	"app/handlers/workspaceinvitations"
 	"app/handlers/workspaces"
 )
+
+// sendInvitations keeps one person from using the app to mail a lot of strangers.
+var sendInvitations = middleware.ThrottlePerMinute(20).WithBucket("invitations")
+
+// openInvitation limits how fast anyone can try tokens.
+var openInvitation = middleware.ThrottlePerMinute(30).WithBucket("invitation")
 
 // Web holds the JSON API as well as the Angular fallback: only web routes get
 // the session and CSRF protection that cookie sign-in needs.
@@ -51,9 +60,11 @@ func Web(route *routing.Router, cfg *config.Config) {
 	api.Post("/register", registrations.Store).
 		Middleware(middleware.ThrottlePerMinute(10).WithBucket("register"))
 	api.Post("/login", sessions.Store)
+	api.Get("/invitations/{token}", invitations.Show).Middleware(openInvitation)
 
 	api.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
 		route.Post("/logout", sessions.Destroy)
+		route.Post("/invitations/{token}/accept", invitations.Accept).Middleware(openInvitation)
 		route.Get("/me", currentuser.Show)
 		route.Delete("/me", currentuser.Destroy)
 		route.Post("/me/thumbnail", thumbnails.Store)
@@ -89,7 +100,6 @@ func Web(route *routing.Router, cfg *config.Config) {
 func workspaceRoutes(route *routing.Router) {
 	route.Resource("members", routing.Resource{
 		Index:     members.Index,
-		Store:     members.Store,
 		Update:    members.Update,
 		Destroy:   members.Destroy,
 		Parameter: "user",
@@ -101,6 +111,10 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   statuses.Destroy,
 		Parameter: "status",
 	})
+	route.Get("/invitations", workspaceinvitations.Index)
+	route.Post("/invitations", workspaceinvitations.Store).Middleware(sendInvitations)
+	route.Post("/invitations/{invitation}/resend", workspaceinvitations.Resend).Middleware(sendInvitations)
+	route.Delete("/invitations/{invitation}", workspaceinvitations.Destroy)
 	route.Resource("sprint-statuses", routing.Resource{
 		Index:     sprintstatuses.Index,
 		Store:     sprintstatuses.Store,
@@ -218,6 +232,10 @@ func teamRoutes(route *routing.Router) {
 		Store:     teampages.Store,
 		Parameter: "page",
 	})
+	route.Get("/invitations", teaminvitations.Index)
+	route.Post("/invitations", teaminvitations.Store).Middleware(sendInvitations)
+	route.Post("/invitations/{invitation}/resend", teaminvitations.Resend).Middleware(sendInvitations)
+	route.Delete("/invitations/{invitation}", teaminvitations.Destroy)
 	route.Get("/issues", teamissues.Index)
 	route.Get("/issues/list", issuelists.Team)
 	route.Get("/issues/summary", issuelists.TeamSummary)

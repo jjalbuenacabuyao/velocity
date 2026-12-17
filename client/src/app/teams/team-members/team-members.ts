@@ -19,6 +19,8 @@ import { TeamMemberMutation } from '@core/mutations';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { TeamMember, TeamRole, WorkspaceMember } from '@_shared/types';
+import { InviteDialog } from '@_shared/ui-widgets/invite-dialog/invite-dialog';
+import { PendingInvitations } from '@_shared/ui-widgets/pending-invitations/pending-invitations';
 import { AddTeamMemberPopover } from './add-team-member-popover/add-team-member-popover';
 
 @Component({
@@ -34,6 +36,8 @@ import { AddTeamMemberPopover } from './add-team-member-popover/add-team-member-
     NgIcon,
     UserAvatar,
     AddTeamMemberPopover,
+    InviteDialog,
+    PendingInvitations,
     EmptyState,
   ],
   templateUrl: './team-members.html',
@@ -65,7 +69,10 @@ export class TeamMembers {
   readonly members = this.membersQuery.data;
 
   private readonly teamQueryData = injectQuery(() => ({
-    ...this.teamQuery.getTeamById(this.workspaceId() ?? '', this.teamId() ?? ''),
+    ...this.teamQuery.getTeamById(
+      this.workspaceId() ?? '',
+      this.teamId() ?? '',
+    ),
     enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
   private readonly team = this.teamQueryData.data;
@@ -90,7 +97,8 @@ export class TeamMembers {
   });
 
   private readonly leadCount = computed(
-    () => this.members()?.filter((member) => member.role === 'lead').length ?? 0,
+    () =>
+      this.members()?.filter((member) => member.role === 'lead').length ?? 0,
   );
 
   readonly isPending = computed(() => this.membersQuery.isPending());

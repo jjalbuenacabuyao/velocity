@@ -16,9 +16,14 @@
         (input)="updateSearch($any($event.target).value)"
       />
     </hlm-input-group>
-    <div>
+    <div class="flex items-center gap-2">
       @if (canManage()) {
         <vel-add-team-member-popover [eligibleMembers]="eligibleMembers()" />
+        <vel-invite-dialog
+          [workspaceId]="workspaceId()"
+          [teamId]="teamId()"
+          [roles]="roleOptions"
+        />
       }
     </div>
   </div>
@@ -180,4 +185,11 @@
       </tbody>
     </table>
   </div>
+
+  @if (canManage()) {
+    <vel-pending-invitations
+      [workspaceId]="workspaceId()"
+      [teamId]="teamId()"
+    />
+  }
 </div>

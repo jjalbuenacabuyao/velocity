@@ -6,7 +6,6 @@ import {
 import { UserRepo } from '@core/api/user-repo';
 import { UserQuery } from '@core/queries';
 import {
-  AddWorkspaceMemberRequest,
   WorkspaceMember,
   WorkspaceRole,
 } from '@_shared/types';
@@ -17,7 +16,6 @@ export class WorkspaceMemberMutation {
   private userQuery = inject(UserQuery);
 
   readonly keys = {
-    add: (workspaceId: string) => ['workspace-member', 'add', workspaceId],
     updateRole: (workspaceId: string) => [
       'workspace-member',
       'update-role',
@@ -29,24 +27,6 @@ export class WorkspaceMemberMutation {
       workspaceId,
     ],
   };
-
-  add(workspaceId: string) {
-    return mutationOptions({
-      mutationKey: this.keys.add(workspaceId),
-      mutationFn: (req: AddWorkspaceMemberRequest) =>
-        this.userRepo.addWorkspaceMember(workspaceId, req),
-      onSuccess: (member, vars, onMutateResult, context) => {
-        context.client.setQueryData(
-          this.membersKey(workspaceId),
-          (old: WorkspaceMember[] = []) =>
-            old.some((m) => m.id === member.id) ? old : [...old, member],
-        );
-      },
-      onSettled: (data, error, vars, onMutateResult, context) => {
-        this.invalidateMembers(workspaceId, context);
-      },
-    });
-  }
 
   updateRole(workspaceId: string) {
     return mutationOptions({

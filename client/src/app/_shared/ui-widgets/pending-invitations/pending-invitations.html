@@ -1,0 +1,41 @@
+@if (invitations(); as pending) {
+  @if (pending.length > 0) {
+    <section class="grid gap-2">
+      <h3 class="text-sm font-medium">Pending invitations</h3>
+      <ul class="divide-y rounded-lg border">
+        @for (invitation of pending; track invitation.id) {
+          <li class="flex items-center gap-3 p-3">
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-medium">{{ invitation.email }}</p>
+              <p class="text-muted-foreground text-xs">
+                <span class="capitalize">{{ invitation.role }}</span>
+                · {{ expiry(invitation) }}
+              </p>
+            </div>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              [disabled]="resendMutation.isPending()"
+              (click)="resend(invitation)"
+            >
+              Resend
+            </button>
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              [disabled]="cancelMutation.isPending()"
+              (click)="cancel(invitation)"
+            >
+              <ng-icon name="lucideX" />
+              <span class="sr-only">Cancel invitation</span>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

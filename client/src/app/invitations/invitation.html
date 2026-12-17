@@ -1,0 +1,114 @@
+<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+  <div class="w-full max-w-sm">
+    <hlm-card>
+      @switch (view()) {
+        @case ('loading') {
+          <hlm-card-header>
+            <h3 hlmCardTitle>Checking your invitation…</h3>
+          </hlm-card-header>
+        }
+        @case ('invalid') {
+          <hlm-card-header>
+            <h3 hlmCardTitle>Invitation unavailable</h3>
+            <p hlmCardDescription>{{ invalidReason() }}</p>
+          </hlm-card-header>
+          <hlm-card-footer>
+            <a
+              hlmBtn
+              variant="outline"
+              routerLink="/login"
+              >Go to sign in</a
+            >
+          </hlm-card-footer>
+        }
+        @case ('unavailable') {
+          <hlm-card-header>
+            <h3 hlmCardTitle>Something went wrong</h3>
+            <p hlmCardDescription>
+              We couldn't load this invitation. Check your connection and try
+              again.
+            </p>
+          </hlm-card-header>
+          <hlm-card-footer>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              (click)="previewQuery.refetch()"
+            >
+              Try again
+            </button>
+          </hlm-card-footer>
+        }
+        @default {
+          @if (preview(); as invitation) {
+            <hlm-card-header>
+              <h3 hlmCardTitle>You're invited</h3>
+              <p hlmCardDescription>
+                {{ invitation.inviterName }} invited you to join
+                @if (invitation.teamName) {
+                  the
+                  <strong>{{ invitation.teamName }}</strong>
+                  team in
+                }
+                <strong>{{ invitation.workspaceName }}</strong>
+                as
+                <span class="capitalize">{{ invitation.role }}</span
+                >.
+              </p>
+            </hlm-card-header>
+            <div hlmCardContent>
+              <p class="text-muted-foreground text-sm">{{ body() }}</p>
+              @if (acceptError(); as message) {
+                <p class="text-destructive mt-2 text-sm">{{ message }}</p>
+              }
+            </div>
+            <hlm-card-footer>
+              @switch (view()) {
+                @case ('accept') {
+                  <button
+                    hlmBtn
+                    type="button"
+                    class="w-full"
+                    [disabled]="acceptMutation.isPending()"
+                    (click)="accept()"
+                  >
+                    Accept invitation
+                  </button>
+                }
+                @case ('wrongAccount') {
+                  <button
+                    hlmBtn
+                    type="button"
+                    class="w-full"
+                    (click)="switchAccount()"
+                  >
+                    Sign out
+                  </button>
+                }
+                @case ('create') {
+                  <a
+                    hlmBtn
+                    class="w-full"
+                    routerLink="/signup"
+                    [queryParams]="{ invitation: token() }"
+                    >Create account</a
+                  >
+                }
+                @case ('signIn') {
+                  <a
+                    hlmBtn
+                    class="w-full"
+                    routerLink="/login"
+                    [queryParams]="{ invitation: token() }"
+                    >Sign in</a
+                  >
+                }
+              }
+            </hlm-card-footer>
+          }
+        }
+      }
+    </hlm-card>
+  </div>
+</div>

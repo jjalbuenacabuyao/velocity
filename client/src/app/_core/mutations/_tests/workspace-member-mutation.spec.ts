@@ -9,7 +9,6 @@ type Member = { id: string; role: string };
 
 describe('WorkspaceMemberMutation', () => {
   const repo = {
-    addWorkspaceMember: vi.fn(),
     updateWorkspaceMemberRole: vi.fn(),
     removeWorkspaceMember: vi.fn(),
   };
@@ -37,46 +36,12 @@ describe('WorkspaceMemberMutation', () => {
   const cached = () => client.getQueryData<Member[]>(key)!;
 
   it('scopes every key by workspace', () => {
-    expect(mutation.keys.add('w1')).toEqual(['workspace-member', 'add', 'w1']);
     expect(mutation.keys.updateRole('w1')).toEqual([
       'workspace-member',
       'update-role',
       'w1',
     ]);
     expect(mutation.keys.remove('w1')).not.toEqual(mutation.keys.remove('w2'));
-  });
-
-  describe('add', () => {
-    it('appends the member returned by the server', async () => {
-      repo.addWorkspaceMember.mockResolvedValue({ id: 'u3', role: 'member' });
-
-      await runMutation(client, mutation.add('w1'), {
-        email: 'new@example.com',
-      } as never);
-
-      expect(cached().map((member) => member.id)).toEqual(['u1', 'u2', 'u3']);
-    });
-
-    it('ignores a member already in the list', async () => {
-      repo.addWorkspaceMember.mockResolvedValue({ id: 'u1', role: 'member' });
-
-      await runMutation(client, mutation.add('w1'), {
-        email: 'existing@example.com',
-      } as never);
-
-      expect(cached().map((member) => member.id)).toEqual(['u1', 'u2']);
-    });
-
-    it('invalidates on settle', async () => {
-      const invalidate = vi.spyOn(client, 'invalidateQueries');
-      repo.addWorkspaceMember.mockResolvedValue({ id: 'u3', role: 'member' });
-
-      await runMutation(client, mutation.add('w1'), {
-        email: 'new@example.com',
-      } as never);
-
-      expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
-    });
   });
 
   describe('updateRole', () => {

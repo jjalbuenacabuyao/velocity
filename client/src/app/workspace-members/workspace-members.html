@@ -18,7 +18,10 @@
     </hlm-input-group>
     <div>
       @if (isAdmin()) {
-        <vel-add-member-dialog />
+        <vel-invite-dialog
+          [workspaceId]="workspaceId()"
+          [roles]="roleOptions"
+        />
       }
     </div>
   </div>
@@ -180,4 +183,8 @@
       </tbody>
     </table>
   </div>
+
+  @if (isAdmin()) {
+    <vel-pending-invitations [workspaceId]="workspaceId()" />
+  }
 </div>

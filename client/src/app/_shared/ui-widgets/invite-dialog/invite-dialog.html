@@ -1,0 +1,116 @@
+<button
+  hlmBtn
+  type="button"
+  (click)="open()"
+>
+  <ng-icon name="lucideUserPlus" />
+  Invite
+</button>
+
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-106.25"
+    [showCloseButton]="false"
+  >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="absolute inset-e-4 top-4"
+      (click)="close()"
+    >
+      <span class="sr-only">Close</span>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideX"
+      />
+    </button>
+
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Invite by email</h3>
+      <p hlmDialogDescription>{{ description() }}</p>
+    </hlm-dialog-header>
+
+    <form
+      id="invite-form"
+      class="grid gap-4"
+      [formRoot]="invitationForm"
+      (submit)="submit($event)"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="invite-email"
+          >Email</label
+        >
+        <input
+          hlmInput
+          id="invite-email"
+          type="email"
+          placeholder="name@example.com"
+          [formField]="invitationForm.email"
+        />
+        @if (
+          invitationForm.email().invalid() && invitationForm.email().touched()
+        ) {
+          @for (error of invitationForm.email().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="invite-role"
+          >Role</label
+        >
+        <hlm-select
+          [value]="role()"
+          (valueChange)="setRole($event)"
+        >
+          <hlm-select-trigger
+            id="invite-role"
+            class="w-full"
+          >
+            <hlm-select-value class="capitalize" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (option of roles(); track option) {
+                <hlm-select-item [value]="option">
+                  <span class="capitalize">{{ option }}</span>
+                </hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+        @if (errorMessage(); as message) {
+          <hlm-field-error forceShow>{{ message }}</hlm-field-error>
+        }
+      </hlm-field>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="invite-form"
+        [disabled]="invitationForm().invalid() || mutation.isPending()"
+      >
+        Send invitation
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

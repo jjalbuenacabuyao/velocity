@@ -1,7 +1,12 @@
 package registrations
 
 import (
+	"context"
+	"net/http"
+	"strings"
+
 	"go.laravel.com/auth"
+	"go.laravel.com/db"
 	"go.laravel.com/hash"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
@@ -17,6 +22,8 @@ type Registration struct {
 	Email                string `json:"email" transform:"lowercase"`
 	Password             string `json:"password"`
 	PasswordConfirmation string `json:"password_confirmation"`
+	// Invitation is the token of an invitation to accept along with signing up.
+	Invitation string `json:"invitation"`
 }
 
 func (f *Registration) Rules() validation.Rules {
@@ -45,7 +52,13 @@ func Store(r *web.Request) *web.Response {
 		Email:     form.Email,
 		Password:  hashed,
 	}
-	if err := model.Create(r, &user); err != nil {
+
+	if form.Invitation == "" {
+		err = model.Create(r, &user)
+	} else {
+		err = createAndAccept(r, &user, form.Invitation)
+	}
+	if err != nil {
 		return web.Fail(err)
 	}
 
@@ -54,4 +67,27 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	return web.NoContent()
+}
+
+// createAndAccept creates the account and accepts the invitation as one step,
+// so a link that has gone bad leaves no account behind.
+func createAndAccept(ctx context.Context, user *models.User, token string) error {
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		invitation, err := models.FindInvitation(ctx, token)
+		if db.IsNotFound(err) {
+			return web.Errorf(http.StatusNotFound, "This invitation is no longer valid")
+		}
+		if err != nil {
+			return err
+		}
+		if !strings.EqualFold(user.Email, invitation.Email) {
+			return web.Errorf(http.StatusUnprocessableEntity, "The email must be the one the invitation was sent to")
+		}
+
+		if err := model.Create(ctx, user); err != nil {
+			return err
+		}
+
+		return invitation.Accept(ctx, user)
+	})
 }

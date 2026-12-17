@@ -15,6 +15,8 @@ export type RegisterRequest = {
   email: string;
   password: string;
   password_confirmation: string;
+  /** The token of an invitation to accept along with signing up. */
+  invitation?: string;
 };
 
 export type LoginRequest = {

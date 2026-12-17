@@ -1,0 +1,24 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>You're invited</h1>
+<p>
+    {{.InviterName}} invited you to join
+    {{if .TeamName}}the <strong>{{.TeamName}}</strong> team in <strong>{{.WorkspaceName}}</strong>{{else}}<strong>{{.WorkspaceName}}</strong>{{end}}
+    as {{.Role}}.
+</p>
+<p>
+    Use the button below to accept. If you don't have an account yet, you'll
+    create one first, with this email address.
+</p>
+
+{{template "mail::button" (dict
+    "Label" "Accept invitation"
+    "URL" (url (printf "/invitations/%s" .Token))
+)}}
+
+<p>
+    This invitation works until {{.ExpiresAt.Format "2 January 2006"}}. If you
+    weren't expecting it, you can ignore this email.
+</p>
+{{end}}

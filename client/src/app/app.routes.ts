@@ -26,6 +26,12 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
+    path: 'invitations/:token',
+    title: 'Invitation',
+    loadComponent: () =>
+      import('./invitations/invitation').then((m) => m.InvitationPage),
+  },
+  {
     path: 'onboarding',
     title: 'Get started',
     canActivate: [authGuard, onboardingGuard],

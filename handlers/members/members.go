@@ -16,16 +16,6 @@ import (
 	"app/policies"
 )
 
-type StoreMember struct {
-	Email string `json:"email" transform:"lowercase"`
-}
-
-func (f *StoreMember) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255)),
-	)
-}
-
 type UpdateMember struct {
 	Role models.WorkspaceRole `json:"role"`
 }
@@ -55,38 +45,6 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(members)
-}
-
-// Store adds an existing user to the workspace as a member.
-func Store(r *web.Request) *web.Response {
-	workspace, err := access.Workspace(r, policies.ManageWorkspace)
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	form, err := r.Validate[StoreMember]()
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	user, err := model.Query[models.User]().WhereEq("email", form.Email).First(r)
-	if db.IsNotFound(err) {
-		return web.Abortf(http.StatusNotFound, "No user found with that email")
-	}
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	link := map[uuid.UUID]db.Values{user.ID: {"role": models.RoleMember}}
-	err = model.AttachWith(r, &workspace, "members", link)
-	if db.IsUniqueViolation(err) {
-		return web.Abortf(http.StatusConflict, "User is already a member")
-	}
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	return web.Created(models.Member{User: user, Role: models.RoleMember})
 }
 
 // Update changes a member's role.

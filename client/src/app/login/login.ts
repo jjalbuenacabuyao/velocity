@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -13,12 +15,20 @@ import {
   required,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
+import { queryParams } from '@signality/core';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { toast } from '@spartan-ng/brain/sonner';
 import { authErrorMessage, Session } from '@core/auth';
+import { InvitationMutation } from '@core/mutations';
+import { InvitationQuery } from '@core/queries';
+import { invitationDestination } from '@_shared/utils';
 
 @Component({
   selector: 'vel-login',
@@ -37,6 +47,35 @@ import { authErrorMessage, Session } from '@core/auth';
 export class Login {
   private router = inject(Router);
   private readonly session = inject(Session);
+  private readonly invitationQuery = inject(InvitationQuery);
+  private readonly invitationMutation = inject(InvitationMutation);
+
+  private readonly routeQueryParams = queryParams<{
+    invitation?: string | string[];
+  }>();
+  /** The invitation to accept once signed in, if the link had one. */
+  readonly invitationToken = computed(() => {
+    const value = this.routeQueryParams().invitation;
+
+    return (Array.isArray(value) ? value[0] : value) ?? '';
+  });
+
+  private readonly previewQuery = injectQuery(() => ({
+    ...this.invitationQuery.preview(this.invitationToken()),
+    enabled: this.invitationToken() !== '',
+  }));
+  readonly preview = this.previewQuery.data;
+
+  /** An invitation for an address with no account yet needs a sign-up. */
+  readonly needsAccount = computed(() => {
+    const preview = this.preview();
+
+    return preview?.status === 'pending' && !preview.hasAccount;
+  });
+
+  private readonly acceptMutation = injectMutation(() => ({
+    ...this.invitationMutation.accept(),
+  }));
 
   readonly loginModel = signal({
     email: '',
@@ -67,6 +106,14 @@ export class Login {
 
   readonly isSubmitting = signal(false);
 
+  // Offered, not forced: they may sign in with another address.
+  private readonly fillInvitedEmail = effect(() => {
+    const preview = this.preview();
+    if (!preview) return;
+
+    this.loginModel.update((model) => ({ ...model, email: preview.email }));
+  });
+
   async login(event: SubmitEvent) {
     event.preventDefault();
 
@@ -85,6 +132,22 @@ export class Login {
       return;
     }
 
+    const token = this.invitationToken();
+    if (token) {
+      await this.acceptInvitation(token);
+      return;
+    }
+
     this.router.navigate(['/workspaces']);
+  }
+
+  /** Joins, or lets the invitation's own page say why that isn't possible. */
+  private async acceptInvitation(token: string) {
+    try {
+      const accepted = await this.acceptMutation.mutateAsync(token);
+      await this.router.navigate(invitationDestination(accepted));
+    } catch {
+      await this.router.navigate(['/invitations', token]);
+    }
   }
 }

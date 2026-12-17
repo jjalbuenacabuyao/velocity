@@ -5,6 +5,7 @@ export * from './comment';
 export * from './comment-attachment';
 export * from './issue';
 export * from './issue-attachment';
+export * from './invitation';
 export * from './issue-filter';
 export * from './notification';
 export * from './page';

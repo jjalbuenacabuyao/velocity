@@ -3,142 +3,175 @@
     <hlm-card>
       <hlm-card-header>
         <h3 hlmCardTitle>Create an account</h3>
-        <p hlmCardDescription>
-          Enter your information below to create your account
-        </p>
+        <p hlmCardDescription>{{ description() }}</p>
       </hlm-card-header>
       <div hlmCardContent>
-        <form (submit)="signup($event)">
-          <hlm-field-group>
-            <hlm-field>
-              <label
-                hlmFieldLabel
-                for="firstname"
-              >
-                First name
-              </label>
-              <input
-                hlmInput
-                type="text"
-                id="firstname"
-                placeholder="John"
-                [formField]="registrationForm.firstName"
-              />
-              @if (registrationForm.firstName().invalid()) {
-                @for (
-                  error of registrationForm.firstName().errors();
-                  track error
-                ) {
-                  <hlm-field-error>{{ error.message }}</hlm-field-error>
-                }
-              }
-            </hlm-field>
-            <hlm-field>
-              <label
-                hlmFieldLabel
-                for="lastname"
-              >
-                Last name
-              </label>
-              <input
-                hlmInput
-                type="text"
-                id="lastname"
-                placeholder="Doe"
-                [formField]="registrationForm.lastName"
-              />
-              @if (registrationForm.lastName().invalid()) {
-                @for (
-                  error of registrationForm.lastName().errors();
-                  track error
-                ) {
-                  <hlm-field-error>{{ error.message }}</hlm-field-error>
-                }
-              }
-            </hlm-field>
-            <hlm-field>
-              <label
-                hlmFieldLabel
-                for="email"
-              >
-                Email
-              </label>
-              <input
-                hlmInput
-                type="email"
-                id="email"
-                placeholder="you@example.com"
-                [formField]="registrationForm.email"
-              />
-              @if (registrationForm.email().invalid()) {
-                @for (error of registrationForm.email().errors(); track error) {
-                  <hlm-field-error>{{ error.message }}</hlm-field-error>
-                }
-              }
-            </hlm-field>
-            <hlm-field>
-              <label
-                hlmFieldLabel
-                for="password"
-              >
-                Password
-              </label>
-              <input
-                hlmInput
-                type="password"
-                id="password"
-                placeholder="********"
-                [formField]="registrationForm.password"
-              />
-              @if (registrationForm.password().invalid()) {
-                @for (
-                  error of registrationForm.password().errors();
-                  track error
-                ) {
-                  <hlm-field-error>{{ error.message }}</hlm-field-error>
-                }
-              }
-            </hlm-field>
-            <hlm-field>
-              <label
-                hlmFieldLabel
-                for="confirmPassword"
-              >
-                Confirm Password
-              </label>
-              <input
-                hlmInput
-                type="password"
-                id="confirmPassword"
-                [formField]="registrationForm.confirmPassword"
-              />
-              @if (registrationForm.confirmPassword().invalid()) {
-                @for (
-                  error of registrationForm.confirmPassword().errors();
-                  track error
-                ) {
-                  <hlm-field-error>{{ error.message }}</hlm-field-error>
-                }
-              }
-            </hlm-field>
-            <hlm-field>
-              <button
-                hlmBtn
-                type="submit"
-                [disabled]="isSubmitting()"
-              >
-                Create Account
-              </button>
-              <p
-                hlmFieldDescription
-                class="text-center"
-              >
-                Already have an account?
-                <a routerLink="/login">Sign in</a>
-              </p>
-            </hlm-field>
-          </hlm-field-group>
-        </form>
+        @switch (invitationState()) {
+          @case ('loading') {
+            <p class="text-muted-foreground text-sm">
+              Checking your invitation…
+            </p>
+          }
+          @case ('invalid') {
+            <p class="text-muted-foreground mb-4 text-sm">
+              This invitation can't be used any more.
+            </p>
+            <a
+              hlmBtn
+              variant="outline"
+              [routerLink]="['/invitations', invitationToken()]"
+              >See why</a
+            >
+          }
+          @case ('hasAccount') {
+            <p class="text-muted-foreground mb-4 text-sm">
+              There is already an account for {{ preview()?.email }}. Sign in to
+              join.
+            </p>
+            <a
+              hlmBtn
+              [routerLink]="['/login']"
+              [queryParams]="{ invitation: invitationToken() }"
+              >Sign in</a
+            >
+          }
+          @default {
+            <form (submit)="signup($event)">
+              <hlm-field-group>
+                <hlm-field>
+                  <label
+                    hlmFieldLabel
+                    for="firstname"
+                  >
+                    First name
+                  </label>
+                  <input
+                    hlmInput
+                    type="text"
+                    id="firstname"
+                    placeholder="John"
+                    [formField]="registrationForm.firstName"
+                  />
+                  @if (registrationForm.firstName().invalid()) {
+                    @for (
+                      error of registrationForm.firstName().errors();
+                      track error
+                    ) {
+                      <hlm-field-error>{{ error.message }}</hlm-field-error>
+                    }
+                  }
+                </hlm-field>
+                <hlm-field>
+                  <label
+                    hlmFieldLabel
+                    for="lastname"
+                  >
+                    Last name
+                  </label>
+                  <input
+                    hlmInput
+                    type="text"
+                    id="lastname"
+                    placeholder="Doe"
+                    [formField]="registrationForm.lastName"
+                  />
+                  @if (registrationForm.lastName().invalid()) {
+                    @for (
+                      error of registrationForm.lastName().errors();
+                      track error
+                    ) {
+                      <hlm-field-error>{{ error.message }}</hlm-field-error>
+                    }
+                  }
+                </hlm-field>
+                <hlm-field>
+                  <label
+                    hlmFieldLabel
+                    for="email"
+                  >
+                    Email
+                  </label>
+                  <input
+                    hlmInput
+                    type="email"
+                    id="email"
+                    placeholder="you@example.com"
+                    [formField]="registrationForm.email"
+                  />
+                  @if (registrationForm.email().invalid()) {
+                    @for (
+                      error of registrationForm.email().errors();
+                      track error
+                    ) {
+                      <hlm-field-error>{{ error.message }}</hlm-field-error>
+                    }
+                  }
+                </hlm-field>
+                <hlm-field>
+                  <label
+                    hlmFieldLabel
+                    for="password"
+                  >
+                    Password
+                  </label>
+                  <input
+                    hlmInput
+                    type="password"
+                    id="password"
+                    placeholder="********"
+                    [formField]="registrationForm.password"
+                  />
+                  @if (registrationForm.password().invalid()) {
+                    @for (
+                      error of registrationForm.password().errors();
+                      track error
+                    ) {
+                      <hlm-field-error>{{ error.message }}</hlm-field-error>
+                    }
+                  }
+                </hlm-field>
+                <hlm-field>
+                  <label
+                    hlmFieldLabel
+                    for="confirmPassword"
+                  >
+                    Confirm Password
+                  </label>
+                  <input
+                    hlmInput
+                    type="password"
+                    id="confirmPassword"
+                    [formField]="registrationForm.confirmPassword"
+                  />
+                  @if (registrationForm.confirmPassword().invalid()) {
+                    @for (
+                      error of registrationForm.confirmPassword().errors();
+                      track error
+                    ) {
+                      <hlm-field-error>{{ error.message }}</hlm-field-error>
+                    }
+                  }
+                </hlm-field>
+                <hlm-field>
+                  <button
+                    hlmBtn
+                    type="submit"
+                    [disabled]="isSubmitting()"
+                  >
+                    Create Account
+                  </button>
+                  <p
+                    hlmFieldDescription
+                    class="text-center"
+                  >
+                    Already have an account?
+                    <a routerLink="/login">Sign in</a>
+                  </p>
+                </hlm-field>
+              </hlm-field-group>
+            </form>
+          }
+        }
       </div>
     </hlm-card>
   </div>
