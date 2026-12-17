@@ -25,6 +25,7 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/relatedissues"
 	"app/handlers/sessions"
+	"app/handlers/sockets"
 	"app/handlers/spa"
 	"app/handlers/sprints"
 	"app/handlers/sprintstatuses"
@@ -121,6 +122,10 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   tags.Destroy,
 		Parameter: "tag",
 	})
+	// The browser keeps this open for as long as it has the workspace open. With
+	// a timeout the kernel would also flush the response when it finishes, which
+	// the connection no longer takes once the socket has taken it over.
+	route.Get("/ws", sockets.Show).Timeout(0)
 	route.Get("/notifications", notifications.Index)
 	route.Patch("/notifications/read-all", notifications.ReadAll)
 	route.Patch("/notifications/{notification}/read", notifications.Read)

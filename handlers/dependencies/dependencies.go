@@ -8,11 +8,13 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/events"
 	"app/handlers/access"
 	"app/models"
 	"app/policies"
@@ -121,9 +123,16 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 	}
 
 	var changes []models.Change
+	// The issues on the other end of a link see it change too.
+	var related []uuid.UUID
 	for _, side := range sides {
 		if _, ok := side.sent.Get(); !ok {
 			continue
+		}
+		for _, id := range append(idsOf(side.before), side.after...) {
+			if !slices.Contains(related, id) {
+				related = append(related, id)
+			}
 		}
 		if slices.Contains(side.after, issue.ID) {
 			return invalid
@@ -157,7 +166,14 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		messages[i] = change.Message
 	}
 
-	return issue.NotifyFollowers(ctx, user, models.NotificationActivity, messages...)
+	if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, messages...); err != nil {
+		return err
+	}
+	if len(changes) == 0 {
+		return nil
+	}
+
+	return event.Dispatch(ctx, events.IssueChanged{WorkspaceID: workspace.ID, IssueID: issue.ID, RelatedIssueIDs: related})
 }
 
 // changes records each issue of issues that isn't among others.

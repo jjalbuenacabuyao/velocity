@@ -7,7 +7,10 @@ import (
 	"uuid"
 
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
+
+	"app/events"
 )
 
 type NotificationType string
@@ -56,7 +59,11 @@ func (i *Issue) NotifyFollowers(ctx context.Context, actor *User, kind Notificat
 		}
 	}
 
-	return model.InsertMany(ctx, notifications)
+	if err := model.CreateMany(ctx, notifications); err != nil {
+		return err
+	}
+
+	return announce(ctx, notifications)
 }
 
 // NotifyAssignee tells a user that the actor gave them the issue.
@@ -68,7 +75,26 @@ func (i *Issue) NotifyAssignee(ctx context.Context, actor *User, assigneeID uuid
 	notification := i.notification(actor, assigneeID, NotificationActivity,
 		fmt.Sprintf("%s was assigned to you by %s %s", i.IssueKey, actor.FirstName, actor.LastName))
 
-	return model.Create(ctx, &notification)
+	if err := model.Create(ctx, &notification); err != nil {
+		return err
+	}
+
+	return announce(ctx, []Notification{notification})
+}
+
+// announce lets the listeners know that the notifications are saved, which they
+// hear once the transaction commits.
+func announce(ctx context.Context, notifications []Notification) error {
+	if len(notifications) == 0 {
+		return nil
+	}
+
+	ids := make([]uuid.UUID, len(notifications))
+	for i, notification := range notifications {
+		ids[i] = notification.ID
+	}
+
+	return event.Dispatch(ctx, events.NotificationsCreated{WorkspaceID: notifications[0].WorkspaceID, IDs: ids})
 }
 
 func (i *Issue) notification(actor *User, recipient uuid.UUID, kind NotificationType, message string) Notification {
@@ -80,4 +106,59 @@ func (i *Issue) notification(actor *User, recipient uuid.UUID, kind Notification
 		Type:        kind,
 		Message:     message,
 	}
+}
+
+// NotificationIssue is the part of an issue that a notification shows.
+type NotificationIssue struct {
+	ID       uuid.UUID `json:"id"`
+	IssueKey string    `json:"issueKey"`
+	Title    string    `json:"title"`
+	TeamID   uuid.UUID `json:"teamId"`
+}
+
+// NotificationDetails is how the API describes a notification: with its issue
+// and who did it.
+type NotificationDetails struct {
+	Notification
+	Read  bool               `json:"read"`
+	Issue *NotificationIssue `json:"issue"`
+	Actor *Author            `json:"actor"`
+}
+
+// DescribeNotifications adds to each notification its issue and who did it.
+func DescribeNotifications(ctx context.Context, records []Notification) ([]NotificationDetails, error) {
+	issueIDs := make([]uuid.UUID, len(records))
+	actorIDs := make([]*uuid.UUID, len(records))
+	for i, record := range records {
+		issueIDs[i], actorIDs[i] = record.IssueID, record.ActorID
+	}
+
+	issues := map[uuid.UUID]Issue{}
+	if len(issueIDs) > 0 {
+		found, err := model.Query[Issue]().WhereIn("id", issueIDs).Get(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, found := range found {
+			issues[found.ID] = found
+		}
+	}
+	authorOf, err := Authors(ctx, actorIDs)
+	if err != nil {
+		return nil, err
+	}
+
+	described := make([]NotificationDetails, len(records))
+	for i, record := range records {
+		described[i] = NotificationDetails{Notification: record, Read: record.ReadAt != nil}
+		if found, ok := issues[record.IssueID]; ok {
+			described[i].Issue = &NotificationIssue{ID: found.ID, IssueKey: found.IssueKey, Title: found.Title, TeamID: found.TeamID}
+		}
+		if record.ActorID != nil {
+			author := authorOf(record.ActorID)
+			described[i].Actor = &author
+		}
+	}
+
+	return described, nil
 }

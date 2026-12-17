@@ -9,11 +9,13 @@ import (
 	"uuid"
 
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/events"
 	"app/handlers/access"
 	"app/models"
 	"app/policies"
@@ -152,7 +154,11 @@ func Store(r *web.Request) *web.Response {
 			sprint.SprintStatusID = &status.ID
 		}
 
-		return model.Create(ctx, &sprint)
+		if err := model.Create(ctx, &sprint); err != nil {
+			return err
+		}
+
+		return event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: true})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -184,7 +190,15 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return apply(ctx, &workspace, &team, &sprint, form)
+		wasPrivate, err := sprint.IsDraft(ctx)
+		if err != nil {
+			return err
+		}
+		if err := apply(ctx, &workspace, &team, &sprint, form); err != nil {
+			return err
+		}
+
+		return event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: wasPrivate})
 	})
 	if db.IsNotFound(err) {
 		return web.Abort(http.StatusNotFound)
@@ -198,7 +212,7 @@ func Update(r *web.Request) *web.Response {
 
 // Destroy removes the sprint. Its issues go back to the backlog.
 func Destroy(r *web.Request) *web.Response {
-	workspace, _, sprint, err := managed(r)
+	workspace, team, sprint, err := managed(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -208,7 +222,21 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
-		return model.Delete(ctx, &sprint)
+		wasPrivate, err := sprint.IsDraft(ctx)
+		if err != nil {
+			return err
+		}
+		if err := model.Delete(ctx, &sprint); err != nil {
+			return err
+		}
+
+		return event.Dispatch(ctx, events.SprintDeleted{
+			WorkspaceID: workspace.ID,
+			SprintID:    sprint.ID,
+			TeamID:      team.ID,
+			CreatedByID: sprint.CreatedByID,
+			WasPrivate:  wasPrivate,
+		})
 	})
 	if err != nil {
 		return web.Fail(err)

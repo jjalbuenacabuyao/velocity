@@ -8,10 +8,12 @@ import (
 	"slices"
 
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 	"go.laravel.com/storage"
 	"go.laravel.com/web"
 
+	"app/events"
 	"app/handlers/access"
 	"app/models"
 	"app/policies"
@@ -79,8 +81,11 @@ func Store(r *web.Request) *web.Response {
 		}
 
 		records, err = model.Query[models.Attachment]().WhereIn("id", ids).OrderBy("created_at").OrderBy("id").Get(ctx)
+		if err != nil {
+			return err
+		}
 
-		return err
+		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -116,7 +121,7 @@ func Show(r *web.Request) *web.Response {
 // Destroy removes one of the issue's own files. Whoever may edit the issue may
 // remove any of them; a comment's files are its author's to change.
 func Destroy(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.EditIssue)
+	workspace, issue, err := access.Issue(r, policies.EditIssue)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -129,6 +134,9 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	models.DeleteAttachmentFiles(r, []models.Attachment{record})
+	if err := event.Dispatch(r, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID}); err != nil {
+		return web.Fail(err)
+	}
 
 	return web.NoContent()
 }

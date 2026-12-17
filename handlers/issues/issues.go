@@ -7,11 +7,13 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/events"
 	"app/handlers/access"
 	"app/models"
 	"app/policies"
@@ -201,7 +203,11 @@ func Store(r *web.Request) *web.Response {
 			}
 		}
 
-		return models.RecalculateProgress(ctx, issue.ParentIssueID)
+		if err := models.RecalculateProgress(ctx, issue.ParentIssueID); err != nil {
+			return err
+		}
+
+		return event.Dispatch(ctx, events.IssueCreated{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -251,11 +257,26 @@ func Destroy(r *web.Request) *web.Response {
 		if err != nil {
 			return err
 		}
+		// They are top-level once it is gone, which the browsers are told.
+		subIssueIDs, err := db.Table("issues").WhereEq("parent_issue_id", issue.ID).Pluck[uuid.UUID](ctx, "id")
+		if err != nil {
+			return err
+		}
 		if err := model.Delete(ctx, &issue); err != nil {
 			return err
 		}
+		if err := models.RecalculateProgress(ctx, issue.ParentIssueID); err != nil {
+			return err
+		}
 
-		return models.RecalculateProgress(ctx, issue.ParentIssueID)
+		return event.Dispatch(ctx, events.IssueDeleted{
+			WorkspaceID:   workspace.ID,
+			IssueID:       issue.ID,
+			TeamID:        issue.TeamID,
+			CreatedByID:   issue.CreatedByID,
+			ParentIssueID: issue.ParentIssueID,
+			SubIssueIDs:   subIssueIDs,
+		})
 	})
 	if db.IsNotFound(err) {
 		return web.Abort(http.StatusNotFound)

@@ -11,11 +11,13 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 	"go.laravel.com/validation"
 	"go.laravel.com/validation/rule"
 	"go.laravel.com/web"
 
+	"app/events"
 	"app/handlers/access"
 	"app/models"
 	"app/policies"
@@ -107,6 +109,7 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		return err
 	}
 	moved := false
+	var fromTeamID *uuid.UUID
 	if teamID, ok := form.TeamID.Get(); ok && teamID != issue.TeamID {
 		next, err := teamIn(ctx, workspace, teamID)
 		if err != nil {
@@ -119,6 +122,9 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 				return err
 			}
 		}
+		// A copy: the issue's own field takes the new team when it is saved.
+		from := issue.TeamID
+		fromTeamID = &from
 		team, moved = next, true
 		values["team_id"] = team.ID
 		change(models.ActivityTeam, "moved to team %q", team.Name)
@@ -304,10 +310,20 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		return err
 	}
 	if percentageSent {
-		return models.RecalculateProgress(ctx, issue.ParentIssueID)
+		if err := models.RecalculateProgress(ctx, issue.ParentIssueID); err != nil {
+			return err
+		}
+	}
+	if len(values) == 0 && len(changes) == 0 {
+		return nil
 	}
 
-	return nil
+	return event.Dispatch(ctx, events.IssueChanged{
+		WorkspaceID: workspace.ID,
+		IssueID:     issue.ID,
+		FromTeamID:  fromTeamID,
+		Progress:    percentageSent,
+	})
 }
 
 // notify tells the issue's followers what changed, and a new assignee that the

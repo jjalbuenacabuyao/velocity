@@ -1,9 +1,8 @@
 import { Service } from '@angular/core';
 import { Issue, Notification, Sprint } from '@_shared/types';
 
-// The wire contract. There is no subscribe protocol (see
-// Velocity.Server/internal/realtime/hub.go, whose readPump discards all inbound frames)
-// — the server decides who receives what (issue events only reach members who
+// The wire contract. There is no subscribe protocol (see realtime/hub.go in the
+// server, which discards all inbound frames) — the server decides who receives what (issue events only reach members who
 // can see the issue) — so consumers just filter by type here.
 export type RealtimeEvent =
   | { type: 'notification'; data: Notification }

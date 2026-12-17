@@ -3,9 +3,7 @@
 package notifications
 
 import (
-	"context"
 	"strconv"
-	"uuid"
 
 	"go.laravel.com/date"
 	"go.laravel.com/db"
@@ -22,25 +20,9 @@ const (
 	maxLimit     = 100
 )
 
-// issue is the part of an issue that a notification shows.
-type issue struct {
-	ID       uuid.UUID `json:"id"`
-	IssueKey string    `json:"issueKey"`
-	Title    string    `json:"title"`
-	TeamID   uuid.UUID `json:"teamId"`
-}
-
-// notification is how the API describes one.
-type notification struct {
-	models.Notification
-	Read  bool           `json:"read"`
-	Issue *issue         `json:"issue"`
-	Actor *models.Author `json:"actor"`
-}
-
 type list struct {
-	Notifications []notification `json:"notifications"`
-	UnreadCount   int            `json:"unreadCount"`
+	Notifications []models.NotificationDetails `json:"notifications"`
+	UnreadCount   int                          `json:"unreadCount"`
 }
 
 // Index lists the caller's notifications in the workspace, newest first, with
@@ -76,7 +58,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	described, err := describe(r, records)
+	described, err := models.DescribeNotifications(r, records)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -108,7 +90,7 @@ func Read(r *web.Request) *web.Response {
 		}
 	}
 
-	described, err := describe(r, []models.Notification{record})
+	described, err := models.DescribeNotifications(r, []models.Notification{record})
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -161,42 +143,4 @@ func page(r *web.Request) (limit, offset int) {
 	}
 
 	return limit, offset
-}
-
-// describe adds to each notification its issue and who did it.
-func describe(ctx context.Context, records []models.Notification) ([]notification, error) {
-	issueIDs := make([]uuid.UUID, len(records))
-	actorIDs := make([]*uuid.UUID, len(records))
-	for i, record := range records {
-		issueIDs[i], actorIDs[i] = record.IssueID, record.ActorID
-	}
-
-	issues := map[uuid.UUID]models.Issue{}
-	if len(issueIDs) > 0 {
-		found, err := model.Query[models.Issue]().WhereIn("id", issueIDs).Get(ctx)
-		if err != nil {
-			return nil, err
-		}
-		for _, found := range found {
-			issues[found.ID] = found
-		}
-	}
-	authorOf, err := models.Authors(ctx, actorIDs)
-	if err != nil {
-		return nil, err
-	}
-
-	described := make([]notification, len(records))
-	for i, record := range records {
-		described[i] = notification{Notification: record, Read: record.ReadAt != nil}
-		if found, ok := issues[record.IssueID]; ok {
-			described[i].Issue = &issue{ID: found.ID, IssueKey: found.IssueKey, Title: found.Title, TeamID: found.TeamID}
-		}
-		if record.ActorID != nil {
-			author := authorOf(record.ActorID)
-			described[i].Actor = &author
-		}
-	}
-
-	return described, nil
 }

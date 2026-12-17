@@ -8,9 +8,11 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
+	"app/events"
 	"app/handlers/access"
 	"app/models"
 	"app/policies"
@@ -161,7 +163,11 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
-		return issue.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this issue")
+		if err := issue.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this issue"); err != nil {
+			return err
+		}
+
+		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -236,7 +242,11 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return model.Update(ctx, &record, db.Values{"content": content})
+		if err := model.Update(ctx, &record, db.Values{"content": content}); err != nil {
+			return err
+		}
+
+		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -248,7 +258,7 @@ func Update(r *web.Request) *web.Response {
 
 // Destroy deletes the comment and the replies under it, with their files.
 func Destroy(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -272,7 +282,11 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
-		return model.Delete(ctx, &record)
+		if err := model.Delete(ctx, &record); err != nil {
+			return err
+		}
+
+		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)

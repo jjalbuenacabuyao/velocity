@@ -19,10 +19,8 @@ The app is being moved over from a Gin server and Supabase. So far these work:
 - file attachments on issues and comments
 - your account: a profile picture, and deleting it
 - notifications, for what happens on the issues you follow
-
-Realtime updates are still to be ported, and the server has no socket for them
-yet. Other people's changes appear only after a reload, and new notifications
-when you come back to the tab.
+- live updates: other people's changes to issues, comments, files and sprints,
+  and new notifications, appear as they happen
 
 ## Layout
 
@@ -93,6 +91,37 @@ Someone who follows an issue is told when another person comments on it, changes
 it, or links it to another issue, and the person an issue is given to is told
 so. You aren't told about what you did yourself, or about issues you can no
 longer see. They are listed per workspace, newest first.
+
+## Live updates
+
+A browser with a workspace open keeps one WebSocket to
+`/api/workspaces/{workspace}/ws`, which the session cookie signs in. It only
+listens: the server ignores what it sends. Once a change has been saved, the
+listeners in `listeners/realtime.go` tell each connected person what they may
+see of it, so the rules are the API's. An issue's events go to the workspace's
+admins, the team's leads and members, and the reporter who filed it; a draft
+sprint goes to its creator alone; a notification goes to its recipient, if they
+can still see the issue. The events are `issue:created`, `issue:updated`,
+`issue:deleted` (which carries only the IDs, so someone who lost sight of the
+issue learns nothing about it), `issue:feed-updated` (for the comments, files
+and history under an issue), `notification`, `sprint:upserted` and
+`sprint:removed`.
+
+This doesn't use the framework's Reverb broadcasting, which needs a separate
+server. The connections are held in this process's memory, so it works with one
+server. Several behind one address would need them to share what happens, over
+Redis for instance, since a change made through one doesn't reach the browsers
+connected to another.
+
+Only a page from the request's own host, or from `APP_URL`, may open the socket.
+A proxy in front has to pass WebSocket upgrades, and if it changes the `Host`
+header, `APP_URL` has to be the public address. A browser that falls too far
+behind is disconnected, and it catches up when it reconnects. Each open tab
+holds a connection for as long as it is open, which counts against
+`SERVER_MAX_CONNECTIONS` (8192 unless you set it).
+
+Changes that aren't in the events above, such as renaming a team or removing a
+member, appear when someone returns to the tab or reloads.
 
 ## Deleting an account
 

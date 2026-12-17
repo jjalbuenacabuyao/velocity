@@ -40,6 +40,19 @@ func VisibleSprints(query *model.Builder[Sprint], userID uuid.UUID) *model.Build
 	)`, userID, SprintDraft)
 }
 
+// IsDraft says whether the sprint is a draft, which is its creator's alone. It
+// is what VisibleSprints leaves out for everyone else.
+func (s Sprint) IsDraft(ctx context.Context) (bool, error) {
+	if s.SprintStatusID == nil {
+		return false, nil
+	}
+
+	return db.Table("sprint_statuses").
+		WhereEq("id", *s.SprintStatusID).
+		WhereEq("sprint_status_type", SprintDraft).
+		Exists(ctx)
+}
+
 // HasOtherActiveSprint says whether a sprint of the team besides this one is
 // active. A team has at most one.
 func (t *Team) HasOtherActiveSprint(ctx context.Context, sprintID uuid.UUID) (bool, error) {
