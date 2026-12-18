@@ -30,11 +30,11 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
 
-    themeStore.theme.set('dark');
+    themeStore.override.set('dark');
     await fixture.whenStable();
     expect(document.documentElement.classList.contains('dark')).toBe(true);
 
-    themeStore.theme.set('light');
+    themeStore.override.set('light');
     await fixture.whenStable();
     expect(document.documentElement.classList.contains('dark')).toBe(false);
   });

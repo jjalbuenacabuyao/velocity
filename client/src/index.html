@@ -1,8 +1,5 @@
 <!doctype html>
-<html
-  lang="en"
-  spellcheck="false"
->
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <title>Velocity</title>
@@ -11,17 +8,30 @@
       name="viewport"
       content="width=device-width, initial-scale=1"
     />
+    <meta
+      name="color-scheme"
+      content="light dark"
+    />
     <link
       rel="icon"
       type="image/x-icon"
       href="favicon.ico"
     />
     <script>
-      try {
-        if (localStorage.getItem('velocity:theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-        }
-      } catch {}
+      {
+        let pinned = null;
+        try {
+          pinned = localStorage.getItem('velocity:theme');
+        } catch {}
+        const dark =
+          pinned === 'dark' ||
+          (pinned !== 'light' &&
+            matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.classList.toggle('dark', dark);
+        document.querySelector('meta[name=color-scheme]').content = dark
+          ? 'dark'
+          : 'light';
+      }
     </script>
     <link
       rel="preconnect"

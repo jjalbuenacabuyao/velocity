@@ -22,11 +22,13 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { whitespace } from '@_shared/validators';
 import { toast } from '@spartan-ng/brain/sonner';
 import { authErrorMessage, Session } from '@core/auth';
 import { InvitationQuery } from '@core/queries';
 import { invitationDestination } from '@_shared/utils';
+import { PasswordToggle } from '@_shared/ui-widgets/password-toggle/password-toggle';
 
 @Component({
   selector: 'vel-signup',
@@ -34,7 +36,9 @@ import { invitationDestination } from '@_shared/utils';
     HlmCardImports,
     HlmFieldImports,
     HlmInputImports,
+    HlmInputGroupImports,
     HlmButtonImports,
+    PasswordToggle,
     RouterLink,
     FormField,
   ],
@@ -161,6 +165,8 @@ export class Signup {
   });
 
   readonly isSubmitting = signal(false);
+  protected readonly showPassword = signal(false);
+  protected readonly showConfirmPassword = signal(false);
 
   private readonly fillInvitedEmail = effect(() => {
     const preview = this.preview();

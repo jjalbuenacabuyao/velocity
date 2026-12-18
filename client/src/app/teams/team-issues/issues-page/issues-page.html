@@ -43,6 +43,9 @@
         type="text"
         placeholder="Search issues"
         aria-label="Search issues"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
         [value]="search()"
         (input)="updateSearch($any($event.target).value)"
       />

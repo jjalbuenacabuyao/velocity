@@ -34,9 +34,15 @@
     <div
       class="animate-rise flex flex-col items-center gap-2 [--rise-delay:120ms]"
     >
-      <h1 class="text-2xl font-semibold tracking-tight">
-        {{ heading() }}
-      </h1>
+      @if (inline()) {
+        <h2 class="text-2xl font-semibold tracking-tight">
+          {{ heading() }}
+        </h2>
+      } @else {
+        <h1 class="text-2xl font-semibold tracking-tight">
+          {{ heading() }}
+        </h1>
+      }
       <p class="text-muted-foreground max-w-md text-balance">
         {{ description() }}
       </p>

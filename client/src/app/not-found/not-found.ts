@@ -14,6 +14,7 @@ import { Logo } from '@_shared/ui-widgets/logo/logo';
   templateUrl: './not-found.html',
   styleUrl: './not-found.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[attr.role]': 'inline() ? null : "main"' },
 })
 export class NotFound {
   readonly inline = input(false, { transform: booleanAttribute });

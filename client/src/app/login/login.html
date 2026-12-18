@@ -1,8 +1,8 @@
-<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+<main class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
   <div class="w-full max-w-sm">
     <hlm-card>
       <hlm-card-header>
-        <h3 hlmCardTitle>Login to your account</h3>
+        <h1 hlmCardTitle>Login to your account</h1>
         <p hlmCardDescription>
           Enter your email below to login to your account
         </p>
@@ -32,6 +32,10 @@
                 hlmInput
                 type="email"
                 id="email"
+                autocomplete="username"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
                 placeholder="you@example.com"
                 [formField]="loginForm.email"
               />
@@ -48,13 +52,19 @@
               >
                 Password
               </label>
-              <input
-                hlmInput
-                type="password"
-                id="password"
-                placeholder="********"
-                [formField]="loginForm.password"
-              />
+              <hlm-input-group>
+                <input
+                  hlmInputGroupInput
+                  id="password"
+                  autocomplete="current-password"
+                  placeholder="********"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  [formField]="loginForm.password"
+                />
+                <hlm-input-group-addon align="inline-end">
+                  <vel-password-toggle [(visible)]="showPassword" />
+                </hlm-input-group-addon>
+              </hlm-input-group>
               @if (loginForm.password().invalid()) {
                 @for (error of loginForm.password().errors(); track error) {
                   <hlm-field-error>{{ error.message }}</hlm-field-error>
@@ -82,4 +92,4 @@
       </div>
     </hlm-card>
   </div>
-</div>
+</main>

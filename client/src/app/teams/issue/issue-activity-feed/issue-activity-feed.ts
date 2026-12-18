@@ -110,6 +110,12 @@ export class IssueActivityFeed {
   readonly subscribed = computed(
     () => this.subscriptionQuery.data()?.subscribed ?? false,
   );
+  protected readonly subscribeLabel = computed(() => {
+    if (!this.subscribed()) return 'Subscribe';
+    return this.isAssignee()
+      ? 'Assignees are automatically subscribed'
+      : 'Unsubscribe';
+  });
 
   readonly subscribeMutation = injectMutation(() => ({
     ...this.issueSubscriptionMutationService.subscribe(
@@ -134,6 +140,9 @@ export class IssueActivityFeed {
   }
 
   readonly sortDirection = signal<SortDirection>('desc');
+  protected readonly sortLabel = computed(() =>
+    this.sortDirection() === 'desc' ? 'Newest first' : 'Oldest first',
+  );
 
   protected readonly skeletonRows = [0, 1, 2];
 

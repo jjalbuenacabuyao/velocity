@@ -1,5 +1,7 @@
 import {
   ApplicationConfig,
+  inject,
+  provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
 import { provideRouter } from '@angular/router';
@@ -11,12 +13,16 @@ import {
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { auth } from '@core/interceptors';
+import { RouteAnnouncer } from '@core/navigation/route-announcer';
 import { provideHlmSidebarConfig } from '@_shared/ui/sidebar/src/lib/hlm-sidebar.token';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
+    provideAppInitializer(() => {
+      inject(RouteAnnouncer);
+    }),
     provideHttpClient(withInterceptors([auth])),
     provideTanStackQuery(new QueryClient()),
     provideHlmSidebarConfig({ closeMobileSidebarOnMenuButtonClick: true }),

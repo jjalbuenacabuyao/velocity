@@ -1,19 +1,22 @@
 <div
   class="flex flex-wrap gap-1.5"
   role="radiogroup"
+  aria-label="Icon"
 >
   @for (icon of icons; track icon) {
-    <button
-      type="button"
-      class="flex size-8 items-center justify-center rounded-md border transition-colors"
-      role="radio"
-      [class.border-neutral-900]="value() === icon"
-      [class.bg-muted]="value() === icon"
-      [attr.aria-checked]="value() === icon"
-      [attr.aria-label]="icon"
-      (click)="selectIcon(icon)"
+    <label
+      class="has-checked:bg-muted has-focus-visible:ring-ring/50 relative flex size-8 cursor-pointer items-center justify-center rounded-md border transition-colors has-checked:border-foreground has-focus-visible:ring-[3px]"
     >
+      <input
+        type="radio"
+        class="absolute inset-0 size-full cursor-pointer appearance-none rounded-md"
+        [name]="groupName"
+        [value]="icon"
+        [checked]="value() === icon"
+        [attr.aria-label]="icon"
+        (change)="selectIcon(icon)"
+      />
       <ng-icon [svg]="iconMapping[icon]" />
-    </button>
+    </label>
   }
 </div>

@@ -24,11 +24,13 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { toast } from '@spartan-ng/brain/sonner';
 import { authErrorMessage, Session } from '@core/auth';
 import { InvitationMutation } from '@core/mutations';
 import { InvitationQuery } from '@core/queries';
 import { invitationDestination } from '@_shared/utils';
+import { PasswordToggle } from '@_shared/ui-widgets/password-toggle/password-toggle';
 
 @Component({
   selector: 'vel-login',
@@ -36,7 +38,9 @@ import { invitationDestination } from '@_shared/utils';
     HlmCardImports,
     HlmFieldImports,
     HlmInputImports,
+    HlmInputGroupImports,
     HlmButtonImports,
+    PasswordToggle,
     RouterLink,
     FormField,
   ],
@@ -103,6 +107,7 @@ export class Login {
   });
 
   readonly isSubmitting = signal(false);
+  protected readonly showPassword = signal(false);
 
   // Offered, not forced: they may sign in with another address.
   private readonly fillInvitedEmail = effect(() => {

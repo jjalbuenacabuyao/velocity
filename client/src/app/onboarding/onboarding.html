@@ -1,4 +1,4 @@
-<div class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+<main class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
   <div class="w-full max-w-sm">
     <div class="text-muted-foreground mb-4 flex items-center gap-4 text-sm">
       <span [class.text-foreground]="step() === 'workspace'"
@@ -11,7 +11,7 @@
     @if (step() === 'workspace') {
       <hlm-card>
         <hlm-card-header>
-          <h3 hlmCardTitle>Create your workspace</h3>
+          <h1 hlmCardTitle>Create your workspace</h1>
           <p hlmCardDescription>
             A workspace is where your teams and issues live. Let's set up your
             first one.
@@ -86,7 +86,7 @@
     } @else {
       <hlm-card>
         <hlm-card-header>
-          <h3 hlmCardTitle>Create your first team</h3>
+          <h1 hlmCardTitle>Create your first team</h1>
           <p hlmCardDescription>
             Teams organize issues within {{ createdWorkspace()?.name }}.
           </p>
@@ -127,6 +127,8 @@
                   hlmInput
                   id="teamCode"
                   placeholder="e.g. DEV"
+                  autocorrect="off"
+                  spellcheck="false"
                   [formField]="teamForm.teamCode"
                 />
                 <hlm-field-description>
@@ -175,4 +177,4 @@
       </hlm-card>
     }
   </div>
-</div>
+</main>

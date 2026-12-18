@@ -10,6 +10,10 @@
       <input
         hlmInputGroupInput
         type="text"
+        aria-label="Search issues"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
         placeholder="Search issues"
         [value]="search()"
         (input)="updateSearch($any($event.target).value)"

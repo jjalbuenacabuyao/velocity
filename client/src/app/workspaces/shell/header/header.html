@@ -3,6 +3,7 @@
     <button
       type="button"
       hlmSidebarTrigger
+      aria-label="Toggle sidebar"
       class="shrink-0"
     ></button>
     <hlm-separator
@@ -57,6 +58,9 @@
         }
       </ol>
     </nav>
+    @if (pageHeading(); as heading) {
+      <h1 class="sr-only">{{ heading }}</h1>
+    }
   </div>
   <div class="flex shrink-0 items-center gap-2 px-2">
     <vel-notification-popover />

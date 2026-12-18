@@ -17,7 +17,8 @@ describe('ColorSelect', () => {
     await fixture.whenStable();
   });
 
-  const swatches = () => queryAll<HTMLButtonElement>(fixture, '[role="radio"]');
+  const swatches = () =>
+    queryAll<HTMLInputElement>(fixture, 'input[type="radio"]');
   const swatchFor = (color: string) =>
     swatches().find((swatch) => swatch.getAttribute('aria-label') === color);
 
@@ -41,13 +42,11 @@ describe('ColorSelect', () => {
 
   it('defaults to gray', () => {
     expect(component.value()).toBe('gray');
-    expect(swatchFor('gray')?.getAttribute('aria-checked')).toBe('true');
+    expect(swatchFor('gray')?.checked).toBe(true);
   });
 
   it('marks exactly one swatch as checked', () => {
-    const checked = swatches().filter(
-      (swatch) => swatch.getAttribute('aria-checked') === 'true',
-    );
+    const checked = swatches().filter((swatch) => swatch.checked);
 
     expect(checked).toHaveLength(1);
   });
@@ -56,7 +55,7 @@ describe('ColorSelect', () => {
     await click(fixture, '[aria-label="red"]');
 
     expect(component.value()).toBe('red');
-    expect(swatchFor('red')?.getAttribute('aria-checked')).toBe('true');
+    expect(swatchFor('red')?.checked).toBe(true);
   });
 
   it('moves the selection rather than adding to it', async () => {
@@ -64,18 +63,14 @@ describe('ColorSelect', () => {
     await click(fixture, '[aria-label="blue"]');
 
     expect(component.value()).toBe('blue');
-    expect(
-      swatches().filter(
-        (swatch) => swatch.getAttribute('aria-checked') === 'true',
-      ),
-    ).toHaveLength(1);
+    expect(swatches().filter((swatch) => swatch.checked)).toHaveLength(1);
   });
 
   it('reflects a value written from outside, so it works as a form control', async () => {
     component.value.set('teal');
     await fixture.whenStable();
 
-    expect(swatchFor('teal')?.getAttribute('aria-checked')).toBe('true');
+    expect(swatchFor('teal')?.checked).toBe(true);
   });
 
   it('exposes the group as a radiogroup for assistive tech', () => {

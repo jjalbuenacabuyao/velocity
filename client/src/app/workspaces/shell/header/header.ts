@@ -53,7 +53,7 @@ export class Header {
   );
 
   protected toggleTheme() {
-    this.themeStore.theme.set(this.isDark() ? 'light' : 'dark');
+    this.themeStore.toggle();
   }
 
   readonly issue = input<Issue | undefined>();
@@ -146,6 +146,10 @@ export class Header {
     () => this.breadcrumbs().at(-1)?.keepTrail ?? false,
   );
 
+  protected readonly pageHeading = computed(
+    () => this.breadcrumbs().at(-1)?.label,
+  );
+
   private collectBreadcrumbs(
     route: ActivatedRouteSnapshot,
     parentSegments: string[],
@@ -174,7 +178,7 @@ export class Header {
       | undefined;
 
     if (route.routeConfig?.path === ':teamId') {
-      return this.team()?.teamCode ?? breadcrumb;
+      return this.team()?.teamCode ?? breadcrumb ?? 'Team';
     }
 
     if (route.routeConfig?.path === ':issueId') {

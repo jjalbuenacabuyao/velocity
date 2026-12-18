@@ -17,7 +17,8 @@ describe('PriorityIconSelect', () => {
     await fixture.whenStable();
   });
 
-  const options = () => queryAll<HTMLButtonElement>(fixture, '[role="radio"]');
+  const options = () =>
+    queryAll<HTMLInputElement>(fixture, 'input[type="radio"]');
   const optionFor = (icon: string) =>
     options().find((option) => option.getAttribute('aria-label') === icon);
 
@@ -37,16 +38,14 @@ describe('PriorityIconSelect', () => {
 
   it('defaults to the neutral chevrons icon', () => {
     expect(component.value()).toBe('chevrons-up-down');
-    expect(optionFor('chevrons-up-down')?.getAttribute('aria-checked')).toBe(
-      'true',
-    );
+    expect(optionFor('chevrons-up-down')?.checked).toBe(true);
   });
 
   it('selects the clicked icon', async () => {
     await click(fixture, '[aria-label="zap"]');
 
     expect(component.value()).toBe('zap');
-    expect(optionFor('zap')?.getAttribute('aria-checked')).toBe('true');
+    expect(optionFor('zap')?.checked).toBe(true);
   });
 
   it('keeps exactly one option checked', async () => {
@@ -54,18 +53,14 @@ describe('PriorityIconSelect', () => {
     await click(fixture, '[aria-label="flag"]');
 
     expect(component.value()).toBe('flag');
-    expect(
-      options().filter(
-        (option) => option.getAttribute('aria-checked') === 'true',
-      ),
-    ).toHaveLength(1);
+    expect(options().filter((option) => option.checked)).toHaveLength(1);
   });
 
   it('reflects a value written from outside, so it works as a form control', async () => {
     component.value.set('signal-high');
     await fixture.whenStable();
 
-    expect(optionFor('signal-high')?.getAttribute('aria-checked')).toBe('true');
+    expect(optionFor('signal-high')?.checked).toBe(true);
   });
 
   it('exposes the group as a radiogroup for assistive tech', () => {

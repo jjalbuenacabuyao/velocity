@@ -26,6 +26,13 @@
 } @else if (workspaceQuery.isError()) {
   <vel-not-found />
 } @else {
+  <a
+    href="#main-content"
+    class="bg-background text-foreground ring-ring fixed top-2 left-2 z-50 translate-y-[-200%] rounded-md px-3 py-2 text-sm font-medium shadow-md ring-2 focus:translate-y-0"
+    (click)="$event.preventDefault(); content.focus()"
+  >
+    Skip to main content
+  </a>
   <vel-sidebar
     class="animate-in fade-in-0 duration-300"
     [workspace]="workspace()!"
@@ -41,7 +48,12 @@
         [project]="project()"
         [page]="page()"
       />
-      <div class="min-h-0 flex-1 overflow-y-auto">
+      <div
+        #content
+        id="main-content"
+        tabindex="-1"
+        class="min-h-0 flex-1 overflow-y-auto focus:outline-none"
+      >
         <router-outlet />
       </div>
     </main>

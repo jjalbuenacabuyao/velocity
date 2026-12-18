@@ -75,6 +75,10 @@
       <input
         hlmInput
         class="h-9 border-0 bg-transparent! px-0 shadow-none focus-visible:ring-0"
+        aria-label="Search issues"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
         placeholder="Search issues"
         [value]="search()"
         (input)="updateSearch($any($event.target).value)"

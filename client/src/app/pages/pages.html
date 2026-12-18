@@ -11,6 +11,10 @@
       <input
         hlmInputGroupInput
         type="text"
+        aria-label="Search pages"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
         placeholder="Search pages"
         [value]="search()"
         (input)="updateSearch($any($event.target).value)"
@@ -23,8 +27,11 @@
   <div hlmTableContainer>
     <table
       hlmTable
-      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1"
+      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1 max-md:[&_td[data-label]]:before:block max-md:[&_td[data-label]]:before:text-xs max-md:[&_td[data-label]]:before:text-muted-foreground max-md:[&_td[data-label]]:before:content-[attr(data-label)]"
     >
+      <caption class="sr-only">
+        Pages
+      </caption>
       <thead hlmTableHeader>
         <tr hlmTableRow>
           <th hlmTableHead>Title</th>
@@ -88,6 +95,7 @@
             <tr
               hlmTableRow
               class="group h-12 cursor-pointer"
+              tabindex="-1"
               [routerLink]="pageRoute(page.id)"
             >
               <td
@@ -102,7 +110,10 @@
                   >
                 </div>
               </td>
-              <td hlmTableCell>
+              <td
+                hlmTableCell
+                data-label="Last edited by"
+              >
                 <div class="flex min-w-0 items-center gap-2">
                   <vel-user-avatar [user]="lastEditor(page)" />
                   <span class="text-muted-foreground truncate">
@@ -114,6 +125,7 @@
               <td
                 hlmTableCell
                 class="text-muted-foreground"
+                data-label="Last edited"
               >
                 {{ formatUpdatedAt(page.updatedAt) }}
               </td>
@@ -125,7 +137,7 @@
               >
                 @if (canDelete(page)) {
                   <div
-                    class="flex items-center md:invisible md:group-focus-within:visible md:group-hover:visible md:has-aria-expanded:visible"
+                    class="flex items-center md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:has-aria-expanded:opacity-100"
                   >
                     <vel-delete-page-alert-dialog [pageId]="page.id" />
                   </div>

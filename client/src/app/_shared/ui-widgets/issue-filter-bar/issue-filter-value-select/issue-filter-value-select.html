@@ -5,6 +5,10 @@
     <input
       hlmInputGroupInput
       type="text"
+      aria-label="Search options"
+      autocorrect="off"
+      autocapitalize="none"
+      spellcheck="false"
       placeholder="Search"
       [value]="search()"
       (input)="updateSearch($event)"

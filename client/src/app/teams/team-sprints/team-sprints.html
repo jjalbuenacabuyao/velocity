@@ -20,6 +20,10 @@
       <input
         hlmInputGroupInput
         type="text"
+        aria-label="Search sprints"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
         placeholder="Search sprints"
         [value]="search()"
         (input)="updateSearch($any($event.target).value)"

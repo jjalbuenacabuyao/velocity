@@ -11,6 +11,10 @@
       <input
         hlmInputGroupInput
         type="text"
+        aria-label="Search projects"
+        autocorrect="off"
+        autocapitalize="none"
+        spellcheck="false"
         placeholder="Search projects"
         [value]="search()"
         (input)="updateSearch($any($event.target).value)"
@@ -33,8 +37,11 @@
   <div hlmTableContainer>
     <table
       hlmTable
-      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1"
+      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1 max-md:[&_td[data-label]]:before:block max-md:[&_td[data-label]]:before:text-xs max-md:[&_td[data-label]]:before:text-muted-foreground max-md:[&_td[data-label]]:before:content-[attr(data-label)]"
     >
+      <caption class="sr-only">
+        Projects
+      </caption>
       <thead hlmTableHeader>
         <tr hlmTableRow>
           <th
@@ -110,6 +117,7 @@
             <tr
               hlmTableRow
               class="group h-12 cursor-pointer"
+              tabindex="-1"
               [routerLink]="[
                 '/workspaces',
                 workspaceId(),
@@ -143,6 +151,7 @@
               <td
                 hlmTableCell
                 class="text-muted-foreground"
+                data-label="Description"
               >
                 <span class="block truncate">
                   {{ project.description | plainText }}
@@ -151,6 +160,7 @@
               <td
                 hlmTableCell
                 class="text-muted-foreground"
+                data-label="Due Date"
               >
                 {{ formatDueDate(project.dueDate) }}
               </td>
@@ -161,7 +171,7 @@
                 (click)="$event.stopPropagation()"
               >
                 <div
-                  class="flex items-center md:invisible md:group-hover:visible md:has-aria-expanded:visible"
+                  class="flex items-center md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:has-aria-expanded:opacity-100"
                 >
                   <vel-edit-project-dialog
                     [projectId]="project.id"

@@ -1,6 +1,6 @@
 <div class="grid gap-3 pt-4 border-t">
   <div class="flex items-center justify-between">
-    <h3 class="text-sm font-semibold text-muted-foreground">Activity</h3>
+    <h2 class="text-sm font-semibold text-muted-foreground">Activity</h2>
     <div class="flex items-center gap-1">
       <button
         hlmBtn
@@ -12,13 +12,8 @@
           unsubscribeMutation.isPending() ||
           (subscribed() && isAssignee())
         "
-        [hlmTooltip]="
-          subscribed() && isAssignee()
-            ? 'Assignees are automatically subscribed'
-            : subscribed()
-              ? 'Unsubscribe'
-              : 'Subscribe'
-        "
+        [hlmTooltip]="subscribeLabel()"
+        [attr.aria-label]="subscribeLabel()"
         (click)="toggleSubscription()"
       >
         <ng-icon
@@ -31,9 +26,8 @@
         type="button"
         variant="ghost"
         size="icon-sm"
-        [hlmTooltip]="
-          sortDirection() === 'desc' ? 'Newest first' : 'Oldest first'
-        "
+        [hlmTooltip]="sortLabel()"
+        [attr.aria-label]="sortLabel()"
         (click)="toggleSortDirection()"
       >
         <ng-icon
