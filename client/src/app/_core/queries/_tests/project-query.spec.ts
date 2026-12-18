@@ -27,8 +27,6 @@ describe('ProjectQuery', () => {
 
   describe('keys', () => {
     it('nests every project key under the workspace projects prefix', () => {
-      // This prefix relationship is what `seedFromProjectLists` relies on to
-      // sweep every cached list with one `getQueriesData` call.
       const prefix = query.keys.workspaceProjects('w1');
 
       expect(query.keys.project('w1', 'p1').slice(0, 3)).toEqual(prefix);
@@ -138,8 +136,6 @@ describe('ProjectQuery', () => {
     });
 
     it('ignores cache entries that are not arrays', () => {
-      // The single-project entry lives under the same prefix, so the sweep has
-      // to skip it rather than call `.find` on an object.
       client.setQueryData(query.keys.project('w1', 'other'), makeProject());
 
       expect(() => seedOf('w1', 'p1')).not.toThrow();

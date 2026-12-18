@@ -86,8 +86,6 @@ describe('IssueMutation', () => {
     });
 
     it('picks the highest order, not the last array element', async () => {
-      // The cached list is not necessarily sorted, so a naive `at(-1)` would
-      // insert the new issue in the middle of the board.
       client.setQueryData(query.keys.teamIssues('t1'), [
         makeIssue({ id: 'i1', order: 'z' }),
         makeIssue({ id: 'i2', order: 'a' }),
@@ -166,8 +164,6 @@ describe('IssueMutation', () => {
     });
 
     it('does not roll back when the failure is an abort', async () => {
-      // An abort means a newer edit superseded this one — restoring the
-      // snapshot would wipe out the newer optimistic value.
       repo.updateIssue.mockRejectedValue(abortError());
 
       await runMutation(client, mutation.update('w1', 'i1', 't1'), {
@@ -189,7 +185,6 @@ describe('IssueMutation', () => {
   });
 
   describe('update — abort de-duplication', () => {
-    /** Captures the AbortSignal handed to each repo call. */
     function captureSignals() {
       const signals: AbortSignal[] = [];
       repo.updateIssue.mockImplementation(
@@ -230,8 +225,6 @@ describe('IssueMutation', () => {
     });
 
     it('treats the same field set in a different order as one edit', async () => {
-      // The key sorts its field names, so `{title, statusId}` and
-      // `{statusId, title}` collapse to the same in-flight slot.
       const signals = captureSignals();
       const send = mutationFn();
 
@@ -329,8 +322,6 @@ describe('IssueMutation', () => {
     });
 
     it('invalidates only the affected list/summary caches on failure', async () => {
-      // The optimistic patch is reconciled here — but scoped, not as a broad
-      // ['issue'] sweep.
       seedPaged([makeIssue({ id: 'i1' })]);
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.updateIssue.mockRejectedValue(new Error('boom'));
@@ -509,8 +500,6 @@ describe('IssueMutation', () => {
       client.getQueryData<Issue[]>(query.keys.teamIssues('t1'))!;
 
     it('carries the issue id in the variables, not the closure', async () => {
-      // One injected reorder mutation serves every dragged card, so the id has
-      // to travel with the call.
       repo.updateIssue.mockResolvedValue(undefined);
 
       await runMutation(client, mutation.reorder('w1', 't1'), {

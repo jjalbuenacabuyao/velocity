@@ -11,7 +11,6 @@ import { UserRepo } from '@core/api/user-repo';
 import { adminGuard } from '@core/guards/admin-guard';
 import { makeUser } from '@testing/fixtures';
 
-/** A route snapshot chain — the guard walks `parent` looking for workspaceId. */
 function routeChain(
   ...params: Record<string, string>[]
 ): ActivatedRouteSnapshot {
@@ -88,8 +87,6 @@ describe('adminGuard', () => {
   });
 
   it('finds the workspace id on an ancestor route segment', async () => {
-    // The guarded route is nested well below `workspaces/:workspaceId`, so the
-    // id is only reachable by walking up the snapshot chain.
     currentUserRepo.getMe.mockResolvedValue(makeUser({ id: 'u1' }));
     userRepo.getWorkspaceMembers.mockResolvedValue([
       { id: 'u1', role: 'admin' },
@@ -109,8 +106,6 @@ describe('adminGuard', () => {
   });
 
   it('reuses already-cached data instead of refetching', async () => {
-    // `ensureQueryData` must hit the cache; a guard that refetches on every
-    // navigation would add a round trip to each route change.
     const client = TestBed.inject(QueryClient);
     client.setQueryData(['me'], makeUser({ id: 'u1' }));
     client.setQueryData(

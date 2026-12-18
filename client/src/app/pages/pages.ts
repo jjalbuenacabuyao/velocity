@@ -25,10 +25,6 @@ import { PageSummary } from '@_shared/types';
 import { NewPagePopover } from './new-page-popover/new-page-popover';
 import { DeletePageAlertDialog } from './delete-page-alert-dialog/delete-page-alert-dialog';
 
-/**
- * Serves both page scopes. The presence of `teamId` on the route is the only
- * difference: with it this lists a team's pages, without it the workspace's.
- */
 @Component({
   selector: 'vel-pages',
   imports: [
@@ -116,7 +112,6 @@ export class Pages {
     this.search.set(value);
   }
 
-  /** Who touched it last — the editor if there has been one, else the author.  */
   lastEditor(page: PageSummary) {
     return page.updatedBy ?? page.createdBy;
   }

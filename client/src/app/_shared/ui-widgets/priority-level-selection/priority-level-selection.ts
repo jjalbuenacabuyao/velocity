@@ -27,6 +27,8 @@ import {
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-priority-level-selection',
   imports: [
@@ -41,6 +43,8 @@ import { params } from '@signality/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityLevelSelection implements FormValueControl<string | null> {
+  protected readonly controlId = nextControlId('priority-level');
+
   readonly priorityLevelId = input<string | null>(null);
   readonly iconOnly = input(false);
   readonly plain = input(false);
@@ -70,7 +74,7 @@ export class PriorityLevelSelection implements FormValueControl<string | null> {
   });
 
   readonly selectedPriority = signal<PriorityLevel | null>(null);
-  readonly value = model<string | null>(null); // for signal form
+  readonly value = model<string | null>(null);
   readonly priorityLevelIdChanged = output<string | null>();
 
   private readonly setDefaultPriorityLevel = effect(() => {

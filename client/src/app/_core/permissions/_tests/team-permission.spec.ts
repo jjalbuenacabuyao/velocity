@@ -26,10 +26,6 @@ class Host {
 describe('injectTeamPermissions', () => {
   const ME = 'u-me';
 
-  /**
-   * Seeds the cache with the given roles and resolves the permission object
-   * inside a live component so `injectQuery` reads settled data.
-   */
   async function permissionsFor(options: {
     teamRole?: TeamRole;
     workspaceRole?: string;
@@ -122,7 +118,6 @@ describe('injectTeamPermissions', () => {
     });
 
     it('may never edit dependencies, even on their own issue', async () => {
-      // Dependencies rewire other people's issues too, so they stay off-limits.
       const permissions = await permissionsFor({ teamRole: 'reporter' });
 
       expect(permissions.canEditDependencies()).toBe(false);

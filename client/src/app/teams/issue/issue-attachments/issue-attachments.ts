@@ -44,7 +44,6 @@ import { formatBytes } from '@_shared/utils';
 import { DeleteAttachmentAlertDialog } from './delete-attachment-alert-dialog/delete-attachment-alert-dialog';
 
 type UploadItem = {
-  /** Local id — the attachment has no server id until the POST comes back. */
   key: string;
   fileName: string;
   size: number;
@@ -52,7 +51,6 @@ type UploadItem = {
   state: 'uploading' | 'saving' | 'error';
   progress: number;
   handle?: AttachmentUploadHandle;
-  /** Kept so a failed upload can be retried without re-picking the file. */
   file?: File;
 };
 

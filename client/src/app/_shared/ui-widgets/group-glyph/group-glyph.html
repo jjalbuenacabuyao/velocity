@@ -1,0 +1,16 @@
+@if (decoration(); as decoration) {
+  @if (decoration.kind === 'icon') {
+    <ng-icon
+      class="shrink-0"
+      size="0.875rem"
+      aria-hidden="true"
+      [class]="decoration.colorClass"
+      [svg]="decoration.icon"
+    />
+  } @else {
+    <vel-user-avatar
+      class="shrink-0"
+      [user]="decoration.user"
+    />
+  }
+}

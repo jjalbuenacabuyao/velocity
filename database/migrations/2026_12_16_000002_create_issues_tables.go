@@ -16,7 +16,6 @@ func createIssuesTables(ctx context.Context) error {
 		table.ForeignUUID("priority_level_id").Nullable().References("priority_levels").NullOnDelete()
 		table.ForeignUUID("assignee_id").Nullable().References("users").NullOnDelete()
 		table.UUID("parent_issue_id").Nullable()
-		// Their keys come with the projects and sprints tables.
 		table.UUID("project_id").Nullable()
 		table.UUID("sprint_id").Nullable()
 		table.ForeignUUID("created_by_id").Nullable().References("users").NullOnDelete()
@@ -131,7 +130,6 @@ func createIssuesTables(ctx context.Context) error {
 		return err
 	}
 
-	// A view with no team is one of its creator's own, over "my issues".
 	return schema.Create(ctx, "views", func(table *schema.Blueprint) {
 		table.UUID("id").Primary()
 		table.ForeignUUID("workspace_id").Constrained().CascadeOnDelete()

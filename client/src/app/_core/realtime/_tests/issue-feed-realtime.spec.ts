@@ -4,7 +4,7 @@ import { IssueFeedRealtime } from '@core/realtime/issue-feed-realtime';
 import { ActivityQuery } from '@core/queries/activity-query';
 import { CommentQuery } from '@core/queries/comment-query';
 import { flushAsync } from '@testing/query';
-import { installFakeWebSocket, lastSocket } from '@testing/websocket';
+import { installFakeEcho, lastChannel } from '@testing/echo';
 
 describe('IssueFeedRealtime', () => {
   let realtime: IssueFeedRealtime;
@@ -13,7 +13,7 @@ describe('IssueFeedRealtime', () => {
   let commentKey: readonly unknown[];
 
   beforeEach(() => {
-    installFakeWebSocket();
+    installFakeEcho();
     realtime = TestBed.inject(IssueFeedRealtime);
     client = TestBed.inject(QueryClient);
     activityKey = TestBed.inject(ActivityQuery).keys.issueActivities('i1');
@@ -31,7 +31,7 @@ describe('IssueFeedRealtime', () => {
     await subscribe();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'issue:feed-updated',
       data: { issueId: 'i1' },
     });
@@ -41,12 +41,10 @@ describe('IssueFeedRealtime', () => {
   });
 
   it('ignores an event for an issue that is not open', async () => {
-    // Every connection receives every event, so filtering by the open issue is
-    // what keeps a background issue's feed from refetching.
     await subscribe('w1', 'i1');
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'issue:feed-updated',
       data: { issueId: 'i9' },
     });
@@ -57,9 +55,8 @@ describe('IssueFeedRealtime', () => {
   it('ignores an event for the same issue in another workspace', async () => {
     await subscribe('w1', 'i1');
     const invalidate = vi.spyOn(client, 'invalidateQueries');
-    const socket = lastSocket();
+    const socket = lastChannel();
 
-    // Drive a frame as if it arrived on a different workspace's connection.
     realtime.subscribe('w2', 'i1')();
     socket.emitMessage({
       type: 'issue:feed-updated',
@@ -74,7 +71,7 @@ describe('IssueFeedRealtime', () => {
     release();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'issue:feed-updated',
       data: { issueId: 'i1' },
     });
@@ -88,7 +85,7 @@ describe('IssueFeedRealtime', () => {
     releaseA();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'issue:feed-updated',
       data: { issueId: 'i1' },
     });
@@ -103,7 +100,7 @@ describe('IssueFeedRealtime', () => {
     release();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'issue:feed-updated',
       data: { issueId: 'i1' },
     });
@@ -116,7 +113,7 @@ describe('IssueFeedRealtime', () => {
     await subscribe('w1', 'i2');
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitOpen();
+    lastChannel().emitOpen();
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: activityKey });
     expect(invalidate).toHaveBeenCalledWith({
@@ -128,7 +125,7 @@ describe('IssueFeedRealtime', () => {
     await subscribe();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitMessage({ type: 'issue:updated', data: { id: 'i1' } });
+    lastChannel().emitMessage({ type: 'issue:updated', data: { id: 'i1' } });
 
     expect(invalidate).not.toHaveBeenCalled();
   });

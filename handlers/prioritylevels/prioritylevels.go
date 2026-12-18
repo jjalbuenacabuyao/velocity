@@ -44,7 +44,6 @@ func (f *UpdatePriorityLevel) Rules() validation.Rules {
 	)
 }
 
-// Index lists the workspace's priority level records, in their set order.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {

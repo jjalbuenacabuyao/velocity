@@ -53,7 +53,6 @@ export class Login {
   private readonly routeQueryParams = queryParams<{
     invitation?: string | string[];
   }>();
-  /** The invitation to accept once signed in, if the link had one. */
   readonly invitationToken = computed(() => {
     const value = this.routeQueryParams().invitation;
 
@@ -66,7 +65,6 @@ export class Login {
   }));
   readonly preview = this.previewQuery.data;
 
-  /** An invitation for an address with no account yet needs a sign-up. */
   readonly needsAccount = computed(() => {
     const preview = this.preview();
 
@@ -141,7 +139,6 @@ export class Login {
     this.router.navigate(['/workspaces']);
   }
 
-  /** Joins, or lets the invitation's own page say why that isn't possible. */
   private async acceptInvitation(token: string) {
     try {
       const accepted = await this.acceptMutation.mutateAsync(token);

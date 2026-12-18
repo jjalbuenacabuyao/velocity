@@ -15,9 +15,6 @@ import (
 	"go.laravel.com/web"
 )
 
-// The paginated issue lists behind the list, board, table and timeline views,
-// and the counts of their groups.
-
 // Visibility is which of a workspace's issues a user may see: all of them for
 // an admin, and otherwise those of the teams they're in. A reporter only sees
 // the ones they created.
@@ -28,7 +25,6 @@ type Visibility struct {
 	ReporterTeams []uuid.UUID
 }
 
-// VisibilityFor reads what a user with this role in the workspace may see.
 func (w *Workspace) VisibilityFor(ctx context.Context, user *User, role WorkspaceRole) (Visibility, error) {
 	visibility := Visibility{UserID: user.ID, All: role == RoleAdmin}
 	if visibility.All {
@@ -50,7 +46,6 @@ func (w *Workspace) VisibilityFor(ctx context.Context, user *User, role Workspac
 	return visibility, nil
 }
 
-// Scope narrows a query on issues to the visible ones.
 func (v Visibility) Scope(query *db.Query) *db.Query {
 	if v.All {
 		return query
@@ -64,21 +59,17 @@ func (v Visibility) Scope(query *db.Query) *db.Query {
 	})
 }
 
-// IssueFilter keeps the issues whose field has one of the values, or with Not,
-// none of them.
 type IssueFilter struct {
 	Field  string
 	Not    bool
 	Values []string
 }
 
-// IssueFilterFields are the fields a list can be filtered by.
 var IssueFilterFields = []string{
 	"status", "priority", "assignee", "tag",
 	"project", "sprint", "startDate", "dueDate", "quarter",
 }
 
-// IssueSearch describes the top-level issues a list or summary is over.
 type IssueSearch struct {
 	WorkspaceID uuid.UUID
 	TeamID      *uuid.UUID
@@ -122,7 +113,6 @@ func (s IssueSearch) query() *db.Query {
 	return query
 }
 
-// SearchIssues keeps the issues whose key or title contains the term.
 func SearchIssues(query *db.Query, term string) *db.Query {
 	pattern := "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(term) + "%"
 
@@ -131,7 +121,6 @@ func SearchIssues(query *db.Query, term string) *db.Query {
 	})
 }
 
-// predicate is the filter as SQL, or "" if it asks for nothing.
 func (f IssueFilter) predicate() (string, []any) {
 	if len(f.Values) == 0 {
 		return "", nil
@@ -241,14 +230,11 @@ func quarterPredicate(values []string) (string, []any) {
 		[]any{db.In(quarters)}
 }
 
-// issueSort is how a list can be ordered.
 type issueSort struct {
 	// expr is the SQL sorted by. Text is compared byte by byte, as the client
 	// compares the order keys it generates.
-	expr string
-	// cast reads a cursor's value back as expr's type.
-	cast string
-	// valid checks a cursor's value before the database sees it.
+	expr     string
+	cast     string
 	valid    func(string) bool
 	joins    func(*db.Query) *db.Query
 	nullable bool
@@ -296,7 +282,6 @@ var issueSorts = map[string]issueSort{
 	"storyPoints": {expr: "issues.story_points", cast: "::int", valid: isInt, nullable: true},
 }
 
-// issueCursor marks the last issue of a page.
 type issueCursor struct {
 	Value *string   `json:"v"`
 	ID    uuid.UUID `json:"id"`
@@ -325,13 +310,11 @@ func readCursor(token string, sort issueSort) (*issueCursor, error) {
 	return &cursor, nil
 }
 
-// after keeps the issues that sort behind the cursor's.
 func (s issueSort) after(query *db.Query, cursor *issueCursor, descending bool) *db.Query {
 	if cursor == nil {
 		return query
 	}
 	if cursor.Value == nil {
-		// Only the issues without a value are left.
 		return query.WhereRaw(s.expr+" is null and issues.id > ?", cursor.ID)
 	}
 
@@ -349,14 +332,12 @@ func (s issueSort) after(query *db.Query, cursor *issueCursor, descending bool) 
 	return query.WhereRaw(sql, *cursor.Value, *cursor.Value, cursor.ID)
 }
 
-// IssuePage says which page of a search to read, and in what order.
 type IssuePage struct {
 	Sort       string
 	Descending bool
 	Cursor     string
 	Limit      int
-	// Scheduled keeps only the issues with a start or due date.
-	Scheduled bool
+	Scheduled  bool
 }
 
 type IssueList struct {
@@ -364,8 +345,6 @@ type IssueList struct {
 	NextCursor *string        `json:"nextCursor"`
 }
 
-// List reads one page of the issues. An unknown sort falls back to the date
-// they were created.
 func (s IssueSearch) List(ctx context.Context, page IssuePage) (IssueList, error) {
 	list := IssueList{Items: []IssueDetails{}}
 
@@ -461,7 +440,6 @@ type IssueSummary struct {
 	StoryPointsSum int64             `json:"storyPointsSum"`
 }
 
-// issueGroups are the SQL for the group an issue is in.
 var issueGroups = map[string]string{
 	"status":    "issues.status_id::text",
 	"priority":  "coalesce(issues.priority_level_id::text, 'none')",

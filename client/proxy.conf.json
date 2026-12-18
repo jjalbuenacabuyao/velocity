@@ -4,5 +4,10 @@
     "secure": false,
     "changeOrigin": false,
     "ws": true
+  },
+  "/broadcasting/**": {
+    "target": "http://localhost:8000",
+    "secure": false,
+    "changeOrigin": false
   }
 }

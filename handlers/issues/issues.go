@@ -47,8 +47,6 @@ func (f *StoreIssue) Rules() validation.Rules {
 	)
 }
 
-// Index searches the workspace's issues by key and title, for the pickers that
-// link one issue to another.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {
@@ -235,8 +233,6 @@ func Show(r *web.Request) *web.Response {
 	return web.JSON(described)
 }
 
-// Destroy removes the issue with its comments and history. Its sub-issues
-// become top-level issues.
 func Destroy(r *web.Request) *web.Response {
 	workspace, issue, err := access.Issue(r, policies.EditIssue)
 	if err != nil {

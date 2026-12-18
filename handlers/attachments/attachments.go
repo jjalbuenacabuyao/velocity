@@ -1,5 +1,3 @@
-// Package attachments handles the files on an issue, and sends the bytes of
-// those and of the files on its comments.
 package attachments
 
 import (
@@ -27,7 +25,6 @@ type StoreAttachments struct {
 // ever downloaded.
 var inline = []string{"image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"}
 
-// Index lists the issue's own files, oldest first.
 func Index(r *web.Request) *web.Response {
 	workspace, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {
@@ -42,7 +39,6 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(models.DescribeAttachments(workspace.ID, records))
 }
 
-// Store puts finished uploads on the issue.
 func Store(r *web.Request) *web.Response {
 	workspace, issue, err := access.Issue(r, policies.EditIssue)
 	if err != nil {
@@ -94,7 +90,6 @@ func Store(r *web.Request) *web.Response {
 	return web.Created(models.DescribeAttachments(workspace.ID, records))
 }
 
-// Show sends the file of an attachment on the issue or on one of its comments.
 func Show(r *web.Request) *web.Response {
 	_, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {
@@ -141,7 +136,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// onIssue is the files on the issue itself, not those on its comments.
 func onIssue(issue models.Issue) *model.Builder[models.Attachment] {
 	return model.Query[models.Attachment]().
 		WhereEq("issue_id", issue.ID).

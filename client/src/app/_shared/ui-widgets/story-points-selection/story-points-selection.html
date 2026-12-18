@@ -1,8 +1,8 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="story-points"
     class="sr-only"
+    [for]="controlId"
     >Story points</label
   >
   <hlm-combobox
@@ -12,7 +12,7 @@
     (valueChange)="select($event)"
   >
     <hlm-combobox-trigger
-      buttonId="story-points"
+      [buttonId]="controlId"
       [hideIcon]="true"
       [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{
@@ -41,9 +41,6 @@
         let-value
         hlmComboboxValueTemplate
       >
-        <!-- The number shows even in icon-only mode: a bare hash with no
-             estimate next to it says nothing. Only the empty state (see the
-             placeholder above) collapses to the icon alone. -->
         <div class="flex min-w-0 items-center gap-1">
           <ng-icon
             class="text-muted-foreground"

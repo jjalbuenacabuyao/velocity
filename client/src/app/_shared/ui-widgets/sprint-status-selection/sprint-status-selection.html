@@ -1,8 +1,8 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="sprint-status"
     class="sr-only"
+    [for]="controlId"
     >Sprint status</label
   >
   <hlm-combobox
@@ -11,7 +11,7 @@
     [(value)]="selectedSprintStatus"
   >
     <hlm-combobox-trigger
-      buttonId="sprint-status"
+      [buttonId]="controlId"
       [hideIcon]="true"
       [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{

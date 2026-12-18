@@ -45,7 +45,6 @@ func (f *UpdateTeam) Rules() validation.Rules {
 	)
 }
 
-// Index lists the teams the caller can see.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {
@@ -66,8 +65,6 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(teams)
 }
 
-// Store creates a team with the caller as its lead. Any member of the
-// workspace may do this.
 func Store(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {
@@ -157,7 +154,6 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(team)
 }
 
-// Destroy deletes the team. The database removes everything that belongs to it.
 func Destroy(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.DeleteTeam)
 	if err != nil {

@@ -13,7 +13,7 @@ export class ColorSelect implements FormValueControl<string> {
   protected readonly colors = COLORS;
   protected readonly colorClass = colorMapping;
 
-  readonly value = model<string>('gray'); // for signal form
+  readonly value = model<string>('gray');
 
   selectColor(color: string) {
     this.value.set(color);

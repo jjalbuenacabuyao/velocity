@@ -1,4 +1,3 @@
-// Package teamprojects lists one team's projects.
 package teamprojects
 
 import (
@@ -26,7 +25,6 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(projects)
 }
 
-// Progress lists them with how far their issues have got.
 func Progress(r *web.Request) *web.Response {
 	_, team, err := access.Team(r, policies.ViewTeam)
 	if err != nil {
@@ -55,7 +53,6 @@ func Progress(r *web.Request) *web.Response {
 	return web.JSON(result)
 }
 
-// of reads the team's projects, oldest first, each with the team.
 func of(r *web.Request, team *models.Team) ([]models.Project, error) {
 	projects, err := model.Related[models.Project](team, "projects").
 		OrderBy("created_at").OrderBy("id").Get(r)

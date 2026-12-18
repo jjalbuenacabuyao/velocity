@@ -10,19 +10,14 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowDown,
   lucideArrowUp,
-  lucideChartGantt,
   lucideEye,
   lucideEyeOff,
   lucideGripVertical,
-  lucideKanban,
-  lucideList,
   lucideSettings,
-  lucideTable,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueColumnConfig,
@@ -35,7 +30,6 @@ import {
   IssueListFieldId,
   IssueSortField,
   IssueSortOption,
-  IssueViewMode,
   IssueViewSettings,
 } from './issue-view-settings';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
@@ -47,7 +41,6 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
     NgIcon,
     HlmSelectImports,
     HlmPopoverImports,
-    HlmToggleGroupImports,
     HlmTooltipImports,
     CdkDropList,
     CdkDrag,
@@ -58,10 +51,6 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
   viewProviders: [
     provideIcons({
       lucideSettings,
-      lucideList,
-      lucideKanban,
-      lucideTable,
-      lucideChartGantt,
       lucideGripVertical,
       lucideEye,
       lucideEyeOff,
@@ -116,15 +105,6 @@ export class TeamIssuesViewSettings {
 
   readonly optionToString = (option: IssueGroupingOption) => option.label;
   readonly sortOptionToString = (option: IssueSortOption) => option.label;
-
-  selectViewMode(viewMode: IssueViewMode | IssueViewMode[] | null | undefined) {
-    if (!viewMode || Array.isArray(viewMode)) return;
-
-    this.settings.update((settings) => ({
-      ...settings,
-      viewMode,
-    }));
-  }
 
   selectGrouping(option: IssueGroupingOption | null | undefined) {
     const grouping = option?.value ?? 'none';

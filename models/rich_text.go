@@ -23,8 +23,6 @@ var richText = func() *bluemonday.Policy {
 	return policy
 }()
 
-// SanitizeRichText cleans HTML that came from the editor, such as an issue's
-// description or a comment. Always use it before storing any.
 func SanitizeRichText(html string) string {
 	return richText.Sanitize(strings.TrimSpace(html))
 }

@@ -19,6 +19,8 @@ import { FormValueControl } from '@angular/forms/signals';
 import { Team } from '@_shared/types';
 import { params } from '@signality/core';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-team-selection',
   imports: [HlmComboboxImports, HlmButtonImports, HlmFieldImports, NgIcon],
@@ -26,6 +28,8 @@ import { params } from '@signality/core';
   styleUrl: './team-selection.css',
 })
 export class TeamSelection implements FormValueControl<string> {
+  protected readonly controlId = nextControlId('team');
+
   private currentUserQuery = inject(CurrentUserQuery);
 
   protected readonly teamIcon = lucideUsers;
@@ -59,7 +63,7 @@ export class TeamSelection implements FormValueControl<string> {
       return firstTeam;
     }
   });
-  readonly value = model<string>(''); // for signal form
+  readonly value = model<string>('');
   readonly teamIdChanged = output<string>();
 
   private emitTeamId = effect(() => {

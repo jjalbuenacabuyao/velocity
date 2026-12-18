@@ -55,7 +55,6 @@ func assigneeIn(ctx context.Context, workspace *models.Workspace, id uuid.UUID) 
 	return member, err
 }
 
-// tagsIn finds all the tags, or fails.
 func tagsIn(ctx context.Context, workspace *models.Workspace, ids []uuid.UUID) ([]models.Tag, error) {
 	if len(ids) == 0 {
 		return nil, nil
@@ -87,9 +86,6 @@ func tagIDs(tags []models.Tag) []uuid.UUID {
 	return ids
 }
 
-// projectIn and sprintIn find what an issue of the team may be put in: the
-// team's own projects and sprints.
-
 func projectIn(ctx context.Context, team *models.Team, id uuid.UUID) (models.Project, error) {
 	project, err := model.Related[models.Project](team, "projects").Find(ctx, id)
 	if db.IsNotFound(err) {
@@ -109,7 +105,6 @@ func sprintIn(ctx context.Context, team *models.Team, user *models.User, id uuid
 	return sprint, err
 }
 
-// parseDate reads a calendar date or a full timestamp. No value is no date.
 func parseDate(value *string) (*time.Time, error) {
 	date, ok := models.ParseDate(value)
 	if !ok {

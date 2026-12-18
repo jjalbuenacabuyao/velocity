@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
   untracked,
   viewChild,
@@ -20,8 +21,10 @@ import {
   CdkVirtualScrollViewport,
 } from '@angular/cdk/scrolling';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronRight, lucideInbox, lucidePlus } from '@ng-icons/lucide';
-import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
+import { GroupGlyph } from '@_shared/ui-widgets/group-glyph/group-glyph';
+import { IssueListEmpty } from '@_shared/ui-widgets/issue-list-empty/issue-list-empty';
+import { IssueListError } from '@_shared/ui-widgets/issue-list-error/issue-list-error';
 import {
   IssueGroupFeed,
   IssueListScope,
@@ -51,6 +54,7 @@ import {
 import { IssueGroupSummary } from '@_shared/ui-widgets/issue-group-summary/issue-group-summary';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueRow } from '../issue-row/issue-row';
+import { IssueRowSkeleton } from '../issue-row-skeleton/issue-row-skeleton';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueViewSettings,
@@ -66,6 +70,7 @@ import {
   UNGROUPED_FEED_KEY,
   VirtualIssueListRow,
 } from './issue-group-virtualization';
+import { refetchFailed } from '../refetch-failed';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -92,8 +97,11 @@ const VIRTUAL_LOAD_BUFFER = 15;
     HlmButtonImports,
     HlmSkeletonImports,
     IssueRow,
+    IssueRowSkeleton,
     NewIssueDialog,
-    EmptyState,
+    GroupGlyph,
+    IssueListEmpty,
+    IssueListError,
     CdkDropList,
     CdkDrag,
     IssueGroupFeed,
@@ -104,15 +112,15 @@ const VIRTUAL_LOAD_BUFFER = 15;
   ],
   templateUrl: './issue-group.html',
   styleUrl: './issue-group.css',
-  viewProviders: [
-    provideIcons({ lucideChevronRight, lucidePlus, lucideInbox }),
-  ],
+  viewProviders: [provideIcons({ lucideChevronRight, lucidePlus })],
 })
 export class IssueGroup {
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
   readonly filters = input<IssueFilter[]>([]);
+  readonly defaultAssigneeId = input<string | null>(null);
+  readonly resetFilters = output<void>();
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -368,6 +376,43 @@ export class IssueGroup {
     () => this.settings().sortField === 'manual',
   );
 
+  /**
+   * Something the list needs failed to load. The feeds stay mounted while the
+   * error shows, so they can retry; unmounting them would drop their error and
+   * start the requests again in a loop.
+   */
+  readonly hasLoadError = computed(
+    () =>
+      this.statusQuery.isError() ||
+      this.priorityLevelsQuery.isError() ||
+      this.membersQuery.isError() ||
+      (this.settings().grouping !== 'none' && this.summaryQuery.isError()) ||
+      this.feeds().some((feed) => feed.hasError()) ||
+      this.summaries().some((summary) => summary.hasError()),
+  );
+
+  readonly isRefreshing = computed(
+    () =>
+      this.summaryQuery.isPlaceholderData() ||
+      this.feeds().some((feed) => feed.isPlaceholderData()) ||
+      this.summaries().some((summary) => summary.isPlaceholderData()),
+  );
+
+  retry() {
+    refetchFailed([
+      this.statusQuery,
+      this.priorityLevelsQuery,
+      this.membersQuery,
+      this.summaryQuery,
+    ]);
+    for (const feed of this.feeds()) {
+      if (feed.hasError()) feed.retry();
+    }
+    for (const summary of this.summaries()) {
+      if (summary.hasError()) summary.retry();
+    }
+  }
+
   constructor() {
     afterRenderEffect((onCleanup) => {
       const viewport = this.viewport();
@@ -445,7 +490,9 @@ export class IssueGroup {
         group?.defaultPriorityLevelId ??
         null,
       defaultAssigneeId:
-        subGroup?.defaultAssigneeId ?? group?.defaultAssigneeId ?? null,
+        subGroup?.defaultAssigneeId ??
+        group?.defaultAssigneeId ??
+        this.defaultAssigneeId(),
       defaultProjectId:
         subGroup?.defaultProjectId ?? group?.defaultProjectId ?? null,
       defaultSprintId:
@@ -478,6 +525,6 @@ export class IssueGroup {
   );
 
   protected readonly skeletonGroups = [0, 1, 2];
-  protected readonly skeletonItemsPerGroup = [0, 1, 2];
-  protected readonly inboxIcon = lucideInbox;
+  protected readonly skeletonRows = [0, 1, 2];
+  protected readonly skeletonFlatRows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 }

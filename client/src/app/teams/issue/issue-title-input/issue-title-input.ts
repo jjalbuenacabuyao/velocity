@@ -45,7 +45,6 @@ export class IssueTitleInput {
     el.style.height = `${el.scrollHeight}px`;
   }
 
-  /** Enter and Escape both leave the field, which saves it. */
   commit(event: Event, el: HTMLTextAreaElement) {
     event.preventDefault();
     // A surrounding dialog would otherwise close on the same Escape.

@@ -13,9 +13,7 @@ import { PageMutation } from '@core/mutations';
 import { PageQuery } from '@core/queries';
 import { Page, UpdatePageRequest } from '@_shared/types';
 
-/** Save once typing pauses this long… */
 const IDLE_MS = 3_000;
-/** …and at least this often when it never does. */
 const MAX_WAIT_MS = 30_000;
 /** The last delay repeats until the save goes through. */
 const RETRY_MS = [2_000, 5_000, 15_000, 30_000];
@@ -30,13 +28,11 @@ export type PageSaveStatus = 'saving' | 'saved' | 'retrying' | 'failed';
 
 type PageDraft = {
   target: PageSaveTarget;
-  /** Typed, not sent. */
   unsent: UpdatePageRequest;
   /** In the request in flight; there is never more than one per page. */
   sending: UpdatePageRequest | null;
   /** Refused by the server; kept on screen until edited again. */
   rejected: UpdatePageRequest;
-  /** Consecutive attempts that failed for a passing reason. */
   failures: number;
 };
 
@@ -44,7 +40,6 @@ type SaveTimers = {
   idle?: ReturnType<typeof setTimeout>;
   maxWait?: ReturnType<typeof setTimeout>;
   retry?: ReturnType<typeof setTimeout>;
-  /** A save was asked for while one was in flight. */
   due?: boolean;
 };
 
@@ -99,7 +94,6 @@ export class PageAutosave {
     });
   }
 
-  /** What was typed and the server has not confirmed yet. */
   changes(pageId: string): UpdatePageRequest {
     const draft = this.drafts().get(pageId);
 
@@ -123,7 +117,6 @@ export class PageAutosave {
     );
   }
 
-  /** Records an edit; it is sent after a pause, or sooner through `flush`. */
   edit(target: PageSaveTarget, changes: UpdatePageRequest): void {
     const { pageId } = target;
     const existing = this.drafts().get(pageId);
@@ -164,7 +157,6 @@ export class PageAutosave {
     }
   }
 
-  /** Sends what is waiting for this page now. */
   flush(pageId: string): void {
     const draft = this.drafts().get(pageId);
     if (!draft) return;
@@ -190,7 +182,6 @@ export class PageAutosave {
     );
   }
 
-  /** Drops a page's edits, for a page that no longer exists. */
   discard(pageId: string): void {
     this.clearTimers(pageId);
     this.timers.delete(pageId);
@@ -323,7 +314,6 @@ function isEmpty(changes: UpdatePageRequest): boolean {
   return Object.keys(changes).length === 0;
 }
 
-/** The entries of `changes` whose value `known` does not already hold. */
 function differing(
   changes: UpdatePageRequest,
   known: UpdatePageRequest | undefined,
@@ -335,7 +325,6 @@ function differing(
   );
 }
 
-/** The entries of `changes` for fields that `others` does not mention. */
 function omitFields(
   changes: UpdatePageRequest,
   others: UpdatePageRequest,

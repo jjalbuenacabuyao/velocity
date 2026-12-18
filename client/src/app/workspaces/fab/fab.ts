@@ -67,7 +67,6 @@ export class Fab {
     () => new Map((this.teamRolesQuery.data() ?? []).map((r) => [r.teamId, r.role])),
   );
 
-  // Returns all teams for admins and only the caller's teams for members.
   private readonly teamsQuery = injectQuery(() => ({
     ...this.teamQuery.getWorkspaceTeams(this.workspaceId() ?? ''),
     enabled: this.workspaceId() !== undefined,

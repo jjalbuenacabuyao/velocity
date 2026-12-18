@@ -14,7 +14,30 @@ import {
 
 const DEFAULT_ISSUE_PAGE_LIMIT = 50;
 
-// Parameters shared by every paginated-list query, regardless of surface
+// While a list or summary refetches (a new search, filter or sort), keep showing
+// the previous result instead of dropping the view back to skeletons. The
+// result is only reused when `isSame` says it still describes the same thing:
+// switching team or grouping must not show the other team's issues or counts
+// that belong to another grouping.
+function keepPreviousWithin(
+  isSame: (previousKey: readonly unknown[]) => boolean,
+) {
+  return <T>(
+    previousData: T | undefined,
+    previousQuery: { queryKey: readonly unknown[] } | undefined,
+  ): T | undefined =>
+    previousQuery && isSame(previousQuery.queryKey) ? previousData : undefined;
+}
+
+// Summary keys end in the params object: [..., scope id, 'summary', params].
+function keepSummaryWithin(scopeId: string, groupBy: string) {
+  return keepPreviousWithin(
+    (key) =>
+      key[2] === scopeId &&
+      (key[4] as IssueSummaryQueryParams | undefined)?.groupBy === groupBy,
+  );
+}
+
 export type IssueListQueryParams = {
   filters: IssueFilter[];
   search: string;
@@ -25,8 +48,6 @@ export type IssueListQueryParams = {
   limit?: number;
   viewMode: string;
   subGrouping: string;
-  // Optional lifecycle discriminator. View-owned feeds set this so a newly
-  // created view never synchronously adopts pages from an older instance.
   cacheSession?: string;
   // Only the gantt sets this — restricts results server-side to issues with a
   // start or due date so it doesn't drain every page just to filter out undated
@@ -203,6 +224,7 @@ export class IssueQuery {
   ) {
     return infiniteQueryOptions({
       queryKey: this.keys.teamIssuesPage(teamId, params),
+      placeholderData: keepPreviousWithin((key) => key[2] === teamId),
       queryFn: ({ pageParam, signal }) =>
         this.issueRepo.getTeamIssuesPage(
           workspaceId,
@@ -224,6 +246,7 @@ export class IssueQuery {
   ) {
     return queryOptions({
       queryKey: this.keys.teamIssuesSummary(teamId, params),
+      placeholderData: keepSummaryWithin(teamId, params.groupBy),
       queryFn: ({ signal }) =>
         this.issueRepo.getTeamIssuesSummary(
           workspaceId,
@@ -242,6 +265,7 @@ export class IssueQuery {
   ) {
     return infiniteQueryOptions({
       queryKey: this.keys.projectIssuesPage(projectId, params),
+      placeholderData: keepPreviousWithin((key) => key[2] === projectId),
       queryFn: ({ pageParam }) =>
         this.issueRepo.getProjectIssuesPage(
           workspaceId,
@@ -262,6 +286,7 @@ export class IssueQuery {
   ) {
     return queryOptions({
       queryKey: this.keys.projectIssuesSummary(projectId, params),
+      placeholderData: keepSummaryWithin(projectId, params.groupBy),
       queryFn: () =>
         this.issueRepo.getProjectIssuesSummary(
           workspaceId,
@@ -275,6 +300,7 @@ export class IssueQuery {
   myIssuesPage(workspaceId: string, params: IssueListQueryParams) {
     return infiniteQueryOptions({
       queryKey: this.keys.myIssuesPage(workspaceId, params),
+      placeholderData: keepPreviousWithin((key) => key[2] === workspaceId),
       queryFn: ({ pageParam, signal }) =>
         this.issueRepo.getMyIssuesPage(
           workspaceId,
@@ -291,6 +317,7 @@ export class IssueQuery {
   myIssuesSummary(workspaceId: string, params: IssueSummaryQueryParams) {
     return queryOptions({
       queryKey: this.keys.myIssuesSummary(workspaceId, params),
+      placeholderData: keepSummaryWithin(workspaceId, params.groupBy),
       queryFn: ({ signal }) =>
         this.issueRepo.getMyIssuesSummary(
           workspaceId,

@@ -4,10 +4,6 @@ import { CurrentUserQuery } from '@core/queries/current-user-query';
 import { QueryClient } from '@tanstack/angular-query-experimental';
 import { LoginRequest, RegisterRequest } from '@_shared/types';
 
-/**
- * Who is signed in. The server keeps the session in an HTTP-only cookie, so
- * the only way to know is to ask it.
- */
 @Service()
 export class Session {
   private readonly authRepo = inject(AuthRepo);

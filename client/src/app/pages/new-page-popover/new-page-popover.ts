@@ -47,8 +47,6 @@ export class NewPagePopover {
     teamId?: string;
   }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  /** Absent on the workspace-level route — which is exactly what makes the
-   * new page a workspace page rather than a team one. */
   private readonly teamId = computed(() => this.routeParams().teamId ?? null);
 
   readonly popoverState = signal<BrnDialogState | null>(null);
@@ -78,7 +76,6 @@ export class NewPagePopover {
         onSuccess: (page) => {
           this.popoverState.set('closed');
           this.reset();
-          // Straight into the editor — a page is created to be written in.
           this.router.navigate([...this.listRoute(), page.id]);
         },
       },

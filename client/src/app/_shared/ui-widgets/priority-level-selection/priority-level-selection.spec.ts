@@ -123,8 +123,6 @@ describe('PriorityLevelSelection', () => {
     });
 
     it('falls back to the neutral chevrons for an unknown or empty name', async () => {
-      // Priority icons are user-configurable, so a stale name must not render
-      // as a blank space.
       await render();
       const fallback = component.getIcon('');
 

@@ -11,8 +11,6 @@ import (
 	"app/models"
 )
 
-// PruneAttachments clears away uploads that were never put on an issue or a
-// comment, such as those of a tab closed halfway through writing one.
 type PruneAttachments struct{}
 
 func (*PruneAttachments) Name() string { return "attachments:prune" }

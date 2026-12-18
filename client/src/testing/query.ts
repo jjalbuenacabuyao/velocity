@@ -30,11 +30,6 @@ export function makeTestQueryClient(): QueryClient {
   });
 }
 
-/**
- * Full TanStack wiring for component specs that call `injectQuery`/
- * `injectMutation`. Services that merely `inject(QueryClient)` don't need this —
- * the global test providers already supply a fresh client.
- */
 export function provideTestQuery(client = makeTestQueryClient()): Provider[] {
   return provideTanStackQuery(client);
 }
@@ -54,12 +49,6 @@ type AnyMutationOptions = {
   [key: string]: any;
 };
 
-/**
- * Runs a `mutationOptions()` object through a real MutationObserver so the whole
- * onMutate → mutationFn → onError/onSuccess → onSettled lifecycle fires against
- * a real cache. Rejections are swallowed: the point of these specs is to assert
- * what the cache looks like afterwards, not that the promise rejected.
- */
 export async function runMutation<TVars>(
   client: QueryClient,
   options: AnyMutationOptions,
@@ -74,11 +63,6 @@ export async function runMutation<TVars>(
   }
 }
 
-/**
- * Invokes a queryOptions' `queryFn`. The app's query functions all ignore the
- * QueryFunctionContext argument, so this casts it away in one place rather than
- * in each of the sixteen query specs.
- */
 export function callQueryFn<T = unknown>(options: {
   queryFn?: unknown;
 }): Promise<T> {
@@ -87,7 +71,6 @@ export function callQueryFn<T = unknown>(options: {
   return queryFn({ signal: new AbortController().signal, meta: undefined });
 }
 
-/** As `callQueryFn`, but for `infiniteQueryOptions` — supplies a `pageParam`. */
 export function callInfiniteQueryFn<T = unknown>(
   options: { queryFn?: unknown },
   pageParam: unknown = null,

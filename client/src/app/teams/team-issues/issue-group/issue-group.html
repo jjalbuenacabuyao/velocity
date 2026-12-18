@@ -1,22 +1,44 @@
 @if (isPending()) {
-  <div class="h-full grid content-start gap-0.5 overflow-y-auto p-4">
-    @for (i of skeletonGroups; track i) {
-      <div class="flex items-center px-3 py-1.5 bg-foreground/10 rounded-sm">
-        <hlm-skeleton class="h-4 w-32" />
-      </div>
-      <div class="grid gap-1 py-1 pl-3">
-        @for (j of skeletonItemsPerGroup; track j) {
-          <div class="flex items-center gap-2 px-3 py-1">
-            <hlm-skeleton class="size-4 rounded-sm shrink-0" />
-            <hlm-skeleton class="h-4 flex-1" />
-            <hlm-skeleton class="h-4 w-16 shrink-0" />
+  <div
+    class="h-full overflow-hidden p-4 pt-2"
+    role="status"
+    aria-busy="true"
+  >
+    <span class="sr-only">Loading issues</span>
+    @if (settings().grouping === 'none') {
+      @for (i of skeletonFlatRows; track i) {
+        <div class="h-9 pb-1">
+          <vel-issue-row-skeleton [index]="i" />
+        </div>
+      }
+    } @else {
+      @for (group of skeletonGroups; track group) {
+        <div
+          class="flex h-8 items-center gap-2 rounded-sm bg-foreground/10 px-3"
+          aria-hidden="true"
+        >
+          <hlm-skeleton class="size-4 rounded-sm bg-foreground/15" />
+          <hlm-skeleton class="h-4 w-24 bg-foreground/15" />
+          <hlm-skeleton class="h-3.5 w-4 bg-foreground/15" />
+          <span class="grow"></span>
+          <hlm-skeleton class="size-4 rounded-sm bg-foreground/15" />
+        </div>
+        @for (row of skeletonRows; track row) {
+          <div class="h-9 pb-1">
+            <vel-issue-row-skeleton
+              [index]="group * skeletonRows.length + row"
+            />
           </div>
         }
-      </div>
+      }
     }
   </div>
 } @else {
-  <div class="h-full min-h-0 p-4 pt-2">
+  <div
+    class="h-full min-h-0 p-4 pt-2 motion-safe:transition-opacity data-[refreshing]:opacity-60"
+    [attr.data-refreshing]="isRefreshing() || null"
+    [attr.aria-busy]="isRefreshing()"
+  >
     @if (settings().grouping === 'none') {
       <ng-container
         velIssueGroupFeed
@@ -45,8 +67,6 @@
         />
       }
     } @else {
-      <!-- Server-driven sub-groups: per expanded primary group a summary
-           (sub-group counts) + one paginated feed per expanded sub-group. -->
       @for (group of groupOptions(); track group.id) {
         @if (!isCollapsed(primaryCollapseKey(group))) {
           <ng-container
@@ -80,32 +100,24 @@
       }
     }
 
-    @if (isWaitingForFeeds()) {
-      <div class="grid content-start gap-1">
-        @for (j of skeletonItemsPerGroup; track j) {
-          <div class="flex h-9 items-center gap-2 px-3">
-            <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
-            <hlm-skeleton class="h-4 flex-1" />
-            <hlm-skeleton class="h-4 w-16 shrink-0" />
+    @if (hasLoadError()) {
+      <vel-issue-list-error (retry)="retry()" />
+    } @else if (isWaitingForFeeds()) {
+      <div class="grid content-start">
+        @for (row of skeletonRows; track row) {
+          <div class="h-9 pb-1">
+            <vel-issue-row-skeleton [index]="row" />
           </div>
         }
       </div>
     } @else if (showsGlobalEmptyState() || virtualRows().length === 0) {
-      <vel-empty-state
-        title="No issues yet"
-        description="Create your first issue to get started."
-        [icon]="inboxIcon"
-      >
-        <button
-          hlmBtn
-          type="button"
-          size="sm"
-          (click)="openNewIssue(null, null)"
-        >
-          <ng-icon name="lucidePlus" />
-          New issue
-        </button>
-      </vel-empty-state>
+      <vel-issue-list-empty
+        [scope]="feedScope()"
+        [search]="search()"
+        [filterCount]="filters().length"
+        (create)="openNewIssue(null, null)"
+        (clearFilters)="resetFilters.emit()"
+      />
     } @else {
       <cdk-virtual-scroll-viewport
         cdkDropList
@@ -117,7 +129,11 @@
         (cdkDropListDropped)="onDrop($event)"
       >
         <div
-          *cdkVirtualFor="let row of virtualRows(); trackBy: trackVirtualRow"
+          *cdkVirtualFor="
+            let row of virtualRows();
+            let rowIndex = index;
+            trackBy: trackVirtualRow
+          "
           cdkDrag
           class="h-9 min-w-0"
           [cdkDragData]="row"
@@ -140,6 +156,12 @@
                       class="transition-transform"
                       [class.rotate-90]="!isCollapsed(row.bucket.key)"
                     />
+                    @if (row.bucket.group; as group) {
+                      <vel-group-glyph
+                        [grouping]="settings().grouping"
+                        [groupId]="group.id"
+                      />
+                    }
                     <span class="truncate">{{ row.bucket.group?.label }}</span>
                     <span class="shrink-0 text-xs text-muted-foreground">{{
                       row.bucket.group?.count ?? 0
@@ -175,6 +197,12 @@
                       class="transition-transform"
                       [class.rotate-90]="!isCollapsed(row.bucket.key)"
                     />
+                    @if (row.bucket.subGroup; as subGroup) {
+                      <vel-group-glyph
+                        [grouping]="settings().subGrouping"
+                        [groupId]="subGroup.id"
+                      />
+                    }
                     <span class="truncate">{{
                       row.bucket.subGroup?.label
                     }}</span>
@@ -213,18 +241,14 @@
                    the next page, but the skeleton only shows while a fetch is
                    actually in flight (otherwise it reads as "always loading"). -->
               @if (row.isFetchingNextPage) {
-                <div class="flex h-8 items-center gap-2 px-3">
-                  <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
-                  <hlm-skeleton class="h-4 flex-1" />
-                  <hlm-skeleton class="h-4 w-16 shrink-0" />
+                <div class="h-9 pb-1">
+                  <vel-issue-row-skeleton />
                 </div>
               }
             }
             @default {
-              <div class="flex h-8 items-center gap-2 px-3">
-                <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
-                <hlm-skeleton class="h-4 flex-1" />
-                <hlm-skeleton class="h-4 w-16 shrink-0" />
+              <div class="h-9 pb-1">
+                <vel-issue-row-skeleton [index]="rowIndex" />
               </div>
             }
           }

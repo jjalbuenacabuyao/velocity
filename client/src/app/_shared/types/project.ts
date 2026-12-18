@@ -12,8 +12,6 @@ export type Project = Base & {
   team?: Team;
 };
 
-// The team-projects endpoint returns each project with the progress of its
-// issues, counted across every team the project belongs to.
 export type TeamProject = Project & {
   issueCount: number;
   doneIssueCount: number;

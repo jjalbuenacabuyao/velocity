@@ -1,0 +1,16 @@
+<vel-empty-state
+  title="Couldn’t load issues"
+  description="Check your connection and try again."
+  [icon]="alertIcon"
+>
+  <button
+    hlmBtn
+    type="button"
+    size="sm"
+    variant="outline"
+    (click)="retry.emit()"
+  >
+    <ng-icon [svg]="retryIcon" />
+    Try again
+  </button>
+</vel-empty-state>

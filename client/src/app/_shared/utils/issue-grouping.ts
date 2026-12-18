@@ -89,7 +89,6 @@ export function groupIssues(
   );
 
   for (const issue of issues) {
-    // Multi-key: e.g. tag grouping places an issue under each of its tags.
     for (const key of getIssueGroupKeys(issue, grouping)) {
       groupedIssues[key] ??= [];
       groupedIssues[key].push(issue);

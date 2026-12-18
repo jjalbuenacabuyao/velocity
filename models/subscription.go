@@ -8,7 +8,6 @@ import (
 	"go.laravel.com/db"
 )
 
-// Subscribe makes the user follow the issue. Following twice is fine.
 func (i *Issue) Subscribe(ctx context.Context, userID uuid.UUID) error {
 	_, err := db.Table("issue_subscribers").InsertOrIgnore(ctx, db.Values{
 		"issue_id":   i.ID,

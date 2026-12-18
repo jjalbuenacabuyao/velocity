@@ -1,8 +1,8 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="team"
     class="sr-only"
+    [for]="controlId"
     >Team</label
   >
   <hlm-combobox
@@ -11,8 +11,8 @@
     [(value)]="selectedTeam"
   >
     <hlm-combobox-trigger
-      buttonId="team"
       class="justify-between font-normal h-7"
+      [buttonId]="controlId"
       [hideIcon]="true"
     >
       <ng-template

@@ -94,8 +94,6 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(described)
 }
 
-// apply writes the request's changes to the issue and records them in its
-// history.
 func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User, form UpdateIssue) error {
 	values := db.Values{}
 	var changes []models.Change
@@ -103,7 +101,6 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		changes = append(changes, models.Change{Field: field, Message: fmt.Sprintf(format, args...)})
 	}
 
-	// The team the issue will be in once this is done.
 	team, err := teamIn(ctx, workspace, issue.TeamID)
 	if err != nil {
 		return err
@@ -346,8 +343,6 @@ func notify(ctx context.Context, issue *models.Issue, user *models.User, changes
 	return issue.NotifyAssignee(ctx, user, *newAssignee)
 }
 
-// retag gives the issue exactly these tags, and describes what changed: "" if
-// nothing did.
 func retag(ctx context.Context, workspace *models.Workspace, issue *models.Issue, ids []uuid.UUID) (string, error) {
 	tags, err := tagsIn(ctx, workspace, ids)
 	if err != nil {
@@ -372,8 +367,6 @@ func retag(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 	return strings.Join(clauses, " and "), nil
 }
 
-// missingFrom names the tags of others that aren't among tags, as "tag bug" or
-// "tags bug, urgent".
 func missingFrom(tags, others []models.Tag) string {
 	var names []string
 	for _, other := range others {

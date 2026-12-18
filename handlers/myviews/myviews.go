@@ -1,4 +1,3 @@
-// Package myviews is the user's own saved views of "my issues".
 package myviews
 
 import (
@@ -125,7 +124,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// mine is the user's own views in the workspace, which no one else can reach.
 func mine(r *web.Request, workspace models.Workspace) *model.Builder[models.View] {
 	return model.Query[models.View]().
 		WhereEq("workspace_id", workspace.ID).

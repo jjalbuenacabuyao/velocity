@@ -26,7 +26,6 @@ import (
 	"app/handlers/registrations"
 	"app/handlers/relatedissues"
 	"app/handlers/sessions"
-	"app/handlers/sockets"
 	"app/handlers/spa"
 	"app/handlers/sprints"
 	"app/handlers/sprintstatuses"
@@ -96,7 +95,6 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Fallback(spa.Show)
 }
 
-// workspaceRoutes registers what lives inside one workspace.
 func workspaceRoutes(route *routing.Router) {
 	route.Resource("members", routing.Resource{
 		Index:     members.Index,
@@ -136,10 +134,6 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   tags.Destroy,
 		Parameter: "tag",
 	})
-	// The browser keeps this open for as long as it has the workspace open. With
-	// a timeout the kernel would also flush the response when it finishes, which
-	// the connection no longer takes once the socket has taken it over.
-	route.Get("/ws", sockets.Show).Timeout(0)
 	route.Get("/notifications", notifications.Index)
 	route.Patch("/notifications/read-all", notifications.ReadAll)
 	route.Patch("/notifications/{notification}/read", notifications.Read)
@@ -182,7 +176,6 @@ func workspaceRoutes(route *routing.Router) {
 	issueRoutes(route.Prefix("/issues/{issue}").Name("issues."))
 }
 
-// issueRoutes registers what hangs off one issue.
 func issueRoutes(route *routing.Router) {
 	route.Get("/sub-issues", relatedissues.SubIssues)
 	route.Get("/blocked-by", relatedissues.BlockedBy)
@@ -206,8 +199,6 @@ func issueRoutes(route *routing.Router) {
 		Parameter: "attachment",
 	})
 	route.Get("/attachments/{attachment}/file", attachments.Show)
-	// Files arrive here first, in parts, and are then put on the issue or on a
-	// comment.
 	route.Resource("uploads", routing.Resource{
 		Store:     uploads.Store,
 		Show:      uploads.Show,

@@ -59,8 +59,6 @@ describe('CommentMutation', () => {
     });
 
     it('appends a reply under its parent, oldest first', async () => {
-      // Replies read top-to-bottom under their parent, the opposite of the
-      // top-level ordering.
       const reply = makeComment({ id: 'r2', content: 'Another reply' });
       repo.createComment.mockResolvedValue(reply);
 
@@ -106,8 +104,6 @@ describe('CommentMutation', () => {
     });
 
     it('leaves an empty cache alone for a reply', async () => {
-      // With no parent in cache there is nothing to attach to; the invalidation
-      // on settle refetches the thread instead.
       client.removeQueries({ queryKey: key });
       repo.createComment.mockResolvedValue(makeComment({ id: 'r9' }));
 

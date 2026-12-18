@@ -242,7 +242,6 @@ export class TeamSprintPlanning {
           plannableStatusRanks.has(sprint.sprintStatusId),
       )
       .sort((a, b) => {
-        // Later lifecycle stages sort first: Active (2), Planning (1), Draft (0).
         const rankDiff =
           plannableStatusRanks.get(b.sprintStatusId!)! -
           plannableStatusRanks.get(a.sprintStatusId!)!;
@@ -373,17 +372,6 @@ export class TeamSprintPlanning {
   readonly sprintCount = computed(
     () => this.sprintSummaryQuery.data()?.total ?? 0,
   );
-
-  // ---------------------------------------------------------------------------
-  // Virtualized rendering
-  //
-  // Both panels render through a `cdk-virtual-scroll-viewport` over the same
-  // flat row model the list/table views use, so only the visible slice of a
-  // (potentially thousands-strong) backlog exists as DOM. That matters most for
-  // the field toggles: every row field is a full combobox, and gating them with
-  // `@if` on un-virtualized rows meant one toggle built or tore down hundreds of
-  // them synchronously.
-  // ---------------------------------------------------------------------------
 
   private readonly feeds = viewChildren(IssueGroupFeed);
   private readonly backlogViewport =

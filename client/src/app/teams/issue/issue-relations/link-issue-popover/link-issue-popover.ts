@@ -76,7 +76,6 @@ export class LinkIssuePopover {
       this.workspaceId() ?? '',
       this.debouncedSearch(),
     ),
-    // Opening shows the relation choice first; nothing lists issues until then.
     enabled:
       this.workspaceId() !== undefined &&
       this.popoverState() === 'open' &&

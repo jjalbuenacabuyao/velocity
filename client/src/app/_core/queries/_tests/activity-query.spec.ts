@@ -16,8 +16,6 @@ describe('ActivityQuery', () => {
   });
 
   it('keys activities by issue, without the workspace', () => {
-    // Issue ids are globally unique, so the workspace is not part of the key —
-    // but it still has to reach the repo (see the delegation test below).
     expect(query.keys.issueActivities('i1')).toEqual([
       'issue',
       'activities',

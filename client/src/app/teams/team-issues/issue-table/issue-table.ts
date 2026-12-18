@@ -23,7 +23,7 @@ import {
 } from '@angular/cdk/scrolling';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronRight, lucideInbox, lucidePlus } from '@ng-icons/lucide';
+import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -56,8 +56,11 @@ import {
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
 import { IssueTableRowCells } from './issue-table-row-cells';
+import { IssueTableRowSkeleton } from './issue-table-row-skeleton/issue-table-row-skeleton';
 import { ColumnResize } from './column-resize';
-import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { GroupGlyph } from '@_shared/ui-widgets/group-glyph/group-glyph';
+import { IssueListEmpty } from '@_shared/ui-widgets/issue-list-empty/issue-list-empty';
+import { IssueListError } from '@_shared/ui-widgets/issue-list-error/issue-list-error';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import {
   IssueGroupFeed,
@@ -73,6 +76,7 @@ import {
   UNGROUPED_FEED_KEY,
   VirtualIssueListRow,
 } from '../issue-group/issue-group-virtualization';
+import { refetchFailed } from '../refetch-failed';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -101,7 +105,10 @@ const VIRTUAL_LOAD_BUFFER = 15;
     HlmSkeletonImports,
     IssueTableRowCells,
     ColumnResize,
-    EmptyState,
+    GroupGlyph,
+    IssueListEmpty,
+    IssueListError,
+    IssueTableRowSkeleton,
     NewIssueDialog,
     CdkDropList,
     CdkDrag,
@@ -113,15 +120,15 @@ const VIRTUAL_LOAD_BUFFER = 15;
   ],
   templateUrl: './issue-table.html',
   styleUrl: './issue-table.css',
-  viewProviders: [
-    provideIcons({ lucideChevronRight, lucideInbox, lucidePlus }),
-  ],
+  viewProviders: [provideIcons({ lucideChevronRight, lucidePlus })],
 })
 export class IssueTable {
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
   readonly filters = input<IssueFilter[]>([]);
+  readonly defaultAssigneeId = input<string | null>(null);
+  readonly resetFilters = output<void>();
 
   readonly columnsChange = output<IssueColumnConfig[]>();
 
@@ -270,8 +277,6 @@ export class IssueTable {
     groupingToFilterField(this.settings().subGrouping),
   );
 
-  // Sub-grouping is active only when a sub field is chosen and differs from the
-  // primary field.
   readonly hasSubGrouping = computed(() => {
     const { grouping, subGrouping } = this.settings();
     return subGrouping !== 'none' && subGrouping !== grouping;
@@ -367,13 +372,46 @@ export class IssueTable {
       (this.settings().grouping !== 'none' && this.summaryQuery.isPending()),
   );
 
-  protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
+  protected readonly skeletonGroups = [0, 1, 2];
+  protected readonly skeletonRows = [0, 1, 2];
+  protected readonly skeletonFlatRows = [0, 1, 2, 3, 4, 5, 6, 7];
   protected readonly feedSkeletonRows = [0, 1, 2];
-  protected readonly inboxIcon = lucideInbox;
 
   readonly isManualSort = computed(
     () => this.settings().sortField === 'manual',
   );
+
+  readonly hasLoadError = computed(
+    () =>
+      this.statusQuery.isError() ||
+      this.priorityLevelsQuery.isError() ||
+      this.membersQuery.isError() ||
+      (this.settings().grouping !== 'none' && this.summaryQuery.isError()) ||
+      this.feeds().some((feed) => feed.hasError()) ||
+      this.summaries().some((summary) => summary.hasError()),
+  );
+
+  readonly isRefreshing = computed(
+    () =>
+      this.summaryQuery.isPlaceholderData() ||
+      this.feeds().some((feed) => feed.isPlaceholderData()) ||
+      this.summaries().some((summary) => summary.isPlaceholderData()),
+  );
+
+  retry() {
+    refetchFailed([
+      this.statusQuery,
+      this.priorityLevelsQuery,
+      this.membersQuery,
+      this.summaryQuery,
+    ]);
+    for (const feed of this.feeds()) {
+      if (feed.hasError()) feed.retry();
+    }
+    for (const summary of this.summaries()) {
+      if (summary.hasError()) summary.retry();
+    }
+  }
 
   constructor() {
     afterRenderEffect((onCleanup) => {
@@ -459,7 +497,9 @@ export class IssueTable {
         group?.defaultPriorityLevelId ??
         null,
       defaultAssigneeId:
-        subGroup?.defaultAssigneeId ?? group?.defaultAssigneeId ?? null,
+        subGroup?.defaultAssigneeId ??
+        group?.defaultAssigneeId ??
+        this.defaultAssigneeId(),
       defaultProjectId:
         subGroup?.defaultProjectId ?? group?.defaultProjectId ?? null,
       defaultSprintId:

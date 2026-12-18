@@ -16,6 +16,7 @@ import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
 import { Issue, Page, Project } from '@_shared/types';
+import { IssueOrigin } from '@core/navigation/issue-origin';
 import { TeamQuery } from '@core/queries';
 import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
 import { NotificationPopover } from './notification-popover/notification-popover';
@@ -23,7 +24,6 @@ import { NotificationPopover } from './notification-popover/notification-popover
 type Breadcrumb = {
   label: string;
   link: string;
-  /** Keeps the whole trail on small screens, where it is the only way back. */
   keepTrail: boolean;
 };
 
@@ -46,6 +46,7 @@ export class Header {
   private router = inject(Router);
   private readonly teamQueryService = inject(TeamQuery);
   private readonly themeStore = inject(ThemeStore);
+  private readonly issueOrigin = inject(IssueOrigin);
 
   protected readonly isDark = computed(
     () => this.themeStore.theme() === 'dark',
@@ -125,6 +126,19 @@ export class Header {
       [],
       breadcrumbs,
     );
+
+    const workspaceId = this.teamRouteParams()?.workspaceId;
+    if (workspaceId && this.issueOrigin.openedFromMyIssues()) {
+      return [
+        {
+          label: 'My Issues',
+          link: `/workspaces/${workspaceId}/my-issues`,
+          keepTrail: false,
+        },
+        ...breadcrumbs.slice(-1),
+      ];
+    }
+
     return breadcrumbs;
   });
 

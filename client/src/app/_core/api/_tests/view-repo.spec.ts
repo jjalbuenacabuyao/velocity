@@ -66,8 +66,6 @@ describe('ViewRepo', () => {
 
   describe('personal views', () => {
     it('carries the workspace as a query param, not a path segment', async () => {
-      // Personal views live under /api/me, which has no workspace in its path,
-      // so the scope has to travel as a param on every call.
       await expectCall(http, repo.getMyViews('w1', 'issues'), {
         method: 'GET',
         url: '/api/me/views?workspaceId=w1&type=issues',

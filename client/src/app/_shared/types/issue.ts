@@ -53,8 +53,6 @@ export type UpdateIssueDependenciesRequest = {
   blockingIssueIds?: string[];
 };
 
-// One keyset page from a paginated issue list endpoint
-// (`GET .../issues/list`). `nextCursor` is null on the last page.
 export type IssueListPage = {
   items: Issue[];
   nextCursor: string | null;

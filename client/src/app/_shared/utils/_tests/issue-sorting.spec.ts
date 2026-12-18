@@ -142,8 +142,6 @@ describe('sortIssues', () => {
     expect(
       ids(sortIssues([withoutValue, withValue], 'priority', 'asc', refs)),
     ).toEqual(['has', 'none']);
-    // Descending flips the populated entries but keeps the blanks last, so an
-    // unset field never floats to the top of the list.
     expect(
       ids(sortIssues([withValue, withoutValue], 'priority', 'desc', refs)),
     ).toEqual(['has', 'none']);
@@ -169,7 +167,6 @@ describe('sortIssues', () => {
       'first',
       'second',
     ]);
-    // The tie-break is not inverted by direction — it is a stable secondary key.
     expect(ids(sortIssues([second, first], 'title', 'desc', refs))).toEqual([
       'first',
       'second',

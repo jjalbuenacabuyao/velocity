@@ -11,13 +11,11 @@ import (
 	"app/models"
 )
 
-// Accepted is where the person who accepted an invitation should go.
 type Accepted struct {
 	WorkspaceID uuid.UUID  `json:"workspaceId"`
 	TeamID      *uuid.UUID `json:"teamId"`
 }
 
-// Show describes an invitation to whoever holds its link, signed in or not.
 func Show(r *web.Request) *web.Response {
 	invitation, err := models.FindInvitation(r, r.PathValue("token"))
 	if db.IsNotFound(err) {
@@ -35,8 +33,6 @@ func Show(r *web.Request) *web.Response {
 	return web.JSON(preview)
 }
 
-// Accept puts the signed-in user in, if the invitation was sent to their
-// address.
 func Accept(r *web.Request) *web.Response {
 	user := r.User[models.User]()
 

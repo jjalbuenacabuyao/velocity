@@ -21,7 +21,6 @@ export class IssueDescriptionInput {
     this.descriptionChanged.emit(value);
   }
 
-  /** Escape leaves the field, which saves it like clicking away does. */
   leaveEditor(event: Event) {
     // A surrounding dialog would otherwise close on the same Escape.
     event.stopPropagation();

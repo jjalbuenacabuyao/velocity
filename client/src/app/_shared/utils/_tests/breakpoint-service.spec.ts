@@ -6,10 +6,6 @@ const MOBILE_QUERY = '(max-width: 767px)';
 
 type Handler = (event: MediaQueryListEvent) => void;
 
-/**
- * Replaces the global stub from `src/testing/setup.ts` with one this spec can
- * drive, and records the listeners so teardown can be asserted.
- */
 function installMatchMedia(matches: boolean) {
   const handlers = new Set<Handler>();
   const removed: Handler[] = [];
@@ -25,8 +21,6 @@ function installMatchMedia(matches: boolean) {
     },
   }));
 
-  // In jsdom `globalThis === window === document.defaultView`, so stubbing the
-  // global is enough for the service to pick this up.
   vi.stubGlobal('matchMedia', matchMedia);
 
   return {

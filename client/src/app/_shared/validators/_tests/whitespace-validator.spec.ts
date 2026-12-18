@@ -22,8 +22,6 @@ function errorsFor(
 
 describe('whitespace', () => {
   it('accepts an empty string, leaving "required" to report it', () => {
-    // Reporting both "required" and "whitespace" for the same empty field
-    // would double up the error list, so this validator deliberately opts out.
     const { titleForm } = buildForm('');
 
     expect(errorsFor(titleForm)).toEqual([]);

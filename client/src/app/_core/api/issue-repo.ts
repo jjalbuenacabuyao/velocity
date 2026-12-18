@@ -10,9 +10,6 @@ import {
   UpdateIssueRequest,
 } from '@_shared/types';
 
-// Builds a `?a=b&c=d` suffix, omitting empty values. Every paginated
-// list/summary query-param set passes through this so the wire format stays
-// in one place.
 function toQueryString(params: Record<string, string>): string {
   const entries = Object.entries(params).filter(([, value]) => value !== '');
   if (entries.length === 0) return '';

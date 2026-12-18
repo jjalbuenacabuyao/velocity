@@ -29,7 +29,6 @@ import { AttachmentInput, CommentAttachment } from '@_shared/types';
 import { formatBytes } from '@_shared/utils';
 
 type UploadItem = {
-  /** Local id — the attachment has no server id until the comment is saved. */
   key: string;
   fileName: string;
   size: number;
@@ -38,7 +37,6 @@ type UploadItem = {
   progress: number;
   attachment?: AttachmentInput;
   handle?: AttachmentUploadHandle;
-  /** Kept so a failed upload can be retried without re-picking the file. */
   file?: File;
 };
 
@@ -67,7 +65,6 @@ export class AttachmentUploader {
   protected readonly items = signal<UploadItem[]>([]);
   protected readonly dragging = signal(false);
 
-  /** The files the comment already has, which the server removes on save. */
   private persistedIds = new Set<string>();
 
   readonly attachments = computed(() =>

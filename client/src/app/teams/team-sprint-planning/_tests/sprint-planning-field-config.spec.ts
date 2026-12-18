@@ -58,8 +58,6 @@ describe('normalizeSprintPlanningFields', () => {
   });
 
   it('always emits the registry order, not the stored order', () => {
-    // Unlike the issue table, planning fields are not reorderable — the stored
-    // blob only carries visibility.
     const fields = normalizeSprintPlanningFields([
       { id: 'assignee', visible: true },
       { id: 'priority', visible: true },

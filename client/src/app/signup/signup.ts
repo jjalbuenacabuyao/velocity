@@ -50,7 +50,6 @@ export class Signup {
   private readonly routeQueryParams = queryParams<{
     invitation?: string | string[];
   }>();
-  /** The invitation this account is being made for, if the link had one. */
   readonly invitationToken = computed(() => {
     const value = this.routeQueryParams().invitation;
 

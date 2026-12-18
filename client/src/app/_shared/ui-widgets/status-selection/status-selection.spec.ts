@@ -12,7 +12,6 @@ describe('StatusSelection', () => {
   let fixture: ComponentFixture<StatusSelection>;
   let client: QueryClient;
 
-  // Declared out of display order so the sort is observable.
   const done = makeStatus({
     id: 's-done',
     name: 'Done',
@@ -69,8 +68,6 @@ describe('StatusSelection', () => {
   });
 
   it('defaults to the first status when none is supplied', async () => {
-    // A new issue has no status yet, so the leftmost column is the sensible
-    // default rather than leaving the control blank.
     await render();
 
     expect(component.selectedStatus()?.id).toBe('s-backlog');

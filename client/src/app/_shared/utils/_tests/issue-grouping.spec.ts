@@ -22,8 +22,6 @@ import {
 
 const NOW = '2026-07-15T12:00:00.000Z';
 
-// Deliberately declared out of display order: `getStatusOptions` must sort by
-// statusType first, then by lexicographic `order`.
 const done = makeStatus({
   id: 's-done',
   name: 'Done',
@@ -210,8 +208,6 @@ describe('groupIssues', () => {
     const multi = makeIssue({ tagIds: ['t-bug', 't-other'] });
     const groups = groupIssues([multi], 'tag', refs);
 
-    // 'tag:t-other' has no Tag ref, so it is not offered as an option — the
-    // issue still shows up under the tag that does exist.
     expect(groups.map((group) => group.id)).toEqual(['tag:t-bug']);
     expect(groups[0].issues).toEqual([multi]);
   });

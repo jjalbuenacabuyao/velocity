@@ -19,7 +19,6 @@ import (
 	"app/mails"
 )
 
-// InvitationLifetime is how long an invitation works after it is sent.
 const InvitationLifetime = 7 * 24 * time.Hour
 
 // Invitation asks an email address to join a workspace, or one of its teams.
@@ -61,7 +60,6 @@ func (i Invitation) Expired() bool {
 	return !time.Now().Before(i.ExpiresAt)
 }
 
-// FindInvitation finds the pending invitation a link's token belongs to.
 func FindInvitation(ctx context.Context, token string) (Invitation, error) {
 	return model.Query[Invitation]().WhereEq("token_hash", HashInvitationToken(token)).First(ctx)
 }
@@ -157,18 +155,14 @@ func (i *Invitation) issue(ctx context.Context, inviter *User, role string) erro
 	})
 }
 
-// InvitationStatus says whether an invitation can still be accepted.
 type InvitationStatus string
 
 const (
 	InvitationPending InvitationStatus = "pending"
 	InvitationExpired InvitationStatus = "expired"
-	// InvitationVoid is for an invitation whose sender may no longer send it.
-	InvitationVoid InvitationStatus = "void"
+	InvitationVoid    InvitationStatus = "void"
 )
 
-// InvitationPreview is what the page behind an invitation's link shows to
-// whoever holds the link.
 type InvitationPreview struct {
 	Status        InvitationStatus `json:"status"`
 	WorkspaceID   uuid.UUID        `json:"workspaceId"`
@@ -182,8 +176,6 @@ type InvitationPreview struct {
 	SignedIn      bool             `json:"signedIn"`
 }
 
-// Preview describes the invitation to the person who holds its link. The viewer
-// is nil for someone who isn't signed in.
 func (i Invitation) Preview(ctx context.Context, viewer *User) (InvitationPreview, error) {
 	workspace, err := model.Find[Workspace](ctx, i.WorkspaceID)
 	if err != nil {
@@ -321,8 +313,6 @@ func (i Invitation) joinWorkspace(ctx context.Context, workspace *Workspace, use
 	return nil
 }
 
-// joinTeam adds the user to the workspace as a member if they aren't in it, and
-// to the team with the invited role.
 func (i Invitation) joinTeam(ctx context.Context, workspace *Workspace, user *User, role WorkspaceRole) error {
 	if role == "" {
 		err := model.AttachWith(ctx, workspace, "members", map[uuid.UUID]db.Values{

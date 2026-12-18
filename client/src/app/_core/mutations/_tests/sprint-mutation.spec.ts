@@ -136,8 +136,6 @@ describe('SprintMutation', () => {
     });
 
     it('also invalidates issues, whose sprint assignment just changed', async () => {
-      // Deleting a sprint orphans its issues server-side, so every issue cache
-      // has to be refetched — not just the sprint list.
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.deleteSprint.mockResolvedValue(undefined);
 

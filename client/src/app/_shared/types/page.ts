@@ -15,7 +15,6 @@ export type Page = Base & {
   updatedBy?: User;
 };
 
-/** What the list endpoints return — the same row minus the document body. */
 export type PageSummary = Omit<Page, 'content' | 'workspaceId' | 'deletedAt'>;
 
 export type CreatePageRequest = Pick<Page, 'title'> &

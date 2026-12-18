@@ -1,5 +1,3 @@
-// Package pages is a workspace's pages. The workspace lists and creates the
-// ones without a team; a single page is read and changed here whichever it is.
 package pages
 
 import (
@@ -41,8 +39,6 @@ func (f *UpdatePage) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Title, rule.Max(255)))
 }
 
-// summary is a page as lists show it: without its content, so that they stay
-// small however long the pages get.
 type summary struct {
 	ID          uuid.UUID      `json:"id"`
 	TeamID      *uuid.UUID     `json:"teamId"`
@@ -55,14 +51,12 @@ type summary struct {
 	UpdatedBy   *models.Author `json:"updatedBy,omitzero"`
 }
 
-// page is a single page as the API describes it.
 type page struct {
 	summary
 	WorkspaceID uuid.UUID `json:"workspaceId"`
 	Content     string    `json:"content"`
 }
 
-// Index lists the pages that belong to no team.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {
@@ -198,7 +192,6 @@ func respond(r *web.Request, record models.Page, with func(any) *web.Response) *
 	})
 }
 
-// authors looks up everyone who wrote or last edited one of the pages.
 func authors(r *web.Request, records ...models.Page) (func(*uuid.UUID) models.Author, error) {
 	ids := make([]*uuid.UUID, 0, 2*len(records))
 	for _, record := range records {
@@ -227,7 +220,6 @@ func summarize(record models.Page, authorOf func(*uuid.UUID) models.Author) summ
 	return result
 }
 
-// text reads a string that may have arrived as null.
 func text(value *string) string {
 	if value == nil {
 		return ""

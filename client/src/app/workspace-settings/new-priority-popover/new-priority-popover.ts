@@ -41,7 +41,6 @@ import { ColorSelect } from '@_shared/ui-widgets/color-select/color-select';
 export class NewPriorityPopover {
   private priorityLevelMutationService = inject(PriorityLevelMutation);
 
-  // Order of the last priority level, so a new one appends after it.
   readonly lastOrder = input<string | null>(null);
 
   readonly EMPTY_MODEL = {

@@ -20,8 +20,6 @@ import (
 	"app/policies"
 )
 
-// UpdateDependencies replaces what blocks an issue, what it blocks, or both. A
-// direction the request leaves out stays as it is.
 type UpdateDependencies struct {
 	BlockedByIssueIDs validation.Sometimes[[]uuid.UUID] `json:"blockedByIssueIds"`
 	BlockingIssueIDs  validation.Sometimes[[]uuid.UUID] `json:"blockingIssueIds"`
@@ -77,16 +75,13 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(described)
 }
 
-// direction is one side of an issue's dependencies.
 type direction struct {
 	relation string
-	// noun names a linked issue in the history.
-	noun string
-	sent validation.Sometimes[[]uuid.UUID]
+	noun     string
+	sent     validation.Sometimes[[]uuid.UUID]
 
 	before []models.Issue
-	// after are the IDs the issue will have on this side.
-	after []uuid.UUID
+	after  []uuid.UUID
 }
 
 func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User, form UpdateDependencies) error {
@@ -114,7 +109,6 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		}
 	}
 
-	// No issue may block itself, or both block and be blocked by another.
 	blockedBy, blocking := sides[0], sides[1]
 	for _, id := range blockedBy.after {
 		if slices.Contains(blocking.after, id) {
@@ -176,7 +170,6 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 	return event.Dispatch(ctx, events.IssueChanged{WorkspaceID: workspace.ID, IssueID: issue.ID, RelatedIssueIDs: related})
 }
 
-// changes records each issue of issues that isn't among others.
 func (d *direction) changes(verb string, issues, others []models.Issue) []models.Change {
 	var changes []models.Change
 	for _, issue := range issues {

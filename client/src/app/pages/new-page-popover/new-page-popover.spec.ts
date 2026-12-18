@@ -44,7 +44,6 @@ describe('NewPagePopover', () => {
     await fixture.whenStable();
   }
 
-  /** Fills the form and submits it the way the template does. */
   async function submit(title: string) {
     component.pageModel.set({ title });
     await fixture.whenStable();

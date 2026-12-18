@@ -7,8 +7,6 @@ import (
 	"go.laravel.com/model"
 )
 
-// CreateWorkspaceDefaults gives a new workspace its starting statuses, sprint
-// statuses, priority levels and tags.
 func CreateWorkspaceDefaults(ctx context.Context, workspaceID, createdByID uuid.UUID) error {
 	w, by := workspaceID, &createdByID
 

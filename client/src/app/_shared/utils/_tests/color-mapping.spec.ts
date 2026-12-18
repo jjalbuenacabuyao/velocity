@@ -20,8 +20,6 @@ describe('colour mappings', () => {
   it.each(Object.entries(mappings))(
     '%s covers exactly the declared palette',
     (_name, mapping) => {
-      // Templates fall back to `mapping['gray']`, so a colour present in COLORS
-      // but missing here would silently render as grey.
       expect(Object.keys(mapping).sort()).toEqual([...COLORS].sort());
     },
   );

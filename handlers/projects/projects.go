@@ -1,5 +1,3 @@
-// Package projects is a workspace's projects. Every member of the workspace can
-// see them; a team's leads and the workspace's admins manage the team's.
 package projects
 
 import (
@@ -36,7 +34,6 @@ func (f *StoreProject) Rules() validation.Rules {
 	)
 }
 
-// UpdateProject changes only the fields the request sends.
 type UpdateProject struct {
 	Name            validation.Sometimes[string]     `json:"name"`
 	Description     validation.Sometimes[string]     `json:"description"`
@@ -53,7 +50,6 @@ func (f *UpdateProject) Rules() validation.Rules {
 	)
 }
 
-// Index lists the workspace's projects, oldest first.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {
@@ -174,7 +170,6 @@ func Update(r *web.Request) *web.Response {
 	return describe(r, &workspace, project, web.JSON)
 }
 
-// Destroy removes the project. Its issues stay, in no project.
 func Destroy(r *web.Request) *web.Response {
 	workspace, project, err := access.Project(r)
 	if err != nil {
@@ -198,7 +193,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// Issues lists every top-level issue of the project that the user may see.
 func Issues(r *web.Request) *web.Response {
 	workspace, project, err := access.Project(r)
 	if err != nil {
@@ -233,7 +227,6 @@ func Issues(r *web.Request) *web.Response {
 	return web.JSON(described)
 }
 
-// apply writes the request's changes to the project.
 func apply(ctx context.Context, workspace *models.Workspace, project *models.Project, user *models.User, form UpdateProject) error {
 	values := db.Values{}
 
@@ -316,7 +309,6 @@ func invalid(what string) error {
 	return web.Errorf(http.StatusBadRequest, "Invalid %s", what)
 }
 
-// withTeams adds the teams the user may see to the projects.
 func withTeams(r *web.Request, workspace *models.Workspace, projects []models.Project) error {
 	user := r.User[models.User]()
 	role, err := workspace.RoleOf(r, user.ID)
@@ -327,7 +319,6 @@ func withTeams(r *web.Request, workspace *models.Workspace, projects []models.Pr
 	return workspace.WithTeams(r, user, role, projects)
 }
 
-// describe answers with one project and its team.
 func describe(r *web.Request, workspace *models.Workspace, project models.Project, respond func(any) *web.Response) *web.Response {
 	projects := []models.Project{project}
 	if err := withTeams(r, workspace, projects); err != nil {

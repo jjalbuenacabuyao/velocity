@@ -52,8 +52,6 @@ describe('SprintSelection', () => {
   });
 
   it('prefers an explicit team over the route', async () => {
-    // The new-issue dialog can target a different team than the page it opened
-    // from, so the input has to win.
     await render({ teamId: 't2', sprints: [makeSprint({ id: 'sp-9' })] });
     fixture.componentRef.setInput('teamId', 't2');
     await fixture.whenStable();

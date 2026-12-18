@@ -8,7 +8,6 @@ ignore (
 )
 
 require (
-	github.com/gorilla/websocket v1.5.3
 	github.com/microcosm-cc/bluemonday v1.0.27
 	go.laravel.com v0.3.0
 )

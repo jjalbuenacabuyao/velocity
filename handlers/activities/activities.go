@@ -16,7 +16,6 @@ type activity struct {
 	CreatedBy models.Author `json:"createdBy"`
 }
 
-// Index lists the issue's history, newest first.
 func Index(r *web.Request) *web.Response {
 	_, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {

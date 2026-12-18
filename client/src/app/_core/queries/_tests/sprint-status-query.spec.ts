@@ -25,8 +25,6 @@ describe('SprintStatusQuery', () => {
   });
 
   it('does not collide with the issue-status key', () => {
-    // Both live under the same workspace prefix; only the last segment keeps
-    // sprint statuses from clobbering issue statuses in the cache.
     expect(query.keys.workspaceSprintStatuses('w1')).not.toEqual([
       'workspaces',
       'w1',

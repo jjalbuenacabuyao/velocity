@@ -6,7 +6,7 @@ import { NotificationQuery } from '@core/queries/notification-query';
 import { NotificationsResponse } from '@_shared/types';
 import { makeNotification } from '@testing/fixtures';
 import { flushAsync } from '@testing/query';
-import { installFakeWebSocket, lastSocket } from '@testing/websocket';
+import { installFakeEcho, lastChannel } from '@testing/echo';
 
 describe('NotificationRealtime', () => {
   let realtime: NotificationRealtime;
@@ -14,7 +14,7 @@ describe('NotificationRealtime', () => {
   let key: readonly unknown[];
 
   beforeEach(() => {
-    installFakeWebSocket();
+    installFakeEcho();
     realtime = TestBed.inject(NotificationRealtime);
     client = TestBed.inject(QueryClient);
     key = TestBed.inject(NotificationQuery).keys.list('w1');
@@ -36,12 +36,10 @@ describe('NotificationRealtime', () => {
   });
 
   it('is never gated — notifications are app-wide', async () => {
-    // Unlike issue/sprint realtime there is no refcount here: the header
-    // popover lives on every page, so the stream is always live.
     client.setQueryData(key, { notifications: [], unreadCount: 0 });
     await connect();
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'notification',
       data: makeNotification({ id: 'n1', read: false }),
     });
@@ -56,7 +54,7 @@ describe('NotificationRealtime', () => {
     });
     await connect();
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'notification',
       data: makeNotification({ id: 'n1', read: false }),
     });
@@ -69,7 +67,7 @@ describe('NotificationRealtime', () => {
     client.setQueryData(key, { notifications: [], unreadCount: 0 });
     await connect();
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'notification',
       data: makeNotification({ id: 'n1', read: true }),
     });
@@ -82,7 +80,7 @@ describe('NotificationRealtime', () => {
     client.setQueryData(key, { notifications: [existing], unreadCount: 1 });
     await connect();
 
-    lastSocket().emitMessage({ type: 'notification', data: existing });
+    lastChannel().emitMessage({ type: 'notification', data: existing });
 
     expect(cached()!.notifications).toHaveLength(1);
     expect(cached()!.unreadCount).toBe(1);
@@ -91,7 +89,7 @@ describe('NotificationRealtime', () => {
   it('seeds an empty cache from the pushed notification', async () => {
     await connect();
 
-    lastSocket().emitMessage({
+    lastChannel().emitMessage({
       type: 'notification',
       data: makeNotification({ id: 'n1', read: false }),
     });
@@ -106,7 +104,7 @@ describe('NotificationRealtime', () => {
     client.setQueryData(key, { notifications: [], unreadCount: 0 });
     await connect();
 
-    lastSocket().emitMessage({ type: 'issue:updated', data: { id: 'i1' } });
+    lastChannel().emitMessage({ type: 'issue:updated', data: { id: 'i1' } });
 
     expect(cached()!.notifications).toHaveLength(0);
   });
@@ -115,28 +113,23 @@ describe('NotificationRealtime', () => {
     await connect();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-    lastSocket().emitOpen();
+    const channel = lastChannel();
+    channel.emitOpen();
     expect(invalidate).not.toHaveBeenCalled();
 
-    // A reconnect is signalled by the socket's isReconnect flag.
-    vi.useFakeTimers();
-    lastSocket().emitClose();
-    await vi.advanceTimersByTimeAsync(1000);
-    vi.useRealTimers();
-    await flushAsync();
-    lastSocket().emitOpen();
+    channel.emitOpen();
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
   });
 
   it('is idempotent for the same workspace', async () => {
     await connect();
-    const socketBefore = lastSocket();
+    const socketBefore = lastChannel();
 
     realtime.connect('w1');
     await flushAsync();
 
-    expect(lastSocket()).toBe(socketBefore);
+    expect(lastChannel()).toBe(socketBefore);
   });
 
   it('switches workspaces cleanly', async () => {
@@ -150,7 +143,7 @@ describe('NotificationRealtime', () => {
   it('stops writing to the cache after disconnect', async () => {
     client.setQueryData(key, { notifications: [], unreadCount: 0 });
     await connect();
-    const socket = lastSocket();
+    const socket = lastChannel();
 
     realtime.disconnect();
     socket.emitMessage({

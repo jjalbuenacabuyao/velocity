@@ -9,8 +9,6 @@ import (
 	"go.laravel.com/model"
 )
 
-// SoleAdminError stops an account from being deleted: these workspaces have
-// other members, who would be left without an admin.
 type SoleAdminError struct {
 	Workspaces []string
 }
@@ -110,10 +108,7 @@ func lockWorkspacesOf(ctx context.Context, userID uuid.UUID) ([]Workspace, error
 		Get(ctx)
 }
 
-// deleteWorkOf deletes what the user wrote and uploaded in the workspaces that
-// outlive them, and returns the attachments that went with it.
 func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
-	// Their uploads, and whatever goes down with their issues and comments.
 	files, err := model.Query[Attachment]().
 		WhereRaw(`created_by_id = ?
 			or issue_id in (select id from issues where created_by_id = ?)

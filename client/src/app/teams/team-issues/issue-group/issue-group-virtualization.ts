@@ -4,6 +4,8 @@ import { IssueGroupingOptionValue } from '../team-issues-view-settings/issue-vie
 
 export const UNGROUPED_FEED_KEY = 'all';
 
+export const MAX_LOADING_ROWS = 10;
+
 export type IssueListFeedSnapshot = {
   issues: Issue[];
   isPending: boolean;
@@ -11,8 +13,6 @@ export type IssueListFeedSnapshot = {
   hasNextPage: boolean;
 };
 
-// Per-primary-group sub-group options (with server counts) + loading state,
-// sourced from a scoped `velIssueGroupSummary` (groupBy = sub field).
 export type IssueListSubSummary = {
   options: GroupOption[];
   isPending: boolean;
@@ -47,10 +47,7 @@ export type BuildVirtualIssueListRowsOptions = {
   grouping: IssueGroupingOptionValue;
   subGrouping: IssueGroupingOptionValue;
   groups: GroupOption[];
-  // Feeds keyed by their `feedKey`: the group id for a primary feed, or the
-  // composite `${primaryId}/${subId}` for a sub-group feed.
   feeds: ReadonlyMap<string, IssueListFeedSnapshot>;
-  // Sub-group options + counts per primary group id (sub-grouping only).
   subSummaries: ReadonlyMap<string, IssueListSubSummary>;
   collapsed: ReadonlySet<string>;
 };
@@ -91,8 +88,6 @@ export function buildVirtualIssueListRows({
     const primaryKey = `${grouping}:${group.id}`;
 
     if (hasSubGrouping) {
-      // Primary header only — the primary group has no feed of its own; each of
-      // its sub-groups is an independently paginated feed below.
       const headerBucket = createBucket(
         primaryKey,
         group.id,
@@ -111,11 +106,7 @@ export function buildVirtualIssueListRows({
 
       const subSummary = subSummaries.get(group.id);
       if (!subSummary || subSummary.isPending) {
-        rows.push({
-          kind: 'loading',
-          key: `loading:${primaryKey}`,
-          bucket: headerBucket,
-        });
+        appendLoadingRows(rows, headerBucket);
         continue;
       }
 
@@ -134,8 +125,6 @@ export function buildVirtualIssueListRows({
           bucket: subBucket,
         });
 
-        // A collapsed sub-group renders only its header (count from the
-        // summary) and NO feed rows — so nothing paginates while collapsed.
         if (!collapsed.has(subKey)) {
           appendBucketRows(rows, subBucket, feed, false);
         }
@@ -144,7 +133,6 @@ export function buildVirtualIssueListRows({
       continue;
     }
 
-    // Grouped without sub-grouping: one feed per primary group.
     const feed = feeds.get(group.id);
     const primaryBucket = createBucket(
       primaryKey,
@@ -164,11 +152,7 @@ export function buildVirtualIssueListRows({
     if (collapsed.has(primaryKey)) continue;
 
     if (!feed) {
-      rows.push({
-        kind: 'loading',
-        key: `loading:${primaryKey}`,
-        bucket: primaryBucket,
-      });
+      appendLoadingRows(rows, primaryBucket);
       continue;
     }
 
@@ -286,6 +270,29 @@ function appendIssueRows(rows: VirtualIssueListRow[], bucket: IssueListBucket) {
   }
 }
 
+/**
+ * A feed that has not arrived stands in for the issues it will bring. Each
+ * skeleton is a row of its own, because the list is virtual and every row has
+ * the same height: one tall placeholder would lie on top of the next group.
+ * The group's count, when it has one, says how many rows will turn up.
+ */
+function appendLoadingRows(
+  rows: VirtualIssueListRow[],
+  bucket: IssueListBucket,
+) {
+  const count = bucket.subGroup?.count ?? bucket.group?.count;
+  const total =
+    count === undefined ? MAX_LOADING_ROWS : Math.min(count, MAX_LOADING_ROWS);
+
+  for (let index = 0; index < total; index += 1) {
+    rows.push({
+      kind: 'loading',
+      key: `loading:${bucket.key}:${index}`,
+      bucket,
+    });
+  }
+}
+
 function appendFeedStateRow(
   rows: VirtualIssueListRow[],
   bucket: IssueListBucket,
@@ -293,11 +300,7 @@ function appendFeedStateRow(
   includeEmpty: boolean,
 ) {
   if (!feed || (feed.isPending && feed.issues.length === 0)) {
-    rows.push({
-      kind: 'loading',
-      key: `loading:${bucket.key}`,
-      bucket,
-    });
+    appendLoadingRows(rows, bucket);
   } else if (includeEmpty && feed.issues.length === 0 && !feed.hasNextPage) {
     rows.push({
       kind: 'empty',

@@ -30,7 +30,6 @@ function summaryParams(
   return { filters: [], search: '', groupBy: 'status', ...overrides };
 }
 
-/** The serialized wire params a page key carries at index 4. */
 function wireParams(key: readonly unknown[]) {
   return key[4] as Record<string, string>;
 }
@@ -147,7 +146,6 @@ describe('IssueQuery', () => {
     });
 
     it('passes the abort signal through on search', async () => {
-      // Search fires on every keystroke, so superseded requests must cancel.
       repo.searchWorkspaceIssues.mockResolvedValue([]);
 
       await callQueryFn(query.searchWorkspaceIssues('w1', 'term'));
@@ -180,8 +178,6 @@ describe('IssueQuery', () => {
     });
 
     it('never bakes the cursor into the key', () => {
-      // Pages of one feed must share a key, otherwise every page would start a
-      // fresh infinite query.
       expect(
         'cursor' in wireParams(query.keys.teamIssuesPage('t1', listParams())),
       ).toBe(false);
@@ -250,8 +246,6 @@ describe('IssueQuery', () => {
     });
 
     it('defaults the cache session to "shared" and honours an explicit one', () => {
-      // The session keeps a freshly created view from adopting the accumulated
-      // pages of an older instance before zero-time GC has run.
       expect(query.keys.teamIssuesPage('t1', listParams())[7]).toBe('shared');
       expect(
         query.keys.teamIssuesPage('t1', listParams({ cacheSession: 'v2' }))[7],

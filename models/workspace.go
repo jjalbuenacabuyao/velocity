@@ -35,19 +35,16 @@ const (
 	RoleMember WorkspaceRole = "member"
 )
 
-// Membership is a row of workspace_user.
 type Membership struct {
 	Role      WorkspaceRole
 	CreatedAt time.Time
 }
 
-// WorkspaceUser is one of a workspace's users, with their row of workspace_user.
 type WorkspaceUser struct {
 	User
 	Join Membership `json:"-" model:"join"`
 }
 
-// Member is how the API describes a user of a workspace.
 type Member struct {
 	User
 	Role WorkspaceRole `json:"role"`
@@ -75,7 +72,6 @@ func (w *Workspace) Purge(ctx context.Context) ([]Attachment, error) {
 	return files, model.Delete(ctx, w)
 }
 
-// RoleOf returns the user's role in the workspace, or "" if they aren't in it.
 func (w *Workspace) RoleOf(ctx context.Context, userID uuid.UUID) (WorkspaceRole, error) {
 	user, err := model.Related[WorkspaceUser](w, "members").Find(ctx, userID)
 	if db.IsNotFound(err) {

@@ -1,4 +1,3 @@
-// Package teamissues lists a team's issues all at once.
 package teamissues
 
 import (
@@ -10,7 +9,6 @@ import (
 	"app/policies"
 )
 
-// Index lists every top-level issue of the team that the user may see.
 func Index(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ViewTeam)
 	if err != nil {

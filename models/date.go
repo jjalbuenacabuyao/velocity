@@ -2,8 +2,6 @@ package models
 
 import "time"
 
-// ParseDate reads a calendar date or a full timestamp as the client sends them.
-// No value, or an empty one, is no date; ok is false for anything else.
 func ParseDate(value *string) (date *time.Time, ok bool) {
 	if value == nil || *value == "" {
 		return nil, true

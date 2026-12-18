@@ -11,7 +11,6 @@ describe('CurrentUserRepo', () => {
   afterEach(() => http.verify());
 
   it('fetches the current user with no id in the path', async () => {
-    // Identity comes from the bearer token, so /api/me never carries a user id.
     const user = makeUser();
 
     await expect(

@@ -1,4 +1,3 @@
-// Package teamviews is a team's saved views of its issues and sprints.
 package teamviews
 
 import (
@@ -42,7 +41,6 @@ func (f *UpdateView) Rules() validation.Rules {
 	)
 }
 
-// Index lists the team's shared views and the user's private ones.
 func Index(r *web.Request) *web.Response {
 	_, team, err := access.Team(r, policies.ViewTeam)
 	if err != nil {
@@ -130,7 +128,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// own returns the view in the route if it's this team's and the user made it.
 func own(r *web.Request) (models.View, error) {
 	var none models.View
 

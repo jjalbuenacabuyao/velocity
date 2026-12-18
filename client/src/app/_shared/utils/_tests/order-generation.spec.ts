@@ -31,8 +31,6 @@ describe('generateLexicographicalOrder', () => {
     let low = 'a';
     const high = 'b';
 
-    // Repeated insertion at the same point is the case that breaks naive
-    // midpoint schemes — each result must stay strictly inside the interval.
     for (let i = 0; i < 20; i++) {
       const order = generateLexicographicalOrder(low, high);
 
@@ -45,7 +43,6 @@ describe('generateLexicographicalOrder', () => {
   it('keeps a whole reordered list sorted', () => {
     const orders = [generateLexicographicalOrder(null, null)];
 
-    // Insert at the front, at the back, and in the middle.
     orders.unshift(generateLexicographicalOrder(null, orders[0]));
     orders.push(generateLexicographicalOrder(orders[orders.length - 1], null));
     orders.splice(1, 0, generateLexicographicalOrder(orders[0], orders[1]));
@@ -58,8 +55,6 @@ describe('generateLexicographicalOrder', () => {
 
 describe('compareOrder', () => {
   it('orders by code unit, not by locale', () => {
-    // This is the whole reason the helper exists: localeCompare puts 'h' before
-    // 'V', but the generated keys are only consistent under code-unit ordering.
     expect(compareOrder('V', 'h')).toBe(-1);
     expect('V'.localeCompare('h')).toBeGreaterThan(0);
   });

@@ -77,8 +77,6 @@ describe('TeamQuery', () => {
   });
 
   describe('seeding a single team from an already-cached list', () => {
-    // Navigating from a team list into a team should render instantly rather
-    // than flashing a spinner, so the detail query borrows the list entry.
     const team = makeTeam({ id: 't1', name: 'Core' });
 
     it('seeds from the workspace team list', () => {

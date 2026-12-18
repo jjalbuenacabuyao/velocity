@@ -1,5 +1,5 @@
-const MIN_CHAR = 48; // '0'
-const MAX_CHAR = 122; // 'z'
+const MIN_CHAR = 48;
+const MAX_CHAR = 122;
 
 export function generateLexicographicalOrder(
   prev: string | null,

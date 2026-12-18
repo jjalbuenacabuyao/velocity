@@ -8,64 +8,17 @@
     type="button"
     variant="outline"
     size="icon-sm"
+    hlmTooltip="View options"
   >
     <ng-icon name="lucideSettings" />
-    <span class="sr-only">Settings</span>
+    <span class="sr-only">View options</span>
   </button>
 
   <hlm-popover-content
     *hlmPopoverPortal="let ctx"
     class="w-80 flex gap-2"
   >
-    <h4 class="font-medium text-xs text-muted-foreground">View settings</h4>
-    <div class="flex items-center justify-between">
-      <span class="text-muted-foreground">Type</span>
-      <hlm-toggle-group
-        type="single"
-        variant="outline"
-        size="sm"
-        [value]="settings().viewMode"
-        [nullable]="false"
-        (valueChange)="selectViewMode($event)"
-      >
-        <button
-          hlmToggleGroupItem
-          type="button"
-          value="list"
-          aria-label="List view"
-          hlmTooltip="List"
-        >
-          <ng-icon name="lucideList" />
-        </button>
-        <button
-          hlmToggleGroupItem
-          type="button"
-          value="kanban"
-          aria-label="Kanban view"
-          hlmTooltip="Kanban"
-        >
-          <ng-icon name="lucideKanban" />
-        </button>
-        <button
-          hlmToggleGroupItem
-          type="button"
-          value="table"
-          aria-label="Table view"
-          hlmTooltip="Table"
-        >
-          <ng-icon name="lucideTable" />
-        </button>
-        <button
-          hlmToggleGroupItem
-          type="button"
-          value="gantt"
-          aria-label="Gantt view"
-          hlmTooltip="Gantt"
-        >
-          <ng-icon name="lucideChartGantt" />
-        </button>
-      </hlm-toggle-group>
-    </div>
+    <h4 class="font-medium text-xs text-muted-foreground">View options</h4>
     <div class="flex items-center justify-between">
       <span class="text-muted-foreground">Grouping</span>
       <hlm-select
@@ -100,7 +53,10 @@
         <hlm-select-trigger class="h-7!">
           <hlm-select-value class="capitalize text-xs" />
         </hlm-select-trigger>
-        <hlm-select-content *hlmSelectPortal class="w-40">
+        <hlm-select-content
+          *hlmSelectPortal
+          class="w-40"
+        >
           <hlm-select-group>
             <hlm-select-label>Sub-grouping options</hlm-select-label>
             @for (option of options; track option.value) {
@@ -161,7 +117,9 @@
     </div>
     @if (settings().viewMode === 'list') {
       <div class="flex flex-col gap-1 pt-3 mt-1 border-t">
-        <span class="text-muted-foreground text-xs font-medium">List fields</span>
+        <span class="text-muted-foreground text-xs font-medium"
+          >List fields</span
+        >
         <div
           cdkDropList
           class="flex flex-col"
@@ -207,7 +165,9 @@
     }
     @if (settings().viewMode === 'table') {
       <div class="flex flex-col gap-1 pt-3 mt-1 border-t">
-        <span class="text-muted-foreground text-xs font-medium">Table columns</span>
+        <span class="text-muted-foreground text-xs font-medium"
+          >Table columns</span
+        >
         <div
           cdkDropList
           class="flex flex-col"

@@ -1,4 +1,3 @@
-// Package thumbnails handles users' profile pictures.
 package thumbnails
 
 import (
@@ -28,7 +27,6 @@ func (f *StoreThumbnail) Rules() validation.Rules {
 	)
 }
 
-// Store sets the caller's profile picture.
 func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[StoreThumbnail]()
 	if err != nil {
@@ -50,7 +48,6 @@ func Store(r *web.Request) *web.Response {
 	return web.JSON(user)
 }
 
-// Destroy removes the caller's profile picture.
 func Destroy(r *web.Request) *web.Response {
 	user := r.User[models.User]()
 	if err := model.Update(r, user, db.Values{"thumbnail": nil}); err != nil {

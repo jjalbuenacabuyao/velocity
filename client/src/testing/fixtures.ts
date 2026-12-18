@@ -18,18 +18,10 @@ import {
   Workspace,
 } from '@_shared/types';
 
-/**
- * Entity builders for specs. Ids are sequential and reset before every test (see
- * `setup.ts`), so a spec can assert on `'issue-1'` without coupling to the order
- * other spec files ran in. Timestamps are fixed so nothing here depends on the
- * clock.
- */
-
 const FIXED_AT = '2026-01-01T00:00:00.000Z';
 
 let seq = 0;
 
-/** Called from the global `beforeEach` so ids restart at 1 for every test. */
 export function resetFixtureIds(): void {
   seq = 0;
 }
@@ -220,7 +212,6 @@ export function makeNotification(
   };
 }
 
-/** `User` is the one entity that does not extend `Base` — no `createdById`. */
 export function makeUser(over: Partial<User> = {}): User {
   return {
     id: nextId('user'),
@@ -248,7 +239,6 @@ export function makePage(over: Partial<Page> = {}): Page {
   };
 }
 
-/** The same row as `makePage` minus the columns the list endpoints drop. */
 export function makePageSummary(over: Partial<PageSummary> = {}): PageSummary {
   const { content, workspaceId, ...summary } = makePage(over as Partial<Page>);
 

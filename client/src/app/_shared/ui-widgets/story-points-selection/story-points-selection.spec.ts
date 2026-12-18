@@ -58,8 +58,6 @@ describe('StoryPointsSelection', () => {
   });
 
   it('does not fight a local selection when the input repeats it', async () => {
-    // The sync effect must no-op when the incoming value already matches,
-    // otherwise a round trip would clobber a newer local choice.
     component.select(13);
     await fixture.whenStable();
 
@@ -79,7 +77,6 @@ describe('StoryPointsSelection', () => {
   });
 
   it('does not emit when the parent pushes a value', async () => {
-    // Only user selection is an event; an incoming value is state.
     const emitted: (number | null)[] = [];
     component.storyPointsChanged.subscribe((value) => emitted.push(value));
 

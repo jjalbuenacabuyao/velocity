@@ -42,7 +42,6 @@ func EditIssue(workspace *models.Workspace, issue *models.Issue) auth.Ability[mo
 	}
 }
 
-// LinkIssue covers setting what blocks an issue, which reporters may not do.
 func LinkIssue(workspace *models.Workspace, issue *models.Issue) auth.Ability[models.User] {
 	return func(ctx context.Context, user *models.User) error {
 		role, teamRole, err := issueRoles(ctx, workspace, issue, user)
@@ -57,7 +56,6 @@ func LinkIssue(workspace *models.Workspace, issue *models.Issue) auth.Ability[mo
 	}
 }
 
-// JoinTeamIssues covers putting an issue in a team, which takes being in it.
 func JoinTeamIssues(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
 	return func(ctx context.Context, user *models.User) error {
 		role, err := membership(ctx, workspace, user)
@@ -85,7 +83,6 @@ func canSee(role models.WorkspaceRole, teamRole models.TeamRole, issue *models.I
 	return false
 }
 
-// issueRoles returns the user's roles in the workspace and in the issue's team.
 func issueRoles(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User) (models.WorkspaceRole, models.TeamRole, error) {
 	role, err := membership(ctx, workspace, user)
 	if err != nil {

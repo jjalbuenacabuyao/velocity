@@ -13,8 +13,6 @@ export class PageQuery {
   private queryClient = inject(QueryClient);
 
   readonly keys = {
-    /** Prefix over every page query in a workspace — for bulk lookups, not
-     * for a query of its own. */
     allPages: (workspaceId: string) => ['workspaces', workspaceId, 'pages'],
     workspacePages: (workspaceId: string) => [
       'workspaces',

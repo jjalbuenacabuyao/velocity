@@ -83,7 +83,6 @@ type TableAction = {
   apply: () => void;
 };
 
-/** Where the three table overlays sit, relative to the editor shell. */
 type TableControlPositions = {
   addRow: OverlayPosition;
   addColumn: OverlayPosition;
@@ -116,20 +115,13 @@ const EMPTY_EDITOR_HTML = '<p><br></p>';
 const CODE_BLOCK_CLASS = 'code-block';
 const CODE_INDENT = '  ';
 const TABLE_CLASS = 'editor-table';
-/** Upper bound of the slash-menu size picker, and so of an inserted table. */
 const TABLE_PICKER_MAX = 6;
 
-/**
- * A `/` menu projected into the editor. While one is present it replaces the
- * built-in menu.
- */
 export abstract class ExternalSlashMenu {
   abstract isOpen(): boolean;
-  /** Closes the menu as an Escape would, so typing on doesn't reopen it. */
   abstract dismiss(): void;
 }
 
-/** The icons `slashCommands` name, for a projected menu to register. */
 export const SLASH_COMMAND_ICONS = {
   lucideALargeSmall,
   lucideHeading1,
@@ -143,7 +135,6 @@ export const SLASH_COMMAND_ICONS = {
   lucideTable,
 };
 
-/** Keys an open slash menu handles itself. */
 const SLASH_MENU_KEYS = ['ArrowDown', 'ArrowUp', 'Enter', 'Tab', 'Escape'];
 
 @Component({
@@ -203,7 +194,6 @@ export class Editor
   readonly disabled = input(false);
   readonly invalid = input(false);
   readonly plain = input(false);
-  /** Accessible name of the writing surface. */
   readonly label = input<string | null>(null);
   readonly errors = input<readonly ValidationError.WithOptionalFieldTree[]>([]);
 
@@ -235,11 +225,9 @@ export class Editor
     table: false,
   });
 
-  /** Position of the floating copy button, relative to the editor shell. */
   protected readonly copyButtonPosition = signal<OverlayPosition | null>(null);
   protected readonly codeCopied = signal(false);
 
-  /** Position of the table row/column overlays, relative to the editor shell. */
   protected readonly tableControlPositions =
     signal<TableControlPositions | null>(null);
   protected readonly tableMenuOpen = signal(false);
@@ -359,8 +347,6 @@ export class Editor
     },
   ];
 
-  /** The same commands, bucketed by `group` but keeping their flat index so
-   * arrow-key navigation stays a single linear list. */
   readonly slashGroups: readonly SlashGroup[] = this.groupSlashCommands();
 
   private readonly editorShell =
@@ -383,7 +369,6 @@ export class Editor
   private copyResetTimer: ReturnType<typeof setTimeout> | null = null;
   private hoveredCell: HTMLTableCellElement | null = null;
   private caretCell: HTMLTableCellElement | null = null;
-  /** The cell the overlay controls and the menu act on. */
   private tableTarget: HTMLTableCellElement | null = null;
   private pendingCaretPath: readonly number[] | null = null;
   private destroyed = false;
@@ -435,7 +420,6 @@ export class Editor
         editor.innerHTML = value;
         this.contentEmpty.set(this.isEditorEmpty(editor));
 
-        // Every block just got replaced; drop the stale overlay targets.
         this.hoveredCodeBlock = null;
         this.caretCodeBlock = null;
         this.copyTarget = null;
@@ -479,7 +463,6 @@ export class Editor
   }
 
   protected onEditorKeydown(event: KeyboardEvent): void {
-    // An open projected menu owns these keys.
     const external = this.externalSlashMenu();
     if (
       external &&
@@ -686,7 +669,6 @@ export class Editor
       if (next) {
         this.selectNodeContents(next);
       } else if (!event.shiftKey) {
-        // Past the last cell, grow the table rather than dead-ending.
         this.tableTarget = cell;
         this.appendTableRow();
         return true;
@@ -702,7 +684,6 @@ export class Editor
       if (event.metaKey || event.ctrlKey) {
         this.exitTable(table);
       } else {
-        // A cell holds inline content only, so Enter is a soft break.
         document.execCommand('insertLineBreak');
       }
 
@@ -744,7 +725,6 @@ export class Editor
     return false;
   }
 
-  /** Walks the grid in reading order; `step` is +1 forward, -1 back. */
   private getAdjacentCell(
     table: HTMLTableElement,
     cell: HTMLTableCellElement,
@@ -756,7 +736,6 @@ export class Editor
     return cells[cells.indexOf(cell) + step] ?? null;
   }
 
-  /** Same column, `step` rows away. */
   private getVerticalCell(
     table: HTMLTableElement,
     cell: HTMLTableCellElement,
@@ -935,17 +914,14 @@ export class Editor
     event.preventDefault();
   }
 
-  /** The contenteditable element, for a projected slash menu to attach to. */
   surface(): HTMLElement {
     return this.editor().nativeElement;
   }
 
-  /** Runs a command picked in a projected menu; `range` covers what was typed. */
   runSlashCommand(command: SlashCommand, range: Range): void {
     this.slashMenuTriggerRange = range;
     this.applySlashCommand(command);
 
-    // The table command goes on to ask for a size, in the built-in popup.
     if (this.tableSizePickerOpen()) {
       const position = this.getCaretFloatingPosition();
       if (position) {
@@ -1169,7 +1145,6 @@ export class Editor
         this.confirmTableSize();
         break;
       case 'Escape':
-        // Back to the built-in list, or out entirely if it isn't the one in use.
         if (this.externalSlashMenu()) {
           this.closeSlashMenu();
         } else {
@@ -1584,8 +1559,6 @@ export class Editor
     this.updateSelectionMenu();
   }
 
-  /** Same as `afterFormatting`, minus the menu/focus churn — the caret is
-   * already where the code-block handlers put it. */
   private afterCodeEdit(): void {
     this.emitHtml();
     this.saveSelection();
@@ -1651,7 +1624,6 @@ export class Editor
     this.selectionMenuOpen.set(true);
   }
 
-  /** The dropdowns live in the bubble, so they never outlast it. */
   private hideSelectionMenu(): void {
     this.selectionMenuOpen.set(false);
     this.closeNestedMenus();
@@ -1677,7 +1649,6 @@ export class Editor
   }
 
   private updateSlashMenu(): void {
-    // Inside a code block a slash is just a slash.
     const trigger = this.getCodeBlockAncestor() ? null : this.getSlashTrigger();
     if (!trigger) {
       if (this.slashMenuOpen()) {
@@ -1822,8 +1793,6 @@ export class Editor
     return (submenu ?? menubar ?? menu) as HTMLElement;
   }
 
-  /** The element the open dropdown lives in, so keyboard navigation stays
-   * inside it. */
   private menuHostElement(): HTMLElement | null {
     return this.floatingMenu()?.nativeElement ?? null;
   }
@@ -1882,7 +1851,6 @@ export class Editor
 
   protected isBlockTypeDisabled(type: BlockType): boolean {
     if (this.isActive('table')) {
-      // Only the current inline formatting applies inside a cell.
       return true;
     }
     return type === 'pre' && this.isInList();
@@ -2350,7 +2318,6 @@ export class Editor
       return code;
     }
 
-    // Defensive: a browser edit may have dissolved the wrapper.
     const restored = document.createElement('code');
     restored.appendChild(document.createTextNode(pre.textContent ?? ''));
     pre.replaceChildren(restored);
@@ -2801,11 +2768,6 @@ export class Editor
     });
   }
 
-  /**
-   * Positions the copy button over whichever code block the pointer or the
-   * caret is in. The button lives outside the contenteditable surface so it
-   * never ends up in the serialized value.
-   */
   private syncCopyButton(): void {
     this.caretCodeBlock = this.getCodeBlockAncestor();
     const target = this.hoveredCodeBlock ?? this.caretCodeBlock;
@@ -3094,7 +3056,6 @@ export class Editor
       return;
     }
 
-    // An empty paragraph is a blank line the writer left, so it is saved too.
     if (mode === 'editing' || block instanceof HTMLParagraphElement) {
       parent.appendChild(this.createEmptyParagraph());
     }

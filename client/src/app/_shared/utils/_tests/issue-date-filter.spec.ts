@@ -10,7 +10,6 @@ import {
   quarterOptionsWindow,
 } from '../issue-date-filter';
 
-// A Wednesday, so "this week" has days on both sides of it.
 const NOW = '2026-07-15T12:00:00.000Z';
 
 beforeEach(() => freezeClock(NOW));
@@ -28,7 +27,6 @@ describe('dateBucketKey', () => {
 
   it('buckets the rest of the current week separately from later', () => {
     expect(dateBucketKey('2026-07-16T00:00:00.000Z')).toBe('date:week');
-    // Luxon weeks end on Sunday; the following Monday is "later".
     expect(dateBucketKey('2026-07-19T00:00:00.000Z')).toBe('date:week');
     expect(dateBucketKey('2026-07-20T00:00:00.000Z')).toBe('date:later');
     expect(dateBucketKey('2027-01-01T00:00:00.000Z')).toBe('date:later');

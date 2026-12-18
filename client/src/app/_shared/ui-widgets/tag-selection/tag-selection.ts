@@ -78,7 +78,7 @@ export class TagSelection implements FormValueControl<string[]> {
     return max != null && length > max ? length - max : 0;
   });
 
-  readonly value = model<string[]>([]); // for signal form
+  readonly value = model<string[]>([]);
   readonly tagIdsChanged = output<string[]>();
 
   // Changes are emitted per toggle rather than batched until the popover

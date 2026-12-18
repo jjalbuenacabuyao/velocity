@@ -31,8 +31,6 @@ describe('SprintQuery', () => {
     });
 
     it('nests the progress key under the plain sprints key', () => {
-      // The prefix relationship is what lets a single invalidation of
-      // `teamSprints` also drop the progress variant.
       expect(query.keys.teamSprintsWithProgress('w1', 't1')).toEqual([
         ...query.keys.teamSprints('w1', 't1'),
         'progress',

@@ -1,7 +1,3 @@
-// Package uploads receives files in parts over the tus 1.0 resumable upload
-// protocol (https://tus.io), so that a dropped connection costs only the part
-// that was on its way. A finished upload is then put on an issue by
-// handlers/attachments, or on a comment by handlers/comments.
 package uploads
 
 import (
@@ -33,7 +29,6 @@ const (
 	chunkType = "application/offset+octet-stream"
 )
 
-// Store starts an upload, from the file's size and name.
 func Store(r *web.Request) *web.Response {
 	workspace, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {
@@ -73,7 +68,6 @@ func Store(r *web.Request) *web.Response {
 		WithHeader("Tus-Resumable", version)
 }
 
-// Show tells how much of the file has arrived, which is where to resume from.
 func Show(r *web.Request) *web.Response {
 	upload, err := find(r)
 	if err != nil {
@@ -85,7 +79,6 @@ func Show(r *web.Request) *web.Response {
 		WithHeader("Cache-Control", "no-store")
 }
 
-// Update takes the next part of the file.
 func Update(r *web.Request) *web.Response {
 	upload, err := find(r)
 	if err != nil {
@@ -157,7 +150,6 @@ func Update(r *web.Request) *web.Response {
 	return progress(received)
 }
 
-// Destroy gives up on an upload.
 func Destroy(r *web.Request) *web.Response {
 	upload, err := find(r)
 	if err != nil {
@@ -200,8 +192,6 @@ func progress(offset int64) *web.Response {
 		WithHeader("Tus-Resumable", version)
 }
 
-// assemble joins the parts into the finished file and returns its type, read
-// from the file's first bytes.
 func assemble(ctx context.Context, upload *models.Attachment) (string, error) {
 	disk := storage.From(ctx)
 

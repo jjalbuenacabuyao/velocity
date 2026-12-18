@@ -1,8 +1,8 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="sprint"
     class="sr-only"
+    [for]="controlId"
     >Sprint</label
   >
   <hlm-combobox
@@ -12,7 +12,7 @@
     (valueChange)="selectSprint($event)"
   >
     <hlm-combobox-trigger
-      buttonId="sprint"
+      [buttonId]="controlId"
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border':

@@ -17,11 +17,6 @@ import {
 } from '@_shared/ui-widgets/editor/editor';
 import { contenteditableAdapter, toDomRange } from './contenteditable-adapter';
 
-/**
- * The `/` menu of a `vel-editor`, built on ui-sdk's TriggerMenu. Project it into
- * the editor and it takes over from the built-in menu, running the same
- * commands.
- */
 @Component({
   selector: 'vel-slash-command-menu',
   imports: [NgIcon],
@@ -41,7 +36,6 @@ export class SlashCommandMenu implements ExternalSlashMenu {
     const menu = this.menu().nativeElement;
 
     menu.editor = contenteditableAdapter(this.editor.surface());
-    // Two words, so "/heading 1" still matches.
     menu.triggers = [{ char: '/', spaces: 2 }];
   });
 
@@ -62,7 +56,6 @@ export class SlashCommandMenu implements ExternalSlashMenu {
   }
 
   protected onItemSelect(event: Event) {
-    // The choice runs a command; no text is inserted.
     event.preventDefault();
 
     const { value } = (event as CustomEvent<{ value: string }>).detail;

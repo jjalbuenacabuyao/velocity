@@ -22,8 +22,7 @@ type Registration struct {
 	Email                string `json:"email" transform:"lowercase"`
 	Password             string `json:"password"`
 	PasswordConfirmation string `json:"password_confirmation"`
-	// Invitation is the token of an invitation to accept along with signing up.
-	Invitation string `json:"invitation"`
+	Invitation           string `json:"invitation"`
 }
 
 func (f *Registration) Rules() validation.Rules {

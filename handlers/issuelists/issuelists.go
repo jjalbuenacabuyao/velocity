@@ -1,5 +1,3 @@
-// Package issuelists serves the paginated issue lists, over a team's issues, a
-// project's and the user's own, and the counts of their groups.
 package issuelists
 
 import (
@@ -15,7 +13,6 @@ import (
 	"app/policies"
 )
 
-// Team lists a page of a team's top-level issues.
 func Team(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ViewTeam)
 	if err != nil {
@@ -44,7 +41,6 @@ func TeamSummary(r *web.Request) *web.Response {
 	return summarize(r, search)
 }
 
-// Project lists a page of a project's top-level issues.
 func Project(r *web.Request) *web.Response {
 	workspace, project, err := access.Project(r)
 	if err != nil {
@@ -73,7 +69,6 @@ func ProjectSummary(r *web.Request) *web.Response {
 	return summarize(r, search)
 }
 
-// Mine lists a page of the top-level issues assigned to the user.
 func Mine(r *web.Request) *web.Response {
 	workspace, role, err := access.WorkspaceQuery(r)
 	if err != nil {

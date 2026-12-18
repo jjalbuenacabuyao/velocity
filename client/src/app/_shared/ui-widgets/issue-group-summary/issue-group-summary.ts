@@ -75,4 +75,12 @@ export class IssueGroupSummary {
 
   readonly total = computed(() => this.query.data()?.total ?? 0);
   readonly isPending = computed(() => this.query.isPending());
+  readonly isPlaceholderData = computed(() => this.query.isPlaceholderData());
+  readonly hasError = computed(
+    () => this.query.isError() && this.query.data() === undefined,
+  );
+
+  retry() {
+    void this.query.refetch();
+  }
 }

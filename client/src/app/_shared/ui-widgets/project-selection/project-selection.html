@@ -1,8 +1,8 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="project"
     class="sr-only"
+    [for]="controlId"
     >Project</label
   >
   <hlm-combobox
@@ -12,7 +12,7 @@
     (valueChange)="selectProject($event)"
   >
     <hlm-combobox-trigger
-      buttonId="project"
+      [buttonId]="controlId"
       [class]="{
         'justify-between font-normal h-7': !iconOnly(),
         'size-6 border-0 shadow-none aria-expanded:border':

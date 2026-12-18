@@ -38,8 +38,6 @@ describe('ProjectRepo', () => {
   });
 
   it('uses a separate endpoint for team projects with progress', async () => {
-    // Progress is an expensive aggregate, so it lives behind its own path
-    // rather than being folded into the plain team-projects response.
     await expectCall(http, repo.getTeamProjectsWithProgress('w1', 't1'), {
       method: 'GET',
       url: '/api/workspaces/w1/teams/t1/projects/progress',

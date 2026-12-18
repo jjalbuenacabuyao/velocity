@@ -45,7 +45,6 @@ func (f *UpdateSprintStatus) Rules() validation.Rules {
 	)
 }
 
-// Index lists the workspace's sprint status records, in their set order.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {

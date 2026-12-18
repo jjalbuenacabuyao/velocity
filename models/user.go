@@ -39,7 +39,6 @@ func (u User) AuthRememberToken() string {
 	return *u.RememberToken
 }
 
-// ThumbnailFile is where the user's profile picture is kept on the default disk.
 func (u *User) ThumbnailFile() string {
 	return "avatars/" + u.ID.String() + ".jpg"
 }

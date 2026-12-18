@@ -20,7 +20,6 @@ type Heading = {
   text: string;
 };
 
-/** Space left above a heading that has been jumped to. */
 const GAP = 16;
 
 /**
@@ -52,10 +51,8 @@ export class TableOfContents {
   );
   protected readonly popoverState = signal<BrnDialogState | null>(null);
 
-  /** Last one jumped to. Near the end it may be unable to reach the top. */
   private chosen: HTMLElement | null = null;
   private lastScrollTop = 0;
-  /** Picked in the popover, and waiting for it to close. */
   private pending: Heading | null = null;
 
   private readonly watchContent = effect((onCleanup) => {
@@ -127,7 +124,6 @@ export class TableOfContents {
 
     const scroller = scrollParentOf(headings[0].element);
     const { scrollTop, scrollHeight, clientHeight } = scroller;
-    // Scrolling back up gives up the choice made on the way down.
     if (scrollTop < this.lastScrollTop) this.chosen = null;
     this.lastScrollTop = scrollTop;
 
@@ -181,7 +177,6 @@ function scrollParentOf(element: HTMLElement): Element {
   return document.documentElement;
 }
 
-/** How far below the top of the scrolling area an element currently is. */
 function offsetWithin(scroller: Element, element: HTMLElement) {
   const top =
     scroller === document.documentElement

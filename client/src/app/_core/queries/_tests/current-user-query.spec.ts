@@ -28,8 +28,6 @@ describe('CurrentUserQuery', () => {
     });
 
     it('nests every "me" key under the same prefix', () => {
-      // The shared prefix is what lets sign-out drop the whole personal cache
-      // with one invalidation.
       for (const key of [
         query.keys.myWorkspaces,
         query.keys.myTeams('w1'),

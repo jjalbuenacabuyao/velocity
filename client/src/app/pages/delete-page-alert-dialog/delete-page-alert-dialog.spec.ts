@@ -51,7 +51,6 @@ describe('DeletePageAlertDialog', () => {
     return key;
   }
 
-  /** Runs the mutation the confirm button fires. */
   async function confirmDelete() {
     component.pageMutation.mutate();
     await flushAsync();

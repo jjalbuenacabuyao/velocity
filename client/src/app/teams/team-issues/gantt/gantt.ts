@@ -9,7 +9,9 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -19,11 +21,7 @@ import {
 } from '@tanstack/angular-query-experimental';
 import { injectQueries } from '@tanstack/angular-query-experimental/inject-queries-experimental';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  lucideChartGantt,
-  lucideCircleDashed,
-  lucideMinus,
-} from '@ng-icons/lucide';
+import { lucideCalendarOff, lucideChartGantt } from '@ng-icons/lucide';
 import { params } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { DateTime } from 'luxon';
@@ -39,26 +37,35 @@ import {
   UserQuery,
 } from '@core/queries';
 import { injectIssueRealtime } from '@core/realtime';
-import { Issue, IssueFilter, User } from '@_shared/types';
+import { Issue, IssueFilter } from '@_shared/types';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { IssueGroupSummary } from '@_shared/ui-widgets/issue-group-summary/issue-group-summary';
+import { IssueListEmpty } from '@_shared/ui-widgets/issue-list-empty/issue-list-empty';
+import { IssueListError } from '@_shared/ui-widgets/issue-list-error/issue-list-error';
 import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import {
   buildIssueGroups,
   colorChipMapping,
   colorMapping,
-  colorTextMapping,
   IssueGroupingRefs,
-  priorityLevelIconMapping,
   sortIssues,
-  statusIconMapping,
 } from '@_shared/utils';
+import {
+  GroupDecoration,
+  groupDecoration,
+} from '@_shared/utils/group-decoration';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueGroupingOptionValue,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
 import { IssueListScope } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
+import {
+  hasFailedWithoutData,
+  LookupQuery,
+  refetchFailed,
+} from '../refetch-failed';
 
 type GanttZoom = 'day' | 'week' | 'month';
 
@@ -90,17 +97,7 @@ type GanttDisplayRow =
       depth: 0 | 1 | 2;
     };
 
-export type GanttGroupDecoration =
-  | {
-      kind: 'icon';
-      icon: string;
-      colorClass: string;
-    }
-  | {
-      kind: 'assignee';
-      user: User;
-    }
-  | null;
+export type GanttGroupDecoration = GroupDecoration;
 
 type GanttTick = {
   key: string;
@@ -177,17 +174,23 @@ export class GanttGroupDecorationView {
     HlmButtonImports,
     EmptyState,
     GanttGroupDecorationView,
+    IssueGroupSummary,
+    IssueListEmpty,
+    IssueListError,
+    NgIcon,
   ],
   templateUrl: './gantt.html',
   styleUrl: './gantt.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  viewProviders: [provideIcons({ lucideChartGantt })],
+  viewProviders: [provideIcons({ lucideCalendarOff, lucideChartGantt })],
 })
 export class Gantt {
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input('');
   readonly filters = input<IssueFilter[]>([]);
   readonly feedScope = input<IssueListScope | undefined>(undefined);
+  readonly create = output<void>();
+  readonly resetFilters = output<void>();
 
   protected readonly zoom = storage<GanttZoom>('velocity:gantt-zoom', 'week');
   protected readonly issueColumnWidth = storage<number>(
@@ -206,6 +209,21 @@ export class Gantt {
   protected readonly maxIssueColumnWidth = MAX_ISSUE_COLUMN_WIDTH;
   protected readonly rowHeight = ROW_HEIGHT;
   protected readonly ganttIcon = lucideChartGantt;
+  protected readonly unscheduledIcon = lucideCalendarOff;
+  protected readonly skeletonRows = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+  protected readonly skeletonTicks = [0, 1, 2, 3, 4, 5, 6, 7];
+  protected readonly skeletonBars = [
+    { left: 4, width: 22 },
+    { left: 12, width: 30 },
+    { left: 20, width: 16 },
+    { left: 8, width: 38 },
+    { left: 34, width: 24 },
+    { left: 28, width: 18 },
+    { left: 42, width: 28 },
+    { left: 36, width: 14 },
+    { left: 52, width: 26 },
+    { left: 46, width: 20 },
+  ];
 
   private readonly issueQueryService = inject(IssueQuery);
   private readonly statusQueryService = inject(StatusQuery);
@@ -220,6 +238,10 @@ export class Gantt {
   private readonly hostWidth = signal(0);
   private readonly scrollViewport =
     viewChild<ElementRef<HTMLElement>>('ganttScroll');
+  private readonly unscheduledSummary = viewChild(IssueGroupSummary);
+  // The viewport and zoom the timeline was last centred on today for, so a
+  // refetch or a resize never drags the view back while someone is reading.
+  private centred: { viewport: HTMLElement; zoom: GanttZoom } | null = null;
   private readonly scrollTop = signal(0);
   private readonly viewportHeight = signal(0);
   private resizeState: {
@@ -229,7 +251,9 @@ export class Gantt {
   } | null = null;
 
   private readonly routeParams = params<{ workspaceId: string }>();
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  protected readonly workspaceId = computed(
+    () => this.routeParams().workspaceId,
+  );
 
   private readonly issueQuery = injectInfiniteQuery(() => {
     const feedScope = this.feedScope();
@@ -271,10 +295,9 @@ export class Gantt {
 
   private readonly loadedIssueCount = computed(
     () =>
-      this.issueQuery.data()?.pages.reduce(
-        (sum, page) => sum + page.items.length,
-        0,
-      ) ?? 0,
+      this.issueQuery
+        .data()
+        ?.pages.reduce((sum, page) => sum + page.items.length, 0) ?? 0,
   );
 
   protected readonly hasReachedAutoDrainCap = computed(
@@ -306,7 +329,10 @@ export class Gantt {
   });
 
   protected loadMoreGanttIssues() {
-    if (this.issueQuery.hasNextPage() && !this.issueQuery.isFetchingNextPage()) {
+    if (
+      this.issueQuery.hasNextPage() &&
+      !this.issueQuery.isFetchingNextPage()
+    ) {
       this.issueQuery.fetchNextPage();
     }
   }
@@ -541,9 +567,7 @@ export class Gantt {
     const { start, end } = this.visibleRange();
     const startY = start * ROW_HEIGHT;
     const endY = end * ROW_HEIGHT;
-    return this.layout().rows.filter(
-      (row) => row.y >= startY && row.y < endY,
-    );
+    return this.layout().rows.filter((row) => row.y >= startY && row.y < endY);
   });
 
   protected readonly isPending = computed(() => {
@@ -562,6 +586,100 @@ export class Gantt {
         this.sprintQueries().some((query) => query.isPending()))
     );
   });
+
+  // The lookups the bars and groups are drawn from. Without one of them the
+  // timeline cannot be drawn, so a failure of any is a failure of the page.
+  private readonly lookupQueries: LookupQuery[] = [
+    this.statusQuery,
+    this.priorityLevelsQuery,
+    this.membersQuery,
+  ];
+
+  protected readonly hasLoadError = computed(
+    () =>
+      (this.issueQuery.isError() && this.issueQuery.data() === undefined) ||
+      hasFailedWithoutData(this.lookupQueries),
+  );
+
+  protected readonly isRefreshing = computed(() =>
+    this.issueQuery.isPlaceholderData(),
+  );
+
+  // Issues that match but have no start or due date are not on the timeline.
+  // The summary counts every match, so the difference is what is left off. It
+  // is only a count once every scheduled page has loaded.
+  protected readonly unscheduledCount = computed(() => {
+    const summary = this.unscheduledSummary();
+    if (
+      !summary ||
+      summary.isPending() ||
+      summary.hasError() ||
+      summary.isPlaceholderData() ||
+      this.isRefreshing() ||
+      this.isPending() ||
+      this.hasReachedAutoDrainCap()
+    ) {
+      return 0;
+    }
+
+    return Math.max(0, summary.total() - this.loadedIssueCount());
+  });
+
+  // True when we cannot say that nothing matches: the empty state then keeps
+  // to the dates hint instead of claiming there are no issues.
+  protected readonly mayHaveUnscheduledIssues = computed(() => {
+    const summary = this.unscheduledSummary();
+
+    return (
+      !summary ||
+      summary.isPending() ||
+      summary.hasError() ||
+      summary.total() > 0
+    );
+  });
+
+  protected readonly filterCount = computed(() => this.filters().length);
+
+  protected retry() {
+    if (this.issueQuery.isError()) void this.issueQuery.refetch();
+    refetchFailed(this.lookupQueries);
+  }
+
+  protected scrollToToday() {
+    const viewport = this.scrollViewport()?.nativeElement;
+    const todayX = this.layout().todayX;
+    if (!viewport || todayX === null) return;
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    this.centreTimelineOn(viewport, todayX, reduceMotion ? 'auto' : 'smooth');
+  }
+
+  private readonly centreOnToday = afterRenderEffect(() => {
+    const viewport = this.scrollViewport()?.nativeElement;
+    const zoom = this.zoom();
+    if (!viewport || this.hostWidth() === 0) return;
+    if (this.centred?.viewport === viewport && this.centred.zoom === zoom) {
+      return;
+    }
+
+    this.centred = { viewport, zoom };
+    const todayX = untracked(this.layout).todayX;
+    if (todayX !== null) this.centreTimelineOn(viewport, todayX, 'auto');
+  });
+
+  private centreTimelineOn(
+    viewport: HTMLElement,
+    timelineX: number,
+    behavior: ScrollBehavior,
+  ) {
+    // The issue column is sticky over the timeline's left edge, so the room
+    // to centre in is what is to its right.
+    const left =
+      timelineX + (this.issueColumnWidth() - viewport.clientWidth) / 2;
+    viewport.scrollTo({ left: Math.max(0, left), behavior });
+  }
 
   constructor() {
     afterNextRender(() => {
@@ -717,46 +835,7 @@ export class Gantt {
     grouping: IssueGroupingOptionValue,
     groupId: string,
   ): GanttGroupDecoration {
-    if (grouping === 'status') {
-      const status = (this.statuses() ?? []).find(
-        (candidate) => candidate.id === groupId,
-      );
-      if (!status) return null;
-
-      return {
-        kind: 'icon',
-        icon: statusIconMapping[status.statusType] ?? lucideCircleDashed,
-        colorClass:
-          colorTextMapping[status.color.toLowerCase()] ??
-          colorTextMapping['gray'],
-      };
-    }
-
-    if (grouping === 'priority') {
-      const priorityLevel = (this.priorityLevels() ?? []).find(
-        (candidate) => candidate.id === groupId,
-      );
-
-      return {
-        kind: 'icon',
-        icon: priorityLevel
-          ? (priorityLevelIconMapping[priorityLevel.icon] ?? lucideMinus)
-          : lucideMinus,
-        colorClass: priorityLevel
-          ? (colorTextMapping[priorityLevel.color.toLowerCase()] ??
-            colorTextMapping['gray'])
-          : colorTextMapping['gray'],
-      };
-    }
-
-    if (grouping === 'assignee') {
-      const user = (this.members() ?? []).find(
-        (candidate) => candidate.id === groupId,
-      );
-      return user ? { kind: 'assignee', user } : null;
-    }
-
-    return null;
+    return groupDecoration(grouping, groupId, this.groupingRefs());
   }
 
   private clampIssueColumnWidth(width: number) {

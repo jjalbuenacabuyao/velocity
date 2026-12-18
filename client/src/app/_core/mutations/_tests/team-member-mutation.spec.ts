@@ -59,7 +59,6 @@ describe('TeamMemberMutation', () => {
     });
 
     it('ignores a member already in the list', async () => {
-      // The realtime echo can land first; adding twice would duplicate the row.
       repo.addTeamMember.mockResolvedValue({ id: 'u1', role: 'member' });
 
       await runMutation(client, mutation.add('w1', 't1'), {

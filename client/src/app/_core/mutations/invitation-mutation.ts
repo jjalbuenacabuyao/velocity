@@ -88,7 +88,6 @@ export class InvitationMutation {
     return mutationOptions({
       mutationKey: this.keys.accept,
       mutationFn: (token: string) => this.invitationRepo.accept(token),
-      // They are in a workspace they weren't in, and maybe a team.
       onSuccess: (data, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
           queryKey: this.currentUserQuery.keys.me,

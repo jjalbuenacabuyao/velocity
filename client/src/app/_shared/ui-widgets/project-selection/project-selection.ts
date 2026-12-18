@@ -21,6 +21,8 @@ import { Project } from '@_shared/types';
 import { FormValueControl } from '@angular/forms/signals';
 import { params } from '@signality/core';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-project-selection',
   imports: [
@@ -34,6 +36,8 @@ import { params } from '@signality/core';
   styleUrl: './project-selection.css',
 })
 export class ProjectSelection implements FormValueControl<string | null> {
+  protected readonly controlId = nextControlId('project');
+
   readonly projectId = input<string | null>(null);
   readonly teamId = input<string | null>(null);
   readonly plain = input(false);
@@ -62,7 +66,7 @@ export class ProjectSelection implements FormValueControl<string | null> {
   protected readonly noProjectIcon = lucideCircleDashed;
   protected readonly projectIcon = lucideBox;
   readonly selectedProject = signal<Project | null>(null);
-  readonly value = model<string | null>(null); // for signal form
+  readonly value = model<string | null>(null);
   readonly projectIdChanged = output<string | null>();
 
   private readonly setDefaultProject = effect(() => {

@@ -20,7 +20,6 @@ const (
 	NotificationActivity NotificationType = "activity"
 )
 
-// Notification tells a user that something happened on an issue they follow.
 type Notification struct {
 	ID          uuid.UUID        `json:"id"`
 	WorkspaceID uuid.UUID        `json:"-"`
@@ -66,7 +65,6 @@ func (i *Issue) NotifyFollowers(ctx context.Context, actor *User, kind Notificat
 	return announce(ctx, notifications)
 }
 
-// NotifyAssignee tells a user that the actor gave them the issue.
 func (i *Issue) NotifyAssignee(ctx context.Context, actor *User, assigneeID uuid.UUID) error {
 	if assigneeID == actor.ID {
 		return nil
@@ -108,7 +106,6 @@ func (i *Issue) notification(actor *User, recipient uuid.UUID, kind Notification
 	}
 }
 
-// NotificationIssue is the part of an issue that a notification shows.
 type NotificationIssue struct {
 	ID       uuid.UUID `json:"id"`
 	IssueKey string    `json:"issueKey"`
@@ -116,8 +113,6 @@ type NotificationIssue struct {
 	TeamID   uuid.UUID `json:"teamId"`
 }
 
-// NotificationDetails is how the API describes a notification: with its issue
-// and who did it.
 type NotificationDetails struct {
 	Notification
 	Read  bool               `json:"read"`
@@ -125,7 +120,6 @@ type NotificationDetails struct {
 	Actor *Author            `json:"actor"`
 }
 
-// DescribeNotifications adds to each notification its issue and who did it.
 func DescribeNotifications(ctx context.Context, records []Notification) ([]NotificationDetails, error) {
 	issueIDs := make([]uuid.UUID, len(records))
 	actorIDs := make([]*uuid.UUID, len(records))

@@ -1,7 +1,6 @@
 import { ActivatedRouteSnapshot, Params } from '@angular/router';
 import { findRouteParam } from '../find-route-param';
 
-/** Minimal stand-in — findRouteParam only reads `params` and `children`. */
 function routeNode(
   params: Params,
   children: ActivatedRouteSnapshot[] = [],

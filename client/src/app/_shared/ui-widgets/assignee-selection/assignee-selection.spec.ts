@@ -42,7 +42,6 @@ describe('AssigneeSelection', () => {
   });
 
   it('starts unassigned', async () => {
-    // Unlike status, an issue may legitimately have no assignee.
     await render();
 
     expect(component.selectedMember()).toBeNull();

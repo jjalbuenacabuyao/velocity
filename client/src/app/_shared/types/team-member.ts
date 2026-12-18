@@ -16,7 +16,6 @@ export type SetTeamMemberRoleRequest = {
   role: TeamRole;
 };
 
-// The current user's role in a single team, as returned by GET /me/team-roles.
 export type MyTeamRole = {
   teamId: string;
   role: TeamRole;

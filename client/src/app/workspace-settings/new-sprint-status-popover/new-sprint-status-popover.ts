@@ -42,7 +42,6 @@ export class NewSprintStatusPopover {
 
   readonly sprintStatusTypeName = input.required<string>();
   readonly sprintStatusType = input.required<SprintStatusType>();
-  // Order of the last sprint status in this type group, so a new one appends.
   readonly lastOrder = input<string | null>(null);
 
   readonly EMPTY_MODEL = {

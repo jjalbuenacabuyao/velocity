@@ -1,9 +1,9 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="assignee"
     class="sr-only"
-    >Status</label
+    [for]="controlId"
+    >Assignee</label
   >
   <hlm-combobox
     autoFocus="first-tabbable"
@@ -12,7 +12,7 @@
     (valueChange)="selectMember($event)"
   >
     <hlm-combobox-trigger
-      buttonId="assignee"
+      [buttonId]="controlId"
       [hideIcon]="true"
       [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{
@@ -56,7 +56,7 @@
         placeholder="Search"
         showClear
       />
-      <hlm-combobox-empty>No status found.</hlm-combobox-empty>
+      <hlm-combobox-empty>No members found.</hlm-combobox-empty>
       <div hlmComboboxList>
         <hlm-combobox-item [value]="null">
           <ng-icon

@@ -18,7 +18,6 @@ type Comment struct {
 	UpdatedAt       time.Time  `json:"updatedAt"`
 }
 
-// Author is who wrote a comment or made a change.
 type Author struct {
 	ID        uuid.UUID `json:"id"`
 	FirstName string    `json:"firstName"`
@@ -26,8 +25,6 @@ type Author struct {
 	Thumbnail *string   `json:"thumbnail"`
 }
 
-// Authors returns the users with these IDs, ready to be looked up by the
-// CreatedByID of a record.
 func Authors(ctx context.Context, ids []*uuid.UUID) (func(*uuid.UUID) Author, error) {
 	keys := []uuid.UUID{}
 	for _, id := range ids {

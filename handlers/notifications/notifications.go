@@ -1,5 +1,3 @@
-// Package notifications lists what happened on the issues a user follows, and
-// lets them mark it read.
 package notifications
 
 import (
@@ -25,8 +23,6 @@ type list struct {
 	UnreadCount   int                          `json:"unreadCount"`
 }
 
-// Index lists the caller's notifications in the workspace, newest first, with
-// how many are unread. It only has those of issues the caller may still see.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {
@@ -98,7 +94,6 @@ func Read(r *web.Request) *web.Response {
 	return web.JSON(described[0])
 }
 
-// ReadAll marks all of the caller's notifications in the workspace read.
 func ReadAll(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {
@@ -117,7 +112,6 @@ func ReadAll(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// mine is the caller's notifications in the workspace about issues they may see.
 func mine(workspace *models.Workspace, user *models.User, visibility models.Visibility) *model.Builder[models.Notification] {
 	query := model.Query[models.Notification]().
 		WhereEq("workspace_id", workspace.ID).
@@ -131,8 +125,6 @@ func mine(workspace *models.Workspace, user *models.User, visibility models.Visi
 	return query.WhereIn("issue_id", seen)
 }
 
-// page reads how many notifications to skip and take, ignoring what isn't a
-// sensible number.
 func page(r *web.Request) (limit, offset int) {
 	limit, offset = defaultLimit, 0
 	if n, err := strconv.Atoi(r.URL.Query().Get("limit")); err == nil && n > 0 {

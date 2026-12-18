@@ -17,7 +17,6 @@ export const MAX_ATTACHMENTS_PER_ISSUE = 20;
 /** Kept under the server's 2 MiB limit on a request body. */
 const CHUNK_SIZE = 1024 * 1024;
 
-/** The issue a file is uploaded to. */
 export type AttachmentTarget = {
   workspaceId: string;
   issueId: string;
@@ -28,11 +27,6 @@ export type AttachmentUploadHandle = {
   abort: () => Promise<void>;
 };
 
-/**
- * Resumable (tus) uploads to the server: a file arrives in parts, so a dropped
- * connection costs only the part in flight. A finished upload is nobody's
- * attachment until it is posted to an issue or a comment.
- */
 @Service()
 export class AttachmentStorage {
   private http = inject(HttpClient);

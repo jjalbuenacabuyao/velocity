@@ -106,7 +106,6 @@ describe('buildBoardVirtualRows — no sub-grouping', () => {
   });
 
   it('ignores collapse state when there is no sub-grouping', () => {
-    // Lane collapse is handled by the board component, not by this row builder.
     expect(
       kinds(build(feed([makeIssue()]), new Set(['status:lane1']))),
     ).toEqual(['issue']);
@@ -173,7 +172,6 @@ describe('buildBoardVirtualRows — sub-grouped', () => {
       new Set([boardSubGroupKey('status', 'lane1', 'assignee', 'sub1')]),
     );
 
-    // No load-more row, so a collapsed sub-group never paginates.
     expect(kinds(rows)).toEqual(['subgroup', 'subgroup', 'loading']);
   });
 
@@ -241,8 +239,6 @@ describe('resolveBoardIssueDrop', () => {
   });
 
   it('inserts before the target when arriving from another lane', () => {
-    // Cross-lane drops always land above the row they were dropped on, so the
-    // dragged card ends up where the placeholder was.
     const otherLane = option('lane2', { defaultStatusId: 's-2' });
     const otherRows = buildBoardVirtualRows(
       otherLane,

@@ -39,8 +39,6 @@ func (f *UpdateWorkspace) Rules() validation.Rules {
 	)
 }
 
-// Store creates a workspace with the caller as its admin. Any signed-in user
-// may do this.
 func Store(r *web.Request) *web.Response {
 	form, err := r.Validate[StoreWorkspace]()
 	if err != nil {
@@ -104,8 +102,6 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(workspace)
 }
 
-// Destroy deletes the workspace. The database removes everything that belongs
-// to it.
 func Destroy(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ManageWorkspace)
 	if err != nil {

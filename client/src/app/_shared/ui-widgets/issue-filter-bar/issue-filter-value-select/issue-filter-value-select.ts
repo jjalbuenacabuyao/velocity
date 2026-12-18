@@ -55,7 +55,6 @@ export class IssueFilterValueSelect {
     () => this.field() === 'startDate' || this.field() === 'dueDate',
   );
 
-  // The currently selected custom range (if any) as JS dates for the picker.
   protected readonly rangeDate = computed<[Date, Date] | undefined>(() => {
     const token = this.values().find((value) =>
       value.startsWith(RANGE_VALUE_PREFIX),

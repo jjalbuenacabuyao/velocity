@@ -143,8 +143,6 @@ describe('IssueRepo', () => {
     });
 
     it('moves the workspace into the query string for my-issues', async () => {
-      // /api/me has no workspace path segment, so the scope travels as a param
-      // appended after the caller's own params.
       await expectCall(http, repo.getMyIssuesPage('w1', { limit: '25' }), {
         method: 'GET',
         url: '/api/me/issues/list?limit=25&workspaceId=w1',
@@ -190,8 +188,6 @@ describe('IssueRepo', () => {
     });
 
     it('patches dependencies on a dedicated endpoint', async () => {
-      // Dependencies are not part of the generic issue patch, so this must not
-      // collapse into /issues/:id.
       await expectCall(
         http,
         repo.updateIssueDependencies('w1', 'i1', { blockedByIssueIds: ['i2'] }),
@@ -234,7 +230,6 @@ describe('IssueRepo', () => {
         repo.updateIssue('w1', 'i1', { title: 'x' }, controller.signal),
       ).rejects.toMatchObject({ name: 'AbortError' });
 
-      // Nothing was ever sent, so there is no request to verify.
       http.verify();
     });
 

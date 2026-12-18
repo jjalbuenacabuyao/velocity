@@ -128,7 +128,6 @@ export class ProjectOverview {
     enabled: this.workspaceId() !== undefined,
   }));
 
-  // teamId -> my role, so we can tell which of the project's teams I lead.
   private readonly myTeamRoles = computed(() => {
     const roles = this.myTeamRolesQuery.data() ?? [];
     return new Map(roles.map((r) => [r.teamId, r.role]));
@@ -144,8 +143,6 @@ export class ProjectOverview {
     );
   });
 
-  // PATCH /projects/:projectId now accepts a workspace admin OR a lead of one of
-  // the project's teams, so the editors follow the same rule.
   protected readonly canEdit = computed(() => {
     if (this.isAdmin()) return true;
 
@@ -183,7 +180,6 @@ export class ProjectOverview {
   protected readonly isPending = computed(() => this.projectQuery.isPending());
   protected readonly team = computed(() => this.project()?.team ?? null);
 
-  // statusId -> StatusType, so issues can be bucketed by type.
   private readonly statusTypeById = computed(() => {
     const statuses = this.statusesQuery.data() ?? [];
     return new Map(statuses.map((s) => [s.id, s.statusType]));
@@ -205,7 +201,6 @@ export class ProjectOverview {
     };
   });
 
-  // Statuses in their configured order, each with its issues; empty ones dropped.
   protected readonly statusGroups = computed(() => {
     const issues = this.issuesQuery.data() ?? [];
 

@@ -4,7 +4,6 @@ import { priorityLevelIconMapping } from '../priority-level-icon-mapping';
 import { sprintStatusIconMapping } from '../sprint-status-icon-mapping';
 import { statusIconMapping } from '../status-icon-mapping';
 
-/** Numeric members of a TypeScript numeric enum. */
 function enumValues(target: Record<string, unknown>): number[] {
   return Object.values(target).filter(
     (value): value is number => typeof value === 'number',
@@ -37,8 +36,6 @@ describe('sprintStatusIconMapping', () => {
 
 describe('activityFieldIconMapping', () => {
   it('covers every ActivityField', () => {
-    // An activity arriving for an unmapped field renders a blank icon, so the
-    // mapping has to keep pace with the enum.
     for (const field of enumValues(ActivityField)) {
       expect(activityFieldIconMapping[field as ActivityField]).toBeTruthy();
     }

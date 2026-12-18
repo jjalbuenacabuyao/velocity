@@ -1,5 +1,3 @@
-// Package relatedissues serves the issues linked to an issue: its sub-issues,
-// what blocks it and what it blocks.
 package relatedissues
 
 import (

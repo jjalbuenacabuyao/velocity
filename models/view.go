@@ -15,10 +15,9 @@ type View struct {
 	Name        string     `json:"name"`
 	Type        string     `json:"type"`
 	IsPrivate   bool       `json:"isPrivate"`
-	// Payload is JSON that only the client reads.
-	Payload   string    `json:"payload"`
-	CreatedAt time.Time `json:"createdAt"`
-	UpdatedAt time.Time `json:"updatedAt"`
+	Payload     string     `json:"payload"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	UpdatedAt   time.Time  `json:"updatedAt"`
 }
 
 const (

@@ -215,9 +215,6 @@ export function encodeIssueQueryParams(
   return params;
 }
 
-// Returns `filters` with any existing filter on `field` replaced by an `is`
-// filter for `value` — used to turn a selected group bucket into the extra
-// predicate scoping a per-group issue feed.
 export function withGroupFilter(
   filters: IssueFilter[],
   field: IssueFilterField,

@@ -32,11 +32,6 @@ describe('Pages', () => {
     createdById: 'user-other',
   });
 
-  /**
-   * Renders the list for one scope. `teamId` on the route is the only thing
-   * that distinguishes a team's pages from the workspace's, so every spec that
-   * cares about scope goes through here.
-   */
   async function render(
     options: {
       teamId?: string;
@@ -92,7 +87,6 @@ describe('Pages', () => {
     await fixture.whenStable();
   }
 
-  /** The linked title of every rendered row. */
   const titles = () => textsOf(fixture, 'tbody a');
 
   it('should create', async () => {
@@ -240,8 +234,6 @@ describe('Pages', () => {
     });
 
     it('does not extend the lead rule to workspace pages', async () => {
-      // `teamRole` can only be read on a team route, so a lead has no say over
-      // a workspace-level page they did not write.
       await render({ teamRole: 'lead' });
 
       expect(component.canDelete(notes)).toBe(false);

@@ -27,6 +27,8 @@ import { DateTime } from 'luxon';
 
 type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-date-selection',
   imports: [
@@ -48,6 +50,8 @@ type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
   ],
 })
 export class DateSelection implements FormValueControl<string | null> {
+  protected readonly controlId = nextControlId('date');
+
   readonly label = input.required<string>();
   readonly date = input<string | null | undefined>(undefined);
   readonly iconType = input<IconType>('calendar');
@@ -58,6 +62,7 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly align = input<'start' | 'end'>('end');
   readonly placeholder = input('');
   readonly plain = input(false);
+  readonly overdue = input(false);
   readonly block = input(false);
 
   protected readonly calendarIcon = lucideCalendar;
@@ -65,7 +70,7 @@ export class DateSelection implements FormValueControl<string | null> {
   protected readonly calendarXIcon = lucideCalendarX;
   protected readonly clearIcon = lucideCalendarOff;
 
-  readonly value = model<string | null>(null); // for signal form
+  readonly value = model<string | null>(null);
   readonly dateChanged = output<string | null>();
 
   private readonly dateValue = computed(() => {

@@ -59,7 +59,6 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(members)
 }
 
-// Store adds a member of the workspace to the team.
 func Store(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {
@@ -99,7 +98,6 @@ func Store(r *web.Request) *web.Response {
 	return web.Created(models.NewTeamMember(user.User, form.Role))
 }
 
-// Update changes a member's role.
 func Update(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {
@@ -132,7 +130,6 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(models.NewTeamMember(member.User, form.Role))
 }
 
-// Destroy removes a member from the team.
 func Destroy(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {

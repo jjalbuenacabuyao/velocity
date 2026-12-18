@@ -96,8 +96,6 @@ describe('areSprintViewSettingsEqual', () => {
   });
 
   it('ignores table column layout', () => {
-    // Column widths change on every drag; treating them as a view change would
-    // mark a saved view dirty constantly.
     expect(
       areSprintViewSettingsEqual(DEFAULT_SPRINT_VIEW_SETTINGS, {
         ...DEFAULT_SPRINT_VIEW_SETTINGS,

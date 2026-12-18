@@ -30,8 +30,6 @@ describe('WorkspaceQuery', () => {
   });
 
   it('does not retry a 404, so a bad workspace id fails fast', () => {
-    // A nonexistent workspace must surface immediately for the redirect guard,
-    // not after three backed-off retries.
     const retry = query.getById('w1').retry as (
       failureCount: number,
       error: Error,

@@ -9,7 +9,6 @@ import (
 	"go.laravel.com/model"
 )
 
-// Sprint is a team's timebox of work.
 type Sprint struct {
 	ID             uuid.UUID  `json:"id"`
 	WorkspaceID    uuid.UUID  `json:"workspaceId"`
@@ -25,14 +24,11 @@ type Sprint struct {
 	UpdatedAt      time.Time  `json:"updatedAt"`
 }
 
-// SprintProgress is a sprint with the progress of its issues.
 type SprintProgress struct {
 	Sprint
 	Progress
 }
 
-// VisibleSprints narrows a query on sprints to those the user may see: a draft
-// is its creator's alone.
 func VisibleSprints(query *model.Builder[Sprint], userID uuid.UUID) *model.Builder[Sprint] {
 	return query.WhereRaw(`sprints.created_by_id = ? or not exists (
 		select 1 from sprint_statuses
@@ -53,8 +49,6 @@ func (s Sprint) IsDraft(ctx context.Context) (bool, error) {
 		Exists(ctx)
 }
 
-// HasOtherActiveSprint says whether a sprint of the team besides this one is
-// active. A team has at most one.
 func (t *Team) HasOtherActiveSprint(ctx context.Context, sprintID uuid.UUID) (bool, error) {
 	return db.Table("sprints").
 		Join("sprint_statuses", "sprint_statuses.id", "=", "sprints.sprint_status_id").

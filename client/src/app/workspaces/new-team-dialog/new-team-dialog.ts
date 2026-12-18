@@ -107,7 +107,6 @@ export class NewTeamDialog {
   }));
 
   private setCodeBasedOnName = effect(() => {
-    // const { name, teamCode } = this.model();
     const name = this.form.name().value();
     const code = this.form.teamCode().value();
     const nextTeamCode = name.toUpperCase().slice(0, this.MIN_CODE_LENGTH);

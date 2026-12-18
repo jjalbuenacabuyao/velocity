@@ -26,6 +26,8 @@ import {
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-sprint-status-selection',
   imports: [
@@ -40,6 +42,8 @@ import { params } from '@signality/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintStatusSelection implements FormValueControl<string> {
+  protected readonly controlId = nextControlId('sprint-status');
+
   readonly iconOnly = input(false);
   readonly plain = input(false);
   readonly align = input<'start' | 'end'>('end');
@@ -73,7 +77,7 @@ export class SprintStatusSelection implements FormValueControl<string> {
   });
 
   readonly selectedSprintStatus = signal<SprintStatus | null>(null);
-  readonly value = model<string>(''); // for signal form
+  readonly value = model<string>('');
   readonly sprintStatusIdChanged = output<string>();
 
   private emitSprintStatusId = effect(() => {

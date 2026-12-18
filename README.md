@@ -34,7 +34,7 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
 A workspace's **admins** see everything in it. Everyone else sees the issues of
 the teams they're in, except that a team's **reporters** only see the issues
 they filed themselves. The server checks this on every request, in `policies/`,
-and the same rules decide who is told about a change over the WebSocket.
+and the same rules decide who is told about a change live.
 
 ## Built with
 
@@ -42,7 +42,7 @@ and the same rules decide who is told about a change over the WebSocket.
 | --- | --- |
 | Server | Go 1.27, [Laravel Go](https://laravel.com/go) (`go.laravel.com`), PostgreSQL |
 | Client | Angular 22 with signals and standalone components, TanStack Query, [spartan/ui](https://spartan.ng), Tailwind CSS 4 |
-| Realtime | One WebSocket per open workspace ([gorilla/websocket](https://github.com/gorilla/websocket)) |
+| Realtime | The framework's broadcasting over Reverb, with [Laravel Echo](https://github.com/laravel/echo) on the client |
 | Mail | Laravel Go's `mail` package: the log locally, [Resend](https://resend.com) in production |
 | Uploads | The [tus protocol](https://tus.io), in 1 MB parts |
 | Tests | Vitest for the client |
@@ -56,16 +56,15 @@ both have to be on one origin. Rich text from the editor is sanitized with
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/` | The application's options: middleware, database, migrations, commands, listeners and services |
+| `bootstrap/` | The application's options: middleware, database, migrations, commands and listeners |
 | `routes/` | Every route. The JSON API is under `/api`, and the fallback serves the Angular app |
 | `handlers/` | Request handlers, one package per resource |
 | `models/` | Database models and the rules about who can see what |
 | `policies/` | Who may do what |
-| `services/` | Application services, including the realtime hub |
-| `realtime/`, `events/`, `listeners/` | The hub that holds each browser's WebSocket, what happened, and who is told |
+| `events/`, `listeners/` | What happened, and who is told. `routes/channels.go` says who may listen |
 | `commands/`, `jobs/` | Console commands, the schedule and queue jobs |
 | `mails/`, `resources/` | Emails, and the views they are rendered from |
-| `database/` | Migrations, seeders and factories |
+| `database/` | Migrations and the schema dump |
 | `storage/` | Uploaded files and framework files at runtime |
 | `client/` | The Angular app |
 | `public/` | The built Angular app (generated, not committed) |
@@ -94,7 +93,8 @@ laravel dev
 ```
 
 Open <http://localhost:4200>. This runs the server on port 8000, a queue worker,
-and `ng serve`, which proxies `/api` to the server.
+the Reverb server on port 8080, and `ng serve`, which proxies `/api` and
+`/broadcasting` to the server.
 
 To check your work:
 
@@ -178,31 +178,32 @@ longer see. They are listed per workspace, newest first.
 
 ## Live updates
 
-A browser with a workspace open keeps one WebSocket to
-`/api/workspaces/{workspace}/ws`, which the session cookie signs in. It only
-listens: the server ignores what it sends. Once a change has been saved, the
-listeners in `listeners/realtime.go` tell each connected person what they may
-see of it, so the rules are the API's. An issue's events go to the workspace's
-admins, the team's leads and members, and the reporter who filed it; a draft
-sprint goes to its creator alone; a notification goes to its recipient, if they
-can still see the issue. The events are `issue:created`, `issue:updated`,
-`issue:deleted` (which carries only the IDs, so someone who lost sight of the
-issue learns nothing about it), `issue:feed-updated` (for the comments, files
-and history under an issue), `notification`, `sprint:upserted` and
-`sprint:removed`.
+Once a change has been saved, the listeners in `listeners/realtime.go` work out
+who may see it and broadcast it on the framework's private channels. Each person
+listens on one channel per workspace, `workspaces.{workspace}.users.{user}`, and
+`routes/channels.go` only lets people listen to their own, in a workspace they
+belong to. The server decides who is told, so the rules are the API's: an
+issue's events go to the workspace's admins, the team's leads and members, and
+the reporter who filed it; a draft sprint goes to its creator alone; a
+notification goes to its recipient, if they can still see the issue. The events
+are `issue:created`, `issue:updated`, `issue:deleted` (which carries only the
+IDs, so someone who lost sight of the issue learns nothing about it),
+`issue:feed-updated` (for the comments, files and history under an issue),
+`notification`, `sprint:upserted` and `sprint:removed`.
 
-This doesn't use the framework's Reverb broadcasting, which needs a separate
-server. The connections are held in this process's memory, so it works with one
-server. Several behind one address would need them to share what happens, over
-Redis for instance, since a change made through one doesn't reach the browsers
-connected to another.
+Broadcasts go through the queue, so a queue worker has to be running, and one
+that is dispatched inside a transaction waits for it to commit. The Angular app
+connects with Laravel Echo, and `POST /broadcasting/auth` signs it in to its
+channel with the session cookie.
 
-Only a page from the request's own host, or from `APP_URL`, may open the socket.
-A proxy in front has to pass WebSocket upgrades, and if it changes the `Host`
-header, `APP_URL` has to be the public address. A browser that falls too far
-behind is disconnected, and it catches up when it reconnects. Each open tab
-holds a connection for as long as it is open, which counts against
-`SERVER_MAX_CONNECTIONS` (8192 unless you set it).
+This project's `dev` script starts Reverb with the rest (`laravel reverb:start`
+on its own). Set `BROADCAST_CONNECTION=reverb` and the `REVERB_APP_ID`,
+`REVERB_APP_KEY` and `REVERB_APP_SECRET` values (see `.env.example`). The client
+reads the same key, and the host and port Reverb listens on, from
+`client/src/environments`: `environment.ts` is what a production build uses, so
+set it to the public address of your Reverb server. Reverb is the framework's
+development server; for production the framework points to a managed Reverb on
+Laravel Cloud.
 
 Changes that aren't in the events above, such as renaming a team or removing a
 member, appear when someone returns to the tab or reloads.

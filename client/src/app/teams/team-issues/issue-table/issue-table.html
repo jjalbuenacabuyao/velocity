@@ -1,57 +1,4 @@
-@if (isPending()) {
-  <div
-    hlmTableContainer
-    class="h-full px-4"
-  >
-    <table
-      hlmTable
-      class="w-max min-w-full table-fixed"
-    >
-      <colgroup>
-        @for (column of visibleColumns(); track column.id) {
-          <col [style.width.px]="column.width" />
-        }
-      </colgroup>
-
-      <thead hlmTableHeader>
-        <tr hlmTableRow>
-          @for (column of visibleColumns(); track column.id) {
-            <th
-              hlmTableHead
-              class="relative"
-            >
-              <span class="truncate">{{ columnLabel(column.id) }}</span>
-              <span
-                velColumnResize
-                class="absolute inset-y-0 inset-e-0 z-10 w-1.5 hover:bg-primary/40 active:bg-primary/60"
-                [width]="column.width"
-                [minWidth]="columnMinWidth(column.id)"
-                (resized)="resizeColumn(column.id, $event)"
-                (resizeEnd)="persistColumn(column.id, $event)"
-              ></span>
-            </th>
-          }
-        </tr>
-      </thead>
-
-      <tbody hlmTableBody>
-        @for (row of skeletonRows; track row) {
-          <tr
-            hlmTableRow
-            class="h-11"
-          >
-            @for (column of visibleColumns(); track column.id) {
-              <td hlmTableCell>
-                <hlm-skeleton class="h-4 w-full" />
-              </td>
-            }
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-} @else {
-  <!-- Every mode (flat, grouped, sub-grouped) renders through ONE
+<!-- Every mode (flat, grouped, sub-grouped) renders through ONE
        `cdk-virtual-scroll-viewport` over the same flat row model the list view
        uses, so the table has a single scroller no matter how many groups are
        open. CDK's viewport can't live inside a real <table> (its wrapper
@@ -61,10 +8,12 @@
        (`IssueTableRowCells`) with explicit per-column pixel widths. Header and
        body share `totalColumnsWidth()`, so the container's one horizontal
        scrollbar moves both in lockstep. -->
-  <div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
-    <!-- No `min-w-full` here: the body rows are laid out at exactly
-         `totalColumnsWidth()`, so stretching the header to fill a wider
-         container would shift its columns out of line with them. -->
+<div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
+  <!-- The table itself is exactly `totalColumnsWidth()` wide: the body rows
+         are laid out at that width, so stretching the table to fill a wider
+         container would shift its columns out of line with them. The line
+         under the header and the rows' own lines run the full width instead. -->
+  <div class="w-max min-w-full border-b">
     <table
       hlmTable
       class="w-max table-fixed"
@@ -75,7 +24,10 @@
         }
       </colgroup>
 
-      <thead hlmTableHeader>
+      <thead
+        hlmTableHeader
+        class="[&_tr]:border-b-0"
+      >
         <tr hlmTableRow>
           @for (column of visibleColumns(); track column.id) {
             <th
@@ -96,10 +48,37 @@
         </tr>
       </thead>
     </table>
+  </div>
 
-    <!-- Headless data directives: one paginated feed per rendered bucket, plus
-         a sub-group summary per expanded primary group. They render nothing —
-         every row is drawn by the viewport below. -->
+  @if (isPending()) {
+    <div
+      class="grid content-start"
+      role="status"
+      aria-busy="true"
+      [style.min-width.px]="totalColumnsWidth()"
+    >
+      <span class="sr-only">Loading issues</span>
+      @if (settings().grouping === 'none') {
+        @for (row of skeletonFlatRows; track row) {
+          <vel-issue-table-row-skeleton [columns]="visibleColumns()" />
+        }
+      } @else {
+        @for (group of skeletonGroups; track group) {
+          <div
+            class="flex h-11 items-center gap-2 bg-muted/40 px-2"
+            aria-hidden="true"
+          >
+            <hlm-skeleton class="size-4 rounded-sm bg-foreground/10" />
+            <hlm-skeleton class="h-4 w-24 bg-foreground/10" />
+            <hlm-skeleton class="h-3.5 w-4 bg-foreground/10" />
+          </div>
+          @for (row of skeletonRows; track row) {
+            <vel-issue-table-row-skeleton [columns]="visibleColumns()" />
+          }
+        }
+      }
+    </div>
+  } @else {
     @if (settings().grouping === 'none') {
       <ng-container
         velIssueGroupFeed
@@ -128,8 +107,6 @@
         />
       }
     } @else {
-      <!-- Server-driven sub-groups: per expanded primary group a summary
-           (sub-group counts) + one paginated feed per expanded sub-group. -->
       @for (group of groupOptions(); track group.id) {
         @if (!isCollapsed(primaryCollapseKey(group))) {
           <ng-container
@@ -163,48 +140,35 @@
       }
     }
 
-    @if (isWaitingForFeeds()) {
+    @if (hasLoadError()) {
+      <vel-issue-list-error (retry)="retry()" />
+    } @else if (isWaitingForFeeds()) {
       <div
         class="grid content-start"
-        [style.width.px]="totalColumnsWidth()"
+        [style.min-width.px]="totalColumnsWidth()"
       >
         @for (row of feedSkeletonRows; track row) {
-          <div class="flex h-11 items-center border-b">
-            @for (column of visibleColumns(); track column.id) {
-              <div
-                class="shrink-0 px-2"
-                [style.width.px]="column.width"
-              >
-                <hlm-skeleton class="h-4 w-full" />
-              </div>
-            }
-          </div>
+          <vel-issue-table-row-skeleton [columns]="visibleColumns()" />
         }
       </div>
     } @else if (showsGlobalEmptyState() || virtualRows().length === 0) {
-      <vel-empty-state
-        title="No issues yet"
-        description="Create your first issue to get started."
-        [icon]="inboxIcon"
-      >
-        <button
-          hlmBtn
-          type="button"
-          size="sm"
-          (click)="openNewIssue(null, null)"
-        >
-          <ng-icon name="lucidePlus" />
-          New issue
-        </button>
-      </vel-empty-state>
+      <vel-issue-list-empty
+        [scope]="feedScope()"
+        [search]="search()"
+        [filterCount]="filters().length"
+        (create)="openNewIssue(null, null)"
+        (clearFilters)="resetFilters.emit()"
+      />
     } @else {
       <cdk-virtual-scroll-viewport
         cdkDropList
         itemSize="44"
         minBufferPx="600"
         maxBufferPx="1200"
-        class="min-h-0 flex-1"
-        [style.width.px]="totalColumnsWidth()"
+        class="min-h-0 flex-1 motion-safe:transition-opacity data-[refreshing]:opacity-60"
+        [attr.data-refreshing]="isRefreshing() || null"
+        [attr.aria-busy]="isRefreshing()"
+        [style.min-width.px]="totalColumnsWidth()"
         [cdkDropListData]="virtualRows()"
         [cdkDropListSortingDisabled]="!isManualSort()"
         (cdkDropListDropped)="onDrop($event)"
@@ -232,6 +196,12 @@
                     class="shrink-0 transition-transform"
                     [class.rotate-90]="!isCollapsed(row.bucket.key)"
                   />
+                  @if (row.bucket.group; as group) {
+                    <vel-group-glyph
+                      [grouping]="settings().grouping"
+                      [groupId]="group.id"
+                    />
+                  }
                   <span class="truncate">{{ row.bucket.group?.label }}</span>
                   <span class="shrink-0 text-xs text-muted-foreground">{{
                     row.bucket.group?.count ?? 0
@@ -265,6 +235,12 @@
                     class="shrink-0 transition-transform"
                     [class.rotate-90]="!isCollapsed(row.bucket.key)"
                   />
+                  @if (row.bucket.subGroup; as subGroup) {
+                    <vel-group-glyph
+                      [grouping]="settings().subGrouping"
+                      [groupId]="subGroup.id"
+                    />
+                  }
                   <span class="truncate">{{ row.bucket.subGroup?.label }}</span>
                   <span class="shrink-0 text-xs text-muted-foreground">{{
                     row.bucket.subGroup?.count ?? 0
@@ -292,7 +268,7 @@
             }
             @case ('empty') {
               <p class="py-3 pl-3 text-sm text-muted-foreground">
-                No issues yet.
+                No issues in this group.
               </p>
             }
             @case ('load-more') {
@@ -300,36 +276,18 @@
                    the next page, but the skeleton only shows while a fetch is
                    actually in flight (otherwise it reads as "always loading"). -->
               @if (row.isFetchingNextPage) {
-                <div class="flex h-11 items-center border-b">
-                  @for (column of visibleColumns(); track column.id) {
-                    <div
-                      class="shrink-0 px-2"
-                      [style.width.px]="column.width"
-                    >
-                      <hlm-skeleton class="h-4 w-full" />
-                    </div>
-                  }
-                </div>
+                <vel-issue-table-row-skeleton [columns]="visibleColumns()" />
               }
             }
             @default {
-              <div class="flex h-11 items-center border-b">
-                @for (column of visibleColumns(); track column.id) {
-                  <div
-                    class="shrink-0 px-2"
-                    [style.width.px]="column.width"
-                  >
-                    <hlm-skeleton class="h-4 w-full" />
-                  </div>
-                }
-              </div>
+              <vel-issue-table-row-skeleton [columns]="visibleColumns()" />
             }
           }
         </div>
       </cdk-virtual-scroll-viewport>
     }
-  </div>
-}
+  }
+</div>
 
 <vel-new-issue-dialog
   #newIssueDialog

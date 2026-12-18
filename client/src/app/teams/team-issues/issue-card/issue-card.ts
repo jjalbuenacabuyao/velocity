@@ -3,10 +3,13 @@ import { RouterLink } from '@angular/router';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { Issue, UpdateIssueRequest } from '@_shared/types';
 import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
+import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
+import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
 import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
 import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
 import { IssueMutation } from '@core/mutations';
 import { params } from '@signality/core';
+import { injectIssueOverdue } from '../inject-issue-overdue';
 
 type IssueUpdate<
   K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
@@ -17,7 +20,14 @@ type IssueUpdate<
 
 @Component({
   selector: 'vel-issue-card',
-  imports: [AssigneeSelection, RouterLink, StatusSelection, TagSelection],
+  imports: [
+    AssigneeSelection,
+    DateSelection,
+    PriorityLevelSelection,
+    RouterLink,
+    StatusSelection,
+    TagSelection,
+  ],
   templateUrl: './issue-card.html',
   styleUrl: './issue-card.css',
 })
@@ -25,6 +35,7 @@ export class IssueCard {
   private readonly issueMutationService = inject(IssueMutation);
 
   readonly issue = input.required<Issue>();
+  protected readonly overdue = injectIssueOverdue(() => this.issue());
 
   private readonly routeParams = params<{
     workspaceId: string;

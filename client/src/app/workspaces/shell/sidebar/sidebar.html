@@ -84,7 +84,10 @@
                   routerLinkActive
                   hlmSidebarMenuButton
                   [routerLink]="link.routerLink"
-                  [isActive]="rla.isActive"
+                  [isActive]="
+                    rla.isActive ||
+                    (link.holdsOpenedIssue && openedFromMyIssues())
+                  "
                 >
                   <ng-icon [svg]="link.icon" />
                   <span>{{ link.label }}</span>
@@ -112,6 +115,17 @@
                   <ng-icon [svg]="link.icon" />
                   <span>{{ link.label }}</span>
                 </a>
+              </li>
+            }
+            @if (isWorkspaceRoleLoading()) {
+              <li
+                hlmSidebarMenuItem
+                aria-hidden="true"
+              >
+                <div class="flex h-8 items-center gap-2 px-2">
+                  <hlm-skeleton class="size-4 shrink-0 rounded-md" />
+                  <hlm-skeleton class="h-4 w-16" />
+                </div>
               </li>
             }
           </ul>
@@ -149,8 +163,6 @@
                   (expandedChange)="setTeamExpanded(team.id, $event)"
                 >
                   <li hlmSidebarMenuItem>
-                    <!-- The name toggles the collapsible; the first sub-item
-                       (Home) navigates to the team page. -->
                     <button
                       hlmCollapsibleTrigger
                       hlmSidebarMenuButton
@@ -194,7 +206,12 @@
                               hlmSidebarMenuSubButton
                               class="group/link text-accent-foreground/80 data-[active=true]:text-foreground w-full data-[active=true]:font-medium"
                               [routerLink]="['teams', team.id, item.path]"
-                              [isActive]="teamLinkRla.isActive"
+                              [isActive]="
+                                isTeamLinkActive(
+                                  item.path,
+                                  teamLinkRla.isActive
+                                )
+                              "
                             >
                               <ng-icon
                                 class="text-accent-foreground/80 group-hover/link:text-foreground"

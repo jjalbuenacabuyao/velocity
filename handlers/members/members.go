@@ -47,7 +47,6 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(members)
 }
 
-// Update changes a member's role.
 func Update(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ManageWorkspace)
 	if err != nil {
@@ -75,7 +74,6 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(models.Member{User: member.User, Role: form.Role})
 }
 
-// Destroy removes a member from the workspace and from its teams.
 func Destroy(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ManageWorkspace)
 	if err != nil {
@@ -101,7 +99,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// leaveTeams takes a user out of every team of the workspace they're leaving.
 func leaveTeams(ctx context.Context, workspace *models.Workspace, user *models.User) error {
 	teams, err := model.Related[models.Team](user, "teams").
 		WhereEq("teams.workspace_id", workspace.ID).

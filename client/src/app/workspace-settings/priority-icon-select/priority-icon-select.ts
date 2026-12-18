@@ -14,7 +14,7 @@ export class PriorityIconSelect implements FormValueControl<string> {
   protected readonly icons = Object.keys(priorityLevelIconMapping);
   protected readonly iconMapping = priorityLevelIconMapping;
 
-  readonly value = model<string>('chevrons-up-down'); // for signal form
+  readonly value = model<string>('chevrons-up-down');
 
   selectIcon(icon: string) {
     this.value.set(icon);

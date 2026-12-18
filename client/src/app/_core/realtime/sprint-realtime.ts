@@ -6,8 +6,6 @@ import { Sprint } from '@_shared/types';
 import { IssueRealtime } from './issue-realtime';
 import { RealtimeSocket } from './realtime-socket';
 
-// Sprint events only matter to pages that display sprints, so cache writes are
-// gated behind a refcount, the same way IssueRealtime works.
 @Service()
 export class SprintRealtime {
   private queryClient = inject(QueryClient);

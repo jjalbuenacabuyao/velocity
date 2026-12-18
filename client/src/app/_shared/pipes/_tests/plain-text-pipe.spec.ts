@@ -16,14 +16,12 @@ describe('PlainTextPipe', () => {
   });
 
   it('inserts a space where block elements ended', () => {
-    // Without this, "OneTwo" would read as a single word.
     expect(pipe.transform('<p>One</p><p>Two</p>')).toBe('One Two');
     expect(pipe.transform('<li>One</li><li>Two</li>')).toBe('One Two');
     expect(pipe.transform('<h1>Title</h1><div>Body</div>')).toBe('Title Body');
     expect(pipe.transform('<blockquote>Quote</blockquote><p>After</p>')).toBe(
       'Quote After',
     );
-    // vel-editor emits code blocks as <pre class="code-block"><code>…</code></pre>.
     expect(
       pipe.transform(
         '<pre class="code-block"><code>const a = 1;</code></pre><p>After</p>',
@@ -61,7 +59,6 @@ describe('PlainTextPipe', () => {
   it('tolerates malformed markup', () => {
     expect(pipe.transform('<p>Unclosed')).toBe('Unclosed');
     expect(pipe.transform('<p>Mismatched</div>')).toBe('Mismatched');
-    // Stray angle brackets are not a tag, so they survive as literal text.
     expect(pipe.transform('<<>>text')).toBe('<<>>text');
   });
 

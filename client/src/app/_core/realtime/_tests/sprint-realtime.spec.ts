@@ -6,7 +6,7 @@ import { SprintQuery } from '@core/queries/sprint-query';
 import { Sprint } from '@_shared/types';
 import { makeSprint } from '@testing/fixtures';
 import { flushAsync } from '@testing/query';
-import { installFakeWebSocket, lastSocket } from '@testing/websocket';
+import { installFakeEcho, lastChannel } from '@testing/echo';
 
 describe('SprintRealtime', () => {
   let realtime: SprintRealtime;
@@ -14,7 +14,7 @@ describe('SprintRealtime', () => {
   let query: SprintQuery;
 
   beforeEach(() => {
-    installFakeWebSocket();
+    installFakeEcho();
     realtime = TestBed.inject(SprintRealtime);
     client = TestBed.inject(QueryClient);
     query = TestBed.inject(SprintQuery);
@@ -36,7 +36,7 @@ describe('SprintRealtime', () => {
       const release = await subscribe();
       release();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:upserted',
         data: makeSprint({ id: 'sp1', teamId: 't1' }),
       });
@@ -48,7 +48,7 @@ describe('SprintRealtime', () => {
       const release = await subscribe();
       release();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:upserted',
         data: makeSprint({ teamId: 't1' }),
       });
@@ -65,7 +65,7 @@ describe('SprintRealtime', () => {
       await subscribe();
       releaseA();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:upserted',
         data: makeSprint({ id: 'sp1', teamId: 't1' }),
       });
@@ -79,7 +79,7 @@ describe('SprintRealtime', () => {
       client.setQueryData(query.keys.teamSprints('w1', 't1'), []);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:upserted',
         data: makeSprint({ id: 'sp1', teamId: 't1' }),
       });
@@ -93,7 +93,7 @@ describe('SprintRealtime', () => {
       ]);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:upserted',
         data: makeSprint({ id: 'sp1', teamId: 't1', title: 'New' }),
       });
@@ -107,7 +107,7 @@ describe('SprintRealtime', () => {
       client.setQueryData(query.keys.teamSprints('w1', 't2'), []);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:upserted',
         data: makeSprint({ id: 'sp1', teamId: 't2' }),
       });
@@ -121,7 +121,7 @@ describe('SprintRealtime', () => {
     it('leaves an unpopulated list alone', async () => {
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:upserted',
         data: makeSprint({ teamId: 't1' }),
       });
@@ -138,7 +138,7 @@ describe('SprintRealtime', () => {
       ]);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:removed',
         data: { id: 'sp1', teamId: 't1' },
       });
@@ -147,13 +147,11 @@ describe('SprintRealtime', () => {
     });
 
     it('asks the issue stream to resync, since issues were orphaned', async () => {
-      // Deleting a sprint clears its issues' sprintId server-side, so the issue
-      // caches are stale too.
       const resync = vi.spyOn(TestBed.inject(IssueRealtime), 'resync');
       client.setQueryData(query.keys.teamSprints('w1', 't1'), []);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'sprint:removed',
         data: { id: 'sp1', teamId: 't1' },
       });
@@ -167,7 +165,7 @@ describe('SprintRealtime', () => {
       await subscribe();
       const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-      lastSocket().emitOpen();
+      lastChannel().emitOpen();
 
       const predicate = invalidate.mock.calls.at(-1)?.[0]?.predicate as (q: {
         queryKey: readonly unknown[];
@@ -190,7 +188,7 @@ describe('SprintRealtime', () => {
       await subscribe();
       const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-      lastSocket().emitOpen();
+      lastChannel().emitOpen();
 
       const predicate = invalidate.mock.calls.at(-1)?.[0]?.predicate as (q: {
         queryKey: readonly unknown[];
@@ -205,7 +203,7 @@ describe('SprintRealtime', () => {
     client.setQueryData(query.keys.teamSprints('w1', 't1'), []);
     await subscribe();
 
-    lastSocket().emitMessage({ type: 'issue:updated', data: { id: 'i1' } });
+    lastChannel().emitMessage({ type: 'issue:updated', data: { id: 'i1' } });
 
     expect(teamSprints()).toEqual([]);
   });

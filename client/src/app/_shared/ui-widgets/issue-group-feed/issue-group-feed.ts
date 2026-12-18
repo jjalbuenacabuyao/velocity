@@ -86,10 +86,20 @@ export class IssueGroupFeed {
   readonly hasNextPage = computed(() => this.query.hasNextPage());
   readonly isFetchingNextPage = computed(() => this.query.isFetchingNextPage());
   readonly isPending = computed(() => this.query.isPending());
+  readonly isPlaceholderData = computed(() => this.query.isPlaceholderData());
+  // The first page failed. A later page that fails keeps the issues already
+  // loaded on screen, so it is not an error for the view as a whole.
+  readonly hasError = computed(
+    () => this.query.isError() && this.query.data() === undefined,
+  );
 
   loadMore() {
     if (this.hasNextPage() && !this.isFetchingNextPage()) {
       this.query.fetchNextPage();
     }
+  }
+
+  retry() {
+    void this.query.refetch();
   }
 }

@@ -19,10 +19,6 @@ const BLOCK_TAGS = new Set([
 type Point = { node: Node; offset: number };
 type TextRun = { node: Text; start: number };
 
-/**
- * Flattens the editable DOM into the plain text the menu matches against, with
- * blocks and line breaks reading as "\n", and reports where `point` falls in it.
- */
 function flatten(root: HTMLElement, point?: Point) {
   const runs: TextRun[] = [];
   let text = '';
@@ -68,7 +64,6 @@ function flatten(root: HTMLElement, point?: Point) {
   return { text, runs, position: position as number | null };
 }
 
-/** `edge` picks which side wins where two text nodes meet. */
 function pointAt(
   runs: readonly TextRun[],
   offset: number,
@@ -87,7 +82,6 @@ function pointAt(
   return run ? { node: run.node, offset: offset - run.start } : null;
 }
 
-/** The DOM range behind a pair of the adapter's text offsets. */
 export function toDomRange(
   element: HTMLElement,
   { start, end }: TextRange,
@@ -103,7 +97,6 @@ export function toDomRange(
   return range;
 }
 
-/** The single edit that turns `before` into `after` and ends at the caret. */
 function diff(before: string, after: string, caret: number) {
   const shortest = Math.min(before.length, after.length);
 
@@ -126,7 +119,6 @@ function diff(before: string, after: string, caret: number) {
   };
 }
 
-/** Lets ui-sdk's TriggerMenu read and write a contenteditable element. */
 export function contenteditableAdapter(
   element: HTMLElement,
 ): TextEditorAdapter {
@@ -166,7 +158,6 @@ export function contenteditableAdapter(
 
     textBefore(length) {
       const caret = selection();
-      // Inside a code block a slash is just a slash.
       if (!caret || inCodeBlock()) return null;
 
       const offset = Math.max(0, caret.start - length);

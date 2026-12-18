@@ -21,6 +21,8 @@ import { Sprint } from '@_shared/types';
 import { FormValueControl } from '@angular/forms/signals';
 import { params } from '@signality/core';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-sprint-selection',
   imports: [
@@ -34,6 +36,8 @@ import { params } from '@signality/core';
   styleUrl: './sprint-selection.css',
 })
 export class SprintSelection implements FormValueControl<string | null> {
+  protected readonly controlId = nextControlId('sprint');
+
   readonly sprintId = input<string | null>(null);
   readonly teamId = input<string | null>(null);
   readonly plain = input(false);
@@ -62,7 +66,7 @@ export class SprintSelection implements FormValueControl<string | null> {
   protected readonly noSprintIcon = lucideCircleDashed;
   protected readonly sprintIcon = lucideOrbit;
   readonly selectedSprint = signal<Sprint | null>(null);
-  readonly value = model<string | null>(null); // for signal form
+  readonly value = model<string | null>(null);
   readonly sprintIdChanged = output<string | null>();
 
   private readonly setDefaultSprint = effect(() => {

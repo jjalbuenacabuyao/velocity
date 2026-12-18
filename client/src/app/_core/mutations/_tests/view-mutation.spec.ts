@@ -49,8 +49,6 @@ describe('ViewMutation', () => {
   });
 
   describe('routing between team and personal views', () => {
-    // A null teamId means "personal view", which is a different endpoint AND a
-    // different cache key — getting this wrong writes into the wrong list.
     it('creates a team view through the team endpoint', async () => {
       repo.createView.mockResolvedValue(makeView({ id: 'v3' }));
 

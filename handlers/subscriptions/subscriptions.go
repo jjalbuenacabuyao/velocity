@@ -1,4 +1,3 @@
-// Package subscriptions is whether the user follows an issue.
 package subscriptions
 
 import (

@@ -49,7 +49,9 @@ import { findRouteParam } from '@_shared/utils';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
 import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
 import { Session } from '@core/auth';
+import { IssueOrigin } from '@core/navigation/issue-origin';
 import { filter, map, startWith } from 'rxjs';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 const MAX_RECENT_WORKSPACES = 3;
 
@@ -57,6 +59,7 @@ const MAX_RECENT_WORKSPACES = 3;
   selector: 'vel-sidebar',
   imports: [
     HlmSidebarImports,
+    HlmSkeletonImports,
     NgIcon,
     HlmComboboxImports,
     HlmDropdownMenuImports,
@@ -134,7 +137,6 @@ export class Sidebar {
     [],
   );
 
-  // Record the active workspace as most-recent whenever it changes (MRU, capped).
   private readonly recordRecentWorkspace = effect(() => {
     const id = this.workspaceId();
     if (!id) return;
@@ -149,9 +151,6 @@ export class Sidebar {
     );
   });
 
-  // Recent workspaces in MRU order, resolved against the live list (drops any
-  // stored id that no longer exists / isn't accessible). Excludes the currently
-  // selected workspace since it's already shown in the trigger.
   readonly recentWorkspaces = computed(() => {
     const currentId = this.workspace().id;
     const byId = new Map((this.workspaces() ?? []).map((w) => [w.id, w]));
@@ -161,9 +160,6 @@ export class Sidebar {
       .filter((w): w is Workspace => !!w);
   });
 
-  // Everything not already shown elsewhere in the switcher: neither the
-  // currently selected workspace (it's in the trigger) nor anything listed under
-  // "Recent", so no workspace ever appears in two groups at once.
   readonly otherWorkspaces = computed(() => {
     const currentId = this.workspace().id;
     const recentIds = new Set(this.recentWorkspaces().map((w) => w.id));
@@ -172,8 +168,6 @@ export class Sidebar {
     );
   });
 
-  // Labeled sections for the switcher; empty groups are dropped so their label
-  // never renders on its own.
   readonly switcherGroups = computed(() =>
     [
       { label: 'Recent', workspaces: this.recentWorkspaces() },
@@ -194,6 +188,13 @@ export class Sidebar {
     ),
     { initialValue: this.router.url },
   );
+
+  protected readonly openedFromMyIssues =
+    inject(IssueOrigin).openedFromMyIssues;
+
+  protected isTeamLinkActive(path: string, matched: boolean): boolean {
+    return matched && !(path === 'issues' && this.openedFromMyIssues());
+  }
 
   private readonly activeTeamId = computed(() => {
     this.navigationEnd();
@@ -230,6 +231,13 @@ export class Sidebar {
   }));
   private readonly members = this.membersQuery.data;
 
+  // "Settings" is only listed for admins, which is known once both the member
+  // list and the current user have loaded. Until then its row is held open by a
+  // placeholder, so the Teams below do not drop by a row when it appears.
+  readonly isWorkspaceRoleLoading = computed(
+    () => this.meQuery.isPending() || this.membersQuery.isPending(),
+  );
+
   readonly isAdmin = computed(
     () =>
       this.members()?.find((member) => member.id === this.me()?.id)?.role ===
@@ -241,10 +249,10 @@ export class Sidebar {
       label: 'My Issues',
       icon: lucideLayers2,
       routerLink: ['my-issues'],
+      holdsOpenedIssue: true,
     },
   ];
 
-  // Settings is admin-only; it's hidden for members (and the route is guarded).
   readonly workspaceLinks = computed(() => [
     {
       label: 'Projects',

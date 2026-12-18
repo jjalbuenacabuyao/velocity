@@ -12,8 +12,6 @@ describe('coerceSprintViewMode', () => {
   });
 
   it('falls back to list for issue-only modes and junk', () => {
-    // Sprints have no kanban or gantt view, so those must not leak through
-    // from a saved issue view.
     expect(coerceSprintViewMode('kanban')).toBe('list');
     expect(coerceSprintViewMode('gantt')).toBe('list');
     expect(coerceSprintViewMode(undefined)).toBe('list');

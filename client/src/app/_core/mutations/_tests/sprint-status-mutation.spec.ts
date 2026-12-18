@@ -50,8 +50,6 @@ describe('SprintStatusMutation', () => {
 
   describe('create', () => {
     it('invalidates on success rather than patching the cache', async () => {
-      // Unlike tags, sprint statuses re-fetch after a create — order is
-      // assigned server-side, so a local append could land in the wrong place.
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.createSprintStatus.mockResolvedValue(
         makeSprintStatus({ id: 'ss3' }),

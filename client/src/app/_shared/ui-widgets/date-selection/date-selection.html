@@ -1,12 +1,12 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="date"
     class="sr-only"
+    [for]="controlId"
     >{{ label() }}</label
   >
   <hlm-date-picker
-    buttonId="date"
+    [buttonId]="controlId"
     [align]="align()"
     [class]="{
       'text-xs h-7 px-2.5': !iconOnly(),
@@ -17,6 +17,7 @@
       'w-auto': !block(),
       'border-border': selectedDate() && !plain(),
       'border-transparent shadow-none': plain(),
+      'text-destructive': overdue() && !!selectedDate(),
     }"
     [autoCloseOnSelect]="true"
     [showIcon]="false"

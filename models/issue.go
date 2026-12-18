@@ -39,8 +39,6 @@ type Issue struct {
 	Blocking  []Issue `json:"-" model:"belongs_to_many,table=issue_blocker,parent_column=blocked_by_issue_id,related_column=issue_id"`
 }
 
-// IssueDetails is how the API describes an issue: with the IDs of what's
-// linked to it.
 type IssueDetails struct {
 	Issue
 	TagIDs            []uuid.UUID `json:"tagIds"`
@@ -49,14 +47,11 @@ type IssueDetails struct {
 	BlockingIssueIDs  []uuid.UUID `json:"blockingIssueIds"`
 }
 
-// issueLink is one ID linked to an issue.
 type issueLink struct {
 	IssueID uuid.UUID
 	ID      uuid.UUID
 }
 
-// DescribeIssues adds to the issues the IDs of their tags, sub-issues and
-// dependencies.
 func DescribeIssues(ctx context.Context, issues []Issue) ([]IssueDetails, error) {
 	details := make([]IssueDetails, len(issues))
 	ids := make([]uuid.UUID, len(issues))
@@ -116,7 +111,6 @@ func DescribeIssues(ctx context.Context, issues []Issue) ([]IssueDetails, error)
 	return details, nil
 }
 
-// Describe adds to the issue the IDs of what's linked to it.
 func (i Issue) Describe(ctx context.Context) (IssueDetails, error) {
 	details, err := DescribeIssues(ctx, []Issue{i})
 	if err != nil {

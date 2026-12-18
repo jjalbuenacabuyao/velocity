@@ -1,4 +1,3 @@
-// Package policies decides what a signed-in user may do.
 package policies
 
 import (
@@ -19,8 +18,6 @@ func ViewWorkspace(workspace *models.Workspace) auth.Ability[models.User] {
 	}
 }
 
-// ManageWorkspace covers changing or deleting a workspace, its members and its
-// settings, which only admins may do.
 func ManageWorkspace(workspace *models.Workspace) auth.Ability[models.User] {
 	return func(ctx context.Context, user *models.User) error {
 		role, err := membership(ctx, workspace, user)

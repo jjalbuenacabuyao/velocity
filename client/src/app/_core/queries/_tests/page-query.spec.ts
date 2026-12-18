@@ -107,7 +107,6 @@ describe('PageQuery', () => {
   });
 
   describe('placeholder data', () => {
-    /** Runs the query's `placeholderData` the way TanStack would. */
     const seed = (workspaceId: string, pageId: string) => {
       const placeholder = query.getPageById(workspaceId, pageId)
         .placeholderData as () => Page | undefined;
@@ -157,8 +156,6 @@ describe('PageQuery', () => {
     });
 
     it('ignores detail entries, which the prefix also matches', () => {
-      // A cached detail is a single page, not a list — treating it as an array
-      // would throw here.
       client.setQueryData(
         query.keys.page('w1', 'other'),
         makePage({ id: 'p1' }),

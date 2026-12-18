@@ -9,7 +9,6 @@ import (
 	"go.laravel.com/db"
 )
 
-// Progress is how far a project's or a sprint's issues have got.
 type Progress struct {
 	IssueCount     int `json:"issueCount"`
 	DoneIssueCount int `json:"doneIssueCount"`

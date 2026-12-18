@@ -33,8 +33,6 @@
         />
       }
     } @else {
-      <!-- Server-driven sub-groups: per expanded sprint a summary (sub-group
-           counts) + one paginated feed per expanded sub-group. -->
       @for (group of sprintGroupOptions(); track group.id) {
         @if (!isCollapsed(primaryCollapseKey(group))) {
           <ng-container

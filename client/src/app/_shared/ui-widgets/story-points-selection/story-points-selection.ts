@@ -16,6 +16,8 @@ import { lucideHash } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-story-points-selection',
   imports: [
@@ -30,6 +32,8 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
   viewProviders: [provideIcons({ lucideHash })],
 })
 export class StoryPointsSelection implements FormValueControl<number | null> {
+  protected readonly controlId = nextControlId('story-points');
+
   readonly storyPoints = input<number | null>(null);
   readonly iconOnly = input(false);
   readonly plain = input(false);
@@ -40,7 +44,7 @@ export class StoryPointsSelection implements FormValueControl<number | null> {
   protected readonly hashIcon = lucideHash;
 
   readonly selected = signal<number | null>(null);
-  readonly value = model<number | null>(null); // for signal form
+  readonly value = model<number | null>(null);
   readonly storyPointsChanged = output<number | null>();
 
   private readonly syncSelected = effect(() => {

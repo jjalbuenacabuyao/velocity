@@ -32,8 +32,6 @@ import { whitespace } from '@_shared/validators';
 
 const EMPTY_INVITATION = { email: '' };
 
-// A button that opens a dialog to invite an email address, to the workspace or,
-// when given a team, to that team. The invited role is chosen from `roles`.
 @Component({
   selector: 'vel-invite-dialog',
   imports: [

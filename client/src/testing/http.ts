@@ -2,11 +2,6 @@ import { ProviderToken } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 
-/**
- * Resolves a repo plus the HTTP testing backend. The backend itself comes from
- * the global `test-providers.ts`, so a repo spec needs no TestBed configuration
- * of its own.
- */
 export function injectRepo<T>(token: ProviderToken<T>): {
   repo: T;
   http: HttpTestingController;
@@ -20,7 +15,6 @@ export function injectRepo<T>(token: ProviderToken<T>): {
 export type ExpectedRequest = {
   method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   url: string;
-  /** Omit to skip the body assertion; pass `null` to assert an absent body. */
   body?: unknown;
 };
 

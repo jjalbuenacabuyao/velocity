@@ -11,10 +11,6 @@ import { lucideCheck, lucideCopy } from '@ng-icons/lucide';
 const ATTACHED_FLAG = 'copyAttached';
 const COPY_RESET_MS = 1500;
 
-/**
- * Attaches a copy button to every code block inside a read-only render of
- * editor content (i.e. a host bound with `[innerHTML]`).
- */
 @Directive({
   selector: '[velCodeBlockActions]',
 })

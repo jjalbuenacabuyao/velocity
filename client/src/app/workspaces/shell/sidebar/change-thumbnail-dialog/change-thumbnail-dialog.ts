@@ -169,7 +169,6 @@ export class ChangeThumbnailDialog {
             THUMBNAIL_SIZE,
           );
 
-          // Data URL drives the live preview; the blob is what gets uploaded.
           const dataUrl = canvas.toDataURL('image/jpeg', THUMBNAIL_QUALITY);
           canvas.toBlob(
             (blob) =>

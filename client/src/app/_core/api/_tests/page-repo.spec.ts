@@ -37,8 +37,6 @@ describe('PageRepo', () => {
   });
 
   it('reads one page from the workspace path whatever its scope', async () => {
-    // Detail, update and delete hang off the workspace group for team pages
-    // too — the row already knows its team.
     const page = makePage({ teamId: 't1' });
 
     await expect(

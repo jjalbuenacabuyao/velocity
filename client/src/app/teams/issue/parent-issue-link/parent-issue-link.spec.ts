@@ -16,8 +16,6 @@ describe('ParentIssueLink', () => {
   const parent = makeIssue({
     id: 'parent-1',
     issueKey: 'VEL-7',
-    // Deliberately a different team from the child, so the spec can tell whose
-    // route the link is built from.
     teamId: 'team-parent',
     workspaceId: 'workspace-1',
   });
@@ -32,11 +30,6 @@ describe('ParentIssueLink', () => {
       ...over,
     });
 
-  /**
-   * Renders the component for `issue`. Seeding the parent into the cache stands
-   * in for a resolved query; passing `null` leaves the query pending, which is
-   * how the loading state is exercised.
-   */
   async function render(issue: Issue, cachedParent: Issue | null = parent) {
     client = makeTestQueryClient();
     TestBed.configureTestingModule({
@@ -57,8 +50,6 @@ describe('ParentIssueLink', () => {
     await fixture.whenStable();
   }
 
-  /** Host text with runs of whitespace collapsed — the label is laid out as
-   *  flex items, so the raw textContent is full of newlines and indentation. */
   function label(): string {
     return (fixture.nativeElement as HTMLElement).textContent!
       .replace(/\s+/g, ' ')
@@ -86,7 +77,6 @@ describe('ParentIssueLink', () => {
   });
 
   it("builds the route from the parent's team, not the child's", async () => {
-    // The two live in different teams; using the child's would 404.
     await render(child({ teamId: 'team-child' }));
 
     const href = query<HTMLAnchorElement>(fixture, 'a')?.getAttribute('href');
@@ -109,8 +99,6 @@ describe('ParentIssueLink', () => {
   });
 
   it('does not fetch anything for a top-level issue', async () => {
-    // The query is disabled rather than fired-and-ignored, so every top-level
-    // issue page is spared a pointless request.
     await render(child({ parentIssueId: null }), null);
 
     http.verify();

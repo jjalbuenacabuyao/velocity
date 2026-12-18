@@ -42,7 +42,6 @@ export class NewStatusPopover {
 
   readonly statusTypeName = input.required<string>();
   readonly statusType = input.required<StatusType>();
-  // Order of the last status in this type group, so a new one appends after it.
   readonly lastOrder = input<string | null>(null);
 
   readonly EMPTY_MODEL = {

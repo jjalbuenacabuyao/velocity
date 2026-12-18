@@ -127,8 +127,6 @@ describe('StatusMutation', () => {
     });
 
     it('invalidates the very key the query service builds', async () => {
-      // A rename on either side of this pair would silently stop the settings
-      // list from refreshing after an edit.
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.updateStatus.mockResolvedValue(undefined);
 

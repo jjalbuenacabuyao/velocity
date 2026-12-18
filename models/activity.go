@@ -28,7 +28,6 @@ const (
 	ActivityDependency
 )
 
-// Activity is one line of an issue's history.
 type Activity struct {
 	ID            uuid.UUID     `json:"id"`
 	IssueID       uuid.UUID     `json:"issueId"`
@@ -39,13 +38,11 @@ type Activity struct {
 	UpdatedAt     time.Time     `json:"updatedAt"`
 }
 
-// Change is something that happened to an issue.
 type Change struct {
 	Field   ActivityField
 	Message string
 }
 
-// Record adds the changes the user made to the issue's history.
 func (i *Issue) Record(ctx context.Context, userID uuid.UUID, changes ...Change) error {
 	for _, change := range changes {
 		err := model.Create(ctx, &Activity{

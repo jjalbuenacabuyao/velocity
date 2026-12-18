@@ -1,0 +1,10 @@
+@for (column of columns(); track column.id) {
+  <div
+    class="box-border shrink-0 p-2"
+    [style.width.px]="column.width"
+  >
+    <div [class]="fill(column.id)">
+      <hlm-skeleton class="h-4 w-full bg-foreground/10" />
+    </div>
+  </div>
+}

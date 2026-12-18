@@ -1,5 +1,15 @@
+<ng-container
+  velIssueGroupSummary
+  groupBy="none"
+  [workspaceId]="workspaceId() ?? ''"
+  [feedScope]="feedScope()"
+  [filters]="filters()"
+  [search]="search()"
+/>
 <div class="flex h-full min-h-0 flex-col">
-  <div class="flex shrink-0 items-center justify-start border-y px-4 py-2">
+  <div
+    class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-y px-4 py-2"
+  >
     <hlm-toggle-group
       type="single"
       variant="outline"
@@ -32,8 +42,20 @@
       </button>
     </hlm-toggle-group>
 
+    @if (!isPending() && !hasLoadError() && layout().todayX !== null) {
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        (click)="scrollToToday()"
+      >
+        Today
+      </button>
+    }
+
     @if (hasReachedAutoDrainCap()) {
-      <div class="ml-3 flex items-center gap-2 text-xs text-muted-foreground">
+      <div class="flex items-center gap-2 text-xs text-muted-foreground">
         <span>Showing first 1,000 matching issues.</span>
         <button
           hlmBtn
@@ -47,23 +69,113 @@
         </button>
       </div>
     }
+
+    @if (unscheduledCount() > 0) {
+      <p
+        class="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground"
+        title="Add a start or due date to show these on the timeline."
+      >
+        <ng-icon
+          size="0.875rem"
+          [svg]="unscheduledIcon"
+        />
+        {{ unscheduledCount() }}
+        {{ unscheduledCount() === 1 ? 'issue has' : 'issues have' }} no dates
+      </p>
+    }
   </div>
 
-  @if (isPending()) {
-    <div class="flex gap-4 p-4">
-      <hlm-skeleton class="h-48 w-60 shrink-0" />
-      <hlm-skeleton class="h-48 min-w-0 flex-1" />
+  @if (hasLoadError()) {
+    <vel-issue-list-error (retry)="retry()" />
+  } @else if (isPending()) {
+    <div
+      class="flex min-h-0 flex-1 overflow-hidden"
+      aria-hidden="true"
+    >
+      <div
+        class="shrink-0 border-r"
+        [style.width.px]="issueColumnWidth()"
+      >
+        <div
+          class="flex h-11 items-center border-b px-3 text-xs font-medium text-muted-foreground"
+        >
+          Issue
+        </div>
+        @for (row of skeletonRows; track row) {
+          <div
+            class="flex items-center gap-2 border-b pr-3 pl-3"
+            [style.height.px]="rowHeight"
+          >
+            <hlm-skeleton
+              class="size-2 shrink-0 rounded-full bg-foreground/10"
+            />
+            <hlm-skeleton class="h-3.5 w-12 shrink-0 bg-foreground/10" />
+            <div
+              class="min-w-0"
+              [style.width.%]="30 + ((row * 17) % 45)"
+            >
+              <hlm-skeleton class="h-4 w-full bg-foreground/10" />
+            </div>
+          </div>
+        }
+      </div>
+      <div class="relative min-w-0 flex-1">
+        <div class="relative h-11 border-b">
+          @for (tick of skeletonTicks; track tick) {
+            <div
+              class="absolute inset-y-0 border-l px-1.5 pt-3.5"
+              [style.left.%]="tick * 12.5"
+            >
+              <hlm-skeleton class="h-3 w-10 bg-foreground/10" />
+            </div>
+          }
+        </div>
+        <div class="relative">
+          @for (tick of skeletonTicks; track tick) {
+            <div
+              class="absolute inset-y-0 border-l"
+              [style.left.%]="tick * 12.5"
+            ></div>
+          }
+          @for (bar of skeletonBars; track $index) {
+            <div
+              class="relative border-b"
+              [style.height.px]="rowHeight"
+            >
+              <div
+                class="absolute top-1.5"
+                [style.left.%]="bar.left"
+                [style.width.%]="bar.width"
+              >
+                <hlm-skeleton class="h-6 w-full bg-foreground/10" />
+              </div>
+            </div>
+          }
+        </div>
+      </div>
     </div>
   } @else if (layout().rows.length === 0) {
-    <vel-empty-state
-      title="No scheduled issues"
-      description="Add a start date or due date to show an issue on the timeline."
-      [icon]="ganttIcon"
-    />
+    @if (mayHaveUnscheduledIssues()) {
+      <vel-empty-state
+        title="No scheduled issues"
+        description="Add a start date or due date to show an issue on the timeline."
+        [icon]="ganttIcon"
+      />
+    } @else {
+      <vel-issue-list-empty
+        [scope]="feedScope()"
+        [search]="search()"
+        [filterCount]="filterCount()"
+        (create)="create.emit()"
+        (clearFilters)="resetFilters.emit()"
+      />
+    }
   } @else {
     <div
       #ganttScroll
-      class="gantt-scroll min-h-0 flex-1 overflow-auto"
+      class="gantt-scroll min-h-0 flex-1 overflow-auto motion-safe:transition-opacity data-[refreshing]:opacity-60"
+      [attr.data-refreshing]="isRefreshing() || null"
+      [attr.aria-busy]="isRefreshing() || null"
       (scroll)="onGanttScroll($event)"
     >
       <div class="flex min-h-full min-w-full w-max">

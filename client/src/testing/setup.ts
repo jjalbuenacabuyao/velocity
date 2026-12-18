@@ -1,16 +1,6 @@
 import { resetFixtureIds } from './fixtures';
 import { thawClock } from './time';
 
-/**
- * Global test setup, wired via the `setupFiles` option on the `test` target.
- * Runs after the builder has initialised the Angular TestBed.
- */
-
-// --- jsdom gaps -------------------------------------------------------------
-// jsdom implements none of these, and BreakpointService, hlm-sidebar, gantt,
-// load-more-observer and virtual-scroll-load-more all reach for them at
-// construction time.
-
 if (!window.matchMedia) {
   window.matchMedia = ((queryString: string) => {
     const listeners = new Set<(event: MediaQueryListEvent) => void>();
@@ -22,7 +12,6 @@ if (!window.matchMedia) {
       addEventListener: (_type: string, handler: any) => listeners.add(handler),
       removeEventListener: (_type: string, handler: any) =>
         listeners.delete(handler),
-      // Deprecated API, still used by some CDK code paths.
       addListener: (handler: any) => listeners.add(handler),
       removeListener: (handler: any) => listeners.delete(handler),
       dispatchEvent: () => false,
@@ -46,13 +35,9 @@ globalThis.IntersectionObserver ??=
 Element.prototype.scrollTo ??= function scrollTo() {};
 Element.prototype.scrollIntoView ??= function scrollIntoView() {};
 
-// jsdom implements no editing commands; the rich-text editor widget calls these
-// on every formatting action.
 document.execCommand ??= (() => false) as typeof document.execCommand;
 document.queryCommandState ??= (() =>
   false) as typeof document.queryCommandState;
-
-// --- per-test hygiene -------------------------------------------------------
 
 beforeEach(() => {
   // `storage()` signals from @signality/core are localStorage-backed, and one

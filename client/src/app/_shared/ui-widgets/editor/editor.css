@@ -78,7 +78,6 @@
   min-height: 1lh;
 }
 
-/* Typing near the bottom edge keeps this much room under the caret. */
 .editor * {
   scroll-margin-bottom: min(8rem, 20vh);
 }
@@ -140,9 +139,6 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-
-/* Code
-   ------------------------------------------------------------------------- */
 
 .editor pre.code-block {
   position: relative;
@@ -235,9 +231,6 @@ pre.code-block:hover .code-block-copy,
   height: 0.75rem;
 }
 
-/* Checklists
-   ------------------------------------------------------------------------- */
-
 .editor ul.task-list {
   list-style: none;
   padding-left: 0;
@@ -284,8 +277,6 @@ pre.code-block:hover .code-block-copy,
   text-decoration: line-through;
 }
 
-/* Tables ---------------------------------------------------------------- */
-
 .editor table.editor-table {
   display: table;
   width: 100%;
@@ -320,7 +311,6 @@ pre.code-block:hover .code-block-copy,
   border-bottom-width: 0;
 }
 
-/* Rounded top corners on the filled header row. */
 .editor table.editor-table thead tr:first-child th:first-child {
   border-top-left-radius: var(--radius-md);
 }
@@ -403,9 +393,6 @@ pre.code-block:hover .code-block-copy,
   position: absolute;
   z-index: 50;
 }
-
-/* Floating chrome — positioning only; appearance lives in editor.html
-   ------------------------------------------------------------------------- */
 
 .floating-menu {
   position: fixed;

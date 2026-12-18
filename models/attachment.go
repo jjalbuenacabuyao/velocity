@@ -37,12 +37,10 @@ type Attachment struct {
 	UpdatedAt  time.Time  `json:"updatedAt"`
 }
 
-// UploadRef names a finished upload, or a file a comment already has.
 type UploadRef struct {
 	ID uuid.UUID `json:"id"`
 }
 
-// UploadIDs are the IDs that refs name, in order.
 func UploadIDs(refs []UploadRef) []uuid.UUID {
 	ids := make([]uuid.UUID, len(refs))
 	for i, ref := range refs {
@@ -52,13 +50,11 @@ func UploadIDs(refs []UploadRef) []uuid.UUID {
 	return ids
 }
 
-// AttachmentView is how the API describes an attachment.
 type AttachmentView struct {
 	Attachment
 	URL string `json:"url"`
 }
 
-// DescribeAttachments adds to each attachment the address of its file.
 func DescribeAttachments(workspaceID uuid.UUID, attachments []Attachment) []AttachmentView {
 	views := make([]AttachmentView, len(attachments))
 	for i, attachment := range attachments {
@@ -72,17 +68,14 @@ func DescribeAttachments(workspaceID uuid.UUID, attachments []Attachment) []Atta
 	return views
 }
 
-// Directory holds everything the attachment has on the default disk.
 func (a *Attachment) Directory() string {
 	return "attachments/" + a.ID.String()
 }
 
-// File is the finished file.
 func (a *Attachment) File() string {
 	return a.Directory() + "/file"
 }
 
-// Chunk is the part of an unfinished upload that starts at offset.
 func (a *Attachment) Chunk(offset int64) string {
 	return fmt.Sprintf("%s/chunk-%d", a.Directory(), offset)
 }

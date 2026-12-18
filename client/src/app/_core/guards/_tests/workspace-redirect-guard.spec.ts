@@ -57,8 +57,6 @@ describe('workspaceRedirectGuard', () => {
   });
 
   it('is the mirror image of onboardingGuard', () => {
-    // One sends the workspace-less user to onboarding, the other sends the
-    // workspace-having user away from it.
     expect(workspaceRedirectGuard).not.toBe(undefined);
   });
 });

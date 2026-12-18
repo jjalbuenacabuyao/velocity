@@ -4,8 +4,6 @@
 @import 'tailwindcss/preflight.css' layer(base);
 @import 'tailwindcss/utilities.css';
 
-/* You can add global styles to this file, and also import other style files */
-
 @custom-variant dark (&:where(.dark, .dark *));
 
 @import '@spartan-ng/brain/hlm-tailwind-preset.css';
@@ -181,18 +179,12 @@ vel-issue-properties hlm-date-picker button {
   will-change: transform;
 }
 
-/* Thin, theme-matched scrollbars across the whole app (promoted from the
-   board's local `.styled-scrollbar` so every view — lists, tables, boards,
-   sprints, dialogs, sidebars — reads consistently). Colors come from the OKLCH
-   theme tokens, so they adapt to light/dark with no separate rules. */
 * {
-  /* Firefox */
   scrollbar-width: thin;
   scrollbar-color: color-mix(in oklab, var(--muted-foreground) 35%, transparent)
     transparent;
 }
 
-/* WebKit / Blink */
 *::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -222,10 +214,6 @@ vel-issue-properties hlm-date-picker button {
   background: transparent;
 }
 
-/* Global reduced-motion safety net. Neutralizes every animation/transition
-   app-wide — including the spartan overlay (dialog/popover/dropdown/sheet/
-   tooltip) animations that aren't individually gated — so a user who asks
-   their OS for no motion truly gets none. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

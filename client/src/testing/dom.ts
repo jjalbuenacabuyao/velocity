@@ -1,6 +1,5 @@
 import { ComponentFixture } from '@angular/core/testing';
 
-/** Trimmed text content of the first element matching `selector`, or null. */
 export function textOf(
   fixture: ComponentFixture<unknown>,
   selector: string,
@@ -12,7 +11,6 @@ export function textOf(
   return element?.textContent?.trim() ?? null;
 }
 
-/** Trimmed text content of every element matching `selector`. */
 export function textsOf(
   fixture: ComponentFixture<unknown>,
   selector: string,
@@ -38,7 +36,6 @@ export function queryAll<T extends Element = HTMLElement>(
   );
 }
 
-/** Clicks the first element matching `selector` and awaits stability. */
 export async function click(
   fixture: ComponentFixture<unknown>,
   selector: string,
@@ -50,7 +47,6 @@ export async function click(
   await fixture.whenStable();
 }
 
-/** Sets an input's value and fires the events Angular forms listen for. */
 export async function typeInto(
   fixture: ComponentFixture<unknown>,
   selector: string,

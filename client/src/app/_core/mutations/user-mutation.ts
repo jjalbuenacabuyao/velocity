@@ -17,7 +17,6 @@ export class UserMutation {
     });
   }
 
-  /** Sets the profile picture, or removes it when there is none. */
   updateThumbnail() {
     return mutationOptions({
       mutationKey: ['user', 'updateThumbnail'],

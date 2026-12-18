@@ -19,7 +19,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([auth])),
     provideTanStackQuery(new QueryClient()),
-    // Tapping a nav link on mobile should close the slide-in drawer.
     provideHlmSidebarConfig({ closeMobileSidebarOnMenuButtonClick: true }),
   ],
 };

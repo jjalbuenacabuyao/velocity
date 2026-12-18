@@ -50,7 +50,6 @@ export class InvitationPage {
   }));
   readonly preview = this.previewQuery.data;
 
-  // Only someone who is signed in has a current user to compare with.
   private readonly meQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMe(),
     enabled: this.preview()?.signedIn === true,
@@ -85,7 +84,6 @@ export class InvitationPage {
     return preview.hasAccount ? 'signIn' : 'create';
   });
 
-  /** Why the link doesn't work, for an invitation that was found. */
   readonly invalidReason = computed(() => {
     switch (this.preview()?.status) {
       case 'expired':
@@ -97,7 +95,6 @@ export class InvitationPage {
     }
   });
 
-  /** What the card says about the address, for the view the visitor is in. */
   readonly body = computed(() => {
     const email = this.preview()?.email ?? '';
 
@@ -129,7 +126,6 @@ export class InvitationPage {
     });
   }
 
-  /** Leaves the wrong account, then returns to this invitation's own sign-in. */
   async switchAccount() {
     await this.session.logout();
 

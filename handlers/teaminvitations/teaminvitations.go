@@ -28,7 +28,6 @@ func (f *StoreInvitation) Rules() validation.Rules {
 	)
 }
 
-// Index lists the team's pending invitations.
 func Index(r *web.Request) *web.Response {
 	_, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {
@@ -49,8 +48,6 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(invitations)
 }
 
-// Store invites an email address to the team, and to the workspace as a member
-// if it isn't in it. An address that is already invited gets a new link.
 func Store(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {
@@ -85,7 +82,6 @@ func Store(r *web.Request) *web.Response {
 	return web.Created(invitation)
 }
 
-// Resend gives an invitation a new link and sends it again.
 func Resend(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {
@@ -116,7 +112,6 @@ func Resend(r *web.Request) *web.Response {
 	return web.JSON(invitation)
 }
 
-// Destroy cancels an invitation.
 func Destroy(r *web.Request) *web.Response {
 	_, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {
@@ -135,8 +130,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// refuseMembers turns away an address that already belongs to someone in the
-// team, or in the workspace, whom the team's own member list is for.
 func refuseMembers(ctx context.Context, workspace *models.Workspace, team *models.Team, email string) error {
 	user, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
 	if db.IsNotFound(err) {
@@ -165,7 +158,6 @@ func refuseMembers(ctx context.Context, workspace *models.Workspace, team *model
 	return nil
 }
 
-// find looks an invitation up among the team's own.
 func find(ctx context.Context, team *models.Team, id string) (models.Invitation, error) {
 	notFound := web.Errorf(http.StatusNotFound, "Invitation not found")
 

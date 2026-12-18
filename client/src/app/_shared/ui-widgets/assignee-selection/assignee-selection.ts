@@ -23,6 +23,8 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 import { UserAvatar } from '../user-avatar/user-avatar';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-assignee-selection',
   imports: [
@@ -38,6 +40,8 @@ import { UserAvatar } from '../user-avatar/user-avatar';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssigneeSelection implements FormValueControl<string | null> {
+  protected readonly controlId = nextControlId('assignee');
+
   readonly assigneeId = input<string | null>(null);
   readonly iconOnly = input(false);
   readonly plain = input(false);
@@ -57,7 +61,7 @@ export class AssigneeSelection implements FormValueControl<string | null> {
   readonly members = this.membersQuery.data;
 
   readonly selectedMember = signal<User | null>(null);
-  readonly value = model<string | null>(null); // for signal form
+  readonly value = model<string | null>(null);
   readonly memberIdChanged = output<string | null>();
 
   private readonly setDefaultAssignee = effect(() => {

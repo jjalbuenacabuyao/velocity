@@ -15,8 +15,6 @@ type teamRole struct {
 	Role   models.TeamRole `json:"role"`
 }
 
-// Index lists the caller's role in each team of a workspace they belong to, so
-// the client can tell which teams they lead.
 func Index(r *web.Request) *web.Response {
 	workspace, _, err := access.WorkspaceQuery(r)
 	if err != nil {

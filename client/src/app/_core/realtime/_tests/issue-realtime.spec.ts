@@ -5,7 +5,7 @@ import { IssueQuery } from '@core/queries/issue-query';
 import { Issue } from '@_shared/types';
 import { makeIssue } from '@testing/fixtures';
 import { flushAsync } from '@testing/query';
-import { installFakeWebSocket, lastSocket } from '@testing/websocket';
+import { installFakeEcho, lastChannel } from '@testing/echo';
 
 describe('IssueRealtime', () => {
   let realtime: IssueRealtime;
@@ -13,7 +13,7 @@ describe('IssueRealtime', () => {
   let query: IssueQuery;
 
   beforeEach(() => {
-    installFakeWebSocket();
+    installFakeEcho();
     realtime = TestBed.inject(IssueRealtime);
     client = TestBed.inject(QueryClient);
     query = TestBed.inject(IssueQuery);
@@ -31,13 +31,11 @@ describe('IssueRealtime', () => {
 
   describe('gating behind the refcount', () => {
     it('ignores events when no page is displaying issues', async () => {
-      // Writing to a cache nothing is reading would leave stale data behind for
-      // whichever page mounts next.
       client.setQueryData(query.keys.teamIssues('t1'), []);
       const release = await subscribe();
       release();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:updated',
         data: makeIssue({ id: 'i1', teamId: 't1' }),
       });
@@ -49,7 +47,7 @@ describe('IssueRealtime', () => {
       const release = await subscribe();
       release();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:updated',
         data: makeIssue({ teamId: 't1' }),
       });
@@ -76,7 +74,7 @@ describe('IssueRealtime', () => {
       await subscribe();
       releaseA();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:created',
         data: makeIssue({ id: 'i1', teamId: 't1' }),
       });
@@ -91,7 +89,7 @@ describe('IssueRealtime', () => {
       release();
 
       client.setQueryData(query.keys.teamIssues('t1'), []);
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:created',
         data: makeIssue({ id: 'i1', teamId: 't1' }),
       });
@@ -107,7 +105,7 @@ describe('IssueRealtime', () => {
       ]);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:updated',
         data: makeIssue({ id: 'i1', teamId: 't1', title: 'New' }),
       });
@@ -120,7 +118,7 @@ describe('IssueRealtime', () => {
       client.setQueryData(query.keys.teamIssues('t1'), []);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:created',
         data: makeIssue({ id: 'i1', teamId: 't1' }),
       });
@@ -129,11 +127,10 @@ describe('IssueRealtime', () => {
     });
 
     it('does not append a sub-issue to the flat team list', async () => {
-      // Sub-issues render nested under their parent, not as top-level rows.
       client.setQueryData(query.keys.teamIssues('t1'), []);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:created',
         data: makeIssue({ id: 'i2', teamId: 't1', parentIssueId: 'i1' }),
       });
@@ -149,12 +146,12 @@ describe('IssueRealtime', () => {
       );
       await subscribe();
 
-      lastSocket().emitMessage({ type: 'issue:updated', data: issue });
+      lastChannel().emitMessage({ type: 'issue:updated', data: issue });
       expect(client.getQueryData<Issue>(query.keys.issue('i1'))!.title).toBe(
         'New',
       );
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:updated',
         data: makeIssue({ id: 'i9', teamId: 't1' }),
       });
@@ -164,7 +161,7 @@ describe('IssueRealtime', () => {
     it('leaves an unpopulated team list alone', async () => {
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:created',
         data: makeIssue({ teamId: 't1' }),
       });
@@ -176,7 +173,7 @@ describe('IssueRealtime', () => {
       await subscribe();
       const invalidate = vi.spyOn(client, 'invalidateQueries');
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:updated',
         data: makeIssue({ id: 'i1', teamId: 't1', workspaceId: 'w1' }),
       });
@@ -206,7 +203,7 @@ describe('IssueRealtime', () => {
       ]);
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:deleted',
         data: makeIssue({ id: 'i1', teamId: 't1' }),
       });
@@ -217,7 +214,7 @@ describe('IssueRealtime', () => {
     it('leaves an unpopulated team list alone', async () => {
       await subscribe();
 
-      lastSocket().emitMessage({
+      lastChannel().emitMessage({
         type: 'issue:deleted',
         data: makeIssue({ teamId: 't1' }),
       });
@@ -253,7 +250,7 @@ describe('IssueRealtime', () => {
     client.setQueryData(query.keys.teamIssues('t1'), []);
     await subscribe();
 
-    lastSocket().emitMessage({ type: 'notification', data: { id: 'n1' } });
+    lastChannel().emitMessage({ type: 'notification', data: { id: 'n1' } });
 
     expect(teamIssues()).toEqual([]);
   });

@@ -1,3 +1,10 @@
+@if (iconOnly()) {
+  <label
+    class="sr-only"
+    [attr.for]="controlId"
+    >{{ tooltip() || 'Tags' }}</label
+  >
+}
 <hlm-combobox-multiple
   [align]="align()"
   [value]="selected()"
@@ -5,6 +12,7 @@
   (closed)="closed.emit()"
 >
   <hlm-combobox-trigger
+    [buttonId]="controlId"
     [variant]="variant()"
     [hideIcon]="true"
     [class]="triggerClass()"

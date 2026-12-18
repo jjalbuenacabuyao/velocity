@@ -10,9 +10,7 @@ import {
 
 // Delay before showing the bar, so fast navigations never flash it.
 const SHOW_DELAY_MS = 100;
-// How often the bar trickles toward (but never reaches) 90% while waiting.
 const TRICKLE_INTERVAL_MS = 200;
-// How long the bar stays at 100% before fading out, so completion is visible.
 const HIDE_DELAY_MS = 200;
 
 @Component({

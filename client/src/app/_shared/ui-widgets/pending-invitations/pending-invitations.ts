@@ -18,8 +18,6 @@ import { InvitationQuery } from '@core/queries';
 import { Invitation } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
 
-// The invitations that haven't been accepted yet, for the workspace or, when
-// given a team, for that team. Whoever may send them may resend and cancel.
 @Component({
   selector: 'vel-pending-invitations',
   imports: [HlmButtonImports, NgIcon],

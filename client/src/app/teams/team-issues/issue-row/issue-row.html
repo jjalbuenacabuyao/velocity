@@ -116,6 +116,7 @@
             [label]="'Due'"
             [iconType]="'calendarX'"
             [iconOnly]="true"
+            [overdue]="overdue()"
             [tooltipMessage]="'Set due date'"
             [date]="issue().dueDate"
             [minDate]="issue().startDate"

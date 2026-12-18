@@ -57,8 +57,6 @@ export class SprintPlanningIssueRow {
 
   readonly issue = input.required<Issue>();
   readonly fieldConfig = input.required<SprintPlanningFieldConfig[]>();
-  // The sprint issues should move into/out of when the move button is used;
-  // null means there's no active sprint to move into (button hidden).
   readonly activeSprintId = input<string | null>(null);
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();

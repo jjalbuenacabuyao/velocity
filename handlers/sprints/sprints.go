@@ -1,5 +1,3 @@
-// Package sprints is a team's sprints. The team's members can see them, except
-// other people's drafts; its leads and the workspace's admins manage them.
 package sprints
 
 import (
@@ -21,7 +19,6 @@ import (
 	"app/policies"
 )
 
-// The most story points a sprint can be planned for.
 const maxCapacity = 1_000_000
 
 type StoreSprint struct {
@@ -40,7 +37,6 @@ func (f *StoreSprint) Rules() validation.Rules {
 	)
 }
 
-// UpdateSprint changes only the fields the request sends.
 type UpdateSprint struct {
 	Title          validation.Sometimes[string]    `json:"title"`
 	Description    validation.Sometimes[*string]   `json:"description"`
@@ -71,7 +67,6 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(sprints)
 }
 
-// Progress lists them with how far their issues have got.
 func Progress(r *web.Request) *web.Response {
 	_, team, err := access.Team(r, policies.ViewTeam)
 	if err != nil {
@@ -210,7 +205,6 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(sprint)
 }
 
-// Destroy removes the sprint. Its issues go back to the backlog.
 func Destroy(r *web.Request) *web.Response {
 	workspace, team, sprint, err := managed(r)
 	if err != nil {
@@ -245,8 +239,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// managed returns the sprint in the route if the user manages its team and can
-// see it.
 func managed(r *web.Request) (models.Workspace, models.Team, models.Sprint, error) {
 	var none models.Sprint
 
@@ -261,13 +253,11 @@ func managed(r *web.Request) (models.Workspace, models.Team, models.Sprint, erro
 	return workspace, team, sprint, err
 }
 
-// visible lists the team's sprints that the user may see, oldest first.
 func visible(r *web.Request, team *models.Team) ([]models.Sprint, error) {
 	return models.VisibleSprints(model.Related[models.Sprint](team, "sprints"), r.User[models.User]().ID).
 		OrderBy("created_at").OrderBy("id").Get(r)
 }
 
-// apply writes the request's changes to the sprint.
 func apply(ctx context.Context, workspace *models.Workspace, team *models.Team, sprint *models.Sprint, form UpdateSprint) error {
 	values := db.Values{}
 	start, end, capacity := sprint.StartDate, sprint.EndDate, sprint.Capacity

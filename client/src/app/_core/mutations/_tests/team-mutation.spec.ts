@@ -50,8 +50,6 @@ describe('TeamMutation', () => {
 
   describe('create', () => {
     it('invalidates both team lists on success', async () => {
-      // A new team has to appear in the workspace admin list and in the
-      // sidebar's personal list, which are separate caches.
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.createTeam.mockResolvedValue(makeTeam({ id: 't3' }));
 
@@ -121,8 +119,6 @@ describe('TeamMutation', () => {
     });
 
     it('only invalidates the detail cache when the update failed', async () => {
-      // On success the server response is authoritative, so refetching the
-      // detail would be a wasted round trip.
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.updateTeam.mockResolvedValue(makeTeam({ id: 't1' }));
 

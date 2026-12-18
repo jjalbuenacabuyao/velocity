@@ -12,9 +12,6 @@ import (
 // policies.ViewIssue, policies.ViewTeam and Visibility.Scope say, so a change
 // to one of them is a change to all.
 
-// IssueViewers returns those of the users who may see an issue that the creator
-// filed in the team: the workspace's admins, the team's leads and members, and
-// the creator if they are a reporter in the team.
 func IssueViewers(ctx context.Context, workspaceID, teamID uuid.UUID, createdByID *uuid.UUID, among []uuid.UUID) ([]uuid.UUID, error) {
 	creator := uuid.UUID{}
 	if createdByID != nil {
@@ -26,14 +23,10 @@ func IssueViewers(ctx context.Context, workspaceID, teamID uuid.UUID, createdByI
 		TeamRoleLead, TeamRoleMember, TeamRoleReporter, creator)
 }
 
-// TeamViewers returns those of the users who may see the team: the workspace's
-// admins and everyone in the team.
 func TeamViewers(ctx context.Context, workspaceID, teamID uuid.UUID, among []uuid.UUID) ([]uuid.UUID, error) {
 	return viewers(ctx, workspaceID, teamID, among, "true")
 }
 
-// viewers returns the admins among the users, and those of them who are in the
-// team and have a role in it that the condition accepts.
 func viewers(ctx context.Context, workspaceID, teamID uuid.UUID, among []uuid.UUID, condition string, args ...any) ([]uuid.UUID, error) {
 	if len(among) == 0 {
 		return nil, nil

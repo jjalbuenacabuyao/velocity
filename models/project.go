@@ -9,7 +9,6 @@ import (
 	"go.laravel.com/model"
 )
 
-// Project is a body of work that belongs to one team.
 type Project struct {
 	ID              uuid.UUID  `json:"id"`
 	WorkspaceID     uuid.UUID  `json:"workspaceId"`
@@ -26,7 +25,6 @@ type Project struct {
 	Team *Team `json:"team,omitzero" model:"belongs_to"`
 }
 
-// ProjectProgress is a project with the progress of its issues.
 type ProjectProgress struct {
 	Project
 	Progress

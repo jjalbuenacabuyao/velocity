@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
   untracked,
   viewChild,
@@ -25,8 +26,10 @@ import {
   CdkVirtualScrollViewport,
 } from '@angular/cdk/scrolling';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideInbox, lucidePlus } from '@ng-icons/lucide';
-import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { lucidePlus } from '@ng-icons/lucide';
+import { GroupGlyph } from '@_shared/ui-widgets/group-glyph/group-glyph';
+import { IssueListEmpty } from '@_shared/ui-widgets/issue-list-empty/issue-list-empty';
+import { IssueListError } from '@_shared/ui-widgets/issue-list-error/issue-list-error';
 import { matArrowDropDownOutline } from '@ng-icons/material-icons/outline';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -52,8 +55,10 @@ import {
 } from '@_shared/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { IssueCard } from '../issue-card/issue-card';
+import { IssueCardSkeleton } from '../issue-card-skeleton/issue-card-skeleton';
 import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
+  IssueGroupingOptionValue,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
 import { params } from '@signality/core';
@@ -72,6 +77,7 @@ import {
   getBoardFeedKeysNearRange,
   resolveBoardIssueDrop,
 } from './board-virtualization';
+import { refetchFailed } from '../refetch-failed';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -96,8 +102,11 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
     HlmButtonImports,
     HlmSkeletonImports,
     IssueCard,
+    IssueCardSkeleton,
     NewIssueDialog,
-    EmptyState,
+    GroupGlyph,
+    IssueListEmpty,
+    IssueListError,
     CdkDropListGroup,
     CdkDropList,
     CdkDrag,
@@ -109,15 +118,15 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
   ],
   templateUrl: './board.html',
   styleUrl: './board.css',
-  viewProviders: [
-    provideIcons({ lucidePlus, lucideInbox, matArrowDropDownOutline }),
-  ],
+  viewProviders: [provideIcons({ lucidePlus, matArrowDropDownOutline })],
 })
 export class Board {
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');
   readonly filters = input<IssueFilter[]>([]);
+  readonly defaultAssigneeId = input<string | null>(null);
+  readonly resetFilters = output<void>();
 
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
@@ -191,7 +200,17 @@ export class Board {
     tags: this.tags() ?? [],
   }));
 
-  private readonly effectiveGrouping = computed(() => this.settings().grouping);
+  /**
+   * A board is its lanes, and "no grouping" has none, so it would show nothing
+   * at all. It lays out status lanes instead. The stored setting is left as it
+   * is: the list view shares it, and an ungrouped list is a fine thing to have.
+   */
+  protected readonly effectiveGrouping = computed<IssueGroupingOptionValue>(
+    () => {
+      const { grouping } = this.settings();
+      return grouping === 'none' ? 'status' : grouping;
+    },
+  );
 
   private readonly summaryParams = computed<IssueSummaryQueryParams>(() => ({
     filters: this.filters(),
@@ -323,6 +342,7 @@ export class Board {
 
   private readonly laneRows = computed(() => {
     const settings = this.settings();
+    const grouping = this.effectiveGrouping();
     const collapsed = this.collapsedSubGroups();
     const feeds = this.feedSnapshotsByKey();
     const subSummaries = this.laneSubSummaries();
@@ -341,7 +361,7 @@ export class Board {
           lane.id,
           buildBoardVirtualRows(
             lane,
-            settings.grouping,
+            grouping,
             settings.subGrouping,
             collapsed,
             undefined,
@@ -354,7 +374,7 @@ export class Board {
           lane.id,
           buildBoardVirtualRows(
             lane,
-            settings.grouping,
+            grouping,
             settings.subGrouping,
             collapsed,
             feeds.get(lane.id),
@@ -421,6 +441,49 @@ export class Board {
     () => this.settings().sortField === 'manual',
   );
 
+  /**
+   * Something the board needs failed to load. The error is drawn over the lanes
+   * because the feeds live inside them and must stay mounted to retry.
+   */
+  readonly hasLoadError = computed(
+    () =>
+      this.statusQuery.isError() ||
+      this.priorityLevelsQuery.isError() ||
+      this.membersQuery.isError() ||
+      this.summaryQuery.isError() ||
+      this.feeds().some((feed) => feed.hasError()) ||
+      this.summaries().some((summary) => summary.hasError()),
+  );
+
+  readonly isEmptyBoard = computed(
+    () =>
+      this.summaryQuery.data()?.total === 0 &&
+      !this.summaryQuery.isPlaceholderData() &&
+      !this.hasLoadError(),
+  );
+
+  readonly isRefreshing = computed(
+    () =>
+      this.summaryQuery.isPlaceholderData() ||
+      this.feeds().some((feed) => feed.isPlaceholderData()) ||
+      this.summaries().some((summary) => summary.isPlaceholderData()),
+  );
+
+  retry() {
+    refetchFailed([
+      this.statusQuery,
+      this.priorityLevelsQuery,
+      this.membersQuery,
+      this.summaryQuery,
+    ]);
+    for (const feed of this.feeds()) {
+      if (feed.hasError()) feed.retry();
+    }
+    for (const summary of this.summaries()) {
+      if (summary.hasError()) summary.retry();
+    }
+  }
+
   onDrop(
     event: CdkDragDrop<BoardVirtualRow[]>,
     rows: BoardVirtualRow[],
@@ -460,7 +523,7 @@ export class Board {
 
   subGroupKey(laneId: string, subGroupId: string) {
     return boardSubGroupKey(
-      this.settings().grouping,
+      this.effectiveGrouping(),
       laneId,
       this.settings().subGrouping,
       subGroupId,
@@ -489,7 +552,9 @@ export class Board {
         lane?.defaultPriorityLevelId ??
         null,
       defaultAssigneeId:
-        subGroup?.defaultAssigneeId ?? lane?.defaultAssigneeId ?? null,
+        subGroup?.defaultAssigneeId ??
+        lane?.defaultAssigneeId ??
+        this.defaultAssigneeId(),
       defaultProjectId:
         subGroup?.defaultProjectId ?? lane?.defaultProjectId ?? null,
       defaultSprintId:
@@ -507,7 +572,12 @@ export class Board {
       this.summaryQuery.isPending(),
   );
 
-  protected readonly skeletonLanes = [0, 1, 2, 3];
-  protected readonly skeletonCards = [0, 1, 2];
-  protected readonly inboxIcon = lucideInbox;
+  protected readonly skeletonLanes: (1 | 2)[][] = [
+    [2, 2, 1],
+    [2, 1],
+    [1, 2, 2],
+    [2],
+    [1, 2],
+  ];
+  protected readonly skeletonCardLines: (1 | 2)[] = [2, 1, 2];
 }

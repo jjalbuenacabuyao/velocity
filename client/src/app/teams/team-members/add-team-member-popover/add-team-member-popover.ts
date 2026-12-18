@@ -16,8 +16,6 @@ import { TeamMemberMutation } from '@core/mutations';
 import { WorkspaceMember } from '@_shared/types';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 
-// A + button that opens a multi-select popover to add several workspace members
-// to the team at once. Every selected user is added with the member role.
 @Component({
   selector: 'vel-add-team-member-popover',
   imports: [HlmComboboxImports, HlmButtonImports, NgIcon, UserAvatar],
@@ -74,8 +72,6 @@ export class AddTeamMemberPopover {
     this.selected.set(members ?? []);
   }
 
-  // Save each selected user as a member, then close the popover. Roles can be
-  // changed later from the team member list when needed.
   protected async add() {
     const toAdd = this.selected();
     if (toAdd.length === 0) return;

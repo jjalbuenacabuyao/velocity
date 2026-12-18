@@ -20,7 +20,6 @@ export class PageMutation {
     delete: (pageId: string) => ['page', 'delete', pageId],
   };
 
-  /** `teamId` picks the scope: null creates a workspace page. */
   create(workspaceId: string, teamId: string | null) {
     return mutationOptions({
       mutationKey: this.keys.create,
@@ -29,8 +28,6 @@ export class PageMutation {
           ? this.pageRepo.createWorkspacePage(workspaceId, req)
           : this.pageRepo.createTeamPage(workspaceId, teamId, req),
       onSuccess: (data, vars, onMutateResult, context) => {
-        // Seed the detail cache so navigating straight into the new page
-        // renders without a second round-trip.
         context.client.setQueryData(
           this.pageQuery.keys.page(workspaceId, data.id),
           data,

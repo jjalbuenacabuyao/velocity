@@ -83,9 +83,6 @@
       </thead>
     </table>
 
-    <!-- Headless data directives: one paginated feed per rendered bucket, plus
-         a sub-group summary per expanded sprint. They render nothing — every
-         row is drawn by the viewport below. -->
     @if (!hasSubGrouping()) {
       @for (group of sprintGroupOptions(); track group.id) {
         <ng-container

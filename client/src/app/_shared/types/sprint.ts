@@ -11,7 +11,6 @@ export type Sprint = Base & {
   capacity: number | null;
 };
 
-// The team-sprints progress endpoint returns each sprint with its task counts.
 export type SprintWithProgress = Sprint & {
   issueCount: number;
   doneIssueCount: number;

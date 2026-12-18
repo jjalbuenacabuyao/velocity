@@ -89,8 +89,6 @@ describe('normalizeIssueTableColumns', () => {
   });
 
   it('preserves the stored order and appends anything new', () => {
-    // A user who reordered columns before a new one shipped must keep their
-    // order, with the newcomer appended rather than resetting the layout.
     const stored = normalizeIssueTableColumns([
       { id: 'title', visible: true, width: 400 },
       { id: 'key', visible: false, width: 88 },
@@ -220,8 +218,6 @@ describe('normalizeIssueViewSettings', () => {
   });
 
   it('keeps grouping defaults only when the key is absent, not when invalid', () => {
-    // `grouping` defaults to 'status', but an explicitly bad value falls all
-    // the way through to 'none' — these are different outcomes on purpose.
     expect(normalizeIssueViewSettings({}).grouping).toBe('status');
     expect(normalizeIssueViewSettings({ grouping: 'bogus' }).grouping).toBe(
       'none',

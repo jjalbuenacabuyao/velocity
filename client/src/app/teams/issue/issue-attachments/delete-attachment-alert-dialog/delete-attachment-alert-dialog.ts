@@ -15,11 +15,6 @@ import {
 import { IssueAttachmentMutation } from '@core/mutations';
 import { AttachmentView } from '@_shared/types';
 
-/**
- * Confirms removing one issue attachment. It has no trigger of its own — the
- * list renders a remove control per file and hands the chosen one here, so a
- * single dialog serves the whole list.
- */
 @Component({
   selector: 'vel-delete-attachment-alert-dialog',
   imports: [HlmAlertDialogImports],

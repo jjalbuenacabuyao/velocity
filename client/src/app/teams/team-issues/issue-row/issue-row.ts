@@ -12,6 +12,7 @@ import { IssueMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 import { RouterLink } from '@angular/router';
+import { injectIssueOverdue } from '../inject-issue-overdue';
 import { params } from '@signality/core';
 import { BreakpointService } from '@_shared/utils';
 import {
@@ -50,6 +51,7 @@ export class IssueRow {
   protected readonly isMobile = this.breakpoint.isMobile;
 
   readonly issue = input.required<Issue>();
+  protected readonly overdue = injectIssueOverdue(() => this.issue());
   readonly listFields = input<IssueListFieldConfig[]>(
     DEFAULT_ISSUE_LIST_FIELDS,
   );

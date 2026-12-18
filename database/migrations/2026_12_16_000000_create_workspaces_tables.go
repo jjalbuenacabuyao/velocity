@@ -58,8 +58,6 @@ func createWorkspacesTables(ctx context.Context) error {
 	return createSettingsTable(ctx, "tags", func(*schema.Blueprint) {})
 }
 
-// createSettingsTable creates a table of named, coloured records that belong to
-// a workspace and are deleted with it.
 func createSettingsTable(ctx context.Context, name string, columns func(*schema.Blueprint)) error {
 	return schema.Create(ctx, name, func(table *schema.Blueprint) {
 		table.UUID("id").Primary()

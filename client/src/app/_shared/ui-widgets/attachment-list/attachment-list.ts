@@ -21,7 +21,6 @@ import { formatBytes } from '@_shared/utils';
 export class AttachmentList {
   readonly attachments = input.required<AttachmentView[]>();
 
-  /** Shows a remove control on each entry. The parent does the removing. */
   readonly removable = input(false);
 
   readonly removed = output<AttachmentView>();

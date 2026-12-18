@@ -19,11 +19,6 @@ import { TableOfContents } from '@_shared/ui-widgets/table-of-contents/table-of-
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
 
-/**
- * The document surface, shared by the workspace and team routes. The body
- * autosaves as it is typed and the title on Enter or on leaving it, so there is
- * no save button to forget.
- */
 @Component({
   selector: 'vel-page',
   imports: [
@@ -69,7 +64,6 @@ export class PageDetail {
   }));
   readonly page = this.pageQuery.data;
 
-  /** Typed but unconfirmed, shown in place of the server's copy. */
   protected readonly draft = computed(() =>
     this.autosave.changes(this.pageId()),
   );
@@ -80,7 +74,6 @@ export class PageDetail {
     this.autosave.status(this.pageId()),
   );
 
-  /** Leaving a page, for another one or altogether, saves it. */
   private readonly saveOnLeave = effect((onCleanup) => {
     const pageId = this.pageId();
     onCleanup(() => this.autosave.flush(pageId));
@@ -133,7 +126,6 @@ export class PageDetail {
     this.edit({ content });
   }
 
-  /** Leaving the body does not wait for the pause. */
   saveContent(content: string) {
     const page = this.page();
     if (!page) return;
@@ -142,12 +134,10 @@ export class PageDetail {
     this.autosave.flush(page.id);
   }
 
-  /** Escape only leaves the body; what was typed stays and is saved. */
   leaveContent() {
     this.editor()?.blurEditor();
   }
 
-  /** Closing is leaving too, including a title that was never blurred. */
   warnIfUnsaved(event: BeforeUnloadEvent) {
     const input = this.titleInput()?.nativeElement;
     if (input) this.saveTitle(input.value);
@@ -155,7 +145,6 @@ export class PageDetail {
     if (this.autosave.hasUnsaved()) event.preventDefault();
   }
 
-  /** Enter and Escape both leave the field, which saves it. */
   onTitleKeydown(event: KeyboardEvent, input: HTMLTextAreaElement) {
     if (event.key === 'Enter' || event.key === 'Escape') {
       event.preventDefault();

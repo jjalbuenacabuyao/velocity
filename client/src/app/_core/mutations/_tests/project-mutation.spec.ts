@@ -91,8 +91,6 @@ describe('ProjectMutation', () => {
 
   describe('update', () => {
     it('patches both the list entry and the detail cache', async () => {
-      // The project page reads the detail cache while the sidebar reads the
-      // list, so an edit has to move both or the two views disagree.
       let resolve!: (value: Project) => void;
       repo.updateProject.mockReturnValue(
         new Promise<Project>((r) => (resolve = r)),

@@ -27,7 +27,6 @@ export class InvitationRepo {
     );
   }
 
-  /** The workspace's own invitations, or a team's when `teamId` is given. */
   list(workspaceId: string, teamId?: string) {
     return lastValueFrom(
       this.http.get<Invitation[]>(this.url(workspaceId, teamId)),

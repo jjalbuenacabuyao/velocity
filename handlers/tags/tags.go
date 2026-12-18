@@ -36,7 +36,6 @@ func (f *UpdateTag) Rules() validation.Rules {
 	)
 }
 
-// Index lists the workspace's tag records, oldest first.
 func Index(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ViewWorkspace)
 	if err != nil {

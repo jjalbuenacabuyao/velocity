@@ -12,6 +12,7 @@ import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
 import { SprintSelection } from '@_shared/ui-widgets/sprint-selection/sprint-selection';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { ProjectSelection } from '@_shared/ui-widgets/project-selection/project-selection';
+import { injectIssueOverdue } from '../inject-issue-overdue';
 
 type IssueUpdate<
   K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
@@ -45,6 +46,7 @@ export class IssueTableRowCells {
 
   readonly issue = input.required<Issue>();
   readonly columns = input.required<IssueColumnConfig[]>();
+  protected readonly overdue = injectIssueOverdue(() => this.issue());
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);

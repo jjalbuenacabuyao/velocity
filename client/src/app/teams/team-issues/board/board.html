@@ -1,76 +1,109 @@
 @if (isPending()) {
   <div
-    class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-3"
+    class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-2"
+    role="status"
+    aria-busy="true"
   >
-    @for (i of skeletonLanes; track i) {
-      <section class="flex w-[85vw] max-w-80 shrink-0 flex-col gap-3 sm:w-80">
-        <header class="flex items-center gap-2 pl-2 px-1">
-          <hlm-skeleton class="h-4 w-24" />
+    <span class="sr-only">Loading issues</span>
+    @for (lane of skeletonLanes; track $index) {
+      <section
+        class="flex w-[85vw] max-w-80 shrink-0 flex-col sm:w-80"
+        aria-hidden="true"
+      >
+        <header class="flex h-6 items-center gap-2 px-1">
+          <hlm-skeleton class="ml-1 size-3.5 rounded-full bg-foreground/10" />
+          <hlm-skeleton class="h-4 w-20 bg-foreground/10" />
+          <hlm-skeleton class="h-3.5 w-4 bg-foreground/10" />
         </header>
-        <div class="grid gap-2 py-2">
-          @for (j of skeletonCards; track j) {
-            <hlm-skeleton class="h-20 w-full rounded-md" />
+        <div class="grid gap-1 py-2 pe-2">
+          @for (card of lane; track $index) {
+            <vel-issue-card-skeleton [lines]="card" />
           }
         </div>
       </section>
     }
   </div>
 } @else {
-  <div
-    cdkDropListGroup
-    class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-2 max-md:snap-x max-md:snap-mandatory"
-  >
-    @for (lane of laneOptions(); track lane.id) {
-      @if (!hasSubGrouping()) {
-        <ng-container
-          velIssueGroupFeed
-          viewMode="kanban"
-          [feedKey]="lane.id"
-          [workspaceId]="workspaceId() ?? ''"
-          [feedScope]="feedScope()"
-          [filters]="filters()"
+  <div class="relative h-full w-full max-w-full">
+    @if (hasLoadError()) {
+      <!-- Over the lanes, not instead of them: the feeds live inside the lanes and
+         must stay mounted so a retry can reach them. -->
+      <div class="absolute inset-0 z-10 grid place-items-center bg-background">
+        <vel-issue-list-error (retry)="retry()" />
+      </div>
+    } @else if (isEmptyBoard()) {
+      <!-- Lanes with nothing in any of them say nothing. Over them, for the same
+         reason as the error: the feeds stay mounted, so an issue made from
+         here shows up and takes this away. -->
+      <div class="absolute inset-0 z-10 grid place-items-center bg-background">
+        <vel-issue-list-empty
+          [scope]="feedScope()"
           [search]="search()"
-          [sortField]="settings().sortField"
-          [sortDirection]="settings().sortDirection"
-          [groupField]="groupFilterField()!"
-          [groupValue]="lane.id"
+          [filterCount]="filters().length"
+          (create)="openNewIssue(null, null)"
+          (clearFilters)="resetFilters.emit()"
         />
-      } @else {
-        <!-- Server-driven sub-groups: a per-lane summary (sub-group counts) +
-             one paginated feed per expanded sub-group. -->
-        <ng-container
-          #laneSum="issueGroupSummary"
-          velIssueGroupSummary
-          [summaryKey]="lane.id"
-          [groupBy]="settings().subGrouping"
-          [workspaceId]="workspaceId() ?? ''"
-          [feedScope]="feedScope()"
-          [filters]="subScopedFilters(lane)"
-          [search]="search()"
-        />
-        @for (opt of subOptionsFor(laneSum.counts()); track opt.id) {
-          @if (!isSubGroupCollapsed(subGroupKey(lane.id, opt.id))) {
-            <ng-container
-              velIssueGroupFeed
-              viewMode="kanban"
-              [feedKey]="lane.id + '/' + opt.id"
-              [workspaceId]="workspaceId() ?? ''"
-              [feedScope]="feedScope()"
-              [filters]="subScopedFilters(lane)"
-              [search]="search()"
-              [sortField]="settings().sortField"
-              [sortDirection]="settings().sortDirection"
-              [groupField]="subFilterField()!"
-              [groupValue]="opt.id"
-            />
+      </div>
+    }
+    <div
+      cdkDropListGroup
+      class="flex h-full w-full max-w-full gap-5 overflow-x-auto px-4 py-2 motion-safe:transition-opacity data-[refreshing]:opacity-60 max-md:snap-x max-md:snap-mandatory max-md:scroll-px-4"
+      [attr.data-refreshing]="isRefreshing() || null"
+      [attr.aria-busy]="isRefreshing()"
+    >
+      @for (lane of laneOptions(); track lane.id) {
+        @if (!hasSubGrouping()) {
+          <ng-container
+            velIssueGroupFeed
+            viewMode="kanban"
+            [feedKey]="lane.id"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="filters()"
+            [search]="search()"
+            [sortField]="settings().sortField"
+            [sortDirection]="settings().sortDirection"
+            [groupField]="groupFilterField()!"
+            [groupValue]="lane.id"
+          />
+        } @else {
+          <ng-container
+            #laneSum="issueGroupSummary"
+            velIssueGroupSummary
+            [summaryKey]="lane.id"
+            [groupBy]="settings().subGrouping"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="subScopedFilters(lane)"
+            [search]="search()"
+          />
+          @for (opt of subOptionsFor(laneSum.counts()); track opt.id) {
+            @if (!isSubGroupCollapsed(subGroupKey(lane.id, opt.id))) {
+              <ng-container
+                velIssueGroupFeed
+                viewMode="kanban"
+                [feedKey]="lane.id + '/' + opt.id"
+                [workspaceId]="workspaceId() ?? ''"
+                [feedScope]="feedScope()"
+                [filters]="subScopedFilters(lane)"
+                [search]="search()"
+                [sortField]="settings().sortField"
+                [sortDirection]="settings().sortDirection"
+                [groupField]="subFilterField()!"
+                [groupValue]="opt.id"
+              />
+            }
           }
         }
-      }
-      <section
-        class="flex w-[85vw] max-w-80 shrink-0 flex-col max-md:snap-start sm:w-80 animate-in fade-in-0 slide-in-from-bottom-1 duration-300 fill-mode-both"
-        [style.animation-delay.ms]="$index * 40"
-      >
+        <section
+          class="flex w-[85vw] max-w-80 shrink-0 flex-col max-md:snap-start sm:w-80 animate-in fade-in-0 slide-in-from-bottom-1 duration-300 fill-mode-both"
+          [style.animation-delay.ms]="$index * 40"
+        >
           <header class="flex items-center gap-2 pl-2 px-1">
+            <vel-group-glyph
+              [grouping]="effectiveGrouping()"
+              [groupId]="lane.id"
+            />
             <h3 class="truncate text-sm font-medium">
               {{ lane.label }}
             </h3>
@@ -161,9 +194,9 @@
                     />
                   }
                   @case ('loading') {
-                    <div class="grid gap-2 py-1">
-                      @for (j of skeletonCards; track j) {
-                        <hlm-skeleton class="h-24 w-full rounded-md" />
+                    <div class="grid gap-1 py-1">
+                      @for (card of skeletonCardLines; track $index) {
+                        <vel-issue-card-skeleton [lines]="card" />
                       }
                     </div>
                   }
@@ -172,7 +205,7 @@
                   }
                   @case ('load-more') {
                     @if (row.isFetchingNextPage) {
-                      <hlm-skeleton class="my-1 h-20 w-full rounded-md" />
+                      <vel-issue-card-skeleton class="my-1" />
                     } @else {
                       <div class="h-px"></div>
                     }
@@ -182,23 +215,16 @@
             </cdk-virtual-scroll-viewport>
           </div>
         </section>
-    } @empty {
-      <vel-empty-state
-        title="No issues yet"
-        description="Create your first issue to get started."
-        [icon]="inboxIcon"
-      >
-        <button
-          hlmBtn
-          type="button"
-          size="sm"
-          (click)="openNewIssue(null, null)"
-        >
-          <ng-icon name="lucidePlus" />
-          New issue
-        </button>
-      </vel-empty-state>
-    }
+      } @empty {
+        <vel-issue-list-empty
+          [scope]="feedScope()"
+          [search]="search()"
+          [filterCount]="filters().length"
+          (create)="openNewIssue(null, null)"
+          (clearFilters)="resetFilters.emit()"
+        />
+      }
+    </div>
   </div>
 }
 

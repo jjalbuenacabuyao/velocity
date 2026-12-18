@@ -18,8 +18,6 @@ func ViewTeam(workspace *models.Workspace, team *models.Team) auth.Ability[model
 	}
 }
 
-// ManageTeam covers changing a team and its members, which its leads and the
-// workspace's admins may do.
 func ManageTeam(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
 	return func(ctx context.Context, user *models.User) error {
 		workspaceRole, teamRole, err := teamAccess(ctx, workspace, team, user)
@@ -31,7 +29,6 @@ func ManageTeam(workspace *models.Workspace, team *models.Team) auth.Ability[mod
 	}
 }
 
-// DeleteTeam is for the workspace's admins only.
 func DeleteTeam(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
 	return func(ctx context.Context, user *models.User) error {
 		workspaceRole, _, err := teamAccess(ctx, workspace, team, user)

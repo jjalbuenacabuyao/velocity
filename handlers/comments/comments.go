@@ -34,7 +34,6 @@ type UpdateComment struct {
 	Attachments *[]models.UploadRef `json:"attachments"`
 }
 
-// comment is how the API describes one.
 type comment struct {
 	models.Comment
 	CreatedBy   models.Author           `json:"createdBy"`
@@ -51,8 +50,6 @@ func describe(record models.Comment, authorOf func(*uuid.UUID) models.Author, fi
 	}
 }
 
-// Index lists the issue's comments, newest first, each with its replies in the
-// order they were written.
 func Index(r *web.Request) *web.Response {
 	workspace, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {
@@ -256,7 +253,6 @@ func Update(r *web.Request) *web.Response {
 	return respond(r, workspace, record, web.JSON)
 }
 
-// Destroy deletes the comment and the replies under it, with their files.
 func Destroy(r *web.Request) *web.Response {
 	workspace, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {
@@ -296,7 +292,6 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// claim puts the user's uploads on the comment.
 func claim(ctx context.Context, record models.Comment, userID uuid.UUID, ids []uuid.UUID) error {
 	claimed, err := models.ClaimUploads(ctx, record.IssueID, userID, &record.ID, ids)
 	if err == nil && !claimed {
@@ -306,7 +301,6 @@ func claim(ctx context.Context, record models.Comment, userID uuid.UUID, ids []u
 	return err
 }
 
-// find returns the comment in the route, if it's on this issue.
 func find(r *web.Request, issue models.Issue) (models.Comment, error) {
 	return model.Query[models.Comment]().WhereEq("issue_id", issue.ID).FromRoute(r, "comment")
 }

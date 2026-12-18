@@ -108,7 +108,6 @@ export class TeamOverview {
     this.pageTitle.set(`${team.teamCode} | Overview`);
   });
 
-  // Leader first, then alphabetical.
   protected readonly members = computed<TeamMember[]>(() => {
     const members = this.membersQuery.data() ?? [];
 
@@ -121,8 +120,6 @@ export class TeamOverview {
     });
   });
 
-  // Members split into non-empty role groups (already alphabetical within each,
-  // from the sort above) for the read-only sidebar.
   protected readonly memberGroups = computed(() => {
     const members = this.members();
 

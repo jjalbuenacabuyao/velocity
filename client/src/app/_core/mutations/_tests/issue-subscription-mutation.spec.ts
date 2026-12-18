@@ -65,8 +65,6 @@ describe('IssueSubscriptionMutation', () => {
     });
 
     it('leaves the optimistic value in place when nothing was cached', async () => {
-      // With no snapshot to restore, the rollback is a no-op — the invalidation
-      // on settle is what reconciles the truth.
       repo.subscribe.mockRejectedValue(new Error('boom'));
 
       await runMutation(client, mutation.subscribe('w1', 'i1'), undefined);

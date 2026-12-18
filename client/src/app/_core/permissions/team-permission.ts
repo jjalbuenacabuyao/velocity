@@ -5,13 +5,9 @@ import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
 import { Issue, TeamRole } from '@_shared/types';
 
 export type TeamPermissions = {
-  /** The current user's role in the active team, if they are a member. */
   teamRole: Signal<TeamRole | undefined>;
-  /** Whether the current user is a workspace admin (a super-role). */
   isAdmin: Signal<boolean>;
-  /** Manage members, team info, and sprints (lead or admin). */
   canManageTeam: Signal<boolean>;
-  /** Alias for canManageTeam — sprints are lead/admin only. */
   canManageSprints: Signal<boolean>;
   /** Edit an issue's properties (admin, lead/member, or the reporter's own). */
   canEditIssue: (issue: Issue | undefined) => boolean;

@@ -7,19 +7,17 @@ the client's conventions.
 
 ## Project Layout
 
-- `bootstrap/app.go` — Application options, middleware, database drivers, migrations, seeders, commands, schedule, listeners, jobs, and services.
+- `bootstrap/app.go` — Application options, middleware, database drivers, migrations, commands, schedule, listeners, and jobs.
 - `routes/web.go` — Every route. The JSON API lives here under `/api`, not in an `api.go`, because only web routes get the session and CSRF protection that cookie sign-in needs. The fallback serves the built Angular app.
 - `handlers/` — Request handler packages organized by resource.
 - `models/` — Database models (and `CurrentUser`).
 - `policies/` — Who may do what. `handlers/access` finds the workspace, team, issue, project or page in a route and checks who may see it.
-- `services/` — Application services built in `services.New`. `services.From(ctx).Hub` is the realtime hub.
-- `realtime/` — The hub that holds each browser's WebSocket and sends events to them. `handlers/sockets` opens one.
-- `events/`, `listeners/` — What happened, and who is told. `listeners/realtime.go` turns issue, comment, file, notification and sprint events into messages for the browsers that may see them.
-- `database/` — Migrations, seeders, and factories.
+- `events/`, `listeners/` — What happened, and who is told. `listeners/realtime.go` turns issue, comment, file, notification and sprint events into broadcasts (`events.Broadcast`) on each viewer's private channel, `workspaces.{workspace}.users.{user}`, which `routes/channels.go` authorizes.
+- `database/` — Migrations and the schema dump.
 
 ## Commands
 
-- Run everything: `laravel dev` (server on :8000, queue worker, `ng serve` on :4200)
+- Run everything: `laravel dev` (server on :8000, queue worker, Reverb on :8080, `ng serve` on :4200)
 - Server checks: `go vet ./...`, `gofmt -w .`, `go test ./...`
 - Client checks, in `client/`: `npx ng test --watch=false`, `npx eslint .`, `npx ng build`
 - App commands: `laravel <command>` (for example `laravel route:list`, `laravel migrate`)
@@ -44,7 +42,6 @@ the client's conventions.
 - Serve an attachment only through `handlers/attachments`, which checks access. Only the image types it lists may be shown inline.
 - A new table that records who made something (a `created_by_id` or an `actor_id`) must be handled in `models.DeleteAccount`: otherwise a deleted user's rows stay behind with no author.
 - Whatever records a change to an issue, or a comment on it, tells its followers with `issue.NotifyFollowers` (and a new assignee with `NotifyAssignee`) inside the same transaction, so a change that rolls back tells nobody. A user's notifications are listed only for the issues they may still see.
-- Whatever changes an issue, its comments or files, or a sprint, dispatches the matching `events` value with `event.Dispatch` inside the same transaction, so listeners tell the browsers only once it commits and a rollback tells nobody. A new kind of change to an issue needs an event too, or the browsers show it only after a reload. Who may be told comes from `models.IssueViewers` and `models.TeamViewers`, which must say what `policies.ViewIssue`, `ViewTeam` and `Visibility.Scope` say.
-- A listener that tells browsers never returns an error: the change is saved by then. It reports it (`told`) and carries on. Events carry the workspace ID so that a listener stops before any query when nobody has the workspace open.
-- The socket route has its timeout disabled (`.Timeout(0)`), because the kernel would flush a response that no longer owns its connection.
+- Whatever changes an issue, its comments or files, or a sprint, dispatches the matching `events` value with `event.Dispatch` inside the same transaction, so listeners tell the browsers only once it commits and a rollback tells nobody. Broadcasts go through the queue, so they need the worker and Reverb running. A new kind of change to an issue needs an event too, or the browsers show it only after a reload. Who may be told comes from `models.IssueViewers` and `models.TeamViewers`, which must say what `policies.ViewIssue`, `ViewTeam` and `Visibility.Scope` say.
+- A listener that tells browsers never returns an error: the change is saved by then. It reports it (`told`) and carries on. Events carry the workspace ID, which names the channels and finds the members to choose viewers from.
 - Don't add tests unless asked.

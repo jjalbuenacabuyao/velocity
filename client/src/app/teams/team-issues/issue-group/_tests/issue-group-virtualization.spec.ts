@@ -5,6 +5,7 @@ import {
   BuildVirtualIssueListRowsOptions,
   getVirtualIssueFeedKeysNearRange,
   IssueListFeedSnapshot,
+  MAX_LOADING_ROWS,
   resolveVirtualIssueDrop,
   UNGROUPED_FEED_KEY,
   VirtualIssueListRow,
@@ -51,10 +52,12 @@ function build(
 }
 
 const kinds = (rows: VirtualIssueListRow[]) => rows.map((row) => row.kind);
+const loading = () =>
+  Array.from({ length: MAX_LOADING_ROWS }, () => 'loading');
 
 describe('buildVirtualIssueListRows — ungrouped', () => {
-  it('renders a loading row before the feed arrives', () => {
-    expect(kinds(build())).toEqual(['loading']);
+  it('renders a screenful of loading rows before the feed arrives', () => {
+    expect(kinds(build())).toEqual(loading());
   });
 
   it('renders an empty row for a settled, empty feed', () => {
@@ -134,19 +137,16 @@ describe('buildVirtualIssueListRows — grouped', () => {
       collapsed: new Set(['status:g1']),
     });
 
-    // Critically there is no load-more row, so a collapsed group never paginates.
     expect(kinds(rows)).toEqual(['group']);
   });
 
-  it('shows a loading row for a group whose feed has not arrived', () => {
+  it('shows loading rows for a group whose feed has not arrived', () => {
     const rows = build({ grouping: 'status', groups: [option('g1')] });
 
-    expect(kinds(rows)).toEqual(['group', 'loading']);
+    expect(kinds(rows)).toEqual(['group', ...loading()]);
   });
 
   it('omits the empty row inside a group', () => {
-    // A group header already communicates the group exists; an extra "empty"
-    // row under every one would be noise.
     const rows = build({
       grouping: 'status',
       groups: [option('g1')],
@@ -230,7 +230,7 @@ describe('buildVirtualIssueListRows — sub-grouped', () => {
       subSummaries: new Map([['g1', { options: [], isPending: true }]]),
     });
 
-    expect(kinds(rows)).toEqual(['group', 'loading']);
+    expect(kinds(rows)).toEqual(['group', ...loading()]);
   });
 
   it('treats a missing summary as still loading', () => {
@@ -241,7 +241,7 @@ describe('buildVirtualIssueListRows — sub-grouped', () => {
       subSummaries: new Map(),
     });
 
-    expect(kinds(rows)).toEqual(['group', 'loading']);
+    expect(kinds(rows)).toEqual(['group', ...loading()]);
   });
 
   it('renders only the header for a collapsed sub-group', () => {

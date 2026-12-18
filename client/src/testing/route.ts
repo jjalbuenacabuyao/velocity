@@ -61,7 +61,6 @@ export function routeHarness(
   };
 }
 
-/** Shorthand for the common case where the spec never changes the params. */
 export function provideRouteParams(
   params: Params = {},
   queryParams: Params = {},

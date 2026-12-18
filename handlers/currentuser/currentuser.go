@@ -1,4 +1,3 @@
-// Package currentuser handles the signed-in user's own account.
 package currentuser
 
 import (
@@ -19,7 +18,6 @@ func Show(r *web.Request) *web.Response {
 	return web.JSON(r.User[models.User]())
 }
 
-// Destroy deletes the caller's account and signs them out.
 func Destroy(r *web.Request) *web.Response {
 	user := r.User[models.User]()
 	picture := user.ThumbnailFile()

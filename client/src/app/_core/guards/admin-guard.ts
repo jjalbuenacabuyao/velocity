@@ -13,7 +13,6 @@ export const adminGuard: CanActivateFn = async (
   const currentUserQuery = inject(CurrentUserQuery);
   const userQuery = inject(UserQuery);
 
-  // `workspaceId` lives on an ancestor route segment — walk up to find it.
   let workspaceId: string | null = null;
   for (
     let current: ActivatedRouteSnapshot | null = route;

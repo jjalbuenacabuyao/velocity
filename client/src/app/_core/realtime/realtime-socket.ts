@@ -1,9 +1,8 @@
-import { Service } from '@angular/core';
+import { inject, Service } from '@angular/core';
+import { Session } from '@core/auth';
 import { Issue, Notification, Sprint } from '@_shared/types';
+import { ECHO_FACTORY, EchoClient } from './echo-client';
 
-// The wire contract. There is no subscribe protocol (see realtime/hub.go in the
-// server, which discards all inbound frames) — the server decides who receives what (issue events only reach members who
-// can see the issue) — so consumers just filter by type here.
 export type RealtimeEvent =
   | { type: 'notification'; data: Notification }
   | { type: 'issue:created'; data: Issue }
@@ -27,15 +26,24 @@ export type RealtimeOpenHandler = (
   isReconnect: boolean,
 ) => void;
 
-const MAX_RECONNECT_DELAY = 30_000;
+const EVENT_TYPES: RealtimeEvent['type'][] = [
+  'notification',
+  'issue:created',
+  'issue:updated',
+  'issue:deleted',
+  'issue:feed-updated',
+  'sprint:upserted',
+  'sprint:removed',
+];
 
 @Service()
 export class RealtimeSocket {
-  private socket: WebSocket | null = null;
+  private readonly session = inject(Session);
+  private readonly createEcho = inject(ECHO_FACTORY);
+
+  private echo: EchoClient | null = null;
+  private channelName: string | null = null;
   private connectedWorkspaceId: string | null = null;
-  private reconnectAttempts = 0;
-  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  private closedByClient = false;
   private refs = 0;
 
   private readonly eventHandlers = new Set<RealtimeEventHandler>();
@@ -76,75 +84,40 @@ export class RealtimeSocket {
   }
 
   private close() {
-    this.closedByClient = true;
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
-    this.socket?.close();
-    this.socket = null;
+    if (this.channelName) this.echo?.leave(this.channelName);
+    this.echo?.disconnect();
+    this.echo = null;
+    this.channelName = null;
     this.connectedWorkspaceId = null;
-    this.reconnectAttempts = 0;
   }
 
   private open(workspaceId: string) {
-    // Tear down any socket pointed at the previous workspace first.
     this.close();
+
+    const userId = this.session.userId();
+    if (!userId) return;
+
     this.connectedWorkspaceId = workspaceId;
-    this.closedByClient = false;
+    this.echo = this.createEcho();
+    this.channelName = `workspaces.${workspaceId}.users.${userId}`;
 
-    this.openSocket(workspaceId);
-  }
+    const channel = this.echo.private(this.channelName);
 
-  private openSocket(workspaceId: string) {
-    const scheme = location.protocol === 'https:' ? 'wss' : 'ws';
-    const url = `${scheme}://${location.host}/api/workspaces/${workspaceId}/ws`;
-    const socket = new WebSocket(url);
-    this.socket = socket;
-
-    socket.addEventListener('open', () => {
-      const isReconnect = this.reconnectAttempts > 0;
-      this.reconnectAttempts = 0;
-      for (const handler of this.openHandlers)
+    let subscriptions = 0;
+    channel.subscribed(() => {
+      const isReconnect = subscriptions > 0;
+      subscriptions += 1;
+      for (const handler of this.openHandlers) {
         handler(workspaceId, isReconnect);
-    });
-
-    socket.addEventListener('message', (event: MessageEvent<string>) => {
-      this.handleMessage(workspaceId, event.data);
-    });
-
-    socket.addEventListener('close', () => {
-      if (this.socket === socket) this.socket = null;
-      this.scheduleReconnect(workspaceId);
-    });
-  }
-
-  private scheduleReconnect(workspaceId: string) {
-    if (this.closedByClient || this.connectedWorkspaceId !== workspaceId)
-      return;
-
-    const delay = Math.min(
-      1000 * 2 ** this.reconnectAttempts,
-      MAX_RECONNECT_DELAY,
-    );
-    this.reconnectAttempts += 1;
-
-    this.reconnectTimer = setTimeout(() => {
-      this.reconnectTimer = null;
-      if (this.connectedWorkspaceId === workspaceId) {
-        this.openSocket(workspaceId);
       }
-    }, delay);
-  }
+    });
 
-  private handleMessage(workspaceId: string, raw: string) {
-    let event: RealtimeEvent;
-    try {
-      event = JSON.parse(raw) as RealtimeEvent;
-    } catch {
-      return;
+    for (const type of EVENT_TYPES) {
+      // The leading dot makes Echo use the name as it is.
+      channel.listen(`.${type}`, (data) => {
+        const event = { type, data } as RealtimeEvent;
+        for (const handler of this.eventHandlers) handler(event, workspaceId);
+      });
     }
-
-    for (const handler of this.eventHandlers) handler(event, workspaceId);
   }
 }

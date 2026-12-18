@@ -1,5 +1,3 @@
-// Package teampages lists and creates one team's pages. A single page is read
-// and changed through the workspace's pages.
 package teampages
 
 import (

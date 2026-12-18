@@ -1,0 +1,27 @@
+<vel-empty-state
+  [title]="content().title"
+  [description]="content().description"
+  [icon]="content().icon"
+>
+  @if (isFiltered()) {
+    <button
+      hlmBtn
+      type="button"
+      size="sm"
+      variant="outline"
+      (click)="clearFilters.emit()"
+    >
+      {{ resetLabel() }}
+    </button>
+  } @else {
+    <button
+      hlmBtn
+      type="button"
+      size="sm"
+      (click)="create.emit()"
+    >
+      <ng-icon [svg]="plusIcon" />
+      New issue
+    </button>
+  }
+</vel-empty-state>

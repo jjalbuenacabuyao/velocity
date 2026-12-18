@@ -22,8 +22,6 @@ describe('IssueSubscriptionQuery', () => {
   });
 
   it('sets no stale time, so the toggle state is always re-checked', () => {
-    // Unlike the reference data queries, subscription state must not sit stale
-    // for two minutes after the user toggles it elsewhere.
     const options = query.getSubscription('w1', 'i1');
 
     expect(options.queryKey).toEqual(query.keys.subscription('i1'));

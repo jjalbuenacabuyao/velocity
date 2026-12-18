@@ -31,14 +31,12 @@ module.exports = defineConfig([
           style: 'kebab-case',
         },
       ],
-      // Angular best practices
       '@angular-eslint/no-empty-lifecycle-method': 'warn',
       '@angular-eslint/prefer-on-push-component-change-detection': 'warn',
       '@angular-eslint/prefer-output-readonly': 'warn',
       '@angular-eslint/prefer-signals': 'warn',
       '@angular-eslint/prefer-standalone': 'warn',
 
-      // TypeScript best practices
       'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
         'warn',
@@ -55,13 +53,11 @@ module.exports = defineConfig([
       ],
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
 
-      // Security
       'no-eval': 'error',
       'no-implied-eval': 'error',
     },
   },
   {
-    // Test doubles and stub components need latitude the app code does not.
     files: ['**/*.spec.ts', 'src/testing/**/*.ts'],
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',

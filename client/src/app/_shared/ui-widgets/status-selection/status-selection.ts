@@ -23,6 +23,8 @@ import { colorTextMapping, compareOrder, statusIconMapping } from '@_shared/util
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
+import { nextControlId } from '@_shared/utils/control-id';
+
 @Component({
   selector: 'vel-status-selection',
   imports: [
@@ -37,6 +39,8 @@ import { params } from '@signality/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusSelection implements FormValueControl<string> {
+  protected readonly controlId = nextControlId('status');
+
   readonly iconOnly = input(false);
   readonly plain = input(false);
   readonly align = input<'start' | 'end'>('end');
@@ -66,7 +70,7 @@ export class StatusSelection implements FormValueControl<string> {
   });
 
   readonly selectedStatus = signal<Status | null>(null);
-  readonly value = model<string>(''); // for signal form
+  readonly value = model<string>('');
   readonly statusIdChanged = output<string>();
 
   private setDefaultStatus = effect(() => {

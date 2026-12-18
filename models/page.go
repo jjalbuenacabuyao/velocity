@@ -5,7 +5,6 @@ import (
 	"uuid"
 )
 
-// Page is a rich-text document of a workspace, or of one of its teams.
 type Page struct {
 	ID          uuid.UUID  `json:"id"`
 	WorkspaceID uuid.UUID  `json:"workspaceId"`

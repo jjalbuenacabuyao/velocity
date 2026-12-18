@@ -33,8 +33,6 @@ describe('IssueSubscriptionRepo', () => {
   });
 
   it('unsubscribes on the same path', async () => {
-    // Subscribe and unsubscribe are the same resource, distinguished only by
-    // the verb — a regression here would silently no-op the toggle.
     await expectCall(http, repo.unsubscribe('w1', 'i1'), {
       method: 'DELETE',
       url,

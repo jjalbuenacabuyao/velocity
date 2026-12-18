@@ -1,8 +1,8 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="status"
     class="sr-only"
+    [for]="controlId"
     >Status</label
   >
   <hlm-combobox
@@ -12,7 +12,7 @@
     (valueChange)="selectStatus($event)"
   >
     <hlm-combobox-trigger
-      buttonId="status"
+      [buttonId]="controlId"
       [hideIcon]="true"
       [variant]="iconOnly() ? 'ghost' : 'outline'"
       [class]="{

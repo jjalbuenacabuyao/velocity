@@ -91,7 +91,6 @@ export class ActiveSprints {
     enabled: !!this.workspaceId(),
   }));
 
-  // statusId -> StatusType, so issues can be bucketed by type.
   private readonly statusTypeById = computed(() => {
     const statuses = this.statusesQuery.data() ?? [];
     return new Map(statuses.map((s) => [s.id, s.statusType]));

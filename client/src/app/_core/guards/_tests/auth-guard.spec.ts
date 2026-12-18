@@ -41,8 +41,6 @@ describe('authGuard', () => {
   });
 
   it('waits for the redirect before reporting the decision', async () => {
-    // Returning false before the navigation settles would let the guarded
-    // component start rendering behind the login page.
     session.isSignedIn.mockResolvedValue(false);
     let resolveNavigation!: (value: boolean) => void;
     router.navigate.mockReturnValue(

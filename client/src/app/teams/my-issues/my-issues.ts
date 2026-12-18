@@ -1,186 +1,31 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { debounced, params, queryParams, title } from '@signality/core';
-import { storage } from '@signality/core/browser/storage';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { Component, effect, inject } from '@angular/core';
+import { title } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { Board } from '../team-issues/board/board';
-import { Gantt } from '../team-issues/gantt/gantt';
-import { IssueGroup } from '../team-issues/issue-group/issue-group';
-import { IssueTable } from '../team-issues/issue-table/issue-table';
-import { TeamIssuesViewSettings } from '../team-issues/team-issues-view-settings/team-issues-view-settings';
-import { IssueViews } from '../team-issues/issue-views/issue-views';
-import { IssueViewPayload } from '../team-issues/issue-views/issue-view-payload';
-import { NewIssueDialog } from '../../workspaces/new-issue-dialog/new-issue-dialog';
-import {
-  coerceIssueViewMode,
-  DEFAULT_ISSUE_VIEW_SETTINGS,
-  IssueColumnConfig,
-  IssueViewSettings,
-  normalizeIssueViewSettings,
-} from '../team-issues/team-issues-view-settings/issue-view-settings';
-import { IssueFilterBar } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-bar';
-import { IssueFilterAddButton } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
-import {
-  IssueFilter,
-  IssueFilterField,
-  MY_ISSUES_FILTER_FIELDS,
-} from '@_shared/types';
-import {
-  areIssueFiltersEqual,
-  decodeIssueFilters,
-  encodeIssueFilters,
-} from '@_shared/utils';
 import { CurrentUserQuery } from '@core/queries';
-import { injectIssueRealtime } from '@core/realtime';
+import { MY_ISSUES_FILTER_FIELDS } from '@_shared/types';
 import { IssueListScope } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
+import { IssuesPage } from '../team-issues/issues-page/issues-page';
 
 @Component({
   selector: 'vel-my-issues',
-  imports: [
-    Board,
-    Gantt,
-    IssueGroup,
-    IssueTable,
-    TeamIssuesViewSettings,
-    IssueViews,
-    NewIssueDialog,
-    HlmButtonImports,
-    HlmIconImports,
-    HlmInputGroupImports,
-    IssueFilterAddButton,
-    IssueFilterBar,
-    NgIcon,
-  ],
+  imports: [IssuesPage],
   templateUrl: './my-issues.html',
   styleUrl: './my-issues.css',
-  providers: [provideIcons({ lucidePlus, lucideSearch })],
   host: { class: 'flex h-full flex-col' },
 })
 export class MyIssues {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly meQuery = inject(CurrentUserQuery);
-  private readonly realtimeIssues = injectIssueRealtime();
   private readonly pageTitle = title();
-  private readonly routeParams = params<{ workspaceId: string }>();
-  private readonly routeQueryParams = queryParams<
-    { view?: string | string[]; savedView?: string | string[] } & Partial<
-      Record<IssueFilterField, string | string[]>
-    >
-  >();
-
-  readonly viewSettings = storage<IssueViewSettings>(
-    'velocity:issue-view-settings',
-    DEFAULT_ISSUE_VIEW_SETTINGS,
-    {
-      mergeResolver: (storedValue) => normalizeIssueViewSettings(storedValue),
-    },
-  );
 
   private readonly meQueryResult = injectQuery(() => ({
     ...this.meQuery.getMe(),
   }));
-  readonly me = this.meQueryResult.data;
+  protected readonly me = this.meQueryResult.data;
 
   private readonly syncPageTitle = effect(() => {
     this.pageTitle.set('My Issues');
   });
 
   protected readonly filterFields = MY_ISSUES_FILTER_FIELDS;
-  readonly feedScope: IssueListScope = { kind: 'me' };
-
-  readonly search = signal('');
-  readonly debouncedSearch = debounced(this.search, 300);
-  readonly filters = signal<IssueFilter[]>([]);
-  readonly activeViewId = signal<string | null>(null);
-
-  private readonly syncFiltersFromUrl = effect(() => {
-    const urlFilters = decodeIssueFilters(this.routeQueryParams());
-
-    if (!areIssueFiltersEqual(urlFilters, untracked(this.filters))) {
-      this.filters.set(urlFilters);
-    }
-  });
-
-  private readonly syncActiveViewFromUrl = effect(() => {
-    const raw = this.routeQueryParams().savedView;
-    const savedView = (Array.isArray(raw) ? raw[0] : raw) ?? null;
-
-    if (savedView !== untracked(this.activeViewId)) {
-      this.activeViewId.set(savedView);
-    }
-  });
-
-  private readonly syncStateToUrl = effect(() => {
-    const desired: Record<string, string | null> = {
-      ...encodeIssueFilters(this.filters()),
-      view: this.viewSettings().viewMode,
-      savedView: this.activeViewId(),
-    };
-
-    const rawParams = untracked(this.routeQueryParams) as Partial<
-      Record<string, string | string[]>
-    >;
-    const isInSync = Object.entries(desired).every(([key, value]) => {
-      const raw = rawParams[key];
-      const rawValue = Array.isArray(raw) ? raw[0] : raw;
-      return (rawValue ?? null) === value;
-    });
-
-    if (!isInSync) {
-      void this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: desired,
-        queryParamsHandling: 'merge',
-        replaceUrl: true,
-      });
-    }
-  });
-
-  constructor() {
-    this.viewSettings.set(this.viewSettings());
-
-    effect(() => {
-      const viewMode = this.viewModeFromQueryParam();
-      const settings = untracked(this.viewSettings);
-
-      if (settings.viewMode !== viewMode) {
-        this.viewSettings.set({
-          ...settings,
-          viewMode,
-        });
-      }
-    });
-  }
-
-  updateSearch(value: string) {
-    this.search.set(value);
-  }
-
-  applyView(payload: IssueViewPayload) {
-    this.filters.set(payload.filters);
-    this.viewSettings.set(payload.settings);
-  }
-
-  updateTableColumns(columns: IssueColumnConfig[]) {
-    this.viewSettings.update((settings) => ({
-      ...settings,
-      tableColumns: columns,
-    }));
-  }
-
-  private viewModeFromQueryParam() {
-    return coerceIssueViewMode(this.rawViewQueryParam());
-  }
-
-  private rawViewQueryParam() {
-    const view = this.routeQueryParams().view;
-
-    return Array.isArray(view) ? view[0] : view;
-  }
+  protected readonly feedScope: IssueListScope = { kind: 'me' };
 }
