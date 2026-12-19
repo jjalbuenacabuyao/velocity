@@ -26,6 +26,20 @@ export const routes: Routes = [
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
   {
+    path: 'forgot-password',
+    title: 'Forgot password',
+    canActivate: [guestGuard],
+    loadComponent: () =>
+      import('./forgot-password/forgot-password').then((m) => m.ForgotPassword),
+  },
+  // No guest guard: someone still signed in may follow their own reset link.
+  {
+    path: 'reset-password/:token',
+    title: 'Reset password',
+    loadComponent: () =>
+      import('./reset-password/reset-password').then((m) => m.ResetPassword),
+  },
+  {
     path: 'invitations/:token',
     title: 'Invitation',
     loadComponent: () =>

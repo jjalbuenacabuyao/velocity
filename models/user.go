@@ -6,6 +6,7 @@ import (
 	"uuid"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/mail"
 )
 
 type User struct {
@@ -37,6 +38,10 @@ func (u User) AuthRememberToken() string {
 	}
 
 	return *u.RememberToken
+}
+
+func (u User) MailAddress() mail.Address {
+	return mail.Address{Name: u.FirstName + " " + u.LastName, Email: u.Email}
 }
 
 func (u *User) ThumbnailFile() string {

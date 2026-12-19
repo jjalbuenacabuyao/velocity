@@ -2,7 +2,11 @@ import { inject, Service, signal } from '@angular/core';
 import { AuthRepo } from '@core/api/auth-repo';
 import { CurrentUserQuery } from '@core/queries/current-user-query';
 import { QueryClient } from '@tanstack/angular-query-experimental';
-import { LoginRequest, RegisterRequest } from '@_shared/types';
+import {
+  LoginRequest,
+  RegisterRequest,
+  ResetPasswordRequest,
+} from '@_shared/types';
 
 @Service()
 export class Session {
@@ -26,6 +30,10 @@ export class Session {
     }
   }
 
+  requestPasswordReset(email: string): Promise<void> {
+    return this.authRepo.requestPasswordReset(email);
+  }
+
   // Each of these drops every cached query, so that one account can never
   // inherit another's data.
 
@@ -36,6 +44,11 @@ export class Session {
 
   async login(req: LoginRequest): Promise<void> {
     await this.authRepo.login(req);
+    this.queryClient.clear();
+  }
+
+  async resetPassword(req: ResetPasswordRequest): Promise<void> {
+    await this.authRepo.resetPassword(req);
     this.queryClient.clear();
   }
 

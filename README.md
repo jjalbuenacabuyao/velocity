@@ -10,9 +10,10 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
 
 ## What it does
 
-- **Accounts and workspaces.** Sign up, sign in, set a profile picture, create
-  and switch workspaces, and [invite people](#invitations) to one by email as
-  admins or members. You can also delete your account.
+- **Accounts and workspaces.** Sign up, sign in, reset a forgotten password by
+  email, set a profile picture, create and switch workspaces, and
+  [invite people](#invitations) to one by email as admins or members. You can
+  also delete your account.
 - **Teams.** Each workspace has teams with their own members, who are leads,
   members or reporters. Admins and a team's leads can invite people to it.
 - **Issues.** List, board, table and Gantt views, with search, filters, grouping
@@ -119,10 +120,10 @@ go build -o app .
 
 Run it from the directory that holds `public/` and `storage/`.
 
-Invitation emails are sent by a queue worker, so run `./app queue:work` under
-your process manager next to the server, and `./app queue:restart` after each
-deploy so that it picks up the new binary, as the
-[deployment guide](https://laravel.com/go/docs/deployment#queue-workers-and-the-scheduler)
+Invitation and password reset emails are sent by a queue worker, so run
+`./app queue:work` under your process manager next to the server,
+and `./app queue:restart` after each deploy so that it picks up the new binary,
+as the [deployment guide](https://laravel.com/go/docs/deployment#queue-workers-and-the-scheduler)
 shows.
 
 Abandoned uploads are cleared out once a day by the scheduler, so have cron run

@@ -18,6 +18,13 @@ export type RegisterRequest = {
   invitation?: string;
 };
 
+export type ResetPasswordRequest = {
+  token: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+};
+
 export type LoginRequest = {
   email: string;
   password: string;

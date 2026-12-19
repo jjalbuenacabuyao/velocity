@@ -21,6 +21,8 @@ import (
 	"app/handlers/myworkspaces"
 	"app/handlers/notifications"
 	"app/handlers/pages"
+	"app/handlers/passwordresetlinks"
+	"app/handlers/passwordresets"
 	"app/handlers/prioritylevels"
 	"app/handlers/projects"
 	"app/handlers/registrations"
@@ -51,6 +53,8 @@ var sendInvitations = middleware.ThrottlePerMinute(20).WithBucket("invitations")
 // openInvitation limits how fast anyone can try tokens.
 var openInvitation = middleware.ThrottlePerMinute(30).WithBucket("invitation")
 
+var passwordReset = middleware.ThrottlePerMinute(10).WithBucket("password-reset")
+
 // Web holds the JSON API as well as the Angular fallback: only web routes get
 // the session and CSRF protection that cookie sign-in needs.
 func Web(route *routing.Router, cfg *config.Config) {
@@ -59,6 +63,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 	api.Post("/register", registrations.Store).
 		Middleware(middleware.ThrottlePerMinute(10).WithBucket("register"))
 	api.Post("/login", sessions.Store)
+	api.Post("/forgot-password", passwordresetlinks.Store).Middleware(passwordReset)
+	api.Get("/reset-password/{token}", passwordresets.Show).Middleware(passwordReset)
+	api.Post("/reset-password", passwordresets.Store).Middleware(passwordReset)
 	api.Get("/invitations/{token}", invitations.Show).Middleware(openInvitation)
 
 	api.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
@@ -92,6 +99,8 @@ func Web(route *routing.Router, cfg *config.Config) {
 		workspaceRoutes(route.Prefix("/workspaces/{workspace}"))
 	})
 
+	// Reset emails build their link from this route's name.
+	route.Get("/reset-password/{token}", spa.Show).Name("password.reset")
 	route.Fallback(spa.Show)
 }
 
