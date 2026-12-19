@@ -56,6 +56,10 @@ export class RealtimeSocket {
     return this.connectedWorkspaceId;
   }
 
+  get socketId(): string | undefined {
+    return this.echo?.socketId();
+  }
+
   acquire(workspaceId: string): () => void {
     this.refs += 1;
 

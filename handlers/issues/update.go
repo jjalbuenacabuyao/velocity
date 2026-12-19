@@ -10,6 +10,7 @@ import (
 	"uuid"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/broadcast"
 	"go.laravel.com/db"
 	"go.laravel.com/event"
 	"go.laravel.com/model"
@@ -315,7 +316,7 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		return nil
 	}
 
-	return event.Dispatch(ctx, events.IssueChanged{
+	return event.Dispatch(broadcast.ToOthers(ctx), events.IssueChanged{
 		WorkspaceID: workspace.ID,
 		IssueID:     issue.ID,
 		FromTeamID:  fromTeamID,

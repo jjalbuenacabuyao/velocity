@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"slices"
 
+	"go.laravel.com/broadcast"
 	"go.laravel.com/db"
 	"go.laravel.com/event"
 	"go.laravel.com/model"
@@ -81,7 +82,7 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -129,7 +130,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	models.DeleteAttachmentFiles(r, []models.Attachment{record})
-	if err := event.Dispatch(r, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID}); err != nil {
+	if err := event.Dispatch(broadcast.ToOthers(r), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID}); err != nil {
 		return web.Fail(err)
 	}
 

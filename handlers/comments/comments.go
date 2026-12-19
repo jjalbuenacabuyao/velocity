@@ -7,6 +7,7 @@ import (
 	"uuid"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/broadcast"
 	"go.laravel.com/db"
 	"go.laravel.com/event"
 	"go.laravel.com/model"
@@ -164,7 +165,7 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -243,7 +244,7 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -282,7 +283,7 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(ctx, events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
 	})
 	if err != nil {
 		return web.Fail(err)

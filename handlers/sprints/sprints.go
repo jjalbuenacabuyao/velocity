@@ -6,6 +6,7 @@ import (
 	"time"
 	"uuid"
 
+	"go.laravel.com/broadcast"
 	"go.laravel.com/db"
 	"go.laravel.com/event"
 	"go.laravel.com/model"
@@ -224,7 +225,7 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(ctx, events.SprintDeleted{
+		return event.Dispatch(broadcast.ToOthers(ctx), events.SprintDeleted{
 			WorkspaceID: workspace.ID,
 			SprintID:    sprint.ID,
 			TeamID:      team.ID,

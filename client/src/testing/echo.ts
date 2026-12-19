@@ -50,6 +50,10 @@ export class FakeEcho implements EchoClient {
     this.left.push(name);
   }
 
+  socketId(): string | undefined {
+    return undefined;
+  }
+
   disconnect(): void {
     this.disconnected = true;
   }
