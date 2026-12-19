@@ -122,12 +122,14 @@
         <div
           cdkDropList
           class="flex flex-col"
+          [cdkDropListSortPredicate]="canSortListField"
           (cdkDropListDropped)="reorderListFields($event)"
         >
           @for (field of listFields(); track field.id) {
             <div
               cdkDrag
               class="flex items-center justify-between gap-2 rounded-md bg-popover px-1 py-0.5"
+              [cdkDragDisabled]="field.id === 'assignee'"
             >
               <div class="flex min-w-0 items-center gap-1.5">
                 <button
@@ -135,6 +137,7 @@
                   cdkDragHandle
                   class="cursor-grab text-muted-foreground"
                   aria-label="Reorder field"
+                  [class.invisible]="field.id === 'assignee'"
                 >
                   <ng-icon
                     size="1rem"

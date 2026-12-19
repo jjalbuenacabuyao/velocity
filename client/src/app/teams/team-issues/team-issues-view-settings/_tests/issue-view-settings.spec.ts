@@ -156,10 +156,10 @@ describe('normalizeIssueListFields', () => {
 
   it('preserves stored order and visibility, appending new fields', () => {
     const fields = normalizeIssueListFields([
-      { id: 'assignee', visible: false },
+      { id: 'dueDate', visible: false },
     ]);
 
-    expect(fields[0]).toEqual({ id: 'assignee', visible: false });
+    expect(fields[0]).toEqual({ id: 'dueDate', visible: false });
     expect(fields).toHaveLength(ISSUE_LIST_FIELDS.length);
   });
 

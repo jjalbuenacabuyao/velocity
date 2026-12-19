@@ -179,6 +179,10 @@ export class TeamIssuesViewSettings {
     }));
   }
 
+  // Nothing may sort below the pinned assignee.
+  readonly canSortListField = (index: number) =>
+    index < this.listFields().length - 1;
+
   reorderListFields(event: CdkDragDrop<IssueListFieldConfig[]>) {
     const listFields = [...this.settings().listFields];
     moveItemInArray(listFields, event.previousIndex, event.currentIndex);

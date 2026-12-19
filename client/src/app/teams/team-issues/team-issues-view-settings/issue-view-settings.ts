@@ -247,7 +247,10 @@ export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[]
     normalized.push({ id: meta.id, visible: meta.defaultVisible });
   }
 
-  return normalized;
+  // The avatar is always at the far right of a list row, whatever order was saved.
+  return normalized.sort(
+    (a, b) => Number(a.id === 'assignee') - Number(b.id === 'assignee'),
+  );
 }
 
 const ISSUE_GROUPING_OPTION_VALUES: IssueGroupingOptionValue[] = [
