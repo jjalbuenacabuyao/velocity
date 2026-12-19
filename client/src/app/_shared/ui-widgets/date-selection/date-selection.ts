@@ -85,6 +85,10 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly minBoundary = computed(() => this.createDate(this.minDate()));
   readonly maxBoundary = computed(() => this.createDate(this.maxDate()));
 
+  protected readonly hasFixedWidth = computed(
+    () => this.fixedWidth() && !!this.selectedDate(),
+  );
+
   readonly tooltipText = computed(() => {
     const date = this.selectedDate();
     return date

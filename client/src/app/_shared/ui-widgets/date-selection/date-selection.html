@@ -14,8 +14,8 @@
         iconOnly(),
       'w-full min-w-0 justify-start bg-transparent! dark:bg-transparent!':
         block(),
-      'w-26 justify-start': fixedWidth(),
-      'w-auto': !block() && !fixedWidth(),
+      'w-26 justify-start': hasFixedWidth(),
+      'w-auto': !block() && !hasFixedWidth(),
       'border-border': selectedDate() && !plain(),
       'border-transparent shadow-none': plain(),
       'text-destructive': overdue() && !!selectedDate(),
