@@ -54,7 +54,9 @@ export class IssueRealtime {
       }
     });
 
-    this.socket.onOpen(() => this.resync());
+    this.socket.onOpen((_workspaceId, isReconnect) => {
+      if (isReconnect) this.resync();
+    });
   }
 
   private claim(): boolean {

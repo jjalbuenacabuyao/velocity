@@ -62,7 +62,9 @@ export class IssueFeedRealtime {
       if (active) this.invalidate(active.issueId);
     });
 
-    this.socket.onOpen((workspaceId) => {
+    this.socket.onOpen((workspaceId, isReconnect) => {
+      if (!isReconnect) return;
+
       for (const active of this.activeFeeds.values()) {
         if (active.workspaceId === workspaceId) {
           this.invalidate(active.issueId);

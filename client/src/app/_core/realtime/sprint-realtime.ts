@@ -49,8 +49,8 @@ export class SprintRealtime {
       }
     });
 
-    this.socket.onOpen((workspaceId) => {
-      if (!this.claim()) return;
+    this.socket.onOpen((workspaceId, isReconnect) => {
+      if (!isReconnect || !this.claim()) return;
 
       this.invalidate(workspaceId);
     });

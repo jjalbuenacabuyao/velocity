@@ -111,6 +111,7 @@ describe('IssueFeedRealtime', () => {
   it('refreshes every open feed of the workspace after a reconnect', async () => {
     await subscribe('w1', 'i1');
     await subscribe('w1', 'i2');
+    lastChannel().emitOpen();
     const invalidate = vi.spyOn(client, 'invalidateQueries');
 
     lastChannel().emitOpen();

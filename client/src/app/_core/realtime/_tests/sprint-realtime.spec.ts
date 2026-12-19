@@ -163,6 +163,7 @@ describe('SprintRealtime', () => {
   describe('reconnect', () => {
     it('invalidates every sprint list of the workspace', async () => {
       await subscribe();
+      lastChannel().emitOpen();
       const invalidate = vi.spyOn(client, 'invalidateQueries');
 
       lastChannel().emitOpen();
@@ -186,6 +187,7 @@ describe('SprintRealtime', () => {
 
     it('does not match the progress variant, whose key ends differently', async () => {
       await subscribe();
+      lastChannel().emitOpen();
       const invalidate = vi.spyOn(client, 'invalidateQueries');
 
       lastChannel().emitOpen();

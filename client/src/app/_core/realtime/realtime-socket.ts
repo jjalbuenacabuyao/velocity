@@ -48,6 +48,9 @@ export class RealtimeSocket {
 
   private readonly eventHandlers = new Set<RealtimeEventHandler>();
   private readonly openHandlers = new Set<RealtimeOpenHandler>();
+  // Kept across connections: a channel that opens again may have missed events
+  // while it was closed, even on a brand new socket.
+  private readonly openedChannels = new Set<string>();
 
   get workspaceId(): string | null {
     return this.connectedWorkspaceId;
@@ -99,14 +102,14 @@ export class RealtimeSocket {
 
     this.connectedWorkspaceId = workspaceId;
     this.echo = this.createEcho();
-    this.channelName = `workspaces.${workspaceId}.users.${userId}`;
+    const channelName = `workspaces.${workspaceId}.users.${userId}`;
+    this.channelName = channelName;
 
-    const channel = this.echo.private(this.channelName);
+    const channel = this.echo.private(channelName);
 
-    let subscriptions = 0;
     channel.subscribed(() => {
-      const isReconnect = subscriptions > 0;
-      subscriptions += 1;
+      const isReconnect = this.openedChannels.has(channelName);
+      this.openedChannels.add(channelName);
       for (const handler of this.openHandlers) {
         handler(workspaceId, isReconnect);
       }
