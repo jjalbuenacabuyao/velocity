@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { CurrentUserRepo } from '@core/api/current-user-repo';
 import { queryOptions } from '@tanstack/angular-query-experimental';
-import { STALE_TIME } from '@core/config';
+import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 
 @Injectable({
   providedIn: 'root',
@@ -14,12 +14,22 @@ export class CurrentUserQuery {
     myWorkspaces: ['me', 'workspaces'],
     myTeams: (workspaceId: string) => ['me', 'teams', workspaceId],
     myTeamRoles: (workspaceId: string) => ['me', 'team-roles', workspaceId],
+    emailChange: (token: string) => ['email-change', token],
   };
 
   getMe() {
     return queryOptions({
       queryKey: this.keys.me,
       queryFn: () => this.currentUserRepo.getMe(),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getEmailChange(token: string) {
+    return queryOptions({
+      queryKey: this.keys.emailChange(token),
+      queryFn: () => this.currentUserRepo.getEmailChange(token),
+      retry: retryExceptClientErrors,
       staleTime: STALE_TIME,
     });
   }

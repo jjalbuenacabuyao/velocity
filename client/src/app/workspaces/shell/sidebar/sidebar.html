@@ -277,6 +277,13 @@
             >
               Change thumbnail
             </button>
+            <button
+              hlmDropdownMenuItem
+              type="button"
+              (triggered)="changeEmailDialog.open()"
+            >
+              Change email
+            </button>
           </hlm-dropdown-menu-group>
           <hlm-dropdown-menu-group>
             <button
@@ -307,4 +314,5 @@
 
 <vel-new-team-dialog #newTeamDialog />
 <vel-change-thumbnail-dialog #changeThumbnailDialog />
+<vel-change-email-dialog #changeEmailDialog />
 <vel-delete-account-alert-dialog #deleteAccountDialog />

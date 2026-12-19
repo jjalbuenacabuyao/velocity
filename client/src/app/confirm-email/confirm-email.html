@@ -1,0 +1,122 @@
+<main class="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
+  <div class="w-full max-w-sm">
+    <hlm-card>
+      @switch (view()) {
+        @case ('loading') {
+          <hlm-card-header>
+            <h1 hlmCardTitle>Checking your link…</h1>
+          </hlm-card-header>
+        }
+        @case ('signIn') {
+          <hlm-card-header>
+            <h1 hlmCardTitle>Confirm your email</h1>
+            <p hlmCardDescription>
+              Sign in with your current email to confirm the new one.
+            </p>
+          </hlm-card-header>
+          <hlm-card-footer>
+            <a
+              hlmBtn
+              class="w-full"
+              routerLink="/login"
+              [queryParams]="{ confirmEmail: token() }"
+              >Sign in</a
+            >
+          </hlm-card-footer>
+        }
+        @case ('confirm') {
+          <hlm-card-header>
+            <h1 hlmCardTitle>Confirm your email</h1>
+            <p hlmCardDescription>
+              You'll sign in with
+              <strong>{{ change()?.email }}</strong>
+              instead of {{ me()?.email }}.
+            </p>
+          </hlm-card-header>
+          @if (confirmError(); as message) {
+            <div hlmCardContent>
+              <p
+                class="text-destructive text-sm"
+                role="alert"
+              >
+                {{ message }}
+              </p>
+            </div>
+          }
+          <hlm-card-footer>
+            <button
+              hlmBtn
+              type="button"
+              class="w-full"
+              [disabled]="confirmMutation.isPending()"
+              (click)="confirm()"
+            >
+              Confirm new email
+            </button>
+          </hlm-card-footer>
+        }
+        @case ('done') {
+          <hlm-card-header>
+            <h1 hlmCardTitle>Email confirmed</h1>
+            <p hlmCardDescription>
+              You now sign in with <strong>{{ me()?.email }}</strong
+              >.
+            </p>
+          </hlm-card-header>
+          <hlm-card-footer>
+            <a
+              hlmBtn
+              class="w-full"
+              routerLink="/workspaces"
+              >Go to your workspace</a
+            >
+          </hlm-card-footer>
+        }
+        @case ('invalid') {
+          <hlm-card-header>
+            <h1 hlmCardTitle>Link unavailable</h1>
+            <p hlmCardDescription>
+              It has expired, been used or been replaced by a newer one, or it
+              belongs to a different account than {{ me()?.email }}.
+            </p>
+          </hlm-card-header>
+          <hlm-card-footer class="flex-col gap-2">
+            <a
+              hlmBtn
+              class="w-full"
+              routerLink="/workspaces"
+              >Go to your workspace</a
+            >
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              class="w-full"
+              (click)="switchAccount()"
+            >
+              Use a different account
+            </button>
+          </hlm-card-footer>
+        }
+        @case ('unavailable') {
+          <hlm-card-header>
+            <h1 hlmCardTitle>Something went wrong</h1>
+            <p hlmCardDescription>
+              We couldn't check this link. Check your connection and try again.
+            </p>
+          </hlm-card-header>
+          <hlm-card-footer>
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              (click)="retry()"
+            >
+              Try again
+            </button>
+          </hlm-card-footer>
+        }
+      }
+    </hlm-card>
+  </div>
+</main>

@@ -47,6 +47,7 @@ import { storage } from '@signality/core/browser/storage';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { findRouteParam } from '@_shared/utils';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
+import { ChangeEmailDialog } from './change-email-dialog/change-email-dialog';
 import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
 import { Session } from '@core/auth';
 import { IssueOrigin } from '@core/navigation/issue-origin';
@@ -72,6 +73,7 @@ const MAX_RECENT_WORKSPACES = 3;
     RouterLinkActive,
     UserAvatar,
     ChangeThumbnailDialog,
+    ChangeEmailDialog,
     DeleteAccountAlertDialog,
   ],
   templateUrl: './sidebar.html',

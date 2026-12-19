@@ -45,6 +45,13 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./invitations/invitation').then((m) => m.InvitationPage),
   },
+  // No guard: a signed-out visitor is asked to sign in, then brought back.
+  {
+    path: 'confirm-email/:token',
+    title: 'Confirm your email',
+    loadComponent: () =>
+      import('./confirm-email/confirm-email').then((m) => m.ConfirmEmail),
+  },
   {
     path: 'onboarding',
     title: 'Get started',

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { CurrentUserRepo } from '@core/api/current-user-repo';
 import { CurrentUserQuery } from '@core/queries';
+import { ChangeEmailRequest } from '@_shared/types';
 import { mutationOptions } from '@tanstack/angular-query-experimental';
 
 @Injectable({
@@ -14,6 +15,30 @@ export class UserMutation {
     return mutationOptions({
       mutationKey: ['user', 'deleteAccount'],
       mutationFn: () => this.currentUserRepo.deleteMe(),
+    });
+  }
+
+  requestEmailChange() {
+    return mutationOptions({
+      mutationKey: ['user', 'requestEmailChange'],
+      mutationFn: (req: ChangeEmailRequest) =>
+        this.currentUserRepo.requestEmailChange(req),
+    });
+  }
+
+  confirmEmailChange() {
+    return mutationOptions({
+      mutationKey: ['user', 'confirmEmailChange'],
+      mutationFn: (token: string) =>
+        this.currentUserRepo.confirmEmailChange(token),
+      onSuccess: (user, _token, _result, context) => {
+        context.client.setQueryData(this.currentUserQuery.keys.me, user);
+        // Member lists and the like still carry the old address. The link is
+        // used up, so asking about it again would only 404.
+        void context.client.invalidateQueries({
+          predicate: ({ queryKey }) => queryKey[0] !== 'email-change',
+        });
+      },
     });
   }
 

@@ -2,6 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import {
+  ChangeEmailRequest,
+  EmailChange,
   MyTeamRole,
   Team,
   User,
@@ -25,6 +27,27 @@ export class CurrentUserRepo {
 
   removeThumbnail() {
     return lastValueFrom(this.http.delete<User>('/api/me/thumbnail'));
+  }
+
+  requestEmailChange(req: ChangeEmailRequest) {
+    return lastValueFrom(this.http.post<void>('/api/me/email-changes', req));
+  }
+
+  getEmailChange(token: string) {
+    return lastValueFrom(
+      this.http.get<EmailChange>(
+        `/api/me/email-changes/${encodeURIComponent(token)}`,
+      ),
+    );
+  }
+
+  confirmEmailChange(token: string) {
+    return lastValueFrom(
+      this.http.put<User>(
+        `/api/me/email-changes/${encodeURIComponent(token)}`,
+        null,
+      ),
+    );
   }
 
   deleteMe() {

@@ -1,0 +1,19 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Your email is being changed</h1>
+<p>
+    Someone signed in to your account asked to change its email address to
+    <strong>{{.NewEmail}}</strong>. It stays as it is until that address is
+    confirmed.
+</p>
+<p>
+    If this wasn't you, reset your password now, signing out first if you need
+    to. That signs out every device, so the change can't be confirmed.
+</p>
+
+{{template "mail::button" (dict
+    "Label" "Reset password"
+    "URL" (url "/forgot-password")
+)}}
+{{end}}

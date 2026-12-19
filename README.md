@@ -11,9 +11,9 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
 ## What it does
 
 - **Accounts and workspaces.** Sign up, sign in, reset a forgotten password by
-  email, set a profile picture, create and switch workspaces, and
-  [invite people](#invitations) to one by email as admins or members. You can
-  also delete your account.
+  email, [change your email](#changing-your-email), set a profile picture, create
+  and switch workspaces, and [invite people](#invitations) to one by email as
+  admins or members. You can also delete your account.
 - **Teams.** Each workspace has teams with their own members, who are leads,
   members or reporters. Admins and a team's leads can invite people to it.
 - **Issues.** List, board, table and Gantt views, with search, filters, grouping
@@ -97,6 +97,10 @@ Open <http://localhost:4200>. This runs the server on port 8000, a queue worker,
 the Reverb server on port 8080, and `ng serve`, which proxies `/api` and
 `/broadcasting` to the server.
 
+Emailed links start with `APP_URL`, so keep it at `http://localhost:4200` while
+developing. A link to port 8000 opens the built client, and the browser keeps
+that port's settings, such as the theme, apart.
+
 To check your work:
 
 ```sh
@@ -120,8 +124,8 @@ go build -o app .
 
 Run it from the directory that holds `public/` and `storage/`.
 
-Invitation and password reset emails are sent by a queue worker, so run
-`./app queue:work` under your process manager next to the server,
+Invitation, password reset and email change emails are sent by a queue worker,
+so run `./app queue:work` under your process manager next to the server,
 and `./app queue:restart` after each deploy so that it picks up the new binary,
 as the [deployment guide](https://laravel.com/go/docs/deployment#queue-workers-and-the-scheduler)
 shows.
@@ -154,6 +158,13 @@ The email is queued when the invitation is saved, and a worker sends it,
 retrying if the provider fails. If the provider refuses the address for good,
 the invitation stays listed as pending and `queue:failed` shows the failed send,
 so cancel it or send it again.
+
+## Changing your email
+
+You ask for the change from the account menu, with the new address and your
+password. The new address gets a link and the current one a notice. Nothing
+changes until you open the link, signed in to that account, and confirm. A link
+works once, for 60 minutes, and a new request replaces it.
 
 ## Attached files
 

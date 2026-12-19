@@ -11,6 +11,7 @@ import (
 	"app/handlers/comments"
 	"app/handlers/currentuser"
 	"app/handlers/dependencies"
+	"app/handlers/emailchanges"
 	"app/handlers/invitations"
 	"app/handlers/issuelists"
 	"app/handlers/issues"
@@ -55,6 +56,9 @@ var openInvitation = middleware.ThrottlePerMinute(30).WithBucket("invitation")
 
 var passwordReset = middleware.ThrottlePerMinute(10).WithBucket("password-reset")
 
+// emailChange limits password guesses, and mail to addresses nobody has proven.
+var emailChange = middleware.ThrottlePerMinute(10).WithBucket("email-change")
+
 // Web holds the JSON API as well as the Angular fallback: only web routes get
 // the session and CSRF protection that cookie sign-in needs.
 func Web(route *routing.Router, cfg *config.Config) {
@@ -73,6 +77,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/invitations/{token}/accept", invitations.Accept).Middleware(openInvitation)
 		route.Get("/me", currentuser.Show)
 		route.Delete("/me", currentuser.Destroy)
+		route.Post("/me/email-changes", emailchanges.Store).Middleware(emailChange)
+		route.Get("/me/email-changes/{token}", emailchanges.Show).Middleware(emailChange)
+		route.Put("/me/email-changes/{token}", emailchanges.Update).Middleware(emailChange)
 		route.Post("/me/thumbnail", thumbnails.Store)
 		route.Delete("/me/thumbnail", thumbnails.Destroy)
 		route.Get("/users/{user}/thumbnail", thumbnails.Show)

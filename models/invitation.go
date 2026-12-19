@@ -2,10 +2,6 @@ package models
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/sha256"
-	"encoding/base64"
-	"encoding/hex"
 	"net/http"
 	"strings"
 	"time"
@@ -37,31 +33,12 @@ type Invitation struct {
 	UpdatedAt   time.Time  `json:"updatedAt"`
 }
 
-// NewInvitationToken makes the secret in an invitation's link, and the hash
-// that is kept instead of it.
-func NewInvitationToken() (token, hash string, err error) {
-	secret := make([]byte, 32)
-	if _, err := rand.Read(secret); err != nil {
-		return "", "", err
-	}
-
-	token = base64.RawURLEncoding.EncodeToString(secret)
-
-	return token, HashInvitationToken(token), nil
-}
-
-func HashInvitationToken(token string) string {
-	sum := sha256.Sum256([]byte(token))
-
-	return hex.EncodeToString(sum[:])
-}
-
 func (i Invitation) Expired() bool {
 	return !time.Now().Before(i.ExpiresAt)
 }
 
 func FindInvitation(ctx context.Context, token string) (Invitation, error) {
-	return model.Query[Invitation]().WhereEq("token_hash", HashInvitationToken(token)).First(ctx)
+	return model.Query[Invitation]().WhereEq("token_hash", HashToken(token)).First(ctx)
 }
 
 // Invite sends an invitation to the workspace, or to the team when there is
@@ -108,7 +85,7 @@ func (i Invitation) Resend(ctx context.Context, inviter *User) (Invitation, erro
 // queues the email that carries the token. The queue waits for the transaction
 // to commit.
 func (i *Invitation) issue(ctx context.Context, inviter *User, role string) error {
-	token, hash, err := NewInvitationToken()
+	token, hash, err := NewToken()
 	if err != nil {
 		return err
 	}

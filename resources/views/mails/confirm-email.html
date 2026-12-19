@@ -1,0 +1,20 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>Confirm your new email</h1>
+<p>
+    Someone asked to make this the email address of their account. If that was
+    you, use the button below to confirm it.
+</p>
+
+{{template "mail::button" (dict
+    "Label" "Confirm email address"
+    "URL" (url (printf "/confirm-email/%s" .Token))
+)}}
+
+<p>
+    This link works for {{.Minutes}} minutes, for someone signed in to the
+    account being changed. If you weren't expecting it, you can ignore this
+    email.
+</p>
+{{end}}

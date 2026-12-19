@@ -56,9 +56,15 @@ export class Login {
 
   private readonly routeQueryParams = queryParams<{
     invitation?: string | string[];
+    confirmEmail?: string | string[];
   }>();
   readonly invitationToken = computed(() => {
     const value = this.routeQueryParams().invitation;
+
+    return (Array.isArray(value) ? value[0] : value) ?? '';
+  });
+  private readonly emailChangeToken = computed(() => {
+    const value = this.routeQueryParams().confirmEmail;
 
     return (Array.isArray(value) ? value[0] : value) ?? '';
   });
@@ -138,6 +144,12 @@ export class Login {
     const token = this.invitationToken();
     if (token) {
       await this.acceptInvitation(token);
+      return;
+    }
+
+    const change = this.emailChangeToken();
+    if (change) {
+      this.router.navigate(['/confirm-email', change]);
       return;
     }
 

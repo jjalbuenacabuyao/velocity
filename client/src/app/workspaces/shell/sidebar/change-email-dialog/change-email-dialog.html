@@ -1,0 +1,130 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="sm:max-w-100"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Change email</h3>
+      @if (!sentTo()) {
+        <p hlmDialogDescription>
+          You sign in with {{ currentEmail() }}. We'll send the new address a
+          link to confirm it.
+        </p>
+      }
+    </hlm-dialog-header>
+
+    @if (sentTo(); as address) {
+      <p
+        class="text-sm"
+        role="status"
+      >
+        Check <strong>{{ address }}</strong> for the link. Until you open it,
+        you keep signing in with {{ currentEmail() }}.
+      </p>
+      <hlm-dialog-footer>
+        <button
+          hlmBtn
+          type="button"
+          (click)="close()"
+        >
+          Done
+        </button>
+      </hlm-dialog-footer>
+    } @else {
+      <form
+        id="change-email-form"
+        class="grid gap-4"
+        [formRoot]="changeForm"
+        (submit)="submit($event)"
+      >
+        <!-- Tells password managers whose password this is -->
+        <input
+          type="email"
+          class="hidden"
+          autocomplete="username"
+          readonly
+          [value]="currentEmail()"
+        />
+        <hlm-field>
+          <label
+            hlmFieldLabel
+            for="change-email-address"
+          >
+            New email
+          </label>
+          <input
+            hlmInput
+            id="change-email-address"
+            type="email"
+            autocomplete="email"
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+            placeholder="name@example.com"
+            [formField]="changeForm.email"
+          />
+          @if (changeForm.email().invalid() && changeForm.email().touched()) {
+            @for (error of changeForm.email().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </hlm-field>
+        <hlm-field>
+          <label
+            hlmFieldLabel
+            for="change-email-password"
+          >
+            Current password
+          </label>
+          <hlm-input-group>
+            <input
+              hlmInputGroupInput
+              id="change-email-password"
+              autocomplete="current-password"
+              [type]="showPassword() ? 'text' : 'password'"
+              [formField]="changeForm.password"
+            />
+            <hlm-input-group-addon align="inline-end">
+              <vel-password-toggle [(visible)]="showPassword" />
+            </hlm-input-group-addon>
+          </hlm-input-group>
+          @if (
+            changeForm.password().invalid() && changeForm.password().touched()
+          ) {
+            @for (error of changeForm.password().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+        </hlm-field>
+        @if (errorMessage(); as message) {
+          <p
+            class="text-destructive text-xs"
+            role="alert"
+          >
+            {{ message }}
+          </p>
+        }
+      </form>
+
+      <hlm-dialog-footer>
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="mutation.isPending()"
+          (click)="close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          form="change-email-form"
+          [disabled]="changeForm().invalid() || mutation.isPending()"
+        >
+          Send link
+        </button>
+      </hlm-dialog-footer>
+    }
+  </hlm-dialog-content>
+</hlm-dialog>

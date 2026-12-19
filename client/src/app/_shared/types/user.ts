@@ -25,6 +25,15 @@ export type ResetPasswordRequest = {
   password_confirmation: string;
 };
 
+export type ChangeEmailRequest = {
+  email: string;
+  password: string;
+};
+
+export type EmailChange = {
+  email: string;
+};
+
 export type LoginRequest = {
   email: string;
   password: string;
