@@ -95,6 +95,19 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
   defaultSprintId: null,
 };
 
+// A lane the summary counts nothing in asks for nothing: these stand in for the
+// feed and the sub-summary it would otherwise mount.
+const EMPTY_LANE_FEED: BoardLaneFeedSnapshot = {
+  issues: [],
+  isPending: false,
+  isFetchingNextPage: false,
+  hasNextPage: false,
+};
+const EMPTY_LANE_SUB_SUMMARY: BoardSubSummary = {
+  options: [],
+  isPending: false,
+};
+
 @Component({
   selector: 'vel-board',
   imports: [
@@ -350,8 +363,11 @@ export class Board {
 
     const map = new Map<string, BoardVirtualRow[]>();
     for (const lane of this.laneOptions()) {
+      const isEmpty = lane.count === 0;
       if (hasSubGrouping) {
-        const subSummary = subSummaries.get(lane.id);
+        const subSummary = isEmpty
+          ? EMPTY_LANE_SUB_SUMMARY
+          : subSummaries.get(lane.id);
         const subFeeds = new Map<string, BoardLaneFeedSnapshot>();
         for (const option of subSummary?.options ?? []) {
           const feed = feeds.get(`${lane.id}/${option.id}`);
@@ -377,7 +393,7 @@ export class Board {
             grouping,
             settings.subGrouping,
             collapsed,
-            feeds.get(lane.id),
+            isEmpty ? EMPTY_LANE_FEED : feeds.get(lane.id),
             undefined,
             new Map(),
           ),

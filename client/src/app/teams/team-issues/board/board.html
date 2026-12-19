@@ -32,9 +32,9 @@
         <vel-issue-list-error (retry)="retry()" />
       </div>
     } @else if (isEmptyBoard()) {
-      <!-- Lanes with nothing in any of them say nothing. Over them, for the same
-         reason as the error: the feeds stay mounted, so an issue made from
-         here shows up and takes this away. -->
+      <!-- Lanes with nothing in any of them say nothing. Over them, not instead
+         of them: an issue made from here is counted by the summary, which
+         fills its lane and takes this away. -->
       <div class="absolute inset-0 z-10 grid place-items-center bg-background">
         <vel-issue-list-empty
           [scope]="feedScope()"
@@ -52,46 +52,48 @@
       [attr.aria-busy]="isRefreshing()"
     >
       @for (lane of laneOptions(); track lane.id) {
-        @if (!hasSubGrouping()) {
-          <ng-container
-            velIssueGroupFeed
-            viewMode="kanban"
-            [feedKey]="lane.id"
-            [workspaceId]="workspaceId() ?? ''"
-            [feedScope]="feedScope()"
-            [filters]="filters()"
-            [search]="search()"
-            [sortField]="settings().sortField"
-            [sortDirection]="settings().sortDirection"
-            [groupField]="groupFilterField()!"
-            [groupValue]="lane.id"
-          />
-        } @else {
-          <ng-container
-            #laneSum="issueGroupSummary"
-            velIssueGroupSummary
-            [summaryKey]="lane.id"
-            [groupBy]="settings().subGrouping"
-            [workspaceId]="workspaceId() ?? ''"
-            [feedScope]="feedScope()"
-            [filters]="subScopedFilters(lane)"
-            [search]="search()"
-          />
-          @for (opt of subOptionsFor(laneSum.counts()); track opt.id) {
-            @if (!isSubGroupCollapsed(subGroupKey(lane.id, opt.id))) {
-              <ng-container
-                velIssueGroupFeed
-                viewMode="kanban"
-                [feedKey]="lane.id + '/' + opt.id"
-                [workspaceId]="workspaceId() ?? ''"
-                [feedScope]="feedScope()"
-                [filters]="subScopedFilters(lane)"
-                [search]="search()"
-                [sortField]="settings().sortField"
-                [sortDirection]="settings().sortDirection"
-                [groupField]="subFilterField()!"
-                [groupValue]="opt.id"
-              />
+        @if (lane.count !== 0) {
+          @if (!hasSubGrouping()) {
+            <ng-container
+              velIssueGroupFeed
+              viewMode="kanban"
+              [feedKey]="lane.id"
+              [workspaceId]="workspaceId() ?? ''"
+              [feedScope]="feedScope()"
+              [filters]="filters()"
+              [search]="search()"
+              [sortField]="settings().sortField"
+              [sortDirection]="settings().sortDirection"
+              [groupField]="groupFilterField()!"
+              [groupValue]="lane.id"
+            />
+          } @else {
+            <ng-container
+              #laneSum="issueGroupSummary"
+              velIssueGroupSummary
+              [summaryKey]="lane.id"
+              [groupBy]="settings().subGrouping"
+              [workspaceId]="workspaceId() ?? ''"
+              [feedScope]="feedScope()"
+              [filters]="subScopedFilters(lane)"
+              [search]="search()"
+            />
+            @for (opt of subOptionsFor(laneSum.counts()); track opt.id) {
+              @if (!isSubGroupCollapsed(subGroupKey(lane.id, opt.id))) {
+                <ng-container
+                  velIssueGroupFeed
+                  viewMode="kanban"
+                  [feedKey]="lane.id + '/' + opt.id"
+                  [workspaceId]="workspaceId() ?? ''"
+                  [feedScope]="feedScope()"
+                  [filters]="subScopedFilters(lane)"
+                  [search]="search()"
+                  [sortField]="settings().sortField"
+                  [sortDirection]="settings().sortDirection"
+                  [groupField]="subFilterField()!"
+                  [groupValue]="opt.id"
+                />
+              }
             }
           }
         }
