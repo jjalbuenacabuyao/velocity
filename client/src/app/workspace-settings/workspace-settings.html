@@ -10,7 +10,10 @@
     @if (workspace() && !workspaceQuery.isPending()) {
       <div class="grid">
         <h2 class="font-medium text-lg pl-4">General</h2>
-        <vel-workspace-name-setting-group [name]="workspace()!.name" />
+        <vel-workspace-name-setting-group
+          [name]="workspace()!.name"
+          (nameChanged)="rename($event)"
+        />
       </div>
     }
     <vel-status-settings />

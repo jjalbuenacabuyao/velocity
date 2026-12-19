@@ -9,12 +9,20 @@
           >Workspace Name</label
         >
         <input
+          #nameInput
           hlmInput
           id="name"
           type="text"
           [formField]="form.name"
           (blur)="save()"
+          (keydown.enter)="commit($event, nameInput)"
+          (keydown.escape)="commit($event, nameInput)"
         />
+        @if (form.name().invalid()) {
+          <p class="mt-1 text-sm text-destructive">
+            {{ form.name().errors()[0].message }}
+          </p>
+        }
       </div>
     </vel-setting-item>
   </div>

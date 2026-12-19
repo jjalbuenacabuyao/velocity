@@ -8,6 +8,7 @@ import {
 import { DatePipe } from '@angular/common';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
+import { DateTime } from 'luxon';
 import {
   IssueQuery,
   SprintQuery,
@@ -149,12 +150,9 @@ export class ActiveSprints {
     const endDate = this.activeSprint()?.endDate;
     if (!endDate) return null;
 
-    const end = new Date(endDate);
-    const today = new Date();
-    const days = Math.ceil(
-      (end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24),
-    );
+    const today = DateTime.now().startOf('day');
+    const days = Math.round(DateTime.fromISO(endDate).diff(today, 'days').days);
 
-    return days < 0 ? 0 : days;
+    return Math.max(days, 0);
   });
 }

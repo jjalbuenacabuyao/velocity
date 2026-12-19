@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   ElementRef,
+  afterNextRender,
   computed,
   inject,
   input,
@@ -77,6 +78,12 @@ export class CommentComposer {
   readonly createCommentMutation = injectMutation(() => ({
     ...this.commentMutationService.create(this.workspaceId(), this.issueId()),
   }));
+
+  // A reply box only appears when asked for, so it takes the caret. The one at
+  // the top of the feed is always there and must not.
+  private readonly focusReply = afterNextRender(() => {
+    if (this.parentCommentId()) this.editor()?.focusAtEnd();
+  });
 
   post(): void {
     const uploader = this.uploader();

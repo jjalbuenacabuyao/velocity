@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { BrnResizableHandle } from '@spartan-ng/brain/resizable';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+} from '@angular/core';
+import {
+  BrnResizableGroup,
+  BrnResizableHandle,
+} from '@spartan-ng/brain/resizable';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Component({
@@ -11,6 +19,7 @@ import { classes } from '@spartan-ng/helm/utils';
   ],
   host: {
     'data-slot': 'resizable-handle',
+    '[attr.aria-valuenow]': '_valueNow()',
   },
   template: `
     @if (_brnResizableHandle.withHandle()) {
@@ -20,6 +29,21 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmResizableHandle {
   protected readonly _brnResizableHandle = inject(BrnResizableHandle);
+  private readonly _group = inject(BrnResizableGroup);
+  private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  // A focusable separator has to report its position, which the library leaves
+  // out: the size of the panel before the handle.
+  protected _valueNow() {
+    let panel = -1;
+    let sibling = this._element.nativeElement.previousElementSibling;
+    for (; sibling; sibling = sibling.previousElementSibling) {
+      if (sibling.getAttribute('data-slot') === 'resizable-panel') panel++;
+    }
+
+    const size = this._group.layout()[panel];
+    return size === undefined ? null : Math.round(size);
+  }
 
   constructor() {
     classes(() => [

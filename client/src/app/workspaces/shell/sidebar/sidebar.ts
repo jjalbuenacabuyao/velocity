@@ -162,18 +162,17 @@ export class Sidebar {
       .filter((w): w is Workspace => !!w);
   });
 
-  readonly otherWorkspaces = computed(() => {
-    const currentId = this.workspace().id;
+  // Includes the current one, which the combobox ticks: without it, someone with
+  // a single workspace is told that none were found.
+  readonly unlistedWorkspaces = computed(() => {
     const recentIds = new Set(this.recentWorkspaces().map((w) => w.id));
-    return (this.workspaces() ?? []).filter(
-      (w) => w.id !== currentId && !recentIds.has(w.id),
-    );
+    return (this.workspaces() ?? []).filter((w) => !recentIds.has(w.id));
   });
 
   readonly switcherGroups = computed(() =>
     [
       { label: 'Recent', workspaces: this.recentWorkspaces() },
-      { label: 'Workspaces', workspaces: this.otherWorkspaces() },
+      { label: 'Workspaces', workspaces: this.unlistedWorkspaces() },
     ].filter((group) => group.workspaces.length > 0),
   );
 

@@ -12,7 +12,7 @@ import {
 
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
-import { auth, socketId } from '@core/interceptors';
+import { auth, calendarDates, socketId } from '@core/interceptors';
 import { RouteAnnouncer } from '@core/navigation/route-announcer';
 import { provideHlmSidebarConfig } from '@_shared/ui/sidebar/src/lib/hlm-sidebar.token';
 
@@ -23,7 +23,7 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => {
       inject(RouteAnnouncer);
     }),
-    provideHttpClient(withInterceptors([auth, socketId])),
+    provideHttpClient(withInterceptors([auth, socketId, calendarDates])),
     provideTanStackQuery(new QueryClient()),
     provideHlmSidebarConfig({ closeMobileSidebarOnMenuButtonClick: true }),
   ],

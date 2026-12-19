@@ -13,6 +13,7 @@
             >
               <hlm-combobox-trigger
                 variant="ghost"
+                ariaLabel="Workspace"
                 class="h-8 w-full justify-start gap-2 p-2 text-sm font-normal hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
                 [hideIcon]="true"
               >
@@ -160,12 +161,12 @@
               }
             } @else {
               @for (team of teams(); track team.id) {
-                <hlm-collapsible
-                  class="group/collapsible"
-                  [expanded]="isTeamExpanded(team.id)"
-                  (expandedChange)="setTeamExpanded(team.id, $event)"
-                >
-                  <li hlmSidebarMenuItem>
+                <li hlmSidebarMenuItem>
+                  <hlm-collapsible
+                    class="group/collapsible block"
+                    [expanded]="isTeamExpanded(team.id)"
+                    (expandedChange)="setTeamExpanded(team.id, $event)"
+                  >
                     <button
                       hlmCollapsibleTrigger
                       hlmSidebarMenuButton
@@ -182,8 +183,8 @@
                     <hlm-collapsible-content>
                       <ul hlmSidebarMenuSub>
                         <!-- Style the active link from [isActive], never by
-                           toggling a colour class: the class merger would drop
-                           the muted colour and not put it back. -->
+                             toggling a colour class: the class merger would drop
+                             the muted colour and not put it back. -->
                         <li hlmSidebarMenuSubItem>
                           <a
                             #teamHomeRla="routerLinkActive"
@@ -226,8 +227,8 @@
                         }
                       </ul>
                     </hlm-collapsible-content>
-                  </li>
-                </hlm-collapsible>
+                  </hlm-collapsible>
+                </li>
               }
             }
           </ul>

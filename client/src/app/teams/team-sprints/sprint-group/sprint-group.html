@@ -125,11 +125,14 @@
                   <span class="truncate font-medium">{{
                     row.bucket.group?.label
                   }}</span>
-                  <span class="shrink-0 text-xs text-muted-foreground">{{
+                  <span class="shrink-0 text-xs text-foreground/70">{{
                     row.bucket.group?.count ?? 0
                   }}</span>
                   @if (sprint && formatDateRange(sprint)) {
-                    <span class="shrink-0 text-xs text-muted-foreground">{{
+                    <!-- On a phone the dates would leave the title no room. -->
+                    <span
+                      class="shrink-0 text-xs text-foreground/70 max-sm:hidden"
+                      >{{
                       formatDateRange(sprint)
                     }}</span>
                   }

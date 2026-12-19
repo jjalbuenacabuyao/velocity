@@ -70,6 +70,7 @@
               <div
                 class="w-full"
                 hlmProgress
+                [attr.aria-label]="'Uploading ' + item.fileName"
                 [value]="item.progress"
               >
                 <div hlmProgressIndicator></div>

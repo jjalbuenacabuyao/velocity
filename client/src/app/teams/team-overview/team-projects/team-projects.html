@@ -24,8 +24,9 @@
         }}</span>
         <div class="flex shrink-0 items-center gap-2">
           <div
-            class="w-24"
+            class="w-24 max-sm:hidden"
             hlmProgress
+            [attr.aria-label]="project.name + ' progress'"
             [value]="project.donePercentage"
           >
             <div hlmProgressIndicator></div>

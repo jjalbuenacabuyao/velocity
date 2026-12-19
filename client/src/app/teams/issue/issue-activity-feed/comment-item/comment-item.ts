@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -66,6 +67,7 @@ export class CommentItem {
   readonly editDraft = signal('');
 
   private readonly uploader = viewChild(AttachmentUploader);
+  private readonly editBox = viewChild(Editor);
 
   readonly canSave = computed(
     () =>
@@ -80,6 +82,12 @@ export class CommentItem {
     if (!uploader) return;
 
     untracked(() => uploader.seed(this.comment().attachments));
+  });
+
+  // After render, so that the box already holds the comment's text.
+  private readonly focusEditBox = afterRenderEffect(() => {
+    const editor = this.editBox();
+    untracked(() => editor?.focusAtEnd());
   });
 
   readonly updateCommentMutation = injectMutation(() => ({

@@ -23,7 +23,10 @@ describe('authGuard', () => {
 
   const run = () =>
     TestBed.runInInjectionContext(() =>
-      authGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
+      authGuard(
+        {} as ActivatedRouteSnapshot,
+        { url: '/workspaces/w1/members' } as RouterStateSnapshot,
+      ),
     );
 
   it('lets an authenticated user through', async () => {
@@ -37,7 +40,9 @@ describe('authGuard', () => {
     session.isSignedIn.mockResolvedValue(false);
 
     await expect(run()).resolves.toBe(false);
-    expect(router.navigate).toHaveBeenCalledWith(['/login']);
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], {
+      queryParams: { returnUrl: '/workspaces/w1/members' },
+    });
   });
 
   it('waits for the redirect before reporting the decision', async () => {

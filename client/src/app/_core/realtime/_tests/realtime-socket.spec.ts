@@ -32,7 +32,6 @@ describe('RealtimeSocket', () => {
       expect(echoes[0].disconnected).toBe(false);
 
       releaseB();
-      expect(echoes[0].left).toEqual(['workspaces.w1.users.u1']);
       expect(echoes[0].disconnected).toBe(true);
       expect(socket.workspaceId).toBeNull();
     });

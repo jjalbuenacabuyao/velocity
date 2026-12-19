@@ -50,6 +50,7 @@
 
             <div
               hlmProgress
+              aria-label="Project progress"
               [value]="progress().pct"
             >
               <div hlmProgressIndicator></div>
@@ -232,7 +233,7 @@
               [routerLink]="['/workspaces', workspaceId(), 'teams', team.id]"
             >
               <span
-                class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+                class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground/70"
                 >{{ team.teamCode }}</span
               >
               <span class="min-w-0 flex-1 truncate text-sm font-medium">{{

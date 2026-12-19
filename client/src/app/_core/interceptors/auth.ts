@@ -21,7 +21,9 @@ export const auth: HttpInterceptorFn = (req, next) => {
         queryClient.getQueryData(currentUserQuery.keys.me)
       ) {
         queryClient.clear();
-        void router.navigate(['/login']);
+        void router.navigate(['/login'], {
+          queryParams: { returnUrl: router.url },
+        });
       }
 
       return throwError(() => error);

@@ -131,6 +131,7 @@ export class DateSelection implements FormValueControl<string | null> {
   createDate(date: string | Date | null | undefined) {
     if (!date) return undefined;
     if (date instanceof Date) return date;
-    return new Date(date);
+    // Not `new Date(date)`, which takes a date without a time as UTC.
+    return DateTime.fromISO(date).toJSDate();
   }
 }

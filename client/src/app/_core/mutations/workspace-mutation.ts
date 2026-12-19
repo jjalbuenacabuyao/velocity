@@ -4,8 +4,12 @@ import {
   mutationOptions,
   QueryClient,
 } from '@tanstack/angular-query-experimental';
-import { CreateWorkspaceRequest } from '@_shared/types';
-import { CurrentUserQuery } from '@core/queries';
+import {
+  CreateWorkspaceRequest,
+  UpdateWorkspaceRequest,
+  Workspace,
+} from '@_shared/types';
+import { CurrentUserQuery, WorkspaceQuery } from '@core/queries';
 
 @Injectable({
   providedIn: 'root',
@@ -14,6 +18,7 @@ export class WorkspaceMutation {
   private queryClient = inject(QueryClient);
   private workspaceRepo = inject(WorkspaceRepo);
   private currentUserQuery = inject(CurrentUserQuery);
+  private workspaceQuery = inject(WorkspaceQuery);
 
   create() {
     return mutationOptions({
@@ -24,6 +29,36 @@ export class WorkspaceMutation {
         this.queryClient.invalidateQueries({
           queryKey: this.currentUserQuery.keys.myWorkspaces,
         }),
+    });
+  }
+
+  update(workspaceId: string) {
+    const queryKey = this.workspaceQuery.keys.workspace(workspaceId);
+
+    return mutationOptions({
+      mutationKey: ['workspace', 'update'],
+      mutationFn: (req: UpdateWorkspaceRequest) =>
+        this.workspaceRepo.updateWorkspace(workspaceId, req),
+      // Everything else in the workspace is keyed under this one, hence exact.
+      onMutate: async (req: UpdateWorkspaceRequest) => {
+        await this.queryClient.cancelQueries({ queryKey, exact: true });
+        const previous = this.queryClient.getQueryData<Workspace>(queryKey);
+        this.queryClient.setQueryData<Workspace>(
+          queryKey,
+          (workspace) => workspace && { ...workspace, ...req },
+        );
+
+        return { previous };
+      },
+      onError: (_error, _req, context) => {
+        this.queryClient.setQueryData(queryKey, context?.previous);
+      },
+      onSettled: () => {
+        this.queryClient.invalidateQueries({ queryKey, exact: true });
+        this.queryClient.invalidateQueries({
+          queryKey: this.currentUserQuery.keys.myWorkspaces,
+        });
+      },
     });
   }
 

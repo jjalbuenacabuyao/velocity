@@ -66,7 +66,7 @@
                 {{ sprintStatus.name }}
               </span>
               <div
-                class="items-center flex md:hidden md:group-hover:flex has-aria-expanded:flex transition-all"
+                class="items-center flex md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 md:has-aria-expanded:opacity-100 transition-opacity"
               >
                 <vel-edit-sprint-status-popover
                   [sprintStatusId]="sprintStatus.id"

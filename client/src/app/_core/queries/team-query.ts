@@ -4,7 +4,7 @@ import {
   queryOptions,
   QueryClient,
 } from '@tanstack/angular-query-experimental';
-import { STALE_TIME } from '@core/config';
+import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { Team } from '@_shared/types';
 import { CurrentUserQuery } from './current-user-query';
 
@@ -29,6 +29,7 @@ export class TeamQuery {
       queryKey: this.keys.team(teamId),
       queryFn: () => this.teamRepo.getTeamById(workspaceId, teamId),
       staleTime: STALE_TIME,
+      retry: retryExceptClientErrors,
       initialData: () => this.seedFromTeamLists(workspaceId, teamId)?.team,
       initialDataUpdatedAt: () =>
         this.seedFromTeamLists(workspaceId, teamId)?.updatedAt,

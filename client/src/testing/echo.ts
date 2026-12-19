@@ -36,7 +36,6 @@ export class FakeChannel implements EchoChannel {
 
 export class FakeEcho implements EchoClient {
   readonly channels = new Map<string, FakeChannel>();
-  readonly left: string[] = [];
   disconnected = false;
 
   private(name: string): FakeChannel {
@@ -44,10 +43,6 @@ export class FakeEcho implements EchoClient {
     this.channels.set(name, channel);
 
     return channel;
-  }
-
-  leave(name: string): void {
-    this.left.push(name);
   }
 
   socketId(): string | undefined {

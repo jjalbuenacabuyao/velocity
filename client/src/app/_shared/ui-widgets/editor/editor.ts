@@ -3169,6 +3169,27 @@ export class Editor
     this.getEditorElement()?.blur();
   }
 
+  /** Focuses with the caret after whatever is already written. */
+  focusAtEnd(): void {
+    let node: Node = this.editor().nativeElement;
+    // Down to the last text, or to the line that a <br> is holding open.
+    while (node.lastChild && node.lastChild.nodeName !== 'BR') {
+      node = node.lastChild;
+    }
+
+    const range = document.createRange();
+    if (node.lastChild) {
+      range.setStartBefore(node.lastChild);
+    } else {
+      range.setStart(node, node.textContent?.length ?? 0);
+    }
+    range.collapse(true);
+
+    // Selection first: the editor's focus handler records whatever is selected.
+    this.applyRange(range);
+    this.focusEditor();
+  }
+
   clear(): void {
     const editor = this.getEditorElement();
     if (!editor) return;

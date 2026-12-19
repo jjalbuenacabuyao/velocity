@@ -10,7 +10,6 @@ export type EchoChannel = {
 
 export type EchoClient = {
   private(channel: string): EchoChannel;
-  leave(channel: string): void;
   socketId(): string | undefined;
   disconnect(): void;
 };

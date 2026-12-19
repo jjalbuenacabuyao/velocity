@@ -6,6 +6,8 @@
   position: relative;
   min-height: 4lh;
   width: 100%;
+  /* Not break-word, which still lets a long link widen the page around it. */
+  overflow-wrap: anywhere;
   border-radius: var(--radius-md);
   border: 1px solid var(--input);
   background: transparent;

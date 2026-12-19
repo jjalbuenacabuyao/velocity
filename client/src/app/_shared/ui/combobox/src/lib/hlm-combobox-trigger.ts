@@ -38,6 +38,7 @@ import type { ClassValue } from 'clsx';
       hlmBtn
       data-slot="combobox-trigger"
       [id]="buttonId()"
+      [attr.aria-label]="ariaLabel()"
       [class]="_computedClass()"
       [variant]="variant()"
     >
@@ -65,4 +66,7 @@ export class HlmComboboxTrigger {
   public readonly variant = input<ButtonVariants['variant']>('outline');
 
   public readonly hideIcon = input(false);
+
+  // The button is named here: a combobox takes no name from what it shows.
+  public readonly ariaLabel = input<string | null>(null);
 }

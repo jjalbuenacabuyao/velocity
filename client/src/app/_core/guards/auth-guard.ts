@@ -7,7 +7,9 @@ export const authGuard: CanActivateFn = async (route, state) => {
   const session = inject(Session);
 
   if (!(await session.isSignedIn())) {
-    await router.navigate(['/login']);
+    await router.navigate(['/login'], {
+      queryParams: { returnUrl: state.url },
+    });
     return false;
   }
 

@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { Session } from '@core/auth';
 import { Issue, Notification, Sprint } from '@_shared/types';
+import { withCalendarDates } from '@_shared/utils/calendar-dates';
 import { ECHO_FACTORY, EchoClient } from './echo-client';
 
 export type RealtimeEvent =
@@ -42,7 +43,6 @@ export class RealtimeSocket {
   private readonly createEcho = inject(ECHO_FACTORY);
 
   private echo: EchoClient | null = null;
-  private channelName: string | null = null;
   private connectedWorkspaceId: string | null = null;
   private refs = 0;
 
@@ -91,10 +91,10 @@ export class RealtimeSocket {
   }
 
   private close() {
-    if (this.channelName) this.echo?.leave(this.channelName);
+    // Disconnecting drops the channel. Leaving it first would queue an
+    // unsubscribe for a socket that has closed by the time it is sent.
     this.echo?.disconnect();
     this.echo = null;
-    this.channelName = null;
     this.connectedWorkspaceId = null;
   }
 
@@ -107,7 +107,6 @@ export class RealtimeSocket {
     this.connectedWorkspaceId = workspaceId;
     this.echo = this.createEcho();
     const channelName = `workspaces.${workspaceId}.users.${userId}`;
-    this.channelName = channelName;
 
     const channel = this.echo.private(channelName);
 
@@ -122,7 +121,10 @@ export class RealtimeSocket {
     for (const type of EVENT_TYPES) {
       // The leading dot makes Echo use the name as it is.
       channel.listen(`.${type}`, (data) => {
-        const event = { type, data } as RealtimeEvent;
+        const event = {
+          type,
+          data: withCalendarDates(data),
+        } as RealtimeEvent;
         for (const handler of this.eventHandlers) handler(event, workspaceId);
       });
     }

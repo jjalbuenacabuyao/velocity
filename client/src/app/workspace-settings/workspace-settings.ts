@@ -1,7 +1,11 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { WorkspaceNameSettingGroup } from './workspace-name-setting-group/workspace-name-setting-group';
 import { CurrentUserQuery, UserQuery, WorkspaceQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { WorkspaceMutation } from '@core/mutations/workspace-mutation';
+import {
+  injectMutation,
+  injectQuery,
+} from '@tanstack/angular-query-experimental';
 import { StatusSettings } from './status-settings/status-settings';
 import { SprintStatusSettings } from './sprint-status-settings/sprint-status-settings';
 import { PrioritySettings } from './priority-settings/priority-settings';
@@ -32,6 +36,7 @@ export class WorkspaceSettings {
   private workspaceQueryService = inject(WorkspaceQuery);
   private readonly userQuery = inject(UserQuery);
   private readonly currentUserQuery = inject(CurrentUserQuery);
+  private readonly workspaceMutation = inject(WorkspaceMutation);
 
   private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -63,4 +68,12 @@ export class WorkspaceSettings {
       this.members()?.find((member) => member.id === this.me()?.id)?.role ===
       'admin',
   );
+
+  private readonly updateMutation = injectMutation(() =>
+    this.workspaceMutation.update(this.workspaceId() ?? ''),
+  );
+
+  protected rename(name: string) {
+    this.updateMutation.mutate({ name });
+  }
 }

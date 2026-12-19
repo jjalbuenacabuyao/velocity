@@ -29,6 +29,13 @@ export class TeamNameInput {
     whitespace(schemaPath.name);
   });
 
+  commit(event: Event, el: HTMLInputElement) {
+    event.preventDefault();
+    // A surrounding dialog would otherwise close on the same Escape.
+    event.stopPropagation();
+    el.blur();
+  }
+
   editName() {
     const value = this.form.name().value();
     if (value === this.name()) {
