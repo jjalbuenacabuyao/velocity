@@ -1,20 +1,22 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
   input,
   signal,
-  viewChild,
 } from '@angular/core';
-import { provideIcons } from '@ng-icons/core';
-import { lucideChevronRight, lucideX } from '@ng-icons/lucide';
+import type { BrnDialogState } from '@spartan-ng/brain/dialog';
+import type { BrnPopoverAlign } from '@spartan-ng/brain/popover';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import {
   form,
   FormField,
@@ -50,10 +52,11 @@ const EMPTY_SPRINT: {
 };
 
 @Component({
-  selector: 'vel-new-sprint-dialog',
+  selector: 'vel-new-sprint-popover',
   imports: [
     HlmButtonImports,
-    HlmDialogImports,
+    HlmPopoverImports,
+    NgIcon,
     HlmIconImports,
     HlmInputImports,
     HlmLabelImports,
@@ -64,17 +67,20 @@ const EMPTY_SPRINT: {
     SprintStatusSelection,
     TeamSelection,
   ],
-  templateUrl: './new-sprint-dialog.html',
-  styleUrl: './new-sprint-dialog.css',
-  providers: [provideIcons({ lucideX, lucideChevronRight })],
+  templateUrl: './new-sprint-popover.html',
+  providers: [provideIcons({ lucidePlus, lucideChevronRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NewSprintDialog {
+export class NewSprintPopover {
   private readonly sprintMutationService = inject(SprintMutation);
 
-  private readonly dialog = viewChild.required(HlmDialog);
-
+  readonly align = input<BrnPopoverAlign>('end');
+  // Off where something else opens the popover through `open`.
+  readonly showTrigger = input(true, { transform: booleanAttribute });
   readonly teams = input<Team[] | null>(null);
+
+  readonly popoverState = signal<BrnDialogState | null>(null);
+  readonly anchor = signal<HTMLElement | null>(null);
 
   readonly sprintModel = signal({ ...EMPTY_SPRINT });
   readonly selectedSprintStatusId = signal<string | null>(null);
@@ -105,12 +111,20 @@ export class NewSprintDialog {
     });
   });
 
-  open() {
-    this.dialog().open();
+  open(anchor: HTMLElement) {
+    this.anchor.set(anchor);
+    this.popoverState.set('open');
   }
 
-  close() {
-    this.dialog().close(undefined, 0);
+  onStateChange(state: BrnDialogState) {
+    this.popoverState.set(state);
+    // The team picks the mutation's cache key, so keep it until a save settles.
+    if (state === 'closed' && !this.mutation.isPending()) this.reset();
+  }
+
+  reset() {
+    this.sprintForm().reset({ ...EMPTY_SPRINT });
+    this.selectedSprintStatusId.set(null);
   }
 
   submit(event: SubmitEvent) {
@@ -127,9 +141,8 @@ export class NewSprintDialog {
       },
       {
         onSuccess: () => {
-          this.close();
-          this.sprintForm().reset({ ...EMPTY_SPRINT });
-          this.selectedSprintStatusId.set(null);
+          this.popoverState.set('closed');
+          this.reset();
         },
         onError: (error) => toast.error(apiErrorMessage(error)),
       },

@@ -1,41 +1,43 @@
-<hlm-dialog>
-  <hlm-dialog-content
-    *hlmDialogPortal="let ctx"
-    class="sm:max-w-106.25"
-    [showCloseButton]="false"
-  >
+<hlm-popover
+  aria-label="New sprint"
+  sideOffset="4"
+  [align]="align()"
+  [attachTo]="anchor()"
+  [closeOnOutsidePointerEvents]="true"
+  [state]="popoverState()"
+  (stateChanged)="onStateChange($event)"
+>
+  @if (showTrigger()) {
     <button
+      hlmPopoverTrigger
       hlmBtn
       type="button"
-      variant="ghost"
-      size="icon-sm"
-      class="absolute inset-e-4 top-4"
-      (click)="close()"
+      variant="outline"
+      size="sm"
     >
-      <span class="sr-only">Close</span>
       <ng-icon
         hlm
         size="sm"
-        name="lucideX"
+        name="lucidePlus"
       />
+      <span class="max-sm:sr-only">New sprint</span>
     </button>
+  }
 
-    <hlm-dialog-header class="shrink flex-row items-center">
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="grid max-h-[80dvh] w-96 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto"
+  >
+    <div class="flex items-center gap-2">
       <vel-team-selection
         [teams]="teams()"
         [formField]="sprintForm.teamId"
       />
       <ng-icon name="lucideChevronRight" />
-      <h3
-        hlmDialogTitle
-        class="text-sm"
-      >
-        New sprint
-      </h3>
-    </hlm-dialog-header>
+      <h3 class="text-sm font-medium">New sprint</h3>
+    </div>
 
     <form
-      id="new-sprint-form"
       class="grid gap-4"
       [formRoot]="sprintForm"
       (submit)="submit($event)"
@@ -44,7 +46,6 @@
         <label
           hlmFieldLabel
           for="sprint-title"
-          class="text-right"
           >Title</label
         >
         <input
@@ -53,10 +54,7 @@
           placeholder="e.g. Sprint 1"
           [formField]="sprintForm.title"
         />
-        @if (
-          sprintForm.title().invalid() &&
-          sprintForm.title().touched()
-        ) {
+        @if (sprintForm.title().invalid() && sprintForm.title().touched()) {
           @for (error of sprintForm.title().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
           }
@@ -66,7 +64,6 @@
         <label
           hlmFieldLabel
           for="sprint-description"
-          class="text-right"
           >Description</label
         >
         <input
@@ -80,7 +77,6 @@
         <label
           hlmFieldLabel
           for="sprint-capacity"
-          class="text-right"
           >Capacity (pts)</label
         >
         <input
@@ -111,26 +107,26 @@
           (sprintStatusIdChanged)="selectedSprintStatusId.set($event)"
         />
       </div>
-    </form>
 
-    <hlm-dialog-footer>
-      <button
-        hlmBtn
-        type="button"
-        variant="outline"
-        [disabled]="mutation.isPending()"
-        (click)="close()"
-      >
-        Cancel
-      </button>
-      <button
-        hlmBtn
-        type="submit"
-        form="new-sprint-form"
-        [disabled]="sprintForm().invalid() || mutation.isPending()"
-      >
-        Save
-      </button>
-    </hlm-dialog-footer>
-  </hlm-dialog-content>
-</hlm-dialog>
+      <div class="flex justify-end gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="mutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="sprintForm().invalid() || mutation.isPending()"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

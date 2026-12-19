@@ -22,17 +22,7 @@
     </hlm-input-group>
     <div>
       @if (isAdmin()) {
-        <button
-          hlmBtn
-          type="button"
-          (click)="newTeamDialog.open()"
-        >
-          <ng-icon
-            size="sm"
-            name="lucidePlus"
-          />
-          New team
-        </button>
+        <vel-new-team-popover />
       }
     </div>
   </div>
@@ -151,5 +141,3 @@
     </table>
   </div>
 </div>
-
-<vel-new-team-dialog #newTeamDialog />

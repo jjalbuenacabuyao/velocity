@@ -1,15 +1,14 @@
 import { Component, effect, inject, signal, untracked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideSearch } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { lucideSearch } from '@ng-icons/lucide';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
-import { NewSprintDialog } from './new-sprint-dialog/new-sprint-dialog';
+import { NewSprintPopover } from './new-sprint-popover/new-sprint-popover';
 import { SprintGroup } from './sprint-group/sprint-group';
 import { SprintTable } from './sprint-table/sprint-table';
 import { TeamSprintsViewSettings } from './team-sprints-view-settings/team-sprints-view-settings';
@@ -38,21 +37,20 @@ import { SprintViewPayload } from './sprint-views/sprint-view-payload';
 @Component({
   selector: 'vel-team-sprints',
   imports: [
-    HlmButtonImports,
     HlmIconImports,
     HlmInputGroupImports,
     IssueFilterAddButton,
     IssueFilterBar,
     SprintViews,
     NgIcon,
-    NewSprintDialog,
+    NewSprintPopover,
     SprintGroup,
     SprintTable,
     TeamSprintsViewSettings,
   ],
   templateUrl: './team-sprints.html',
   styleUrl: './team-sprints.css',
-  providers: [provideIcons({ lucidePlus, lucideSearch })],
+  providers: [provideIcons({ lucideSearch })],
   host: { class: 'flex h-full flex-col' },
 })
 export class TeamSprints {

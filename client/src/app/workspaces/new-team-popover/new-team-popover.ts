@@ -1,15 +1,21 @@
 import {
+  booleanAttribute,
   Component,
   computed,
   effect,
   inject,
+  input,
   signal,
-  viewChild,
 } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePlus } from '@ng-icons/lucide';
+import type { BrnDialogState } from '@spartan-ng/brain/dialog';
+import type { BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { CreateTeamRequest } from '@_shared/types';
 import {
@@ -27,23 +33,30 @@ import { TeamMutation } from '@core/mutations';
 import { params } from '@signality/core';
 
 @Component({
-  selector: 'vel-new-team-dialog',
+  selector: 'vel-new-team-popover',
   imports: [
-    HlmDialogImports,
     HlmButtonImports,
+    HlmIconImports,
+    HlmPopoverImports,
+    NgIcon,
     HlmFieldImports,
     HlmInputImports,
     Editor,
     FormField,
     FormRoot,
   ],
-  templateUrl: './new-team-dialog.html',
-  styleUrl: './new-team-dialog.css',
+  templateUrl: './new-team-popover.html',
+  providers: [provideIcons({ lucidePlus })],
 })
-export class NewTeamDialog {
+export class NewTeamPopover {
   private teamMutation = inject(TeamMutation);
 
-  private readonly dialog = viewChild.required(HlmDialog);
+  readonly align = input<BrnPopoverAlign>('end');
+  // Off where something else opens the popover through `open`.
+  readonly showTrigger = input(true, { transform: booleanAttribute });
+
+  readonly popoverState = signal<BrnDialogState | null>(null);
+  readonly anchor = signal<HTMLElement | null>(null);
 
   private readonly INITIAL_MODEL: CreateTeamRequest = {
     name: '',
@@ -116,8 +129,14 @@ export class NewTeamDialog {
     this.form.teamCode().value.set(nextTeamCode);
   });
 
-  open() {
-    this.dialog().open();
+  open(anchor: HTMLElement) {
+    this.anchor.set(anchor);
+    this.popoverState.set('open');
+  }
+
+  onStateChange(state: BrnDialogState) {
+    this.popoverState.set(state);
+    if (state === 'closed') this.form().reset({ ...this.INITIAL_MODEL });
   }
 
   private submit() {
@@ -130,8 +149,8 @@ export class NewTeamDialog {
 
     this.mutation.mutate(this.form().value(), {
       onSuccess: () => {
+        this.popoverState.set('closed');
         this.form().reset({ ...this.INITIAL_MODEL });
-        this.dialog().close(undefined, 0);
       },
     });
   }

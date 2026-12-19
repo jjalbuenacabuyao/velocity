@@ -9,6 +9,7 @@ import { HlmPopoverFlexibleAlign } from './hlm-popover-flexible-align';
       directive: BrnPopover,
       inputs: [
         'align',
+        'aria-label',
         'autoFocus',
         'attachTo',
         'closeDelay',

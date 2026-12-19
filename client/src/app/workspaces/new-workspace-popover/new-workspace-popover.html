@@ -1,31 +1,19 @@
-<hlm-dialog>
-  <hlm-dialog-content
-    *hlmDialogPortal="let ctx"
-    class="sm:max-w-106.25"
-    [showCloseButton]="false"
+<hlm-popover
+  align="start"
+  aria-label="Create workspace"
+  sideOffset="4"
+  [attachTo]="anchor()"
+  [closeOnOutsidePointerEvents]="true"
+  [state]="popoverState()"
+  (stateChanged)="onStateChange($event)"
+>
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="grid max-h-[80dvh] w-96 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto"
   >
-    <button
-      hlmBtn
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      class="absolute inset-e-4 top-4"
-      (click)="close()"
-    >
-      <span class="sr-only">Close</span>
-      <ng-icon
-        hlm
-        size="sm"
-        name="lucideX"
-      />
-    </button>
-
-    <hlm-dialog-header>
-      <h3 hlmDialogTitle>Create workspace</h3>
-    </hlm-dialog-header>
+    <h3 class="text-sm font-medium">Create workspace</h3>
 
     <form
-      id="new-workspace-form"
       class="grid gap-4"
       [formRoot]="workspaceForm"
       (submit)="submit($event)"
@@ -34,7 +22,6 @@
         <label
           hlmFieldLabel
           for="name"
-          class="text-right"
           >Name</label
         >
         <input
@@ -56,7 +43,6 @@
         <label
           hlmFieldLabel
           for="description"
-          class="text-right"
           >Description</label
         >
         <input
@@ -74,26 +60,26 @@
           }
         }
       </hlm-field>
-    </form>
 
-    <hlm-dialog-footer>
-      <button
-        hlmBtn
-        type="button"
-        variant="outline"
-        [disabled]="mutation.isPending()"
-        (click)="close()"
-      >
-        Cancel
-      </button>
-      <button
-        hlmBtn
-        type="submit"
-        form="new-workspace-form"
-        [disabled]="workspaceForm().invalid() || mutation.isPending()"
-      >
-        Save
-      </button>
-    </hlm-dialog-footer>
-  </hlm-dialog-content>
-</hlm-dialog>
+      <div class="flex justify-end gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="mutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="workspaceForm().invalid() || mutation.isPending()"
+        >
+          Save
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

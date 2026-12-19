@@ -5,19 +5,13 @@ import { PriorityLevelQuery, ProjectQuery } from '@core/queries';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { params, title } from '@signality/core';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { provideIcons } from '@ng-icons/core';
-import {
-  lucideFolder,
-  lucideMinus,
-  lucidePlus,
-  lucideSearch,
-} from '@ng-icons/lucide';
+import { lucideFolder, lucideMinus, lucideSearch } from '@ng-icons/lucide';
 import { PlainTextPipe } from '@_shared/pipes';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
-import { NewProjectDialog } from './new-project-dialog/new-project-dialog';
+import { NewProjectPopover } from './new-project-popover/new-project-popover';
 import { EditProjectDialog } from './edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from './delete-project-alert-dialog/delete-project-alert-dialog';
 import { priorityLevelIconMapping } from '@_shared/utils';
@@ -28,19 +22,18 @@ import { DateTime } from 'luxon';
   imports: [
     RouterLink,
     HlmTableImports,
-    HlmButtonImports,
     HlmInputGroupImports,
     HlmIconImports,
     HlmSkeletonImports,
     PlainTextPipe,
     EmptyState,
-    NewProjectDialog,
+    NewProjectPopover,
     EditProjectDialog,
     DeleteProjectAlertDialog,
   ],
   templateUrl: './projects.html',
   styleUrl: './projects.css',
-  providers: [provideIcons({ lucidePlus, lucideSearch })],
+  providers: [provideIcons({ lucideSearch })],
 })
 export class Projects {
   private routeParams = params<{ workspaceId: string }>();

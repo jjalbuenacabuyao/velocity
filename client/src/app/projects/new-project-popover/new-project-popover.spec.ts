@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NewSprintDialog } from './new-sprint-dialog';
+import { NewProjectPopover } from './new-project-popover';
 
-describe('NewSprintDialog', () => {
-  let component: NewSprintDialog;
-  let fixture: ComponentFixture<NewSprintDialog>;
+describe('NewProjectPopover', () => {
+  let component: NewProjectPopover;
+  let fixture: ComponentFixture<NewProjectPopover>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NewSprintDialog],
+      imports: [NewProjectPopover],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(NewSprintDialog);
+    fixture = TestBed.createComponent(NewProjectPopover);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

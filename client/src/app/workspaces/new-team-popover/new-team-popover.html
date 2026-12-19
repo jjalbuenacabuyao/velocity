@@ -1,13 +1,35 @@
-<hlm-dialog>
-  <hlm-dialog-content
-    *hlmDialogPortal="let ctx"
-    class="sm:max-w-106.25"
+<hlm-popover
+  aria-label="New team"
+  sideOffset="4"
+  [align]="align()"
+  [attachTo]="anchor()"
+  [closeOnOutsidePointerEvents]="true"
+  [state]="popoverState()"
+  (stateChanged)="onStateChange($event)"
+>
+  @if (showTrigger()) {
+    <button
+      hlmPopoverTrigger
+      hlmBtn
+      type="button"
+    >
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucidePlus"
+      />
+      New team
+    </button>
+  }
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="grid max-h-[80dvh] w-96 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto"
   >
-    <hlm-dialog-header>
-      <h3 hlmDialogTitle>New team</h3>
-    </hlm-dialog-header>
+    <h3 class="text-sm font-medium">New team</h3>
+
     <form
-      id="new-team-form"
+      class="grid gap-4"
       [formRoot]="form"
     >
       <hlm-field-group>
@@ -71,25 +93,26 @@
           }
         </hlm-field>
       </hlm-field-group>
+
+      <div class="flex justify-end gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="mutation.isPending()"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          [disabled]="mutation.isPending() || form().invalid()"
+        >
+          Create team
+        </button>
+      </div>
     </form>
-    <hlm-dialog-footer>
-      <button
-        hlmBtn
-        hlmDialogClose
-        variant="outline"
-        type="button"
-        [disabled]="mutation.isPending()"
-      >
-        Cancel
-      </button>
-      <button
-        hlmBtn
-        type="submit"
-        form="new-team-form"
-        [disabled]="mutation.isPending() || form().invalid()"
-      >
-        Create team
-      </button>
-    </hlm-dialog-footer>
-  </hlm-dialog-content>
-</hlm-dialog>
+  </hlm-popover-content>
+</hlm-popover>

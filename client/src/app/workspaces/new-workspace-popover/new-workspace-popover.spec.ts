@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { NewWorkspaceDialog } from './new-workspace-dialog';
+import { NewWorkspacePopover } from './new-workspace-popover';
 
-describe('NewWorkspaceDialog', () => {
-  let component: NewWorkspaceDialog;
-  let fixture: ComponentFixture<NewWorkspaceDialog>;
+describe('NewWorkspacePopover', () => {
+  let component: NewWorkspacePopover;
+  let fixture: ComponentFixture<NewWorkspacePopover>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [NewWorkspaceDialog],
+      imports: [NewWorkspacePopover],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(NewWorkspaceDialog);
+    fixture = TestBed.createComponent(NewWorkspacePopover);
     component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();

@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -15,6 +16,7 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
+import type { BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { whitespace } from '@_shared/validators';
@@ -48,6 +50,8 @@ export class NewPagePopover {
   }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId ?? null);
+
+  readonly align = input<BrnPopoverAlign>('end');
 
   readonly popoverState = signal<BrnDialogState | null>(null);
 

@@ -30,20 +30,7 @@
       />
     </hlm-input-group>
     @if (canManageSprints()) {
-      <button
-        hlmBtn
-        type="button"
-        variant="outline"
-        size="sm"
-        (click)="newSprintDialog.open()"
-      >
-        <ng-icon
-          hlm
-          size="sm"
-          name="lucidePlus"
-        />
-        <span class="hidden sm:inline">New sprint</span>
-      </button>
+      <vel-new-sprint-popover />
     }
     <vel-issue-filter-add-button
       [fields]="filterFields"
@@ -78,5 +65,3 @@
     />
   }
 }
-
-<vel-new-sprint-dialog #newSprintDialog />

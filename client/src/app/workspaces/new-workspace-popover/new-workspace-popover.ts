@@ -3,16 +3,13 @@ import {
   Component,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
-import { provideIcons } from '@ng-icons/core';
-import { lucideX } from '@ng-icons/lucide';
+import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import {
   form,
   FormField,
@@ -31,27 +28,25 @@ const EMPTY_WORKSPACE = {
 };
 
 @Component({
-  selector: 'vel-new-workspace-dialog',
+  selector: 'vel-new-workspace-popover',
   imports: [
     HlmButtonImports,
-    HlmDialogImports,
-    HlmIconImports,
+    HlmPopoverImports,
     HlmInputImports,
     HlmLabelImports,
     HlmFieldImports,
     FormField,
     FormRoot,
   ],
-  templateUrl: './new-workspace-dialog.html',
-  styleUrl: './new-workspace-dialog.css',
-  providers: [provideIcons({ lucideX })],
+  templateUrl: './new-workspace-popover.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class NewWorkspaceDialog {
+export class NewWorkspacePopover {
   private readonly workspaceMutation = inject(WorkspaceMutation);
   private readonly router = inject(Router);
 
-  private readonly dialog = viewChild.required(HlmDialog);
+  readonly popoverState = signal<BrnDialogState | null>(null);
+  readonly anchor = signal<HTMLElement | null>(null);
 
   readonly workspaceModel = signal({ ...EMPTY_WORKSPACE });
 
@@ -81,12 +76,14 @@ export class NewWorkspaceDialog {
     });
   });
 
-  open() {
-    this.dialog().open();
+  open(anchor: HTMLElement) {
+    this.anchor.set(anchor);
+    this.popoverState.set('open');
   }
 
-  close() {
-    this.dialog().close(undefined, 0);
+  onStateChange(state: BrnDialogState) {
+    this.popoverState.set(state);
+    if (state === 'closed') this.workspaceForm().reset({ ...EMPTY_WORKSPACE });
   }
 
   submit(event: SubmitEvent) {
@@ -98,11 +95,11 @@ export class NewWorkspaceDialog {
         description: this.workspaceModel().description,
       },
       {
-        // The dialog lives in the FAB, which the workspace shell keeps alive
+        // The popover lives in the FAB, which the workspace shell keeps alive
         // across the navigation, so reset the form or the next open still shows
         // this workspace's details.
         onSuccess: (workspace) => {
-          this.close();
+          this.popoverState.set('closed');
           this.workspaceForm().reset({ ...EMPTY_WORKSPACE });
           void this.router.navigate(['/workspaces', workspace.id]);
         },

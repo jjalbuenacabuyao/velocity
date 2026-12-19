@@ -20,18 +20,10 @@
         (input)="updateSearch($any($event.target).value)"
       />
     </hlm-input-group>
-    <button
-      hlmBtn
-      type="button"
-      (click)="newProjectDialog.open()"
-    >
-      <ng-icon
-        hlm
-        size="sm"
-        name="lucidePlus"
-      />
-      <span class="hidden sm:inline">New Project</span>
-    </button>
+    <vel-new-project-popover
+      label="New Project"
+      compact
+    />
   </div>
 
   <div hlmTableContainer>
@@ -96,19 +88,10 @@
                 description="Create a project to organize your team's work."
                 [icon]="folderIcon"
               >
-                <button
-                  hlmBtn
-                  type="button"
+                <vel-new-project-popover
+                  align="center"
                   size="sm"
-                  (click)="newProjectDialog.open()"
-                >
-                  <ng-icon
-                    hlm
-                    size="sm"
-                    name="lucidePlus"
-                  />
-                  New project
-                </button>
+                />
               </vel-empty-state>
             </td>
           </tr>
@@ -192,5 +175,3 @@
     </table>
   </div>
 </div>
-
-<vel-new-project-dialog #newProjectDialog />

@@ -1,4 +1,7 @@
-import { ConnectedPosition } from '@angular/cdk/overlay';
+import {
+  ConnectedPosition,
+  FlexibleConnectedPositionStrategy,
+} from '@angular/cdk/overlay';
 import { Directive, effect, inject, untracked } from '@angular/core';
 import { BrnPopover, BrnPopoverAlign } from '@spartan-ng/brain/popover';
 
@@ -56,5 +59,16 @@ export class HlmPopoverFlexibleAlign {
     );
 
     untracked(() => this._popover.mutableAttachPositions.set(positions));
+  });
+
+  // Content that fits nowhere is pushed on screen. The margin makes room for
+  // the trigger offset, which is applied after the push.
+  private readonly enablePush = effect(() => {
+    const strategy = this._popover.mutablePositionStrategy() as
+      | FlexibleConnectedPositionStrategy
+      | null
+      | undefined;
+
+    strategy?.withPush(true).withViewportMargin(this._popover.sideOffset());
   });
 }

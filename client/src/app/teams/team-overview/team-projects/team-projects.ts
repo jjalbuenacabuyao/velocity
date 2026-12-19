@@ -13,11 +13,17 @@ import { lucideMinus } from '@ng-icons/lucide';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { PriorityLevelQuery, ProjectQuery } from '@core/queries';
 import { colorTextMapping, priorityLevelIconMapping } from '@_shared/utils';
-import { NewProjectPopover } from '../new-project-popover/new-project-popover';
+import { NewProjectPopover } from '../../../projects/new-project-popover/new-project-popover';
 
 @Component({
   selector: 'vel-team-projects',
-  imports: [DatePipe, RouterLink, NgIcon, HlmProgressImports, NewProjectPopover],
+  imports: [
+    DatePipe,
+    RouterLink,
+    NgIcon,
+    HlmProgressImports,
+    NewProjectPopover,
+  ],
   templateUrl: './team-projects.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

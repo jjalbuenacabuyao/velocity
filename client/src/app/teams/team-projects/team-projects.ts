@@ -22,16 +22,12 @@ import {
   lucideSearch,
 } from '@ng-icons/lucide';
 import { DateTime } from 'luxon';
-import {
-  PriorityLevelQuery,
-  ProjectQuery,
-  TeamQuery,
-} from '@core/queries';
+import { PriorityLevelQuery, ProjectQuery, TeamQuery } from '@core/queries';
 import { priorityLevelIconMapping } from '@_shared/utils';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { PlainTextPipe } from '@_shared/pipes';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
-import { NewProjectPopover } from '../team-overview/new-project-popover/new-project-popover';
+import { NewProjectPopover } from '../../projects/new-project-popover/new-project-popover';
 import { EditProjectDialog } from '../../projects/edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from '../../projects/delete-project-alert-dialog/delete-project-alert-dialog';
 

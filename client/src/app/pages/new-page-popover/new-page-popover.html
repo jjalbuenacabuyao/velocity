@@ -1,6 +1,7 @@
 <hlm-popover
-  align="end"
+  aria-label="New page"
   sideOffset="4"
+  [align]="align()"
   [state]="popoverState()"
   (stateChanged)="popoverState.set($event); reset()"
 >

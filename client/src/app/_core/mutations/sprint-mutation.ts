@@ -1,7 +1,11 @@
 import { inject, Service } from '@angular/core';
 import { SprintRepo } from '@core/api/sprint-repo';
 import { mutationOptions } from '@tanstack/angular-query-experimental';
-import { CreateSprintRequest, Sprint, UpdateSprintRequest } from '@_shared/types';
+import {
+  CreateSprintRequest,
+  Sprint,
+  UpdateSprintRequest,
+} from '@_shared/types';
 import { SprintQuery } from '@core/queries';
 
 @Service()
@@ -29,10 +33,10 @@ export class SprintMutation {
       onSuccess: (data, vars, onMutationResult, context) => {
         const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
 
-        context.client.setQueryData(teamSprintsKey, (old: Sprint[]) => [
-          ...old,
-          data,
-        ]);
+        context.client.setQueryData(
+          teamSprintsKey,
+          (old?: Sprint[]) => old && [...old, data],
+        );
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(

@@ -1,28 +1,37 @@
 <hlm-popover
-  align="end"
+  aria-label="New project"
   sideOffset="4"
+  [align]="align()"
+  [attachTo]="anchor()"
+  [closeOnOutsidePointerEvents]="true"
   [state]="popoverState()"
-  (stateChanged)="popoverState.set($event); reset()"
+  (stateChanged)="onStateChange($event)"
 >
-  <button
-    hlmPopoverTrigger
-    hlmBtn
-    type="button"
-  >
-    <ng-icon
-      hlm
-      size="sm"
-      name="lucidePlus"
-    />
-    New project
-  </button>
+  @if (showTrigger()) {
+    <button
+      hlmPopoverTrigger
+      hlmBtn
+      type="button"
+      [size]="size()"
+    >
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucidePlus"
+      />
+      <span [class]="compact() ? 'max-sm:sr-only' : ''">{{ label() }}</span>
+    </button>
+  }
 
   <hlm-popover-content
     *hlmPopoverPortal="let ctx"
-    class="grid w-96 gap-4"
+    class="grid max-h-[80dvh] w-96 max-w-[calc(100vw-2rem)] gap-4 overflow-y-auto"
   >
     <div class="flex items-center gap-2">
-      <vel-team-selection [formField]="projectForm.teamId" />
+      <vel-team-selection
+        [teams]="teams()"
+        [formField]="projectForm.teamId"
+      />
       <ng-icon name="lucideChevronRight" />
       <h3 class="text-sm font-medium">New project</h3>
     </div>

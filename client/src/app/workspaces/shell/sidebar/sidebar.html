@@ -139,11 +139,12 @@
       <div hlmSidebarGroup>
         <div hlmSidebarGroupLabel>Teams</div>
         <button
+          #addTeamButton
           hlmSidebarGroupAction
           class="text-accent-foreground/80 hover:text-foreground active:text-foreground"
           type="button"
           hlmTooltip="Create a team"
-          (click)="newTeamDialog.open()"
+          (click)="newTeamPopover.open(addTeamButton)"
         >
           <ng-icon
             hlm
@@ -313,7 +314,11 @@
   <ng-content />
 </div>
 
-<vel-new-team-dialog #newTeamDialog />
+<vel-new-team-popover
+  #newTeamPopover
+  align="start"
+  showTrigger="false"
+/>
 <vel-change-thumbnail-dialog #changeThumbnailDialog />
 <vel-change-email-dialog #changeEmailDialog />
 <vel-delete-account-alert-dialog #deleteAccountDialog />

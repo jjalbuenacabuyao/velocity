@@ -39,7 +39,7 @@ import {
 } from '@angular/router';
 import { Team, Workspace } from '@_shared/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { NewTeamDialog } from '../../new-team-dialog/new-team-dialog';
+import { NewTeamPopover } from '../../new-team-popover/new-team-popover';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmCollapsibleImports } from '@spartan-ng/helm/collapsible';
 import { params } from '@signality/core';
@@ -67,7 +67,7 @@ const MAX_RECENT_WORKSPACES = 3;
     Fab,
     RouterLink,
     HlmButtonImports,
-    NewTeamDialog,
+    NewTeamPopover,
     HlmTooltipImports,
     HlmCollapsibleImports,
     RouterLinkActive,

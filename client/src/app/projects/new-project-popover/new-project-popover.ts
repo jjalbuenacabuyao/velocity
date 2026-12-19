@@ -1,8 +1,10 @@
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -20,6 +22,7 @@ import {
   required,
 } from '@angular/forms/signals';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
+import type { BrnPopoverAlign } from '@spartan-ng/brain/popover';
 import { injectMutation } from '@tanstack/angular-query-experimental';
 import { params } from '@signality/core';
 import { whitespace } from '@_shared/validators';
@@ -27,6 +30,7 @@ import { ProjectMutation } from '@core/mutations';
 import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
+import { Team } from '@_shared/types';
 
 const EMPTY_PROJECT: {
   name: string;
@@ -73,7 +77,16 @@ export class NewProjectPopover {
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId);
 
+  readonly align = input<BrnPopoverAlign>('end');
+  readonly size = input<'default' | 'sm'>('default');
+  readonly label = input('New project');
+  readonly compact = input(false, { transform: booleanAttribute });
+  // Off where something else opens the popover through `open`.
+  readonly showTrigger = input(true, { transform: booleanAttribute });
+  readonly teams = input<Team[] | null>(null);
+
   readonly popoverState = signal<BrnDialogState | null>(null);
+  readonly anchor = signal<HTMLElement | null>(null);
 
   readonly projectModel = signal({
     ...EMPTY_PROJECT,
@@ -103,6 +116,16 @@ export class NewProjectPopover {
 
     required(schemaPath.teamId, { message: 'Team is required' });
   });
+
+  open(anchor: HTMLElement) {
+    this.anchor.set(anchor);
+    this.popoverState.set('open');
+  }
+
+  onStateChange(state: BrnDialogState) {
+    this.popoverState.set(state);
+    if (state === 'closed') this.reset();
+  }
 
   reset() {
     this.projectForm().reset({

@@ -10,11 +10,11 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { params } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query-experimental';
-import { NewWorkspaceDialog } from '../new-workspace-dialog/new-workspace-dialog';
+import { NewWorkspacePopover } from '../new-workspace-popover/new-workspace-popover';
 import { NewIssueDialog } from '../new-issue-dialog/new-issue-dialog';
-import { NewTeamDialog } from '../new-team-dialog/new-team-dialog';
-import { NewProjectDialog } from '../../projects/new-project-dialog/new-project-dialog';
-import { NewSprintDialog } from '../../teams/team-sprints/new-sprint-dialog/new-sprint-dialog';
+import { NewTeamPopover } from '../new-team-popover/new-team-popover';
+import { NewProjectPopover } from '../../projects/new-project-popover/new-project-popover';
+import { NewSprintPopover } from '../../teams/team-sprints/new-sprint-popover/new-sprint-popover';
 import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
 
 @Component({
@@ -23,11 +23,11 @@ import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
     HlmButton,
     HlmDropdownMenuImports,
     NgIcon,
-    NewWorkspaceDialog,
+    NewWorkspacePopover,
     NewIssueDialog,
-    NewTeamDialog,
-    NewProjectDialog,
-    NewSprintDialog,
+    NewTeamPopover,
+    NewProjectPopover,
+    NewSprintPopover,
   ],
   templateUrl: './fab.html',
   styleUrl: './fab.css',
@@ -64,7 +64,10 @@ export class Fab {
     enabled: this.workspaceId() !== undefined,
   }));
   private readonly rolesMap = computed(
-    () => new Map((this.teamRolesQuery.data() ?? []).map((r) => [r.teamId, r.role])),
+    () =>
+      new Map(
+        (this.teamRolesQuery.data() ?? []).map((r) => [r.teamId, r.role]),
+      ),
   );
 
   private readonly teamsQuery = injectQuery(() => ({
@@ -73,7 +76,7 @@ export class Fab {
   }));
 
   // Teams the user may create a project/sprint in: any team for admins, only
-  // led teams otherwise. Also feeds the dialogs' team pickers.
+  // led teams otherwise. Also feeds the forms' team pickers.
   protected readonly creatableTeams = computed(() => {
     const teams = this.teamsQuery.data() ?? [];
     const admin = this.isAdmin();

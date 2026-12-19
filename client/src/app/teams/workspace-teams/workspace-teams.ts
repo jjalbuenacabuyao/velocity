@@ -10,16 +10,14 @@ import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query-experimental';
 import { params, title } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus, lucideSearch, lucideUsersRound } from '@ng-icons/lucide';
+import { lucideSearch, lucideUsersRound } from '@ng-icons/lucide';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { PlainTextPipe } from '@_shared/pipes';
-import { NewTeamDialog } from '../../workspaces/new-team-dialog/new-team-dialog';
+import { NewTeamPopover } from '../../workspaces/new-team-popover/new-team-popover';
 import { DeleteTeamAlertDialog } from './delete-team-alert-dialog/delete-team-alert-dialog';
 import { Team } from '@_shared/types';
 
@@ -29,18 +27,16 @@ import { Team } from '@_shared/types';
     RouterLink,
     HlmTableImports,
     HlmSkeletonImports,
-    HlmButtonImports,
-    HlmIconImports,
     HlmInputGroupImports,
     NgIcon,
     EmptyState,
-    NewTeamDialog,
+    NewTeamPopover,
     DeleteTeamAlertDialog,
     PlainTextPipe,
   ],
   templateUrl: './workspace-teams.html',
   styleUrl: './workspace-teams.css',
-  providers: [provideIcons({ lucideSearch, lucideUsersRound, lucidePlus })],
+  providers: [provideIcons({ lucideSearch, lucideUsersRound })],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceTeams {
