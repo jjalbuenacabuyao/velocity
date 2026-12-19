@@ -97,9 +97,10 @@
         }
         @case ('startDate') {
           <vel-date-selection
-            [label]="'Start'"
+            label="Start date"
             [iconType]="'calendarPlus'"
             [iconOnly]="true"
+            [fixedWidth]="true"
             [tooltipMessage]="'Set start date'"
             [date]="issue().startDate"
             [maxDate]="issue().dueDate"
@@ -113,9 +114,10 @@
         }
         @case ('dueDate') {
           <vel-date-selection
-            [label]="'Due'"
+            label="Due date"
             [iconType]="'calendarX'"
             [iconOnly]="true"
+            [fixedWidth]="true"
             [overdue]="overdue()"
             [tooltipMessage]="'Set due date'"
             [date]="issue().dueDate"

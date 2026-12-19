@@ -9,12 +9,13 @@
     [buttonId]="controlId"
     [align]="align()"
     [class]="{
-      'text-xs h-7 px-2.5': !iconOnly(),
-      'px-1 h-6 border-transparent shadow-none aria-expanded:border-border text-xs':
+      'tabular-nums text-xs h-7 px-2.5': !iconOnly(),
+      'tabular-nums px-1 h-6 border-transparent shadow-none aria-expanded:border-border text-xs':
         iconOnly(),
       'w-full min-w-0 justify-start bg-transparent! dark:bg-transparent!':
         block(),
-      'w-auto': !block(),
+      'w-26 justify-start': fixedWidth(),
+      'w-auto': !block() && !fixedWidth(),
       'border-border': selectedDate() && !plain(),
       'border-transparent shadow-none': plain(),
       'text-destructive': overdue() && !!selectedDate(),

@@ -28,6 +28,7 @@ export type TagSelectionVariant = 'summary' | 'icon' | 'chips';
 export class TagSelection implements FormValueControl<string[]> {
   readonly variant = input<TagSelectionVariant>('summary');
   readonly maxChips = input<number | null>(null);
+  readonly wrap = input(true);
   readonly tagIds = input<string[]>([]);
   readonly tooltipMessage = input('Tags');
   readonly align = input<'start' | 'end'>('end');
@@ -78,6 +79,12 @@ export class TagSelection implements FormValueControl<string[]> {
     return max != null && length > max ? length - max : 0;
   });
 
+  // On one line, chips share the width: a short name keeps its size and the
+  // long ones are cut short.
+  readonly chipHostClass = computed(() =>
+    this.wrap() ? 'min-w-0 max-w-full' : 'min-w-6 max-w-max grow basis-0',
+  );
+
   readonly value = model<string[]>([]);
   readonly tagIdsChanged = output<string[]>();
 
@@ -101,7 +108,7 @@ export class TagSelection implements FormValueControl<string[]> {
   }
 
   protected chipTriggerClass(tag: Tag) {
-    return `h-auto gap-1 rounded-full border px-1.5 py-0.5 text-xs font-normal ${
+    return `h-auto max-w-full gap-1 rounded-full border px-1.5 py-0.5 text-xs font-normal ${
       this.chipClass[tag.color] ?? this.chipClass['gray']
     }`;
   }

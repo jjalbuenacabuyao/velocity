@@ -64,6 +64,7 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly plain = input(false);
   readonly overdue = input(false);
   readonly block = input(false);
+  readonly fixedWidth = input(false);
 
   protected readonly calendarIcon = lucideCalendar;
   protected readonly calendarPlusIcon = lucideCalendarPlus;
@@ -87,7 +88,7 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly tooltipText = computed(() => {
     const date = this.selectedDate();
     return date
-      ? DateTime.fromJSDate(date).toFormat('MM/dd/yyyy')
+      ? `${this.label()}: ${DateTime.fromJSDate(date).toFormat('MM/dd/yyyy')}`
       : this.tooltipMessage();
   });
 

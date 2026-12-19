@@ -66,7 +66,7 @@ export const ISSUE_TABLE_COLUMNS: {
   { id: 'priority', label: 'Priority', defaultWidth: 120, defaultVisible: true, minWidth: 80 },
   { id: 'assignee', label: 'Assignee', defaultWidth: 160, defaultVisible: true, minWidth: 80 },
   { id: 'dueDate', label: 'Due date', defaultWidth: 120, defaultVisible: true, minWidth: 80 },
-  { id: 'tags', label: 'Tags', defaultWidth: 200, defaultVisible: false, minWidth: 80 },
+  { id: 'tags', label: 'Tags', defaultWidth: 200, defaultVisible: false, minWidth: 120 },
   { id: 'startDate', label: 'Start date', defaultWidth: 120, defaultVisible: false, minWidth: 80 },
   { id: 'sprint', label: 'Sprint', defaultWidth: 150, defaultVisible: false, minWidth: 80 },
   { id: 'project', label: 'Project', defaultWidth: 170, defaultVisible: false, minWidth: 80 },

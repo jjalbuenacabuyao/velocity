@@ -1,10 +1,15 @@
 @switch (variant()) {
   @case ('chips') {
-    <div class="flex min-w-0 flex-wrap items-center gap-1">
+    <div
+      class="flex min-w-0 items-center gap-1"
+      [class.flex-wrap]="wrap()"
+    >
       <span class="sr-only">Tags</span>
 
       @for (tag of chipTags(); track tag.id) {
         <vel-tag-picker
+          [class]="chipHostClass()"
+          [tooltip]="wrap() ? null : tag.name"
           [align]="align()"
           [tags]="tags() ?? []"
           [selected]="selectedTags()"
@@ -23,6 +28,7 @@
         <vel-tag-picker
           [align]="align()"
           triggerClass="h-auto rounded-full border bg-muted border-border px-1.5 py-0.5 text-xs font-normal text-foreground"
+          [tooltip]="wrap() ? null : tagsTooltip()"
           [tags]="tags() ?? []"
           [selected]="selectedTags()"
           (valueChange)="selectTags($event)"
@@ -31,20 +37,23 @@
         </vel-tag-picker>
       }
 
-      <vel-tag-picker
-        [align]="align()"
-        triggerClass="size-6"
-        [iconOnly]="true"
-        [tooltip]="tagsTooltip()"
-        [tags]="tags() ?? []"
-        [selected]="selectedTags()"
-        (valueChange)="selectTags($event)"
-      >
-        <ng-icon
-          class="text-muted-foreground"
-          [svg]="tagIcon"
-        />
-      </vel-tag-picker>
+      <!-- On one line there is no room to spare, and any chip opens the picker -->
+      @if (wrap() || selectedTags().length === 0) {
+        <vel-tag-picker
+          [align]="align()"
+          triggerClass="size-6"
+          [iconOnly]="true"
+          [tooltip]="tagsTooltip()"
+          [tags]="tags() ?? []"
+          [selected]="selectedTags()"
+          (valueChange)="selectTags($event)"
+        >
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="tagIcon"
+          />
+        </vel-tag-picker>
+      }
     </div>
   }
 

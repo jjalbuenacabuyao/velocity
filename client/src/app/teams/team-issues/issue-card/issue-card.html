@@ -42,7 +42,7 @@
     </h4>
   </div>
 
-  <div class="flex h-6 items-center gap-1 overflow-hidden">
+  <div class="flex min-w-0 items-start gap-1">
     <vel-priority-level-selection
       class="shrink-0"
       align="start"
@@ -70,7 +70,7 @@
     />
     <vel-date-selection
       class="ml-auto shrink-0"
-      [label]="'Due'"
+      label="Due date"
       [iconType]="'calendarX'"
       [iconOnly]="true"
       [tooltipMessage]="'Set due date'"

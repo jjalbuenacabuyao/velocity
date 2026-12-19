@@ -47,6 +47,7 @@
         <vel-tag-selection
           variant="chips"
           [maxChips]="2"
+          [wrap]="false"
           [tagIds]="issue().tagIds"
           (tagIdsChanged)="update({ key: 'tagIds', value: $event })"
         />
@@ -62,7 +63,7 @@
       }
       @case ('startDate') {
         <vel-date-selection
-          [label]="'Start'"
+          label="Start date"
           [iconType]="'calendarPlus'"
           [plain]="true"
           [placeholder]="'Set start date'"
@@ -74,8 +75,8 @@
       }
       @case ('dueDate') {
         <vel-date-selection
+          label="Due date"
           [overdue]="overdue()"
-          [label]="'Due'"
           [iconType]="'calendarX'"
           [plain]="true"
           [placeholder]="'Set due date'"
