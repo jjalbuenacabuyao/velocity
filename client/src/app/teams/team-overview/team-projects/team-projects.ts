@@ -1,13 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon } from '@ng-icons/core';
 import { lucideMinus } from '@ng-icons/lucide';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
@@ -25,7 +19,6 @@ import { NewProjectPopover } from '../../../projects/new-project-popover/new-pro
     NewProjectPopover,
   ],
   templateUrl: './team-projects.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamProjects {
   readonly workspaceId = input.required<string>();

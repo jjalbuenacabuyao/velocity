@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  linkedSignal,
-  output,
-} from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -14,7 +8,6 @@ import { whitespace } from '@_shared/validators';
   selector: 'vel-team-name-input',
   imports: [HlmInputImports, HlmFieldImports, FormField],
   templateUrl: './team-name-input.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamNameInput {
   readonly name = input.required<string>();

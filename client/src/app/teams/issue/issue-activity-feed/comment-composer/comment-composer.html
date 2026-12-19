@@ -19,13 +19,21 @@
       </div>
     }
 
-    <vel-editor
-      class="min-w-0 flex-1"
-      label="Comment"
-      [plain]="true"
-      [placeholder]="placeholder()"
-      [(value)]="draft"
-    />
+    @boundary {
+      <vel-editor
+        class="min-w-0 flex-1"
+        label="Comment"
+        [plain]="true"
+        [placeholder]="placeholder()"
+        [(value)]="draft"
+      />
+    } @error {
+      <vel-load-error
+        message="The editor stopped working."
+        retryable
+        (retry)="$reset()"
+      />
+    }
   </div>
 
   <div

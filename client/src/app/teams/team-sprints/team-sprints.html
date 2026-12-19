@@ -46,7 +46,8 @@
     [(filters)]="filters"
   />
 }
-@switch (viewSettings().viewMode) {
+@let viewMode = viewSettings().viewMode;
+@switch (viewMode) {
   @case ('table') {
     <vel-sprint-table
       class="min-h-0 flex-1"
@@ -56,7 +57,7 @@
       (columnsChange)="updateTableColumns($event)"
     />
   }
-  @default {
+  @case ('list') {
     <vel-sprint-group
       class="min-h-0 flex-1"
       [settings]="viewSettings()"
@@ -64,4 +65,5 @@
       [filters]="filters()"
     />
   }
+  @default never;
 }

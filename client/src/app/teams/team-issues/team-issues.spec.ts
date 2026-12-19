@@ -13,7 +13,9 @@ describe('TeamIssues', () => {
 
     fixture = TestBed.createComponent(TeamIssues);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('workspaceId', 'w1');
+    fixture.componentRef.setInput('teamId', 't1');
+    TestBed.tick();
   });
 
   it('should create', () => {

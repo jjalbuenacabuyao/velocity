@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { PageRepo } from '@core/api/page-repo';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import {
   CreatePageRequest,
   Page,

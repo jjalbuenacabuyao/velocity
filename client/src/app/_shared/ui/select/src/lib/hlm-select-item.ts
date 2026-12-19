@@ -6,21 +6,20 @@ import { classes } from '@spartan-ng/helm/utils';
 
 @Component({
   selector: 'hlm-select-item',
+  exportAs: 'hlmSelectItem',
   imports: [NgIcon],
   providers: [provideIcons({ lucideCheck })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [
     { directive: BrnSelectItem, inputs: ['id', 'disabled', 'value'] },
   ],
-  host: {
-    'data-slot': 'select-item',
-  },
+  host: { 'data-slot': 'select-item' },
   template: `
     <ng-content />
     @if (_active()) {
       <ng-icon
         name="lucideCheck"
-        class="absolute right-2 flex items-center justify-center"
+        class="absolute end-2 flex items-center justify-center text-[length:--spacing(4)]"
         aria-hidden="true"
       />
     }

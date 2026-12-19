@@ -254,12 +254,15 @@
                 </div>
               }
             }
-            @default {
+            @case ('subgroup')
+            @case ('empty')
+            @case ('loading') {
               <div class="flex h-7 items-center gap-2 px-2">
                 <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
                 <hlm-skeleton class="h-4 flex-1" />
               </div>
             }
+            @default never(row);
           }
         </div>
       </cdk-virtual-scroll-viewport>
@@ -340,12 +343,15 @@
                 </div>
               }
             }
-            @default {
+            @case ('subgroup')
+            @case ('group')
+            @case ('loading') {
               <div class="flex h-7 items-center gap-2 px-2">
                 <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
                 <hlm-skeleton class="h-4 flex-1" />
               </div>
             }
+            @default never(row);
           }
         </div>
       </cdk-virtual-scroll-viewport>

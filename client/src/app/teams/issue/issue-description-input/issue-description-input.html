@@ -5,16 +5,24 @@
     class="sr-only"
     >Description</label
   >
-  <vel-editor
-    #editor
-    id="description"
-    label="Description"
-    placeholder="Describe the issue"
-    [plain]="true"
-    [value]="description()"
-    (blurred)="emitDescriptionChanged(editor.value())"
-    (keydown.escape)="leaveEditor($event)"
-  >
-    <vel-slash-command-menu />
-  </vel-editor>
+  @boundary {
+    <vel-editor
+      #editor
+      id="description"
+      label="Description"
+      placeholder="Describe the issue"
+      [plain]="true"
+      [value]="description()"
+      (blurred)="emitDescriptionChanged(editor.value())"
+      (keydown.escape)="leaveEditor($event)"
+    >
+      <vel-slash-command-menu />
+    </vel-editor>
+  } @error {
+    <vel-load-error
+      message="The editor stopped working."
+      retryable
+      (retry)="$reset()"
+    />
+  }
 </hlm-field>

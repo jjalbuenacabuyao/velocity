@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { IssueRealtime } from '@core/realtime/issue-realtime';
 import { IssueQuery } from '@core/queries/issue-query';
 import { Issue } from '@_shared/types';

@@ -27,24 +27,24 @@
     (blur)="onEditorBlur($event)"
   ></div>
 
-  @if (copyButtonPosition(); as position) {
+  @if (codeCopy.position(); as position) {
     <button
       hlmBtn
       type="button"
       variant="ghost"
       size="icon-xs"
       class="code-copy-button bg-background/80 text-muted-foreground hover:text-foreground absolute backdrop-blur-sm"
-      [attr.aria-label]="codeCopied() ? 'Copied' : 'Copy code'"
+      [attr.aria-label]="codeCopy.copied() ? 'Copied' : 'Copy code'"
       [style.top.px]="position.top"
       [style.left.px]="position.left"
-      (mousedown)="$event.preventDefault()"
-      (click)="copyActiveCodeBlock()"
+      (mousedown)="keepCaret($event)"
+      (click)="codeCopy.copy()"
     >
-      <ng-icon [name]="codeCopied() ? 'lucideCheck' : 'lucideCopy'" />
+      <ng-icon [name]="codeCopy.copied() ? 'lucideCheck' : 'lucideCopy'" />
     </button>
   }
 
-  @if (tableControlPositions(); as controls) {
+  @if (tables.controls(); as controls) {
     <button
       hlmBtn
       type="button"
@@ -54,8 +54,8 @@
       aria-label="Add row"
       [style.top.px]="controls.addRow.top"
       [style.left.px]="controls.addRow.left"
-      (mousedown)="onTableControlMouseDown($event)"
-      (click)="appendTableRow()"
+      (mousedown)="keepCaret($event)"
+      (click)="tables.appendRow()"
     >
       <ng-icon name="lucidePlus" />
     </button>
@@ -69,8 +69,8 @@
       aria-label="Add column"
       [style.top.px]="controls.addColumn.top"
       [style.left.px]="controls.addColumn.left"
-      (mousedown)="onTableControlMouseDown($event)"
-      (click)="appendTableColumn()"
+      (mousedown)="keepCaret($event)"
+      (click)="tables.appendColumn()"
     >
       <ng-icon name="lucidePlus" />
     </button>
@@ -88,28 +88,28 @@
         class="bg-background text-muted-foreground hover:text-foreground"
         aria-label="Table options"
         aria-haspopup="menu"
-        [attr.aria-expanded]="tableMenuOpen()"
-        (mousedown)="onTableControlMouseDown($event)"
-        (click)="toggleTableMenu()"
+        [attr.aria-expanded]="tables.menuOpen()"
+        (mousedown)="keepCaret($event)"
+        (click)="tables.toggleMenu()"
       >
         <ng-icon name="lucideEllipsis" />
       </button>
 
-      @if (tableMenuOpen()) {
+      @if (tables.menuOpen()) {
         <div
           ngMenuBar
           class="table-menu bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 top-full right-0 mt-1 grid min-w-48 gap-0.5 rounded-md border p-1 shadow-md"
           aria-label="Table options"
-          (mousedown)="onTableControlMouseDown($event)"
+          (mousedown)="keepCaret($event)"
         >
-          @for (action of tableActions; track action.label) {
+          @for (action of tables.actions; track action.label) {
             <button
               value="table-{{ action.label }}"
               ngMenuItem
               type="button"
               class="submenu-item"
               [class.text-destructive]="action.destructive"
-              (click)="runTableAction(action)"
+              (click)="tables.run(action)"
             >
               <ng-icon [name]="action.icon" />
               <span>{{ action.label }}</span>
@@ -362,40 +362,40 @@
     </div>
   }
 
-  @if (slashMenuOpen()) {
+  @if (slash.open()) {
     <div
       #slashMenu
       class="slash-menu bg-popover text-popover-foreground animate-in fade-in-0 zoom-in-95 grid max-h-64 min-w-52 gap-0.5 overflow-x-hidden overflow-y-auto rounded-md border p-1 shadow-md"
       role="listbox"
       aria-label="Insert block"
       tabindex="-1"
-      [style.top.px]="slashMenuPosition().top"
-      [style.left.px]="slashMenuPosition().left"
-      (mousedown)="onSlashMenuMouseDown($event)"
+      [style.top.px]="slash.position().top"
+      [style.left.px]="slash.position().left"
+      (mousedown)="keepCaret($event)"
     >
-      @if (tableSizePickerOpen()) {
+      @if (sizePicker.open()) {
         <span
           class="text-muted-foreground block px-2 py-1.5 text-xs font-medium"
         >
-          {{ tableSizeRows() }} × {{ tableSizeColumns() }} table
+          {{ sizePicker.rows() }} × {{ sizePicker.columns() }} table
         </span>
         <div
           class="grid gap-1 p-1"
           [style.gridTemplateColumns]="
-            'repeat(' + tableSizeColumnCount + ', 1rem)'
+            'repeat(' + sizePicker.columnCount + ', 1rem)'
           "
         >
           @for (
-            cell of tableSizeCells;
-            track cell.row * tableSizeColumnCount + cell.column
+            cell of sizePicker.cells;
+            track cell.row * sizePicker.columnCount + cell.column
           ) {
             <button
               type="button"
               tabindex="-1"
               class="table-size-cell"
-              [class.is-selected]="isTableSizeSelected(cell.row, cell.column)"
+              [class.is-selected]="sizePicker.isSelected(cell.row, cell.column)"
               [attr.aria-label]="cell.row + ' by ' + cell.column + ' table'"
-              (mouseenter)="setTableSize(cell.row, cell.column)"
+              (mouseenter)="sizePicker.resize(cell.row, cell.column)"
               (click)="confirmTableSize()"
             ></button>
           }
@@ -419,9 +419,9 @@
               role="option"
               tabindex="-1"
               class="slash-menu-item"
-              [class.is-active]="slashMenuActiveIndex() === item.index"
-              [attr.aria-selected]="slashMenuActiveIndex() === item.index"
-              (mouseenter)="slashMenuActiveIndex.set(item.index)"
+              [class.is-active]="slash.activeIndex() === item.index"
+              [attr.aria-selected]="slash.activeIndex() === item.index"
+              (mouseenter)="slash.activeIndex.set(item.index)"
               (click)="applySlashCommand(item.command)"
             >
               <ng-icon [name]="item.command.icon" />

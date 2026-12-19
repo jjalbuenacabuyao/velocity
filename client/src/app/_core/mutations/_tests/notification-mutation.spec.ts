@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { NotificationRepo } from '@core/api/notification-repo';
 import { NotificationMutation } from '@core/mutations/notification-mutation';
 import { NotificationQuery } from '@core/queries/notification-query';

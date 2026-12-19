@@ -1,15 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-} from '@angular/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { TeamQuery } from '@core/queries';
 import { TeamMutation } from '@core/mutations';
@@ -20,6 +10,7 @@ import { ActiveSprints } from './active-sprints/active-sprints';
 import { TeamProjects } from './team-projects/team-projects';
 import { TeamNameInput } from './team-name-input/team-name-input';
 import { TeamDescriptionInput } from './team-description-input/team-description-input';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-team-overview',
@@ -36,7 +27,6 @@ import { TeamDescriptionInput } from './team-description-input/team-description-
   host: {
     class: 'flex h-full flex-col overflow-y-auto',
   },
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamOverview {
   private readonly teamQueryService = inject(TeamQuery);
@@ -44,34 +34,16 @@ export class TeamOverview {
 
   private readonly permissions = injectTeamPermissions();
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-  }>();
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
-  protected readonly teamId = computed(() => this.routeParams().teamId);
-
-  private readonly enabled = computed(
-    () => this.workspaceId() !== undefined && this.teamId() !== undefined,
-  );
+  readonly workspaceId = input.required<string>();
+  readonly teamId = input.required<string>();
 
   private readonly teamQuery = injectQuery(() => ({
-    ...this.teamQueryService.getTeamById(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.enabled(),
+    ...this.teamQueryService.getTeamById(this.workspaceId(), this.teamId()),
   }));
   protected readonly team = this.teamQuery.data;
 
   private readonly membersQuery = injectQuery(() => ({
-    ...this.teamQueryService.getTeamMembers(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.enabled(),
+    ...this.teamQueryService.getTeamMembers(this.workspaceId(), this.teamId()),
   }));
 
   protected readonly canEdit = this.permissions.canManageTeam;
@@ -84,10 +56,7 @@ export class TeamOverview {
   };
 
   private readonly teamMutation = injectMutation(() =>
-    this.teamMutationService.update(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
+    this.teamMutationService.update(this.workspaceId(), this.teamId()),
   );
 
   protected saveName(name: string) {
@@ -100,12 +69,10 @@ export class TeamOverview {
 
   protected readonly isPending = computed(() => this.teamQuery.isPending());
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const team = this.team();
-    if (!team) return;
 
-    this.pageTitle.set(`${team.teamCode} | Overview`);
+    return team && `${team.teamCode} | Overview`;
   });
 
   protected readonly members = computed<TeamMember[]>(() => {

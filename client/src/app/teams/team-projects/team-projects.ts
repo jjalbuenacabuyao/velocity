@@ -1,14 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { injectQuery } from '@tanstack/angular-query';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -30,6 +22,7 @@ import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { NewProjectPopover } from '../../projects/new-project-popover/new-project-popover';
 import { EditProjectDialog } from '../../projects/edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from '../../projects/delete-project-alert-dialog/delete-project-alert-dialog';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-team-projects-page',
@@ -47,56 +40,37 @@ import { DeleteProjectAlertDialog } from '../../projects/delete-project-alert-di
     DeleteProjectAlertDialog,
   ],
   templateUrl: './team-projects.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideIcons({ lucidePlus, lucideSearch })],
 })
 export class TeamProjectsPage {
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-  }>();
+  readonly workspaceId = input.required<string>();
+  readonly teamId = input.required<string>();
   private readonly projectQueryService = inject(ProjectQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly teamQueryService = inject(TeamQuery);
-
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
-  protected readonly teamId = computed(() => this.routeParams().teamId);
-
   private readonly permissions = injectTeamPermissions();
   protected readonly canManageTeam = this.permissions.canManageTeam;
 
   private readonly noPriorityIcon = lucideMinus;
   protected readonly folderIcon = lucideFolder;
 
-  private readonly enabled = computed(
-    () => this.workspaceId() !== undefined && this.teamId() !== undefined,
-  );
-
   readonly projectQuery = injectQuery(() => ({
     ...this.projectQueryService.getTeamProjects(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.workspaceId(),
+      this.teamId(),
     ),
-    enabled: this.enabled(),
   }));
   readonly projects = this.projectQuery.data;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
     ...this.priorityLevelQueryService.getWorkspacePriorityLevels(
-      this.workspaceId() ?? '',
+      this.workspaceId(),
     ),
-    enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
 
   private readonly teamQuery = injectQuery(() => ({
-    ...this.teamQueryService.getTeamById(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.enabled(),
+    ...this.teamQueryService.getTeamById(this.workspaceId(), this.teamId()),
   }));
   private readonly team = this.teamQuery.data;
 
@@ -119,12 +93,10 @@ export class TeamProjectsPage {
     );
   });
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const team = this.team();
-    if (!team) return;
 
-    this.pageTitle.set(`${team.teamCode} | Projects`);
+    return team && `${team.teamCode} | Projects`;
   });
 
   updateSearch(value: string) {

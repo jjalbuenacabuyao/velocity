@@ -4,11 +4,8 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter } from '@angular/router';
-import {
-  provideTanStackQuery,
-  QueryClient,
-} from '@tanstack/angular-query-experimental';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query';
 
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
@@ -19,12 +16,20 @@ import { provideHlmSidebarConfig } from '@_shared/ui/sidebar/src/lib/hlm-sidebar
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(
+      routes,
+      // Path params reach routed components as inputs. An input the route has
+      // nothing for keeps its default.
+      withComponentInputBinding({
+        queryParams: false,
+        unmatchedInputBehavior: 'undefinedIfStale',
+      }),
+    ),
     provideAppInitializer(() => {
       inject(RouteAnnouncer);
     }),
     provideHttpClient(withInterceptors([auth, socketId, calendarDates])),
-    provideTanStackQuery(new QueryClient()),
+    provideTanStackQuery(() => new QueryClient()),
     provideHlmSidebarConfig({ closeMobileSidebarOnMenuButtonClick: true }),
   ],
 };

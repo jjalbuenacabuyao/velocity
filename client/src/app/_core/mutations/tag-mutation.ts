@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { TagRepo } from '@core/api/tag-repo';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import { CreateTagRequest, Tag, UpdateTagRequest } from '@_shared/types';
 import { TagQuery } from '@core/queries';
 

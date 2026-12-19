@@ -1,6 +1,5 @@
 import {
   afterRenderEffect,
-  ChangeDetectionStrategy,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
@@ -21,7 +20,6 @@ import { contenteditableAdapter, toDomRange } from './contenteditable-adapter';
   selector: 'vel-slash-command-menu',
   imports: [NgIcon],
   templateUrl: './slash-command-menu.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [{ provide: ExternalSlashMenu, useExisting: SlashCommandMenu }],
   viewProviders: [provideIcons(SLASH_COMMAND_ICONS)],

@@ -1,5 +1,5 @@
 import { DestroyRef, effect, inject, Service } from '@angular/core';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { SprintQuery } from '@core/queries';
 import { Sprint } from '@_shared/types';

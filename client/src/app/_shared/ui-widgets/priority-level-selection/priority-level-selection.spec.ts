@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { PriorityLevelQuery } from '@core/queries/priority-level-query';
 import { PriorityLevel } from '@_shared/types';
 import { priorityLevelIconMapping } from '@_shared/utils';

@@ -1,7 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { PriorityLevelQuery, StatusQuery, UserQuery } from '@core/queries';
 import { groupDecoration } from '@_shared/utils/group-decoration';
 import { IssueGroupingOptionValue } from '../../../teams/team-issues/team-issues-view-settings/issue-view-settings';

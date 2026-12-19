@@ -8,10 +8,11 @@ import {
 } from '@angular/core';
 import { BrnFieldA11yService } from '@spartan-ng/brain/field';
 import { classes } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 
 @Directive({
   selector: '[hlmFieldDescription],hlm-field-description',
+  exportAs: 'hlmFieldDescription',
   host: {
     'data-slot': 'field-description',
     '[attr.id]': 'id()',
@@ -25,10 +26,11 @@ export class HlmFieldDescription implements OnDestroy {
     host: true,
   });
 
-  public readonly userClass = input<ClassValue>('', { alias: 'class' });
   public readonly id = input<string>(
     `hlm-field-description-${HlmFieldDescription._id++}`,
   );
+
+  public readonly userClass = input<ClassValue>('', { alias: 'class' });
 
   private _registeredId?: string;
 

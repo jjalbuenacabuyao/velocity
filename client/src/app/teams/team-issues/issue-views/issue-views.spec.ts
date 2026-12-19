@@ -19,7 +19,7 @@ describe('IssueViews', () => {
       subGrouping: 'none',
     });
     fixture.componentRef.setInput('filters', []);
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

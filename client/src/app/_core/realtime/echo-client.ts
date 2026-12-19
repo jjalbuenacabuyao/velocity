@@ -1,7 +1,4 @@
-import { InjectionToken } from '@angular/core';
-import Echo from 'laravel-echo';
-import Pusher from 'pusher-js';
-import { environment } from '../../../environments/environment';
+import { ErrorHandler, inject, InjectionToken } from '@angular/core';
 
 export type EchoChannel = {
   listen(event: string, callback: (data: unknown) => void): EchoChannel;
@@ -14,39 +11,66 @@ export type EchoClient = {
   disconnect(): void;
 };
 
-const xsrfToken = () =>
-  decodeURIComponent(
-    document.cookie.match(/(?:^|; )XSRF-TOKEN=([^;]*)/)?.[1] ?? '',
-  );
-
 export const ECHO_FACTORY = new InjectionToken<() => EchoClient>(
   'ECHO_FACTORY',
   {
     providedIn: 'root',
-    factory: () => () => {
-      const { key, host, port, secure } = environment.reverb;
+    factory: () => {
+      const errorHandler = inject(ErrorHandler);
 
-      const pusher = new Pusher(key, {
-        cluster: '',
-        wsHost: host,
-        wsPort: port,
-        wssPort: port,
-        forceTLS: secure,
-        enabledTransports: ['ws', 'wss'],
-        disableStats: true,
-        channelAuthorization: {
-          endpoint: '/broadcasting/auth',
-          transport: 'ajax',
-          headersProvider: () => ({ 'X-XSRF-TOKEN': xsrfToken() }),
-        },
-      });
-
-      return new Echo({
-        broadcaster: 'reverb',
-        key,
-        client: pusher,
-        withoutInterceptors: true,
-      });
+      return () =>
+        deferredEcho(
+          import('./create-echo').then(({ createEcho }) => createEcho),
+          errorHandler,
+        );
     },
   },
 );
+
+// Stands in for Echo while its code downloads, so that the login page doesn't
+// ship it. What is asked of it meanwhile is replayed in order.
+function deferredEcho(
+  loading: Promise<() => EchoClient>,
+  errorHandler: ErrorHandler,
+): EchoClient {
+  let echo: EchoClient | null = null;
+  let disconnected = false;
+
+  const ready = loading.then(
+    (create) => {
+      if (!disconnected) echo = create();
+
+      return echo;
+    },
+    (error: unknown) => {
+      errorHandler.handleError(error);
+
+      return null;
+    },
+  );
+
+  return {
+    private(name) {
+      const channel = ready.then((client) => client?.private(name));
+      const deferred: EchoChannel = {
+        listen(event, callback) {
+          void channel.then((real) => real?.listen(event, callback));
+
+          return deferred;
+        },
+        subscribed(callback) {
+          void channel.then((real) => real?.subscribed(callback));
+
+          return deferred;
+        },
+      };
+
+      return deferred;
+    },
+    socketId: () => echo?.socketId(),
+    disconnect() {
+      disconnected = true;
+      echo?.disconnect();
+    },
+  };
+}

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { StatusRepo } from '@core/api/status-repo';
 import { HttpTestingController } from '@angular/common/http/testing';

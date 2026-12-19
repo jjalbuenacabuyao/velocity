@@ -110,7 +110,7 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
-		return model.AttachWith(ctx, &team, "members", members)
+		return model.AttachWith(ctx, &team, members, "members")
 	})
 	if err != nil {
 		return web.Fail(err)

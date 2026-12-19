@@ -13,13 +13,12 @@ import { HlmComboboxChipRemove } from './hlm-combobox-chip-remove';
 
 @Component({
   selector: 'hlm-combobox-chip',
+  exportAs: 'hlmComboboxChip',
   imports: [NgIcon, HlmComboboxChipRemove],
   providers: [provideIcons({ lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [{ directive: BrnComboboxChip, inputs: ['value'] }],
-  host: {
-    'data-slot': 'combobox-chip',
-  },
+  host: { 'data-slot': 'combobox-chip' },
   template: `
     <ng-content />
 

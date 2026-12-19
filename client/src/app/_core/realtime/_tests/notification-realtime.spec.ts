@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { NotificationRealtime } from '@core/realtime/notification-realtime';
 import { RealtimeSocket } from '@core/realtime/realtime-socket';
 import { NotificationQuery } from '@core/queries/notification-query';

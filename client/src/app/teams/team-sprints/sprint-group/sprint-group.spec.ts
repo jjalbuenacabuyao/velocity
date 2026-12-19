@@ -13,7 +13,7 @@ describe('SprintGroup', () => {
 
     fixture = TestBed.createComponent(SprintGroup);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

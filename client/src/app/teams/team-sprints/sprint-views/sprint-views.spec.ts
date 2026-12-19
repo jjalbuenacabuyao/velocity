@@ -15,7 +15,7 @@ describe('SprintViews', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('settings', { subGrouping: 'none' });
     fixture.componentRef.setInput('filters', []);
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

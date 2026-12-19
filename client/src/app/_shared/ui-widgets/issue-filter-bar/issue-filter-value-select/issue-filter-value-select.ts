@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  model,
-  signal,
-} from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCheck } from '@ng-icons/lucide';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
@@ -39,7 +32,6 @@ import { injectIssueFilterOptions } from '../issue-filter-options';
   ],
   templateUrl: './issue-filter-value-select.html',
   styleUrl: './issue-filter-value-select.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IssueFilterValueSelect {
   readonly field = input.required<IssueFilterField>();

@@ -33,7 +33,8 @@
           <span>·</span>
           <span>{{ formatUpdatedAt(page.updatedAt) }}</span>
           <span>·</span>
-          @switch (saveStatus()) {
+          @let saving = saveStatus();
+          @switch (saving) {
             @case ('saving') {
               <span>Saving…</span>
             }
@@ -54,6 +55,8 @@
                 >Not saved</span
               >
             }
+            @case (null) {}
+            @default never;
           }
         </div>
       }
@@ -64,19 +67,27 @@
       >
         <!-- Keyed, so one page's text can never carry over into another. -->
         @for (id of [page.id]; track id) {
-          <vel-editor
-            #editorRef
-            label="Page content"
-            placeholder="Start writing, or press / for commands"
-            [plain]="true"
-            [disabled]="pageQuery.isPlaceholderData()"
-            [value]="draft().content ?? page.content"
-            (htmlChange)="editContent($event)"
-            (blurred)="saveContent(editorRef.value())"
-            (keydown.escape)="leaveContent()"
-          >
-            <vel-slash-command-menu />
-          </vel-editor>
+          @boundary {
+            <vel-editor
+              #editorRef
+              label="Page content"
+              placeholder="Start writing, or press / for commands"
+              [plain]="true"
+              [disabled]="pageQuery.isPlaceholderData()"
+              [value]="draft().content ?? page.content"
+              (htmlChange)="editContent($event)"
+              (blurred)="saveContent(editorRef.value())"
+              (keydown.escape)="leaveContent()"
+            >
+              <vel-slash-command-menu />
+            </vel-editor>
+          } @error {
+            <vel-load-error
+              message="The editor stopped working."
+              retryable
+              (retry)="$reset()"
+            />
+          }
         }
       </div>
     }

@@ -3,6 +3,7 @@ import { BrnAlertDialogTrigger } from '@spartan-ng/brain/alert-dialog';
 
 @Directive({
   selector: 'button[hlmAlertDialogTrigger],button[hlmAlertDialogTriggerFor]',
+  exportAs: 'hlmAlertDialogTrigger',
   hostDirectives: [
     {
       directive: BrnAlertDialogTrigger,
@@ -13,8 +14,6 @@ import { BrnAlertDialogTrigger } from '@spartan-ng/brain/alert-dialog';
       ],
     },
   ],
-  host: {
-    'data-slot': 'alert-dialog-trigger',
-  },
+  host: { 'data-slot': 'alert-dialog-trigger' },
 })
 export class HlmAlertDialogTrigger {}

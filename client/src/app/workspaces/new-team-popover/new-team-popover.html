@@ -78,11 +78,27 @@
             for="description"
             >Description</label
           >
-          <vel-editor
-            label="Description"
-            placeholder="e.g. Develops and maintains the codebase"
-            [formField]="form.description"
-          />
+          @boundary {
+            @defer (on immediate) {
+              <vel-editor
+                label="Description"
+                placeholder="e.g. Develops and maintains the codebase"
+                [formField]="form.description"
+              />
+            } @placeholder {
+              <hlm-skeleton class="h-[4lh] w-full text-sm leading-relaxed" />
+            } @error {
+              <vel-load-error
+                message="Couldn’t load the editor. Reload the page to try again."
+              />
+            }
+          } @error {
+            <vel-load-error
+              message="The editor stopped working."
+              retryable
+              (retry)="$reset()"
+            />
+          }
           <hlm-field-description
             >A short summary of what the team does.</hlm-field-description
           >

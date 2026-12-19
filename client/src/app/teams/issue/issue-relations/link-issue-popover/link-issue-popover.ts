@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -14,7 +13,7 @@ import {
   CdkVirtualScrollViewport,
 } from '@angular/cdk/scrolling';
 import { debounced, params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronLeft, lucidePlus, lucideSearch } from '@ng-icons/lucide';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
@@ -40,8 +39,9 @@ import { Issue } from '@_shared/types';
     CdkVirtualForOf,
   ],
   templateUrl: './link-issue-popover.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  viewProviders: [provideIcons({ lucidePlus, lucideSearch, lucideChevronLeft })],
+  viewProviders: [
+    provideIcons({ lucidePlus, lucideSearch, lucideChevronLeft }),
+  ],
 })
 export class LinkIssuePopover {
   readonly excludeIds = input<string[]>([]);
@@ -68,7 +68,8 @@ export class LinkIssuePopover {
   });
 
   readonly showSearch = computed(
-    () => this.relationOptions().length === 0 || this.selectedRelation() !== null,
+    () =>
+      this.relationOptions().length === 0 || this.selectedRelation() !== null,
   );
 
   readonly searchQuery = injectQuery(() => ({
@@ -89,7 +90,9 @@ export class LinkIssuePopover {
     );
   });
 
-  readonly viewportHeight = computed(() => Math.min(this.results().length, 8) * 32);
+  readonly viewportHeight = computed(
+    () => Math.min(this.results().length, 8) * 32,
+  );
 
   trackIssueId = (_: number, issue: Issue) => issue.id;
 

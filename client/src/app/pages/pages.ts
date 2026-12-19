@@ -1,14 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { injectQuery } from '@tanstack/angular-query';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -24,6 +16,7 @@ import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { PageSummary } from '@_shared/types';
 import { NewPagePopover } from './new-page-popover/new-page-popover';
 import { DeletePageAlertDialog } from './delete-page-alert-dialog/delete-page-alert-dialog';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-pages',
@@ -40,23 +33,14 @@ import { DeletePageAlertDialog } from './delete-page-alert-dialog/delete-page-al
     DeletePageAlertDialog,
   ],
   templateUrl: './pages.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [provideIcons({ lucideSearch })],
 })
 export class Pages {
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId?: string;
-  }>();
+  readonly workspaceId = input.required<string>();
+  readonly teamId = input<string>();
   private readonly pageQueryService = inject(PageQuery);
   private readonly teamQueryService = inject(TeamQuery);
   private readonly currentUserQueryService = inject(CurrentUserQuery);
-
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
-  protected readonly teamId = computed(() => this.routeParams().teamId);
-
   private readonly permissions = injectTeamPermissions();
   private readonly meQuery = injectQuery(() => ({
     ...this.currentUserQueryService.getMe(),
@@ -66,27 +50,20 @@ export class Pages {
   protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
 
   readonly pagesQuery = injectQuery(() => {
-    const workspaceId = this.workspaceId();
     const teamId = this.teamId();
 
     return teamId === undefined
-      ? {
-          ...this.pageQueryService.getWorkspacePages(workspaceId ?? ''),
-          enabled: workspaceId !== undefined,
-        }
-      : {
-          ...this.pageQueryService.getTeamPages(workspaceId ?? '', teamId),
-          enabled: workspaceId !== undefined,
-        };
+      ? this.pageQueryService.getWorkspacePages(this.workspaceId())
+      : this.pageQueryService.getTeamPages(this.workspaceId(), teamId);
   });
   readonly pages = this.pagesQuery.data;
 
   private readonly teamQuery = injectQuery(() => ({
     ...this.teamQueryService.getTeamById(
-      this.workspaceId() ?? '',
+      this.workspaceId(),
       this.teamId() ?? '',
     ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+    enabled: this.teamId() !== undefined,
   }));
 
   readonly search = signal('');
@@ -101,11 +78,10 @@ export class Pages {
     return pages.filter((page) => page.title.toLowerCase().includes(search));
   });
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const team = this.teamQuery.data();
 
-    this.pageTitle.set(team ? `${team.teamCode} | Pages` : 'Pages');
+    return team ? `${team.teamCode} | Pages` : 'Pages';
   });
 
   updateSearch(value: string) {

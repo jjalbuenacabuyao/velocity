@@ -1,16 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { TeamMemberMutation } from '@core/mutations';
 import { WorkspaceMember } from '@_shared/types';
@@ -21,7 +14,6 @@ import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
   imports: [HlmComboboxImports, HlmButtonImports, NgIcon, UserAvatar],
   templateUrl: './add-team-member-popover.html',
   providers: [provideIcons({ lucidePlus })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AddTeamMemberPopover {
   private readonly teamMemberMutationService = inject(TeamMemberMutation);

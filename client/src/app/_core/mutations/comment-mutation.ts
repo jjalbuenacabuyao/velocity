@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import { CommentRepo } from '@core/api/comment-repo';
 import { CommentQuery } from '@core/queries';
 import { Comment, CreateCommentRequest, UpdateCommentRequest } from '@_shared/types';

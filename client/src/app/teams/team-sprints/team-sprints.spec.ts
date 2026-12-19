@@ -13,7 +13,7 @@ describe('TeamSprints', () => {
 
     fixture = TestBed.createComponent(TeamSprints);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

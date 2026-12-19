@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { Shell } from './shell/shell';
 
 @Component({
@@ -6,6 +6,5 @@ import { Shell } from './shell/shell';
   imports: [Shell],
   templateUrl: './workspaces.html',
   styleUrl: './workspaces.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Workspaces {}

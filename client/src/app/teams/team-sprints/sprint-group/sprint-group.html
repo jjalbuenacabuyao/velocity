@@ -221,13 +221,15 @@
                 </div>
               }
             }
-            @default {
+            @case ('empty')
+            @case ('loading') {
               <div class="flex h-8 items-center gap-2 px-3">
                 <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
                 <hlm-skeleton class="h-4 flex-1" />
                 <hlm-skeleton class="h-4 w-16 shrink-0" />
               </div>
             }
+            @default never(row);
           }
         </div>
       </cdk-virtual-scroll-viewport>

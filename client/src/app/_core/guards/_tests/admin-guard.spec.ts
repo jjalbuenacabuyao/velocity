@@ -5,7 +5,7 @@ import {
   Router,
   RouterStateSnapshot,
 } from '@angular/router';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { CurrentUserRepo } from '@core/api/current-user-repo';
 import { UserRepo } from '@core/api/user-repo';
 import { adminGuard } from '@core/guards/admin-guard';

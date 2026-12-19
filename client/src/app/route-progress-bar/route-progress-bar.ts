@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NavigationCancel,
@@ -18,7 +18,6 @@ const HIDE_DELAY_MS = 200;
   imports: [],
   templateUrl: './route-progress-bar.html',
   styleUrl: './route-progress-bar.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RouteProgressBar {
   private readonly router = inject(Router);

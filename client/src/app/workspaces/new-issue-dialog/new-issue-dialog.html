@@ -41,11 +41,27 @@
             class="sr-only"
             >Description</label
           >
-          <vel-editor
-            label="Description"
-            placeholder="Describe the issue"
-            [formField]="newIssueForm.description"
-          />
+          @boundary {
+            @defer (on immediate) {
+              <vel-editor
+                label="Description"
+                placeholder="Describe the issue"
+                [formField]="newIssueForm.description"
+              />
+            } @placeholder {
+              <hlm-skeleton class="h-[4lh] w-full text-sm leading-relaxed" />
+            } @error {
+              <vel-load-error
+                message="Couldn’t load the editor. Reload the page to try again."
+              />
+            }
+          } @error {
+            <vel-load-error
+              message="The editor stopped working."
+              retryable
+              (retry)="$reset()"
+            />
+          }
           <hlm-field-description
             >Highlight the text to toggle formatting</hlm-field-description
           >
@@ -63,20 +79,29 @@
             [assigneeId]="defaultAssigneeId()"
             [formField]="newIssueForm.assigneeId"
           />
-          <vel-date-selection
-            label="Start date"
-            iconType="calendarPlus"
-            hlmTooltip="Set start date"
-            [maxDate]="newIssueModel().dueDate"
-            [formField]="newIssueForm.startDate"
-          />
-          <vel-date-selection
-            label="Due date"
-            iconType="calendarX"
-            hlmTooltip="Set due date"
-            [minDate]="newIssueModel().startDate"
-            [formField]="newIssueForm.dueDate"
-          />
+          @defer (on immediate) {
+            <vel-date-selection
+              label="Start date"
+              iconType="calendarPlus"
+              hlmTooltip="Set start date"
+              [maxDate]="newIssueModel().dueDate"
+              [formField]="newIssueForm.startDate"
+            />
+            <vel-date-selection
+              label="Due date"
+              iconType="calendarX"
+              hlmTooltip="Set due date"
+              [minDate]="newIssueModel().startDate"
+              [formField]="newIssueForm.dueDate"
+            />
+          } @placeholder {
+            <hlm-skeleton class="h-7 w-9" />
+            <hlm-skeleton class="h-7 w-9" />
+          } @error {
+            <vel-load-error
+              message="Couldn’t load the date pickers. Reload the page to try again."
+            />
+          }
           <vel-project-selection
             [teamId]="newIssueModel().teamId"
             [formField]="newIssueForm.projectId"

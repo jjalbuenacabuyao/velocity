@@ -1,15 +1,13 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   input,
   model,
   output,
 } from '@angular/core';
 import { CdkContextMenuTrigger } from '@angular/cdk/menu';
-import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLock, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -34,6 +32,7 @@ import {
 import { SaveViewDialog } from './save-view-dialog/save-view-dialog';
 import { RenameViewDialog } from '@_shared/ui-widgets/rename-view-dialog/rename-view-dialog';
 import { DeleteViewAlertDialog } from '@_shared/ui-widgets/delete-view-alert-dialog/delete-view-alert-dialog';
+import { injectViewAutoSave } from '../../view-auto-save';
 
 @Component({
   selector: 'vel-issue-views',
@@ -51,7 +50,6 @@ import { DeleteViewAlertDialog } from '@_shared/ui-widgets/delete-view-alert-dia
   templateUrl: './issue-views.html',
   styleUrl: './issue-views.css',
   viewProviders: [provideIcons({ lucideLock, lucidePlus })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IssueViews {
   private readonly viewQueryService = inject(ViewQuery);
@@ -88,7 +86,9 @@ export class IssueViews {
   readonly views = this.viewsQuery.data;
 
   readonly meQuery = injectQuery(() => this.currentUserQueryService.getMe());
-  private readonly currentUserId = computed(() => this.meQuery.data()?.id ?? null);
+  private readonly currentUserId = computed(
+    () => this.meQuery.data()?.id ?? null,
+  );
 
   readonly activeView = computed(() => {
     const id = this.activeViewId();
@@ -126,15 +126,12 @@ export class IssueViews {
     ),
   }));
 
-  private saveTimer?: ReturnType<typeof setTimeout>;
-  private readonly autoSaveActiveView = effect(() => {
-    const dirty = this.isModified();
-    const canEdit = this.canEditActiveView();
-    if (!dirty || !canEdit) return;
-
-    clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => this.updateActiveView(), 400);
-  });
+  constructor() {
+    injectViewAutoSave(
+      () => this.isModified() && this.canEditActiveView(),
+      () => this.updateActiveView(),
+    );
+  }
 
   selectAllIssues() {
     this.activeViewId.set(null);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   ElementRef,
@@ -15,11 +14,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  injectInfiniteQuery,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
-import { injectQueries } from '@tanstack/angular-query-experimental/inject-queries-experimental';
+import { injectInfiniteQuery, injectQuery } from '@tanstack/angular-query';
+import { injectQueries } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCalendarOff, lucideChartGantt } from '@ng-icons/lucide';
 import { params } from '@signality/core';
@@ -158,7 +154,6 @@ const ZOOM_CONFIG: Record<
       }
     }
   `,
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'contents' },
 })
 export class GanttGroupDecorationView {
@@ -181,7 +176,6 @@ export class GanttGroupDecorationView {
   ],
   templateUrl: './gantt.html',
   styleUrl: './gantt.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucideCalendarOff, lucideChartGantt })],
 })
 export class Gantt {

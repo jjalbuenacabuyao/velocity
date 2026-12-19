@@ -1,4 +1,6 @@
+import type { BooleanInput } from '@angular/cdk/coercion';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -9,10 +11,11 @@ import { lucideChevronDown } from '@ng-icons/lucide';
 import { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
 import { BrnSelectTrigger } from '@spartan-ng/brain/select';
 import { hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 
 @Component({
   selector: 'hlm-select-trigger',
+  exportAs: 'hlmSelectTrigger',
   imports: [NgIcon, BrnSelectTrigger, BrnFieldControlDescribedBy],
   providers: [provideIcons({ lucideChevronDown })],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -20,15 +23,17 @@ import type { ClassValue } from 'clsx';
     <button
       brnSelectTrigger
       brnFieldControlDescribedBy
+      [forceInvalid]="forceInvalid()"
       [id]="buttonId()"
       [class]="_computedClass()"
+      [aria-invalid]="ariaInvalidInput()"
       [attr.data-size]="size()"
       data-slot="select-trigger"
     >
       <ng-content />
       <ng-icon
         name="lucideChevronDown"
-        class="text-muted-foreground pointer-events-none text-base"
+        class="text-muted-foreground text-[length:--spacing(4)] ms-auto"
       />
     </button>
   `,
@@ -50,4 +55,19 @@ export class HlmSelectTrigger {
   );
 
   public readonly size = input<'default' | 'sm'>('default');
+
+  /** Whether to force the trigger into an invalid state. */
+  public readonly forceInvalid = input<boolean, BooleanInput>(false, {
+    transform: booleanAttribute,
+  });
+
+  /** Manual override for aria-invalid. When not set, auto-detects from the parent autocomplete error state. */
+  public readonly ariaInvalidInput = input<boolean | undefined, BooleanInput>(
+    undefined,
+    {
+      transform: (v: BooleanInput) =>
+        v === '' || v === undefined ? undefined : booleanAttribute(v),
+      alias: 'aria-invalid',
+    },
+  );
 }

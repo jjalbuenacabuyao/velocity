@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import {
   email,
   form,
@@ -13,10 +6,7 @@ import {
   FormRoot,
   required,
 } from '@angular/forms/signals';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -43,7 +33,6 @@ const EMPTY_CHANGE = { email: '', password: '' };
   ],
   templateUrl: './change-email-dialog.html',
   styleUrl: './change-email-dialog.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeEmailDialog {
   private readonly userMutationService = inject(UserMutation);
@@ -88,7 +77,7 @@ export class ChangeEmailDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   submit(event: SubmitEvent) {

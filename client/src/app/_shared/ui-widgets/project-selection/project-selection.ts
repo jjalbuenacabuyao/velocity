@@ -10,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { ProjectQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';

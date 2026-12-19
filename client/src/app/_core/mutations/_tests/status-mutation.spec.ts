@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { StatusRepo } from '@core/api/status-repo';
 import { StatusMutation } from '@core/mutations/status-mutation';
 import { StatusQuery } from '@core/queries/status-query';

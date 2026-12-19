@@ -1,28 +1,34 @@
-import { Directive } from '@angular/core';
+import { Directive, input } from '@angular/core';
 import { BrnPopover } from '@spartan-ng/brain/popover';
 import { HlmPopoverFlexibleAlign } from './hlm-popover-flexible-align';
 
 @Directive({
   selector: '[hlmPopover],hlm-popover',
+  exportAs: 'hlmPopover',
   hostDirectives: [
     {
       directive: BrnPopover,
       inputs: [
         'align',
-        'aria-label',
-        'autoFocus',
+        'aria-modal',
         'attachTo',
-        'closeDelay',
+        'autoFocus',
         'closeOnOutsidePointerEvents',
         'offsetX',
         'restoreFocus',
+        'scrollStrategy',
         'sideOffset',
         'state',
       ],
       outputs: ['stateChanged', 'closed'],
     },
-    // Must stay after BrnPopover — see HlmPopoverFlexibleAlign.
     HlmPopoverFlexibleAlign,
   ],
+  host: { 'data-slot': 'popover' },
 })
-export class HlmPopover {}
+export class HlmPopover {
+  /** Names the panel, which is a dialog. `BrnPopover` has no way to. */
+  public readonly ariaLabel = input<string | undefined>(undefined, {
+    alias: 'aria-label',
+  });
+}

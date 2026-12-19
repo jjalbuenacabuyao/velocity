@@ -1,6 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -36,7 +35,6 @@ const GAP = 16;
   imports: [NgTemplateOutlet, NgIcon, HlmButtonImports, HlmPopoverImports],
   viewProviders: [provideIcons({ lucideTableOfContents })],
   templateUrl: './table-of-contents.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'sticky top-0 z-10 block h-0' },
 })
 export class TableOfContents {

@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   disabled,
   email,
@@ -17,7 +10,7 @@ import {
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import { queryParams } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -44,7 +37,6 @@ import { PasswordToggle } from '@_shared/ui-widgets/password-toggle/password-tog
   ],
   templateUrl: './signup.html',
   styleUrl: './signup.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Signup {
   private readonly router = inject(Router);

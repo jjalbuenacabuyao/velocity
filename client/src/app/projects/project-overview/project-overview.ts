@@ -1,17 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon } from '@ng-icons/core';
 import { lucideMinus } from '@ng-icons/lucide';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
@@ -38,6 +28,7 @@ import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection
 import { NotFound } from '../../not-found/not-found';
 import { ProjectNameInput } from './project-name-input/project-name-input';
 import { ProjectDescriptionInput } from './project-description-input/project-description-input';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-project-overview',
@@ -59,7 +50,6 @@ import { ProjectDescriptionInput } from './project-description-input/project-des
   host: {
     class: 'flex h-full flex-col overflow-y-auto',
   },
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectOverview {
   private readonly currentUserQuery = inject(CurrentUserQuery);
@@ -72,46 +62,32 @@ export class ProjectOverview {
 
   private readonly noPriorityIcon = lucideMinus;
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    projectId: string;
-  }>();
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
-  protected readonly projectId = computed(() => this.routeParams().projectId);
-
-  private readonly enabled = computed(
-    () => this.workspaceId() !== undefined && this.projectId() !== undefined,
-  );
+  readonly workspaceId = input.required<string>();
+  readonly projectId = input.required<string>();
 
   private readonly projectQuery = injectQuery(() => ({
     ...this.projectQueryService.getProjectById(
-      this.workspaceId() ?? '',
-      this.projectId() ?? '',
+      this.workspaceId(),
+      this.projectId(),
     ),
-    enabled: this.enabled(),
   }));
   protected readonly project = this.projectQuery.data;
 
   private readonly issuesQuery = injectQuery(() => ({
     ...this.issueQueryService.getProjectIssues(
-      this.workspaceId() ?? '',
-      this.projectId() ?? '',
+      this.workspaceId(),
+      this.projectId(),
     ),
-    enabled: this.enabled(),
   }));
 
   private readonly statusesQuery = injectQuery(() => ({
-    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId()),
   }));
 
   private readonly priorityLevelsQuery = injectQuery(() => ({
     ...this.priorityLevelQueryService.getWorkspacePriorityLevels(
-      this.workspaceId() ?? '',
+      this.workspaceId(),
     ),
-    enabled: this.workspaceId() !== undefined,
   }));
 
   private readonly meQuery = injectQuery(() => ({
@@ -119,13 +95,11 @@ export class ProjectOverview {
   }));
 
   private readonly workspaceMembersQuery = injectQuery(() => ({
-    ...this.userQueryService.getWorkspaceMembers(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.userQueryService.getWorkspaceMembers(this.workspaceId()),
   }));
 
   private readonly myTeamRolesQuery = injectQuery(() => ({
-    ...this.currentUserQuery.getMyTeamRoles(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.currentUserQuery.getMyTeamRoles(this.workspaceId()),
   }));
 
   private readonly myTeamRoles = computed(() => {
@@ -151,10 +125,7 @@ export class ProjectOverview {
   });
 
   private readonly projectMutation = injectMutation(() =>
-    this.projectMutationService.update(
-      this.workspaceId() ?? '',
-      this.projectId() ?? '',
-    ),
+    this.projectMutationService.update(this.workspaceId(), this.projectId()),
   );
 
   protected saveName(name: string) {
@@ -255,11 +226,9 @@ export class ProjectOverview {
     return `${issueCount} ${issueCount === 1 ? 'issue' : 'issues'}`;
   }
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const project = this.project();
-    if (!project) return;
 
-    this.pageTitle.set(`${project.name} | Overview`);
+    return project && `${project.name} | Overview`;
   });
 }

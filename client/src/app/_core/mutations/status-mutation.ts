@@ -3,7 +3,7 @@ import { StatusRepo } from '@core/api/status-repo';
 import {
   MutationFunctionContext,
   mutationOptions,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { CreateStatusRequest, Status, UpdateStatusRequest } from '@_shared/types';
 import { StatusQuery } from '@core/queries';
 import { apiErrorMessage } from '@_shared/utils';

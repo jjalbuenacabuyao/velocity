@@ -1,9 +1,5 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
@@ -20,6 +16,7 @@ import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { WorkspaceMember, WorkspaceRole } from '@_shared/types';
 import { InviteDialog } from '@_shared/ui-widgets/invite-dialog/invite-dialog';
 import { PendingInvitations } from '@_shared/ui-widgets/pending-invitations/pending-invitations';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-workspace-members',
@@ -43,16 +40,13 @@ import { PendingInvitations } from '@_shared/ui-widgets/pending-invitations/pend
 })
 export class WorkspaceMembers {
   protected readonly usersIcon = lucideUsers;
-  private readonly routeParams = params<{ workspaceId: string }>();
+  readonly workspaceId = input.required<string>();
   private readonly userQuery = inject(UserQuery);
   private readonly currentUserQuery = inject(CurrentUserQuery);
   private readonly memberMutationService = inject(WorkspaceMemberMutation);
 
-  readonly workspaceId = computed(() => this.routeParams().workspaceId);
-
   readonly membersQuery = injectQuery(() => ({
-    ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.userQuery.getWorkspaceMembers(this.workspaceId()),
   }));
   readonly members = this.membersQuery.data;
 
@@ -75,10 +69,7 @@ export class WorkspaceMembers {
   readonly isPending = computed(() => this.membersQuery.isPending());
   protected readonly skeletonRows = [0, 1, 2, 3];
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
-    this.pageTitle.set('Members');
-  });
+  private readonly syncPageTitle = injectPageTitle(() => 'Members');
   protected readonly roleOptions: WorkspaceRole[] = ['admin', 'member'];
 
   readonly search = signal('');
@@ -98,10 +89,10 @@ export class WorkspaceMembers {
   });
 
   readonly updateRoleMutation = injectMutation(() => ({
-    ...this.memberMutationService.updateRole(this.workspaceId() ?? ''),
+    ...this.memberMutationService.updateRole(this.workspaceId()),
   }));
   readonly removeMutation = injectMutation(() => ({
-    ...this.memberMutationService.remove(this.workspaceId() ?? ''),
+    ...this.memberMutationService.remove(this.workspaceId()),
   }));
 
   // The only admin can't be demoted or removed (the workspace must keep one).

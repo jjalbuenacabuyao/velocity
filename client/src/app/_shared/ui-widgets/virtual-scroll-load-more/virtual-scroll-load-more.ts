@@ -1,51 +1,32 @@
-import { Directive, effect, inject, input, output } from '@angular/core';
 import { ListRange } from '@angular/cdk/collections';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { afterRenderEffect } from '@angular/core';
+import { Subscription } from 'rxjs';
 
-const BUFFER = 15;
+/** Calls `onRange` with what the viewport renders, now and as that changes. */
+export function followRenderedRange(
+  viewport: CdkVirtualScrollViewport,
+  onRange: (range: ListRange) => void,
+): Subscription {
+  onRange(viewport.getRenderedRange());
 
-@Directive({
-  selector: 'cdk-virtual-scroll-viewport[velVirtualScrollLoadMore]',
-})
-export class VirtualScrollLoadMore {
-  readonly totalCount = input.required<number>();
-  readonly hasNextPage = input.required<boolean>();
-  readonly nearEnd = output<void>();
+  return viewport.renderedRangeStream.subscribe(onRange);
+}
 
-  private readonly viewport = inject(CdkVirtualScrollViewport, { self: true });
-  private latestRange: ListRange = { start: 0, end: 0 };
-  private lastEmission = '';
+/**
+ * The same for a queried viewport, for as long as the component lives. Signals
+ * `onRange` reads for the first range call it again when they change, so a list
+ * still near its end after a page arrives asks for the next one.
+ */
+export function injectRenderedRange(
+  viewport: () => CdkVirtualScrollViewport | undefined,
+  onRange: (range: ListRange) => void,
+): void {
+  afterRenderEffect((onCleanup) => {
+    const current = viewport();
+    if (!current) return;
 
-  constructor() {
-    this.viewport.renderedRangeStream
-      .pipe(takeUntilDestroyed())
-      .subscribe((range) => {
-        this.latestRange = range;
-        this.emitWhenNearEnd();
-      });
-
-    effect(() => {
-      this.totalCount();
-      this.hasNextPage();
-      this.emitWhenNearEnd();
-    });
-  }
-
-  private emitWhenNearEnd() {
-    const totalCount = this.totalCount();
-    if (!this.hasNextPage()) {
-      this.lastEmission = '';
-      return;
-    }
-
-    const emission = `${totalCount}:${this.latestRange.end}`;
-    if (
-      this.latestRange.end >= totalCount - BUFFER &&
-      emission !== this.lastEmission
-    ) {
-      this.lastEmission = emission;
-      this.nearEnd.emit();
-    }
-  }
+    const subscription = followRenderedRange(current, onRange);
+    onCleanup(() => subscription.unsubscribe());
+  });
 }

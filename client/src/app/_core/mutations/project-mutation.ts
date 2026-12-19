@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { ProjectRepo } from '@core/api/project-repo';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import { CreateProjectRequest, Project, UpdateProjectRequest } from '@_shared/types';
 import { ProjectQuery } from '@core/queries';
 

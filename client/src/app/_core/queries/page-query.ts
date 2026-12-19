@@ -3,7 +3,7 @@ import { PageRepo } from '@core/api/page-repo';
 import {
   queryOptions,
   QueryClient,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { Page, PageSummary } from '@_shared/types';
 

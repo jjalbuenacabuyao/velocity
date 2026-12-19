@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -45,7 +44,6 @@ type UploadItem = {
   imports: [HlmButtonImports, HlmProgressImports, NgIcon],
   templateUrl: './attachment-uploader.html',
   styleUrl: './attachment-uploader.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({ lucideFile, lucideImage, lucidePaperclip, lucideX }),
   ],

@@ -1,16 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { params } from '@signality/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
@@ -21,19 +12,13 @@ import { CurrentUserQuery } from '@core/queries';
 import { apiErrorMessage } from '@_shared/utils';
 
 type View =
-  | 'loading'
-  | 'signIn'
-  | 'confirm'
-  | 'done'
-  | 'invalid'
-  | 'unavailable';
+  'loading' | 'signIn' | 'confirm' | 'done' | 'invalid' | 'unavailable';
 
 @Component({
   selector: 'vel-confirm-email',
   imports: [HlmCardImports, HlmButtonImports, RouterLink],
   templateUrl: './confirm-email.html',
   styleUrl: './confirm-email.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ConfirmEmail {
   private readonly router = inject(Router);
@@ -41,9 +26,7 @@ export class ConfirmEmail {
   private readonly currentUserQuery = inject(CurrentUserQuery);
   private readonly userMutationService = inject(UserMutation);
 
-  private readonly routeParams = params<{ token: string }>();
-  readonly token = computed(() => this.routeParams().token ?? '');
-
+  readonly token = input.required<string>();
   private readonly meQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMe(),
     retry: retryExceptClientErrors,

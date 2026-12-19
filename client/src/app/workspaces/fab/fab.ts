@@ -1,15 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-} from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { NewWorkspacePopover } from '../new-workspace-popover/new-workspace-popover';
 import { NewIssueDialog } from '../new-issue-dialog/new-issue-dialog';
 import { NewTeamPopover } from '../new-team-popover/new-team-popover';
@@ -32,7 +27,6 @@ import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
   templateUrl: './fab.html',
   styleUrl: './fab.css',
   viewProviders: [provideIcons({ lucidePlus })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Fab {
   private readonly currentUserQuery = inject(CurrentUserQuery);

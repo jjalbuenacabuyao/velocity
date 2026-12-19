@@ -3,7 +3,7 @@ import { SprintStatusRepo } from '@core/api/sprint-status-repo';
 import {
   MutationFunctionContext,
   mutationOptions,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import {
   CreateSprintStatusRequest,
   SprintStatus,

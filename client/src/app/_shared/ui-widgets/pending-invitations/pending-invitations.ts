@@ -1,17 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { DateTime } from 'luxon';
 import { InvitationMutation } from '@core/mutations';
 import { InvitationQuery } from '@core/queries';
@@ -24,7 +16,6 @@ import { apiErrorMessage } from '@_shared/utils';
   templateUrl: './pending-invitations.html',
   styleUrl: './pending-invitations.css',
   providers: [provideIcons({ lucideX })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PendingInvitations {
   private readonly invitationQuery = inject(InvitationQuery);

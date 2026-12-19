@@ -1,11 +1,5 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { Component, computed, inject, input } from '@angular/core';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { SprintMutation } from '@core/mutations';
 import { Sprint } from '@_shared/types';
@@ -17,10 +11,7 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
   selector: 'vel-sprint-status-cell',
   imports: [SprintStatusSelection],
   template: `
-    <span
-      class="contents"
-      [class.pointer-events-none]="readonly()"
-    >
+    <span class="contents" [class.pointer-events-none]="readonly()">
       <vel-sprint-status-selection
         [iconOnly]="true"
         [sprintStatusId]="sprint().sprintStatusId"
@@ -32,7 +23,6 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
     '(click)': '$event.stopPropagation()',
     '(keydown)': '$event.stopPropagation()',
   },
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintStatusCell {
   private readonly sprintMutationService = inject(SprintMutation);

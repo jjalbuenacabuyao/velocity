@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { SprintRepo } from '@core/api/sprint-repo';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import {
   CreateSprintRequest,
   Sprint,

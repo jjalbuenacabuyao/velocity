@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -14,12 +13,16 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { StatusQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { Status, StatusType } from '@_shared/types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCircleDashed } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
-import { colorTextMapping, compareOrder, statusIconMapping } from '@_shared/utils';
+import {
+  colorTextMapping,
+  compareOrder,
+  statusIconMapping,
+} from '@_shared/utils';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { params } from '@signality/core';
 
@@ -36,7 +39,6 @@ import { nextControlId } from '@_shared/utils/control-id';
   ],
   templateUrl: './status-selection.html',
   styleUrl: './status-selection.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StatusSelection implements FormValueControl<string> {
   protected readonly controlId = nextControlId('status');

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -14,7 +13,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { PriorityLevelQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { PriorityLevel } from '@_shared/types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideChevronsUpDown, lucideMinus } from '@ng-icons/lucide';
@@ -40,7 +39,6 @@ import { nextControlId } from '@_shared/utils/control-id';
   ],
   templateUrl: './priority-level-selection.html',
   styleUrl: './priority-level-selection.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityLevelSelection implements FormValueControl<string | null> {
   protected readonly controlId = nextControlId('priority-level');

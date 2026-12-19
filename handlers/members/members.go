@@ -65,7 +65,7 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return model.UpdateJoinRow(ctx, &workspace, "members", member.ID, db.Values{"role": form.Role})
+		return model.UpdateJoinRow(ctx, &workspace, member.ID, db.Values{"role": form.Role}, "members")
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -86,7 +86,7 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
-		if _, err := model.Detach(ctx, &workspace, "members", member.ID); err != nil {
+		if _, err := model.DetachFrom(ctx, &workspace, "members", member.ID); err != nil {
 			return err
 		}
 
@@ -107,7 +107,7 @@ func leaveTeams(ctx context.Context, workspace *models.Workspace, user *models.U
 		return err
 	}
 
-	_, err = model.Detach(ctx, user, "teams", teams...)
+	_, err = model.DetachFrom(ctx, user, "teams", teams...)
 
 	return err
 }

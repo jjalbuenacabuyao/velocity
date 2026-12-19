@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  effect,
-  inject,
-} from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
@@ -20,7 +13,7 @@ import {
   ProjectQuery,
   WorkspaceQuery,
 } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { NotificationRealtime } from '@core/realtime';
 import { findRouteParam } from '@_shared/utils';
@@ -38,7 +31,6 @@ import { filter, map, startWith } from 'rxjs';
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Shell {
   private workspaceQueryService = inject(WorkspaceQuery);

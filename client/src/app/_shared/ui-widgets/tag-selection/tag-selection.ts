@@ -11,7 +11,7 @@ import { NgIcon } from '@ng-icons/core';
 import { lucideTag } from '@ng-icons/lucide';
 import { FormValueControl } from '@angular/forms/signals';
 import { params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { TagQuery } from '@core/queries';
 import { Tag } from '@_shared/types';
 import { colorChipMapping, colorMapping } from '@_shared/utils';

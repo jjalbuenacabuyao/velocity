@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   computed,
@@ -9,10 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { params } from '@signality/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideFile,
@@ -65,7 +61,6 @@ type UploadItem = {
   ],
   templateUrl: './issue-attachments.html',
   styleUrl: './issue-attachments.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({ lucideFile, lucideImage, lucidePaperclip, lucideX }),
   ],

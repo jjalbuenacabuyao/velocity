@@ -25,7 +25,7 @@ import { HlmCalendar } from '@spartan-ng/helm/calendar';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { injectHlmDatePickerConfig } from './hlm-date-picker.token';
 import { BrnPopoverAlign } from '@spartan-ng/brain/popover';
 

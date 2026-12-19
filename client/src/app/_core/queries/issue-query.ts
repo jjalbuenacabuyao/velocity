@@ -3,7 +3,7 @@ import { IssueRepo } from '@core/api/issue-repo';
 import {
   infiniteQueryOptions,
   queryOptions,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { IssueFilter, IssueFilterField } from '@_shared/types';
 import { encodeIssueQueryParams, withGroupFilter } from '@_shared/utils';

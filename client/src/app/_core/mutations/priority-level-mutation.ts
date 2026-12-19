@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { PriorityLevelRepo } from '@core/api/priority-level-repo';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import {
   CreatePriorityLevelRequest,
   PriorityLevel,

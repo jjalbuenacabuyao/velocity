@@ -15,7 +15,7 @@ describe('CommentComposer', () => {
     component = fixture.componentInstance;
     fixture.componentRef.setInput('workspaceId', 'workspace-1');
     fixture.componentRef.setInput('issueId', 'issue-1');
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

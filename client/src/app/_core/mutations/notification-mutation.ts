@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
+import { mutationOptions, QueryClient } from '@tanstack/angular-query';
 import { NotificationRepo } from '@core/api/notification-repo';
 import { NotificationQuery } from '@core/queries';
 import { NotificationsResponse } from '@_shared/types';

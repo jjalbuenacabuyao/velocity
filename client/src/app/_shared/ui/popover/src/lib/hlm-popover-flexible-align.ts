@@ -1,8 +1,9 @@
 import {
   ConnectedPosition,
   FlexibleConnectedPositionStrategy,
+  PositionStrategy,
 } from '@angular/cdk/overlay';
-import { Directive, effect, inject, untracked } from '@angular/core';
+import { Directive, inject } from '@angular/core';
 import { BrnPopover, BrnPopoverAlign } from '@spartan-ng/brain/popover';
 
 /** Alignments to try, in order, for a given preferred alignment. */
@@ -18,57 +19,44 @@ const sides = [
   { originY: 'top', overlayY: 'bottom' },
 ] as const;
 
+/** The protected `BrnPopover` methods that decide where it opens. */
+type Positioning = {
+  getAttachPositions(): ConnectedPosition[];
+  getPositionStrategy(): PositionStrategy | null | undefined;
+};
+
 /**
- * `BrnPopover` emits only two positions — below and above the trigger — both
- * locked to the same horizontal `align`, with `withPush(false)`. A popover
- * whose preferred alignment overflows the viewport therefore has nowhere to go.
- *
- * This widens that list so the preferred alignment is merely first, not the
- * only option: the overlay stays below the trigger where it can, and within
- * each side falls back through the alignment chain above. CDK takes the first
- * entry that fully fits.
- *
- * Must be listed AFTER `BrnPopover` in a `hostDirectives` array. `BrnPopover`
- * rebuilds its two-position list in an effect keyed on `align`; effects run in
- * creation order and host directives are constructed in array order, so only a
- * later-constructed directive wins. Its `sideOffset`/`offsetX` effects are safe
- * to run on either side of this one — they map over whatever positions are
- * present rather than replacing them.
+ * `BrnPopover` gives a centred popover nowhere to go when it overflows the
+ * viewport, and never pushes one that fits nowhere back on screen. This tries
+ * every alignment, the preferred one first and below the trigger before above,
+ * then pushes.
  */
 @Directive({
   selector: '[hlmPopoverFlexibleAlign]',
 })
 export class HlmPopoverFlexibleAlign {
-  private readonly _popover = inject(BrnPopover);
+  constructor() {
+    const popover = inject(BrnPopover);
+    const positioning = popover as unknown as Positioning;
+    const strategy = positioning.getPositionStrategy.bind(popover);
 
-  private readonly syncFlexiblePositions = effect(() => {
-    const align = this._popover.align();
-    const sideOffset = this._popover.sideOffset();
-    const offsetX = this._popover.offsetX();
-
-    const positions: ConnectedPosition[] = sides.flatMap(
-      ({ originY, overlayY }) =>
-        alignFallbacks[align].map((x) => ({
+    positioning.getAttachPositions = () =>
+      sides.flatMap(({ originY, overlayY }) =>
+        alignFallbacks[popover.align()].map((x) => ({
           originX: x,
           originY,
           overlayX: x,
           overlayY,
-          offsetY: originY === 'top' ? -sideOffset : sideOffset,
-          offsetX,
+          offsetY:
+            originY === 'top' ? -popover.sideOffset() : popover.sideOffset(),
+          offsetX: popover.offsetX(),
         })),
-    );
+      );
 
-    untracked(() => this._popover.mutableAttachPositions.set(positions));
-  });
-
-  // Content that fits nowhere is pushed on screen. The margin makes room for
-  // the trigger offset, which is applied after the push.
-  private readonly enablePush = effect(() => {
-    const strategy = this._popover.mutablePositionStrategy() as
-      | FlexibleConnectedPositionStrategy
-      | null
-      | undefined;
-
-    strategy?.withPush(true).withViewportMargin(this._popover.sideOffset());
-  });
+    // The margin makes room for the trigger offset, applied after the push.
+    positioning.getPositionStrategy = () =>
+      (strategy() as FlexibleConnectedPositionStrategy | null | undefined)
+        ?.withPush(true)
+        .withViewportMargin(popover.sideOffset());
+  }
 }

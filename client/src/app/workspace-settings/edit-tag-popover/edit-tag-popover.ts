@@ -12,7 +12,7 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';

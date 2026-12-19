@@ -5,14 +5,22 @@
     class="sr-only"
     >Team description</label
   >
-  <vel-editor
-    #editor
-    id="team-description"
-    label="Team description"
-    placeholder="Describe the team"
-    [plain]="true"
-    [disabled]="disabled()"
-    [value]="description()"
-    (blurred)="emitDescriptionChanged(editor.value())"
-  />
+  @boundary {
+    <vel-editor
+      #editor
+      id="team-description"
+      label="Team description"
+      placeholder="Describe the team"
+      [plain]="true"
+      [disabled]="disabled()"
+      [value]="description()"
+      (blurred)="emitDescriptionChanged(editor.value())"
+    />
+  } @error {
+    <vel-load-error
+      message="The editor stopped working."
+      retryable
+      (retry)="$reset()"
+    />
+  }
 </hlm-field>

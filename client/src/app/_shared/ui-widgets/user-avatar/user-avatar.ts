@@ -1,18 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-} from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 
 @Component({
   selector: 'vel-user-avatar',
   imports: [],
   templateUrl: './user-avatar.html',
   styleUrl: './user-avatar.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
-    class: 'flex items-center justify-content-center h-fit'
+    class: 'flex items-center justify-content-center h-fit',
   },
 })
 export class UserAvatar {

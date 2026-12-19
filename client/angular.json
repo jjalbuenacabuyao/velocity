@@ -11,11 +11,7 @@
   "projects": {
     "velocity": {
       "projectType": "application",
-      "schematics": {
-        "@schematics/angular:component": {
-          "changeDetection": "OnPush"
-        }
-      },
+      "schematics": {},
       "root": "",
       "sourceRoot": "src",
       "prefix": "vel",

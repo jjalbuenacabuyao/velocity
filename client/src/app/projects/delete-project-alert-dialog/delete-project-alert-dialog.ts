@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash } from '@ng-icons/lucide';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
@@ -23,6 +23,9 @@ export class DeleteProjectAlertDialog {
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
 
   readonly projectMutation = injectMutation(() => ({
-    ...this.projectMutationService.delete(this.workspaceId() ?? '', this.projectId()),
+    ...this.projectMutationService.delete(
+      this.workspaceId() ?? '',
+      this.projectId(),
+    ),
   }));
 }

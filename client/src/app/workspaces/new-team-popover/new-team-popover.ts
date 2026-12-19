@@ -28,13 +28,17 @@ import {
   disabled,
 } from '@angular/forms/signals';
 import { whitespace } from '@_shared/validators';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { TeamMutation } from '@core/mutations';
 import { params } from '@signality/core';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-new-team-popover',
   imports: [
+    LoadError,
+    HlmSkeletonImports,
     HlmButtonImports,
     HlmIconImports,
     HlmPopoverImports,

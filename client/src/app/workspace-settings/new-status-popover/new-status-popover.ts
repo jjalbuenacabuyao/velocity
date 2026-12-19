@@ -14,7 +14,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { whitespace } from '@_shared/validators';
 import { generateLexicographicalOrder } from '@_shared/utils';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { StatusMutation } from '@core/mutations';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { params } from '@signality/core';

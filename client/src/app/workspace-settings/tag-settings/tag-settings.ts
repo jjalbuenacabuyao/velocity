@@ -1,6 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { TagQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { EditTagPopover } from '../edit-tag-popover/edit-tag-popover';
 import { DeleteTagAlertDialog } from '../delete-tag-alert-dialog/delete-tag-alert-dialog';
 import { NewTagPopover } from '../new-tag-popover/new-tag-popover';

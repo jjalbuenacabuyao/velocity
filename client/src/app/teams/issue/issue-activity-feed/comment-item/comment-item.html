@@ -71,11 +71,19 @@
     }
     @if (editing()) {
       <div class="grid gap-2">
-        <vel-editor
-          label="Edit comment"
-          placeholder="Post an update or leave a comment"
-          [(value)]="editDraft"
-        />
+        @boundary {
+          <vel-editor
+            label="Edit comment"
+            placeholder="Post an update or leave a comment"
+            [(value)]="editDraft"
+          />
+        } @error {
+          <vel-load-error
+            message="The editor stopped working."
+            retryable
+            (retry)="$reset()"
+          />
+        }
         <vel-attachment-uploader
           [workspaceId]="workspaceId()"
           [issueId]="issueId()"

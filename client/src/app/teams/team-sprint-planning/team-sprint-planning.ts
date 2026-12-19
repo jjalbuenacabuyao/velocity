@@ -1,23 +1,21 @@
 import {
-  afterRenderEffect,
-  ChangeDetectionStrategy,
   Component,
   computed,
-  effect,
   inject,
   signal,
   untracked,
   viewChild,
   viewChildren,
+  input,
 } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
-import { debounced, params, title } from '@signality/core';
+import { debounced } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import {
   injectMutation,
   injectQuery,
   QueryClient,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import {
   CdkFixedSizeVirtualScroll,
@@ -81,6 +79,8 @@ import {
   UNGROUPED_FEED_KEY,
   VirtualIssueListRow,
 } from '../team-issues/issue-group/issue-group-virtualization';
+import { injectPageTitle } from '@core/navigation/page-title';
+import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 const SPRINT_FEED_KEY = '__sprint';
 
@@ -127,7 +127,6 @@ const VIRTUAL_LOAD_BUFFER = 15;
     }),
   ],
   host: { class: 'flex h-full flex-col' },
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TeamSprintPlanning {
   private readonly realtimeIssues = injectIssueRealtime();
@@ -143,21 +142,16 @@ export class TeamSprintPlanning {
   private readonly breakpoint = inject(BreakpointService);
   protected readonly isMobile = this.breakpoint.isMobile;
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-  }>();
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
-  protected readonly teamId = computed(() => this.routeParams().teamId);
+  readonly workspaceId = input.required<string>();
+  readonly teamId = input.required<string>();
 
   readonly search = signal('');
   readonly debouncedSearch = debounced(this.search, 300);
 
-  readonly panelLayout = storage('velocity:sprint-planning-panel-layout', [
-    57, 43,
-  ]);
+  readonly panelLayout = storage(
+    'velocity:sprint-planning-panel-layout',
+    [57, 43],
+  );
   readonly fieldConfig = storage(
     'velocity:sprint-planning-view-settings',
     DEFAULT_SPRINT_PLANNING_FIELDS,
@@ -166,46 +160,37 @@ export class TeamSprintPlanning {
 
   readonly feedScope = computed<IssueListScope>(() => ({
     kind: 'team',
-    teamId: this.teamId() ?? '',
+    teamId: this.teamId(),
   }));
 
   readonly sprintQuery = injectQuery(() => ({
     ...this.sprintQueryService.getTeamSprints(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.workspaceId(),
+      this.teamId(),
     ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
   readonly sprints = this.sprintQuery.data;
 
   private readonly teamQuery = injectQuery(() => ({
-    ...this.teamQueryService.getTeamById(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+    ...this.teamQueryService.getTeamById(this.workspaceId(), this.teamId()),
   }));
   private readonly team = this.teamQuery.data;
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const team = this.team();
-    if (!team) return;
 
-    this.pageTitle.set(`${team.teamCode} | Sprint Planning`);
+    return team && `${team.teamCode} | Sprint Planning`;
   });
 
   readonly sprintStatusQuery = injectQuery(() => ({
     ...this.sprintStatusQueryService.getWorkspaceSprintStatuses(
-      this.workspaceId() ?? '',
+      this.workspaceId(),
     ),
-    enabled: this.workspaceId() !== undefined,
   }));
   readonly sprintStatuses = this.sprintStatusQuery.data;
 
   readonly statusQuery = injectQuery(() => ({
-    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId()),
   }));
   readonly statuses = this.statusQuery.data;
 
@@ -291,11 +276,10 @@ export class TeamSprintPlanning {
 
   readonly backlogSummaryQuery = injectQuery(() => ({
     ...this.issueQueryService.teamIssuesSummary(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.workspaceId(),
+      this.teamId(),
       this.backlogSummaryParams(),
     ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
   }));
 
   readonly backlogGroupOptions = computed<GroupOption[]>(() => {
@@ -359,14 +343,11 @@ export class TeamSprintPlanning {
 
   readonly sprintSummaryQuery = injectQuery(() => ({
     ...this.issueQueryService.teamIssuesSummary(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.workspaceId(),
+      this.teamId(),
       this.sprintSummaryParams(),
     ),
-    enabled:
-      this.workspaceId() !== undefined &&
-      this.teamId() !== undefined &&
-      this.activeSprint() !== null,
+    enabled: this.activeSprint() !== null,
   }));
 
   readonly sprintCount = computed(
@@ -445,25 +426,15 @@ export class TeamSprintPlanning {
     viewport: () => CdkVirtualScrollViewport | undefined,
     rows: () => VirtualIssueListRow[],
   ) {
-    afterRenderEffect((onCleanup) => {
-      const scrollViewport = viewport();
-      if (!scrollViewport) return;
-
-      const loadNear = (range: { start: number; end: number }) => {
-        const feeds = untracked(this.feedsByKey);
-        for (const feedKey of getVirtualIssueFeedKeysNearRange(
-          untracked(rows),
-          range,
-          VIRTUAL_LOAD_BUFFER,
-        )) {
-          feeds.get(feedKey)?.loadMore();
-        }
-      };
-
-      loadNear(scrollViewport.getRenderedRange());
-      const subscription =
-        scrollViewport.renderedRangeStream.subscribe(loadNear);
-      onCleanup(() => subscription.unsubscribe());
+    injectRenderedRange(viewport, (range) => {
+      const feeds = untracked(this.feedsByKey);
+      for (const feedKey of getVirtualIssueFeedKeysNearRange(
+        untracked(rows),
+        range,
+        VIRTUAL_LOAD_BUFFER,
+      )) {
+        feeds.get(feedKey)?.loadMore();
+      }
     });
   }
 
@@ -517,12 +488,14 @@ export class TeamSprintPlanning {
     this.selectedSprintId.set(sprint?.id ?? null);
   }
 
-  private readonly activeSprintId = computed(() => this.activeSprint()?.id ?? '');
+  private readonly activeSprintId = computed(
+    () => this.activeSprint()?.id ?? '',
+  );
 
   readonly sprintStatusMutation = injectMutation(() => ({
     ...this.sprintMutationService.update(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
+      this.workspaceId(),
+      this.teamId(),
       this.activeSprintId(),
     ),
   }));

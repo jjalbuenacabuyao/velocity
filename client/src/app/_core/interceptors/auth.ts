@@ -2,7 +2,7 @@ import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { CurrentUserQuery } from '@core/queries/current-user-query';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { catchError, throwError } from 'rxjs';
 
 // A 401 while a user is cached means the session ended under us (it expired, or

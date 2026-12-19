@@ -1,19 +1,23 @@
 import { Directive } from '@angular/core';
-import { provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
-import { BrnPopover, provideBrnPopoverConfig } from '@spartan-ng/brain/popover';
+import {
+  BrnPopover,
+  provideBrnPopoverConfig,
+  provideBrnPopoverDefaultOptions,
+} from '@spartan-ng/brain/popover';
 import { BrnSelect } from '@spartan-ng/brain/select';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
   selector: '[hlmSelect],hlm-select',
+  exportAs: 'hlmSelect',
   providers: [
     provideBrnPopoverConfig({
       align: 'start',
       sideOffset: 6,
     }),
-    provideBrnDialogDefaultOptions({
-      autoFocus: 'first-heading',
-    }),
+    // The backdrop takes the outside click, so it closes only this panel and
+    // not a dialog underneath.
+    provideBrnPopoverDefaultOptions({ role: null, hasBackdrop: true }),
   ],
   hostDirectives: [
     {
@@ -25,20 +29,16 @@ import { classes } from '@spartan-ng/helm/utils';
       directive: BrnPopover,
       inputs: [
         'align',
-        'autoFocus',
-        'closeDelay',
         'closeOnOutsidePointerEvents',
         'sideOffset',
         'state',
         'offsetX',
-        'restoreFocus',
+        'scrollStrategy',
       ],
       outputs: ['stateChanged', 'closed'],
     },
   ],
-  host: {
-    'data-slot': 'select',
-  },
+  host: { 'data-slot': 'select' },
 })
 export class HlmSelect {
   constructor() {

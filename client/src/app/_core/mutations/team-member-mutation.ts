@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import {
   MutationFunctionContext,
   mutationOptions,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { TeamRepo } from '@core/api/team-repo';
 import { TeamQuery } from '@core/queries';
 import { AddTeamMemberRequest, TeamMember, TeamRole } from '@_shared/types';

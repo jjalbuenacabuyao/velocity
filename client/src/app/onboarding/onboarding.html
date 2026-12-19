@@ -147,11 +147,19 @@
                 >
                   Description
                 </label>
-                <vel-editor
-                  label="Team description"
-                  placeholder="e.g. Develops and maintains the codebase"
-                  [formField]="teamForm.description"
-                />
+                @boundary {
+                  <vel-editor
+                    label="Team description"
+                    placeholder="e.g. Develops and maintains the codebase"
+                    [formField]="teamForm.description"
+                  />
+                } @error {
+                  <vel-load-error
+                    message="The editor stopped working."
+                    retryable
+                    (retry)="$reset()"
+                  />
+                }
                 <hlm-field-description>
                   A short summary of what the team does.
                 </hlm-field-description>

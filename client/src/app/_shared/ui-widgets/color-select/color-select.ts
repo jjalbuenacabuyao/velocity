@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { Component, model } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { COLORS, colorMapping } from '@_shared/utils';
 
@@ -9,7 +9,6 @@ let nextId = 0;
   imports: [],
   templateUrl: './color-select.html',
   styleUrl: './color-select.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ColorSelect implements FormValueControl<string> {
   protected readonly colors = COLORS;

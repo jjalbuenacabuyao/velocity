@@ -1,5 +1,4 @@
 import {
-  afterRenderEffect,
   Component,
   computed,
   inject,
@@ -9,7 +8,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import {
   CdkFixedSizeVirtualScroll,
   CdkVirtualForOf,
@@ -63,6 +62,7 @@ import {
   SprintViewSettings,
 } from '../team-sprints-view-settings/sprint-view-settings';
 import { params } from '@signality/core';
+import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -103,7 +103,9 @@ const VIRTUAL_LOAD_BUFFER = 15;
   ],
   templateUrl: './sprint-group.html',
   styleUrl: './sprint-group.css',
-  viewProviders: [provideIcons({ lucideChevronRight, lucidePlus, lucideInbox })],
+  viewProviders: [
+    provideIcons({ lucideChevronRight, lucidePlus, lucideInbox }),
+  ],
 })
 export class SprintGroup {
   readonly settings = input<SprintViewSettings>(DEFAULT_SPRINT_VIEW_SETTINGS);
@@ -331,20 +333,12 @@ export class SprintGroup {
   );
 
   constructor() {
-    afterRenderEffect((onCleanup) => {
-      const viewport = this.viewport();
-      if (!viewport) return;
-
-      const loadNear = (range: { start: number; end: number }) =>
-        this.loadFeedsNearRange(
-          untracked(() => this.virtualRows()),
-          range,
-        );
-
-      loadNear(viewport.getRenderedRange());
-      const subscription = viewport.renderedRangeStream.subscribe(loadNear);
-      onCleanup(() => subscription.unsubscribe());
-    });
+    injectRenderedRange(this.viewport, (range) =>
+      this.loadFeedsNearRange(
+        untracked(() => this.virtualRows()),
+        range,
+      ),
+    );
   }
 
   trackVirtualRow(_index: number, row: VirtualIssueListRow) {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import {
   CurrentUserQuery,
   PageQuery,
@@ -47,6 +47,7 @@ describe('Pages', () => {
       imports: [Pages],
       providers: [
         provideTestQuery(client),
+        // The permission check reads the route itself.
         provideRouteParams(
           teamId === undefined
             ? { workspaceId: 'w1' }
@@ -84,6 +85,8 @@ describe('Pages', () => {
 
     fixture = TestBed.createComponent(Pages);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('workspaceId', 'w1');
+    fixture.componentRef.setInput('teamId', teamId);
     await fixture.whenStable();
   }
 

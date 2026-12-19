@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { queryOptions } from '@tanstack/angular-query-experimental';
+import { queryOptions } from '@tanstack/angular-query';
 import { ActivityRepo } from '@core/api/activity-repo';
 import { STALE_TIME } from '@core/config';
 

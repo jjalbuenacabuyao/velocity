@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { SprintRepo } from '@core/api/sprint-repo';
-import { queryOptions } from '@tanstack/angular-query-experimental';
+import { queryOptions } from '@tanstack/angular-query';
 import { STALE_TIME } from '@core/config';
 
 @Service()

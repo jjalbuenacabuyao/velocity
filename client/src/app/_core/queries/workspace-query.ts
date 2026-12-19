@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { WorkspaceRepo } from '@core/api/workspace-repo';
-import { queryOptions } from '@tanstack/angular-query-experimental';
+import { queryOptions } from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 
 @Injectable({

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -24,7 +23,7 @@ import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { InvitationMutation } from '@core/mutations';
 import { InvitationRole } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
@@ -49,7 +48,6 @@ const EMPTY_INVITATION = { email: '' };
   templateUrl: './invite-dialog.html',
   styleUrl: './invite-dialog.css',
   providers: [provideIcons({ lucideUserPlus, lucideX })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InviteDialog {
   private readonly invitationMutation = inject(InvitationMutation);
@@ -95,7 +93,7 @@ export class InviteDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   setRole(role: InvitationRole | null | undefined) {

@@ -4,10 +4,9 @@ import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
   selector: '[hlmAlertDialogTitle]',
+  exportAs: 'hlmAlertDialogTitle',
   hostDirectives: [BrnAlertDialogTitle],
-  host: {
-    'data-slot': 'alert-dialog-title',
-  },
+  host: { 'data-slot': 'alert-dialog-title' },
 })
 export class HlmAlertDialogTitle {
   constructor() {

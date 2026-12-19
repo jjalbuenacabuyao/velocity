@@ -1,9 +1,10 @@
+import { BooleanInput } from '@angular/cdk/coercion';
 import {
+  booleanAttribute,
   ChangeDetectionStrategy,
   Component,
   computed,
   input,
-  signal,
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
@@ -15,10 +16,11 @@ import {
 import { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
 import { ButtonVariants, HlmButton } from '@spartan-ng/helm/button';
 import { hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 
 @Component({
   selector: 'hlm-combobox-trigger',
+  exportAs: 'hlmComboboxTrigger',
   imports: [
     NgIcon,
     HlmButton,
@@ -38,13 +40,17 @@ import type { ClassValue } from 'clsx';
       hlmBtn
       data-slot="combobox-trigger"
       [id]="buttonId()"
-      [attr.aria-label]="ariaLabel()"
       [class]="_computedClass()"
       [variant]="variant()"
+      [forceInvalid]="forceInvalid()"
+      [attr.aria-label]="ariaLabel()"
     >
       <ng-content />
       @if (!hideIcon()) {
-        <ng-icon name="lucideChevronDown" />
+        <ng-icon
+          name="lucideChevronDown"
+          class="text-muted-foreground text-[length:--spacing(4)]"
+        />
       }
     </button>
   `,
@@ -66,7 +72,9 @@ export class HlmComboboxTrigger {
   public readonly variant = input<ButtonVariants['variant']>('outline');
 
   public readonly hideIcon = input(false);
-
-  // The button is named here: a combobox takes no name from what it shows.
   public readonly ariaLabel = input<string | null>(null);
+
+  public readonly forceInvalid = input<boolean, BooleanInput>(false, {
+    transform: booleanAttribute,
+  });
 }

@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { mutationOptions, QueryClient } from '@tanstack/angular-query-experimental';
+import { mutationOptions, QueryClient } from '@tanstack/angular-query';
 import { IssueSubscriptionRepo } from '@core/api/issue-subscription-repo';
 import { IssueSubscriptionQuery } from '@core/queries';
 

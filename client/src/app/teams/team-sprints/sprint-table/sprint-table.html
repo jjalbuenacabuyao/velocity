@@ -300,7 +300,7 @@
                 </div>
               }
             }
-            @default {
+            @case ('loading') {
               <div class="flex h-11 items-center border-b">
                 @for (column of visibleColumns(); track column.id) {
                   <div
@@ -312,6 +312,7 @@
                 }
               </div>
             }
+            @default never(row);
           }
         </div>
       </cdk-virtual-scroll-viewport>

@@ -1,9 +1,9 @@
-import { Provider } from '@angular/core';
+import { EnvironmentProviders } from '@angular/core';
 import {
   MutationObserver,
   QueryClient,
   provideTanStackQuery,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 
 /**
  * A QueryClient tuned for tests: no retries (so a rejected mutationFn surfaces
@@ -30,8 +30,10 @@ export function makeTestQueryClient(): QueryClient {
   });
 }
 
-export function provideTestQuery(client = makeTestQueryClient()): Provider[] {
-  return provideTanStackQuery(client);
+export function provideTestQuery(
+  client = makeTestQueryClient(),
+): EnvironmentProviders {
+  return provideTanStackQuery(() => client);
 }
 
 /**

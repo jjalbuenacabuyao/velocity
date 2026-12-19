@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { QueryClient } from '@tanstack/angular-query-experimental';
-import { CurrentUserQuery } from '@core/queries';
+import { QueryClient } from '@tanstack/angular-query';
+import { CurrentUserQuery } from '@core/queries/current-user-query';
 
 export const onboardingGuard: CanActivateFn = async () => {
   const router = inject(Router);

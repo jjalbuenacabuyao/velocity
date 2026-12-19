@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { PriorityLevelRepo } from '@core/api/priority-level-repo';
 import { PriorityLevelMutation } from '@core/mutations/priority-level-mutation';
 import { PriorityLevelQuery } from '@core/queries/priority-level-query';

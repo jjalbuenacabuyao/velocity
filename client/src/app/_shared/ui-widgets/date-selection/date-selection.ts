@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -41,7 +40,6 @@ import { nextControlId } from '@_shared/utils/control-id';
   ],
   templateUrl: './date-selection.html',
   styleUrl: './date-selection.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
     provideHlmDatePickerConfig({
       formatDate: (date: Date) =>

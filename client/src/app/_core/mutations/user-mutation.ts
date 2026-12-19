@@ -2,7 +2,7 @@ import { inject, Injectable } from '@angular/core';
 import { CurrentUserRepo } from '@core/api/current-user-repo';
 import { CurrentUserQuery } from '@core/queries';
 import { ChangeEmailRequest } from '@_shared/types';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 
 @Injectable({
   providedIn: 'root',

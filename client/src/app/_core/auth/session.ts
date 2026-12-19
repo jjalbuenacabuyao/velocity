@@ -1,7 +1,7 @@
 import { inject, Service, signal } from '@angular/core';
 import { AuthRepo } from '@core/api/auth-repo';
 import { CurrentUserQuery } from '@core/queries/current-user-query';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import {
   LoginRequest,
   RegisterRequest,

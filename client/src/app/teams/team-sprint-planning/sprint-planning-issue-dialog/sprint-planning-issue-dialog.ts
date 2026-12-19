@@ -1,6 +1,13 @@
-import { Component, computed, effect, inject, untracked, viewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  untracked,
+  viewChild,
+  input,
+} from '@angular/core';
 import { Router } from '@angular/router';
-import { params } from '@signality/core';
 import { HlmDialogImports, HlmDialog } from '@spartan-ng/helm/dialog';
 import { Issue } from '../../issue/issue';
 
@@ -13,11 +20,9 @@ export class SprintPlanningIssueDialog {
   private readonly router = inject(Router);
 
   private readonly dialog = viewChild.required(HlmDialog);
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-    issueId: string;
-  }>();
+  readonly workspaceId = input.required<string>();
+  readonly teamId = input.required<string>();
+  readonly issueId = input.required<string>();
 
   // Absolute, not relative (`['..','..']`) — `issues/:issueId` is one route
   // config entry spanning two URL segments, so relative `..` navigation from
@@ -26,9 +31,9 @@ export class SprintPlanningIssueDialog {
   // closing it).
   private readonly parentUrl = computed(() => [
     '/workspaces',
-    this.routeParams().workspaceId,
+    this.workspaceId(),
     'teams',
-    this.routeParams().teamId,
+    this.teamId(),
     'sprint-planning',
   ]);
 
@@ -41,7 +46,7 @@ export class SprintPlanningIssueDialog {
   // injector), which Angular forbids doing synchronously from inside another
   // effect (NG0602) — deferring past the current microtask sidesteps that.
   private readonly openOnRouteActive = effect(() => {
-    const issueId = this.routeParams().issueId;
+    const issueId = this.issueId();
     if (!issueId) return;
 
     untracked(() => {

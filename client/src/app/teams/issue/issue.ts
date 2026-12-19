@@ -1,7 +1,6 @@
 import {
   Component,
   computed,
-  effect,
   ElementRef,
   inject,
   input,
@@ -9,10 +8,7 @@ import {
 } from '@angular/core';
 import { IssueQuery } from '@core/queries';
 import { injectIssueRealtime } from '@core/realtime';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { IssueTitleInput } from './issue-title-input/issue-title-input';
 import { ParentIssueLink } from './parent-issue-link/parent-issue-link';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
@@ -32,9 +28,9 @@ import { SubIssues } from './sub-issues/sub-issues';
 import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
 import { IssueRelations } from './issue-relations/issue-relations';
-import { params, title } from '@signality/core';
 import { NotFound } from '../../not-found/not-found';
 import { BreakpointService } from '@_shared/utils';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-issue',
@@ -71,26 +67,19 @@ export class Issue {
   private readonly breakpoint = inject(BreakpointService);
   readonly isMobile = this.breakpoint.isMobile;
 
-  private routeParams = params<{ workspaceId: string; issueId: string }>();
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly issueId = computed(() => this.routeParams().issueId);
+  readonly workspaceId = input.required<string>();
+  readonly issueId = input.required<string>();
 
   readonly issueQuery = injectQuery(() => ({
-    ...this.issueQueryService.getIssueById(
-      this.workspaceId()!,
-      this.issueId()!,
-    ),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+    ...this.issueQueryService.getIssueById(this.workspaceId(), this.issueId()),
   }));
   readonly issue = this.issueQuery.data;
   readonly panelLayout = storage('velocity:issue-panel-layout', [70, 30]);
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const issue = this.issue();
-    if (!issue) return;
 
-    this.pageTitle.set(`${issue.issueKey} | ${issue.title}`);
+    return issue && `${issue.issueKey} | ${issue.title}`;
   });
 
   private static readonly SIDEBAR_MIN_PX = 300;
@@ -110,7 +99,7 @@ export class Issue {
   protected readonly skeletonPropertyRows = [0, 1, 2, 3, 4];
 
   readonly issueMutation = injectMutation(() => ({
-    ...this.issueMutationService.update(this.workspaceId()!, this.issueId()!),
+    ...this.issueMutationService.update(this.workspaceId(), this.issueId()),
   }));
 
   updateIssue(req: UpdateIssueRequest) {

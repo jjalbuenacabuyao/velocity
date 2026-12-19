@@ -68,10 +68,7 @@
           placeholder="e.g. Website Redesign"
           [formField]="projectForm.name"
         />
-        @if (
-          projectForm.name().invalid() &&
-          projectForm.name().touched()
-        ) {
+        @if (projectForm.name().invalid() && projectForm.name().touched()) {
           @for (error of projectForm.name().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
           }
@@ -104,22 +101,31 @@
           [priorityLevelId]="projectPriorityLevelId()"
           [formField]="projectForm.priorityLevelId"
         />
-        <vel-date-selection
-          label="Start date"
-          iconType="calendarPlus"
-          [placeholder]="'Set start date'"
-          [date]="projectStartDate()"
-          [maxDate]="projectForm.dueDate().value()"
-          [formField]="projectForm.startDate"
-        />
-        <vel-date-selection
-          label="Due date"
-          iconType="calendarX"
-          [placeholder]="'Set due date'"
-          [date]="projectDueDate()"
-          [minDate]="projectForm.startDate().value()"
-          [formField]="projectForm.dueDate"
-        />
+        @defer (on immediate) {
+          <vel-date-selection
+            label="Start date"
+            iconType="calendarPlus"
+            [placeholder]="'Set start date'"
+            [date]="projectStartDate()"
+            [maxDate]="projectForm.dueDate().value()"
+            [formField]="projectForm.startDate"
+          />
+          <vel-date-selection
+            label="Due date"
+            iconType="calendarX"
+            [placeholder]="'Set due date'"
+            [date]="projectDueDate()"
+            [minDate]="projectForm.startDate().value()"
+            [formField]="projectForm.dueDate"
+          />
+        } @placeholder {
+          <hlm-skeleton class="h-7 w-31" />
+          <hlm-skeleton class="h-7 w-30" />
+        } @error {
+          <vel-load-error
+            message="Couldn’t load the date pickers. Reload the page to try again."
+          />
+        }
       </div>
     </form>
 

@@ -11,10 +11,7 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -33,10 +30,12 @@ import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { whitespace } from '@_shared/validators';
 import { params } from '@signality/core';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-new-sub-issue-popover',
   imports: [
+    LoadError,
     HlmPopoverImports,
     HlmButtonImports,
     HlmFieldImports,

@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import {
   MutationFunctionContext,
   mutationOptions,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { InvitationRepo } from '@core/api/invitation-repo';
 import { CurrentUserQuery, InvitationQuery } from '@core/queries';
 import { Invitation, SendInvitationRequest } from '@_shared/types';

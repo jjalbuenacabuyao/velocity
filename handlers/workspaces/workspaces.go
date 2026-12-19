@@ -58,7 +58,7 @@ func Store(r *web.Request) *web.Response {
 		}
 
 		admin := map[uuid.UUID]db.Values{user.ID: {"role": models.RoleAdmin}}
-		if err := model.AttachWith(ctx, &workspace, "members", admin); err != nil {
+		if err := model.AttachWith(ctx, &workspace, admin, "members"); err != nil {
 			return err
 		}
 

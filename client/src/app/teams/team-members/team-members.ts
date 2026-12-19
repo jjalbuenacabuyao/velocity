@@ -1,9 +1,5 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideTrash, lucideUsers } from '@ng-icons/lucide';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
@@ -22,6 +18,7 @@ import { TeamMember, TeamRole, WorkspaceMember } from '@_shared/types';
 import { InviteDialog } from '@_shared/ui-widgets/invite-dialog/invite-dialog';
 import { PendingInvitations } from '@_shared/ui-widgets/pending-invitations/pending-invitations';
 import { AddTeamMemberPopover } from './add-team-member-popover/add-team-member-popover';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-team-members',
@@ -45,49 +42,32 @@ import { AddTeamMemberPopover } from './add-team-member-popover/add-team-member-
 })
 export class TeamMembers {
   protected readonly usersIcon = lucideUsers;
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-  }>();
+  readonly workspaceId = input.required<string>();
+  readonly teamId = input.required<string>();
   private readonly teamQuery = inject(TeamQuery);
   private readonly userQuery = inject(UserQuery);
   private readonly memberMutationService = inject(TeamMemberMutation);
 
   private readonly permissions = injectTeamPermissions();
   readonly canManage = this.permissions.canManageTeam;
-
-  readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  readonly teamId = computed(() => this.routeParams().teamId);
-
   readonly membersQuery = injectQuery(() => ({
-    ...this.teamQuery.getTeamMembers(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+    ...this.teamQuery.getTeamMembers(this.workspaceId(), this.teamId()),
   }));
   readonly members = this.membersQuery.data;
 
   private readonly teamQueryData = injectQuery(() => ({
-    ...this.teamQuery.getTeamById(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
-    enabled: this.workspaceId() !== undefined && this.teamId() !== undefined,
+    ...this.teamQuery.getTeamById(this.workspaceId(), this.teamId()),
   }));
   private readonly team = this.teamQueryData.data;
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const team = this.team();
-    if (!team) return;
 
-    this.pageTitle.set(`${team.teamCode} | Members`);
+    return team && `${team.teamCode} | Members`;
   });
 
   private readonly workspaceMembersQuery = injectQuery(() => ({
-    ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.userQuery.getWorkspaceMembers(this.workspaceId()),
   }));
 
   readonly eligibleMembers = computed<WorkspaceMember[]>(() => {
@@ -127,16 +107,10 @@ export class TeamMembers {
   });
 
   readonly setRoleMutation = injectMutation(() => ({
-    ...this.memberMutationService.setRole(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
+    ...this.memberMutationService.setRole(this.workspaceId(), this.teamId()),
   }));
   readonly removeMutation = injectMutation(() => ({
-    ...this.memberMutationService.remove(
-      this.workspaceId() ?? '',
-      this.teamId() ?? '',
-    ),
+    ...this.memberMutationService.remove(this.workspaceId(), this.teamId()),
   }));
 
   isLastLead(member: TeamMember) {

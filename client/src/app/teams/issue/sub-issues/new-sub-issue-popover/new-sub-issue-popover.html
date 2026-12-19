@@ -52,11 +52,19 @@
           class="sr-only"
           >Description</label
         >
-        <vel-editor
-          label="Description"
-          placeholder="Describe the issue"
-          [formField]="newSubIssueForm.description"
-        />
+        @boundary {
+          <vel-editor
+            label="Description"
+            placeholder="Describe the issue"
+            [formField]="newSubIssueForm.description"
+          />
+        } @error {
+          <vel-load-error
+            message="The editor stopped working."
+            retryable
+            (retry)="$reset()"
+          />
+        }
         <hlm-field-description
           >Highlight the text to toggle formatting</hlm-field-description
         >

@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { queryOptions } from '@tanstack/angular-query-experimental';
+import { queryOptions } from '@tanstack/angular-query';
 import { ViewRepo } from '@core/api/view-repo';
 import { ViewType } from '@_shared/types';
 import { STALE_TIME } from '@core/config';

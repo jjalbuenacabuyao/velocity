@@ -234,6 +234,18 @@ export async function isolate(context: BrowserContext): Promise<void> {
   }, reverbPort);
 }
 
+/**
+ * Opens an app page and waits for its requests to be answered, the realtime
+ * channel's authorisation among them. A response that arrives after
+ * `clearCookies()` sets the session cookie again.
+ */
+export async function gotoSettled(page: Page, url: string): Promise<void> {
+  const authorized = page.waitForResponse(/broadcasting\/auth/);
+  await page.goto(url);
+  await authorized;
+  await page.waitForLoadState('networkidle');
+}
+
 /** Collects what should never happen in a working app. */
 export function watch(page: Page, problems: string[]): void {
   page.on('pageerror', (error) => problems.push(`page: ${error.message}`));

@@ -23,7 +23,7 @@ import { buttonVariants } from '@spartan-ng/helm/button';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 
 @Component({
   selector: 'hlm-calendar-multi',
@@ -150,7 +150,7 @@ import type { ClassValue } from 'clsx';
               @for (date of week; track _dateAdapter.getTime(date)) {
                 <td
                   brnCalendarCell
-                  class="data-[selected]:data-[outside]:bg-accent/50 data-[selected]:bg-accent relative h-8 w-8 p-0 text-center text-sm focus-within:relative focus-within:z-20 first:data-[selected]:rounded-l-md last:data-[selected]:rounded-r-md [&:has([aria-selected].day-range-end)]:rounded-r-md"
+                  class="aria-selected:data-[outside]:bg-accent/50 aria-selected:bg-accent relative h-8 w-8 p-0 text-center text-sm focus-within:relative focus-within:z-20 first:aria-selected:rounded-l-md last:aria-selected:rounded-r-md [&:has([aria-selected].day-range-end)]:rounded-r-md"
                 >
                   <button
                     brnCalendarCellButton
@@ -244,7 +244,7 @@ export class HlmCalendarMulti<T> {
     'size-8 p-0 font-normal aria-selected:opacity-100',
     'data-[outside]:text-muted-foreground data-[outside]:aria-selected:bg-accent/50 data-[outside]:aria-selected:text-muted-foreground data-[outside]:opacity-50 data-[outside]:aria-selected:opacity-30',
     'data-[today]:bg-accent data-[today]:text-accent-foreground',
-    'data-[selected]:bg-primary data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary data-[selected]:hover:text-primary-foreground data-[selected]:focus:bg-primary data-[selected]:focus:text-primary-foreground',
+    'aria-selected:bg-primary aria-selected:text-primary-foreground aria-selected:hover:bg-primary aria-selected:hover:text-primary-foreground aria-selected:focus:bg-primary aria-selected:focus:text-primary-foreground',
     'data-[disabled]:text-muted-foreground data-[disabled]:opacity-50',
     'dark:hover:text-accent-foreground',
   );

@@ -1,14 +1,13 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
   ElementRef,
   inject,
   viewChild,
+  input,
 } from '@angular/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { injectQuery } from '@tanstack/angular-query';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { DateTime } from 'luxon';
 import { PageQuery } from '@core/queries';
@@ -18,10 +17,13 @@ import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { TableOfContents } from '@_shared/ui-widgets/table-of-contents/table-of-contents';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-page',
   imports: [
+    LoadError,
     HlmSkeletonImports,
     Editor,
     SlashCommandMenu,
@@ -30,37 +32,23 @@ import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/
   ],
   templateUrl: './page.html',
   styleUrl: './page.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(window:beforeunload)': 'warnIfUnsaved($event)',
   },
 })
 export class PageDetail {
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId?: string;
-    pageId: string;
-  }>();
+  readonly workspaceId = input.required<string>();
+  readonly pageId = input.required<string>();
+  readonly teamId = input<string>();
   private readonly pageQueryService = inject(PageQuery);
   private readonly autosave = inject(PageAutosave);
-
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
-  protected readonly teamId = computed(() => this.routeParams().teamId);
-  protected readonly pageId = computed(() => this.routeParams().pageId);
-
   private readonly editor = viewChild(Editor);
   protected readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly titleInput =
     viewChild<ElementRef<HTMLTextAreaElement>>('titleInput');
 
   readonly pageQuery = injectQuery(() => ({
-    ...this.pageQueryService.getPageById(
-      this.workspaceId() ?? '',
-      this.pageId() ?? '',
-    ),
-    enabled: this.workspaceId() !== undefined && this.pageId() !== undefined,
+    ...this.pageQueryService.getPageById(this.workspaceId(), this.pageId()),
   }));
   readonly page = this.pageQuery.data;
 
@@ -79,12 +67,10 @@ export class PageDetail {
     onCleanup(() => this.autosave.flush(pageId));
   });
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
+  private readonly syncPageTitle = injectPageTitle(() => {
     const page = this.page();
-    if (!page) return;
 
-    this.pageTitle.set(page.title);
+    return page && page.title;
   });
 
   saveTitle(value: string) {

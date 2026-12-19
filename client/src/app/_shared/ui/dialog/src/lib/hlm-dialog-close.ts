@@ -3,9 +3,8 @@ import { BrnDialogClose } from '@spartan-ng/brain/dialog';
 
 @Directive({
   selector: 'button[hlmDialogClose]',
-  hostDirectives: [{ directive: BrnDialogClose, inputs: ['delay'] }],
-  host: {
-    'data-slot': 'dialog-close',
-  },
+  exportAs: 'hlmDialogClose',
+  hostDirectives: [BrnDialogClose],
+  host: { 'data-slot': 'dialog-close' },
 })
 export class HlmDialogClose {}

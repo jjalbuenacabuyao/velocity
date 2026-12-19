@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -11,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { UserQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { User } from '@_shared/types';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -37,7 +36,6 @@ import { nextControlId } from '@_shared/utils/control-id';
   ],
   templateUrl: './assignee-selection.html',
   styleUrl: './assignee-selection.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AssigneeSelection implements FormValueControl<string | null> {
   protected readonly controlId = nextControlId('assignee');

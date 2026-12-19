@@ -3,9 +3,8 @@ import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
   selector: '[hlmDialogHeader],hlm-dialog-header',
-  host: {
-    'data-slot': 'dialog-header',
-  },
+  exportAs: 'hlmDialogHeader',
+  host: { 'data-slot': 'dialog-header' },
 })
 export class HlmDialogHeader {
   constructor() {

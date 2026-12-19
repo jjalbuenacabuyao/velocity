@@ -7,9 +7,7 @@
   hlmTooltip="Edit sprint"
   (click)="open()"
 >
-  <ng-icon
-    name="lucidePencil"
-  />
+  <ng-icon name="lucidePencil" />
   <span class="sr-only">Edit</span>
 </button>
 
@@ -58,10 +56,7 @@
           placeholder="e.g. Sprint 1"
           [formField]="sprintForm.title"
         />
-        @if (
-          sprintForm.title().invalid() &&
-          sprintForm.title().touched()
-        ) {
+        @if (sprintForm.title().invalid() && sprintForm.title().touched()) {
           @for (error of sprintForm.title().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>
           }
@@ -97,22 +92,31 @@
         />
       </hlm-field>
       <div class="flex flex-wrap items-center gap-2">
-        <vel-date-selection
-          label="Start date"
-          iconType="calendarPlus"
-          [placeholder]="'Set start date'"
-          [date]="sprintStartDate()"
-          [maxDate]="sprintModel().endDate"
-          [formField]="sprintForm.startDate"
-        />
-        <vel-date-selection
-          label="Due date"
-          iconType="calendarX"
-          [placeholder]="'Set due date'"
-          [date]="sprintEndDate()"
-          [minDate]="sprintModel().startDate"
-          [formField]="sprintForm.endDate"
-        />
+        @defer (on immediate) {
+          <vel-date-selection
+            label="Start date"
+            iconType="calendarPlus"
+            [placeholder]="'Set start date'"
+            [date]="sprintStartDate()"
+            [maxDate]="sprintModel().endDate"
+            [formField]="sprintForm.startDate"
+          />
+          <vel-date-selection
+            label="Due date"
+            iconType="calendarX"
+            [placeholder]="'Set due date'"
+            [date]="sprintEndDate()"
+            [minDate]="sprintModel().startDate"
+            [formField]="sprintForm.endDate"
+          />
+        } @placeholder {
+          <hlm-skeleton class="h-7 w-31" />
+          <hlm-skeleton class="h-7 w-30" />
+        } @error {
+          <vel-load-error
+            message="Couldn’t load the date pickers. Reload the page to try again."
+          />
+        }
         <vel-sprint-status-selection
           [sprintStatusId]="selectedSprintStatusId()"
           (sprintStatusIdChanged)="selectedSprintStatusId.set($event)"

@@ -1,13 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoon, lucideSun } from '@ng-icons/lucide';
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
@@ -40,7 +34,6 @@ type Breadcrumb = {
   templateUrl: './header.html',
   styleUrl: './header.css',
   providers: [provideIcons({ lucideMoon, lucideSun })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Header {
   private router = inject(Router);
@@ -174,8 +167,7 @@ export class Header {
 
   private getBreadcrumbLabel(route: ActivatedRouteSnapshot) {
     const breadcrumb = route.routeConfig?.data?.['breadcrumb'] as
-      | string
-      | undefined;
+      string | undefined;
 
     if (route.routeConfig?.path === ':teamId') {
       return this.team()?.teamCode ?? breadcrumb ?? 'Team';

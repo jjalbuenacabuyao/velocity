@@ -1,7 +1,8 @@
 import { inject } from '@angular/core';
 import { ActivatedRouteSnapshot, CanActivateFn, Router } from '@angular/router';
-import { QueryClient } from '@tanstack/angular-query-experimental';
-import { CurrentUserQuery, UserQuery } from '@core/queries';
+import { QueryClient } from '@tanstack/angular-query';
+import { CurrentUserQuery } from '@core/queries/current-user-query';
+import { UserQuery } from '@core/queries/user-query';
 
 // Restricts a route to workspace admins. Non-admins are redirected to their
 // issues. Relies on `authGuard` running first (user is authenticated).

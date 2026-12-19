@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -7,7 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import {
   HlmAlertDialog,
   HlmAlertDialogImports,
@@ -20,7 +19,6 @@ import { AttachmentView } from '@_shared/types';
   imports: [HlmAlertDialogImports],
   templateUrl: './delete-attachment-alert-dialog.html',
   styleUrl: './delete-attachment-alert-dialog.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteAttachmentAlertDialog {
   private issueAttachmentMutationService = inject(IssueAttachmentMutation);

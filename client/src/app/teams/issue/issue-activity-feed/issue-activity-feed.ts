@@ -1,9 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { params } from '@signality/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { DateTime } from 'luxon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -31,8 +28,7 @@ import { CommentItem } from './comment-item/comment-item';
 type SortDirection = 'asc' | 'desc';
 
 type FeedEntry =
-  | { kind: 'activity'; item: Activity }
-  | { kind: 'comment'; item: Comment };
+  { kind: 'activity'; item: Activity } | { kind: 'comment'; item: Comment };
 
 type ActiveCommentAction = {
   type: 'reply' | 'edit';

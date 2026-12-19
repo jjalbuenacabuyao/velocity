@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   effect,
   input,
@@ -13,7 +12,6 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
   selector: 'vel-done-percentage-input',
   imports: [HlmInputGroupImports],
   templateUrl: './done-percentage-input.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DonePercentageInput {
   readonly donePercentage = input.required<number>();

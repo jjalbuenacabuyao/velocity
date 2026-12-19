@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  output,
-} from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDownload, lucideFile, lucideX } from '@ng-icons/lucide';
 import { AttachmentView } from '@_shared/types';
@@ -15,7 +9,6 @@ import { formatBytes } from '@_shared/utils';
   imports: [NgIcon],
   templateUrl: './attachment-list.html',
   styleUrl: './attachment-list.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucideDownload, lucideFile, lucideX })],
 })
 export class AttachmentList {

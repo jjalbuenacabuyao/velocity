@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { StatusQuery } from '@core/queries/status-query';
 import { Status, StatusType } from '@_shared/types';
 import { makeStatus } from '@testing/fixtures';

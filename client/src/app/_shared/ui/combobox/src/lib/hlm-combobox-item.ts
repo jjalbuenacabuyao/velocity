@@ -6,21 +6,20 @@ import { classes } from '@spartan-ng/helm/utils';
 
 @Component({
   selector: 'hlm-combobox-item',
+  exportAs: 'hlmComboboxItem',
   imports: [NgIcon],
   providers: [provideIcons({ lucideCheck })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   hostDirectives: [
     { directive: BrnComboboxItem, inputs: ['id', 'disabled', 'value'] },
   ],
-  host: {
-    'data-slot': 'combobox-item',
-  },
+  host: { 'data-slot': 'combobox-item' },
   template: `
     <ng-content />
     @if (_active()) {
       <ng-icon
         name="lucideCheck"
-        class="pointer-events-none absolute right-2 flex size-4 items-center justify-center"
+        class="absolute end-2 flex items-center justify-center text-[length:--spacing(4)]"
         aria-hidden="true"
       />
     }

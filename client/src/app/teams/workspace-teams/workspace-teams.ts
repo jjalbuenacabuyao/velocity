@@ -1,14 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
-import { params, title } from '@signality/core';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch, lucideUsersRound } from '@ng-icons/lucide';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -20,6 +12,7 @@ import { PlainTextPipe } from '@_shared/pipes';
 import { NewTeamPopover } from '../../workspaces/new-team-popover/new-team-popover';
 import { DeleteTeamAlertDialog } from './delete-team-alert-dialog/delete-team-alert-dialog';
 import { Team } from '@_shared/types';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-workspace-teams',
@@ -37,20 +30,16 @@ import { Team } from '@_shared/types';
   templateUrl: './workspace-teams.html',
   styleUrl: './workspace-teams.css',
   providers: [provideIcons({ lucideSearch, lucideUsersRound })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class WorkspaceTeams {
   protected readonly teamsIcon = lucideUsersRound;
-  private readonly routeParams = params<{ workspaceId: string }>();
+  readonly workspaceId = input.required<string>();
   private readonly userQuery = inject(UserQuery);
   private readonly currentUserQuery = inject(CurrentUserQuery);
   private readonly teamQuery = inject(TeamQuery);
 
-  readonly workspaceId = computed(() => this.routeParams().workspaceId);
-
   readonly membersQuery = injectQuery(() => ({
-    ...this.userQuery.getWorkspaceMembers(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.userQuery.getWorkspaceMembers(this.workspaceId()),
   }));
   private readonly members = this.membersQuery.data;
 
@@ -106,10 +95,7 @@ export class WorkspaceTeams {
       : "You're not a member of any teams in this workspace yet.",
   );
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
-    this.pageTitle.set('Teams');
-  });
+  private readonly syncPageTitle = injectPageTitle(() => 'Teams');
 
   updateSearch(value: string) {
     this.search.set(value);

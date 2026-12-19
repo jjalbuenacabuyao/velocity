@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import { IssueAttachmentRepo } from '@core/api/issue-attachment-repo';
 import { IssueAttachmentQuery } from '@core/queries';
 import { CreateIssueAttachmentsRequest, IssueAttachment } from '@_shared/types';

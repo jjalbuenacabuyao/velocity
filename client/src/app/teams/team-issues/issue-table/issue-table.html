@@ -279,9 +279,10 @@
                 <vel-issue-table-row-skeleton [columns]="visibleColumns()" />
               }
             }
-            @default {
+            @case ('loading') {
               <vel-issue-table-row-skeleton [columns]="visibleColumns()" />
             }
+            @default never(row);
           }
         </div>
       </cdk-virtual-scroll-viewport>

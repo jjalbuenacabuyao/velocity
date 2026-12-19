@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   disabled,
   email,
@@ -31,7 +26,6 @@ import { authErrorMessage, Session } from '@core/auth';
   ],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ForgotPassword {
   private readonly session = inject(Session);

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { WorkspaceRepo } from '@core/api/workspace-repo';
 import { WorkspaceMutation } from '@core/mutations/workspace-mutation';
 import { CurrentUserQuery } from '@core/queries/current-user-query';

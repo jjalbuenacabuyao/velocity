@@ -7,6 +7,7 @@ import {
   expect,
   password,
   test,
+  gotoSettled,
 } from './support';
 
 test.describe('west of UTC', () => {
@@ -290,7 +291,7 @@ test('returns to the same page after the session ends', async ({
   user,
   workspace,
 }) => {
-  await page.goto(workspace.url('my-issues'));
+  await gotoSettled(page, workspace.url('my-issues'));
   await expect(page.getByRole('heading', { name: 'My Issues' })).toBeAttached();
   await context.clearCookies();
   await page

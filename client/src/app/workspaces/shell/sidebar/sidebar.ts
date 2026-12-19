@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -30,7 +29,7 @@ import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
 import { CurrentUserQuery, UserQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import {
   NavigationEnd,
   Router,
@@ -87,7 +86,6 @@ const MAX_RECENT_WORKSPACES = 3;
       lucideBox,
     }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Sidebar {
   private currentUserQuery = inject(CurrentUserQuery);

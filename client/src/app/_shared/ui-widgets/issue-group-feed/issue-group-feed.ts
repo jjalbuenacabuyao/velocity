@@ -1,5 +1,5 @@
 import { computed, Directive, inject, input } from '@angular/core';
-import { injectInfiniteQuery } from '@tanstack/angular-query-experimental';
+import { injectInfiniteQuery } from '@tanstack/angular-query';
 import { IssueQuery } from '@core/queries';
 import { IssueListQueryParams } from '@core/queries/issue-query';
 import { Issue, IssueFilter, IssueFilterField } from '@_shared/types';

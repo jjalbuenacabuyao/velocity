@@ -1,5 +1,5 @@
 import { computed, inject, Signal } from '@angular/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { CurrentUserQuery, TeamQuery, UserQuery } from '@core/queries';
 import { Issue, TeamRole } from '@_shared/types';

@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { NotificationQuery } from '@core/queries';
 import { Notification, NotificationsResponse } from '@_shared/types';
 import { RealtimeSocket } from './realtime-socket';

@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import {
   disabled,
   form,
@@ -16,7 +9,7 @@ import {
   required,
 } from '@angular/forms/signals';
 import { Router } from '@angular/router';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -27,10 +20,12 @@ import { CreateTeamRequest, Workspace } from '@_shared/types';
 import { whitespace } from '@_shared/validators';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoveRight } from '@ng-icons/lucide';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-onboarding',
   imports: [
+    LoadError,
     HlmCardImports,
     HlmFieldImports,
     HlmInputImports,
@@ -42,7 +37,6 @@ import { lucideMoveRight } from '@ng-icons/lucide';
   ],
   templateUrl: './onboarding.html',
   styleUrl: './onboarding.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucideMoveRight })],
 })
 export class Onboarding {

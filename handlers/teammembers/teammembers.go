@@ -86,7 +86,7 @@ func Store(r *web.Request) *web.Response {
 
 		link := map[uuid.UUID]db.Values{user.ID: {"role": form.Role}}
 
-		return model.AttachWith(ctx, &team, "members", link)
+		return model.AttachWith(ctx, &team, link, "members")
 	})
 	if db.IsUniqueViolation(err) {
 		return web.Abortf(http.StatusConflict, "User is already a team member")
@@ -121,7 +121,7 @@ func Update(r *web.Request) *web.Response {
 			return web.Errorf(http.StatusBadRequest, "A team must have at least one lead")
 		}
 
-		return model.UpdateJoinRow(ctx, &team, "members", member.ID, db.Values{"role": form.Role})
+		return model.UpdateJoinRow(ctx, &team, member.ID, db.Values{"role": form.Role}, "members")
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -146,7 +146,7 @@ func Destroy(r *web.Request) *web.Response {
 			return web.Errorf(http.StatusBadRequest, "Assign another lead before removing the last one")
 		}
 
-		_, err = model.Detach(ctx, &team, "members", member.ID)
+		_, err = model.DetachFrom(ctx, &team, "members", member.ID)
 
 		return err
 	})

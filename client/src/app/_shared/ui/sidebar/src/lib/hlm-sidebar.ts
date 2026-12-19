@@ -9,12 +9,13 @@ import {
 } from '@angular/core';
 import { HlmSheetImports } from '@spartan-ng/helm/sheet';
 import { classes, hlm } from '@spartan-ng/helm/utils';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { HlmSidebarService, type SidebarVariant } from './hlm-sidebar.service';
 import { injectHlmSidebarConfig } from './hlm-sidebar.token';
 
 @Component({
   selector: 'hlm-sidebar',
+  exportAs: 'hlmSidebar',
   imports: [NgTemplateOutlet, HlmSheetImports],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -42,9 +43,13 @@ import { injectHlmSidebarConfig } from './hlm-sidebar.token';
           data-slot="sidebar"
           data-sidebar="sidebar"
           data-mobile="true"
-          class="bg-sidebar text-sidebar-foreground h-svh w-[var(--sidebar-width)] p-0 [&>button]:hidden"
+          class="bg-sidebar text-sidebar-foreground h-svh w-(--sidebar-width) p-0 [&>button]:hidden"
           [style.--sidebar-width]="sidebarWidthMobile()"
         >
+          <hlm-sheet-header class="sr-only">
+            <h2 hlmSheetTitle>{{ srOnlySheetTitle() }}</h2>
+            <p hlmSheetDescription>{{ srOnlySheetDescription() }}</p>
+          </hlm-sheet-header>
           <div class="flex h-full w-full flex-col">
             <ng-container *ngTemplateOutlet="contentContainer" />
           </div>
@@ -55,12 +60,13 @@ import { injectHlmSidebarConfig } from './hlm-sidebar.token';
       <div data-slot="sidebar-gap" [class]="_sidebarGapComputedClass()"></div>
       <div
         data-slot="sidebar-container"
+        [attr.data-side]="_dataSide()"
         [class]="_sidebarContainerComputedClass()"
       >
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          class="bg-sidebar group-data-[variant=floating]:border-sidebar-border flex h-full w-full flex-col group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:border group-data-[variant=floating]:shadow"
+          class="bg-sidebar group-data-[variant=floating]:ring-sidebar-border group-data-[variant=floating]:rounded-lg group-data-[variant=floating]:shadow-sm group-data-[variant=floating]:ring-1 flex size-full flex-col"
         >
           <ng-container *ngTemplateOutlet="contentContainer" />
         </div>
@@ -81,6 +87,11 @@ export class HlmSidebar {
   );
   public readonly collapsible = input<'offcanvas' | 'icon' | 'none'>(
     'offcanvas',
+  );
+
+  public readonly srOnlySheetTitle = input<string>('Sidebar');
+  public readonly srOnlySheetDescription = input<string>(
+    'Displays the mobile sidebar.',
   );
 
   protected readonly _sidebarGapComputedClass = computed(() =>

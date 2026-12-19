@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { Issue, UpdateIssueRequest } from '@_shared/types';
 import { IssueMutation } from '@core/mutations';

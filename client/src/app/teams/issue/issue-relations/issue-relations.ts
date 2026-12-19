@@ -1,13 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
-import { injectMutation, injectQuery } from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCircleDashed,
@@ -36,7 +30,6 @@ import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
     LinkIssuePopover,
   ],
   templateUrl: './issue-relations.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [
     provideIcons({ lucideOctagonX, lucideOctagonMinus, lucideX }),
   ],

@@ -1,14 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { SprintStatusMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash } from '@ng-icons/lucide';
 import { params } from '@signality/core';
@@ -19,7 +13,6 @@ import { params } from '@signality/core';
   templateUrl: './delete-sprint-status-alert-dialog.html',
   styleUrl: './delete-sprint-status-alert-dialog.css',
   viewProviders: [provideIcons({ lucideTrash })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteSprintStatusAlertDialog {
   private sprintStatusMutationService = inject(SprintStatusMutation);

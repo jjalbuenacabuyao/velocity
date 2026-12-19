@@ -82,17 +82,27 @@
     [(filters)]="filters"
   />
 }
-@switch (viewSettings().viewMode) {
+@let viewMode = viewSettings().viewMode;
+@switch (viewMode) {
   @case ('kanban') {
-    <vel-board
-      class="min-h-0 flex-1"
-      [feedScope]="feedScope()"
-      [settings]="viewSettings()"
-      [search]="debouncedSearch()"
-      [filters]="filters()"
-      [defaultAssigneeId]="defaultAssigneeId()"
-      (resetFilters)="resetFilters()"
-    />
+    @boundary {
+      <vel-board
+        class="min-h-0 flex-1"
+        [feedScope]="feedScope()"
+        [settings]="viewSettings()"
+        [search]="debouncedSearch()"
+        [filters]="filters()"
+        [defaultAssigneeId]="defaultAssigneeId()"
+        (resetFilters)="resetFilters()"
+      />
+    } @error {
+      <vel-load-error
+        class="min-h-0 flex-1 content-center justify-center"
+        message="The board stopped working."
+        retryable
+        (retry)="$reset()"
+      />
+    }
   }
   @case ('table') {
     <vel-issue-table
@@ -107,17 +117,26 @@
     />
   }
   @case ('gantt') {
-    <vel-gantt
-      class="min-h-0 flex-1"
-      [feedScope]="feedScope()"
-      [settings]="viewSettings()"
-      [search]="debouncedSearch()"
-      [filters]="filters()"
-      (create)="newIssueDialog.open()"
-      (resetFilters)="resetFilters()"
-    />
+    @boundary {
+      <vel-gantt
+        class="min-h-0 flex-1"
+        [feedScope]="feedScope()"
+        [settings]="viewSettings()"
+        [search]="debouncedSearch()"
+        [filters]="filters()"
+        (create)="newIssueDialog.open()"
+        (resetFilters)="resetFilters()"
+      />
+    } @error {
+      <vel-load-error
+        class="min-h-0 flex-1 content-center justify-center"
+        message="The timeline stopped working."
+        retryable
+        (retry)="$reset()"
+      />
+    }
   }
-  @default {
+  @case ('list') {
     <vel-issue-group
       class="min-h-0 flex-1"
       [feedScope]="feedScope()"
@@ -128,6 +147,7 @@
       (resetFilters)="resetFilters()"
     />
   }
+  @default never;
 }
 
 <vel-new-issue-dialog

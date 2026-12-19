@@ -7,7 +7,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { Session } from '@core/auth';
 import { PageMutation } from '@core/mutations';
 import { PageQuery } from '@core/queries';

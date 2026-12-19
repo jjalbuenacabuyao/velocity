@@ -4,7 +4,7 @@ import { CreateTeamRequest, Team, UpdateTeamRequest } from '@_shared/types';
 import {
   mutationOptions,
   QueryClient,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { TeamQuery } from '@core/queries/team-query';
 import { CurrentUserQuery } from '@core/queries';
 

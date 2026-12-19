@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -24,16 +23,20 @@ import {
 } from '@angular/forms/signals';
 import { whitespace } from '@_shared/validators';
 import { ProjectMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { UpdateProjectRequest } from '@_shared/types';
 import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-edit-project-dialog',
   imports: [
+    LoadError,
+    HlmSkeletonImports,
     HlmButtonImports,
     HlmDialogImports,
     HlmIconImports,
@@ -49,7 +52,6 @@ import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection
   templateUrl: './edit-project-dialog.html',
   styleUrl: './edit-project-dialog.css',
   providers: [provideIcons({ lucideChevronRight, lucidePencil, lucideX })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditProjectDialog {
   private readonly projectMutationService = inject(ProjectMutation);
@@ -149,7 +151,7 @@ export class EditProjectDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   submit(event: SubmitEvent) {

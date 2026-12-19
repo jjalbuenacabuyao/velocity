@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -21,7 +20,7 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { whitespace } from '@_shared/validators';
 import { ViewMutation } from '@core/mutations';
@@ -41,7 +40,6 @@ import { View, ViewType } from '@_shared/types';
   templateUrl: './rename-view-dialog.html',
   styleUrl: './rename-view-dialog.css',
   providers: [provideIcons({ lucideX })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RenameViewDialog {
   private readonly viewMutationService = inject(ViewMutation);
@@ -91,7 +89,7 @@ export class RenameViewDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   submit(event: SubmitEvent) {

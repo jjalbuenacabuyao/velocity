@@ -14,7 +14,7 @@ import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { NgIcon } from '@ng-icons/core';
 import { CurrentUserQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { FormValueControl } from '@angular/forms/signals';
 import { Team } from '@_shared/types';
 import { params } from '@signality/core';

@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-  viewChild,
-} from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import {
@@ -15,10 +8,7 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import {
-  injectMutation,
-  QueryClient,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, QueryClient } from '@tanstack/angular-query';
 import { UserMutation } from '@core/mutations';
 
 const CONFIRMATION_WORD = 'delete';
@@ -32,7 +22,6 @@ const CONFIRMATION_WORD = 'delete';
     HlmFieldImports,
   ],
   templateUrl: './delete-account-alert-dialog.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteAccountAlertDialog {
   private readonly userMutationService = inject(UserMutation);

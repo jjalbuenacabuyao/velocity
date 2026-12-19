@@ -1,9 +1,4 @@
-import {
-  booleanAttribute,
-  ChangeDetectionStrategy,
-  Component,
-  input,
-} from '@angular/core';
+import { booleanAttribute, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { Logo } from '@_shared/ui-widgets/logo/logo';
@@ -13,7 +8,6 @@ import { Logo } from '@_shared/ui-widgets/logo/logo';
   imports: [HlmButtonImports, RouterLink, Logo],
   templateUrl: './not-found.html',
   styleUrl: './not-found.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.role]': 'inline() ? null : "main"' },
 })
 export class NotFound {

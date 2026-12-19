@@ -1,16 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { params } from '@signality/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { Session } from '@core/auth';
@@ -32,7 +23,6 @@ type View =
   imports: [HlmCardImports, HlmButtonImports, RouterLink],
   templateUrl: './invitation.html',
   styleUrl: './invitation.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InvitationPage {
   private readonly router = inject(Router);
@@ -41,9 +31,7 @@ export class InvitationPage {
   private readonly invitationMutation = inject(InvitationMutation);
   private readonly currentUserQuery = inject(CurrentUserQuery);
 
-  private readonly routeParams = params<{ token: string }>();
-  readonly token = computed(() => this.routeParams().token ?? '');
-
+  readonly token = input.required<string>();
   readonly previewQuery = injectQuery(() => ({
     ...this.invitationQuery.preview(this.token()),
     enabled: this.token() !== '',

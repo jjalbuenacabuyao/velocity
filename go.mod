@@ -9,7 +9,7 @@ ignore (
 
 require (
 	github.com/microcosm-cc/bluemonday v1.0.27
-	go.laravel.com v0.3.0
+	go.laravel.com v0.4.0
 )
 
 require (

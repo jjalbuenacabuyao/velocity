@@ -42,7 +42,7 @@ module.exports = defineConfig([
         'warn',
         {
           vars: 'all',
-          args: 'all',
+          args: 'after-used',
           caughtErrors: 'all',
           ignoreRestSiblings: true,
           varsIgnorePattern: '^_',

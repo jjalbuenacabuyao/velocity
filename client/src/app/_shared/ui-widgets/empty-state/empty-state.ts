@@ -1,11 +1,10 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { HlmEmptyImports } from '@spartan-ng/helm/empty';
 
 @Component({
   selector: 'vel-empty-state',
   imports: [HlmEmptyImports, NgIcon],
-  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './empty-state.html',
 })
 export class EmptyState {

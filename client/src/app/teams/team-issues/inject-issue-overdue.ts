@@ -1,6 +1,6 @@
 import { computed, inject, Signal } from '@angular/core';
 import { params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { StatusQuery } from '@core/queries';
 import { Issue } from '@_shared/types';
 import { isIssueOverdue } from '@_shared/utils/issue-overdue';

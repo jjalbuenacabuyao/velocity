@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -28,14 +27,18 @@ import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { CreateIssueRequest } from '@_shared/types';
 import { IssueQuery } from '@core/queries';
 import { params } from '@signality/core';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-new-issue-dialog',
   imports: [
+    LoadError,
+    HlmSkeletonImports,
     HlmDialogImports,
     HlmButtonImports,
     HlmFieldImports,
@@ -58,7 +61,6 @@ import { params } from '@signality/core';
   ],
   templateUrl: './new-issue-dialog.html',
   styleUrl: './new-issue-dialog.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewIssueDialog {
   readonly defaultStatusId = input<string | null>(null);
@@ -121,7 +123,7 @@ export class NewIssueDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   private submit() {

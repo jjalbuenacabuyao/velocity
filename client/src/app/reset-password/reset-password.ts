@@ -1,11 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
 import {
   disabled,
   form,
@@ -15,8 +9,8 @@ import {
   validate,
 } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
-import { params, queryParams } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { queryParams } from '@signality/core';
+import { injectQuery } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCardImports } from '@spartan-ng/helm/card';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -42,19 +36,16 @@ import { PasswordToggle } from '@_shared/ui-widgets/password-toggle/password-tog
   ],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResetPassword {
   private readonly router = inject(Router);
   private readonly session = inject(Session);
   private readonly passwordResetQuery = inject(PasswordResetQuery);
 
-  private readonly routeParams = params<{ token: string }>();
+  readonly token = input.required<string>();
   private readonly routeQueryParams = queryParams<{
     email?: string | string[];
   }>();
-
-  private readonly token = computed(() => this.routeParams().token);
   readonly email = computed(() => {
     const value = this.routeQueryParams().email;
 

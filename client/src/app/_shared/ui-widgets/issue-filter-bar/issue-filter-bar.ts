@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  model,
-} from '@angular/core';
+import { Component, input, model } from '@angular/core';
 import {
   IssueFilter,
   IssueFilterField,
@@ -17,7 +12,6 @@ import { IssueFilterChip } from './issue-filter-chip/issue-filter-chip';
   imports: [IssueFilterAddButton, IssueFilterChip],
   templateUrl: './issue-filter-bar.html',
   styleUrl: './issue-filter-bar.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IssueFilterBar {
   readonly filters = model<IssueFilter[]>([]);

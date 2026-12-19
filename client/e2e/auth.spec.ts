@@ -7,6 +7,7 @@ import {
   password,
   register,
   test,
+  gotoSettled,
 } from './support';
 
 test('signs up, onboards and lands on the new team', async ({ page }) => {
@@ -108,7 +109,7 @@ test('returns to login when the session ends', async ({
   context,
   workspace,
 }) => {
-  await page.goto(workspace.url('my-issues'));
+  await gotoSettled(page, workspace.url('my-issues'));
   await expect(page.getByRole('heading', { name: 'My Issues' })).toBeAttached();
 
   await context.clearCookies();

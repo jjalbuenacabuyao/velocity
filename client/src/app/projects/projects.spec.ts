@@ -13,7 +13,8 @@ describe('Projects', () => {
 
     fixture = TestBed.createComponent(Projects);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('workspaceId', 'w1');
+    TestBed.tick();
   });
 
   it('should create', () => {

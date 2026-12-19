@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { TeamRepo } from '@core/api/team-repo';
 import { TeamMemberMutation } from '@core/mutations/team-member-mutation';
 import { TeamQuery } from '@core/queries/team-query';

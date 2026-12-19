@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   effect,
   input,
@@ -28,7 +27,6 @@ import { nextControlId } from '@_shared/utils/control-id';
     HlmTooltipImports,
   ],
   templateUrl: './story-points-selection.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucideHash })],
 })
 export class StoryPointsSelection implements FormValueControl<number | null> {

@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -23,7 +22,7 @@ import {
 } from '@angular/forms/signals';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import type { BrnPopoverAlign } from '@spartan-ng/brain/popover';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { whitespace } from '@_shared/validators';
 import { ProjectMutation } from '@core/mutations';
@@ -31,6 +30,8 @@ import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selec
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { Team } from '@_shared/types';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 const EMPTY_PROJECT: {
   name: string;
@@ -51,6 +52,8 @@ const EMPTY_PROJECT: {
 @Component({
   selector: 'vel-new-project-popover',
   imports: [
+    LoadError,
+    HlmSkeletonImports,
     HlmButtonImports,
     HlmIconImports,
     HlmInputImports,
@@ -65,7 +68,6 @@ const EMPTY_PROJECT: {
   ],
   templateUrl: './new-project-popover.html',
   providers: [provideIcons({ lucidePlus, lucideChevronRight })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewProjectPopover {
   private readonly projectMutationService = inject(ProjectMutation);

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   afterRenderEffect,
   computed,
@@ -11,7 +10,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { DateTime } from 'luxon';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePencil, lucideReply } from '@ng-icons/lucide';
@@ -25,10 +24,12 @@ import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentMutation } from '@core/mutations';
 import { Comment } from '@_shared/types';
 import { DeleteCommentAlertDialog } from '../delete-comment-alert-dialog/delete-comment-alert-dialog';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-comment-item',
   imports: [
+    LoadError,
     AttachmentList,
     AttachmentUploader,
     CodeBlockActions,
@@ -41,7 +42,6 @@ import { DeleteCommentAlertDialog } from '../delete-comment-alert-dialog/delete-
   ],
   templateUrl: './comment-item.html',
   styleUrl: './comment-item.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucidePencil, lucideReply })],
 })
 export class CommentItem {

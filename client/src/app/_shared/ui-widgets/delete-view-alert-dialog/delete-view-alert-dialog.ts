@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -7,8 +6,11 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { injectMutation } from '@tanstack/angular-query-experimental';
-import { HlmAlertDialog, HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { injectMutation } from '@tanstack/angular-query';
+import {
+  HlmAlertDialog,
+  HlmAlertDialogImports,
+} from '@spartan-ng/helm/alert-dialog';
 import { params } from '@signality/core';
 import { ViewMutation } from '@core/mutations';
 import { View, ViewType } from '@_shared/types';
@@ -18,7 +20,6 @@ import { View, ViewType } from '@_shared/types';
   imports: [HlmAlertDialogImports],
   templateUrl: './delete-view-alert-dialog.html',
   styleUrl: './delete-view-alert-dialog.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteViewAlertDialog {
   private readonly viewMutationService = inject(ViewMutation);

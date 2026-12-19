@@ -88,20 +88,29 @@
         />
       </hlm-field>
       <div class="flex flex-wrap items-center gap-2">
-        <vel-date-selection
-          label="Start date"
-          iconType="calendarPlus"
-          [placeholder]="'Set start date'"
-          [maxDate]="sprintModel().endDate"
-          [formField]="sprintForm.startDate"
-        />
-        <vel-date-selection
-          label="Due date"
-          iconType="calendarX"
-          [placeholder]="'Set due date'"
-          [minDate]="sprintModel().startDate"
-          [formField]="sprintForm.endDate"
-        />
+        @defer (on immediate) {
+          <vel-date-selection
+            label="Start date"
+            iconType="calendarPlus"
+            [placeholder]="'Set start date'"
+            [maxDate]="sprintModel().endDate"
+            [formField]="sprintForm.startDate"
+          />
+          <vel-date-selection
+            label="Due date"
+            iconType="calendarX"
+            [placeholder]="'Set due date'"
+            [minDate]="sprintModel().startDate"
+            [formField]="sprintForm.endDate"
+          />
+        } @placeholder {
+          <hlm-skeleton class="h-7 w-31" />
+          <hlm-skeleton class="h-7 w-30" />
+        } @error {
+          <vel-load-error
+            message="Couldn’t load the date pickers. Reload the page to try again."
+          />
+        }
         <vel-sprint-status-selection
           [sprintStatusId]="selectedSprintStatusId()"
           (sprintStatusIdChanged)="selectedSprintStatusId.set($event)"

@@ -1,17 +1,10 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { WorkspaceMutation } from '@core/mutations';
 
 @Component({
@@ -24,7 +17,6 @@ import { WorkspaceMutation } from '@core/mutations';
   ],
   templateUrl: './delete-workspace-alert-dialog.html',
   styleUrl: './delete-workspace-alert-dialog.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeleteWorkspaceAlertDialog {
   private readonly workspaceMutationService = inject(WorkspaceMutation);

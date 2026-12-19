@@ -1,37 +1,56 @@
 import { type BooleanInput } from '@angular/cdk/coercion';
-import { CdkMenuItemRadio } from '@angular/cdk/menu';
+import {
+  CdkMenuItem,
+  CdkMenuItemRadio,
+  CdkMenuItemSelectable,
+} from '@angular/cdk/menu';
 import { Directive, booleanAttribute, inject, input } from '@angular/core';
 import { classes } from '@spartan-ng/helm/utils';
+import { HlmDropdownMenuFocusOnHover } from './hlm-dropdown-menu-focus-on-hover';
+
+/** @internal. Use HlmDropdownMenuRadio instead. */
+@Directive({
+  selector: '[hlmDropdownMenuRadioCdk]',
+  exportAs: 'hlmDropdownMenuRadioCdk',
+  providers: [
+    { provide: CdkMenuItemRadio, useExisting: HlmDropdownMenuRadioCdk },
+    { provide: CdkMenuItemSelectable, useExisting: HlmDropdownMenuRadioCdk },
+    { provide: CdkMenuItem, useExisting: CdkMenuItemSelectable },
+  ],
+})
+export class HlmDropdownMenuRadioCdk extends CdkMenuItemRadio {
+  public readonly keepOpen = input<boolean, BooleanInput>(true, {
+    transform: booleanAttribute,
+  });
+
+  public override trigger(options?: { keepOpen: boolean }) {
+    super.trigger({ ...options, keepOpen: this.keepOpen() });
+  }
+}
 
 @Directive({
   selector: '[hlmDropdownMenuRadio]',
+  exportAs: 'hlmDropdownMenuRadio',
   hostDirectives: [
     {
-      directive: CdkMenuItemRadio,
-      inputs: ['cdkMenuItemDisabled: disabled', 'cdkMenuItemChecked: checked'],
+      directive: HlmDropdownMenuRadioCdk,
+      inputs: [
+        'cdkMenuItemDisabled: disabled',
+        'cdkMenuItemChecked: checked',
+        'keepOpen',
+      ],
       outputs: ['cdkMenuItemTriggered: triggered'],
     },
+    HlmDropdownMenuFocusOnHover,
   ],
   host: {
     'data-slot': 'dropdown-menu-radio-item',
-    '[attr.data-disabled]': 'disabled() ? "" : null',
-    '[attr.data-checked]': 'checked() ? "" : null',
+    '[attr.data-disabled]': '_cdkMenuItem.disabled ? "" : null',
+    '[attr.data-checked]': '_cdkMenuItem.checked ? "" : null',
   },
 })
 export class HlmDropdownMenuRadio {
-  private readonly _cdkMenuItem = inject(CdkMenuItemRadio);
-  public readonly checked = input<boolean, BooleanInput>(
-    this._cdkMenuItem.checked,
-    {
-      transform: booleanAttribute,
-    },
-  );
-  public readonly disabled = input<boolean, BooleanInput>(
-    this._cdkMenuItem.disabled,
-    {
-      transform: booleanAttribute,
-    },
-  );
+  protected readonly _cdkMenuItem = inject(HlmDropdownMenuRadioCdk);
 
   constructor() {
     classes(

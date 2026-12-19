@@ -1,17 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-project-description-input',
-  imports: [Editor, HlmFieldImports],
+  imports: [LoadError, Editor, HlmFieldImports],
   templateUrl: './project-description-input.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProjectDescriptionInput {
   readonly description = input.required<string>();

@@ -1,5 +1,5 @@
 import { computed, inject, Signal } from '@angular/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { lucideCircleUser, lucideFolder, lucideIterationCw } from '@ng-icons/lucide';
 import {

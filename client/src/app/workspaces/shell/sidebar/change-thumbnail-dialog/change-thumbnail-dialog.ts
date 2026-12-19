@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   ElementRef,
@@ -7,10 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -23,15 +19,9 @@ const THUMBNAIL_QUALITY = 0.85;
 
 @Component({
   selector: 'vel-change-thumbnail-dialog',
-  imports: [
-    HlmButtonImports,
-    HlmDialogImports,
-    HlmSkeletonImports,
-    UserAvatar,
-  ],
+  imports: [HlmButtonImports, HlmDialogImports, HlmSkeletonImports, UserAvatar],
   templateUrl: './change-thumbnail-dialog.html',
   styleUrl: './change-thumbnail-dialog.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChangeThumbnailDialog {
   private readonly userMutationService = inject(UserMutation);
@@ -83,7 +73,7 @@ export class ChangeThumbnailDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   chooseFile() {
@@ -134,9 +124,7 @@ export class ChangeThumbnailDialog {
     });
   }
 
-  private resizeToSquare(
-    file: File,
-  ): Promise<{ dataUrl: string; blob: Blob }> {
+  private resizeToSquare(file: File): Promise<{ dataUrl: string; blob: Blob }> {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(reader.error);

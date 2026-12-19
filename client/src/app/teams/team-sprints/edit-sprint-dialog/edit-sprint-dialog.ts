@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -24,18 +23,22 @@ import {
 } from '@angular/forms/signals';
 import { whitespace } from '@_shared/validators';
 import { SprintMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import { UpdateSprintRequest } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
-import { HlmTooltip } from "@spartan-ng/helm/tooltip";
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 
 @Component({
   selector: 'vel-edit-sprint-dialog',
   imports: [
+    LoadError,
+    HlmSkeletonImports,
     HlmButtonImports,
     HlmDialogImports,
     HlmIconImports,
@@ -46,12 +49,11 @@ import { HlmTooltip } from "@spartan-ng/helm/tooltip";
     FormRoot,
     DateSelection,
     SprintStatusSelection,
-    HlmTooltip
-],
+    HlmTooltip,
+  ],
   templateUrl: './edit-sprint-dialog.html',
   styleUrl: './edit-sprint-dialog.css',
   providers: [provideIcons({ lucidePencil, lucideX })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EditSprintDialog {
   private readonly sprintMutationService = inject(SprintMutation);
@@ -107,8 +109,7 @@ export class EditSprintDialog {
   });
   readonly descriptionChanged = computed(() => {
     return (
-      this.sprintForm.description().value() !==
-      this.sprintDescription().trim()
+      this.sprintForm.description().value() !== this.sprintDescription().trim()
     );
   });
   readonly startDateChanged = computed(() => {
@@ -139,7 +140,7 @@ export class EditSprintDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   submit(event: SubmitEvent) {

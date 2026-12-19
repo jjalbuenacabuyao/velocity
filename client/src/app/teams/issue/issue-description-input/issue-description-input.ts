@@ -2,10 +2,11 @@ import { Component, input, output, viewChild } from '@angular/core';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-issue-description-input',
-  imports: [Editor, SlashCommandMenu, HlmFieldImports],
+  imports: [LoadError, Editor, SlashCommandMenu, HlmFieldImports],
   templateUrl: './issue-description-input.html',
   styleUrl: './issue-description-input.css',
 })

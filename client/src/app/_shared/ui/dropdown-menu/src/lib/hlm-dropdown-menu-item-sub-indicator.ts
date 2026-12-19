@@ -5,10 +5,16 @@ import { classes } from '@spartan-ng/helm/utils';
 
 @Component({
   selector: 'hlm-dropdown-menu-item-sub-indicator',
+  exportAs: 'hlmDropdownMenuItemSubIndicator',
   imports: [NgIcon],
   providers: [provideIcons({ lucideChevronRight })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ` <ng-icon name="lucideChevronRight" class="text-base" /> `,
+  template: `
+    <ng-icon
+      name="lucideChevronRight"
+      class="text-[length:--spacing(4)] rtl:rotate-180"
+    />
+  `,
 })
 export class HlmDropdownMenuItemSubIndicator {
   constructor() {

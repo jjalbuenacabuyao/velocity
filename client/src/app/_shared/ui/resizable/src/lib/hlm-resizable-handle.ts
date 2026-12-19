@@ -29,11 +29,11 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmResizableHandle {
   protected readonly _brnResizableHandle = inject(BrnResizableHandle);
+
   private readonly _group = inject(BrnResizableGroup);
   private readonly _element = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  // A focusable separator has to report its position, which the library leaves
-  // out: the size of the panel before the handle.
+  /** The size of the panel before the handle, which a focusable separator needs. */
   protected _valueNow() {
     let panel = -1;
     let sibling = this._element.nativeElement.previousElementSibling;

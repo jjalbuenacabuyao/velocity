@@ -13,7 +13,7 @@ describe('Fab', () => {
 
     fixture = TestBed.createComponent(Fab);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

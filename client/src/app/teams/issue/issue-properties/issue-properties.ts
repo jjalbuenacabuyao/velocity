@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { params } from '@signality/core';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { IssueMutation } from '@core/mutations';
 import { Issue, UpdateIssueRequest } from '@_shared/types';
 import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';

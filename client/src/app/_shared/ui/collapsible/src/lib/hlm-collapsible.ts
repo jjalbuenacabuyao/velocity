@@ -3,6 +3,7 @@ import { BrnCollapsible } from '@spartan-ng/brain/collapsible';
 
 @Directive({
   selector: '[hlmCollapsible],hlm-collapsible',
+  exportAs: 'hlmCollapsible',
   hostDirectives: [
     {
       directive: BrnCollapsible,
@@ -10,8 +11,6 @@ import { BrnCollapsible } from '@spartan-ng/brain/collapsible';
       outputs: ['expandedChange'],
     },
   ],
-  host: {
-    'data-slot': 'collapsible',
-  },
+  host: { 'data-slot': 'collapsible' },
 })
 export class HlmCollapsible {}

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { ViewRepo } from '@core/api/view-repo';
 import { ViewMutation } from '@core/mutations/view-mutation';
 import { ViewQuery } from '@core/queries/view-query';

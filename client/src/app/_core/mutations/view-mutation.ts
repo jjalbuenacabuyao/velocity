@@ -1,5 +1,5 @@
 import { inject, Service } from '@angular/core';
-import { mutationOptions } from '@tanstack/angular-query-experimental';
+import { mutationOptions } from '@tanstack/angular-query';
 import { ViewRepo } from '@core/api/view-repo';
 import {
   CreateViewRequest,

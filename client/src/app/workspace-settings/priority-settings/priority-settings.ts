@@ -4,7 +4,7 @@ import { PriorityLevelMutation } from '@core/mutations';
 import {
   injectMutation,
   injectQuery,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { EditPriorityPopover } from '../edit-priority-popover/edit-priority-popover';
 import { DeletePriorityAlertDialog } from '../delete-priority-alert-dialog/delete-priority-alert-dialog';
 import { NewPriorityPopover } from '../new-priority-popover/new-priority-popover';

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { CommentRepo } from '@core/api/comment-repo';
 import { CommentMutation } from '@core/mutations/comment-mutation';
 import { CommentQuery } from '@core/queries/comment-query';

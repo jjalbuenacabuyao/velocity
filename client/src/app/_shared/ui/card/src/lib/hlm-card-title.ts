@@ -3,9 +3,8 @@ import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
   selector: '[hlmCardTitle]',
-  host: {
-    'data-slot': 'card-title',
-  },
+  exportAs: 'hlmCardTitle',
+  host: { 'data-slot': 'card-title' },
 })
 export class HlmCardTitle {
   constructor() {

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { PageRepo } from '@core/api/page-repo';
 import { PageQuery } from '@core/queries';
 import { Page } from '@_shared/types';
@@ -10,7 +10,6 @@ import {
   makeTestQueryClient,
   provideTestQuery,
 } from '@testing/query';
-import { provideRouteParams } from '@testing/route';
 import { PageDetail } from './page';
 
 describe('PageDetail', () => {
@@ -40,7 +39,6 @@ describe('PageDetail', () => {
       providers: [
         provideTestQuery(client),
         { provide: PageRepo, useValue: repo },
-        provideRouteParams({ workspaceId: 'w1', pageId: 'p1' }),
       ],
     });
 
@@ -48,6 +46,8 @@ describe('PageDetail', () => {
 
     fixture = TestBed.createComponent(PageDetail);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('workspaceId', 'w1');
+    fixture.componentRef.setInput('pageId', 'p1');
     await fixture.whenStable();
   }
 

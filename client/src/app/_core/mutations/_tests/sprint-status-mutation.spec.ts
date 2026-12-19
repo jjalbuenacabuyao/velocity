@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { SprintStatusRepo } from '@core/api/sprint-status-repo';
 import { SprintStatusMutation } from '@core/mutations/sprint-status-mutation';
 import { SprintStatusQuery } from '@core/queries/sprint-status-query';

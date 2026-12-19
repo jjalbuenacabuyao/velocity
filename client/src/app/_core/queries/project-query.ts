@@ -3,7 +3,7 @@ import { ProjectRepo } from '@core/api/project-repo';
 import {
   queryOptions,
   QueryClient,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { Project } from '@_shared/types';
 

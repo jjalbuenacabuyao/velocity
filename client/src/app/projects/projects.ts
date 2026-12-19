@@ -1,10 +1,9 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { PriorityLevelQuery, ProjectQuery } from '@core/queries';
 import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
-import { params, title } from '@signality/core';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { provideIcons } from '@ng-icons/core';
@@ -16,6 +15,7 @@ import { EditProjectDialog } from './edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from './delete-project-alert-dialog/delete-project-alert-dialog';
 import { priorityLevelIconMapping } from '@_shared/utils';
 import { DateTime } from 'luxon';
+import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
   selector: 'vel-projects',
@@ -36,32 +36,23 @@ import { DateTime } from 'luxon';
   providers: [provideIcons({ lucideSearch })],
 })
 export class Projects {
-  private routeParams = params<{ workspaceId: string }>();
+  readonly workspaceId = input.required<string>();
   private projectQueryService = inject(ProjectQuery);
   private priorityLevelQueryService = inject(PriorityLevelQuery);
-
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
   private readonly noPriorityIcon = lucideMinus;
   protected readonly folderIcon = lucideFolder;
 
-  private readonly pageTitle = title();
-  private readonly syncPageTitle = effect(() => {
-    this.pageTitle.set('Projects');
-  });
+  private readonly syncPageTitle = injectPageTitle(() => 'Projects');
 
   readonly projectQuery = injectQuery(() => ({
-    ...this.projectQueryService.getWorkspaceProjects(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.projectQueryService.getWorkspaceProjects(this.workspaceId()),
   }));
   readonly projects = this.projectQuery.data;
 
   readonly priorityLevelsQuery = injectQuery(() => ({
     ...this.priorityLevelQueryService.getWorkspacePriorityLevels(
-      this.workspaceId() ?? '',
+      this.workspaceId(),
     ),
-    enabled: this.workspaceId() !== undefined,
   }));
   readonly priorityLevels = this.priorityLevelsQuery.data;
 

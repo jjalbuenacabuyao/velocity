@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { Component, model } from '@angular/core';
 import { FormValueControl } from '@angular/forms/signals';
 import { NgIcon } from '@ng-icons/core';
 import { priorityLevelIconMapping } from '@_shared/utils';
@@ -10,7 +10,6 @@ let nextId = 0;
   imports: [NgIcon],
   templateUrl: './priority-icon-select.html',
   styleUrl: './priority-icon-select.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PriorityIconSelect implements FormValueControl<string> {
   protected readonly icons = Object.keys(priorityLevelIconMapping);

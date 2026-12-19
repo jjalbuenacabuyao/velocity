@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -23,7 +22,7 @@ import {
   minLength,
   required,
 } from '@angular/forms/signals';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { whitespace } from '@_shared/validators';
 import { ViewMutation } from '@core/mutations';
@@ -51,7 +50,6 @@ const EMPTY_VIEW: { name: string; isPrivate: boolean } = {
   templateUrl: './save-view-dialog.html',
   styleUrl: './save-view-dialog.css',
   providers: [provideIcons({ lucideX })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SaveViewDialog {
   private readonly viewMutationService = inject(ViewMutation);
@@ -101,7 +99,7 @@ export class SaveViewDialog {
   }
 
   close() {
-    this.dialog().close(undefined, 0);
+    this.dialog().close();
   }
 
   submit(event: SubmitEvent) {

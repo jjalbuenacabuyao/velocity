@@ -1,6 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { IssueQuery } from '@core/queries';
 import { Issue } from '@_shared/types';
 import { query } from '@testing/dom';
@@ -47,12 +47,14 @@ describe('ParentIssueLink', () => {
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ParentIssueLink);
     fixture.componentRef.setInput('issue', issue);
-    await fixture.whenStable();
+    // An unanswered request keeps the app unstable, so don't wait for one.
+    if (cachedParent) await fixture.whenStable();
+    else TestBed.tick();
   }
 
   function label(): string {
-    return (fixture.nativeElement as HTMLElement).textContent!
-      .replace(/\s+/g, ' ')
+    return (fixture.nativeElement as HTMLElement)
+      .textContent!.replace(/\s+/g, ' ')
       .trim();
   }
 
@@ -155,7 +157,10 @@ describe('ParentIssueLink', () => {
       newParent,
     );
 
-    fixture.componentRef.setInput('issue', child({ parentIssueId: 'parent-2' }));
+    fixture.componentRef.setInput(
+      'issue',
+      child({ parentIssueId: 'parent-2' }),
+    );
     await fixture.whenStable();
 
     expect(label()).toBe('Subtask of VEL-9');

@@ -11,7 +11,7 @@ import {
   InfiniteData,
   mutationOptions,
   QueryClient,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { IssueQuery, IssueSubscriptionQuery } from '@core/queries';
 import { compareOrder, generateLexicographicalOrder } from '@_shared/utils';
 

@@ -1,14 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon } from '@ng-icons/core';
 import { lucideWorkflow } from '@ng-icons/lucide';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
@@ -30,7 +23,6 @@ import { IssueQuery } from '@core/queries';
   ],
   templateUrl: './sub-issue-selection.html',
   styleUrl: './sub-issue-selection.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SubIssueSelection {
   readonly subIssueCount = input.required<number>();

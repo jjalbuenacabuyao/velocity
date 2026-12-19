@@ -280,11 +280,11 @@ func (i Invitation) Accept(ctx context.Context, user *User) error {
 func (i Invitation) joinWorkspace(ctx context.Context, workspace *Workspace, user *User, role WorkspaceRole) error {
 	switch {
 	case role == "":
-		return model.AttachWith(ctx, workspace, "members", map[uuid.UUID]db.Values{
+		return model.AttachWith(ctx, workspace, map[uuid.UUID]db.Values{
 			user.ID: {"role": WorkspaceRole(i.Role)},
-		})
+		}, "members")
 	case role == RoleMember && WorkspaceRole(i.Role) == RoleAdmin:
-		return model.UpdateJoinRow(ctx, workspace, "members", user.ID, db.Values{"role": RoleAdmin})
+		return model.UpdateJoinRow(ctx, workspace, user.ID, db.Values{"role": RoleAdmin}, "members")
 	}
 
 	return nil
@@ -292,9 +292,9 @@ func (i Invitation) joinWorkspace(ctx context.Context, workspace *Workspace, use
 
 func (i Invitation) joinTeam(ctx context.Context, workspace *Workspace, user *User, role WorkspaceRole) error {
 	if role == "" {
-		err := model.AttachWith(ctx, workspace, "members", map[uuid.UUID]db.Values{
+		err := model.AttachWith(ctx, workspace, map[uuid.UUID]db.Values{
 			user.ID: {"role": RoleMember},
-		})
+		}, "members")
 		if err != nil {
 			return err
 		}
@@ -310,7 +310,7 @@ func (i Invitation) joinTeam(ctx context.Context, workspace *Workspace, user *Us
 		return err
 	}
 
-	return model.AttachWith(ctx, &team, "members", map[uuid.UUID]db.Values{
+	return model.AttachWith(ctx, &team, map[uuid.UUID]db.Values{
 		user.ID: {"role": TeamRole(i.Role)},
-	})
+	}, "members")
 }

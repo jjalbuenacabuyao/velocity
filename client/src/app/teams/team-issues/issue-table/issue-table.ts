@@ -1,5 +1,4 @@
 import {
-  afterRenderEffect,
   Component,
   computed,
   inject,
@@ -11,10 +10,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
 import {
   CdkFixedSizeVirtualScroll,
@@ -77,6 +73,7 @@ import {
   VirtualIssueListRow,
 } from '../issue-group/issue-group-virtualization';
 import { refetchFailed } from '../refetch-failed';
+import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -414,20 +411,12 @@ export class IssueTable {
   }
 
   constructor() {
-    afterRenderEffect((onCleanup) => {
-      const viewport = this.viewport();
-      if (!viewport) return;
-
-      const loadNear = (range: { start: number; end: number }) =>
-        this.loadFeedsNearRange(
-          untracked(() => this.virtualRows()),
-          range,
-        );
-
-      loadNear(viewport.getRenderedRange());
-      const subscription = viewport.renderedRangeStream.subscribe(loadNear);
-      onCleanup(() => subscription.unsubscribe());
-    });
+    injectRenderedRange(this.viewport, (range) =>
+      this.loadFeedsNearRange(
+        untracked(() => this.virtualRows()),
+        range,
+      ),
+    );
   }
 
   subScopedFilters(group: GroupOption): IssueFilter[] {

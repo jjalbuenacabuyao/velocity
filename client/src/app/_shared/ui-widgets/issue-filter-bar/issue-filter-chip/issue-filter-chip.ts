@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   input,
@@ -19,7 +18,6 @@ import { IssueFilterValueSelect } from '../issue-filter-value-select/issue-filte
   imports: [NgIcon, HlmPopoverImports, IssueFilterValueSelect],
   templateUrl: './issue-filter-chip.html',
   styleUrl: './issue-filter-chip.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IssueFilterChip {
   readonly filter = input.required<IssueFilter>();

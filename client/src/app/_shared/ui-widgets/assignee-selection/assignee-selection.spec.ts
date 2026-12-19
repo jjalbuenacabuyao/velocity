@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { UserQuery } from '@core/queries/user-query';
 import { User } from '@_shared/types';
 import { makeUser } from '@testing/fixtures';

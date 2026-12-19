@@ -8,15 +8,18 @@ import {
   input,
 } from '@angular/core';
 import { classes } from '@spartan-ng/helm/utils';
+import { HlmDropdownMenuFocusOnHover } from './hlm-dropdown-menu-focus-on-hover';
 
 @Directive({
   selector: '[hlmDropdownMenuItem],hlm-dropdown-menu-item',
+  exportAs: 'hlmDropdownMenuItem',
   hostDirectives: [
     {
       directive: CdkMenuItem,
       inputs: ['cdkMenuItemDisabled: disabled'],
       outputs: ['cdkMenuItemTriggered: triggered'],
     },
+    HlmDropdownMenuFocusOnHover,
   ],
   host: {
     'data-slot': 'dropdown-menu-item',

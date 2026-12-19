@@ -3,7 +3,7 @@ import { WorkspaceRepo } from '@core/api/workspace-repo';
 import {
   mutationOptions,
   QueryClient,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import {
   CreateWorkspaceRequest,
   UpdateWorkspaceRequest,

@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { CurrentUserRepo } from '@core/api/current-user-repo';
-import { queryOptions } from '@tanstack/angular-query-experimental';
+import { queryOptions } from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 
 @Injectable({

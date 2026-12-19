@@ -5,10 +5,7 @@ import { lucideBell } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { params } from '@signality/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { DateTime } from 'luxon';
 import { NotificationQuery } from '@core/queries';
@@ -26,7 +23,9 @@ export class NotificationPopover {
   private notificationMutationService = inject(NotificationMutation);
 
   private routeParams = params<{ workspaceId: string }>();
-  protected readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  protected readonly workspaceId = computed(
+    () => this.routeParams().workspaceId,
+  );
 
   protected readonly popoverState = signal<BrnDialogState | null>(null);
 

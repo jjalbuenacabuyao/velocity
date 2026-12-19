@@ -1,12 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matAccountTreeOutline } from '@ng-icons/material-icons/outline';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -17,7 +11,6 @@ import { Issue } from '@_shared/types';
   selector: 'vel-parent-issue-link',
   imports: [RouterLink, NgIcon, HlmSkeletonImports],
   templateUrl: './parent-issue-link.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ matAccountTreeOutline })],
 })
 export class ParentIssueLink {

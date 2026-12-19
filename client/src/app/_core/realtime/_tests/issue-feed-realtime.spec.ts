@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { IssueFeedRealtime } from '@core/realtime/issue-feed-realtime';
 import { ActivityQuery } from '@core/queries/activity-query';
 import { CommentQuery } from '@core/queries/comment-query';

@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   ElementRef,
   afterNextRender,
@@ -10,10 +9,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePaperclip } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -24,10 +20,12 @@ import { CommentMutation } from '@core/mutations';
 import { CurrentUserQuery } from '@core/queries';
 import { Comment } from '@_shared/types';
 import { isApplePlatform } from '@_shared/utils/platform';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
   selector: 'vel-comment-composer',
   imports: [
+    LoadError,
     AttachmentUploader,
     Editor,
     HlmButtonImports,
@@ -36,7 +34,6 @@ import { isApplePlatform } from '@_shared/utils/platform';
   ],
   templateUrl: './comment-composer.html',
   styleUrl: './comment-composer.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   viewProviders: [provideIcons({ lucidePaperclip })],
 })
 export class CommentComposer {
@@ -68,7 +65,9 @@ export class CommentComposer {
   readonly hasItems = computed(() => this.uploader()?.hasItems() ?? false);
 
   readonly placeholder = computed(() =>
-    this.parentCommentId() ? 'Write a reply...' : 'Post an update or leave a comment...',
+    this.parentCommentId()
+      ? 'Write a reply...'
+      : 'Post an update or leave a comment...',
   );
 
   readonly sendHint = `${isApplePlatform() ? '⌘' : 'Ctrl'}⏎ to send`;

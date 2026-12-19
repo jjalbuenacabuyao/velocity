@@ -15,7 +15,7 @@ describe('Sidebar', () => {
     fixture = TestBed.createComponent(Sidebar);
     component = fixture.componentInstance;
     fixture.componentRef.setInput('workspace', makeWorkspace());
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

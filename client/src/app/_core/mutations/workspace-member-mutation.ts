@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import {
   MutationFunctionContext,
   mutationOptions,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { UserRepo } from '@core/api/user-repo';
 import { UserQuery } from '@core/queries';
 import {

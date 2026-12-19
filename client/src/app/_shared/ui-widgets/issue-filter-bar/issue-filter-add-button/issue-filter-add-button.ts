@@ -1,11 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  input,
-  model,
-  signal,
-} from '@angular/core';
+import { Component, computed, input, model, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronLeft,
@@ -35,7 +28,6 @@ import { IssueFilterValueSelect } from '../issue-filter-value-select/issue-filte
   viewProviders: [
     provideIcons({ lucideChevronLeft, lucideListFilter, lucidePlus }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class IssueFilterAddButton {
   readonly filters = model<IssueFilter[]>([]);

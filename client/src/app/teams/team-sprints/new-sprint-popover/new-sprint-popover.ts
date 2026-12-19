@@ -1,6 +1,5 @@
 import {
   booleanAttribute,
-  ChangeDetectionStrategy,
   Component,
   computed,
   inject,
@@ -26,7 +25,7 @@ import {
 } from '@angular/forms/signals';
 import { whitespace } from '@_shared/validators';
 import { SprintMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import { apiErrorMessage } from '@_shared/utils';
@@ -34,6 +33,8 @@ import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { Team } from '@_shared/types';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 const EMPTY_SPRINT: {
   title: string;
@@ -54,6 +55,8 @@ const EMPTY_SPRINT: {
 @Component({
   selector: 'vel-new-sprint-popover',
   imports: [
+    LoadError,
+    HlmSkeletonImports,
     HlmButtonImports,
     HlmPopoverImports,
     NgIcon,
@@ -69,7 +72,6 @@ const EMPTY_SPRINT: {
   ],
   templateUrl: './new-sprint-popover.html',
   providers: [provideIcons({ lucidePlus, lucideChevronRight })],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewSprintPopover {
   private readonly sprintMutationService = inject(SprintMutation);

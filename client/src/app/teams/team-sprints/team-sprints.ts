@@ -1,10 +1,8 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSearch } from '@ng-icons/lucide';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
@@ -21,17 +19,9 @@ import {
 import { IssueColumnConfig } from '../team-issues/team-issues-view-settings/issue-view-settings';
 import { IssueFilterBar } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-bar';
 import { IssueFilterAddButton } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
-import {
-  IssueFilter,
-  IssueFilterField,
-  SPRINT_PAGE_FILTER_FIELDS,
-} from '@_shared/types';
-import {
-  areIssueFiltersEqual,
-  decodeIssueFilters,
-  encodeIssueFilters,
-} from '@_shared/utils';
+import { SPRINT_PAGE_FILTER_FIELDS } from '@_shared/types';
 import { SprintViews } from './sprint-views/sprint-views';
+import { injectViewUrlState } from '../view-url-state';
 import { SprintViewPayload } from './sprint-views/sprint-view-payload';
 
 @Component({
@@ -54,18 +44,10 @@ import { SprintViewPayload } from './sprint-views/sprint-view-payload';
   host: { class: 'flex h-full flex-col' },
 })
 export class TeamSprints {
-  private readonly router = inject(Router);
-  private readonly route = inject(ActivatedRoute);
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly realtimeSprints = injectSprintRealtime();
   private readonly permissions = injectTeamPermissions();
   protected readonly canManageSprints = this.permissions.canManageSprints;
-  private readonly queryParams = queryParams<
-    { view?: string | string[]; savedView?: string | string[] } & Partial<
-      Record<IssueFilterField, string | string[]>
-    >
-  >();
-
   readonly viewSettings = storage<SprintViewSettings>(
     'velocity:sprint-view-settings',
     DEFAULT_SPRINT_VIEW_SETTINGS,
@@ -75,70 +57,17 @@ export class TeamSprints {
   );
 
   readonly search = signal('');
-  readonly filters = signal<IssueFilter[]>([]);
   readonly filterFields = SPRINT_PAGE_FILTER_FIELDS;
-  readonly activeViewId = signal<string | null>(null);
-
-  private readonly syncFiltersFromUrl = effect(() => {
-    const urlFilters = decodeIssueFilters(
-      this.queryParams(),
-      SPRINT_PAGE_FILTER_FIELDS,
-    );
-
-    if (!areIssueFiltersEqual(urlFilters, untracked(this.filters))) {
-      this.filters.set(urlFilters);
-    }
-  });
-
-  private readonly syncActiveViewFromUrl = effect(() => {
-    const raw = this.queryParams().savedView;
-    const savedView = (Array.isArray(raw) ? raw[0] : raw) ?? null;
-
-    if (savedView !== untracked(this.activeViewId)) {
-      this.activeViewId.set(savedView);
-    }
-  });
-
-  private readonly syncStateToUrl = effect(() => {
-    const desired: Record<string, string | null> = {
-      ...encodeIssueFilters(this.filters()),
-      view: this.viewSettings().viewMode,
-      savedView: this.activeViewId(),
-    };
-
-    const rawParams = untracked(this.queryParams) as Partial<
-      Record<string, string | string[]>
-    >;
-    const isInSync = Object.entries(desired).every(([key, value]) => {
-      const raw = rawParams[key];
-      const rawValue = Array.isArray(raw) ? raw[0] : raw;
-      return (rawValue ?? null) === value;
-    });
-
-    if (!isInSync) {
-      void this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: desired,
-        queryParamsHandling: 'merge',
-        replaceUrl: true,
-      });
-    }
-  });
+  private readonly urlState = injectViewUrlState(
+    this.viewSettings,
+    coerceSprintViewMode,
+    SPRINT_PAGE_FILTER_FIELDS,
+  );
+  readonly filters = this.urlState.filters;
+  readonly activeViewId = this.urlState.activeViewId;
 
   constructor() {
     this.viewSettings.set(this.viewSettings());
-
-    effect(() => {
-      const viewMode = this.viewModeFromQueryParam();
-      const settings = untracked(this.viewSettings);
-
-      if (settings.viewMode !== viewMode) {
-        this.viewSettings.set({
-          ...settings,
-          viewMode,
-        });
-      }
-    });
   }
 
   updateSearch(value: string) {
@@ -155,15 +84,5 @@ export class TeamSprints {
   applyView(payload: SprintViewPayload) {
     this.filters.set(payload.filters);
     this.viewSettings.set(payload.settings);
-  }
-
-  private viewModeFromQueryParam() {
-    return coerceSprintViewMode(this.rawViewQueryParam());
-  }
-
-  private rawViewQueryParam() {
-    const view = this.queryParams().view;
-
-    return Array.isArray(view) ? view[0] : view;
   }
 }

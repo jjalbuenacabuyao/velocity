@@ -1,26 +1,31 @@
 import { Directive } from '@angular/core';
 import { BrnComboboxMultiple } from '@spartan-ng/brain/combobox';
-import { provideBrnDialogDefaultOptions } from '@spartan-ng/brain/dialog';
-import { BrnPopover, provideBrnPopoverConfig } from '@spartan-ng/brain/popover';
+import {
+  BrnPopover,
+  provideBrnPopoverConfig,
+  provideBrnPopoverDefaultOptions,
+} from '@spartan-ng/brain/popover';
 import { HlmPopoverFlexibleAlign } from '@spartan-ng/helm/popover';
 import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
   selector: '[hlmComboboxMultiple],hlm-combobox-multiple',
+  exportAs: 'hlmComboboxMultiple',
   providers: [
     provideBrnPopoverConfig({
       align: 'start',
       sideOffset: 6,
     }),
-    provideBrnDialogDefaultOptions({
-      autoFocus: 'first-heading',
-    }),
+    // The backdrop takes the outside click, so it closes only this panel and
+    // not a dialog underneath.
+    provideBrnPopoverDefaultOptions({ role: null, hasBackdrop: true }),
   ],
   hostDirectives: [
     {
       directive: BrnComboboxMultiple,
       inputs: [
         'autoHighlight',
+        'closeOnSelect',
         'disabled',
         'filter',
         'search',
@@ -35,22 +40,17 @@ import { classes } from '@spartan-ng/helm/utils';
       directive: BrnPopover,
       inputs: [
         'align',
-        'autoFocus',
-        'closeDelay',
         'closeOnOutsidePointerEvents',
         'sideOffset',
         'state',
         'offsetX',
-        'restoreFocus',
+        'scrollStrategy',
       ],
       outputs: ['stateChanged', 'closed'],
     },
-    // Must stay after BrnPopover — see HlmPopoverFlexibleAlign.
     HlmPopoverFlexibleAlign,
   ],
-  host: {
-    'data-slot': 'combobox',
-  },
+  host: { 'data-slot': 'combobox' },
 })
 export class HlmComboboxMultiple {
   constructor() {

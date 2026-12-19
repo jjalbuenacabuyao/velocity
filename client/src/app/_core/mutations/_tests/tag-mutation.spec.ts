@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { TagRepo } from '@core/api/tag-repo';
 import { TagMutation } from '@core/mutations/tag-mutation';
 import { TagQuery } from '@core/queries/tag-query';

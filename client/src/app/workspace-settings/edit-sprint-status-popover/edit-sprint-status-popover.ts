@@ -19,7 +19,7 @@ import {
   FormRoot,
 } from '@angular/forms/signals';
 import { whitespace } from '@_shared/validators';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { params } from '@signality/core';
 import { ColorSelect } from '@_shared/ui-widgets/color-select/color-select';

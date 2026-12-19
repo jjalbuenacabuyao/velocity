@@ -10,10 +10,7 @@ import {
   viewChild,
   viewChildren,
 } from '@angular/core';
-import {
-  injectMutation,
-  injectQuery,
-} from '@tanstack/angular-query-experimental';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import {
   CdkDrag,
   CdkDragDrop,
@@ -78,6 +75,7 @@ import {
   resolveBoardIssueDrop,
 } from './board-virtualization';
 import { refetchFailed } from '../refetch-failed';
+import { followRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -413,15 +411,13 @@ export class Board {
       const lanes = this.laneOptions();
       const subscriptions = viewports.map((viewport, index) => {
         const lane = lanes[index];
-        const loadNear = (range: { start: number; end: number }) => {
+        return followRenderedRange(viewport, (range) => {
           if (!lane) return;
           this.loadLaneFeedsNearRange(
             untracked(() => this.virtualRowsFor(lane)),
             range,
           );
-        };
-        loadNear(viewport.getRenderedRange());
-        return viewport.renderedRangeStream.subscribe(loadNear);
+        });
       });
       onCleanup(() => subscriptions.forEach((sub) => sub.unsubscribe()));
     });

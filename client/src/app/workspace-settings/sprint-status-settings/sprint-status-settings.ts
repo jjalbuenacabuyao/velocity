@@ -4,7 +4,7 @@ import { SprintStatusMutation } from '@core/mutations';
 import {
   injectMutation,
   injectQuery,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {

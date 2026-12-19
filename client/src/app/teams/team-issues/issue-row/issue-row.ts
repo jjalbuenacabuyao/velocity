@@ -9,7 +9,7 @@ import { ProjectSelection } from '@_shared/ui-widgets/project-selection/project-
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { SubIssueSelection } from '@_shared/ui-widgets/sub-issue-selection/sub-issue-selection';
 import { IssueMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 import { RouterLink } from '@angular/router';
 import { injectIssueOverdue } from '../inject-issue-overdue';
@@ -63,9 +63,7 @@ export class IssueRow {
     const visible = this.listFields().filter((field) => field.visible);
     if (!this.isMobile()) return visible;
 
-    return visible.filter((field) =>
-      IssueRow.MOBILE_LIST_FIELDS.has(field.id),
-    );
+    return visible.filter((field) => IssueRow.MOBILE_LIST_FIELDS.has(field.id));
   });
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();

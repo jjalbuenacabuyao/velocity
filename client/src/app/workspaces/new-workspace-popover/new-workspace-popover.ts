@@ -1,9 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  inject,
-  signal,
-} from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -20,7 +15,7 @@ import {
 import { Router } from '@angular/router';
 import { whitespace } from '@_shared/validators';
 import { WorkspaceMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 
 const EMPTY_WORKSPACE = {
   workspaceName: '',
@@ -39,7 +34,6 @@ const EMPTY_WORKSPACE = {
     FormRoot,
   ],
   templateUrl: './new-workspace-popover.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NewWorkspacePopover {
   private readonly workspaceMutation = inject(WorkspaceMutation);

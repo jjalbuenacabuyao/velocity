@@ -1,12 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { DateTime } from 'luxon';
 import {
@@ -53,7 +47,6 @@ const STATUS_TYPE_ORDER: StatusType[] = [
   selector: 'vel-active-sprints',
   imports: [DatePipe, HlmProgressImports],
   templateUrl: './active-sprints.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActiveSprints {
   readonly workspaceId = input.required<string>();

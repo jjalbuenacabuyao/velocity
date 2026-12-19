@@ -1,7 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
 import { IssueQuery } from '@core/queries';
 import { params } from '@signality/core';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { NewSubIssuePopover } from './new-sub-issue-popover/new-sub-issue-popover';
 import { SubIssueAccordion } from './sub-issue-accordion/sub-issue-accordion';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';

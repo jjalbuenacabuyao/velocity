@@ -1,12 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-  output,
-} from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
-import type { ClassValue } from 'clsx';
+import type { ClassValue } from 'cn';
 import { Tag } from '@_shared/types';
 import { colorMapping } from '@_shared/utils';
 import { nextControlId } from '@_shared/utils/control-id';
@@ -15,7 +10,6 @@ import { nextControlId } from '@_shared/utils/control-id';
   selector: 'vel-tag-picker',
   imports: [HlmComboboxImports, HlmTooltipImports],
   templateUrl: './tag-picker.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TagPicker {
   protected readonly controlId = nextControlId('tag-picker');

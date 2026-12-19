@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { TagRepo } from '@core/api/tag-repo';
-import { queryOptions } from '@tanstack/angular-query-experimental';
+import { queryOptions } from '@tanstack/angular-query';
 import { STALE_TIME } from '@core/config';
 
 @Service()

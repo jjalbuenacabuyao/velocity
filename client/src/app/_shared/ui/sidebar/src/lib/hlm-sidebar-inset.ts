@@ -3,9 +3,8 @@ import { classes } from '@spartan-ng/helm/utils';
 
 @Directive({
   selector: 'main[hlmSidebarInset]',
-  host: {
-    'data-slot': 'sidebar-inset',
-  },
+  exportAs: 'hlmSidebarInset',
+  host: { 'data-slot': 'sidebar-inset' },
 })
 export class HlmSidebarInset {
   constructor() {

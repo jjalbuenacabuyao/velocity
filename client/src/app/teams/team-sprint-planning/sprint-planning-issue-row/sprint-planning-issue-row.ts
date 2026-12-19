@@ -1,15 +1,12 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowLeftToLine, lucideArrowRightToLine } from '@ng-icons/lucide';
+import {
+  lucideArrowLeftToLine,
+  lucideArrowRightToLine,
+} from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { IssueMutation } from '@core/mutations';
@@ -50,7 +47,6 @@ type IssueUpdate<
   viewProviders: [
     provideIcons({ lucideArrowRightToLine, lucideArrowLeftToLine }),
   ],
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintPlanningIssueRow {
   private issueMutationService = inject(IssueMutation);

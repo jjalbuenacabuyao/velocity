@@ -1,5 +1,4 @@
 import {
-  ChangeDetectionStrategy,
   Component,
   computed,
   effect,
@@ -13,7 +12,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { SprintStatusQuery } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query-experimental';
+import { injectQuery } from '@tanstack/angular-query';
 import { SprintStatus, SprintStatusType } from '@_shared/types';
 import { NgIcon } from '@ng-icons/core';
 import { lucideCircleDashed } from '@ng-icons/lucide';
@@ -39,7 +38,6 @@ import { nextControlId } from '@_shared/utils/control-id';
   ],
   templateUrl: './sprint-status-selection.html',
   styleUrl: './sprint-status-selection.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SprintStatusSelection implements FormValueControl<string> {
   protected readonly controlId = nextControlId('sprint-status');

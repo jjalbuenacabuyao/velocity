@@ -1,6 +1,6 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { injectMutation } from '@tanstack/angular-query-experimental';
+import { injectMutation } from '@tanstack/angular-query';
 import { Issue, UpdateIssueRequest } from '@_shared/types';
 import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';

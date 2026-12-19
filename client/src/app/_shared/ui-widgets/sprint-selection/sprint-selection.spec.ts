@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { SprintQuery } from '@core/queries/sprint-query';
 import { Sprint } from '@_shared/types';
 import { makeSprint } from '@testing/fixtures';
@@ -33,6 +33,7 @@ describe('SprintSelection', () => {
 
     fixture = TestBed.createComponent(SprintSelection);
     component = fixture.componentInstance;
+    if (options.teamId) fixture.componentRef.setInput('teamId', options.teamId);
     await fixture.whenStable();
   }
 
@@ -53,8 +54,6 @@ describe('SprintSelection', () => {
 
   it('prefers an explicit team over the route', async () => {
     await render({ teamId: 't2', sprints: [makeSprint({ id: 'sp-9' })] });
-    fixture.componentRef.setInput('teamId', 't2');
-    await fixture.whenStable();
 
     expect(component.sprints()?.map((sprint) => sprint.id)).toEqual(['sp-9']);
   });

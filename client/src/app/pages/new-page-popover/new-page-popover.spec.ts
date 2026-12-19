@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { QueryClient } from '@tanstack/angular-query-experimental';
+import { QueryClient } from '@tanstack/angular-query';
 import { PageRepo } from '@core/api/page-repo';
 import { PageQuery } from '@core/queries';
 import { PageSummary } from '@_shared/types';

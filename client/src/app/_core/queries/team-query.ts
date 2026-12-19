@@ -3,7 +3,7 @@ import { TeamRepo } from '@core/api/team-repo';
 import {
   queryOptions,
   QueryClient,
-} from '@tanstack/angular-query-experimental';
+} from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { Team } from '@_shared/types';
 import { CurrentUserQuery } from './current-user-query';
