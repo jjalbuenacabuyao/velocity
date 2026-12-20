@@ -12,18 +12,19 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/access"
+	"app/handlers/invitations"
 	"app/models"
 	"app/policies"
 )
 
-type StoreInvitation struct {
-	Email string               `json:"email" transform:"lowercase"`
-	Role  models.WorkspaceRole `json:"role"`
+type StoreInvitations struct {
+	Emails []string             `json:"emails" transform:"lowercase"`
+	Role   models.WorkspaceRole `json:"role"`
 }
 
-func (f *StoreInvitation) Rules() validation.Rules {
+func (f *StoreInvitations) Rules() validation.Rules {
 	return validation.For(f,
-		rule.Field(&f.Email, rule.Required, rule.Email, rule.Max(255)),
+		invitations.Addresses(&f.Emails),
 		rule.Field(&f.Role, rule.Required, rule.In(models.RoleAdmin, models.RoleMember)),
 	)
 }
@@ -55,28 +56,24 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	form, err := r.Validate[StoreInvitation]()
+	form, err := r.Validate[StoreInvitations]()
 	if err != nil {
 		return web.Fail(err)
 	}
 
+	if err := invitations.Throttle(r, len(form.Emails)); err != nil {
+		return web.Fail(err)
+	}
+
 	user := r.User[models.User]()
-	var invitation models.Invitation
+	var batch models.InvitationBatch
 
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
 
-		member, err := isMember(ctx, &workspace, form.Email)
-		if err != nil {
-			return err
-		}
-		if member {
-			return web.Errorf(http.StatusConflict, "User is already a member")
-		}
-
-		invitation, err = workspace.Invite(ctx, user, nil, form.Email, string(form.Role))
+		batch, err = workspace.InviteAll(ctx, user, nil, form.Emails, string(form.Role))
 
 		return err
 	})
@@ -84,12 +81,16 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.Created(invitation)
+	return web.JSON(batch)
 }
 
 func Resend(r *web.Request) *web.Response {
 	workspace, err := access.Workspace(r, policies.ManageWorkspace)
 	if err != nil {
+		return web.Fail(err)
+	}
+
+	if err := invitations.Throttle(r, 1); err != nil {
 		return web.Fail(err)
 	}
 
@@ -133,20 +134,6 @@ func Destroy(r *web.Request) *web.Response {
 	}
 
 	return web.NoContent()
-}
-
-func isMember(ctx context.Context, workspace *models.Workspace, email string) (bool, error) {
-	user, err := model.Query[models.User]().WhereEq("email", email).First(ctx)
-	if db.IsNotFound(err) {
-		return false, nil
-	}
-	if err != nil {
-		return false, err
-	}
-
-	role, err := workspace.RoleOf(ctx, user.ID)
-
-	return role != "", err
 }
 
 func find(ctx context.Context, workspace *models.Workspace, id string) (models.Invitation, error) {

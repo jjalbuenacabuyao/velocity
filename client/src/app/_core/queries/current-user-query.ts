@@ -11,6 +11,7 @@ export class CurrentUserQuery {
 
   readonly keys = {
     me: ['me'],
+    myFeatures: ['me', 'features'],
     myWorkspaces: ['me', 'workspaces'],
     myTeams: (workspaceId: string) => ['me', 'teams', workspaceId],
     myTeamRoles: (workspaceId: string) => ['me', 'team-roles', workspaceId],
@@ -30,6 +31,14 @@ export class CurrentUserQuery {
       queryKey: this.keys.emailChange(token),
       queryFn: () => this.currentUserRepo.getEmailChange(token),
       retry: retryExceptClientErrors,
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getMyFeatures() {
+    return queryOptions({
+      queryKey: this.keys.myFeatures,
+      queryFn: () => this.currentUserRepo.getMyFeatures(),
       staleTime: STALE_TIME,
     });
   }

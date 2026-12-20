@@ -6,13 +6,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  email,
-  form,
-  FormField,
-  FormRoot,
-  required,
-} from '@angular/forms/signals';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideUserPlus, lucideX } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -20,16 +14,18 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
-import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
+import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { injectMutation } from '@tanstack/angular-query';
 import { InvitationMutation } from '@core/mutations';
 import { InvitationRole } from '@_shared/types';
-import { apiErrorMessage } from '@_shared/utils';
-import { whitespace } from '@_shared/validators';
+import { apiErrorMessage, apiListErrors, parseEmails } from '@_shared/utils';
+import { emailList } from '@_shared/validators';
 
-const EMPTY_INVITATION = { email: '' };
+const EMPTY_INVITATION = { emails: '' };
+// The server's limit for one send.
+const MAX_EMAILS = 20;
 
 @Component({
   selector: 'vel-invite-dialog',
@@ -38,9 +34,9 @@ const EMPTY_INVITATION = { email: '' };
     HlmDialogImports,
     HlmFieldImports,
     HlmIconImports,
-    HlmInputImports,
     HlmLabelImports,
     HlmSelectImports,
+    HlmTextareaImports,
     NgIcon,
     FormField,
     FormRoot,
@@ -63,30 +59,51 @@ export class InviteDialog {
   readonly role = signal<InvitationRole>('member');
 
   readonly invitationForm = form(this.invitationModel, (schemaPath) => {
-    required(schemaPath.email, { message: 'Email is required' });
-    whitespace(schemaPath.email, { message: 'Email cannot be an empty space' });
-    email(schemaPath.email, { message: 'Please enter a valid email' });
+    emailList(schemaPath.emails, MAX_EMAILS);
   });
+
+  readonly emails = computed(() => parseEmails(this.invitationModel().emails));
 
   readonly description = computed(() =>
     this.teamId()
-      ? "Send an invitation by email. They'll join the workspace as a member too if they aren't in it yet."
-      : 'Send an invitation by email. If they have no account yet, they can create one from the link.',
+      ? "Send invitations by email. Anyone who isn't in the workspace yet joins it as a member too."
+      : 'Send invitations by email. Anyone without an account can create one from their link.',
   );
 
   readonly mutation = injectMutation(() => ({
     ...this.invitationMutation.send(this.workspaceId(), this.teamId()),
   }));
 
+  private readonly rejected = computed(() =>
+    apiListErrors(
+      this.mutation.error(),
+      'emails',
+      this.mutation.variables()?.emails ?? [],
+    ).map(({ item, reason }) => ({ email: item, reason })),
+  );
+
+  // Addresses still in the box that the server skipped or found invalid.
+  readonly refused = computed(() =>
+    [...(this.mutation.data()?.skipped ?? []), ...this.rejected()].filter(
+      ({ email }) => this.emails().includes(email),
+    ),
+  );
+
   readonly errorMessage = computed(() => {
     const error = this.mutation.error();
 
-    return error ? apiErrorMessage(error) : null;
+    return error && this.rejected().length === 0
+      ? apiErrorMessage(error)
+      : null;
   });
 
   open() {
+    // Addresses left over from a send aren't a draft worth keeping.
+    if (this.mutation.data()) {
+      this.invitationForm().reset({ ...EMPTY_INVITATION });
+    }
     // The mutation outlives the dialog portal, so clear the previous attempt's
-    // error before reopening.
+    // result before reopening.
     this.mutation.reset();
     this.role.set('member');
     this.dialog().open();
@@ -105,15 +122,27 @@ export class InviteDialog {
 
     if (this.invitationForm().invalid()) return;
 
-    const address = this.invitationModel().email.trim();
-
     this.mutation.mutate(
-      { email: address, role: this.role() },
+      { emails: this.emails(), role: this.role() },
       {
-        onSuccess: () => {
-          toast.success(`Invitation sent to ${address}`);
-          this.close();
-          this.invitationForm().reset({ ...EMPTY_INVITATION });
+        onSuccess: ({ sent, skipped }) => {
+          if (sent.length > 0) {
+            toast.success(
+              sent.length === 1
+                ? `Invitation sent to ${sent[0].email}`
+                : `${sent.length} invitations sent`,
+            );
+          }
+
+          if (skipped.length === 0) {
+            this.close();
+            this.invitationForm().reset({ ...EMPTY_INVITATION });
+            return;
+          }
+
+          this.invitationModel.set({
+            emails: skipped.map(({ email }) => email).join(', '),
+          });
         },
       },
     );

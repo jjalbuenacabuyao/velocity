@@ -43,25 +43,37 @@
       <hlm-field>
         <label
           hlmFieldLabel
-          for="invite-email"
-          >Email</label
+          for="invite-emails"
+          >Emails</label
         >
-        <input
-          hlmInput
-          id="invite-email"
-          type="email"
-          placeholder="name@example.com"
+        <textarea
+          hlmTextarea
+          id="invite-emails"
+          class="max-h-40"
+          placeholder="name@example.com, teammate@example.com"
           autocorrect="off"
           autocapitalize="none"
           spellcheck="false"
-          [formField]="invitationForm.email"
-        />
-        @if (
-          invitationForm.email().invalid() && invitationForm.email().touched()
-        ) {
-          @for (error of invitationForm.email().errors(); track error) {
-            <hlm-field-error>{{ error.message }}</hlm-field-error>
-          }
+          [formField]="invitationForm.emails"
+        ></textarea>
+        <p hlmFieldDescription>
+          Separate addresses with commas, spaces or new lines.
+        </p>
+        @let formErrors =
+          invitationForm.emails().touched()
+            ? invitationForm.emails().errors()
+            : [];
+        @if (formErrors.length > 0 || refused().length > 0) {
+          <div class="grid max-h-24 gap-1 overflow-y-auto wrap-anywhere">
+            @for (error of formErrors; track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+            @for (item of refused(); track item.email) {
+              <hlm-field-error forceShow
+                >{{ item.email }}: {{ item.reason }}</hlm-field-error
+              >
+            }
+          </div>
         }
       </hlm-field>
       <hlm-field>
@@ -112,7 +124,11 @@
         form="invite-form"
         [disabled]="invitationForm().invalid() || mutation.isPending()"
       >
-        Send invitation
+        {{
+          emails().length > 1
+            ? 'Send ' + emails().length + ' invitations'
+            : 'Send invitation'
+        }}
       </button>
     </hlm-dialog-footer>
   </hlm-dialog-content>

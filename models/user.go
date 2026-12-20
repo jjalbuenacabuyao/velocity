@@ -6,6 +6,7 @@ import (
 	"uuid"
 
 	"go.laravel.com/auth"
+	"go.laravel.com/feature"
 	"go.laravel.com/mail"
 )
 
@@ -42,6 +43,10 @@ func (u User) AuthRememberToken() string {
 
 func (u User) MailAddress() mail.Address {
 	return mail.Address{Name: u.FirstName + " " + u.LastName, Email: u.Email}
+}
+
+func (u *User) FeatureScope() string {
+	return feature.KeyOf("User", u.ID)
 }
 
 func (u *User) ThumbnailFile() string {

@@ -136,10 +136,14 @@ Abandoned uploads are cleared out once a day by the scheduler, so have cron run
 
 ## Invitations
 
-An admin invites someone to the workspace from its Members page. An admin or a
-team's lead invites someone to a team from the team's Members page, and a
-newcomer who is invited to a team joins the workspace as a member too. The
+An admin invites people to the workspace from its Members page. An admin or a
+team's lead invites people to a team from the team's Members page, and a
+newcomer who is invited to a team joins the workspace as a member too. Each
 invitee gets an email with a link that works for that address, once, for 7 days.
+
+Several addresses can be invited at once with one role, separated by commas,
+spaces or new lines. Those who are already in are skipped and named, and the
+rest are still sent. One person can send 20 invitation emails a minute.
 
 - Someone with no account follows the link, signs up with the address fixed, and
   is in.
@@ -158,6 +162,36 @@ The email is queued when the invitation is saved, and a worker sends it,
 retrying if the provider fails. If the provider refuses the address for good,
 the invitation stays listed as pending and `queue:failed` shows the failed send,
 so cancel it or send it again.
+
+## Assistant
+
+The sparkle button in the header opens a chat about the workspace, answered by
+Gemini. It can only read, and only what the signed-in user may see, and it is
+instructed to refuse anything that isn't about the workspace. Issue keys in
+its replies link to the issue. To set it
+up, make a key in [Google AI Studio](https://aistudio.google.com/apikey), put
+it in `.env` and restart the server:
+
+```bash
+GEMINI_API_KEY=your-key
+GEMINI_MODEL=gemini-3.5-flash-lite
+```
+
+It's behind a [feature flag](features/features.go) and off for everyone until
+you turn it on, one person at a time, by the email they sign in with:
+
+```bash
+laravel migrate
+laravel assistant:enable someone@example.com
+laravel assistant:disable someone@example.com
+```
+
+Someone who has the app open sees the button after reloading.
+
+Questions, and the issues, comments, projects and teams looked up to answer
+them, are sent to Google. On the free tier Google may use them to improve its
+products. Each person may ask 10 questions a minute. Conversations aren't
+saved.
 
 ## Changing your email
 

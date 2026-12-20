@@ -211,7 +211,7 @@ export async function addMember(
 ): Promise<Account> {
   const account = newAccount('Grace', 'Hopper');
   await call(owner, 'POST', `/api/workspaces/${workspace.id}/invitations`, {
-    email: account.email,
+    emails: [account.email],
     role: 'member',
   });
   const link = await mailLink(account.email, 'invitations');

@@ -5,7 +5,8 @@ import {
   AcceptedInvitation,
   Invitation,
   InvitationPreview,
-  SendInvitationRequest,
+  SendInvitationsRequest,
+  SentInvitations,
 } from '@_shared/types';
 
 @Service()
@@ -36,10 +37,10 @@ export class InvitationRepo {
   send(
     workspaceId: string,
     teamId: string | undefined,
-    req: SendInvitationRequest,
+    req: SendInvitationsRequest,
   ) {
     return lastValueFrom(
-      this.http.post<Invitation>(this.url(workspaceId, teamId), req),
+      this.http.post<SentInvitations>(this.url(workspaceId, teamId), req),
     );
   }
 

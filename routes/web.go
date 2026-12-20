@@ -1,13 +1,18 @@
 package routes
 
 import (
+	"net/http"
+
 	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/middleware"
 	"go.laravel.com/routing"
+	"go.laravel.com/web"
 
+	"app/features"
 	"app/handlers/activities"
 	"app/handlers/attachments"
+	"app/handlers/chat"
 	"app/handlers/comments"
 	"app/handlers/currentuser"
 	"app/handlers/dependencies"
@@ -16,6 +21,7 @@ import (
 	"app/handlers/issuelists"
 	"app/handlers/issues"
 	"app/handlers/members"
+	"app/handlers/myfeatures"
 	"app/handlers/myteamroles"
 	"app/handlers/myteams"
 	"app/handlers/myviews"
@@ -48,8 +54,12 @@ import (
 	"app/handlers/workspaces"
 )
 
-// sendInvitations keeps one person from using the app to mail a lot of strangers.
-var sendInvitations = middleware.ThrottlePerMinute(20).WithBucket("invitations")
+// chatLimit keeps one person from using up the model's allowance.
+var chatLimit = middleware.ThrottlePerMinute(10).WithBucket("chat")
+
+var assistant = middleware.RequireFeature(features.Assistant).Otherwise(func(*web.Request) *web.Response {
+	return web.Abortf(http.StatusForbidden, "The assistant isn't turned on for your account.")
+})
 
 // openInvitation limits how fast anyone can try tokens.
 var openInvitation = middleware.ThrottlePerMinute(30).WithBucket("invitation")
@@ -86,6 +96,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Get("/me/workspaces", myworkspaces.Index)
 		route.Get("/me/teams", myteams.Index)
 		route.Get("/me/team-roles", myteamroles.Index)
+		route.Get("/me/features", myfeatures.Index)
 		route.Get("/me/issues/list", issuelists.Mine)
 		route.Get("/me/issues/summary", issuelists.MineSummary)
 		route.Prefix("/me").Name("me.").Resource("views", routing.Resource{
@@ -112,6 +123,7 @@ func Web(route *routing.Router, cfg *config.Config) {
 }
 
 func workspaceRoutes(route *routing.Router) {
+	route.Post("/chat", chat.Store).Middleware(assistant, chatLimit)
 	route.Resource("members", routing.Resource{
 		Index:     members.Index,
 		Update:    members.Update,
@@ -126,8 +138,8 @@ func workspaceRoutes(route *routing.Router) {
 		Parameter: "status",
 	})
 	route.Get("/invitations", workspaceinvitations.Index)
-	route.Post("/invitations", workspaceinvitations.Store).Middleware(sendInvitations)
-	route.Post("/invitations/{invitation}/resend", workspaceinvitations.Resend).Middleware(sendInvitations)
+	route.Post("/invitations", workspaceinvitations.Store)
+	route.Post("/invitations/{invitation}/resend", workspaceinvitations.Resend)
 	route.Delete("/invitations/{invitation}", workspaceinvitations.Destroy)
 	route.Resource("sprint-statuses", routing.Resource{
 		Index:     sprintstatuses.Index,
@@ -240,8 +252,8 @@ func teamRoutes(route *routing.Router) {
 		Parameter: "page",
 	})
 	route.Get("/invitations", teaminvitations.Index)
-	route.Post("/invitations", teaminvitations.Store).Middleware(sendInvitations)
-	route.Post("/invitations/{invitation}/resend", teaminvitations.Resend).Middleware(sendInvitations)
+	route.Post("/invitations", teaminvitations.Store)
+	route.Post("/invitations/{invitation}/resend", teaminvitations.Resend)
 	route.Delete("/invitations/{invitation}", teaminvitations.Destroy)
 	route.Get("/issues", teamissues.Index)
 	route.Get("/issues/list", issuelists.Team)

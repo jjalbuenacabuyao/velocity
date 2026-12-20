@@ -13,9 +13,14 @@ export type Invitation = Pick<Base, 'id' | 'createdAt' | 'updatedAt'> & {
   expiresAt: string;
 };
 
-export type SendInvitationRequest = {
-  email: string;
+export type SendInvitationsRequest = {
+  emails: string[];
   role: InvitationRole;
+};
+
+export type SentInvitations = {
+  sent: Invitation[];
+  skipped: { email: string; reason: string }[];
 };
 
 export type InvitationStatus = 'pending' | 'expired' | 'void';

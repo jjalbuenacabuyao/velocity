@@ -16,3 +16,4 @@ export * from './format-bytes';
 export * from './platform';
 export * from './invitation-destination';
 export * from './calendar-dates';
+export * from './parse-emails';

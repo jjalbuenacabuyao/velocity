@@ -23,3 +23,5 @@ export * from './sprint';
 export * from './sprint-status';
 export * from './sprint-status-type';
 export * from './view';
+export * from './chat-message';
+export * from './features';

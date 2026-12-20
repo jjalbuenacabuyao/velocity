@@ -8,9 +8,11 @@ import (
 
 	"go.laravel.com/auth"
 	"go.laravel.com/db"
+	"go.laravel.com/feature"
 	"go.laravel.com/storage"
 	"go.laravel.com/web"
 
+	"app/features"
 	"app/models"
 )
 
@@ -26,8 +28,11 @@ func Destroy(r *web.Request) *web.Response {
 	err := db.Transaction(r, func(ctx context.Context) error {
 		var err error
 		files, err = models.DeleteAccount(ctx, user)
+		if err != nil {
+			return err
+		}
 
-		return err
+		return feature.For(user).Forget(ctx, features.Assistant)
 	})
 	if sole, ok := errors.AsType[*models.SoleAdminError](err); ok {
 		return web.Abortf(http.StatusBadRequest, "%s", sole.Error())

@@ -4,6 +4,7 @@ import { lastValueFrom } from 'rxjs';
 import {
   ChangeEmailRequest,
   EmailChange,
+  Features,
   MyTeamRole,
   Team,
   User,
@@ -52,6 +53,10 @@ export class CurrentUserRepo {
 
   deleteMe() {
     return lastValueFrom(this.http.delete<void>('/api/me'));
+  }
+
+  getMyFeatures() {
+    return lastValueFrom(this.http.get<Features>('/api/me/features'));
   }
 
   getMyWorkspaces() {

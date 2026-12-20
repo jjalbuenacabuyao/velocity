@@ -1,7 +1,15 @@
-import { Component, DestroyRef, computed, effect, inject } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
+import { ChatDrawer } from './chat-drawer/chat-drawer';
 import { NotFound } from '../../not-found/not-found';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -24,6 +32,7 @@ import { filter, map, startWith } from 'rxjs';
   imports: [
     Sidebar,
     Header,
+    ChatDrawer,
     HlmSidebarImports,
     HlmSkeletonImports,
     RouterOutlet,
@@ -42,6 +51,7 @@ export class Shell {
   private readonly notificationRealtime = inject(NotificationRealtime);
   private readonly destroyRef = inject(DestroyRef);
 
+  protected readonly chatOpen = signal(false);
   protected readonly skeletonNavRows = [0, 1, 2];
   protected readonly skeletonTeamRows = [0, 1, 2];
 
@@ -77,6 +87,14 @@ export class Shell {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly workspace = this.workspaceQuery.data;
+
+  private readonly featuresQuery = injectQuery(() => ({
+    ...this.currentUserQuery.getMyFeatures(),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  protected readonly hasAssistant = computed(
+    () => this.featuresQuery.data()?.assistant === true,
+  );
 
   readonly teamsQuery = injectQuery(() => ({
     ...this.currentUserQuery.getMyTeams(this.workspaceId() ?? ''),

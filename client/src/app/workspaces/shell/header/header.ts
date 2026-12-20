@@ -1,9 +1,9 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMoon, lucideSun } from '@ng-icons/lucide';
+import { lucideMoon, lucideSparkles, lucideSun } from '@ng-icons/lucide';
 import { HlmBreadcrumbImports } from '@spartan-ng/helm/breadcrumb';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
@@ -33,7 +33,7 @@ type Breadcrumb = {
   ],
   templateUrl: './header.html',
   styleUrl: './header.css',
-  providers: [provideIcons({ lucideMoon, lucideSun })],
+  providers: [provideIcons({ lucideMoon, lucideSparkles, lucideSun })],
 })
 export class Header {
   private router = inject(Router);
@@ -52,6 +52,8 @@ export class Header {
   readonly issue = input<Issue | undefined>();
   readonly project = input<Project | undefined>();
   readonly page = input<Page | undefined>();
+  readonly hasAssistant = input(false);
+  readonly chatOpen = model(false);
 
   private readonly navigationEnd = toSignal(
     this.router.events.pipe(

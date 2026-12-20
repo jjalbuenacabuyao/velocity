@@ -1,0 +1,116 @@
+<!-- A panel rather than a sheet: a dialog would hide the page behind it.
+     Where there's room it sits beside the page, and otherwise over it. -->
+@if (open()) {
+  <aside
+    id="assistant"
+    tabindex="-1"
+    aria-labelledby="assistant-title"
+    class="bg-background fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l shadow-lg sm:max-w-md xl:static xl:z-auto xl:my-2 xl:mr-2 xl:w-80 xl:shrink-0 xl:rounded-xl xl:border-l-0 xl:shadow-sm 2xl:w-96"
+    animate.enter="animate-in slide-in-from-right duration-300"
+    animate.leave="animate-out slide-out-to-right duration-200"
+    (keydown.escape)="close()"
+  >
+    <div class="flex items-start gap-2 border-b p-4">
+      <div class="min-w-0 flex-1">
+        <h2
+          id="assistant-title"
+          class="font-medium"
+        >
+          Assistant
+        </h2>
+        <p class="text-muted-foreground text-sm">
+          Answers questions about this workspace. It can't change anything.
+        </p>
+      </div>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon-sm"
+        (click)="close()"
+      >
+        <ng-icon name="lucideX" />
+        <span class="sr-only">Close</span>
+      </button>
+    </div>
+
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -- the links inside take focus, and Enter clicks them -->
+    <div
+      #log
+      role="log"
+      aria-label="Conversation"
+      class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 text-sm"
+      (click)="openLink($event)"
+    >
+      @for (message of messages(); track $index) {
+        <div
+          class="max-w-[85%] shrink-0 rounded-lg px-3 py-2"
+          [class]="
+            message.role === 'user'
+              ? 'bg-primary text-primary-foreground self-end'
+              : 'bg-muted self-start'
+          "
+        >
+          <span class="sr-only">{{
+            message.role === 'user' ? 'You:' : 'Assistant:'
+          }}</span>
+          @if (message.role === 'user') {
+            <p
+              class="break-words whitespace-pre-wrap"
+              [textContent]="message.text"
+            ></p>
+          } @else {
+            <div
+              class="[&_a]:text-primary space-y-2 break-words [&_a]:font-medium [&_a]:underline [&_a]:underline-offset-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ul]:list-disc [&_ul]:pl-5"
+              [innerHTML]="message.text"
+            ></div>
+          }
+        </div>
+      } @empty {
+        <p class="text-muted-foreground">
+          Try "What is assigned to me?" or "Which issues are overdue?"
+        </p>
+      }
+      @if (pending()) {
+        <p class="text-muted-foreground animate-pulse">Thinking…</p>
+      }
+    </div>
+
+    <form
+      class="flex flex-col gap-2 border-t p-4"
+      (submit)="submit($event)"
+    >
+      @if (error(); as message) {
+        <p
+          role="alert"
+          class="text-destructive text-sm"
+        >
+          {{ message }}
+        </p>
+      }
+      <div class="flex items-end gap-2">
+        <textarea
+          #question
+          hlmTextarea
+          aria-label="Your question"
+          placeholder="Ask about this workspace"
+          rows="1"
+          maxlength="4000"
+          class="max-h-40 min-h-10"
+          [value]="draft()"
+          (input)="draft.set($any($event.target).value)"
+          (keydown.enter)="onEnter($event)"
+        ></textarea>
+        <button
+          hlmBtn
+          type="submit"
+          size="icon"
+          [disabled]="pending() || !draft().trim()"
+        >
+          <ng-icon name="lucideSend" />
+          <span class="sr-only">Send</span>
+        </button>
+      </div>
+    </form>
+  </aside>
+}

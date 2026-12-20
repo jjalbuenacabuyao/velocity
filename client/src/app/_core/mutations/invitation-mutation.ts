@@ -5,7 +5,7 @@ import {
 } from '@tanstack/angular-query';
 import { InvitationRepo } from '@core/api/invitation-repo';
 import { CurrentUserQuery, InvitationQuery } from '@core/queries';
-import { Invitation, SendInvitationRequest } from '@_shared/types';
+import { Invitation, SendInvitationsRequest } from '@_shared/types';
 
 @Service()
 export class InvitationMutation {
@@ -38,7 +38,7 @@ export class InvitationMutation {
   send(workspaceId: string, teamId?: string) {
     return mutationOptions({
       mutationKey: this.keys.send(workspaceId, teamId),
-      mutationFn: (req: SendInvitationRequest) =>
+      mutationFn: (req: SendInvitationsRequest) =>
         this.invitationRepo.send(workspaceId, teamId, req),
       onSettled: (data, error, vars, onMutateResult, context) => {
         this.invalidate(workspaceId, teamId, context);

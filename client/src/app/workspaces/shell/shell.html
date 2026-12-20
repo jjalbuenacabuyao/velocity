@@ -47,6 +47,8 @@
         [issue]="issue()"
         [project]="project()"
         [page]="page()"
+        [hasAssistant]="hasAssistant()"
+        [(chatOpen)]="chatOpen"
       />
       <div
         #content
@@ -57,5 +59,10 @@
         <router-outlet />
       </div>
     </main>
+    @if (hasAssistant()) {
+      @defer (when chatOpen(); prefetch on idle) {
+        <vel-chat-drawer [(open)]="chatOpen" />
+      }
+    }
   </vel-sidebar>
 }

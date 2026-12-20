@@ -1,5 +1,6 @@
 import {
   Component,
+  computed,
   ElementRef,
   effect,
   input,
@@ -8,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { form, FormField, required } from '@angular/forms/signals';
+import { elementSize } from '@signality/core/elements';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { whitespace } from '@_shared/validators';
@@ -23,7 +25,7 @@ export class IssueTitleInput {
   readonly titleChanged = output<string>();
 
   private readonly textarea =
-    viewChild.required<ElementRef<HTMLTextAreaElement>>('titleInput');
+    viewChild<ElementRef<HTMLTextAreaElement>>('titleInput');
 
   readonly model = linkedSignal(() => ({
     title: this.title(),
@@ -34,10 +36,15 @@ export class IssueTitleInput {
     whitespace(schemaPath.title);
   });
 
+  private readonly size = elementSize(this.textarea);
+  // Width alone: growing changes the height, which mustn't run this again.
+  private readonly width = computed(() => this.size().width);
+
   private readonly autoResize = effect(() => {
     this.form.title().value();
-    const el = this.textarea().nativeElement;
-    queueMicrotask(() => this.grow(el));
+    this.width();
+    const el = this.textarea()?.nativeElement;
+    if (el) queueMicrotask(() => this.grow(el));
   });
 
   private grow(el: HTMLTextAreaElement) {

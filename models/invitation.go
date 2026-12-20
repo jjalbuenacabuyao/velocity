@@ -41,10 +41,75 @@ func FindInvitation(ctx context.Context, token string) (Invitation, error) {
 	return model.Query[Invitation]().WhereEq("token_hash", HashToken(token)).First(ctx)
 }
 
-// Invite sends an invitation to the workspace, or to the team when there is
-// one. An address that is already invited there gets a new link instead of a
-// second invitation. Call it with the workspace locked.
-func (w *Workspace) Invite(ctx context.Context, inviter *User, team *Team, email, role string) (Invitation, error) {
+type InvitationBatch struct {
+	Sent    []Invitation        `json:"sent"`
+	Skipped []SkippedInvitation `json:"skipped"`
+}
+
+type SkippedInvitation struct {
+	Email  string `json:"email"`
+	Reason string `json:"reason"`
+}
+
+// InviteAll invites each address to the workspace, or to the team when there is
+// one, and skips those that can't be invited there. Call it with the workspace
+// locked.
+func (w *Workspace) InviteAll(ctx context.Context, inviter *User, team *Team, emails []string, role string) (InvitationBatch, error) {
+	batch := InvitationBatch{Sent: []Invitation{}, Skipped: []SkippedInvitation{}}
+
+	for _, email := range emails {
+		reason, err := w.refusalToInvite(ctx, team, email)
+		if err != nil {
+			return InvitationBatch{}, err
+		}
+		if reason != "" {
+			batch.Skipped = append(batch.Skipped, SkippedInvitation{Email: email, Reason: reason})
+			continue
+		}
+
+		invitation, err := w.invite(ctx, inviter, team, email, role)
+		if err != nil {
+			return InvitationBatch{}, err
+		}
+		batch.Sent = append(batch.Sent, invitation)
+	}
+
+	return batch, nil
+}
+
+func (w *Workspace) refusalToInvite(ctx context.Context, team *Team, email string) (string, error) {
+	user, err := model.Query[User]().WhereEq("email", email).First(ctx)
+	if db.IsNotFound(err) {
+		return "", nil
+	}
+	if err != nil {
+		return "", err
+	}
+
+	if team != nil {
+		teamRole, err := team.RoleOf(ctx, user.ID)
+		if err != nil {
+			return "", err
+		}
+		if teamRole != "" {
+			return "Already a team member", nil
+		}
+	}
+
+	role, err := w.RoleOf(ctx, user.ID)
+	switch {
+	case err != nil || role == "":
+		return "", err
+	case team != nil:
+		return "Already in the workspace, so add them from the list", nil
+	}
+
+	return "Already a member", nil
+}
+
+// invite sends one invitation. An address that is already invited there gets a
+// new link instead of a second invitation.
+func (w *Workspace) invite(ctx context.Context, inviter *User, team *Team, email, role string) (Invitation, error) {
 	email = strings.ToLower(strings.TrimSpace(email))
 
 	query := model.Query[Invitation]().WhereEq("workspace_id", w.ID).WhereEq("email", email)
