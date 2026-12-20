@@ -1,0 +1,34 @@
+/* The timeline: a line across each gap, from one entry to the next. */
+.entry {
+  position: relative;
+  padding-block: 0.5rem;
+}
+
+.entry::before,
+.entry::after {
+  content: '';
+  position: absolute;
+  left: 0.625rem;
+  width: 1px;
+  height: 0.5rem;
+  background: color-mix(in oklab, var(--muted-foreground) 35%, transparent);
+}
+
+.entry::before {
+  top: 0;
+}
+
+.entry::after {
+  bottom: 0;
+}
+
+/* An update's line starts right under its icon, however far its text wraps. */
+.update::after {
+  top: 1.75rem;
+  height: auto;
+}
+
+.entry:first-child::before,
+.entry:last-child::after {
+  display: none;
+}

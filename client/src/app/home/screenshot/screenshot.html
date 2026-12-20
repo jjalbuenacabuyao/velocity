@@ -1,0 +1,18 @@
+<picture>
+  @if (narrow(); as phone) {
+    <source
+      media="(max-width: 639px)"
+      [attr.srcset]="phone.src"
+      [attr.width]="phone.width"
+      [attr.height]="phone.height"
+    />
+  }
+  <img
+    loading="lazy"
+    decoding="async"
+    [src]="image().src"
+    [alt]="alt()"
+    [width]="image().width"
+    [height]="image().height"
+  />
+</picture>

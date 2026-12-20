@@ -64,11 +64,14 @@
       <p class="text-muted-foreground">No activity yet</p>
     } @else {
       <ul>
-        @for (entry of mergedEntries(); track entry.kind + '-' + entry.item.id) {
+        @for (
+          entry of mergedEntries();
+          track entry.kind + '-' + entry.item.id
+        ) {
           @switch (entry.kind) {
             @case ('activity') {
               <li
-                class="flex gap-2 py-1 text-xs text-muted-foreground items-start"
+                class="entry update flex gap-2 text-xs text-muted-foreground items-start"
               >
                 <span class="flex size-5 shrink-0 items-center justify-center">
                   <ng-icon [svg]="getIcon(entry.item)" />
@@ -83,50 +86,54 @@
               </li>
             }
             @case ('comment') {
-              <li class="grid gap-2 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 px-2.5 -ml-2.5 my-2">
-                <vel-comment-item
-                  [comment]="entry.item"
-                  [isReply]="false"
-                  [currentUserId]="currentUserId()"
-                  [workspaceId]="workspaceId()!"
-                  [issueId]="issueId()!"
-                  [editing]="isEditing(entry.item.id)"
-                  [actionsDisabled]="actionsLocked()"
-                  (replyToggled)="toggleReply(entry.item.id)"
-                  (editRequested)="requestEdit(entry.item.id)"
-                  (editCancelled)="clearActiveAction()"
-                  (editSaved)="clearActiveAction()"
-                />
-                @if (isReplyOpen(entry.item.id)) {
-                  <vel-comment-composer
-                    class="pl-7"
+              <li class="entry">
+                <div
+                  class="grid gap-2 py-2.5 rounded-md border border-neutral-200 dark:border-neutral-800 px-2.5 -ml-2.5"
+                >
+                  <vel-comment-item
+                    [comment]="entry.item"
+                    [isReply]="false"
+                    [currentUserId]="currentUserId()"
                     [workspaceId]="workspaceId()!"
                     [issueId]="issueId()!"
-                    [parentCommentId]="entry.item.id"
-                    (posted)="clearActiveAction()"
-                    (cancelled)="clearActiveAction()"
+                    [editing]="isEditing(entry.item.id)"
+                    [actionsDisabled]="actionsLocked()"
+                    (replyToggled)="toggleReply(entry.item.id)"
+                    (editRequested)="requestEdit(entry.item.id)"
+                    (editCancelled)="clearActiveAction()"
+                    (editSaved)="clearActiveAction()"
                   />
-                }
-                @if (entry.item.replies.length > 0) {
-                  <ul class="grid gap-3 pl-7 border-t pt-2">
-                    @for (reply of entry.item.replies; track reply.id) {
-                      <li>
-                        <vel-comment-item
-                          [comment]="reply"
-                          [isReply]="true"
-                          [currentUserId]="currentUserId()"
-                          [workspaceId]="workspaceId()!"
-                          [issueId]="issueId()!"
-                          [editing]="isEditing(reply.id)"
-                          [actionsDisabled]="actionsLocked()"
-                          (editRequested)="requestEdit(reply.id)"
-                          (editCancelled)="clearActiveAction()"
-                          (editSaved)="clearActiveAction()"
-                        />
-                      </li>
-                    }
-                  </ul>
-                }
+                  @if (isReplyOpen(entry.item.id)) {
+                    <vel-comment-composer
+                      class="pl-7"
+                      [workspaceId]="workspaceId()!"
+                      [issueId]="issueId()!"
+                      [parentCommentId]="entry.item.id"
+                      (posted)="clearActiveAction()"
+                      (cancelled)="clearActiveAction()"
+                    />
+                  }
+                  @if (entry.item.replies.length > 0) {
+                    <ul class="grid gap-3 pl-7 border-t pt-2">
+                      @for (reply of entry.item.replies; track reply.id) {
+                        <li>
+                          <vel-comment-item
+                            [comment]="reply"
+                            [isReply]="true"
+                            [currentUserId]="currentUserId()"
+                            [workspaceId]="workspaceId()!"
+                            [issueId]="issueId()!"
+                            [editing]="isEditing(reply.id)"
+                            [actionsDisabled]="actionsLocked()"
+                            (editRequested)="requestEdit(reply.id)"
+                            (editCancelled)="clearActiveAction()"
+                            (editSaved)="clearActiveAction()"
+                          />
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
               </li>
             }
             @default never(entry);

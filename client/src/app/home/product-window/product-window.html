@@ -1,0 +1,97 @@
+<div class="mb-4 flex flex-wrap items-center gap-3">
+  <hlm-toggle-group
+    type="single"
+    size="sm"
+    aria-label="View"
+    class="max-sm:hidden"
+    [value]="view()"
+    [nullable]="false"
+    (valueChange)="selectView($event)"
+  >
+    @for (option of views; track option.id) {
+      <button
+        hlmToggleGroupItem
+        type="button"
+        [value]="option.id"
+      >
+        {{ option.name }}
+      </button>
+    }
+  </hlm-toggle-group>
+  <p class="mr-auto text-sm opacity-80 sm:ml-2">{{ caption() }}</p>
+  @if (view() === 'board') {
+    <button
+      hlmBtn
+      variant="ghost"
+      size="sm"
+      type="button"
+      (click)="paused.set(!paused())"
+    >
+      <ng-icon [svg]="paused() ? icons.play : icons.pause" />
+      <span class="max-sm:sr-only">{{ paused() ? 'Play' : 'Pause' }}</span>
+      <span class="sr-only">live demo</span>
+    </button>
+  }
+</div>
+
+<!-- Screenshots of the app; see e2e/home-screens.mjs. -->
+<div
+  role="img"
+  class="window max-sm:hidden"
+  [attr.aria-label]="
+    'The Web team’s issues in Velocity, in the ' + view() + ' view'
+  "
+>
+  @if (view() === 'board') {
+    <!-- Each later frame fades in over the one before, so nothing dips. -->
+    @for (frame of frames; track $index) {
+      <img
+        alt=""
+        loading="lazy"
+        class="layer"
+        [class.opacity-0]="$index > step()"
+        [src]="image('board-' + $index)"
+      />
+    }
+    @for (card of cards(); track card.key) {
+      <div
+        class="card"
+        [class.moved]="card.moved"
+        [style.--x]="card.x"
+        [style.--y]="card.y"
+        [style.width.%]="card.width"
+      >
+        @for (look of card.looks; track look) {
+          <img
+            alt=""
+            loading="lazy"
+            [class.opacity-0]="$index > card.look"
+            [src]="image(look)"
+          />
+        }
+      </div>
+    }
+  } @else {
+    <img
+      alt=""
+      class="layer"
+      [src]="image(view())"
+    />
+  }
+</div>
+
+<div
+  role="img"
+  aria-label="The Web team’s issues in Velocity on a phone"
+  class="phone sm:hidden"
+>
+  @for (frame of frames; track $index) {
+    <img
+      alt=""
+      loading="lazy"
+      class="layer"
+      [class.opacity-0]="$index > step()"
+      [src]="image('phone-' + $index)"
+    />
+  }
+</div>

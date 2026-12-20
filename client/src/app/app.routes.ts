@@ -11,7 +11,9 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    redirectTo: 'login',
+    title: 'Velocity',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./home/home').then((m) => m.Home),
   },
   {
     path: 'signup',

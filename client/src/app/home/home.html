@@ -1,0 +1,169 @@
+<header class="field">
+  <div
+    class="on-field mx-auto flex w-full max-w-6xl items-center gap-2 px-6 py-4"
+  >
+    <div class="mr-auto flex items-center gap-2 text-base font-semibold">
+      <vel-logo />
+      Velocity
+    </div>
+    <a
+      hlmBtn
+      variant="ghost"
+      routerLink="/login"
+      >Sign in</a
+    >
+    <a
+      hlmBtn
+      routerLink="/signup"
+      >Sign up</a
+    >
+  </div>
+</header>
+
+<main>
+  <div class="hero pt-10 md:pt-14">
+    <div class="mx-auto w-full max-w-6xl px-6">
+      <div
+        class="on-field grid gap-6 lg:grid-cols-[1.7fr_1fr] lg:items-end lg:gap-12"
+      >
+        <h1
+          class="display enter text-[clamp(2.5rem,4.5vw,3.25rem)] leading-[1.08]"
+        >
+          Know what your team is working on.
+        </h1>
+        <div
+          class="enter"
+          style="--order: 1"
+        >
+          <p class="max-w-md text-base leading-relaxed text-pretty opacity-80">
+            Velocity keeps issues, sprints and projects in one place. When a
+            teammate moves an issue, it moves on your screen too, without a
+            reload.
+          </p>
+          <a
+            hlmBtn
+            size="lg"
+            class="mt-6 px-6"
+            routerLink="/signup"
+            >Sign up</a
+          >
+        </div>
+      </div>
+      <vel-product-window
+        class="on-field enter mt-10"
+        style="--order: 2"
+      />
+    </div>
+  </div>
+
+  <div class="mx-auto w-full max-w-6xl space-y-24 px-6 py-24">
+    <section
+      class="grid items-center gap-10 max-lg:mx-auto max-lg:max-w-2xl lg:grid-cols-2 lg:gap-16"
+    >
+      <div>
+        <h2 class="display text-3xl leading-tight">
+          Follow the sprint as it happens.
+        </h2>
+        <p
+          class="text-muted-foreground mt-4 max-w-md text-base leading-relaxed text-pretty"
+        >
+          Each team’s home page shows the active sprint, how many days are left
+          and how far every project has got.
+        </p>
+      </div>
+      <div class="shot reveal">
+        <vel-screenshot
+          name="sprint"
+          alt="A team’s active sprint with its progress, above a project that is a third done"
+        />
+      </div>
+    </section>
+
+    <section
+      class="grid items-center gap-10 max-lg:mx-auto max-lg:max-w-2xl lg:grid-cols-2 lg:gap-16"
+    >
+      <div class="lg:order-last">
+        <h2 class="display text-3xl leading-tight">
+          Every change is on the record.
+        </h2>
+        <p
+          class="text-muted-foreground mt-4 max-w-md text-base leading-relaxed text-pretty"
+        >
+          Comments and history sit under each issue: who changed what, and when.
+        </p>
+      </div>
+      <div class="shot reveal">
+        <vel-screenshot
+          name="activity"
+          alt="An issue’s activity, with two comments and its changes of status and priority"
+        />
+      </div>
+    </section>
+
+    <section
+      class="grid items-center gap-10 max-lg:mx-auto max-lg:max-w-2xl lg:grid-cols-2 lg:gap-16"
+    >
+      <div>
+        <h2 class="display text-3xl leading-tight">
+          Show each person the right issues.
+        </h2>
+        <p
+          class="text-muted-foreground mt-4 max-w-md text-base leading-relaxed text-pretty"
+        >
+          Admins see everything. Members see their teams’ issues. Reporters see
+          only the ones they filed. Compare the same list.
+        </p>
+      </div>
+      <vel-access-preview class="reveal block" />
+    </section>
+
+    <section
+      class="grid gap-16 max-lg:mx-auto max-lg:max-w-2xl lg:grid-cols-2 lg:gap-10"
+    >
+      <div>
+        <h2 class="display text-2xl leading-tight">
+          Write it down next to the work.
+        </h2>
+        <p class="text-muted-foreground mt-3 text-base leading-relaxed">
+          Pages for the whole workspace or for one team.
+        </p>
+        <div class="shot reveal mt-6 sm:aspect-[608/400]">
+          <vel-screenshot
+            name="page"
+            alt="A page titled Release checklist with headings and a list"
+          />
+        </div>
+      </div>
+      <div>
+        <h2 class="display text-2xl leading-tight">Hear what you follow.</h2>
+        <p class="text-muted-foreground mt-3 text-base leading-relaxed">
+          Comments and changes on your issues arrive as they happen.
+        </p>
+        <div
+          class="bg-muted reveal mt-6 flex aspect-[608/400] items-center justify-center rounded-xl p-4"
+        >
+          <vel-screenshot
+            name="notifications"
+            class="w-full max-w-[19rem] overflow-hidden rounded-lg border shadow-lg"
+            alt="The notifications panel, listing a status change and comments"
+          />
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="field">
+  <div class="on-field mx-auto w-full max-w-6xl px-6 py-20">
+    <p class="display max-w-xl text-3xl leading-tight md:text-4xl">
+      Set up a workspace and invite your team.
+    </p>
+    <a
+      hlmBtn
+      size="lg"
+      class="mt-8 px-6"
+      routerLink="/signup"
+      >Sign up</a
+    >
+  </div>
+</footer>

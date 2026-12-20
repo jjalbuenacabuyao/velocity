@@ -32,8 +32,10 @@
           <span> Edited by {{ editor.firstName }} {{ editor.lastName }} </span>
           <span>·</span>
           <span>{{ formatUpdatedAt(page.updatedAt) }}</span>
-          <span>·</span>
           @let saving = saveStatus();
+          @if (saving) {
+            <span>·</span>
+          }
           @switch (saving) {
             @case ('saving') {
               <span>Saving…</span>

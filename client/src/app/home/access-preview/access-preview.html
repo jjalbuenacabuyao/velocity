@@ -1,0 +1,43 @@
+<div class="bg-background overflow-hidden rounded-xl border">
+  <div class="flex flex-wrap items-center gap-3 border-b p-3">
+    <hlm-toggle-group
+      type="single"
+      variant="outline"
+      size="sm"
+      aria-label="Role"
+      [value]="role().id"
+      [nullable]="false"
+      (valueChange)="selectRole($event)"
+    >
+      @for (option of roles; track option.id) {
+        <button
+          hlmToggleGroupItem
+          type="button"
+          [value]="option.id"
+        >
+          {{ option.name }}
+        </button>
+      }
+    </hlm-toggle-group>
+    <p
+      class="text-muted-foreground"
+      aria-live="polite"
+    >
+      {{ role().note }}
+    </p>
+  </div>
+  <div class="relative">
+    <vel-screenshot
+      name="member"
+      alt="The Web team’s issue list as a member sees it, with seven issues"
+      [attr.aria-hidden]="role().id !== 'member'"
+    />
+    <vel-screenshot
+      name="reporter"
+      alt="The same list as a reporter sees it, with the one issue they filed"
+      class="bg-background absolute inset-0 transition-opacity duration-300"
+      [class.opacity-0]="role().id !== 'reporter'"
+      [attr.aria-hidden]="role().id !== 'reporter'"
+    />
+  </div>
+</div>
