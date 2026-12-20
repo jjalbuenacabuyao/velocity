@@ -79,7 +79,10 @@
           hlmBtn
           type="submit"
           [disabled]="
-            tagMutation.isPending() || form().invalid() || !form().dirty()
+            tagMutation.isPending() ||
+            form().submitting() ||
+            form().invalid() ||
+            !form().dirty()
           "
         >
           Create
@@ -88,3 +91,9 @@
     </form>
   </hlm-popover-content>
 </hlm-popover>
+
+<vel-duplicate-name-alert-dialog
+  kind="tag"
+  [name]="pendingRequest()?.name ?? ''"
+  (confirmed)="createPending()"
+/>

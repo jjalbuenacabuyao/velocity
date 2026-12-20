@@ -8,8 +8,6 @@ import {
   IssueSortField,
 } from '../../../teams/team-issues/team-issues-view-settings/issue-view-settings';
 
-let nextFeedSession = 0;
-
 export type IssueListScope =
   | { kind: 'team'; teamId: string }
   | { kind: 'project'; projectId: string }
@@ -35,7 +33,6 @@ export class IssueGroupFeed {
   readonly subGrouping = input<string>('none');
 
   private readonly issueQueryService = inject(IssueQuery);
-  private readonly cacheSession = `issue-feed-${nextFeedSession++}`;
 
   private readonly params = computed<IssueListQueryParams>(() => ({
     filters: this.filters(),
@@ -47,7 +44,6 @@ export class IssueGroupFeed {
     limit: this.limit(),
     viewMode: this.viewMode(),
     subGrouping: this.subGrouping(),
-    cacheSession: this.cacheSession,
   }));
 
   readonly query = injectInfiniteQuery(() => {

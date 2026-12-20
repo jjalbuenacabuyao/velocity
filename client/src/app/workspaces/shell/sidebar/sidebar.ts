@@ -197,6 +197,8 @@ export class Sidebar {
 
   private readonly activeTeamId = computed(() => {
     this.navigationEnd();
+    // Such an issue's route is under its team, but it opens no team group.
+    if (this.openedFromMyIssues()) return undefined;
     return findRouteParam(this.router.routerState.snapshot.root, 'teamId');
   });
 

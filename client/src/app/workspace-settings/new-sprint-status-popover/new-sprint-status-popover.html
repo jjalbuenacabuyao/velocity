@@ -83,6 +83,7 @@
           type="submit"
           [disabled]="
             sprintStatusMutation.isPending() ||
+            form().submitting() ||
             form().invalid() ||
             !form().dirty()
           "
@@ -93,3 +94,9 @@
     </form>
   </hlm-popover-content>
 </hlm-popover>
+
+<vel-duplicate-name-alert-dialog
+  kind="sprint status"
+  [name]="pendingRequest()?.name ?? ''"
+  (confirmed)="createPending()"
+/>

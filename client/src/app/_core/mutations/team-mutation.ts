@@ -149,6 +149,7 @@ export class TeamMutation {
         for (const queryKey of this.teamListKeys(workspaceId)) {
           this.queryClient.invalidateQueries({ queryKey });
         }
+        this.queryClient.invalidateQueries({ queryKey: ['issue'] });
       },
     });
   }

@@ -1,0 +1,30 @@
+<hlm-alert-dialog>
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-72!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Create duplicate {{ kind() }}?</h2>
+      <p hlmAlertDialogDescription>
+        A {{ kind() }} named "{{ name().trim() }}" already exists. Do you want
+        to create another one?
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="confirmed.emit(); ctx.close()"
+      >
+        Create
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

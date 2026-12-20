@@ -97,6 +97,7 @@
           type="submit"
           [disabled]="
             priorityLevelMutation.isPending() ||
+            form().submitting() ||
             form().invalid() ||
             !form().dirty()
           "
@@ -107,3 +108,9 @@
     </form>
   </hlm-popover-content>
 </hlm-popover>
+
+<vel-duplicate-name-alert-dialog
+  kind="priority level"
+  [name]="pendingRequest()?.name ?? ''"
+  (confirmed)="createPending()"
+/>

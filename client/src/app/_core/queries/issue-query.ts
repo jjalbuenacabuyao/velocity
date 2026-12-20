@@ -48,7 +48,6 @@ export type IssueListQueryParams = {
   limit?: number;
   viewMode: string;
   subGrouping: string;
-  cacheSession?: string;
   // Only the gantt sets this — restricts results server-side to issues with a
   // start or due date so it doesn't drain every page just to filter out undated
   // issues client-side. Part of the wire params (and therefore the cache key).
@@ -105,10 +104,6 @@ export class IssueQuery {
       workspaceId,
       term,
     ],
-    // Key = serialized wire params plus client-only view/subgroup/session
-    // discriminators. The session is never sent to the server; it prevents a
-    // newly created view from adopting the accumulated pages of an older view
-    // instance before zero-time garbage collection has completed.
     teamIssuesPage: (teamId: string, params: IssueListQueryParams) => [
       'issue',
       'team',
@@ -117,7 +112,6 @@ export class IssueQuery {
       toListSearchParams(params, null),
       params.viewMode,
       params.subGrouping,
-      params.cacheSession ?? 'shared',
     ],
     teamIssuesSummary: (teamId: string, params: IssueSummaryQueryParams) => [
       'issue',
@@ -134,7 +128,6 @@ export class IssueQuery {
       toListSearchParams(params, null),
       params.viewMode,
       params.subGrouping,
-      params.cacheSession ?? 'shared',
     ],
     projectIssuesSummary: (
       projectId: string,
@@ -148,7 +141,6 @@ export class IssueQuery {
       toListSearchParams(params, null),
       params.viewMode,
       params.subGrouping,
-      params.cacheSession ?? 'shared',
     ],
     myIssuesSummary: (workspaceId: string, params: IssueSummaryQueryParams) => [
       'issue',
@@ -235,7 +227,6 @@ export class IssueQuery {
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage) => lastPage.nextCursor,
       staleTime: STALE_TIME,
-      gcTime: 0,
     });
   }
 
@@ -275,7 +266,6 @@ export class IssueQuery {
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage) => lastPage.nextCursor,
       staleTime: STALE_TIME,
-      gcTime: 0,
     });
   }
 
@@ -310,7 +300,6 @@ export class IssueQuery {
       initialPageParam: null as string | null,
       getNextPageParam: (lastPage) => lastPage.nextCursor,
       staleTime: STALE_TIME,
-      gcTime: 0,
     });
   }
 

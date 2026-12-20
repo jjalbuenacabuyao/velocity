@@ -245,16 +245,6 @@ describe('IssueQuery', () => {
       );
     });
 
-    it('defaults the cache session to "shared" and honours an explicit one', () => {
-      expect(query.keys.teamIssuesPage('t1', listParams())[7]).toBe('shared');
-      expect(
-        query.keys.teamIssuesPage('t1', listParams({ cacheSession: 'v2' }))[7],
-      ).toBe('v2');
-      expect(query.keys.teamIssuesPage('t1', listParams())).not.toEqual(
-        query.keys.teamIssuesPage('t1', listParams({ cacheSession: 'v2' })),
-      );
-    });
-
     it('is stable for equal params and distinct per surface', () => {
       expect(query.keys.teamIssuesPage('t1', listParams())).toEqual(
         query.keys.teamIssuesPage('t1', listParams()),
@@ -307,11 +297,11 @@ describe('IssueQuery', () => {
       repo.getMyIssuesPage.mockResolvedValue(page);
     });
 
-    it('starts with a null cursor and disables caching between instances', () => {
+    it('starts with a null cursor and stays cached between visits', () => {
       const options = query.teamIssuesPage('w1', 't1', listParams());
 
       expect(options.initialPageParam).toBeNull();
-      expect(options.gcTime).toBe(0);
+      expect(options.gcTime).toBeUndefined();
       expect(options.staleTime).toBe(STALE_TIME);
     });
 

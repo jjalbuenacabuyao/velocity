@@ -82,7 +82,10 @@
           hlmBtn
           type="submit"
           [disabled]="
-            statusMutation.isPending() || form().invalid() || !form().dirty()
+            statusMutation.isPending() ||
+            form().submitting() ||
+            form().invalid() ||
+            !form().dirty()
           "
         >
           Create
@@ -91,3 +94,9 @@
     </form>
   </hlm-popover-content>
 </hlm-popover>
+
+<vel-duplicate-name-alert-dialog
+  kind="status"
+  [name]="pendingRequest()?.name ?? ''"
+  (confirmed)="createPending()"
+/>

@@ -100,6 +100,10 @@ export class ProjectMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspaceProjectsQueryKey(workspaceId),
         });
+        if (vars.teamId) {
+          // Moving a project takes its issues out of it.
+          context.client.invalidateQueries({ queryKey: ['issue'] });
+        }
       },
     });
   }
@@ -129,6 +133,7 @@ export class ProjectMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspaceProjectsQueryKey(workspaceId),
         });
+        context.client.invalidateQueries({ queryKey: ['issue'] });
       },
     });
   }

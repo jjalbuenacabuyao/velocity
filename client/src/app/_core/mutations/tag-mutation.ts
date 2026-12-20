@@ -109,6 +109,7 @@ export class TagMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspaceTagsQueryKey(workspaceId),
         });
+        context.client.invalidateQueries({ queryKey: ['issue'] });
       },
     });
   }

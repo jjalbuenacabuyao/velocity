@@ -171,6 +171,10 @@ export class IssueMutation {
       mutationFn: (issueId: string) =>
         this.issueRepo.deleteIssue(workspaceId, issueId),
       onMutate: async (issueId: string) => {
+        this.updateFeedsHolding(issueId, (items) =>
+          items.filter((issue) => issue.id !== issueId),
+        );
+
         const previousIssues = await this.getPreviousTeamIssues(teamId);
         if (!previousIssues) return;
 
@@ -185,6 +189,7 @@ export class IssueMutation {
       },
       onError: (_error, _issueId, previousIssues) => {
         this.restoreTeamIssues(teamId, previousIssues);
+        this.invalidateScopedIssueQueries(teamId, workspaceId);
       },
     });
   }
@@ -281,6 +286,17 @@ export class IssueMutation {
   }
 
   private patchInfiniteIssueCaches(issueId: string, patch: Partial<Issue>) {
+    this.updateFeedsHolding(issueId, (items) =>
+      items.map((issue) =>
+        issue.id === issueId ? { ...issue, ...patch } : issue,
+      ),
+    );
+  }
+
+  private updateFeedsHolding(
+    issueId: string,
+    update: (items: Issue[]) => Issue[],
+  ) {
     const queries = this.queryClient
       .getQueryCache()
       .findAll({ queryKey: ['issue'] });
@@ -302,9 +318,7 @@ export class IssueMutation {
         ...data,
         pages: data.pages.map((page) => ({
           ...page,
-          items: page.items.map((issue) =>
-            issue.id === issueId ? { ...issue, ...patch } : issue,
-          ),
+          items: update(page.items),
         })),
       };
 
@@ -321,7 +335,8 @@ export class IssueMutation {
         const [root, scope, id, kind] = query.queryKey;
         if (root !== 'issue') return false;
         if (kind !== 'list' && kind !== 'summary') return false;
-        if (scope === 'team' && teamId) return id === teamId;
+        if (scope === 'project') return true;
+        if (scope === 'team') return !teamId || id === teamId;
         if (scope === 'me' && workspaceId) return id === workspaceId;
         return false;
       },

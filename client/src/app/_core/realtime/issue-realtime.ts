@@ -91,6 +91,7 @@ export class IssueRealtime {
 
     this.invalidatePaginatedTeamQueries(issue.teamId);
     this.invalidatePaginatedMyQueries(issue.workspaceId);
+    this.invalidatePaginatedProjectQueries();
   }
 
   private remove(issue: IssueRemoved) {
@@ -102,6 +103,7 @@ export class IssueRealtime {
 
     this.invalidatePaginatedTeamQueries(issue.teamId);
     this.invalidatePaginatedMyQueries(issue.workspaceId);
+    this.invalidatePaginatedProjectQueries();
   }
 
   private invalidatePaginatedTeamQueries(teamId: string) {
@@ -110,6 +112,16 @@ export class IssueRealtime {
         query.queryKey[0] === 'issue' &&
         query.queryKey[1] === 'team' &&
         query.queryKey[2] === teamId &&
+        (query.queryKey[3] === 'list' || query.queryKey[3] === 'summary'),
+    });
+  }
+
+  // Every project: the event doesn't say which one the issue has just left.
+  private invalidatePaginatedProjectQueries() {
+    this.queryClient.invalidateQueries({
+      predicate: (query) =>
+        query.queryKey[0] === 'issue' &&
+        query.queryKey[1] === 'project' &&
         (query.queryKey[3] === 'list' || query.queryKey[3] === 'summary'),
     });
   }

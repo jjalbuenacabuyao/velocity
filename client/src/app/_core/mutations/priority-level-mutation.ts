@@ -144,6 +144,7 @@ export class PriorityLevelMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspacePlQueryKey(workspaceId),
         });
+        context.client.invalidateQueries({ queryKey: ['issue'] });
       },
     });
   }
