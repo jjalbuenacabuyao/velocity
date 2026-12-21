@@ -188,10 +188,18 @@ export class Sidebar {
     { initialValue: this.router.url },
   );
 
-  protected readonly openedFromMyIssues =
-    inject(IssueOrigin).openedFromMyIssues;
+  private readonly issueOrigin = inject(IssueOrigin);
+  protected readonly openedFromMyIssues = this.issueOrigin.openedFromMyIssues;
 
-  protected isTeamLinkActive(path: string, matched: boolean): boolean {
+  protected isTeamLinkActive(
+    teamId: string,
+    path: string,
+    matched: boolean,
+  ): boolean {
+    // Its route is under Issues, but the person is still in the sprint.
+    if (this.issueOrigin.openedFromSprint()?.teamId === teamId) {
+      return path === 'sprints';
+    }
     return matched && !(path === 'issues' && this.openedFromMyIssues());
   }
 

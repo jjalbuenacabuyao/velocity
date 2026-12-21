@@ -193,6 +193,9 @@ func Store(r *web.Request) *web.Response {
 		if err := issue.Record(ctx, user.ID, models.Change{Field: models.ActivityCreated, Message: "created this issue"}); err != nil {
 			return err
 		}
+		if err := issue.MovedSprint(ctx, user, nil, issue.SprintID); err != nil {
+			return err
+		}
 		if issue.AssigneeID != nil {
 			if err := issue.Subscribe(ctx, *issue.AssigneeID); err != nil {
 				return err
@@ -240,6 +243,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := r.User[models.User]()
 	var files []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
@@ -257,6 +261,10 @@ func Destroy(r *web.Request) *web.Response {
 		// They are top-level once it is gone, which the browsers are told.
 		subIssueIDs, err := db.Table("issues").WhereEq("parent_issue_id", issue.ID).Pluck[uuid.UUID](ctx, "id")
 		if err != nil {
+			return err
+		}
+		// While the issue is still there, as telling who may read of it needs it.
+		if err := issue.MovedSprint(ctx, user, issue.SprintID, nil); err != nil {
 			return err
 		}
 		if err := model.Delete(ctx, &issue); err != nil {

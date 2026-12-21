@@ -174,7 +174,7 @@ async function details(theme, narrow) {
     { width, height: narrow ? 1600 : 1100 },
     `${teamUrl}/issues/${main.id}`,
   );
-  const feed = await issue.locator('vel-issue-activity-feed').boundingBox();
+  const feed = await issue.locator('vel-activity-feed').boundingBox();
   await shoot(theme, `activity${suffix}`, issue, {
     x: feed.x - around,
     y: feed.y - 8,

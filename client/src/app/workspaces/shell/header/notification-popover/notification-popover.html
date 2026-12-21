@@ -58,7 +58,7 @@
               <a
                 class="flex items-start gap-2 px-3 py-2.5 hover:bg-accent"
                 [class.bg-accent]="!notification.read"
-                [routerLink]="issueRoute(notification)"
+                [routerLink]="route(notification)"
                 (click)="onNotificationClicked(notification); ctx.close()"
               >
                 <span

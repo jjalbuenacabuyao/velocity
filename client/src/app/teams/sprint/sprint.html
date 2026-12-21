@@ -1,0 +1,135 @@
+<div class="h-full">
+  @if (sprint(); as sprint) {
+    <ng-template #main>
+      <div class="grid grid-cols-1 gap-4">
+        <vel-title-input
+          label="Sprint title"
+          [title]="sprint.title"
+          [readonly]="!canManage()"
+          (titleChanged)="updateSprint({ title: $event })"
+        />
+        <vel-description-input
+          placeholder="Describe the sprint"
+          [description]="sprint.description"
+          [readonly]="!canManage()"
+          (descriptionChanged)="updateSprint({ description: $event })"
+        />
+        <vel-attachments
+          [thread]="thread()"
+          [editable]="canManage()"
+        />
+        <vel-sprint-issues [sprintId]="sprint.id" />
+        <vel-activity-feed [thread]="thread()" />
+      </div>
+    </ng-template>
+
+    @if (isMobile()) {
+      <div class="flex h-full flex-col">
+        <div
+          class="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2"
+        >
+          <span class="text-muted-foreground text-sm">Sprint</span>
+          <hlm-sheet side="bottom">
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              hlmSheetTrigger
+            >
+              <ng-icon
+                hlm
+                size="sm"
+                name="lucideSlidersHorizontal"
+              />
+              <span>Properties</span>
+            </button>
+            <hlm-sheet-content
+              *hlmSheetPortal
+              class="max-h-[85dvh] overflow-y-auto"
+            >
+              <hlm-sheet-header>
+                <h3 hlmSheetTitle>Properties</h3>
+              </hlm-sheet-header>
+              <vel-sprint-properties
+                [sprint]="sprint"
+                [canManage]="canManage()"
+                (changed)="updateSprint($event)"
+                (deleted)="leave()"
+              />
+            </hlm-sheet-content>
+          </hlm-sheet>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto">
+          <div class="mx-auto max-w-[75ch] px-4 py-8">
+            <ng-container [ngTemplateOutlet]="main" />
+          </div>
+        </div>
+      </div>
+    } @else {
+      <hlm-resizable-group
+        #resizeGroup
+        [layout]="panelLayout()"
+        (layoutChange)="panelLayout.set($event)"
+      >
+        <hlm-resizable-panel>
+          <div class="h-full min-w-0 overflow-y-auto">
+            <div class="max-w-[75ch] mx-auto py-10">
+              <div class="mx-4">
+                <ng-container [ngTemplateOutlet]="main" />
+              </div>
+            </div>
+          </div>
+        </hlm-resizable-panel>
+        <hlm-resizable-handle withHandle />
+        <hlm-resizable-panel
+          class="min-w-75 max-w-95"
+          [minSize]="sidebarMinSize()"
+          [maxSize]="sidebarMaxSize()"
+        >
+          <div class="h-full overflow-y-auto">
+            <vel-sprint-properties
+              [sprint]="sprint"
+              [canManage]="canManage()"
+              (changed)="updateSprint($event)"
+              (deleted)="leave()"
+            />
+          </div>
+        </hlm-resizable-panel>
+      </hlm-resizable-group>
+    }
+  } @else if (isLoading()) {
+    <div class="flex h-full">
+      <div class="grow basis-[70%] min-w-0 overflow-y-auto">
+        <div class="max-w-[75ch] mx-auto pt-10">
+          <div class="mx-4 grid gap-6">
+            <hlm-skeleton class="h-8 w-3/4" />
+            <div class="grid gap-2">
+              <hlm-skeleton class="h-4 w-full" />
+              <hlm-skeleton class="h-4 w-11/12" />
+              <hlm-skeleton class="h-4 w-2/3" />
+            </div>
+            <div class="grid gap-2 pt-2">
+              <hlm-skeleton class="h-4 w-24" />
+              <hlm-skeleton class="h-6 w-full" />
+              <hlm-skeleton class="h-6 w-full" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hidden md:block w-px bg-border shrink-0"></div>
+      <div class="hidden md:flex min-w-75 max-w-95 flex-col gap-4 p-4">
+        <hlm-skeleton class="h-4 w-20 mt-4" />
+        @for (i of skeletonPropertyRows; track i) {
+          <hlm-skeleton class="h-5 w-24" />
+        }
+      </div>
+    </div>
+  } @else {
+    <vel-not-found
+      inline
+      heading="We couldn’t find that sprint"
+      description="This sprint may have been deleted, or the link may be wrong."
+    />
+  }
+</div>

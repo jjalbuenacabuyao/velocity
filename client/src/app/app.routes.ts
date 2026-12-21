@@ -171,10 +171,21 @@ export const routes: Routes = [
               {
                 path: 'sprints',
                 data: { breadcrumb: 'Sprints' },
-                loadComponent: () =>
-                  import('./teams/team-sprints/team-sprints').then(
-                    (m) => m.TeamSprints,
-                  ),
+                children: [
+                  {
+                    path: '',
+                    pathMatch: 'full',
+                    loadComponent: () =>
+                      import('./teams/team-sprints/team-sprints').then(
+                        (m) => m.TeamSprints,
+                      ),
+                  },
+                  {
+                    path: ':sprintId',
+                    loadComponent: () =>
+                      import('./teams/sprint/sprint').then((m) => m.SprintPage),
+                  },
+                ],
               },
               {
                 path: 'projects',

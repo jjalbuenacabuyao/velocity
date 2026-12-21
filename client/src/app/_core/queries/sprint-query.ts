@@ -1,6 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { SprintRepo } from '@core/api/sprint-repo';
-import { queryOptions } from '@tanstack/angular-query';
+import { QueryClient, queryOptions } from '@tanstack/angular-query';
 import { STALE_TIME } from '@core/config';
 
 @Service()
@@ -41,4 +41,12 @@ export class SprintQuery {
       staleTime: STALE_TIME,
     });
   }
+}
+
+/** The counts of each sprint's issues, which a change to any issue may move. */
+export function invalidateSprintProgress(queryClient: QueryClient) {
+  queryClient.invalidateQueries({
+    predicate: ({ queryKey }) =>
+      queryKey[4] === 'sprints' && queryKey[5] === 'progress',
+  });
 }

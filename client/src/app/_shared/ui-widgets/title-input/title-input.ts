@@ -8,20 +8,22 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { form, FormField, required } from '@angular/forms/signals';
+import { form, FormField, readonly, required } from '@angular/forms/signals';
 import { elementSize } from '@signality/core/elements';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { whitespace } from '@_shared/validators';
 
 @Component({
-  selector: 'vel-issue-title-input',
+  selector: 'vel-title-input',
   imports: [HlmInputImports, HlmFieldImports, FormField],
-  templateUrl: './issue-title-input.html',
-  styleUrl: './issue-title-input.css',
+  templateUrl: './title-input.html',
+  styleUrl: './title-input.css',
 })
-export class IssueTitleInput {
+export class TitleInput {
   readonly title = input.required<string>();
+  readonly label = input('Title');
+  readonly readonly = input(false);
   readonly titleChanged = output<string>();
 
   private readonly textarea =
@@ -34,6 +36,7 @@ export class IssueTitleInput {
   readonly form = form(this.model, (schemaPath) => {
     required(schemaPath.title);
     whitespace(schemaPath.title);
+    readonly(schemaPath.title, () => this.readonly());
   });
 
   private readonly size = elementSize(this.textarea);

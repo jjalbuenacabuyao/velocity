@@ -29,6 +29,7 @@ import { params } from '@signality/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import { UpdateSprintRequest } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
+import { toPlainText } from '@_shared/pipes/plain-text-pipe';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -158,7 +159,8 @@ export class EditSprintDialog {
   open() {
     const values = {
       title: this.sprintTitle(),
-      description: this.sprintDescription(),
+      // Formatting is lost only if this one-line field is then edited.
+      description: toPlainText(this.sprintDescription()),
       startDate: this.sprintStartDate(),
       endDate: this.sprintEndDate(),
       capacity: this.sprintCapacity(),

@@ -63,7 +63,8 @@ func (w *Workspace) Lock(ctx context.Context) error {
 // has committed. Call it inside one, with the workspace locked.
 func (w *Workspace) Purge(ctx context.Context) ([]Attachment, error) {
 	files, err := model.Query[Attachment]().
-		WhereIn("issue_id", db.Table("issues").WhereEq("workspace_id", w.ID).Select("id")).
+		WhereRaw(`issue_id in (select id from issues where workspace_id = ?)
+			or sprint_id in (select id from sprints where workspace_id = ?)`, w.ID, w.ID).
 		Get(ctx)
 	if err != nil {
 		return nil, err

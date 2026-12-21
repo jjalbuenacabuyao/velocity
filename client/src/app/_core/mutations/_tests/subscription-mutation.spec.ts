@@ -1,37 +1,43 @@
 import { TestBed } from '@angular/core/testing';
 import { QueryClient } from '@tanstack/angular-query';
-import { IssueSubscriptionRepo } from '@core/api/issue-subscription-repo';
-import { IssueSubscriptionMutation } from '@core/mutations/issue-subscription-mutation';
-import { IssueSubscriptionQuery } from '@core/queries/issue-subscription-query';
+import { SubscriptionRepo } from '@core/api/subscription-repo';
+import { SubscriptionMutation } from '@core/mutations/subscription-mutation';
+import { SubscriptionQuery } from '@core/queries/subscription-query';
 import { flushAsync, runMutation } from '@testing/query';
 
-describe('IssueSubscriptionMutation', () => {
+const thread = { type: 'issue', id: 'i1' } as const;
+
+describe('SubscriptionMutation', () => {
   const repo = { subscribe: vi.fn(), unsubscribe: vi.fn() };
 
-  let mutation: IssueSubscriptionMutation;
+  let mutation: SubscriptionMutation;
   let client: QueryClient;
   let key: readonly unknown[];
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [{ provide: IssueSubscriptionRepo, useValue: repo }],
+      providers: [{ provide: SubscriptionRepo, useValue: repo }],
     });
-    mutation = TestBed.inject(IssueSubscriptionMutation);
+    mutation = TestBed.inject(SubscriptionMutation);
     client = TestBed.inject(QueryClient);
-    key = TestBed.inject(IssueSubscriptionQuery).keys.subscription('i1');
+    key = TestBed.inject(SubscriptionQuery).keys.subscription(thread);
   });
 
   const cached = () => client.getQueryData<{ subscribed: boolean }>(key);
 
-  it('scopes both keys by issue', () => {
-    expect(mutation.keys.subscribe('i1')).toEqual(['issue', 'subscribe', 'i1']);
-    expect(mutation.keys.unsubscribe('i1')).toEqual([
+  it('scopes both keys by thread', () => {
+    expect(mutation.keys.subscribe(thread)).toEqual([
+      'issue',
+      'subscribe',
+      'i1',
+    ]);
+    expect(mutation.keys.unsubscribe(thread)).toEqual([
       'issue',
       'unsubscribe',
       'i1',
     ]);
-    expect(mutation.keys.subscribe('i1')).not.toEqual(
-      mutation.keys.unsubscribe('i1'),
+    expect(mutation.keys.subscribe(thread)).not.toEqual(
+      mutation.keys.unsubscribe(thread),
     );
   });
 
@@ -43,7 +49,7 @@ describe('IssueSubscriptionMutation', () => {
 
       const pending = runMutation(
         client,
-        mutation.subscribe('w1', 'i1'),
+        mutation.subscribe('w1', thread),
         undefined,
       );
       await flushAsync();
@@ -52,14 +58,14 @@ describe('IssueSubscriptionMutation', () => {
 
       resolve();
       await pending;
-      expect(repo.subscribe).toHaveBeenCalledWith('w1', 'i1');
+      expect(repo.subscribe).toHaveBeenCalledWith('w1', thread);
     });
 
     it('rolls back on failure', async () => {
       client.setQueryData(key, { subscribed: false });
       repo.subscribe.mockRejectedValue(new Error('boom'));
 
-      await runMutation(client, mutation.subscribe('w1', 'i1'), undefined);
+      await runMutation(client, mutation.subscribe('w1', thread), undefined);
 
       expect(cached()).toEqual({ subscribed: false });
     });
@@ -67,7 +73,7 @@ describe('IssueSubscriptionMutation', () => {
     it('leaves the optimistic value in place when nothing was cached', async () => {
       repo.subscribe.mockRejectedValue(new Error('boom'));
 
-      await runMutation(client, mutation.subscribe('w1', 'i1'), undefined);
+      await runMutation(client, mutation.subscribe('w1', thread), undefined);
 
       expect(cached()).toEqual({ subscribed: true });
     });
@@ -76,7 +82,7 @@ describe('IssueSubscriptionMutation', () => {
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.subscribe.mockResolvedValue(undefined);
 
-      await runMutation(client, mutation.subscribe('w1', 'i1'), undefined);
+      await runMutation(client, mutation.subscribe('w1', thread), undefined);
 
       expect(invalidate).toHaveBeenCalledWith({ queryKey: key });
     });
@@ -87,17 +93,17 @@ describe('IssueSubscriptionMutation', () => {
       client.setQueryData(key, { subscribed: true });
       repo.unsubscribe.mockResolvedValue(undefined);
 
-      await runMutation(client, mutation.unsubscribe('w1', 'i1'), undefined);
+      await runMutation(client, mutation.unsubscribe('w1', thread), undefined);
 
       expect(cached()).toEqual({ subscribed: false });
-      expect(repo.unsubscribe).toHaveBeenCalledWith('w1', 'i1');
+      expect(repo.unsubscribe).toHaveBeenCalledWith('w1', thread);
     });
 
     it('rolls back on failure', async () => {
       client.setQueryData(key, { subscribed: true });
       repo.unsubscribe.mockRejectedValue(new Error('boom'));
 
-      await runMutation(client, mutation.unsubscribe('w1', 'i1'), undefined);
+      await runMutation(client, mutation.unsubscribe('w1', thread), undefined);
 
       expect(cached()).toEqual({ subscribed: true });
     });

@@ -13,7 +13,8 @@ import {
   mutationOptions,
   QueryClient,
 } from '@tanstack/angular-query';
-import { IssueQuery, IssueSubscriptionQuery } from '@core/queries';
+import { IssueQuery, SubscriptionQuery } from '@core/queries';
+import { invalidateSprintProgress } from '@core/queries/sprint-query';
 import {
   compareOrder,
   encodeIssueQueryParams,
@@ -25,7 +26,7 @@ import {
 export class IssueMutation {
   private issueRepo = inject(IssueRepo);
   private issueQuery = inject(IssueQuery);
-  private subscriptionQuery = inject(IssueSubscriptionQuery);
+  private subscriptionQuery = inject(SubscriptionQuery);
   private queryClient = inject(QueryClient);
   private updateAbortControllers = new Map<string, AbortController>();
 
@@ -125,7 +126,10 @@ export class IssueMutation {
       onSuccess: () => {
         this.refetchIssues();
         this.queryClient.invalidateQueries({
-          queryKey: this.subscriptionQuery.keys.subscription(issueId),
+          queryKey: this.subscriptionQuery.keys.subscription({
+            type: 'issue',
+            id: issueId,
+          }),
         });
       },
       onError: (error, _req, previousIssues) => {
@@ -277,6 +281,7 @@ export class IssueMutation {
   }
 
   private refetchIssues(deletedIssueId?: string) {
+    invalidateSprintProgress(this.queryClient);
     this.queryClient.invalidateQueries({
       queryKey: ['issue'],
       predicate: (query) =>

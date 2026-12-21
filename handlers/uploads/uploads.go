@@ -21,7 +21,6 @@ import (
 
 	"app/handlers/access"
 	"app/models"
-	"app/policies"
 )
 
 const (
@@ -30,7 +29,7 @@ const (
 )
 
 func Store(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -50,7 +49,7 @@ func Store(r *web.Request) *web.Response {
 
 	user := r.User[models.User]()
 	upload := models.Attachment{
-		IssueID:     issue.ID,
+		Subject:     thread.Subject(),
 		CreatedByID: &user.ID,
 		FileName:    name,
 		MimeType:    "application/octet-stream",
@@ -60,7 +59,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	location := fmt.Sprintf("/api/workspaces/%s/issues/%s/uploads/%s", workspace.ID, issue.ID, upload.ID)
+	location := fmt.Sprintf("/api/workspaces/%s/%s/uploads/%s", workspace.ID, upload.Path(), upload.ID)
 
 	return web.NoContent().
 		WithStatus(http.StatusCreated).
@@ -156,7 +155,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	// Only if it hasn't been put on an issue or a comment since.
+	// Only if it hasn't been attached since.
 	deleted, err := model.Query[models.Attachment]().
 		WhereEq("id", upload.ID).
 		WhereNull("attached_at").
@@ -172,15 +171,15 @@ func Destroy(r *web.Request) *web.Response {
 }
 
 // find returns the upload in the route. Only its uploader can reach it, and
-// only while they can still see the issue.
+// only while they can still see what it was uploaded to.
 func find(r *web.Request) (models.Attachment, error) {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	_, thread, err := access.Thread(r)
 	if err != nil {
 		return models.Attachment{}, err
 	}
 
 	return model.Query[models.Attachment]().
-		WhereEq("issue_id", issue.ID).
+		WhereEq(thread.Subject().Column()).
 		WhereEq("created_by_id", r.User[models.User]().ID).
 		WhereNull("attached_at").
 		FromRoute(r, "upload")

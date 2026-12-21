@@ -19,9 +19,9 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { toast } from '@spartan-ng/brain/sonner';
-import { IssueAttachmentQuery } from '@core/queries';
-import { IssueAttachmentMutation } from '@core/mutations';
-import { injectIssueFeedRealtime } from '@core/realtime';
+import { AttachmentQuery } from '@core/queries';
+import { AttachmentMutation } from '@core/mutations';
+import { injectFeedRealtime } from '@core/realtime';
 import {
   AttachmentStorage,
   AttachmentTarget,
@@ -32,8 +32,8 @@ import {
 import {
   AttachmentInput,
   AttachmentView,
-  Issue,
-  IssueAttachment,
+  Thread,
+  ThreadAttachment,
 } from '@_shared/types';
 import { AttachmentList } from '@_shared/ui-widgets/attachment-list/attachment-list';
 import { formatBytes } from '@_shared/utils';
@@ -51,7 +51,7 @@ type UploadItem = {
 };
 
 @Component({
-  selector: 'vel-issue-attachments',
+  selector: 'vel-attachments',
   imports: [
     AttachmentList,
     DeleteAttachmentAlertDialog,
@@ -59,22 +59,24 @@ type UploadItem = {
     HlmProgressImports,
     NgIcon,
   ],
-  templateUrl: './issue-attachments.html',
-  styleUrl: './issue-attachments.css',
+  templateUrl: './attachments.html',
+  styleUrl: './attachments.css',
   viewProviders: [
     provideIcons({ lucideFile, lucideImage, lucidePaperclip, lucideX }),
   ],
 })
-export class IssueAttachments {
+export class Attachments {
   private storage = inject(AttachmentStorage);
-  private issueAttachmentQueryService = inject(IssueAttachmentQuery);
-  private issueAttachmentMutationService = inject(IssueAttachmentMutation);
+  private attachmentQueryService = inject(AttachmentQuery);
+  private attachmentMutationService = inject(AttachmentMutation);
+
+  readonly thread = input.required<Thread>();
+  /** Off where the user may only look at the files. */
+  readonly editable = input(true);
 
   // Refcounted, so holding it alongside the activity feed is fine — it just
   // means attachments still refresh if the feed is ever not rendered.
-  private readonly realtimeFeed = injectIssueFeedRealtime();
-
-  readonly issue = input.required<Issue>();
+  private readonly realtimeFeed = injectFeedRealtime(() => this.thread());
 
   private routeParams = params<{ workspaceId: string }>();
   protected readonly workspaceId = computed(
@@ -92,14 +94,14 @@ export class IssueAttachments {
   protected readonly dragging = signal(false);
 
   protected readonly attachmentsQuery = injectQuery(() => ({
-    ...this.issueAttachmentQueryService.getIssueAttachments(
+    ...this.attachmentQueryService.getAttachments(
       this.workspaceId()!,
-      this.issue().id,
+      this.thread(),
     ),
     enabled: this.workspaceId() !== undefined,
   }));
 
-  protected readonly attachments = computed<IssueAttachment[]>(
+  protected readonly attachments = computed<ThreadAttachment[]>(
     () => this.attachmentsQuery.data() ?? [],
   );
 
@@ -108,9 +110,9 @@ export class IssueAttachments {
   );
 
   private readonly createMutation = injectMutation(() => ({
-    ...this.issueAttachmentMutationService.create(
+    ...this.attachmentMutationService.create(
       this.workspaceId()!,
-      this.issue().id,
+      this.thread(),
     ),
   }));
 
@@ -129,11 +131,14 @@ export class IssueAttachments {
   protected onDrop(event: DragEvent): void {
     event.preventDefault();
     this.dragging.set(false);
+    if (!this.editable()) return;
 
     this.addFiles(Array.from(event.dataTransfer?.files ?? []));
   }
 
   protected onDragOver(event: DragEvent): void {
+    if (!this.editable()) return;
+
     event.preventDefault();
     this.dragging.set(true);
   }
@@ -208,7 +213,7 @@ export class IssueAttachments {
     const key = crypto.randomUUID();
     const target = {
       workspaceId: this.workspaceId()!,
-      issueId: this.issue().id,
+      thread: this.thread(),
     };
 
     const handle = this.storage.upload(file, target, (percent) =>

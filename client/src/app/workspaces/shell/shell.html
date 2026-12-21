@@ -47,6 +47,7 @@
         [issue]="issue()"
         [project]="project()"
         [page]="page()"
+        [sprint]="sprint()"
         [hasAssistant]="hasAssistant()"
         [(chatOpen)]="chatOpen"
       />
@@ -58,6 +59,18 @@
       >
         <router-outlet />
       </div>
+      <footer
+        class="shrink-0 border-t px-4 py-1.5 text-xs text-muted-foreground"
+      >
+        Built by
+        <a
+          class="font-medium text-foreground underline underline-offset-4"
+          href="https://github.com/jjalbuenacabuyao"
+          target="_blank"
+          rel="noopener"
+          >Joel Cabuyao</a
+        >
+      </footer>
     </main>
     @if (hasAssistant()) {
       @defer (when chatOpen(); prefetch on idle) {

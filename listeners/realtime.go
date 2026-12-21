@@ -64,6 +64,10 @@ type feedChanged struct {
 	IssueID uuid.UUID `json:"issueId"`
 }
 
+type sprintFeedChanged struct {
+	SprintID uuid.UUID `json:"sprintId"`
+}
+
 type sprintRemoved struct {
 	ID     uuid.UUID `json:"id"`
 	TeamID uuid.UUID `json:"teamId"`
@@ -229,7 +233,7 @@ func PublishIssueFeedChanged(ctx context.Context, e events.IssueFeedChanged) err
 }
 
 // PublishNotifications tells each person of the notifications that are theirs,
-// as long as they may still see the issue they are about.
+// as long as they may still see the issue or sprint they are about.
 func PublishNotifications(ctx context.Context, e events.NotificationsCreated) error {
 	return told(ctx, e.WorkspaceID, func(rm room) error {
 		records, err := model.Query[models.Notification]().
@@ -247,29 +251,26 @@ func PublishNotifications(ctx context.Context, e events.NotificationsCreated) er
 			return err
 		}
 
-		recipients := map[uuid.UUID][]uuid.UUID{}
+		// Who may read about each issue and sprint that the records are on.
+		recipients := map[string][]uuid.UUID{}
+		subjects := map[string]models.Subject{}
 		for _, record := range records {
-			if !slices.Contains(recipients[record.IssueID], record.RecipientID) {
-				recipients[record.IssueID] = append(recipients[record.IssueID], record.RecipientID)
+			path := record.Path()
+			subjects[path] = record.Subject
+			if !slices.Contains(recipients[path], record.RecipientID) {
+				recipients[path] = append(recipients[path], record.RecipientID)
 			}
 		}
-		mayRead := map[uuid.UUID][]uuid.UUID{}
-		for issueID, among := range recipients {
-			about, found, err := issue(ctx, issueID)
-			if err != nil {
-				return err
-			}
-			if !found {
-				continue
-			}
-			mayRead[issueID], err = models.IssueViewers(ctx, about.WorkspaceID, about.TeamID, about.CreatedByID, among)
+		mayRead := map[string][]uuid.UUID{}
+		for path, among := range recipients {
+			mayRead[path], err = readers(ctx, subjects[path], among)
 			if err != nil {
 				return err
 			}
 		}
 
 		for _, notification := range details {
-			if !slices.Contains(mayRead[notification.IssueID], notification.RecipientID) {
+			if !slices.Contains(mayRead[notification.Path()], notification.RecipientID) {
 				continue
 			}
 			if err := rm.tell(ctx, []uuid.UUID{notification.RecipientID}, "notification", notification); err != nil {
@@ -278,6 +279,45 @@ func PublishNotifications(ctx context.Context, e events.NotificationsCreated) er
 		}
 
 		return nil
+	})
+}
+
+func readers(ctx context.Context, subject models.Subject, among []uuid.UUID) ([]uuid.UUID, error) {
+	if subject.SprintID != nil {
+		sprint, err := model.Query[models.Sprint]().WhereEq("id", *subject.SprintID).First(ctx)
+		if db.IsNotFound(err) {
+			return nil, nil
+		}
+		if err != nil {
+			return nil, err
+		}
+
+		return sprint.Viewers(ctx, among)
+	}
+
+	about, found, err := issue(ctx, *subject.IssueID)
+	if err != nil || !found {
+		return nil, err
+	}
+
+	return models.IssueViewers(ctx, about.WorkspaceID, about.TeamID, about.CreatedByID, among)
+}
+
+func PublishSprintFeedChanged(ctx context.Context, e events.SprintFeedChanged) error {
+	return told(ctx, e.WorkspaceID, func(rm room) error {
+		sprint, err := model.Query[models.Sprint]().WhereEq("id", e.SprintID).First(ctx)
+		if db.IsNotFound(err) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		users, err := sprint.Viewers(ctx, rm.users)
+		if err != nil {
+			return err
+		}
+
+		return rm.tell(ctx, users, "sprint:feed-updated", sprintFeedChanged{SprintID: sprint.ID})
 	})
 }
 

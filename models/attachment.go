@@ -19,12 +19,12 @@ const (
 	MaxAttachmentsPerComment = 10
 )
 
-// Attachment is a file on an issue, or on one of its comments. It is first an
-// upload that only its uploader knows of, and becomes an attachment once
-// AttachedAt is set.
+// Attachment is a file on an issue or a sprint, or on one of their comments. It
+// is first an upload that only its uploader knows of, and becomes an attachment
+// once AttachedAt is set.
 type Attachment struct {
-	ID          uuid.UUID  `json:"id"`
-	IssueID     uuid.UUID  `json:"issueId"`
+	ID uuid.UUID `json:"id"`
+	Subject
 	CommentID   *uuid.UUID `json:"commentId"`
 	CreatedByID *uuid.UUID `json:"createdById"`
 	FileName    string     `json:"fileName"`
@@ -60,8 +60,8 @@ func DescribeAttachments(workspaceID uuid.UUID, attachments []Attachment) []Atta
 	for i, attachment := range attachments {
 		views[i] = AttachmentView{
 			Attachment: attachment,
-			URL: fmt.Sprintf("/api/workspaces/%s/issues/%s/attachments/%s/file",
-				workspaceID, attachment.IssueID, attachment.ID),
+			URL: fmt.Sprintf("/api/workspaces/%s/%s/attachments/%s/file",
+				workspaceID, attachment.Path(), attachment.ID),
 		}
 	}
 
@@ -80,16 +80,16 @@ func (a *Attachment) Chunk(offset int64) string {
 	return fmt.Sprintf("%s/chunk-%d", a.Directory(), offset)
 }
 
-// ClaimUploads puts the user's finished uploads on the issue, or on one of its
+// ClaimUploads puts the user's finished uploads on the subject, or on one of its
 // comments when commentID isn't nil. It reports whether every ID named such an
 // upload; when it didn't, roll the transaction back.
-func ClaimUploads(ctx context.Context, issueID, userID uuid.UUID, commentID *uuid.UUID, ids []uuid.UUID) (bool, error) {
+func ClaimUploads(ctx context.Context, subject Subject, userID uuid.UUID, commentID *uuid.UUID, ids []uuid.UUID) (bool, error) {
 	if len(ids) == 0 {
 		return true, nil
 	}
 
 	claimed, err := model.Query[Attachment]().
-		WhereEq("issue_id", issueID).
+		WhereEq(subject.Column()).
 		WhereEq("created_by_id", userID).
 		WhereNull("attached_at").
 		WhereColumn("received", "=", "size").

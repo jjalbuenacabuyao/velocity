@@ -202,6 +202,7 @@ func workspaceRoutes(route *routing.Router) {
 		Parameter: "issue",
 	})
 	issueRoutes(route.Prefix("/issues/{issue}").Name("issues."))
+	sprintRoutes(route.Prefix("/sprints/{sprint}").Name("sprints."))
 }
 
 func issueRoutes(route *routing.Router) {
@@ -209,6 +210,18 @@ func issueRoutes(route *routing.Router) {
 	route.Get("/blocked-by", relatedissues.BlockedBy)
 	route.Get("/blocking", relatedissues.Blocking)
 	route.Patch("/dependencies", dependencies.Update)
+	threadRoutes(route)
+}
+
+// sprintRoutes is what a sprint's page reads. Changing and deleting the sprint
+// is under its team.
+func sprintRoutes(route *routing.Router) {
+	route.Get("/issues", sprints.Issues)
+	threadRoutes(route)
+}
+
+// threadRoutes registers what issues and sprints both have.
+func threadRoutes(route *routing.Router) {
 	route.Get("/activities", activities.Index)
 	route.Get("/subscription", subscriptions.Show)
 	route.Post("/subscription", subscriptions.Store)

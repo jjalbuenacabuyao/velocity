@@ -1,21 +1,21 @@
 import { inject, Service } from '@angular/core';
 import { queryOptions } from '@tanstack/angular-query';
-import { IssueAttachmentRepo } from '@core/api/issue-attachment-repo';
+import { AttachmentRepo } from '@core/api/attachment-repo';
 import { STALE_TIME } from '@core/config';
+import { Thread } from '@_shared/types';
 
 @Service()
-export class IssueAttachmentQuery {
-  private issueAttachmentRepo = inject(IssueAttachmentRepo);
+export class AttachmentQuery {
+  private attachmentRepo = inject(AttachmentRepo);
 
   readonly keys = {
-    issueAttachments: (issueId: string) => ['issue', 'attachments', issueId],
+    attachments: ({ type, id }: Thread) => [type, 'attachments', id],
   };
 
-  getIssueAttachments(workspaceId: string, issueId: string) {
+  getAttachments(workspaceId: string, thread: Thread) {
     return queryOptions({
-      queryKey: this.keys.issueAttachments(issueId),
-      queryFn: () =>
-        this.issueAttachmentRepo.getIssueAttachments(workspaceId, issueId),
+      queryKey: this.keys.attachments(thread),
+      queryFn: () => this.attachmentRepo.getAttachments(workspaceId, thread),
       staleTime: STALE_TIME,
     });
   }

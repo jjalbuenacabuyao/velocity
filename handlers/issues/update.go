@@ -212,6 +212,12 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		values["project_id"] = projectID
 	}
 
+	// A copy, as saving writes over the issue's own.
+	var fromSprintID *uuid.UUID
+	if issue.SprintID != nil {
+		from := *issue.SprintID
+		fromSprintID = &from
+	}
 	sprintID, sprintSent := form.SprintID.Get()
 	if moved && (!sprintSent || same(sprintID, issue.SprintID)) {
 		sprintID, sprintSent = nil, true
@@ -298,6 +304,11 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 	}
 	if err := issue.Record(ctx, user.ID, changes...); err != nil {
 		return err
+	}
+	if _, saved := values["sprint_id"]; saved {
+		if err := issue.MovedSprint(ctx, user, fromSprintID, sprintID); err != nil {
+			return err
+		}
 	}
 	if newAssignee != nil {
 		if err := issue.Subscribe(ctx, *newAssignee); err != nil {

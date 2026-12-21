@@ -68,6 +68,7 @@ export class NewIssueDialog {
   readonly defaultAssigneeId = input<string | null>(null);
   readonly defaultSprintId = input<string | null>(null);
   readonly defaultProjectId = input<string | null>(null);
+  readonly defaultTeamId = input<string | null>(null);
 
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);

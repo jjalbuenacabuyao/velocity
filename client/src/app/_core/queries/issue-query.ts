@@ -5,7 +5,7 @@ import {
   queryOptions,
 } from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
-import { IssueFilter, IssueFilterField } from '@_shared/types';
+import { IssueQueryFilter, IssueQueryFilterField } from '@_shared/types';
 import { encodeIssueQueryParams, withGroupFilter } from '@_shared/utils';
 import {
   IssueSortDirection,
@@ -39,11 +39,11 @@ function keepSummaryWithin(scopeId: string, groupBy: string) {
 }
 
 export type IssueListQueryParams = {
-  filters: IssueFilter[];
+  filters: IssueQueryFilter[];
   search: string;
   sortField: IssueSortField;
   sortDirection: IssueSortDirection;
-  groupField?: IssueFilterField;
+  groupField?: IssueQueryFilterField;
   groupValue?: string;
   limit?: number;
   viewMode: string;
@@ -55,7 +55,7 @@ export type IssueListQueryParams = {
 };
 
 export type IssueSummaryQueryParams = {
-  filters: IssueFilter[];
+  filters: IssueQueryFilter[];
   search: string;
   groupBy: string;
 };
@@ -95,6 +95,7 @@ export class IssueQuery {
     issue: (issueId: string) => ['issue', issueId],
     teamIssues: (teamId: string) => ['issue', 'team', teamId],
     projectIssues: (projectId: string) => ['issue', 'project', projectId],
+    sprintIssues: (sprintId: string) => ['issue', 'sprint', sprintId],
     subIssues: (issueId: string) => ['issue', 'sub-issues', issueId],
     blockedBy: (issueId: string) => ['issue', 'blocked-by', issueId],
     blocking: (issueId: string) => ['issue', 'blocking', issueId],
@@ -172,6 +173,14 @@ export class IssueQuery {
     return queryOptions({
       queryKey: this.keys.projectIssues(projectId),
       queryFn: () => this.issueRepo.getProjectIssues(workspaceId, projectId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getSprintIssues(workspaceId: string, sprintId: string) {
+    return queryOptions({
+      queryKey: this.keys.sprintIssues(sprintId),
+      queryFn: () => this.issueRepo.getSprintIssues(workspaceId, sprintId),
       staleTime: STALE_TIME,
     });
   }

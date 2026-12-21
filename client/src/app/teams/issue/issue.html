@@ -77,7 +77,8 @@
           <div class="mx-auto max-w-[75ch] px-4 py-8">
             <div class="grid gap-4">
               <div class="grid gap-1.5">
-                <vel-issue-title-input
+                <vel-title-input
+                  label="Issue title"
                   [title]="issue()!.title"
                   (titleChanged)="
                     updateIssue({
@@ -87,7 +88,8 @@
                 />
                 <vel-parent-issue-link [issue]="issue()!" />
               </div>
-              <vel-issue-description-input
+              <vel-description-input
+                placeholder="Describe the issue"
                 [description]="issue()!.description"
                 (descriptionChanged)="
                   updateIssue({
@@ -95,9 +97,12 @@
                   })
                 "
               />
-              <vel-issue-attachments [issue]="issue()!" />
+              <vel-attachments [thread]="thread()" />
               <vel-sub-issues />
-              <vel-issue-activity-feed [issue]="issue()!" />
+              <vel-activity-feed
+                [thread]="thread()"
+                [assigneeId]="issue()!.assigneeId"
+              />
             </div>
           </div>
         </div>
@@ -113,7 +118,8 @@
             <div class="max-w-[75ch] mx-auto py-10">
               <div class="mx-4 grid gap-4">
                 <div class="grid gap-1.5">
-                  <vel-issue-title-input
+                  <vel-title-input
+                    label="Issue title"
                     [title]="issue()!.title"
                     (titleChanged)="
                       updateIssue({
@@ -123,7 +129,8 @@
                   />
                   <vel-parent-issue-link [issue]="issue()!" />
                 </div>
-                <vel-issue-description-input
+                <vel-description-input
+                  placeholder="Describe the issue"
                   [description]="issue()!.description"
                   (descriptionChanged)="
                     updateIssue({
@@ -131,9 +138,12 @@
                     })
                   "
                 />
-                <vel-issue-attachments [issue]="issue()!" />
+                <vel-attachments [thread]="thread()" />
                 <vel-sub-issues />
-                <vel-issue-activity-feed [issue]="issue()!" />
+                <vel-activity-feed
+                  [thread]="thread()"
+                  [assigneeId]="issue()!.assigneeId"
+                />
               </div>
             </div>
           </div>

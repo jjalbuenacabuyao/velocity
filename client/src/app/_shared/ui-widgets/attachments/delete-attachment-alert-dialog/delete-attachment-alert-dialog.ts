@@ -11,8 +11,8 @@ import {
   HlmAlertDialog,
   HlmAlertDialogImports,
 } from '@spartan-ng/helm/alert-dialog';
-import { IssueAttachmentMutation } from '@core/mutations';
-import { AttachmentView } from '@_shared/types';
+import { AttachmentMutation } from '@core/mutations';
+import { AttachmentView, Thread } from '@_shared/types';
 
 @Component({
   selector: 'vel-delete-attachment-alert-dialog',
@@ -21,19 +21,19 @@ import { AttachmentView } from '@_shared/types';
   styleUrl: './delete-attachment-alert-dialog.css',
 })
 export class DeleteAttachmentAlertDialog {
-  private issueAttachmentMutationService = inject(IssueAttachmentMutation);
+  private attachmentMutationService = inject(AttachmentMutation);
 
   readonly workspaceId = input.required<string>();
-  readonly issueId = input.required<string>();
+  readonly thread = input.required<Thread>();
 
   private readonly dialog = viewChild.required(HlmAlertDialog);
 
   protected readonly target = signal<AttachmentView | null>(null);
 
   protected readonly deleteAttachmentMutation = injectMutation(() => ({
-    ...this.issueAttachmentMutationService.delete(
+    ...this.attachmentMutationService.delete(
       this.workspaceId(),
-      this.issueId(),
+      this.thread(),
       this.targetId(),
     ),
   }));

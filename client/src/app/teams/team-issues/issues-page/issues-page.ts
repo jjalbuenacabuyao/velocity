@@ -34,6 +34,7 @@ import {
   IssueViewMode,
   IssueViewSettings,
   normalizeIssueViewSettings,
+  withoutTeamGrouping,
 } from '../team-issues-view-settings/issue-view-settings';
 import { TeamIssuesViewSettings } from '../team-issues-view-settings/team-issues-view-settings';
 import { injectViewUrlState } from '../../view-url-state';
@@ -91,6 +92,17 @@ export class IssuesPage {
     },
   );
 
+  // Only My Issues spans teams. The settings are shared with the team pages,
+  // which show the default for a stored team grouping and leave it stored.
+  protected readonly spansTeams = computed(
+    () => this.feedScope().kind === 'me',
+  );
+  protected readonly shownSettings = computed(() =>
+    this.spansTeams()
+      ? this.viewSettings()
+      : withoutTeamGrouping(this.viewSettings()),
+  );
+
   readonly search = signal('');
   readonly debouncedSearch = debounced(this.search, 300);
   private readonly urlState = injectViewUrlState(
@@ -127,6 +139,21 @@ export class IssuesPage {
     if (!viewMode || Array.isArray(viewMode)) return;
 
     this.viewSettings.update((settings) => ({ ...settings, viewMode }));
+  }
+
+  protected updateSettings(next: IssueViewSettings) {
+    const shown = this.shownSettings();
+    const stored = this.viewSettings();
+
+    this.viewSettings.set({
+      ...next,
+      grouping:
+        next.grouping === shown.grouping ? stored.grouping : next.grouping,
+      subGrouping:
+        next.subGrouping === shown.subGrouping
+          ? stored.subGrouping
+          : next.subGrouping,
+    });
   }
 
   protected updateTableColumns(columns: IssueColumnConfig[]) {

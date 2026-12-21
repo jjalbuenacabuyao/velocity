@@ -16,12 +16,12 @@ import {
   ActivityQuery,
   CommentQuery,
   CurrentUserQuery,
-  IssueSubscriptionQuery,
+  SubscriptionQuery,
 } from '@core/queries';
-import { IssueSubscriptionMutation } from '@core/mutations';
+import { SubscriptionMutation } from '@core/mutations';
 import { activityFieldIconMapping } from '@_shared/utils';
-import { Activity, Comment, Issue } from '@_shared/types';
-import { injectIssueFeedRealtime } from '@core/realtime';
+import { Activity, Comment, Thread } from '@_shared/types';
+import { injectFeedRealtime } from '@core/realtime';
 import { CommentComposer } from './comment-composer/comment-composer';
 import { CommentItem } from './comment-item/comment-item';
 
@@ -36,7 +36,7 @@ type ActiveCommentAction = {
 } | null;
 
 @Component({
-  selector: 'vel-issue-activity-feed',
+  selector: 'vel-activity-feed',
   imports: [
     NgIcon,
     HlmButtonImports,
@@ -45,8 +45,8 @@ type ActiveCommentAction = {
     CommentComposer,
     CommentItem,
   ],
-  templateUrl: './issue-activity-feed.html',
-  styleUrl: './issue-activity-feed.css',
+  templateUrl: './activity-feed.html',
+  styleUrl: './activity-feed.css',
   viewProviders: [
     provideIcons({
       lucideArrowDownWideNarrow,
@@ -56,35 +56,33 @@ type ActiveCommentAction = {
     }),
   ],
 })
-export class IssueActivityFeed {
-  readonly issue = input.required<Issue>();
+export class ActivityFeed {
+  readonly thread = input.required<Thread>();
+  /** An issue's assignee always follows it. */
+  readonly assigneeId = input<string | null>(null);
 
-  private readonly realtimeFeed = injectIssueFeedRealtime();
+  private readonly realtimeFeed = injectFeedRealtime(() => this.thread());
 
   private activityQuery = inject(ActivityQuery);
   private commentQuery = inject(CommentQuery);
   private currentUserQuery = inject(CurrentUserQuery);
-  private issueSubscriptionQueryService = inject(IssueSubscriptionQuery);
-  private issueSubscriptionMutationService = inject(IssueSubscriptionMutation);
+  private subscriptionQueryService = inject(SubscriptionQuery);
+  private subscriptionMutationService = inject(SubscriptionMutation);
 
-  readonly routeParams = params<{ workspaceId: string; issueId: string }>();
+  readonly routeParams = params<{ workspaceId: string }>();
   readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  readonly issueId = computed(() => this.routeParams().issueId);
 
-  readonly issueActivitiesQuery = injectQuery(() => ({
-    ...this.activityQuery.getIssueActivities(
+  readonly activitiesQuery = injectQuery(() => ({
+    ...this.activityQuery.getActivities(
       this.workspaceId() ?? '',
-      this.issueId() ?? '',
+      this.thread(),
     ),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+    enabled: this.workspaceId() !== undefined,
   }));
 
-  readonly issueCommentsQuery = injectQuery(() => ({
-    ...this.commentQuery.getIssueComments(
-      this.workspaceId() ?? '',
-      this.issueId() ?? '',
-    ),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+  readonly commentsQuery = injectQuery(() => ({
+    ...this.commentQuery.getComments(this.workspaceId() ?? '', this.thread()),
+    enabled: this.workspaceId() !== undefined,
   }));
 
   readonly meQuery = injectQuery(() => this.currentUserQuery.getMe());
@@ -92,16 +90,15 @@ export class IssueActivityFeed {
 
   readonly isAssignee = computed(
     () =>
-      this.issue().assigneeId !== null &&
-      this.issue().assigneeId === this.currentUserId(),
+      this.assigneeId() !== null && this.assigneeId() === this.currentUserId(),
   );
 
   readonly subscriptionQuery = injectQuery(() => ({
-    ...this.issueSubscriptionQueryService.getSubscription(
+    ...this.subscriptionQueryService.getSubscription(
       this.workspaceId() ?? '',
-      this.issueId() ?? '',
+      this.thread(),
     ),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+    enabled: this.workspaceId() !== undefined,
   }));
   readonly subscribed = computed(
     () => this.subscriptionQuery.data()?.subscribed ?? false,
@@ -114,15 +111,15 @@ export class IssueActivityFeed {
   });
 
   readonly subscribeMutation = injectMutation(() => ({
-    ...this.issueSubscriptionMutationService.subscribe(
+    ...this.subscriptionMutationService.subscribe(
       this.workspaceId()!,
-      this.issueId()!,
+      this.thread(),
     ),
   }));
   readonly unsubscribeMutation = injectMutation(() => ({
-    ...this.issueSubscriptionMutationService.unsubscribe(
+    ...this.subscriptionMutationService.unsubscribe(
       this.workspaceId()!,
-      this.issueId()!,
+      this.thread(),
     ),
   }));
 
@@ -143,14 +140,12 @@ export class IssueActivityFeed {
   protected readonly skeletonRows = [0, 1, 2];
 
   readonly isPending = computed(
-    () =>
-      this.issueActivitiesQuery.isPending() ||
-      this.issueCommentsQuery.isPending(),
+    () => this.activitiesQuery.isPending() || this.commentsQuery.isPending(),
   );
 
   readonly mergedEntries = computed<FeedEntry[] | undefined>(() => {
-    const activities = this.issueActivitiesQuery.data();
-    const comments = this.issueCommentsQuery.data();
+    const activities = this.activitiesQuery.data();
+    const comments = this.commentsQuery.data();
     if (!activities || !comments) return undefined;
 
     const entries: FeedEntry[] = [

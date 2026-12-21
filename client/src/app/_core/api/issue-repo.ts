@@ -35,6 +35,14 @@ export class IssueRepo {
     );
   }
 
+  getSprintIssues(workspaceId: string, sprintId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/sprints/${sprintId}/issues`,
+      ),
+    );
+  }
+
   getProjectIssues(workspaceId: string, projectId: string) {
     return lastValueFrom(
       this.http.get<Issue[]>(

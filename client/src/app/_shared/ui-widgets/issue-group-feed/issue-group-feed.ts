@@ -2,7 +2,7 @@ import { computed, Directive, inject, input } from '@angular/core';
 import { injectInfiniteQuery } from '@tanstack/angular-query';
 import { IssueQuery } from '@core/queries';
 import { IssueListQueryParams } from '@core/queries/issue-query';
-import { Issue, IssueFilter, IssueFilterField } from '@_shared/types';
+import { Issue, IssueQueryFilter, IssueQueryFilterField } from '@_shared/types';
 import {
   IssueSortDirection,
   IssueSortField,
@@ -20,11 +20,11 @@ export type IssueListScope =
 export class IssueGroupFeed {
   readonly workspaceId = input<string>('');
   readonly feedScope = input<IssueListScope | undefined>(undefined);
-  readonly filters = input<IssueFilter[]>([]);
+  readonly filters = input<IssueQueryFilter[]>([]);
   readonly search = input<string>('');
   readonly sortField = input<IssueSortField>('created');
   readonly sortDirection = input<IssueSortDirection>('asc');
-  readonly groupField = input<IssueFilterField | undefined>(undefined);
+  readonly groupField = input<IssueQueryFilterField | undefined>(undefined);
   readonly groupValue = input<string | undefined>(undefined);
   readonly feedKey = input<string | undefined>(undefined);
   readonly resolvedFeedKey = computed(() => this.feedKey() ?? this.groupValue());

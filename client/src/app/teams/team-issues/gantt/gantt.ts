@@ -24,6 +24,7 @@ import { DateTime } from 'luxon';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import {
+  CurrentUserQuery,
   IssueQuery,
   PriorityLevelQuery,
   ProjectQuery,
@@ -42,6 +43,7 @@ import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import {
   buildIssueGroups,
+  tellApartByTeam,
   colorChipMapping,
   colorMapping,
   IssueGroupingRefs,
@@ -226,6 +228,7 @@ export class Gantt {
   private readonly projectQueryService = inject(ProjectQuery);
   private readonly sprintQueryService = inject(SprintQuery);
   private readonly tagQueryService = inject(TagQuery);
+  private readonly currentUserQueryService = inject(CurrentUserQuery);
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -355,7 +358,21 @@ export class Gantt {
     ...this.projectQueryService.getWorkspaceProjects(this.workspaceId() ?? ''),
     enabled: this.workspaceId() !== undefined,
   }));
-  private readonly projects = this.projectsQuery.data;
+  // Only those of teams on the timeline, so that a name is told apart only
+  // where two of them share it.
+  private readonly projects = computed(() => {
+    const shown = new Set(
+      (this.sourceIssues() ?? []).map((issue) => issue.teamId),
+    );
+
+    return tellApartByTeam(
+      (this.projectsQuery.data() ?? []).filter((project) =>
+        shown.has(project.teamId),
+      ),
+      'name',
+      this.teamsQuery.data() ?? [],
+    );
+  });
 
   readonly sprintQueries = injectQueries(() => ({
     queries: [
@@ -369,7 +386,11 @@ export class Gantt {
     })),
   }));
   private readonly sprints = computed(() =>
-    this.sprintQueries().flatMap((query) => query.data() ?? []),
+    tellApartByTeam(
+      this.sprintQueries().flatMap((query) => query.data() ?? []),
+      'title',
+      this.teamsQuery.data() ?? [],
+    ),
   );
 
   readonly tagsQuery = injectQuery(() => ({
@@ -378,13 +399,20 @@ export class Gantt {
   }));
   private readonly tags = this.tagsQuery.data;
 
+  private readonly teamsQuery = injectQuery(() => ({
+    ...this.currentUserQueryService.getMyTeams(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+
   private readonly groupingRefs = computed<IssueGroupingRefs>(() => ({
     statuses: this.statuses() ?? [],
     priorityLevels: this.priorityLevels() ?? [],
     members: this.members() ?? [],
-    projects: this.projects() ?? [],
-    sprints: this.sprints() ?? [],
+    projects: this.projects(),
+    sprints: this.sprints(),
+    everySprint: this.sprintQueries().every((query) => !!query.data()),
     tags: this.tags() ?? [],
+    teams: this.teamsQuery.data() ?? [],
   }));
 
   protected readonly visibleIssues = computed(() => {
@@ -575,6 +603,7 @@ export class Gantt {
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending() ||
       (groupingFields.has('tag') && this.tagsQuery.isPending()) ||
+      (groupingFields.has('team') && this.teamsQuery.isPending()) ||
       (groupingFields.has('project') && this.projectsQuery.isPending()) ||
       (groupingFields.has('sprint') &&
         this.sprintQueries().some((query) => query.isPending()))

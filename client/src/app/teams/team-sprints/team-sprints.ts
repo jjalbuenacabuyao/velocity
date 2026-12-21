@@ -1,42 +1,37 @@
-import { Component, signal } from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideSearch } from '@ng-icons/lucide';
+import { lucideInbox, lucideSearch } from '@ng-icons/lucide';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { storage } from '@signality/core/browser/storage';
+import { HlmProgressImports } from '@spartan-ng/helm/progress';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { HlmTableImports } from '@spartan-ng/helm/table';
+import { SprintQuery } from '@core/queries';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
+import { injectPageTitle } from '@core/navigation/page-title';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { sortSprints } from '@_shared/utils';
 import { NewSprintPopover } from './new-sprint-popover/new-sprint-popover';
-import { SprintGroup } from './sprint-group/sprint-group';
-import { SprintTable } from './sprint-table/sprint-table';
-import { TeamSprintsViewSettings } from './team-sprints-view-settings/team-sprints-view-settings';
-import {
-  coerceSprintViewMode,
-  DEFAULT_SPRINT_VIEW_SETTINGS,
-  normalizeSprintViewSettings,
-  SprintViewSettings,
-} from './team-sprints-view-settings/sprint-view-settings';
-import { IssueColumnConfig } from '../team-issues/team-issues-view-settings/issue-view-settings';
-import { IssueFilterBar } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-bar';
-import { IssueFilterAddButton } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
-import { SPRINT_PAGE_FILTER_FIELDS } from '@_shared/types';
-import { SprintViews } from './sprint-views/sprint-views';
-import { injectViewUrlState } from '../view-url-state';
-import { SprintViewPayload } from './sprint-views/sprint-view-payload';
+import { SprintStatusCell } from './sprint-status-cell/sprint-status-cell';
 
 @Component({
   selector: 'vel-team-sprints',
   imports: [
+    DatePipe,
+    RouterLink,
+    NgIcon,
     HlmIconImports,
     HlmInputGroupImports,
-    IssueFilterAddButton,
-    IssueFilterBar,
-    SprintViews,
-    NgIcon,
+    HlmProgressImports,
+    HlmSkeletonImports,
+    HlmTableImports,
+    EmptyState,
     NewSprintPopover,
-    SprintGroup,
-    SprintTable,
-    TeamSprintsViewSettings,
+    SprintStatusCell,
   ],
   templateUrl: './team-sprints.html',
   styleUrl: './team-sprints.css',
@@ -44,45 +39,49 @@ import { SprintViewPayload } from './sprint-views/sprint-view-payload';
   host: { class: 'flex h-full flex-col' },
 })
 export class TeamSprints {
+  private readonly sprintQueryService = inject(SprintQuery);
+  // Issues move the counts in the Progress column.
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly realtimeSprints = injectSprintRealtime();
-  private readonly permissions = injectTeamPermissions();
-  protected readonly canManageSprints = this.permissions.canManageSprints;
-  readonly viewSettings = storage<SprintViewSettings>(
-    'velocity:sprint-view-settings',
-    DEFAULT_SPRINT_VIEW_SETTINGS,
-    {
-      mergeResolver: (storedValue) => normalizeSprintViewSettings(storedValue),
-    },
+  protected readonly canManageSprints =
+    injectTeamPermissions().canManageSprints;
+
+  readonly workspaceId = input.required<string>();
+  readonly teamId = input.required<string>();
+
+  private readonly sprintsQuery = injectQuery(() => ({
+    ...this.sprintQueryService.getTeamSprints(
+      this.workspaceId(),
+      this.teamId(),
+    ),
+  }));
+  private readonly progressQuery = injectQuery(() => ({
+    ...this.sprintQueryService.getTeamSprintsWithProgress(
+      this.workspaceId(),
+      this.teamId(),
+    ),
+  }));
+
+  private readonly syncPageTitle = injectPageTitle(() => 'Sprints');
+
+  protected readonly search = signal('');
+  protected readonly isPending = this.sprintsQuery.isPending;
+  protected readonly isError = this.sprintsQuery.isError;
+  protected readonly hasSprints = computed(
+    () => (this.sprintsQuery.data()?.length ?? 0) > 0,
   );
 
-  readonly search = signal('');
-  readonly filterFields = SPRINT_PAGE_FILTER_FIELDS;
-  private readonly urlState = injectViewUrlState(
-    this.viewSettings,
-    coerceSprintViewMode,
-    SPRINT_PAGE_FILTER_FIELDS,
-  );
-  readonly filters = this.urlState.filters;
-  readonly activeViewId = this.urlState.activeViewId;
+  protected readonly rows = computed(() => {
+    const term = this.search().trim().toLowerCase();
+    const progress = new Map(
+      this.progressQuery.data()?.map((sprint) => [sprint.id, sprint]),
+    );
 
-  constructor() {
-    this.viewSettings.set(this.viewSettings());
-  }
+    return sortSprints(this.sprintsQuery.data() ?? [])
+      .filter((sprint) => sprint.title.toLowerCase().includes(term))
+      .map((sprint) => ({ sprint, progress: progress.get(sprint.id) }));
+  });
 
-  updateSearch(value: string) {
-    this.search.set(value);
-  }
-
-  updateTableColumns(columns: IssueColumnConfig[]) {
-    this.viewSettings.update((settings) => ({
-      ...settings,
-      tableColumns: columns,
-    }));
-  }
-
-  applyView(payload: SprintViewPayload) {
-    this.filters.set(payload.filters);
-    this.viewSettings.set(payload.settings);
-  }
+  protected readonly skeletonRows = [0, 1, 2, 3, 4];
+  protected readonly inboxIcon = lucideInbox;
 }

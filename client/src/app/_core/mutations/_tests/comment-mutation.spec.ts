@@ -7,6 +7,8 @@ import { Comment } from '@_shared/types';
 import { makeComment } from '@testing/fixtures';
 import { flushAsync, runMutation } from '@testing/query';
 
+const thread = { type: 'issue', id: 'i1' } as const;
+
 describe('CommentMutation', () => {
   const repo = {
     createComment: vi.fn(),
@@ -25,7 +27,7 @@ describe('CommentMutation', () => {
     });
     mutation = TestBed.inject(CommentMutation);
     client = TestBed.inject(QueryClient);
-    key = TestBed.inject(CommentQuery).keys.issueComments('i1');
+    key = TestBed.inject(CommentQuery).keys.comments(thread);
 
     seeded = [
       makeComment({
@@ -51,7 +53,7 @@ describe('CommentMutation', () => {
       const created = makeComment({ id: 'c3', content: 'Third' });
       repo.createComment.mockResolvedValue(created);
 
-      await runMutation(client, mutation.create('w1', 'i1'), {
+      await runMutation(client, mutation.create('w1', thread), {
         content: 'Third',
       });
 
@@ -62,7 +64,7 @@ describe('CommentMutation', () => {
       const reply = makeComment({ id: 'r2', content: 'Another reply' });
       repo.createComment.mockResolvedValue(reply);
 
-      await runMutation(client, mutation.create('w1', 'i1'), {
+      await runMutation(client, mutation.create('w1', thread), {
         content: 'Another reply',
         parentCommentId: 'c1',
       });
@@ -74,7 +76,7 @@ describe('CommentMutation', () => {
     it('is idempotent when the realtime echo already inserted the comment', async () => {
       repo.createComment.mockResolvedValue(seeded[0]);
 
-      await runMutation(client, mutation.create('w1', 'i1'), {
+      await runMutation(client, mutation.create('w1', thread), {
         content: 'First',
       });
 
@@ -84,7 +86,7 @@ describe('CommentMutation', () => {
     it('does not detect duplicates only at the top level', async () => {
       repo.createComment.mockResolvedValue(seeded[0].replies[0]);
 
-      await runMutation(client, mutation.create('w1', 'i1'), {
+      await runMutation(client, mutation.create('w1', thread), {
         content: 'Reply',
       });
 
@@ -96,7 +98,7 @@ describe('CommentMutation', () => {
       const created = makeComment({ id: 'c3' });
       repo.createComment.mockResolvedValue(created);
 
-      await runMutation(client, mutation.create('w1', 'i1'), {
+      await runMutation(client, mutation.create('w1', thread), {
         content: 'Third',
       });
 
@@ -107,7 +109,7 @@ describe('CommentMutation', () => {
       client.removeQueries({ queryKey: key });
       repo.createComment.mockResolvedValue(makeComment({ id: 'r9' }));
 
-      await runMutation(client, mutation.create('w1', 'i1'), {
+      await runMutation(client, mutation.create('w1', thread), {
         content: 'Reply',
         parentCommentId: 'c1',
       });
@@ -119,7 +121,7 @@ describe('CommentMutation', () => {
       const invalidate = vi.spyOn(client, 'invalidateQueries');
       repo.createComment.mockResolvedValue(makeComment());
 
-      await runMutation(client, mutation.create('w1', 'i1'), {
+      await runMutation(client, mutation.create('w1', thread), {
         content: 'Third',
       });
 
@@ -134,7 +136,7 @@ describe('CommentMutation', () => {
         new Promise<Comment>((r) => (resolve = r)),
       );
 
-      const pending = runMutation(client, mutation.update('w1', 'i1', 'c1'), {
+      const pending = runMutation(client, mutation.update('w1', thread, 'c1'), {
         content: 'Edited',
       });
       await flushAsync();
@@ -148,7 +150,7 @@ describe('CommentMutation', () => {
     it('patches a nested reply too', async () => {
       repo.updateComment.mockResolvedValue(makeComment());
 
-      await runMutation(client, mutation.update('w1', 'i1', 'r1'), {
+      await runMutation(client, mutation.update('w1', thread, 'r1'), {
         content: 'Edited reply',
       });
 
@@ -158,7 +160,7 @@ describe('CommentMutation', () => {
     it('rolls back a failed update', async () => {
       repo.updateComment.mockRejectedValue(new Error('boom'));
 
-      await runMutation(client, mutation.update('w1', 'i1', 'c1'), {
+      await runMutation(client, mutation.update('w1', thread, 'c1'), {
         content: 'Edited',
       });
 
@@ -170,7 +172,7 @@ describe('CommentMutation', () => {
     it('removes a top-level comment', async () => {
       repo.deleteComment.mockResolvedValue(undefined);
 
-      await runMutation(client, mutation.delete('w1', 'i1', 'c1'), undefined);
+      await runMutation(client, mutation.delete('w1', thread, 'c1'), undefined);
 
       expect(cached().map((comment) => comment.id)).toEqual(['c2']);
     });
@@ -178,7 +180,7 @@ describe('CommentMutation', () => {
     it('removes a reply from its parent', async () => {
       repo.deleteComment.mockResolvedValue(undefined);
 
-      await runMutation(client, mutation.delete('w1', 'i1', 'r1'), undefined);
+      await runMutation(client, mutation.delete('w1', thread, 'r1'), undefined);
 
       expect(cached()[0].replies).toEqual([]);
       expect(cached().map((comment) => comment.id)).toEqual(['c1', 'c2']);
@@ -187,10 +189,10 @@ describe('CommentMutation', () => {
     it('rolls back a failed delete', async () => {
       repo.deleteComment.mockRejectedValue(new Error('boom'));
 
-      await runMutation(client, mutation.delete('w1', 'i1', 'c1'), undefined);
+      await runMutation(client, mutation.delete('w1', thread, 'c1'), undefined);
 
       expect(cached()).toEqual(seeded);
-      expect(repo.deleteComment).toHaveBeenCalledWith('w1', 'i1', 'c1');
+      expect(repo.deleteComment).toHaveBeenCalledWith('w1', thread, 'c1');
     });
   });
 });

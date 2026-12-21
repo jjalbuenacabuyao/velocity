@@ -2,7 +2,12 @@ import { inject, Service } from '@angular/core';
 import { mutationOptions } from '@tanstack/angular-query';
 import { CommentRepo } from '@core/api/comment-repo';
 import { CommentQuery } from '@core/queries';
-import { Comment, CreateCommentRequest, UpdateCommentRequest } from '@_shared/types';
+import {
+  Comment,
+  CreateCommentRequest,
+  Thread,
+  UpdateCommentRequest,
+} from '@_shared/types';
 
 @Service()
 export class CommentMutation {
@@ -10,20 +15,20 @@ export class CommentMutation {
   private commentQuery = inject(CommentQuery);
 
   readonly keys = {
-    create: (issueId: string) => ['comment', 'create', issueId],
+    create: (threadId: string) => ['comment', 'create', threadId],
     update: (commentId: string) => ['comment', 'update', commentId],
     delete: (commentId: string) => ['comment', 'delete', commentId],
   };
 
-  create(workspaceId: string, issueId: string) {
+  create(workspaceId: string, thread: Thread) {
     return mutationOptions({
-      mutationKey: this.keys.create(issueId),
+      mutationKey: this.keys.create(thread.id),
       mutationFn: (req: CreateCommentRequest) =>
-        this.commentRepo.createComment(workspaceId, issueId, req),
+        this.commentRepo.createComment(workspaceId, thread, req),
       onSuccess: (data, vars, onMutationResult, context) => {
-        const issueCommentsKey = this.commentQuery.keys.issueComments(issueId);
+        const commentsKey = this.commentQuery.keys.comments(thread);
 
-        context.client.setQueryData(issueCommentsKey, (old?: Comment[]) => {
+        context.client.setQueryData(commentsKey, (old?: Comment[]) => {
           if (!old) return vars.parentCommentId ? old : [data];
 
           if (this.containsComment(old, data.id)) return old;
@@ -41,22 +46,22 @@ export class CommentMutation {
       },
       onSettled: (data, error, vars, onMutationResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.commentQuery.keys.issueComments(issueId),
+          queryKey: this.commentQuery.keys.comments(thread),
         });
       },
     });
   }
 
-  update(workspaceId: string, issueId: string, commentId: string) {
+  update(workspaceId: string, thread: Thread, commentId: string) {
     return mutationOptions({
       mutationKey: this.keys.update(commentId),
       mutationFn: (req: UpdateCommentRequest) =>
-        this.commentRepo.updateComment(workspaceId, issueId, commentId, req),
+        this.commentRepo.updateComment(workspaceId, thread, commentId, req),
       onMutate: (vars, context) => {
-        const issueCommentsKey = this.commentQuery.keys.issueComments(issueId);
-        const prev = context.client.getQueryData(issueCommentsKey);
+        const commentsKey = this.commentQuery.keys.comments(thread);
+        const prev = context.client.getQueryData(commentsKey);
 
-        context.client.setQueryData(issueCommentsKey, (old?: Comment[]) =>
+        context.client.setQueryData(commentsKey, (old?: Comment[]) =>
           old?.map((comment) => this.patchComment(comment, commentId, vars)),
         );
 
@@ -64,28 +69,28 @@ export class CommentMutation {
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
-          this.commentQuery.keys.issueComments(issueId),
+          this.commentQuery.keys.comments(thread),
           onMutationResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutationResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.commentQuery.keys.issueComments(issueId),
+          queryKey: this.commentQuery.keys.comments(thread),
         });
       },
     });
   }
 
-  delete(workspaceId: string, issueId: string, commentId: string) {
+  delete(workspaceId: string, thread: Thread, commentId: string) {
     return mutationOptions({
       mutationKey: this.keys.delete(commentId),
       mutationFn: () =>
-        this.commentRepo.deleteComment(workspaceId, issueId, commentId),
+        this.commentRepo.deleteComment(workspaceId, thread, commentId),
       onMutate: (vars, context) => {
-        const issueCommentsKey = this.commentQuery.keys.issueComments(issueId);
-        const prev = context.client.getQueryData(issueCommentsKey);
+        const commentsKey = this.commentQuery.keys.comments(thread);
+        const prev = context.client.getQueryData(commentsKey);
 
-        context.client.setQueryData(issueCommentsKey, (old?: Comment[]) =>
+        context.client.setQueryData(commentsKey, (old?: Comment[]) =>
           old
             ?.filter((comment) => comment.id !== commentId)
             .map((comment) => ({
@@ -100,13 +105,13 @@ export class CommentMutation {
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
-          this.commentQuery.keys.issueComments(issueId),
+          this.commentQuery.keys.comments(thread),
           onMutationResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutationResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.commentQuery.keys.issueComments(issueId),
+          queryKey: this.commentQuery.keys.comments(thread),
         });
       },
     });

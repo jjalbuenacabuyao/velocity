@@ -8,7 +8,6 @@ import (
 
 	"app/handlers/access"
 	"app/models"
-	"app/policies"
 )
 
 type activity struct {
@@ -17,16 +16,25 @@ type activity struct {
 }
 
 func Index(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	records, err := model.Query[models.Activity]().
-		WhereEq("issue_id", issue.ID).
-		OrderByDesc("created_at").
-		OrderByDesc("id").
-		Get(r)
+	query := model.Query[models.Activity]().WhereEq(thread.Subject().Column())
+	if sprint, ok := thread.(*models.Sprint); ok {
+		user := r.User[models.User]()
+		reporter, err := sprint.IsReporter(r, &workspace, user.ID)
+		if err != nil {
+			return web.Fail(err)
+		}
+		// A reporter reads of their own issues only.
+		if reporter {
+			query = query.WhereRaw("related_issue_id is null or related_issue_id in (select id from issues where created_by_id = ?)", user.ID)
+		}
+	}
+
+	records, err := query.OrderByDesc("created_at").OrderByDesc("id").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}

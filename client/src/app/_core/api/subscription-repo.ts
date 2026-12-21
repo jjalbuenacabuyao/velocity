@@ -1,34 +1,36 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
+import { Thread } from '@_shared/types';
+import { threadUrl } from './thread-url';
 
-export type IssueSubscription = { subscribed: boolean };
+export type Subscription = { subscribed: boolean };
 
 @Service()
-export class IssueSubscriptionRepo {
+export class SubscriptionRepo {
   private http = inject(HttpClient);
 
-  getSubscription(workspaceId: string, issueId: string) {
+  getSubscription(workspaceId: string, thread: Thread) {
     return lastValueFrom(
-      this.http.get<IssueSubscription>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/subscription`,
+      this.http.get<Subscription>(
+        `${threadUrl(workspaceId, thread)}/subscription`,
       ),
     );
   }
 
-  subscribe(workspaceId: string, issueId: string) {
+  subscribe(workspaceId: string, thread: Thread) {
     return lastValueFrom(
-      this.http.post<IssueSubscription>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/subscription`,
+      this.http.post<Subscription>(
+        `${threadUrl(workspaceId, thread)}/subscription`,
         {},
       ),
     );
   }
 
-  unsubscribe(workspaceId: string, issueId: string) {
+  unsubscribe(workspaceId: string, thread: Thread) {
     return lastValueFrom(
-      this.http.delete<IssueSubscription>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/subscription`,
+      this.http.delete<Subscription>(
+        `${threadUrl(workspaceId, thread)}/subscription`,
       ),
     );
   }

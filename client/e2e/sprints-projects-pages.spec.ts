@@ -24,20 +24,51 @@ test('creates, renames and deletes a sprint', async ({ page, workspace }) => {
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Kickoff');
   await dialog.getByRole('button', { name: 'Save' }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: /^Kickoff/ })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Edit', exact: true }).click();
-  const edit = page.getByRole('dialog');
-  await edit.getByRole('textbox', { name: 'Title' }).fill('Launch');
-  await edit.getByRole('button', { name: 'Save' }).click();
-  await expect(page.getByRole('button', { name: /^Launch/ })).toBeVisible();
+  await page.getByRole('link', { name: 'Kickoff' }).click();
+  await expect(page.getByText('created this sprint')).toBeVisible();
+  const title = page.getByRole('textbox', { name: 'Sprint title' });
+  await title.fill('Launch');
+  await title.press('Tab');
+  await expect(page).toHaveTitle('Launch');
+  await expect(page.getByText('changed title to "Launch"')).toBeVisible();
 
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
   await page
     .getByRole('alertdialog')
     .getByRole('button', { name: /delete/i })
     .click();
-  await expect(page.getByRole('button', { name: /^Launch/ })).toBeHidden();
+  await expect(page).toHaveURL(/\/sprints(\?|$)/);
+  await expect(page.getByRole('link', { name: 'Launch' })).toBeHidden();
+});
+
+test('records issues added to and removed from a sprint', async ({
+  page,
+  context,
+  workspace,
+}) => {
+  const sprint = await createSprint(context.request, workspace);
+  const issue = await createIssue(context.request, workspace, 'Track me');
+  const move = (sprintId: string | null) =>
+    call(
+      context.request,
+      'PATCH',
+      `/api/workspaces/${workspace.id}/issues/${issue.id}`,
+      { sprintId },
+    );
+
+  await page.goto(workspace.teamUrl(`sprints/${sprint.id}`));
+  const count = (total: number) =>
+    page.getByRole('button', { name: new RegExp(`^Issues\\s*${total}\\b`) });
+  await expect(count(0)).toBeVisible();
+
+  await move(sprint.id);
+  await expect(count(1)).toBeVisible();
+  await expect(page.getByText(/added .*-\d+/)).toBeVisible();
+
+  await move(null);
+  await expect(count(0)).toBeVisible();
+  await expect(page.getByText(/removed .*-\d+/)).toBeVisible();
 });
 
 test('moves an issue into a sprint and back', async ({

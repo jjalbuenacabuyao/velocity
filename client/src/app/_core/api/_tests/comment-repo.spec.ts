@@ -3,6 +3,8 @@ import { CommentRepo } from '@core/api/comment-repo';
 import { makeComment } from '@testing/fixtures';
 import { expectCall, injectRepo } from '@testing/http';
 
+const thread = { type: 'issue', id: 'i1' } as const;
+
 describe('CommentRepo', () => {
   let repo: CommentRepo;
   let http: HttpTestingController;
@@ -10,13 +12,13 @@ describe('CommentRepo', () => {
   beforeEach(() => ({ repo, http } = injectRepo(CommentRepo)));
   afterEach(() => http.verify());
 
-  it('lists the comments of an issue', async () => {
+  it('lists the comments of a thread', async () => {
     const comments = [makeComment()];
 
     await expect(
       expectCall(
         http,
-        repo.getIssueComments('w1', 'i1'),
+        repo.getComments('w1', thread),
         { method: 'GET', url: '/api/workspaces/w1/issues/i1/comments' },
         comments,
       ),
@@ -26,7 +28,7 @@ describe('CommentRepo', () => {
   it('creates a top-level comment', async () => {
     const req = { content: 'Looks good' };
 
-    await expectCall(http, repo.createComment('w1', 'i1', req), {
+    await expectCall(http, repo.createComment('w1', thread, req), {
       method: 'POST',
       url: '/api/workspaces/w1/issues/i1/comments',
       body: req,
@@ -36,7 +38,7 @@ describe('CommentRepo', () => {
   it('creates a reply by carrying the parent id in the body', async () => {
     const req = { content: 'Agreed', parentCommentId: 'c1' };
 
-    await expectCall(http, repo.createComment('w1', 'i1', req), {
+    await expectCall(http, repo.createComment('w1', thread, req), {
       method: 'POST',
       url: '/api/workspaces/w1/issues/i1/comments',
       body: req,
@@ -49,7 +51,7 @@ describe('CommentRepo', () => {
       attachments: [{ id: 'a1' }],
     };
 
-    await expectCall(http, repo.createComment('w1', 'i1', req), {
+    await expectCall(http, repo.createComment('w1', thread, req), {
       method: 'POST',
       url: '/api/workspaces/w1/issues/i1/comments',
       body: req,
@@ -59,7 +61,7 @@ describe('CommentRepo', () => {
   it('patches a comment by id', async () => {
     await expectCall(
       http,
-      repo.updateComment('w1', 'i1', 'c1', { content: 'Edited' }),
+      repo.updateComment('w1', thread, 'c1', { content: 'Edited' }),
       {
         method: 'PATCH',
         url: '/api/workspaces/w1/issues/i1/comments/c1',
@@ -70,7 +72,7 @@ describe('CommentRepo', () => {
 
   it('omits attachments on update to leave them untouched', async () => {
     const testRequest = (() => {
-      void repo.updateComment('w1', 'i1', 'c1', { content: 'Edited' });
+      void repo.updateComment('w1', thread, 'c1', { content: 'Edited' });
       return http.expectOne('/api/workspaces/w1/issues/i1/comments/c1');
     })();
 
@@ -79,7 +81,7 @@ describe('CommentRepo', () => {
   });
 
   it('deletes a comment by id', async () => {
-    await expectCall(http, repo.deleteComment('w1', 'i1', 'c1'), {
+    await expectCall(http, repo.deleteComment('w1', thread, 'c1'), {
       method: 'DELETE',
       url: '/api/workspaces/w1/issues/i1/comments/c1',
     });

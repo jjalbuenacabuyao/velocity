@@ -101,6 +101,12 @@ await call(maya.context, 'PATCH', `${api}/issues/${main.id}/dependencies`, {
   blockingIssueIds: [issues['WEB-3'].id],
 });
 
+await post(`sprints/${data.sprint.id}/comments`, {
+  content:
+    '<p>Sign-in fixes are on track. Invitations shipped early, so there is room for one more bug.</p>',
+  attachments: [],
+});
+
 for (const [name, filters] of [
   ['Bugs', [{ field: 'tag', operator: 'is', values: [tag.Bug] }]],
   [
@@ -154,7 +160,7 @@ const { browser, shots, open, shoot } = await camera('docs-shots');
       response.url().endsWith(`/issues/${main.id}/attachments`) &&
       response.ok(),
   );
-  await page.locator('vel-issue-attachments input[type="file"]').setInputFiles({
+  await page.locator('vel-attachments input[type="file"]').setInputFiles({
     name: 'inbox.png',
     mimeType: 'image/png',
     buffer: picture,
@@ -308,6 +314,12 @@ const pictures = [
     path: `${teamUrl}/sprints`,
     height: 500,
     tall: 720,
+  },
+  {
+    name: 'sprint-page',
+    path: `${teamUrl}/sprints/${data.sprint.id}`,
+    height: 900,
+    tall: 900,
   },
   {
     name: 'planning',

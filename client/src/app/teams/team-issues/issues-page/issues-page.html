@@ -2,7 +2,7 @@
   <vel-issue-views
     class="min-w-0"
     [teamId]="savedViewTeamId()"
-    [settings]="viewSettings()"
+    [settings]="shownSettings()"
     [filters]="filters()"
     [(activeViewId)]="activeViewId"
     (applyView)="applyView($event)"
@@ -73,7 +73,11 @@
       [fields]="filterFields()"
       [(filters)]="filters"
     />
-    <vel-team-issues-view-settings [(settings)]="viewSettings" />
+    <vel-team-issues-view-settings
+      [settings]="shownSettings()"
+      [teamGrouping]="spansTeams()"
+      (settingsChange)="updateSettings($event)"
+    />
   </div>
 </div>
 @if (filters().length > 0) {
@@ -89,7 +93,7 @@
       <vel-board
         class="min-h-0 flex-1"
         [feedScope]="feedScope()"
-        [settings]="viewSettings()"
+        [settings]="shownSettings()"
         [search]="debouncedSearch()"
         [filters]="filters()"
         [defaultAssigneeId]="defaultAssigneeId()"
@@ -108,7 +112,7 @@
     <vel-issue-table
       class="min-h-0 flex-1"
       [feedScope]="feedScope()"
-      [settings]="viewSettings()"
+      [settings]="shownSettings()"
       [search]="debouncedSearch()"
       [filters]="filters()"
       [defaultAssigneeId]="defaultAssigneeId()"
@@ -121,7 +125,7 @@
       <vel-gantt
         class="min-h-0 flex-1"
         [feedScope]="feedScope()"
-        [settings]="viewSettings()"
+        [settings]="shownSettings()"
         [search]="debouncedSearch()"
         [filters]="filters()"
         (create)="newIssueDialog.open()"
@@ -140,7 +144,7 @@
     <vel-issue-group
       class="min-h-0 flex-1"
       [feedScope]="feedScope()"
-      [settings]="viewSettings()"
+      [settings]="shownSettings()"
       [search]="debouncedSearch()"
       [filters]="filters()"
       [defaultAssigneeId]="defaultAssigneeId()"

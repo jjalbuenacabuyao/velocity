@@ -1,85 +1,81 @@
 import { inject, Service } from '@angular/core';
 import { mutationOptions, QueryClient } from '@tanstack/angular-query';
-import { IssueSubscriptionRepo } from '@core/api/issue-subscription-repo';
-import { IssueSubscriptionQuery } from '@core/queries';
+import { Subscription, SubscriptionRepo } from '@core/api/subscription-repo';
+import { SubscriptionQuery } from '@core/queries';
+import { Thread } from '@_shared/types';
 
 @Service()
-export class IssueSubscriptionMutation {
-  private issueSubscriptionRepo = inject(IssueSubscriptionRepo);
-  private issueSubscriptionQuery = inject(IssueSubscriptionQuery);
+export class SubscriptionMutation {
+  private subscriptionRepo = inject(SubscriptionRepo);
+  private subscriptionQuery = inject(SubscriptionQuery);
   private queryClient = inject(QueryClient);
 
   readonly keys = {
-    subscribe: (issueId: string) => ['issue', 'subscribe', issueId],
-    unsubscribe: (issueId: string) => ['issue', 'unsubscribe', issueId],
+    subscribe: ({ type, id }: Thread) => [type, 'subscribe', id],
+    unsubscribe: ({ type, id }: Thread) => [type, 'unsubscribe', id],
   };
 
-  subscribe(workspaceId: string, issueId: string) {
+  subscribe(workspaceId: string, thread: Thread) {
     return mutationOptions({
-      mutationKey: this.keys.subscribe(issueId),
-      mutationFn: () =>
-        this.issueSubscriptionRepo.subscribe(workspaceId, issueId),
+      mutationKey: this.keys.subscribe(thread),
+      mutationFn: () => this.subscriptionRepo.subscribe(workspaceId, thread),
       onMutate: () => {
-        const previous = this.getSubscription(issueId);
-        this.setSubscription(issueId, { subscribed: true });
+        const previous = this.getSubscription(thread);
+        this.setSubscription(thread, { subscribed: true });
         return previous;
       },
       onError: (_error, _vars, previous) => {
-        this.restoreSubscription(issueId, previous);
+        this.restoreSubscription(thread, previous);
       },
       onSettled: () => {
-        this.invalidateSubscription(issueId);
+        this.invalidateSubscription(thread);
       },
     });
   }
 
-  unsubscribe(workspaceId: string, issueId: string) {
+  unsubscribe(workspaceId: string, thread: Thread) {
     return mutationOptions({
-      mutationKey: this.keys.unsubscribe(issueId),
-      mutationFn: () =>
-        this.issueSubscriptionRepo.unsubscribe(workspaceId, issueId),
+      mutationKey: this.keys.unsubscribe(thread),
+      mutationFn: () => this.subscriptionRepo.unsubscribe(workspaceId, thread),
       onMutate: () => {
-        const previous = this.getSubscription(issueId);
-        this.setSubscription(issueId, { subscribed: false });
+        const previous = this.getSubscription(thread);
+        this.setSubscription(thread, { subscribed: false });
         return previous;
       },
       onError: (_error, _vars, previous) => {
-        this.restoreSubscription(issueId, previous);
+        this.restoreSubscription(thread, previous);
       },
       onSettled: () => {
-        this.invalidateSubscription(issueId);
+        this.invalidateSubscription(thread);
       },
     });
   }
 
-  private getSubscription(issueId: string) {
-    return this.queryClient.getQueryData<{ subscribed: boolean }>(
-      this.issueSubscriptionQuery.keys.subscription(issueId),
+  private getSubscription(thread: Thread) {
+    return this.queryClient.getQueryData<Subscription>(
+      this.subscriptionQuery.keys.subscription(thread),
     );
   }
 
-  private setSubscription(issueId: string, data: { subscribed: boolean }) {
+  private setSubscription(thread: Thread, data: Subscription) {
     this.queryClient.setQueryData(
-      this.issueSubscriptionQuery.keys.subscription(issueId),
+      this.subscriptionQuery.keys.subscription(thread),
       data,
     );
   }
 
   private restoreSubscription(
-    issueId: string,
-    previous: { subscribed: boolean } | undefined,
+    thread: Thread,
+    previous: Subscription | undefined,
   ) {
     if (!previous) return;
 
-    this.queryClient.setQueryData(
-      this.issueSubscriptionQuery.keys.subscription(issueId),
-      previous,
-    );
+    this.setSubscription(thread, previous);
   }
 
-  private invalidateSubscription(issueId: string) {
+  private invalidateSubscription(thread: Thread) {
     this.queryClient.invalidateQueries({
-      queryKey: this.issueSubscriptionQuery.keys.subscription(issueId),
+      queryKey: this.subscriptionQuery.keys.subscription(thread),
     });
   }
 }

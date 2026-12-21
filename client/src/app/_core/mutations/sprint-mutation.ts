@@ -6,12 +6,13 @@ import {
   Sprint,
   UpdateSprintRequest,
 } from '@_shared/types';
-import { SprintQuery } from '@core/queries';
+import { ActivityQuery, SprintQuery } from '@core/queries';
 
 @Service()
 export class SprintMutation {
   private sprintRepo = inject(SprintRepo);
   private sprintQuery = inject(SprintQuery);
+  private activityQuery = inject(ActivityQuery);
 
   readonly keys = {
     create: ['sprint', 'create'],
@@ -61,8 +62,8 @@ export class SprintMutation {
         const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
         const prev = context.client.getQueryData(teamSprintsKey);
 
-        context.client.setQueryData(teamSprintsKey, (old: Sprint[]) => {
-          const updated = old.map((s) => {
+        context.client.setQueryData(teamSprintsKey, (old?: Sprint[]) => {
+          const updated = old?.map((s) => {
             if (s.id !== sprintId) return s;
 
             return {
@@ -85,6 +86,12 @@ export class SprintMutation {
         context.client.invalidateQueries({
           queryKey: this.getTeamSprintsQueryKey(workspaceId, teamId),
         });
+        context.client.invalidateQueries({
+          queryKey: this.activityQuery.keys.activities({
+            type: 'sprint',
+            id: sprintId,
+          }),
+        });
       },
     });
   }
@@ -98,9 +105,9 @@ export class SprintMutation {
         const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
         const prev = context.client.getQueryData(teamSprintsKey);
 
-        context.client.setQueryData(teamSprintsKey, (old: Sprint[]) => {
-          return old.filter((s) => s.id !== sprintId);
-        });
+        context.client.setQueryData(teamSprintsKey, (old?: Sprint[]) =>
+          old?.filter((s) => s.id !== sprintId),
+        );
 
         return { prev };
       },

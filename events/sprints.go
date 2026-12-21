@@ -17,3 +17,9 @@ type SprintDeleted struct {
 	CreatedByID *uuid.UUID
 	WasPrivate  bool
 }
+
+// SprintFeedChanged is a change to a sprint's history, comments or files.
+type SprintFeedChanged struct {
+	WorkspaceID uuid.UUID
+	SprintID    uuid.UUID
+}

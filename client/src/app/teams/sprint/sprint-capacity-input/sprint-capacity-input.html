@@ -1,0 +1,27 @@
+@if (readonly()) {
+  <span class="px-2.5 py-1 text-xs tabular-nums">{{
+    capacity() === null ? 'None' : capacity() + ' pts'
+  }}</span>
+} @else {
+  <div
+    hlmInputGroup
+    class="h-7 border-0 bg-transparent! shadow-none dark:bg-transparent!"
+  >
+    <input
+      #field
+      hlmInputGroupInput
+      type="number"
+      min="0"
+      step="1"
+      inputmode="numeric"
+      aria-label="Capacity in story points"
+      placeholder="Set capacity"
+      class="text-xs!"
+      [value]="draft()"
+      (input)="updateDraft($event)"
+      (blur)="commit(field)"
+      (keydown.enter)="leave($event)"
+      (keydown.escape)="leave($event)"
+    />
+  </div>
+}

@@ -2,7 +2,8 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import * as tus from 'tus-js-client';
-import { AttachmentInput } from '@_shared/types';
+import { threadUrl } from '@core/api/thread-url';
+import { AttachmentInput, Thread } from '@_shared/types';
 
 export const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
 
@@ -19,7 +20,7 @@ const CHUNK_SIZE = 1024 * 1024;
 
 export type AttachmentTarget = {
   workspaceId: string;
-  issueId: string;
+  thread: Thread;
 };
 
 export type AttachmentUploadHandle = {
@@ -91,8 +92,8 @@ export class AttachmentStorage {
   }
 }
 
-function uploadsUrl({ workspaceId, issueId }: AttachmentTarget): string {
-  return `/api/workspaces/${workspaceId}/issues/${issueId}/uploads`;
+function uploadsUrl({ workspaceId, thread }: AttachmentTarget): string {
+  return `${threadUrl(workspaceId, thread)}/uploads`;
 }
 
 function xsrfToken(): string | null {

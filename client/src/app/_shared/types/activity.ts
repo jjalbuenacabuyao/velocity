@@ -5,6 +5,7 @@ import { User } from './user';
 export type Activity = Base & {
   message: string;
   activityField: ActivityField;
-  issueId: string;
+  issueId: string | null;
+  sprintId: string | null;
   createdBy: Pick<User, 'id' | 'firstName' | 'lastName' | 'thumbnail'>;
 };

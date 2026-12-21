@@ -9,7 +9,7 @@ import {
 import { IssueQuery } from '@core/queries';
 import { injectIssueRealtime } from '@core/realtime';
 import { injectMutation, injectQuery } from '@tanstack/angular-query';
-import { IssueTitleInput } from './issue-title-input/issue-title-input';
+import { TitleInput } from '@_shared/ui-widgets/title-input/title-input';
 import { ParentIssueLink } from './parent-issue-link/parent-issue-link';
 import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -20,12 +20,12 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideSlidersHorizontal } from '@ng-icons/lucide';
 import { storage } from '@signality/core/browser/storage';
 import { elementSize } from '@signality/core/elements';
-import { IssueDescriptionInput } from './issue-description-input/issue-description-input';
-import { IssueAttachments } from './issue-attachments/issue-attachments';
+import { DescriptionInput } from '@_shared/ui-widgets/description-input/description-input';
+import { Attachments } from '@_shared/ui-widgets/attachments/attachments';
 import { IssueMutation } from '@core/mutations';
-import { UpdateIssueRequest } from '@_shared/types';
+import { Thread, UpdateIssueRequest } from '@_shared/types';
 import { SubIssues } from './sub-issues/sub-issues';
-import { IssueActivityFeed } from './issue-activity-feed/issue-activity-feed';
+import { ActivityFeed } from '@_shared/ui-widgets/activity-feed/activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
 import { IssueRelations } from './issue-relations/issue-relations';
 import { NotFound } from '../../not-found/not-found';
@@ -35,13 +35,13 @@ import { injectPageTitle } from '@core/navigation/page-title';
 @Component({
   selector: 'vel-issue',
   imports: [
-    IssueTitleInput,
+    TitleInput,
     ParentIssueLink,
     HlmResizableImports,
-    IssueDescriptionInput,
-    IssueAttachments,
+    DescriptionInput,
+    Attachments,
     SubIssues,
-    IssueActivityFeed,
+    ActivityFeed,
     IssueProperties,
     IssueRelations,
     HlmSkeletonImports,
@@ -74,6 +74,10 @@ export class Issue {
     ...this.issueQueryService.getIssueById(this.workspaceId(), this.issueId()),
   }));
   readonly issue = this.issueQuery.data;
+  readonly thread = computed<Thread>(() => ({
+    type: 'issue',
+    id: this.issueId(),
+  }));
   readonly panelLayout = storage('velocity:issue-panel-layout', [70, 30]);
 
   private readonly syncPageTitle = injectPageTitle(() => {

@@ -281,7 +281,8 @@ export class TeamSprintPlanning {
   });
 
   readonly backlogBaseFilters = computed<IssueFilter[]>(() => [
-    { field: 'sprint', operator: 'is', values: ['none'] },
+    // Not 'none', which also takes in issues in other people's draft sprints.
+    { field: 'sprint', operator: 'is', values: ['unplanned'] },
   ]);
 
   private readonly backlogSummaryParams = computed<IssueSummaryQueryParams>(

@@ -18,7 +18,7 @@ import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentMutation } from '@core/mutations';
 import { CurrentUserQuery } from '@core/queries';
-import { Comment } from '@_shared/types';
+import { Comment, Thread } from '@_shared/types';
 import { isApplePlatform } from '@_shared/utils/platform';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
@@ -42,7 +42,7 @@ export class CommentComposer {
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly workspaceId = input.required<string>();
-  readonly issueId = input.required<string>();
+  readonly thread = input.required<Thread>();
   readonly parentCommentId = input<string>();
 
   readonly posted = output<Comment>();
@@ -75,7 +75,7 @@ export class CommentComposer {
   readonly meQuery = injectQuery(() => this.currentUserQuery.getMe());
 
   readonly createCommentMutation = injectMutation(() => ({
-    ...this.commentMutationService.create(this.workspaceId(), this.issueId()),
+    ...this.commentMutationService.create(this.workspaceId(), this.thread()),
   }));
 
   // A reply box only appears when asked for, so it takes the caret. The one at

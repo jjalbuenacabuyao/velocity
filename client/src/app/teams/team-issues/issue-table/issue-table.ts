@@ -27,16 +27,19 @@ import { toast } from '@spartan-ng/brain/sonner';
 import {
   IssueQuery,
   PriorityLevelQuery,
-  ProjectQuery,
-  SprintQuery,
   StatusQuery,
   TagQuery,
   UserQuery,
 } from '@core/queries';
 import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { IssueMutation } from '@core/mutations';
-import { IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import {
+  IssueFilter,
+  IssueQueryFilter,
+  UpdateIssueRequest,
+} from '@_shared/types';
+import {
+  dropsIntoAnotherTeam,
   generateLexicographicalOrder,
   getGroupOptionsFromCounts,
   GroupOption,
@@ -73,6 +76,7 @@ import {
   VirtualIssueListRow,
 } from '../issue-group/issue-group-virtualization';
 import { refetchFailed } from '../refetch-failed';
+import { injectGroupingLookups } from '../grouping-lookups';
 import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 type IssueCreationDefaults = {
@@ -81,6 +85,7 @@ type IssueCreationDefaults = {
   defaultAssigneeId: string | null;
   defaultProjectId: string | null;
   defaultSprintId: string | null;
+  defaultTeamId: string | null;
 };
 
 const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
@@ -89,6 +94,7 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
   defaultAssigneeId: null,
   defaultProjectId: null,
   defaultSprintId: null,
+  defaultTeamId: null,
 };
 
 const VIRTUAL_LOAD_BUFFER = 15;
@@ -132,8 +138,6 @@ export class IssueTable {
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
-  private readonly projectQueryService = inject(ProjectQuery);
-  private readonly sprintQueryService = inject(SprintQuery);
   private readonly tagQueryService = inject(TagQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly issueMutationService = inject(IssueMutation);
@@ -166,39 +170,27 @@ export class IssueTable {
   }));
   readonly members = this.membersQuery.data;
 
-  readonly projectsQuery = injectQuery(() => ({
-    ...this.projectQueryService.getTeamProjects(
-      this.workspaceId() ?? '',
-      this.scopedTeamId() ?? '',
-    ),
-    enabled:
-      this.workspaceId() !== undefined && this.scopedTeamId() !== undefined,
-  }));
-  readonly projects = this.projectsQuery.data;
-
-  readonly sprintsQuery = injectQuery(() => ({
-    ...this.sprintQueryService.getTeamSprints(
-      this.workspaceId() ?? '',
-      this.scopedTeamId() ?? '',
-    ),
-    enabled:
-      this.workspaceId() !== undefined && this.scopedTeamId() !== undefined,
-  }));
-  readonly sprints = this.sprintsQuery.data;
-
   readonly tagsQuery = injectQuery(() => ({
     ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
     enabled: this.workspaceId() !== undefined,
   }));
   readonly tags = this.tagsQuery.data;
 
+  private readonly lookups = injectGroupingLookups(
+    this.workspaceId,
+    this.feedScope,
+    this.settings,
+  );
+
   private readonly groupingRefs = computed<IssueGroupingRefs>(() => ({
     statuses: this.statuses() ?? [],
     priorityLevels: this.priorityLevels() ?? [],
     members: this.members() ?? [],
-    projects: this.projects() ?? [],
-    sprints: this.sprints() ?? [],
+    projects: this.lookups.projects(),
+    sprints: this.lookups.sprints() ?? [],
+    everySprint: this.lookups.sprints() !== undefined,
     tags: this.tags() ?? [],
+    teams: this.lookups.teams(),
   }));
 
   private readonly summaryParams = computed<IssueSummaryQueryParams>(() => ({
@@ -366,6 +358,7 @@ export class IssueTable {
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending() ||
+      this.lookups.isPending() ||
       (this.settings().grouping !== 'none' && this.summaryQuery.isPending()),
   );
 
@@ -383,6 +376,7 @@ export class IssueTable {
       this.statusQuery.isError() ||
       this.priorityLevelsQuery.isError() ||
       this.membersQuery.isError() ||
+      this.lookups.hasError() ||
       (this.settings().grouping !== 'none' && this.summaryQuery.isError()) ||
       this.feeds().some((feed) => feed.hasError()) ||
       this.summaries().some((summary) => summary.hasError()),
@@ -396,6 +390,7 @@ export class IssueTable {
   );
 
   retry() {
+    this.lookups.retry();
     refetchFailed([
       this.statusQuery,
       this.priorityLevelsQuery,
@@ -419,7 +414,7 @@ export class IssueTable {
     );
   }
 
-  subScopedFilters(group: GroupOption): IssueFilter[] {
+  subScopedFilters(group: GroupOption): IssueQueryFilter[] {
     return withGroupFilter(this.filters(), this.groupFilterField()!, group.id);
   }
 
@@ -466,6 +461,11 @@ export class IssueTable {
       return;
     }
 
+    if (dropsIntoAnotherTeam(draggedRow.issue, resolution.fieldUpdates)) {
+      toast.info('Dragging can’t move an issue to another team.');
+      return;
+    }
+
     const order = generateLexicographicalOrder(
       resolution.orderBefore,
       resolution.orderAfter,
@@ -493,6 +493,7 @@ export class IssueTable {
         subGroup?.defaultProjectId ?? group?.defaultProjectId ?? null,
       defaultSprintId:
         subGroup?.defaultSprintId ?? group?.defaultSprintId ?? null,
+      defaultTeamId: subGroup?.defaultTeamId ?? group?.defaultTeamId ?? null,
     });
     this.newIssueDialog().open();
   }

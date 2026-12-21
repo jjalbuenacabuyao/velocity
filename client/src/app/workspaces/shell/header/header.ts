@@ -9,7 +9,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Issue, Page, Project } from '@_shared/types';
+import { Issue, Page, Project, Sprint } from '@_shared/types';
 import { IssueOrigin } from '@core/navigation/issue-origin';
 import { TeamQuery } from '@core/queries';
 import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
@@ -52,6 +52,7 @@ export class Header {
   readonly issue = input<Issue | undefined>();
   readonly project = input<Project | undefined>();
   readonly page = input<Page | undefined>();
+  readonly sprint = input<Sprint | undefined>();
   readonly hasAssistant = input(false);
   readonly chatOpen = model(false);
 
@@ -123,6 +124,22 @@ export class Header {
     );
 
     const workspaceId = this.teamRouteParams()?.workspaceId;
+    const origin = this.issueOrigin.openedFromSprint();
+    if (workspaceId && origin) {
+      const link = `/workspaces/${workspaceId}/teams/${origin.teamId}/sprints`;
+      return [
+        // The team, without the Issues and the issue that follow it.
+        ...breadcrumbs.slice(0, -2),
+        { label: 'Sprints', link, keepTrail: false },
+        {
+          label: this.sprint()?.title ?? 'Sprint',
+          link: `${link}/${origin.sprintId}`,
+          keepTrail: false,
+        },
+        ...breadcrumbs.slice(-1),
+      ];
+    }
+
     if (workspaceId && this.issueOrigin.openedFromMyIssues()) {
       return [
         {
@@ -181,6 +198,10 @@ export class Header {
 
     if (route.routeConfig?.path === ':projectId') {
       return this.project()?.name ?? 'Project';
+    }
+
+    if (route.routeConfig?.path === ':sprintId') {
+      return this.sprint()?.title ?? 'Sprint';
     }
 
     if (route.routeConfig?.path === ':pageId') {

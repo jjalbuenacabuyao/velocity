@@ -24,7 +24,7 @@ import {
   MAX_ATTACHMENTS_PER_COMMENT,
   MAX_ATTACHMENT_BYTES,
 } from '@core/storage/attachment-storage';
-import { AttachmentInput, CommentAttachment } from '@_shared/types';
+import { AttachmentInput, CommentAttachment, Thread } from '@_shared/types';
 import { formatBytes } from '@_shared/utils';
 
 type UploadItem = {
@@ -52,7 +52,7 @@ export class AttachmentUploader {
   private storage = inject(AttachmentStorage);
 
   readonly workspaceId = input.required<string>();
-  readonly issueId = input.required<string>();
+  readonly thread = input.required<Thread>();
   readonly disabled = input(false);
   readonly hideTrigger = input(false);
   readonly compact = input(false);
@@ -209,7 +209,7 @@ export class AttachmentUploader {
   }
 
   private target(): AttachmentTarget {
-    return { workspaceId: this.workspaceId(), issueId: this.issueId() };
+    return { workspaceId: this.workspaceId(), thread: this.thread() };
   }
 
   private startUpload(file: File): void {

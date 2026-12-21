@@ -18,6 +18,7 @@ import {
   CurrentUserQuery,
   IssueQuery,
   PageQuery,
+  SprintQuery,
   ProjectQuery,
   WorkspaceQuery,
 } from '@core/queries';
@@ -25,6 +26,7 @@ import { injectQuery } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { NotificationRealtime } from '@core/realtime';
 import { findRouteParam } from '@_shared/utils';
+import { IssueOrigin } from '@core/navigation/issue-origin';
 import { filter, map, startWith } from 'rxjs';
 
 @Component({
@@ -47,7 +49,9 @@ export class Shell {
   private issueQueryService = inject(IssueQuery);
   private projectQueryService = inject(ProjectQuery);
   private pageQueryService = inject(PageQuery);
+  private sprintQueryService = inject(SprintQuery);
   private readonly router = inject(Router);
+  private readonly issueOrigin = inject(IssueOrigin);
   private readonly notificationRealtime = inject(NotificationRealtime);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -80,6 +84,19 @@ export class Shell {
   private readonly pageId = computed(() => {
     this.navigationEnd();
     return findRouteParam(this.router.routerState.snapshot.root, 'pageId');
+  });
+
+  // A sprint is found in its team's list, so the header needs both ids. The
+  // route of an issue opened from a sprint doesn't name it.
+  private readonly sprintRoute = computed(() => {
+    this.navigationEnd();
+    const root = this.router.routerState.snapshot.root;
+    return (
+      this.issueOrigin.openedFromSprint() ?? {
+        teamId: findRouteParam(root, 'teamId'),
+        sprintId: findRouteParam(root, 'sprintId'),
+      }
+    );
   });
 
   readonly workspaceQuery = injectQuery(() => ({
@@ -125,6 +142,21 @@ export class Shell {
     enabled: this.workspaceId() !== undefined && this.pageId() !== undefined,
   }));
   readonly page = this.pageQuery.data;
+
+  private readonly sprintsQuery = injectQuery(() => ({
+    ...this.sprintQueryService.getTeamSprints(
+      this.workspaceId()!,
+      this.sprintRoute().teamId!,
+    ),
+    enabled:
+      this.workspaceId() !== undefined &&
+      this.sprintRoute().sprintId !== undefined,
+  }));
+  readonly sprint = computed(() =>
+    this.sprintsQuery
+      .data()
+      ?.find((sprint) => sprint.id === this.sprintRoute().sprintId),
+  );
 
   private readonly syncRealtime = effect(() => {
     const workspaceId = this.workspaceId();

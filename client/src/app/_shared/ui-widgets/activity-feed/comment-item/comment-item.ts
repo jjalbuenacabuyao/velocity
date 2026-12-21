@@ -22,7 +22,7 @@ import { CodeBlockActions } from '@_shared/ui-widgets/code-block-actions/code-bl
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentMutation } from '@core/mutations';
-import { Comment } from '@_shared/types';
+import { Comment, Thread } from '@_shared/types';
 import { DeleteCommentAlertDialog } from '../delete-comment-alert-dialog/delete-comment-alert-dialog';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
@@ -51,7 +51,7 @@ export class CommentItem {
   readonly isReply = input(false);
   readonly currentUserId = input<string>();
   readonly workspaceId = input.required<string>();
-  readonly issueId = input.required<string>();
+  readonly thread = input.required<Thread>();
   readonly editing = input(false);
   readonly actionsDisabled = input(false);
 
@@ -93,7 +93,7 @@ export class CommentItem {
   readonly updateCommentMutation = injectMutation(() => ({
     ...this.commentMutationService.update(
       this.workspaceId(),
-      this.issueId(),
+      this.thread(),
       this.comment().id,
     ),
   }));

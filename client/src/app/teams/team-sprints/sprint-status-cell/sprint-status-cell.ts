@@ -12,7 +12,8 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
   imports: [SprintStatusSelection],
   template: `
     <vel-sprint-status-selection
-      [iconOnly]="true"
+      align="start"
+      [plain]="true"
       [readonly]="readonly()"
       [sprintStatusId]="sprint().sprintStatusId"
       (sprintStatusIdChanged)="onSprintStatusIdChanged($event)"

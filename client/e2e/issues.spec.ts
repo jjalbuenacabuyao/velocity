@@ -230,7 +230,7 @@ test('attaches a file and removes it', async ({ page, context, workspace }) => {
   const issue = await createIssue(context.request, workspace, 'With files');
   await page.goto(workspace.teamUrl(`issues/${issue.id}`));
 
-  const attachments = page.locator('vel-issue-attachments');
+  const attachments = page.locator('vel-attachments');
   const chooser = page.waitForEvent('filechooser');
   await attachments.getByRole('button', { name: 'Attach files' }).click();
   await (

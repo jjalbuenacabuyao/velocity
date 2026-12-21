@@ -148,8 +148,7 @@ describe('ProjectQuery', () => {
       expect(
         (
           query.getProjectById('w1', 'p1').initialDataUpdatedAt as () =>
-            | number
-            | undefined
+            number | undefined
         )(),
       ).toBe(
         client.getQueryState(query.keys.workspaceProjects('w1'))?.dataUpdatedAt,
@@ -160,8 +159,7 @@ describe('ProjectQuery', () => {
       expect(
         (
           query.getProjectById('w1', 'p1').initialDataUpdatedAt as () =>
-            | number
-            | undefined
+            number | undefined
         )(),
       ).toBeUndefined();
     });

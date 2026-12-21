@@ -9,5 +9,6 @@ var All = []laravel.Listener{
 	laravel.Listen(PublishIssueFeedChanged),
 	laravel.Listen(PublishNotifications),
 	laravel.Listen(PublishSprintChanged),
+	laravel.Listen(PublishSprintFeedChanged),
 	laravel.Listen(PublishSprintDeleted),
 }

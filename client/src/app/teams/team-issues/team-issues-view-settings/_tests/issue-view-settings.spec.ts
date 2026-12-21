@@ -73,7 +73,7 @@ describe('coerceIssueGroupingOptionValue', () => {
   });
 
   it('falls back to none for unknown values', () => {
-    expect(coerceIssueGroupingOptionValue('team')).toBe('none');
+    expect(coerceIssueGroupingOptionValue('cycle')).toBe('none');
     expect(coerceIssueGroupingOptionValue(42)).toBe('none');
   });
 });

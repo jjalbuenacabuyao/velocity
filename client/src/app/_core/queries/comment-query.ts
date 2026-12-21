@@ -2,19 +2,20 @@ import { inject, Service } from '@angular/core';
 import { queryOptions } from '@tanstack/angular-query';
 import { CommentRepo } from '@core/api/comment-repo';
 import { STALE_TIME } from '@core/config';
+import { Thread } from '@_shared/types';
 
 @Service()
 export class CommentQuery {
   private commentRepo = inject(CommentRepo);
 
   readonly keys = {
-    issueComments: (issueId: string) => ['issue', 'comments', issueId],
+    comments: ({ type, id }: Thread) => [type, 'comments', id],
   };
 
-  getIssueComments(workspaceId: string, issueId: string) {
+  getComments(workspaceId: string, thread: Thread) {
     return queryOptions({
-      queryKey: this.keys.issueComments(issueId),
-      queryFn: () => this.commentRepo.getIssueComments(workspaceId, issueId),
+      queryKey: this.keys.comments(thread),
+      queryFn: () => this.commentRepo.getComments(workspaceId, thread),
       staleTime: STALE_TIME,
     });
   }

@@ -14,6 +14,8 @@ import {
   IssueFilter,
   IssueFilterField,
   IssueFilterOperator,
+  IssueQueryFilter,
+  IssueQueryFilterField,
   ISSUE_FILTER_FIELDS,
   NO_VALUE_FILTER_ID,
 } from '@_shared/types';
@@ -82,7 +84,7 @@ const OPERATOR_PREFIXES: Record<IssueFilterOperator, string> = {
 };
 
 export function encodeIssueFilters(
-  filters: IssueFilter[],
+  filters: IssueQueryFilter[],
 ): Record<IssueFilterField, string | null> {
   const params = {} as Record<IssueFilterField, string | null>;
 
@@ -198,7 +200,7 @@ export function normalizeIssueFilters(
 // tokens (helpers.ParseIssueFilters), so this stays a mirror of the client
 // codec rather than a second representation.
 export function encodeIssueQueryParams(
-  filters: IssueFilter[],
+  filters: IssueQueryFilter[],
   search: string,
 ): Record<string, string> {
   const encoded = encodeIssueFilters(filters);
@@ -209,6 +211,9 @@ export function encodeIssueQueryParams(
     if (value) params[field] = value;
   }
 
+  const team = filters.find((filter) => filter.field === 'team');
+  if (team) params['team'] = `in:${team.values.join(',')}`;
+
   const term = search.trim();
   if (term) params['search'] = term;
 
@@ -216,10 +221,10 @@ export function encodeIssueQueryParams(
 }
 
 export function withGroupFilter(
-  filters: IssueFilter[],
-  field: IssueFilterField,
+  filters: IssueQueryFilter[],
+  field: IssueQueryFilterField,
   value: string,
-): IssueFilter[] {
+): IssueQueryFilter[] {
   return [
     ...filters.filter((filter) => filter.field !== field),
     { field, operator: 'is', values: [value] },

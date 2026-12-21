@@ -20,6 +20,7 @@ function option(id: string, overrides: Partial<GroupOption> = {}): GroupOption {
     defaultAssigneeId: null,
     defaultProjectId: null,
     defaultSprintId: null,
+    defaultTeamId: null,
     ...overrides,
   };
 }

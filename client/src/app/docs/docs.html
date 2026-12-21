@@ -383,7 +383,26 @@
       </p>
       <vel-docs-figure
         name="sprints"
-        alt="A team’s sprints, each with its dates and issues"
+        alt="A table of a team’s sprints with their status, dates, issues done and capacity"
+      >
+        <strong>Sprints</strong> lists every sprint of the team. Select one to
+        open it.
+      </vel-docs-figure>
+
+      <h3 id="sprint-page">
+        <a href="/docs#sprint-page">Work on a sprint</a>
+      </h3>
+      <p>
+        A sprint’s page has its description, files and issues, with its status,
+        dates, capacity and progress beside them. Leads and admins change them
+        there, or delete the sprint. Under <strong>Activity</strong> you can
+        post an update or a comment. Issues added to or removed from the sprint
+        appear there too, along with every change to the sprint, with who made
+        each one and when.
+      </p>
+      <vel-docs-figure
+        name="sprint-page"
+        alt="A sprint with its description, issues, activity and properties"
       />
 
       <h3 id="sprint-planning">
@@ -442,10 +461,10 @@
         <a href="/docs#notifications">Notifications</a>
       </h2>
       <p>
-        The bell at the top lists what happened to the issues you follow:
-        comments, changes and being assigned. You follow an issue once it’s
-        assigned to you, or when you select the bell on the issue. You’re never
-        told about your own actions.
+        The bell at the top lists what happened to the issues and sprints you
+        follow: comments, changes and being assigned. You follow an issue once
+        it’s assigned to you. Select the bell on an issue or a sprint to follow
+        it. You’re never told about your own actions.
       </p>
       <vel-docs-figure
         name="notifications"
@@ -534,7 +553,7 @@
 </main>
 
 <footer class="field">
-  <div class="on-field mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+  <div class="on-field mx-auto w-full max-w-6xl px-4 pt-16 pb-8 sm:px-6">
     <p class="display max-w-xl text-3xl leading-tight">
       Set up a workspace and invite your team.
     </p>
@@ -545,5 +564,15 @@
       [routerLink]="signedIn.value() ? '/workspaces' : '/signup'"
       >{{ signedIn.value() ? 'Open Velocity' : 'Sign up' }}</a
     >
+    <p class="mt-16 border-t border-white/15 pt-6 text-sm text-white/70">
+      Built by
+      <a
+        class="font-medium text-white underline underline-offset-4"
+        href="https://github.com/jjalbuenacabuyao"
+        target="_blank"
+        rel="noopener"
+        >Joel Cabuyao</a
+      >
+    </p>
   </div>
 </footer>

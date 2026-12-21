@@ -2,7 +2,7 @@ import { computed, Directive, inject, input } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { IssueQuery } from '@core/queries';
 import { IssueSummaryQueryParams } from '@core/queries/issue-query';
-import { IssueFilter } from '@_shared/types';
+import { IssueQueryFilter } from '@_shared/types';
 import { IssueListScope } from '../issue-group-feed/issue-group-feed';
 
 @Directive({
@@ -12,7 +12,7 @@ import { IssueListScope } from '../issue-group-feed/issue-group-feed';
 export class IssueGroupSummary {
   readonly workspaceId = input<string>('');
   readonly feedScope = input<IssueListScope | undefined>(undefined);
-  readonly filters = input<IssueFilter[]>([]);
+  readonly filters = input<IssueQueryFilter[]>([]);
   readonly search = input<string>('');
   readonly groupBy = input<string>('none');
   readonly summaryKey = input<string>('');

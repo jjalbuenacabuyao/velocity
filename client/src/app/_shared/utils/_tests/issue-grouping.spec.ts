@@ -290,6 +290,7 @@ describe('groupingFieldUpdates', () => {
     defaultAssigneeId: 'u-ada',
     defaultProjectId: 'pr-apollo',
     defaultSprintId: 'sp-1',
+    defaultTeamId: null,
   };
 
   it('maps each grouping onto the field a drop should write', () => {
@@ -315,6 +316,7 @@ describe('groupingFieldUpdates', () => {
       defaultAssigneeId: null,
       defaultProjectId: null,
       defaultSprintId: null,
+      defaultTeamId: null,
     };
 
     expect(groupingFieldUpdates('priority', empty)).toEqual({

@@ -59,17 +59,18 @@ export class NotificationPopover {
     this.markReadMutation.mutate(notification.id);
   }
 
-  protected issueRoute(notification: Notification) {
-    const issue = notification.issue;
-    if (!issue) return null;
+  protected route(notification: Notification) {
+    const { issue, sprint } = notification;
+    const target = issue ?? sprint;
+    if (!target) return null;
 
     return [
       '/workspaces',
       this.workspaceId(),
       'teams',
-      issue.teamId,
-      'issues',
-      issue.id,
+      target.teamId,
+      issue ? 'issues' : 'sprints',
+      target.id,
     ];
   }
 

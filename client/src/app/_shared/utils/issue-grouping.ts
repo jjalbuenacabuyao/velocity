@@ -1,11 +1,12 @@
 import {
   Issue,
-  IssueFilterField,
+  IssueQueryFilterField,
   PriorityLevel,
   Project,
   Sprint,
   Status,
   Tag,
+  Team,
   UpdateIssueRequest,
   User,
 } from '@_shared/types';
@@ -24,6 +25,7 @@ export type IssueGroupNode = {
   defaultAssigneeId: string | null;
   defaultProjectId: string | null;
   defaultSprintId: string | null;
+  defaultTeamId: string | null;
 };
 
 export type GroupOption = {
@@ -34,6 +36,7 @@ export type GroupOption = {
   defaultAssigneeId: string | null;
   defaultProjectId: string | null;
   defaultSprintId: string | null;
+  defaultTeamId: string | null;
   count?: number;
 };
 
@@ -43,7 +46,11 @@ export type IssueGroupingRefs = {
   members: User[];
   projects?: Project[];
   sprints?: Sprint[];
+  // Set once `sprints` holds every sprint the user can see, so that one with
+  // issues but not listed is known to be someone else's draft.
+  everySprint?: boolean;
   tags?: Tag[];
+  teams?: Team[];
 };
 
 const EMPTY_DEFAULTS = {
@@ -52,6 +59,7 @@ const EMPTY_DEFAULTS = {
   defaultAssigneeId: null,
   defaultProjectId: null,
   defaultSprintId: null,
+  defaultTeamId: null,
 } as const;
 
 export function buildIssueGroups(
@@ -88,8 +96,11 @@ export function groupIssues(
     {},
   );
 
+  const hidesSprints = grouping === 'sprint' && refs.everySprint;
+
   for (const issue of issues) {
-    for (const key of getIssueGroupKeys(issue, grouping)) {
+    for (let key of getIssueGroupKeys(issue, grouping)) {
+      if (hidesSprints && !(key in groupedIssues)) key = 'sprint:none';
       groupedIssues[key] ??= [];
       groupedIssues[key].push(issue);
     }
@@ -106,6 +117,7 @@ export function groupIssues(
     defaultAssigneeId: option.defaultAssigneeId,
     defaultProjectId: option.defaultProjectId,
     defaultSprintId: option.defaultSprintId,
+    defaultTeamId: option.defaultTeamId,
   }));
 
   return keepEmpty ? nodes : nodes.filter((group) => group.issues.length > 0);
@@ -120,6 +132,7 @@ export function groupingFieldUpdates(
     | 'defaultAssigneeId'
     | 'defaultProjectId'
     | 'defaultSprintId'
+    | 'defaultTeamId'
   >,
 ): Partial<UpdateIssueRequest> {
   switch (grouping) {
@@ -130,15 +143,34 @@ export function groupingFieldUpdates(
     case 'assignee':
       return { assigneeId: node.defaultAssigneeId };
     case 'project':
-      return { projectId: node.defaultProjectId };
+      return { projectId: node.defaultProjectId, ...teamUpdate(node) };
     case 'sprint':
-      return { sprintId: node.defaultSprintId };
+      return { sprintId: node.defaultSprintId, ...teamUpdate(node) };
+    case 'team':
+      return teamUpdate(node);
     case 'tag':
     case 'dueDate':
     case 'startDate':
     case 'none':
       return {};
   }
+}
+
+// A team's group, and those of its projects and sprints, say which team an
+// issue dropped there would be in.
+function teamUpdate(
+  node: Pick<IssueGroupNode, 'defaultTeamId'>,
+): Partial<UpdateIssueRequest> {
+  return node.defaultTeamId ? { teamId: node.defaultTeamId } : {};
+}
+
+// Moving an issue to another team takes it out of its project and sprint, too
+// much to happen by dragging it onto a group.
+export function dropsIntoAnotherTeam(
+  issue: Issue,
+  updates: Partial<UpdateIssueRequest>,
+): boolean {
+  return updates.teamId !== undefined && updates.teamId !== issue.teamId;
 }
 
 export function getGroupOptions(
@@ -156,9 +188,11 @@ export function getGroupOptions(
     case 'project':
       return getProjectOptions(issues, refs.projects ?? []);
     case 'sprint':
-      return getSprintOptions(issues, refs.sprints ?? []);
+      return getSprintOptions(issues, refs.sprints ?? [], refs.everySprint);
     case 'tag':
       return getTagOptions(issues, refs.tags ?? []);
+    case 'team':
+      return getTeamOptions(refs.teams ?? []);
     case 'dueDate':
     case 'startDate':
       return getDateOptions();
@@ -182,6 +216,8 @@ export function getIssueGroupKeys(
       return [issue.projectId ?? 'project:none'];
     case 'sprint':
       return [issue.sprintId ?? 'sprint:none'];
+    case 'team':
+      return [issue.teamId];
     case 'tag':
       return issue.tagIds.length > 0
         ? issue.tagIds.map((id) => `tag:${id}`)
@@ -197,7 +233,7 @@ export function getIssueGroupKeys(
 
 export function groupingToFilterField(
   grouping: IssueGroupingOptionValue,
-): IssueFilterField | null {
+): IssueQueryFilterField | null {
   return grouping === 'none' ? null : grouping;
 }
 
@@ -225,9 +261,18 @@ export function getGroupOptionsFromCounts(
         keepEmpty,
       );
     case 'sprint':
-      return getSprintOptionsFromCounts(refs.sprints ?? [], counts, keepEmpty);
+      return getSprintOptionsFromCounts(
+        refs.sprints ?? [],
+        counts,
+        keepEmpty,
+        refs.everySprint,
+      );
     case 'tag':
       return getTagOptionsFromCounts(refs.tags ?? [], counts, keepEmpty);
+    case 'team':
+      return getTeamOptions(refs.teams ?? [])
+        .filter((option) => keepEmpty || (counts[option.id] ?? 0) > 0)
+        .map((option) => ({ ...option, count: counts[option.id] ?? 0 }));
     case 'dueDate':
     case 'startDate':
       return getDateOptions()
@@ -328,6 +373,7 @@ function getProjectOptionsFromCounts(
       label: project.name,
       count: counts[project.id] ?? 0,
       defaultProjectId: project.id,
+      defaultTeamId: project.teamId,
     }));
 
   const noneCount = counts['none'] ?? 0;
@@ -347,6 +393,7 @@ function getSprintOptionsFromCounts(
   sprints: Sprint[],
   counts: Record<string, number>,
   keepEmpty: boolean,
+  everySprint = false,
 ): GroupOption[] {
   const options: GroupOption[] = sprints
     .filter((sprint) => keepEmpty || (counts[sprint.id] ?? 0) > 0)
@@ -356,13 +403,24 @@ function getSprintOptionsFromCounts(
       label: sprint.title,
       count: counts[sprint.id] ?? 0,
       defaultSprintId: sprint.id,
+      defaultTeamId: sprint.teamId,
     }));
 
-  const noneCount = counts['none'] ?? 0;
+  // The user is shown no sprint for an issue in someone else's draft, so it is
+  // counted and listed with those in none. The id is what the list is filtered
+  // by, which takes several values.
+  const listed = new Set(['none', ...sprints.map((sprint) => sprint.id)]);
+  const hidden = everySprint
+    ? Object.keys(counts).filter((id) => !listed.has(id))
+    : [];
+  const noneCount = ['none', ...hidden].reduce(
+    (sum, id) => sum + (counts[id] ?? 0),
+    0,
+  );
   if (keepEmpty || noneCount > 0) {
     options.push({
       ...EMPTY_DEFAULTS,
-      id: 'none',
+      id: ['none', ...hidden].join(','),
       label: 'No sprint',
       count: noneCount,
     });
@@ -459,6 +517,7 @@ function getProjectOptions(issues: Issue[], projects: Project[]): GroupOption[] 
     id: project.id,
     label: project.name,
     defaultProjectId: project.id,
+    defaultTeamId: project.teamId,
   }));
 
   if (issues.some((issue) => issue.projectId === null)) {
@@ -468,15 +527,23 @@ function getProjectOptions(issues: Issue[], projects: Project[]): GroupOption[] 
   return options;
 }
 
-function getSprintOptions(issues: Issue[], sprints: Sprint[]): GroupOption[] {
+function getSprintOptions(
+  issues: Issue[],
+  sprints: Sprint[],
+  everySprint = false,
+): GroupOption[] {
   const options: GroupOption[] = sprints.map((sprint) => ({
     ...EMPTY_DEFAULTS,
     id: sprint.id,
     label: sprint.title,
     defaultSprintId: sprint.id,
+    defaultTeamId: sprint.teamId,
   }));
 
-  if (issues.some((issue) => issue.sprintId === null)) {
+  const listed = new Set(sprints.map((sprint) => sprint.id));
+  const unlisted = (sprintId: string | null) =>
+    sprintId === null || (everySprint && !listed.has(sprintId));
+  if (issues.some((issue) => unlisted(issue.sprintId))) {
     options.push({ ...EMPTY_DEFAULTS, id: 'sprint:none', label: 'No sprint' });
   }
 
@@ -494,6 +561,15 @@ function getTagOptions(issues: Issue[], tags: Tag[]): GroupOption[] {
   }
 
   return options;
+}
+
+function getTeamOptions(teams: Team[]): GroupOption[] {
+  return teams.map((team) => ({
+    ...EMPTY_DEFAULTS,
+    id: team.id,
+    label: team.name,
+    defaultTeamId: team.id,
+  }));
 }
 
 function getDateOptions(): GroupOption[] {

@@ -33,16 +33,19 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
   PriorityLevelQuery,
-  ProjectQuery,
-  SprintQuery,
   StatusQuery,
   TagQuery,
   UserQuery,
 } from '@core/queries';
 import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { IssueMutation } from '@core/mutations';
-import { IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import {
+  IssueFilter,
+  IssueQueryFilter,
+  UpdateIssueRequest,
+} from '@_shared/types';
+import {
+  dropsIntoAnotherTeam,
   generateLexicographicalOrder,
   getGroupOptionsFromCounts,
   GroupOption,
@@ -75,6 +78,7 @@ import {
   resolveBoardIssueDrop,
 } from './board-virtualization';
 import { refetchFailed } from '../refetch-failed';
+import { injectGroupingLookups } from '../grouping-lookups';
 import { followRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 type IssueCreationDefaults = {
@@ -83,6 +87,7 @@ type IssueCreationDefaults = {
   defaultAssigneeId: string | null;
   defaultProjectId: string | null;
   defaultSprintId: string | null;
+  defaultTeamId: string | null;
 };
 
 const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
@@ -91,6 +96,7 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
   defaultAssigneeId: null,
   defaultProjectId: null,
   defaultSprintId: null,
+  defaultTeamId: null,
 };
 
 // A lane the summary counts nothing in asks for nothing: these stand in for the
@@ -142,8 +148,6 @@ export class Board {
   private readonly statusQueryService = inject(StatusQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly userQueryService = inject(UserQuery);
-  private readonly projectQueryService = inject(ProjectQuery);
-  private readonly sprintQueryService = inject(SprintQuery);
   private readonly tagQueryService = inject(TagQuery);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly issueMutationService = inject(IssueMutation);
@@ -176,39 +180,27 @@ export class Board {
   }));
   readonly members = this.membersQuery.data;
 
-  readonly projectsQuery = injectQuery(() => ({
-    ...this.projectQueryService.getTeamProjects(
-      this.workspaceId() ?? '',
-      this.scopedTeamId() ?? '',
-    ),
-    enabled:
-      this.workspaceId() !== undefined && this.scopedTeamId() !== undefined,
-  }));
-  readonly projects = this.projectsQuery.data;
-
-  readonly sprintsQuery = injectQuery(() => ({
-    ...this.sprintQueryService.getTeamSprints(
-      this.workspaceId() ?? '',
-      this.scopedTeamId() ?? '',
-    ),
-    enabled:
-      this.workspaceId() !== undefined && this.scopedTeamId() !== undefined,
-  }));
-  readonly sprints = this.sprintsQuery.data;
-
   readonly tagsQuery = injectQuery(() => ({
     ...this.tagQueryService.getWorkspaceTags(this.workspaceId() ?? ''),
     enabled: this.workspaceId() !== undefined,
   }));
   readonly tags = this.tagsQuery.data;
 
+  private readonly lookups = injectGroupingLookups(
+    this.workspaceId,
+    this.feedScope,
+    this.settings,
+  );
+
   private readonly groupingRefs = computed<IssueGroupingRefs>(() => ({
     statuses: this.statuses() ?? [],
     priorityLevels: this.priorityLevels() ?? [],
     members: this.members() ?? [],
-    projects: this.projects() ?? [],
-    sprints: this.sprints() ?? [],
+    projects: this.lookups.projects(),
+    sprints: this.lookups.sprints() ?? [],
+    everySprint: this.lookups.sprints() !== undefined,
     tags: this.tags() ?? [],
+    teams: this.lookups.teams(),
   }));
 
   /**
@@ -301,7 +293,7 @@ export class Board {
     return subGrouping !== 'none' && subGrouping !== grouping;
   });
 
-  subScopedFilters(lane: GroupOption): IssueFilter[] {
+  subScopedFilters(lane: GroupOption): IssueQueryFilter[] {
     return withGroupFilter(this.filters(), this.groupFilterField()!, lane.id);
   }
 
@@ -462,6 +454,7 @@ export class Board {
       this.statusQuery.isError() ||
       this.priorityLevelsQuery.isError() ||
       this.membersQuery.isError() ||
+      this.lookups.hasError() ||
       this.summaryQuery.isError() ||
       this.feeds().some((feed) => feed.hasError()) ||
       this.summaries().some((summary) => summary.hasError()),
@@ -482,6 +475,7 @@ export class Board {
   );
 
   retry() {
+    this.lookups.retry();
     refetchFailed([
       this.statusQuery,
       this.priorityLevelsQuery,
@@ -515,6 +509,11 @@ export class Board {
 
     if (resolution.sameBucket && !this.isManualSort()) {
       toast.info('Switch sorting to Manual to reorder issues.');
+      return;
+    }
+
+    if (dropsIntoAnotherTeam(draggedRow.issue, resolution.fieldUpdates)) {
+      toast.info('Dragging can’t move an issue to another team.');
       return;
     }
 
@@ -571,6 +570,7 @@ export class Board {
         subGroup?.defaultProjectId ?? lane?.defaultProjectId ?? null,
       defaultSprintId:
         subGroup?.defaultSprintId ?? lane?.defaultSprintId ?? null,
+      defaultTeamId: subGroup?.defaultTeamId ?? lane?.defaultTeamId ?? null,
     });
     this.newIssueDialog().open();
   }
@@ -581,6 +581,7 @@ export class Board {
       this.statusQuery.isPending() ||
       this.priorityLevelsQuery.isPending() ||
       this.membersQuery.isPending() ||
+      this.lookups.isPending() ||
       this.summaryQuery.isPending(),
   );
 

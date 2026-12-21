@@ -1,12 +1,14 @@
 import { HttpTestingController } from '@angular/common/http/testing';
-import { IssueSubscriptionRepo } from '@core/api/issue-subscription-repo';
+import { SubscriptionRepo } from '@core/api/subscription-repo';
 import { expectCall, injectRepo } from '@testing/http';
 
-describe('IssueSubscriptionRepo', () => {
-  let repo: IssueSubscriptionRepo;
+const thread = { type: 'issue', id: 'i1' } as const;
+
+describe('SubscriptionRepo', () => {
+  let repo: SubscriptionRepo;
   let http: HttpTestingController;
 
-  beforeEach(() => ({ repo, http } = injectRepo(IssueSubscriptionRepo)));
+  beforeEach(() => ({ repo, http } = injectRepo(SubscriptionRepo)));
   afterEach(() => http.verify());
 
   const url = '/api/workspaces/w1/issues/i1/subscription';
@@ -17,7 +19,7 @@ describe('IssueSubscriptionRepo', () => {
     await expect(
       expectCall(
         http,
-        repo.getSubscription('w1', 'i1'),
+        repo.getSubscription('w1', thread),
         { method: 'GET', url },
         subscription,
       ),
@@ -25,7 +27,7 @@ describe('IssueSubscriptionRepo', () => {
   });
 
   it('subscribes with an empty body', async () => {
-    await expectCall(http, repo.subscribe('w1', 'i1'), {
+    await expectCall(http, repo.subscribe('w1', thread), {
       method: 'POST',
       url,
       body: {},
@@ -33,7 +35,7 @@ describe('IssueSubscriptionRepo', () => {
   });
 
   it('unsubscribes on the same path', async () => {
-    await expectCall(http, repo.unsubscribe('w1', 'i1'), {
+    await expectCall(http, repo.unsubscribe('w1', thread), {
       method: 'DELETE',
       url,
     });

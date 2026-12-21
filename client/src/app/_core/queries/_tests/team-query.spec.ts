@@ -131,8 +131,7 @@ describe('TeamQuery', () => {
 
       const updatedAt = (
         query.getTeamById('w1', 't1').initialDataUpdatedAt as () =>
-          | number
-          | undefined
+          number | undefined
       )();
 
       expect(updatedAt).toBe(
@@ -145,8 +144,7 @@ describe('TeamQuery', () => {
       expect(
         (
           query.getTeamById('w1', 't1').initialDataUpdatedAt as () =>
-            | number
-            | undefined
+            number | undefined
         )(),
       ).toBeUndefined();
     });

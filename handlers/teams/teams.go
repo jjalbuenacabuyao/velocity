@@ -168,7 +168,8 @@ func Destroy(r *web.Request) *web.Response {
 
 		var err error
 		files, err = model.Query[models.Attachment]().
-			WhereIn("issue_id", db.Table("issues").WhereEq("team_id", team.ID).Select("id")).
+			WhereRaw(`issue_id in (select id from issues where team_id = ?)
+				or sprint_id in (select id from sprints where team_id = ?)`, team.ID, team.ID).
 			Get(ctx)
 		if err != nil {
 			return err

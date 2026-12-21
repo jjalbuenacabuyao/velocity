@@ -1,4 +1,10 @@
-import { Component, computed, model } from '@angular/core';
+import {
+  booleanAttribute,
+  Component,
+  computed,
+  input,
+  model,
+} from '@angular/core';
 import {
   CdkDrag,
   CdkDragDrop,
@@ -62,20 +68,23 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 export class TeamIssuesViewSettings {
   readonly settings = model<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
 
+  readonly teamGrouping = input(false, { transform: booleanAttribute });
+
   readonly columns = computed(() => this.settings().tableColumns);
   readonly listFields = computed(() => this.settings().listFields);
 
-  readonly options: IssueGroupingOption[] = [
+  readonly options = computed<IssueGroupingOption[]>(() => [
     { label: 'None', value: 'none' },
     { label: 'Status', value: 'status' },
     { label: 'Priority Level', value: 'priority' },
     { label: 'Assignee', value: 'assignee' },
+    ...(this.teamGrouping() ? [{ label: 'Team', value: 'team' } as const] : []),
     { label: 'Project', value: 'project' },
     { label: 'Sprint', value: 'sprint' },
     { label: 'Tag', value: 'tag' },
     { label: 'Due date', value: 'dueDate' },
     { label: 'Start date', value: 'startDate' },
-  ];
+  ]);
 
   readonly sortOptions: IssueSortOption[] = [
     { label: 'Manual', value: 'manual' },
@@ -194,8 +203,8 @@ export class TeamIssuesViewSettings {
   }
 
   private getOption(value: IssueGroupingOptionValue) {
-    return (
-      this.options.find((option) => option.value === value) ?? this.options[0]
-    );
+    const options = this.options();
+
+    return options.find((option) => option.value === value) ?? options[0];
   }
 }

@@ -13,6 +13,8 @@ describe('TeamSprints', () => {
 
     fixture = TestBed.createComponent(TeamSprints);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('workspaceId', 'workspace-1');
+    fixture.componentRef.setInput('teamId', 'team-1');
     TestBed.tick();
   });
 

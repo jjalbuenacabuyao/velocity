@@ -10,13 +10,16 @@
       #editor
       id="description"
       label="Description"
-      placeholder="Describe the issue"
+      [placeholder]="placeholder()"
+      [disabled]="readonly()"
       [plain]="true"
       [value]="description()"
       (blurred)="emitDescriptionChanged(editor.value())"
       (keydown.escape)="leaveEditor($event)"
     >
-      <vel-slash-command-menu />
+      @if (!readonly()) {
+        <vel-slash-command-menu />
+      }
     </vel-editor>
   } @error {
     <vel-load-error

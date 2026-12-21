@@ -13,7 +13,6 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
-	"app/events"
 	"app/handlers/access"
 	"app/models"
 	"app/policies"
@@ -52,13 +51,13 @@ func describe(record models.Comment, authorOf func(*uuid.UUID) models.Author, fi
 }
 
 func Index(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	records, err := model.Query[models.Comment]().
-		WhereEq("issue_id", issue.ID).
+		WhereEq(thread.Subject().Column()).
 		OrderBy("created_at").
 		OrderBy("id").
 		Get(r)
@@ -76,7 +75,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	files, err := model.Query[models.Attachment]().
-		WhereEq("issue_id", issue.ID).
+		WhereEq(thread.Subject().Column()).
 		WhereNotNull("comment_id").
 		OrderBy("created_at").
 		OrderBy("id").
@@ -110,7 +109,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -131,7 +130,7 @@ func Store(r *web.Request) *web.Response {
 
 	if form.ParentCommentID != nil {
 		parent, err := model.Query[models.Comment]().
-			WhereEq("issue_id", issue.ID).
+			WhereEq(thread.Subject().Column()).
 			WhereEq("id", *form.ParentCommentID).
 			First(r)
 		if db.IsNotFound(err) {
@@ -147,7 +146,7 @@ func Store(r *web.Request) *web.Response {
 
 	user := r.User[models.User]()
 	record := models.Comment{
-		IssueID:         issue.ID,
+		Subject:         thread.Subject(),
 		ParentCommentID: form.ParentCommentID,
 		CreatedByID:     &user.ID,
 		Content:         content,
@@ -161,11 +160,11 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
-		if err := issue.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this issue"); err != nil {
+		if err := thread.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this "+thread.Noun()); err != nil {
 			return err
 		}
 
-		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), thread.FeedChanged())
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -175,12 +174,12 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	record, err := find(r, issue)
+	record, err := find(r, thread)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -244,7 +243,7 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), thread.FeedChanged())
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -255,12 +254,12 @@ func Update(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	_, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	record, err := find(r, issue)
+	record, err := find(r, thread)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -283,7 +282,7 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), thread.FeedChanged())
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -294,7 +293,7 @@ func Destroy(r *web.Request) *web.Response {
 }
 
 func claim(ctx context.Context, record models.Comment, userID uuid.UUID, ids []uuid.UUID) error {
-	claimed, err := models.ClaimUploads(ctx, record.IssueID, userID, &record.ID, ids)
+	claimed, err := models.ClaimUploads(ctx, record.Subject, userID, &record.ID, ids)
 	if err == nil && !claimed {
 		err = web.Errorf(http.StatusBadRequest, "Invalid attachment")
 	}
@@ -302,8 +301,8 @@ func claim(ctx context.Context, record models.Comment, userID uuid.UUID, ids []u
 	return err
 }
 
-func find(r *web.Request, issue models.Issue) (models.Comment, error) {
-	return model.Query[models.Comment]().WhereEq("issue_id", issue.ID).FromRoute(r, "comment")
+func find(r *web.Request, thread models.Thread) (models.Comment, error) {
+	return model.Query[models.Comment]().WhereEq(thread.Subject().Column()).FromRoute(r, "comment")
 }
 
 func respond(r *web.Request, workspace models.Workspace, record models.Comment, with func(any) *web.Response) *web.Response {

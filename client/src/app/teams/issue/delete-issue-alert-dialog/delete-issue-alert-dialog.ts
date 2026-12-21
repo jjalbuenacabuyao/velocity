@@ -8,6 +8,7 @@ import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { IssueMutation } from '@core/mutations';
+import { IssueOrigin } from '@core/navigation/issue-origin';
 
 @Component({
   selector: 'vel-delete-issue-alert-dialog',
@@ -19,6 +20,7 @@ import { IssueMutation } from '@core/mutations';
 export class DeleteIssueAlertDialog {
   private issueMutationService = inject(IssueMutation);
   private router = inject(Router);
+  private issueOrigin = inject(IssueOrigin);
 
   readonly issueId = input.required<string>();
   readonly disabled = input(false);
@@ -32,6 +34,7 @@ export class DeleteIssueAlertDialog {
   }));
 
   deleteIssue() {
+    const sprint = this.issueOrigin.openedFromSprint();
     this.deleteIssueMutation.mutate(this.issueId(), {
       onSuccess: () =>
         this.router.navigate([
@@ -39,7 +42,7 @@ export class DeleteIssueAlertDialog {
           this.workspaceId(),
           'teams',
           this.teamId(),
-          'issues',
+          ...(sprint ? ['sprints', sprint.sprintId] : ['issues']),
         ]),
     });
   }

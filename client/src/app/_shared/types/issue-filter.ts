@@ -12,10 +12,6 @@ export const ISSUE_FILTER_FIELDS = [
 
 export type IssueFilterField = (typeof ISSUE_FILTER_FIELDS)[number];
 
-export const SPRINT_PAGE_FILTER_FIELDS = ISSUE_FILTER_FIELDS.filter(
-  (field) => field !== 'sprint',
-);
-
 export const MY_ISSUES_FILTER_FIELDS = ISSUE_FILTER_FIELDS.filter(
   (field) => field !== 'assignee',
 );
@@ -27,6 +23,14 @@ export type IssueFilter = {
   operator: IssueFilterOperator;
   values: string[];
 };
+
+// What a list request can be narrowed by. A team group loads its rows by
+// narrowing to the team, which isn't a filter anyone can pick.
+export type IssueQueryFilter = Omit<IssueFilter, 'field'> & {
+  field: IssueFilterField | 'team';
+};
+
+export type IssueQueryFilterField = IssueQueryFilter['field'];
 
 export const NO_VALUE_FILTER_ID = 'none';
 

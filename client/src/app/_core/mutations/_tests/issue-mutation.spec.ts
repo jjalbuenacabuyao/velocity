@@ -1,8 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import {
-  InfiniteData,
-  QueryClient,
-} from '@tanstack/angular-query';
+import { InfiniteData, QueryClient } from '@tanstack/angular-query';
 import { IssueRepo } from '@core/api/issue-repo';
 import { IssueMutation } from '@core/mutations/issue-mutation';
 import { IssueQuery } from '@core/queries/issue-query';

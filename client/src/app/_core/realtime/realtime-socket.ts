@@ -11,7 +11,8 @@ export type RealtimeEvent =
   | { type: 'issue:deleted'; data: IssueRemoved }
   | { type: 'issue:feed-updated'; data: { issueId: string } }
   | { type: 'sprint:upserted'; data: Sprint }
-  | { type: 'sprint:removed'; data: { id: string; teamId: string } };
+  | { type: 'sprint:removed'; data: { id: string; teamId: string } }
+  | { type: 'sprint:feed-updated'; data: { sprintId: string } };
 
 // Id-only, so a member who just lost sight of an issue (e.g. it moved to a team
 // they aren't in) can drop it without receiving its contents.
@@ -35,6 +36,7 @@ const EVENT_TYPES: RealtimeEvent['type'][] = [
   'issue:feed-updated',
   'sprint:upserted',
   'sprint:removed',
+  'sprint:feed-updated',
 ];
 
 @Service()

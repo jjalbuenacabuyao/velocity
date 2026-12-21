@@ -2,6 +2,7 @@ package sprints
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"time"
 	"uuid"
@@ -34,7 +35,7 @@ type StoreSprint struct {
 func (f *StoreSprint) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Max(10000)),
+		rule.Field(&f.Description, rule.Max(20000)),
 	)
 }
 
@@ -50,7 +51,7 @@ type UpdateSprint struct {
 func (f *UpdateSprint) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Max(10000)),
+		rule.Field(&f.Description, rule.Max(20000)),
 	)
 }
 
@@ -96,6 +97,39 @@ func Progress(r *web.Request) *web.Response {
 	return web.JSON(result)
 }
 
+// Issues lists the sprint's issues that the user may see, sub-issues too.
+func Issues(r *web.Request) *web.Response {
+	workspace, sprint, err := access.Sprint(r, policies.ViewTeam)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	user := r.User[models.User]()
+	role, err := workspace.RoleOf(r, user.ID)
+	if err != nil {
+		return web.Fail(err)
+	}
+	visibility, err := workspace.VisibilityFor(r, user, role)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	issues, err := visibility.Scope(db.Table("issues").WhereEq("issues.sprint_id", sprint.ID)).
+		OrderBy("issues.created_at").
+		OrderBy("issues.id").
+		Get[models.Issue](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	described, err := models.DescribeIssues(r, issues)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.JSON(described)
+}
+
 func Store(r *web.Request) *web.Response {
 	workspace, team, err := access.Team(r, policies.ManageTeam)
 	if err != nil {
@@ -107,12 +141,13 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := r.User[models.User]()
 	sprint := models.Sprint{
 		WorkspaceID: workspace.ID,
 		TeamID:      team.ID,
-		CreatedByID: &r.User[models.User]().ID,
+		CreatedByID: &user.ID,
 		Title:       form.Title,
-		Description: form.Description,
+		Description: models.SanitizeDescription(form.Description),
 		Capacity:    form.Capacity,
 	}
 	var startOK, endOK bool
@@ -153,6 +188,10 @@ func Store(r *web.Request) *web.Response {
 		if err := model.Create(ctx, &sprint); err != nil {
 			return err
 		}
+		created := models.Change{Field: models.ActivityCreated, Message: "created this sprint"}
+		if err := sprint.Record(ctx, &user.ID, created); err != nil {
+			return err
+		}
 
 		return event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: true})
 	})
@@ -174,13 +213,14 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := r.User[models.User]()
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
 
 		// Read it again now that nothing else can change it.
-		sprint, err = models.VisibleSprints(model.Related[models.Sprint](&team, "sprints"), r.User[models.User]().ID).
+		sprint, err = models.VisibleSprints(model.Related[models.Sprint](&team, "sprints"), user.ID).
 			Find(ctx, sprint.ID)
 		if err != nil {
 			return err
@@ -190,7 +230,11 @@ func Update(r *web.Request) *web.Response {
 		if err != nil {
 			return err
 		}
-		if err := apply(ctx, &workspace, &team, &sprint, form); err != nil {
+		changes, err := apply(ctx, &workspace, &team, &sprint, form)
+		if err != nil {
+			return err
+		}
+		if err := record(ctx, &sprint, user, changes); err != nil {
 			return err
 		}
 
@@ -212,6 +256,8 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := r.User[models.User]()
+	var files []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
@@ -219,6 +265,13 @@ func Destroy(r *web.Request) *web.Response {
 
 		wasPrivate, err := sprint.IsDraft(ctx)
 		if err != nil {
+			return err
+		}
+		files, err = model.Query[models.Attachment]().WhereEq("sprint_id", sprint.ID).Get(ctx)
+		if err != nil {
+			return err
+		}
+		if err := removeIssues(ctx, &workspace, &sprint, user); err != nil {
 			return err
 		}
 		if err := model.Delete(ctx, &sprint); err != nil {
@@ -236,8 +289,52 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	models.DeleteAttachmentFiles(r, files)
 
 	return web.NoContent()
+}
+
+// removeIssues takes the sprint's issues out of it before it goes, so that
+// their history says so.
+func removeIssues(ctx context.Context, workspace *models.Workspace, sprint *models.Sprint, user *models.User) error {
+	issues, err := model.Query[models.Issue]().WhereEq("sprint_id", sprint.ID).Get(ctx)
+	if err != nil {
+		return err
+	}
+
+	change := models.Change{Field: models.ActivitySprint, Message: "removed from sprint"}
+	for _, issue := range issues {
+		if err := model.Update(ctx, &issue, db.Values{"sprint_id": nil}); err != nil {
+			return err
+		}
+		if err := issue.Record(ctx, user.ID, change); err != nil {
+			return err
+		}
+		if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, change.Message); err != nil {
+			return err
+		}
+		changed := events.IssueChanged{WorkspaceID: workspace.ID, IssueID: issue.ID}
+		if err := event.Dispatch(broadcast.ToOthers(ctx), changed); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// record adds the changes to the sprint's history and tells its followers.
+func record(ctx context.Context, sprint *models.Sprint, user *models.User, changes []models.Change) error {
+	if len(changes) == 0 {
+		return nil
+	}
+	if err := sprint.Record(ctx, &user.ID, changes...); err != nil {
+		return err
+	}
+	if err := sprint.NotifyChanges(ctx, user, models.NotificationActivity, changes...); err != nil {
+		return err
+	}
+
+	return event.Dispatch(ctx, sprint.FeedChanged())
 }
 
 func managed(r *web.Request) (models.Workspace, models.Team, models.Sprint, error) {
@@ -259,52 +356,88 @@ func visible(r *web.Request, team *models.Team) ([]models.Sprint, error) {
 		OrderBy("created_at").OrderBy("id").Get(r)
 }
 
-func apply(ctx context.Context, workspace *models.Workspace, team *models.Team, sprint *models.Sprint, form UpdateSprint) error {
+// apply saves the fields the form sends, and reports which of them changed.
+func apply(ctx context.Context, workspace *models.Workspace, team *models.Team, sprint *models.Sprint, form UpdateSprint) ([]models.Change, error) {
 	values := db.Values{}
+	var changes []models.Change
+	change := func(field models.ActivityField, format string, args ...any) {
+		changes = append(changes, models.Change{Field: field, Message: fmt.Sprintf(format, args...)})
+	}
 	start, end, capacity := sprint.StartDate, sprint.EndDate, sprint.Capacity
 
 	if title, ok := form.Title.Get(); ok {
 		values["title"] = title
+		if title != sprint.Title {
+			change(models.ActivityTitle, "changed title to %q", title)
+		}
 	}
 	if description, ok := form.Description.Get(); ok {
-		values["description"] = ""
+		clean := ""
 		if description != nil {
-			values["description"] = *description
+			clean = models.SanitizeDescription(*description)
+		}
+		values["description"] = clean
+		if clean != sprint.Description {
+			change(models.ActivityDescription, "updated description")
 		}
 	}
-	if value, ok := form.StartDate.Get(); ok {
-		date, valid := models.ParseDate(value)
+
+	dates := []struct {
+		sent   validation.Sometimes[*string]
+		target **time.Time
+		column string
+		name   string
+		field  models.ActivityField
+	}{
+		{form.StartDate, &start, "start_date", "start date", models.ActivityStartDate},
+		{form.EndDate, &end, "end_date", "due date", models.ActivityDueDate},
+	}
+	for _, date := range dates {
+		value, ok := date.sent.Get()
+		if !ok {
+			continue
+		}
+		parsed, valid := models.ParseDate(value)
 		if !valid {
-			return web.Errorf(http.StatusBadRequest, "Invalid date")
+			return nil, web.Errorf(http.StatusBadRequest, "Invalid date")
 		}
-		start, values["start_date"] = date, date
-	}
-	if value, ok := form.EndDate.Get(); ok {
-		date, valid := models.ParseDate(value)
-		if !valid {
-			return web.Errorf(http.StatusBadRequest, "Invalid date")
+		switch current := *date.target; {
+		case parsed == nil && current != nil:
+			change(date.field, "removed %s", date.name)
+		case parsed != nil && (current == nil || !current.Equal(*parsed)):
+			change(date.field, "set %s to %s", date.name, parsed.Format("Jan 2, 2006"))
 		}
-		end, values["end_date"] = date, date
+		*date.target, values[date.column] = parsed, parsed
 	}
+
 	if value, ok := form.Capacity.Get(); ok {
+		switch {
+		case value == nil && capacity != nil:
+			change(models.ActivityCapacity, "removed capacity")
+		case value != nil && (capacity == nil || *capacity != *value):
+			change(models.ActivityCapacity, "set capacity to %d points", *value)
+		}
 		capacity, values["capacity"] = value, value
 	}
 	if statusID, ok := form.SprintStatusID.Get(); ok {
 		status, err := statusIn(ctx, workspace, team, statusID, sprint.ID)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		values["sprint_status_id"] = status.ID
+		if sprint.SprintStatusID == nil || *sprint.SprintStatusID != status.ID {
+			change(models.ActivityStatus, "changed status to %s", status.Name)
+		}
 	}
 
 	if err := check(start, end, capacity); err != nil {
-		return err
+		return nil, err
 	}
 	if len(values) == 0 {
-		return nil
+		return nil, nil
 	}
 
-	return model.Update(ctx, sprint, values)
+	return changes, model.Update(ctx, sprint, values)
 }
 
 // statusIn finds the workspace's status that a sprint of the team is to have.

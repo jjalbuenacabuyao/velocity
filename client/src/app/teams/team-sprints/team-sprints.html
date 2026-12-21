@@ -1,69 +1,181 @@
 <div
   class="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2"
 >
-  <vel-sprint-views
-    class="min-w-0"
-    [settings]="viewSettings()"
-    [filters]="filters()"
-    [(activeViewId)]="activeViewId"
-    (applyView)="applyView($event)"
-  />
-  <div class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
-    <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
-      <hlm-input-group-addon>
-        <ng-icon
-          hlm
-          size="sm"
-          name="lucideSearch"
-        />
-      </hlm-input-group-addon>
-      <input
-        hlmInputGroupInput
-        type="text"
-        aria-label="Search sprints"
-        autocorrect="off"
-        autocapitalize="none"
-        spellcheck="false"
-        placeholder="Search sprints"
-        [value]="search()"
-        (input)="updateSearch($any($event.target).value)"
+  <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+    <hlm-input-group-addon>
+      <ng-icon
+        hlm
+        size="sm"
+        name="lucideSearch"
       />
-    </hlm-input-group>
-    @if (canManageSprints()) {
-      <vel-new-sprint-popover />
-    }
-    <vel-issue-filter-add-button
-      [fields]="filterFields"
-      [(filters)]="filters"
+    </hlm-input-group-addon>
+    <input
+      hlmInputGroupInput
+      type="search"
+      aria-label="Search sprints"
+      autocorrect="off"
+      autocapitalize="none"
+      spellcheck="false"
+      placeholder="Search sprints"
+      [value]="search()"
+      (input)="search.set($any($event.target).value)"
     />
-    <vel-team-sprints-view-settings [(settings)]="viewSettings" />
-  </div>
+  </hlm-input-group>
+  @if (canManageSprints()) {
+    <vel-new-sprint-popover />
+  }
 </div>
-@if (filters().length > 0) {
-  <vel-issue-filter-bar
-    class="block shrink-0 px-4 pb-2"
-    [fields]="filterFields"
-    [(filters)]="filters"
+
+@if (isError()) {
+  <p class="px-4 py-2 text-sm text-muted-foreground">
+    Couldn’t load the sprints. Reload the page to try again.
+  </p>
+} @else if (!isPending() && !hasSprints()) {
+  <vel-empty-state
+    title="No sprints yet"
+    description="Create a sprint to plan your team's work."
+    [icon]="inboxIcon"
   />
-}
-@let viewMode = viewSettings().viewMode;
-@switch (viewMode) {
-  @case ('table') {
-    <vel-sprint-table
-      class="min-h-0 flex-1"
-      [settings]="viewSettings()"
-      [search]="search()"
-      [filters]="filters()"
-      (columnsChange)="updateTableColumns($event)"
-    />
-  }
-  @case ('list') {
-    <vel-sprint-group
-      class="min-h-0 flex-1"
-      [settings]="viewSettings()"
-      [search]="search()"
-      [filters]="filters()"
-    />
-  }
-  @default never;
+} @else {
+  <div
+    class="min-h-0 flex-1 overflow-auto px-4 pb-4"
+    role="region"
+    aria-label="Sprints"
+    tabindex="0"
+  >
+    <table
+      hlmTable
+      class="min-w-3xl table-fixed"
+    >
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th
+            hlmTableHead
+            class="w-36"
+          >
+            Status
+          </th>
+          <th hlmTableHead>Sprint</th>
+          <th
+            hlmTableHead
+            class="w-32"
+          >
+            Start date
+          </th>
+          <th
+            hlmTableHead
+            class="w-32"
+          >
+            Due date
+          </th>
+          <th
+            hlmTableHead
+            class="w-44"
+          >
+            Issues done
+          </th>
+          <th
+            hlmTableHead
+            class="w-24"
+          >
+            Capacity
+          </th>
+        </tr>
+      </thead>
+      <tbody hlmTableBody>
+        @if (isPending()) {
+          @for (row of skeletonRows; track row) {
+            <tr
+              hlmTableRow
+              class="h-11"
+            >
+              <td
+                hlmTableCell
+                colspan="6"
+              >
+                <hlm-skeleton class="h-4 w-full" />
+              </td>
+            </tr>
+          }
+        } @else {
+          @for (row of rows(); track row.sprint.id) {
+            <!-- The title's link is stretched over the whole row. -->
+            <tr
+              hlmTableRow
+              class="relative h-11"
+            >
+              <td hlmTableCell>
+                <vel-sprint-status-cell
+                  class="relative z-10 inline-block"
+                  [sprint]="row.sprint"
+                  [readonly]="!canManageSprints()"
+                />
+              </td>
+              <th
+                hlmTableCell
+                scope="row"
+                class="text-start font-medium"
+              >
+                <a
+                  class="block truncate after:absolute after:inset-0"
+                  [routerLink]="[row.sprint.id]"
+                  >{{ row.sprint.title }}</a
+                >
+              </th>
+              <td
+                hlmTableCell
+                class="tabular-nums text-muted-foreground"
+              >
+                {{ (row.sprint.startDate | date: 'MMM d, y') ?? '—' }}
+              </td>
+              <td
+                hlmTableCell
+                class="tabular-nums text-muted-foreground"
+              >
+                {{ (row.sprint.endDate | date: 'MMM d, y') ?? '—' }}
+              </td>
+              <td hlmTableCell>
+                @if (row.progress; as progress) {
+                  <div class="flex items-center gap-2">
+                    <div
+                      hlmProgress
+                      class="h-1.5 w-20"
+                      [aria-label]="'Progress of ' + row.sprint.title"
+                      [value]="progress.donePercentage"
+                    >
+                      <div hlmProgressIndicator></div>
+                    </div>
+                    <span class="text-xs tabular-nums">
+                      {{ progress.doneIssueCount }} /
+                      {{ progress.issueCount }}
+                    </span>
+                  </div>
+                }
+              </td>
+              <td
+                hlmTableCell
+                class="tabular-nums text-muted-foreground"
+              >
+                {{
+                  row.sprint.capacity === null
+                    ? '—'
+                    : row.sprint.capacity + ' pts'
+                }}
+              </td>
+            </tr>
+          } @empty {
+            <tr hlmTableRow>
+              <td
+                hlmTableCell
+                colspan="6"
+                class="py-6 text-center text-muted-foreground"
+              >
+                No sprints match your search.
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
 }

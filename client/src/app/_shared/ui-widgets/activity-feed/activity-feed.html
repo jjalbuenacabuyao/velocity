@@ -45,7 +45,7 @@
   <vel-comment-composer
     class="-ml-2"
     [workspaceId]="workspaceId()!"
-    [issueId]="issueId()!"
+    [thread]="thread()"
   />
 
   @if (isPending()) {
@@ -95,7 +95,7 @@
                     [isReply]="false"
                     [currentUserId]="currentUserId()"
                     [workspaceId]="workspaceId()!"
-                    [issueId]="issueId()!"
+                    [thread]="thread()"
                     [editing]="isEditing(entry.item.id)"
                     [actionsDisabled]="actionsLocked()"
                     (replyToggled)="toggleReply(entry.item.id)"
@@ -107,7 +107,7 @@
                     <vel-comment-composer
                       class="pl-7"
                       [workspaceId]="workspaceId()!"
-                      [issueId]="issueId()!"
+                      [thread]="thread()"
                       [parentCommentId]="entry.item.id"
                       (posted)="clearActiveAction()"
                       (cancelled)="clearActiveAction()"
@@ -122,7 +122,7 @@
                             [isReply]="true"
                             [currentUserId]="currentUserId()"
                             [workspaceId]="workspaceId()!"
-                            [issueId]="issueId()!"
+                            [thread]="thread()"
                             [editing]="isEditing(reply.id)"
                             [actionsDisabled]="actionsLocked()"
                             (editRequested)="requestEdit(reply.id)"

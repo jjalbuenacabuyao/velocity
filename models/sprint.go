@@ -2,10 +2,12 @@ package models
 
 import (
 	"context"
+	"slices"
 	"time"
 	"uuid"
 
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
 )
 
@@ -29,11 +31,75 @@ type SprintProgress struct {
 	Progress
 }
 
+// SprintNotHidden is true of a sprint that isn't someone else's draft. It takes
+// the user's ID and SprintDraft.
+const SprintNotHidden = `sprints.created_by_id = ? or not exists (
+	select 1 from sprint_statuses
+	where sprint_statuses.id = sprints.sprint_status_id and sprint_statuses.sprint_status_type = ?
+)`
+
 func VisibleSprints(query *model.Builder[Sprint], userID uuid.UUID) *model.Builder[Sprint] {
-	return query.WhereRaw(`sprints.created_by_id = ? or not exists (
-		select 1 from sprint_statuses
-		where sprint_statuses.id = sprints.sprint_status_id and sprint_statuses.sprint_status_type = ?
-	)`, userID, SprintDraft)
+	return query.WhereRaw(SprintNotHidden, userID, SprintDraft)
+}
+
+// Viewers picks from the users those who may see the sprint.
+func (s Sprint) Viewers(ctx context.Context, among []uuid.UUID) ([]uuid.UUID, error) {
+	draft, err := s.IsDraft(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if draft {
+		among = slices.DeleteFunc(slices.Clone(among), func(id uuid.UUID) bool {
+			return s.CreatedByID == nil || id != *s.CreatedByID
+		})
+	}
+
+	return TeamViewers(ctx, s.WorkspaceID, s.TeamID, among)
+}
+
+// IsReporter says whether the user only reports to the sprint's team, and so may
+// only read of their own issues. A workspace admin reads of them all.
+func (s Sprint) IsReporter(ctx context.Context, workspace *Workspace, userID uuid.UUID) (bool, error) {
+	role, err := workspace.RoleOf(ctx, userID)
+	if err != nil || role == RoleAdmin {
+		return false, err
+	}
+
+	team := Team{ID: s.TeamID}
+	teamRole, err := team.RoleOf(ctx, userID)
+
+	return teamRole == TeamRoleReporter, err
+}
+
+// MovedSprint adds to the history of the sprint the issue left and of the one it
+// joined, and tells their followers. Call it inside the change's transaction.
+func (i *Issue) MovedSprint(ctx context.Context, actor *User, from, to *uuid.UUID) error {
+	sides := []struct {
+		sprintID *uuid.UUID
+		verb     string
+	}{{from, "removed"}, {to, "added"}}
+	for _, side := range sides {
+		if side.sprintID == nil {
+			continue
+		}
+		sprint, err := model.Query[Sprint]().WhereEq("id", *side.sprintID).First(ctx)
+		if err != nil {
+			return err
+		}
+
+		change := Change{Field: ActivityIssues, Message: side.verb + " " + i.IssueKey, Issue: i}
+		if err := sprint.Record(ctx, &actor.ID, change); err != nil {
+			return err
+		}
+		if err := sprint.NotifyChanges(ctx, actor, NotificationActivity, change); err != nil {
+			return err
+		}
+		if err := event.Dispatch(ctx, sprint.FeedChanged()); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
 
 // IsDraft says whether the sprint is a draft, which is its creator's alone. It

@@ -45,7 +45,7 @@
             <vel-delete-comment-alert-dialog
               [commentId]="comment().id"
               [workspaceId]="workspaceId()"
-              [issueId]="issueId()"
+              [thread]="thread()"
               [hasReplies]="!isReply() && comment().replies.length > 0"
               [disabled]="actionsDisabled()"
             />
@@ -86,7 +86,7 @@
         }
         <vel-attachment-uploader
           [workspaceId]="workspaceId()"
-          [issueId]="issueId()"
+          [thread]="thread()"
           [disabled]="updateCommentMutation.isPending()"
         />
         <div class="flex justify-end gap-2">

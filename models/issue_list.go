@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -66,7 +67,7 @@ type IssueFilter struct {
 }
 
 var IssueFilterFields = []string{
-	"status", "priority", "assignee", "tag",
+	"status", "priority", "assignee", "tag", "team",
 	"project", "sprint", "startDate", "dueDate", "quarter",
 }
 
@@ -96,7 +97,7 @@ func (s IssueSearch) query() *db.Query {
 	query = s.Visibility.Scope(query)
 
 	for _, filter := range s.Filters {
-		sql, args := filter.predicate()
+		sql, args := filter.predicate(s.Visibility.UserID)
 		if sql == "" {
 			continue
 		}
@@ -121,7 +122,7 @@ func SearchIssues(query *db.Query, term string) *db.Query {
 	})
 }
 
-func (f IssueFilter) predicate() (string, []any) {
+func (f IssueFilter) predicate(viewer uuid.UUID) (string, []any) {
 	if len(f.Values) == 0 {
 		return "", nil
 	}
@@ -130,6 +131,8 @@ func (f IssueFilter) predicate() (string, []any) {
 	switch f.Field {
 	case "status":
 		return "issues.status_id::text in (?)", in
+	case "team":
+		return "issues.team_id::text in (?)", in
 	case "priority":
 		return "coalesce(issues.priority_level_id::text, 'none') in (?)", in
 	case "assignee":
@@ -137,7 +140,7 @@ func (f IssueFilter) predicate() (string, []any) {
 	case "project":
 		return "coalesce(issues.project_id::text, 'none') in (?)", in
 	case "sprint":
-		return "coalesce(issues.sprint_id::text, 'none') in (?)", in
+		return sprintPredicate(f.Values, viewer)
 	case "tag":
 		return tagPredicate(f.Values)
 	case "startDate":
@@ -149,6 +152,23 @@ func (f IssueFilter) predicate() (string, []any) {
 	}
 
 	return "", nil
+}
+
+// The viewer is shown no sprint for an issue in someone else's draft, so "none"
+// takes those in too, as grouping does. "unplanned" leaves them out: planning
+// from them would empty a draft behind its owner's back.
+func sprintPredicate(values []string, viewer uuid.UUID) (string, []any) {
+	sql := "coalesce(issues.sprint_id::text, 'none') in (?)"
+	args := []any{db.In(values)}
+	if slices.Contains(values, "none") {
+		sql += " or not exists (select 1 from sprints where sprints.id = issues.sprint_id and (" + SprintNotHidden + "))"
+		args = append(args, viewer, SprintDraft)
+	}
+	if slices.Contains(values, "unplanned") {
+		sql += " or issues.sprint_id is null"
+	}
+
+	return sql, args
 }
 
 const tagged = "exists (select 1 from issue_tag where issue_tag.issue_id = issues.id"
@@ -443,6 +463,7 @@ type IssueSummary struct {
 
 var issueGroups = map[string]string{
 	"status":    "issues.status_id::text",
+	"team":      "issues.team_id::text",
 	"priority":  "coalesce(issues.priority_level_id::text, 'none')",
 	"assignee":  "coalesce(issues.assignee_id::text, 'none')",
 	"project":   "coalesce(issues.project_id::text, 'none')",

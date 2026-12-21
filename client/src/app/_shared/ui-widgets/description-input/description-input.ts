@@ -5,13 +5,15 @@ import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
-  selector: 'vel-issue-description-input',
+  selector: 'vel-description-input',
   imports: [LoadError, Editor, SlashCommandMenu, HlmFieldImports],
-  templateUrl: './issue-description-input.html',
-  styleUrl: './issue-description-input.css',
+  templateUrl: './description-input.html',
+  styleUrl: './description-input.css',
 })
-export class IssueDescriptionInput {
+export class DescriptionInput {
   readonly description = input.required<string>();
+  readonly placeholder = input('Add a description');
+  readonly readonly = input(false);
 
   readonly descriptionChanged = output<string>();
 

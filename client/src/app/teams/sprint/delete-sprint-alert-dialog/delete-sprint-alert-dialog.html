@@ -5,7 +5,6 @@
     type="button"
     variant="ghost"
     size="icon-xs"
-    class="hover:bg-background"
     hlmTooltip="Delete sprint"
   >
     <ng-icon name="lucideTrash" />
@@ -34,7 +33,7 @@
       <button
         hlmAlertDialogAction
         type="button"
-        (click)="sprintMutation.mutate(); ctx.close()"
+        (click)="sprintMutation.mutate(); ctx.close(); deleted.emit()"
       >
         Delete
       </button>

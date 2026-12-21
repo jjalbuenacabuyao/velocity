@@ -5,6 +5,7 @@ export type IssueGroupingOptionValue =
   | 'assignee'
   | 'project'
   | 'sprint'
+  | 'team'
   | 'tag'
   | 'dueDate'
   | 'startDate';
@@ -260,6 +261,7 @@ const ISSUE_GROUPING_OPTION_VALUES: IssueGroupingOptionValue[] = [
   'assignee',
   'project',
   'sprint',
+  'team',
   'tag',
   'dueDate',
   'startDate',
@@ -296,4 +298,20 @@ export function normalizeIssueViewSettings(value: unknown): IssueViewSettings {
     tableColumns: normalizeIssueTableColumns(settings.tableColumns),
     listFields: normalizeIssueListFields(settings.listFields),
   };
+}
+
+// For a page of one team's issues, where grouping by team says nothing.
+export function withoutTeamGrouping(
+  settings: IssueViewSettings,
+): IssueViewSettings {
+  const grouping =
+    settings.grouping === 'team'
+      ? DEFAULT_ISSUE_VIEW_SETTINGS.grouping
+      : settings.grouping;
+  const subGrouping =
+    settings.subGrouping === 'team' || settings.subGrouping === grouping
+      ? 'none'
+      : settings.subGrouping;
+
+  return { ...settings, grouping, subGrouping };
 }

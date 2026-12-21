@@ -1,41 +1,42 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { CreateIssueAttachmentsRequest, IssueAttachment } from '@_shared/types';
+import {
+  CreateAttachmentsRequest,
+  ThreadAttachment,
+  Thread,
+} from '@_shared/types';
+import { threadUrl } from './thread-url';
 
 @Service()
-export class IssueAttachmentRepo {
+export class AttachmentRepo {
   private http = inject(HttpClient);
 
-  getIssueAttachments(workspaceId: string, issueId: string) {
+  getAttachments(workspaceId: string, thread: Thread) {
     return lastValueFrom(
-      this.http.get<IssueAttachment[]>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/attachments`,
+      this.http.get<ThreadAttachment[]>(
+        `${threadUrl(workspaceId, thread)}/attachments`,
       ),
     );
   }
 
-  createIssueAttachments(
+  createAttachments(
     workspaceId: string,
-    issueId: string,
-    req: CreateIssueAttachmentsRequest,
+    thread: Thread,
+    req: CreateAttachmentsRequest,
   ) {
     return lastValueFrom(
-      this.http.post<IssueAttachment[]>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/attachments`,
+      this.http.post<ThreadAttachment[]>(
+        `${threadUrl(workspaceId, thread)}/attachments`,
         req,
       ),
     );
   }
 
-  deleteIssueAttachment(
-    workspaceId: string,
-    issueId: string,
-    attachmentId: string,
-  ) {
+  deleteAttachment(workspaceId: string, thread: Thread, attachmentId: string) {
     return lastValueFrom(
       this.http.delete<void>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/attachments/${attachmentId}`,
+        `${threadUrl(workspaceId, thread)}/attachments/${attachmentId}`,
       ),
     );
   }

@@ -1,11 +1,16 @@
 import { computed, inject, Signal } from '@angular/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { params } from '@signality/core';
-import { lucideCircleUser, lucideFolder, lucideIterationCw } from '@ng-icons/lucide';
 import {
+  lucideCircleUser,
+  lucideFolder,
+  lucideIterationCw,
+} from '@ng-icons/lucide';
+import {
+  CurrentUserQuery,
+  injectTeamSprints,
   PriorityLevelQuery,
   ProjectQuery,
-  SprintQuery,
   StatusQuery,
   TagQuery,
   UserQuery,
@@ -17,6 +22,7 @@ import {
   priorityLevelIconMapping,
   quarterOptionsWindow,
   statusIconMapping,
+  tellApartByTeam,
 } from '@_shared/utils';
 
 export type IssueFilterOption = {
@@ -39,7 +45,7 @@ export function injectIssueFilterOptions(
   const userQueryService = inject(UserQuery);
   const tagQueryService = inject(TagQuery);
   const projectQueryService = inject(ProjectQuery);
-  const sprintQueryService = inject(SprintQuery);
+  const currentUserQueryService = inject(CurrentUserQuery);
 
   const routeParams = params<{ workspaceId: string; teamId: string }>();
   const workspaceId = computed(() => routeParams().workspaceId);
@@ -69,10 +75,18 @@ export function injectIssueFilterOptions(
     ...projectQueryService.getWorkspaceProjects(workspaceId() ?? ''),
     enabled: enabledFor('project'),
   }));
-  const sprintQuery = injectQuery(() => ({
-    ...sprintQueryService.getTeamSprints(workspaceId() ?? '', teamId() ?? ''),
-    enabled: enabledFor('sprint') && (teamId() ?? '') !== '',
+  // My Issues isn't one team's page, so it offers the sprints of all of them.
+  const teamsQuery = injectQuery(() => ({
+    ...currentUserQueryService.getMyTeams(workspaceId() ?? ''),
+    enabled: enabledFor('sprint') && !teamId(),
   }));
+  const sprintTeamIds = computed(() => {
+    if (field() !== 'sprint') return [];
+
+    const own = teamId();
+    return own ? [own] : (teamsQuery.data() ?? []).map((team) => team.id);
+  });
+  const teamSprints = injectTeamSprints(workspaceId, sprintTeamIds);
 
   const options = computed<IssueFilterOption[]>(() => {
     switch (field()) {
@@ -123,7 +137,11 @@ export function injectIssueFilterOptions(
         ];
       case 'sprint':
         return [
-          ...[...(sprintQuery.data() ?? [])]
+          ...tellApartByTeam(
+            [...(teamSprints.sprints() ?? [])],
+            'title',
+            teamsQuery.data() ?? [],
+          )
             .sort((a, b) => {
               const aStart = a.startDate ?? a.createdAt;
               const bStart = b.startDate ?? b.createdAt;
@@ -160,7 +178,10 @@ export function injectIssueFilterOptions(
       case 'project':
         return projectQuery.isPending();
       case 'sprint':
-        return sprintQuery.isPending();
+        return (
+          (!teamId() && teamsQuery.isPending()) ||
+          teamSprints.queries().some((query) => query.isPending())
+        );
       case 'startDate':
       case 'dueDate':
       case 'quarter':

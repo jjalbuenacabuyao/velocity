@@ -1,0 +1,83 @@
+<div
+  ngAccordionGroup
+  class="-mx-2"
+>
+  <h2
+    class="flex items-center justify-between rounded-md px-2 py-1 hover:bg-accent/50"
+  >
+    <div
+      #trigger="ngAccordionTrigger"
+      ngAccordionTrigger
+      class="group/issues flex grow cursor-pointer items-center gap-1"
+      [panel]="issuesPanel"
+      [expanded]="true"
+    >
+      <span
+        class="font-medium text-muted-foreground group-hover/issues:text-foreground"
+        >Issues</span
+      >
+      @if (issuesQuery.data(); as issues) {
+        <span class="text-xs text-muted-foreground">{{ issues.length }}</span>
+      }
+      <ng-icon
+        name="lucideChevronRight"
+        class="text-muted-foreground transition-all group-hover/issues:text-foreground"
+        [class]="{ 'rotate-90': trigger.expanded() }"
+      />
+    </div>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      hlmTooltip="New issue"
+      (click)="newIssueDialog.open()"
+    >
+      <ng-icon name="lucidePlus" />
+      <span class="sr-only">New issue</span>
+    </button>
+  </h2>
+
+  <div
+    #issuesPanel="ngAccordionPanel"
+    ngAccordionPanel
+  >
+    <ng-template ngAccordionContent>
+      @if (issuesQuery.isPending()) {
+        <div class="grid gap-1">
+          @for (row of skeletonRows; track row) {
+            <div class="flex h-8 items-center gap-2 px-2">
+              <hlm-skeleton class="size-4 shrink-0 rounded-sm" />
+              <hlm-skeleton class="h-4 w-48" />
+            </div>
+          }
+        </div>
+      } @else if (issuesQuery.isError()) {
+        <p class="px-2 py-1 text-sm text-muted-foreground">
+          Couldn’t load the issues. Reload the page to try again.
+        </p>
+      } @else {
+        <ul>
+          @for (issue of issuesQuery.data(); track issue.id) {
+            <!-- A long sprint name would otherwise crowd out the issue's. -->
+            <li class="px-2 [&_vel-sprint-selection_button]:max-w-40">
+              <vel-issue-row
+                [issue]="issue"
+                [listFields]="listFields"
+              />
+            </li>
+          } @empty {
+            <li class="px-2 py-1 text-sm text-muted-foreground">
+              No issues yet.
+            </li>
+          }
+        </ul>
+      }
+    </ng-template>
+  </div>
+</div>
+
+<vel-new-issue-dialog
+  #newIssueDialog
+  [defaultSprintId]="sprintId()"
+/>

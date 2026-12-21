@@ -7,6 +7,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { CommentMutation } from '@core/mutations';
 
+import { Thread } from '@_shared/types';
+
 @Component({
   selector: 'vel-delete-comment-alert-dialog',
   imports: [HlmAlertDialogImports, HlmButtonImports, HlmTooltipImports, NgIcon],
@@ -19,14 +21,14 @@ export class DeleteCommentAlertDialog {
 
   readonly commentId = input.required<string>();
   readonly workspaceId = input.required<string>();
-  readonly issueId = input.required<string>();
+  readonly thread = input.required<Thread>();
   readonly hasReplies = input(false);
   readonly disabled = input(false);
 
   readonly deleteCommentMutation = injectMutation(() => ({
     ...this.commentMutationService.delete(
       this.workspaceId(),
-      this.issueId(),
+      this.thread(),
       this.commentId(),
     ),
   }));

@@ -1,0 +1,91 @@
+<div class="grid gap-0.5 p-3">
+  <div class="flex items-center justify-between pt-2 pr-2 pb-1 pl-2">
+    <span class="text-xs font-medium text-muted-foreground">Properties</span>
+    @if (canManage()) {
+      <vel-delete-sprint-alert-dialog
+        [sprintId]="sprint().id"
+        (deleted)="deleted.emit()"
+      />
+    }
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Status</span>
+    <vel-sprint-status-selection
+      class="min-w-0 flex-1"
+      [plain]="true"
+      [readonly]="!canManage()"
+      [sprintStatusId]="sprint().sprintStatusId"
+      (sprintStatusIdChanged)="changeStatus($event)"
+    />
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Start date</span>
+    @if (canManage()) {
+      <vel-date-selection
+        class="min-w-0 flex-1"
+        label="Start date"
+        iconType="calendarPlus"
+        placeholder="Set start date"
+        [plain]="true"
+        [date]="sprint().startDate"
+        [maxDate]="sprint().endDate"
+        (dateChanged)="changed.emit({ startDate: $event })"
+      />
+    } @else {
+      <span class="px-2.5 py-1 text-xs tabular-nums">{{
+        (sprint().startDate | date: 'MM/dd/yyyy') ?? 'None'
+      }}</span>
+    }
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Due date</span>
+    @if (canManage()) {
+      <vel-date-selection
+        class="min-w-0 flex-1"
+        label="Due date"
+        iconType="calendarX"
+        placeholder="Set due date"
+        [plain]="true"
+        [date]="sprint().endDate"
+        [minDate]="sprint().startDate"
+        (dateChanged)="changed.emit({ endDate: $event })"
+      />
+    } @else {
+      <span class="px-2.5 py-1 text-xs tabular-nums">{{
+        (sprint().endDate | date: 'MM/dd/yyyy') ?? 'None'
+      }}</span>
+    }
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Capacity</span>
+    <vel-sprint-capacity-input
+      class="min-w-0 flex-1"
+      [capacity]="sprint().capacity"
+      [readonly]="!canManage()"
+      (capacityChanged)="changed.emit({ capacity: $event })"
+    />
+  </div>
+
+  @if (progress(); as progress) {
+    <div class="flex items-center gap-2 rounded-md px-2 py-1">
+      <span class="w-20 shrink-0 text-xs text-muted-foreground">Progress</span>
+      <div class="flex min-w-0 flex-1 items-center gap-2 px-2.5 py-1">
+        <div
+          hlmProgress
+          class="h-1.5 flex-1"
+          aria-label="Sprint progress"
+          [value]="progress.donePercentage"
+        >
+          <div hlmProgressIndicator></div>
+        </div>
+        <span class="shrink-0 text-xs tabular-nums">
+          {{ progress.doneIssueCount }} / {{ progress.issueCount }}
+        </span>
+      </div>
+    </div>
+  }
+</div>

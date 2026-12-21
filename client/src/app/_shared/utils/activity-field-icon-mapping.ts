@@ -4,6 +4,8 @@ import {
   lucideCalendarClock,
   lucideCircleDot,
   lucideFolder,
+  lucideGauge,
+  lucideListTodo,
   lucideOctagonX,
   lucideRepeat,
   lucideSignal,
@@ -29,4 +31,6 @@ export const activityFieldIconMapping: Record<ActivityField, string> = {
   [ActivityField.Tags]: lucideTag,
   [ActivityField.Created]: lucideSparkles,
   [ActivityField.Dependency]: lucideOctagonX,
+  [ActivityField.Capacity]: lucideGauge,
+  [ActivityField.Issues]: lucideListTodo,
 };

@@ -1,9 +1,11 @@
 import { AttachmentInput, AttachmentView } from './attachment';
 
-export type IssueAttachment = AttachmentView & {
-  issueId: string;
+/** A file on an issue or a sprint itself, not on one of their comments. */
+export type ThreadAttachment = AttachmentView & {
+  issueId: string | null;
+  sprintId: string | null;
 };
 
-export type CreateIssueAttachmentsRequest = {
+export type CreateAttachmentsRequest = {
   attachments: AttachmentInput[];
 };

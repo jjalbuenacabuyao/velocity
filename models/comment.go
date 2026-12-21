@@ -9,8 +9,8 @@ import (
 )
 
 type Comment struct {
-	ID              uuid.UUID  `json:"id"`
-	IssueID         uuid.UUID  `json:"issueId"`
+	ID uuid.UUID `json:"id"`
+	Subject
 	ParentCommentID *uuid.UUID `json:"parentCommentId"`
 	CreatedByID     *uuid.UUID `json:"createdById"`
 	Content         string     `json:"content"`

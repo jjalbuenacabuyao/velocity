@@ -112,11 +112,16 @@ func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
 	files, err := model.Query[Attachment]().
 		WhereRaw(`created_by_id = ?
 			or issue_id in (select id from issues where created_by_id = ?)
+			or sprint_id in (
+				select sprints.id from sprints
+				join sprint_statuses on sprint_statuses.id = sprints.sprint_status_id
+				where sprints.created_by_id = ? and sprint_statuses.sprint_status_type = ?
+			)
 			or comment_id in (
 				select comments.id from comments
 				left join comments parents on parents.id = comments.parent_comment_id
 				where comments.created_by_id = ? or parents.created_by_id = ?
-			)`, userID, userID, userID, userID).
+			)`, userID, userID, userID, SprintDraft, userID, userID).
 		Get(ctx)
 	if err != nil {
 		return nil, err
@@ -140,6 +145,19 @@ func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
 		Delete(ctx)
 	if err != nil {
 		return nil, err
+	}
+
+	// The sprints that stay lose the issues that go, which their history says.
+	leaving, err := model.Query[Issue]().WhereEq("created_by_id", userID).WhereNotNull("sprint_id").Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, issue := range leaving {
+		sprint := Sprint{ID: *issue.SprintID}
+		change := Change{Field: ActivityIssues, Message: "removed " + issue.IssueKey, Issue: &issue}
+		if err := sprint.Record(ctx, nil, change); err != nil {
+			return nil, err
+		}
 	}
 
 	// Notifications about what they did go with it. Those they received go with

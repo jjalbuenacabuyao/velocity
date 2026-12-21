@@ -2,6 +2,7 @@ import { DestroyRef, effect, inject, Service } from '@angular/core';
 import { QueryClient } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { IssueQuery } from '@core/queries';
+import { invalidateSprintProgress } from '@core/queries/sprint-query';
 import { Issue } from '@_shared/types';
 import { IssueRemoved, RealtimeSocket } from './realtime-socket';
 
@@ -92,6 +93,7 @@ export class IssueRealtime {
     this.invalidatePaginatedTeamQueries(issue.teamId);
     this.invalidatePaginatedMyQueries(issue.workspaceId);
     this.invalidatePaginatedProjectQueries();
+    this.invalidateSprintIssues();
   }
 
   private remove(issue: IssueRemoved) {
@@ -104,6 +106,13 @@ export class IssueRealtime {
     this.invalidatePaginatedTeamQueries(issue.teamId);
     this.invalidatePaginatedMyQueries(issue.workspaceId);
     this.invalidatePaginatedProjectQueries();
+    this.invalidateSprintIssues();
+  }
+
+  // Every sprint: the event doesn't say which one the issue has just left.
+  private invalidateSprintIssues() {
+    this.queryClient.invalidateQueries({ queryKey: ['issue', 'sprint'] });
+    invalidateSprintProgress(this.queryClient);
   }
 
   private invalidatePaginatedTeamQueries(teamId: string) {

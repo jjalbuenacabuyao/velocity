@@ -4,8 +4,11 @@ import { NavigationEnd, Router } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
 const MY_ISSUES_PAGE = /\/my-issues$/;
-const ISSUE_PAGE = /\/teams\/[^/]+\/issues\/[^/]+$/;
+const SPRINT_PAGE = /\/teams\/([^/]+)\/sprints\/([^/]+)$/;
+const ISSUE_PAGE = /\/teams\/([^/]+)\/issues\/[^/]+$/;
 const pathOf = (url: string) => url.split(/[?#]/)[0];
+
+export type SprintOrigin = { teamId: string; sprintId: string };
 
 @Service()
 export class IssueOrigin {
@@ -13,10 +16,13 @@ export class IssueOrigin {
 
   // An issue page sits under its team, so the team's links and breadcrumb match
   // it wherever the issue was opened from. This remembers whether the page
-  // before it was My Issues, which the sidebar and the header then follow.
-  private cameFromMyIssues = false;
-  private readonly opened = signal(false);
-  readonly openedFromMyIssues = this.opened.asReadonly();
+  // before it was My Issues or a sprint, which the sidebar and the header then
+  // follow.
+  private previousPath = '';
+  private readonly fromMyIssues = signal(false);
+  private readonly fromSprint = signal<SprintOrigin | undefined>(undefined);
+  readonly openedFromMyIssues = this.fromMyIssues.asReadonly();
+  readonly openedFromSprint = this.fromSprint.asReadonly();
 
   private readonly track = this.router.events
     .pipe(
@@ -26,12 +32,19 @@ export class IssueOrigin {
       takeUntilDestroyed(),
     )
     .subscribe((path) => {
-      if (ISSUE_PAGE.test(path)) {
-        this.opened.set(this.cameFromMyIssues);
+      const issue = ISSUE_PAGE.exec(path);
+      if (!issue) {
+        this.previousPath = path;
+        this.fromMyIssues.set(false);
+        this.fromSprint.set(undefined);
         return;
       }
 
-      this.cameFromMyIssues = MY_ISSUES_PAGE.test(path);
-      this.opened.set(false);
+      this.fromMyIssues.set(MY_ISSUES_PAGE.test(this.previousPath));
+      // A linked issue may be another team's, which is in none of its sprints.
+      const [, teamId, sprintId] = SPRINT_PAGE.exec(this.previousPath) ?? [];
+      this.fromSprint.set(
+        teamId === issue[1] ? { teamId, sprintId } : undefined,
+      );
     });
 }

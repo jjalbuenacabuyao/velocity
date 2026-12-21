@@ -1,38 +1,36 @@
 import { DestroyRef, effect, inject, Service } from '@angular/core';
 import { params } from '@signality/core';
 import { QueryClient } from '@tanstack/angular-query';
-import {
-  ActivityQuery,
-  CommentQuery,
-  IssueAttachmentQuery,
-} from '@core/queries';
-import { RealtimeSocket } from './realtime-socket';
+import { ActivityQuery, AttachmentQuery, CommentQuery } from '@core/queries';
+import { Thread } from '@_shared/types';
+import { RealtimeEvent, RealtimeSocket } from './realtime-socket';
 
 type ActiveFeed = {
   workspaceId: string;
-  issueId: string;
+  thread: Thread;
   refs: number;
 };
 
+/** The history, comments and files of whichever issues and sprints are open. */
 @Service()
-export class IssueFeedRealtime {
+export class FeedRealtime {
   private queryClient = inject(QueryClient);
   private activityQuery = inject(ActivityQuery);
   private commentQuery = inject(CommentQuery);
-  private issueAttachmentQuery = inject(IssueAttachmentQuery);
+  private attachmentQuery = inject(AttachmentQuery);
   private socket = inject(RealtimeSocket);
 
   private activeFeeds = new Map<string, ActiveFeed>();
 
   private readonly listening = this.listen();
 
-  subscribe(workspaceId: string, issueId: string): () => void {
-    const key = this.key(workspaceId, issueId);
+  subscribe(workspaceId: string, thread: Thread): () => void {
+    const key = this.key(workspaceId, thread);
     const active = this.activeFeeds.get(key);
     if (active) {
       active.refs += 1;
     } else {
-      this.activeFeeds.set(key, { workspaceId, issueId, refs: 1 });
+      this.activeFeeds.set(key, { workspaceId, thread, refs: 1 });
     }
 
     const releaseSocket = this.socket.acquire(workspaceId);
@@ -54,12 +52,11 @@ export class IssueFeedRealtime {
 
   private listen() {
     this.socket.subscribe((event, workspaceId) => {
-      if (event.type !== 'issue:feed-updated') return;
+      const thread = changedThread(event);
+      if (!thread) return;
 
-      const active = this.activeFeeds.get(
-        this.key(workspaceId, event.data.issueId),
-      );
-      if (active) this.invalidate(active.issueId);
+      const active = this.activeFeeds.get(this.key(workspaceId, thread));
+      if (active) this.invalidate(active.thread);
     });
 
     this.socket.onOpen((workspaceId, isReconnect) => {
@@ -67,42 +64,54 @@ export class IssueFeedRealtime {
 
       for (const active of this.activeFeeds.values()) {
         if (active.workspaceId === workspaceId) {
-          this.invalidate(active.issueId);
+          this.invalidate(active.thread);
         }
       }
     });
   }
 
-  private invalidate(issueId: string) {
+  private invalidate(thread: Thread) {
     this.queryClient.invalidateQueries({
-      queryKey: this.activityQuery.keys.issueActivities(issueId),
+      queryKey: this.activityQuery.keys.activities(thread),
     });
     this.queryClient.invalidateQueries({
-      queryKey: this.commentQuery.keys.issueComments(issueId),
+      queryKey: this.commentQuery.keys.comments(thread),
     });
     this.queryClient.invalidateQueries({
-      queryKey: this.issueAttachmentQuery.keys.issueAttachments(issueId),
+      queryKey: this.attachmentQuery.keys.attachments(thread),
     });
   }
 
-  private key(workspaceId: string, issueId: string) {
-    return `${workspaceId}:${issueId}`;
+  private key(workspaceId: string, { type, id }: Thread) {
+    return `${workspaceId}:${type}:${id}`;
   }
 }
 
-export function injectIssueFeedRealtime(): void {
-  const realtime = inject(IssueFeedRealtime);
-  const routeParams = params<{ workspaceId: string; issueId: string }>();
+function changedThread(event: RealtimeEvent): Thread | undefined {
+  switch (event.type) {
+    case 'issue:feed-updated':
+      return { type: 'issue', id: event.data.issueId };
+    case 'sprint:feed-updated':
+      return { type: 'sprint', id: event.data.sprintId };
+    default:
+      return undefined;
+  }
+}
+
+export function injectFeedRealtime(thread: () => Thread | undefined): void {
+  const realtime = inject(FeedRealtime);
+  const routeParams = params<{ workspaceId: string }>();
   const destroyRef = inject(DestroyRef);
   let unsubscribe: (() => void) | null = null;
 
   effect(() => {
-    const { workspaceId, issueId } = routeParams();
+    const { workspaceId } = routeParams();
+    const current = thread();
     unsubscribe?.();
     unsubscribe = null;
 
-    if (workspaceId && issueId) {
-      unsubscribe = realtime.subscribe(workspaceId, issueId);
+    if (workspaceId && current) {
+      unsubscribe = realtime.subscribe(workspaceId, current);
     }
   });
 

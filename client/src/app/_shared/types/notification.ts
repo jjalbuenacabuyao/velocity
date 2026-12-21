@@ -10,10 +10,18 @@ export type NotificationIssue = {
   teamId: string;
 };
 
+export type NotificationSprint = {
+  id: string;
+  title: string;
+  teamId: string;
+};
+
 export type Notification = Base & {
   recipientId: string;
-  issueId: string;
-  issue?: NotificationIssue;
+  issueId: string | null;
+  sprintId: string | null;
+  issue?: NotificationIssue | null;
+  sprint?: NotificationSprint | null;
   actorId: string | null;
   actor?: Pick<User, 'id' | 'firstName' | 'lastName' | 'thumbnail'> | null;
   type: NotificationType;

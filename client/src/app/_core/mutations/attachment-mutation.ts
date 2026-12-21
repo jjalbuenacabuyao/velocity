@@ -1,36 +1,32 @@
 import { inject, Service } from '@angular/core';
 import { mutationOptions } from '@tanstack/angular-query';
-import { IssueAttachmentRepo } from '@core/api/issue-attachment-repo';
-import { IssueAttachmentQuery } from '@core/queries';
-import { CreateIssueAttachmentsRequest, IssueAttachment } from '@_shared/types';
+import { AttachmentRepo } from '@core/api/attachment-repo';
+import { AttachmentQuery } from '@core/queries';
+import {
+  CreateAttachmentsRequest,
+  Thread,
+  ThreadAttachment,
+} from '@_shared/types';
 
 @Service()
-export class IssueAttachmentMutation {
-  private issueAttachmentRepo = inject(IssueAttachmentRepo);
-  private issueAttachmentQuery = inject(IssueAttachmentQuery);
+export class AttachmentMutation {
+  private attachmentRepo = inject(AttachmentRepo);
+  private attachmentQuery = inject(AttachmentQuery);
 
   readonly keys = {
-    create: (issueId: string) => ['issue-attachment', 'create', issueId],
-    delete: (attachmentId: string) => [
-      'issue-attachment',
-      'delete',
-      attachmentId,
-    ],
+    create: (threadId: string) => ['attachment', 'create', threadId],
+    delete: (attachmentId: string) => ['attachment', 'delete', attachmentId],
   };
 
-  create(workspaceId: string, issueId: string) {
+  create(workspaceId: string, thread: Thread) {
     return mutationOptions({
-      mutationKey: this.keys.create(issueId),
-      mutationFn: (req: CreateIssueAttachmentsRequest) =>
-        this.issueAttachmentRepo.createIssueAttachments(
-          workspaceId,
-          issueId,
-          req,
-        ),
+      mutationKey: this.keys.create(thread.id),
+      mutationFn: (req: CreateAttachmentsRequest) =>
+        this.attachmentRepo.createAttachments(workspaceId, thread, req),
       onSuccess: (data, vars, onMutationResult, context) => {
-        const key = this.issueAttachmentQuery.keys.issueAttachments(issueId);
+        const key = this.attachmentQuery.keys.attachments(thread);
 
-        context.client.setQueryData(key, (old?: IssueAttachment[]) => {
+        context.client.setQueryData(key, (old?: ThreadAttachment[]) => {
           if (!old) return data;
 
           // A realtime invalidation racing the response can already have
@@ -43,26 +39,22 @@ export class IssueAttachmentMutation {
       },
       onSettled: (data, error, vars, onMutationResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.issueAttachmentQuery.keys.issueAttachments(issueId),
+          queryKey: this.attachmentQuery.keys.attachments(thread),
         });
       },
     });
   }
 
-  delete(workspaceId: string, issueId: string, attachmentId: string) {
+  delete(workspaceId: string, thread: Thread, attachmentId: string) {
     return mutationOptions({
       mutationKey: this.keys.delete(attachmentId),
       mutationFn: () =>
-        this.issueAttachmentRepo.deleteIssueAttachment(
-          workspaceId,
-          issueId,
-          attachmentId,
-        ),
+        this.attachmentRepo.deleteAttachment(workspaceId, thread, attachmentId),
       onMutate: (vars, context) => {
-        const key = this.issueAttachmentQuery.keys.issueAttachments(issueId);
+        const key = this.attachmentQuery.keys.attachments(thread);
         const prev = context.client.getQueryData(key);
 
-        context.client.setQueryData(key, (old?: IssueAttachment[]) =>
+        context.client.setQueryData(key, (old?: ThreadAttachment[]) =>
           old?.filter((attachment) => attachment.id !== attachmentId),
         );
 
@@ -70,13 +62,13 @@ export class IssueAttachmentMutation {
       },
       onError: (error, vars, onMutationResult, context) => {
         context.client.setQueryData(
-          this.issueAttachmentQuery.keys.issueAttachments(issueId),
+          this.attachmentQuery.keys.attachments(thread),
           onMutationResult?.prev,
         );
       },
       onSettled: (data, error, vars, onMutationResult, context) => {
         context.client.invalidateQueries({
-          queryKey: this.issueAttachmentQuery.keys.issueAttachments(issueId),
+          queryKey: this.attachmentQuery.keys.attachments(thread),
         });
       },
     });

@@ -12,10 +12,8 @@ import (
 	"go.laravel.com/storage"
 	"go.laravel.com/web"
 
-	"app/events"
 	"app/handlers/access"
 	"app/models"
-	"app/policies"
 )
 
 type StoreAttachments struct {
@@ -27,12 +25,12 @@ type StoreAttachments struct {
 var inline = []string{"image/png", "image/jpeg", "image/gif", "image/webp", "image/bmp"}
 
 func Index(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	records, err := onIssue(issue).OrderBy("attached_at").OrderBy("created_at").OrderBy("id").Get(r)
+	records, err := own(thread).OrderBy("attached_at").OrderBy("created_at").OrderBy("id").Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -41,7 +39,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.EditIssue)
+	workspace, thread, err := access.EditableThread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -62,14 +60,14 @@ func Store(r *web.Request) *web.Response {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
-		existing, err := onIssue(issue).Count(ctx)
+		existing, err := own(thread).Count(ctx)
 		if err != nil {
 			return err
 		}
 		if existing+len(ids) > models.MaxAttachmentsPerIssue {
-			return web.Errorf(http.StatusBadRequest, "Attachment limit reached for this issue")
+			return web.Errorf(http.StatusBadRequest, "Attachment limit reached for this %s", thread.Noun())
 		}
-		claimed, err := models.ClaimUploads(ctx, issue.ID, user.ID, nil, ids)
+		claimed, err := models.ClaimUploads(ctx, thread.Subject(), user.ID, nil, ids)
 		if err != nil {
 			return err
 		}
@@ -82,7 +80,7 @@ func Store(r *web.Request) *web.Response {
 			return err
 		}
 
-		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return event.Dispatch(broadcast.ToOthers(ctx), thread.FeedChanged())
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -92,13 +90,13 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	_, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	record, err := model.Query[models.Attachment]().
-		WhereEq("issue_id", issue.ID).
+		WhereEq(thread.Subject().Column()).
 		WhereNotNull("attached_at").
 		FromRoute(r, "attachment")
 	if err != nil {
@@ -114,15 +112,15 @@ func Show(r *web.Request) *web.Response {
 	return send.WithHeader("Cache-Control", "private, max-age=3600")
 }
 
-// Destroy removes one of the issue's own files. Whoever may edit the issue may
-// remove any of them; a comment's files are its author's to change.
+// Destroy removes one of the issue's or sprint's own files. Whoever may change
+// it may remove any of them; a comment's files are its author's to change.
 func Destroy(r *web.Request) *web.Response {
-	workspace, issue, err := access.Issue(r, policies.EditIssue)
+	_, thread, err := access.EditableThread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	record, err := onIssue(issue).FromRoute(r, "attachment")
+	record, err := own(thread).FromRoute(r, "attachment")
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -130,16 +128,16 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	models.DeleteAttachmentFiles(r, []models.Attachment{record})
-	if err := event.Dispatch(broadcast.ToOthers(r), events.IssueFeedChanged{WorkspaceID: workspace.ID, IssueID: issue.ID}); err != nil {
+	if err := event.Dispatch(broadcast.ToOthers(r), thread.FeedChanged()); err != nil {
 		return web.Fail(err)
 	}
 
 	return web.NoContent()
 }
 
-func onIssue(issue models.Issue) *model.Builder[models.Attachment] {
+func own(thread models.Thread) *model.Builder[models.Attachment] {
 	return model.Query[models.Attachment]().
-		WhereEq("issue_id", issue.ID).
+		WhereEq(thread.Subject().Column()).
 		WhereNull("comment_id").
 		WhereNotNull("attached_at")
 }

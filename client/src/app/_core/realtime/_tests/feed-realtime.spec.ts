@@ -1,27 +1,29 @@
 import { TestBed } from '@angular/core/testing';
 import { QueryClient } from '@tanstack/angular-query';
-import { IssueFeedRealtime } from '@core/realtime/issue-feed-realtime';
+import { FeedRealtime } from '@core/realtime/feed-realtime';
 import { ActivityQuery } from '@core/queries/activity-query';
 import { CommentQuery } from '@core/queries/comment-query';
 import { flushAsync } from '@testing/query';
 import { installFakeEcho, lastChannel } from '@testing/echo';
 
-describe('IssueFeedRealtime', () => {
-  let realtime: IssueFeedRealtime;
+const issue = (id: string) => ({ type: 'issue', id }) as const;
+
+describe('FeedRealtime', () => {
+  let realtime: FeedRealtime;
   let client: QueryClient;
   let activityKey: readonly unknown[];
   let commentKey: readonly unknown[];
 
   beforeEach(() => {
     installFakeEcho();
-    realtime = TestBed.inject(IssueFeedRealtime);
+    realtime = TestBed.inject(FeedRealtime);
     client = TestBed.inject(QueryClient);
-    activityKey = TestBed.inject(ActivityQuery).keys.issueActivities('i1');
-    commentKey = TestBed.inject(CommentQuery).keys.issueComments('i1');
+    activityKey = TestBed.inject(ActivityQuery).keys.activities(issue('i1'));
+    commentKey = TestBed.inject(CommentQuery).keys.comments(issue('i1'));
   });
 
   async function subscribe(workspaceId = 'w1', issueId = 'i1') {
-    const release = realtime.subscribe(workspaceId, issueId);
+    const release = realtime.subscribe(workspaceId, issue(issueId));
     await flushAsync();
 
     return release;
@@ -57,7 +59,7 @@ describe('IssueFeedRealtime', () => {
     const invalidate = vi.spyOn(client, 'invalidateQueries');
     const socket = lastChannel();
 
-    realtime.subscribe('w2', 'i1')();
+    realtime.subscribe('w2', issue('i1'))();
     socket.emitMessage({
       type: 'issue:feed-updated',
       data: { issueId: 'i1' },
@@ -118,7 +120,7 @@ describe('IssueFeedRealtime', () => {
 
     expect(invalidate).toHaveBeenCalledWith({ queryKey: activityKey });
     expect(invalidate).toHaveBeenCalledWith({
-      queryKey: TestBed.inject(ActivityQuery).keys.issueActivities('i2'),
+      queryKey: TestBed.inject(ActivityQuery).keys.activities(issue('i2')),
     });
   });
 

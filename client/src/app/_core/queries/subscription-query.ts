@@ -1,20 +1,20 @@
 import { inject, Service } from '@angular/core';
 import { queryOptions } from '@tanstack/angular-query';
-import { IssueSubscriptionRepo } from '@core/api/issue-subscription-repo';
+import { SubscriptionRepo } from '@core/api/subscription-repo';
+import { Thread } from '@_shared/types';
 
 @Service()
-export class IssueSubscriptionQuery {
-  private issueSubscriptionRepo = inject(IssueSubscriptionRepo);
+export class SubscriptionQuery {
+  private subscriptionRepo = inject(SubscriptionRepo);
 
   readonly keys = {
-    subscription: (issueId: string) => ['issue-subscription', issueId],
+    subscription: ({ type, id }: Thread) => [`${type}-subscription`, id],
   };
 
-  getSubscription(workspaceId: string, issueId: string) {
+  getSubscription(workspaceId: string, thread: Thread) {
     return queryOptions({
-      queryKey: this.keys.subscription(issueId),
-      queryFn: () =>
-        this.issueSubscriptionRepo.getSubscription(workspaceId, issueId),
+      queryKey: this.keys.subscription(thread),
+      queryFn: () => this.subscriptionRepo.getSubscription(workspaceId, thread),
     });
   }
 }

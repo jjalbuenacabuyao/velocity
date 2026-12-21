@@ -5,7 +5,8 @@ import { User } from './user';
 
 export type Comment = Base & {
   content: string;
-  issueId: string;
+  issueId: string | null;
+  sprintId: string | null;
   parentCommentId: string | null;
   replies: Comment[];
   attachments: CommentAttachment[];

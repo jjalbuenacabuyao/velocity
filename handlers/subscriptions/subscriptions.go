@@ -7,7 +7,6 @@ import (
 
 	"app/handlers/access"
 	"app/models"
-	"app/policies"
 )
 
 type subscription struct {
@@ -15,12 +14,12 @@ type subscription struct {
 }
 
 func Show(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	_, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	subscribed, err := issue.SubscribedBy(r, r.User[models.User]().ID)
+	subscribed, err := thread.SubscribedBy(r, r.User[models.User]().ID)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -29,12 +28,12 @@ func Show(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	_, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if err := issue.Subscribe(r, r.User[models.User]().ID); err != nil {
+	if err := thread.Subscribe(r, r.User[models.User]().ID); err != nil {
 		return web.Fail(err)
 	}
 
@@ -42,16 +41,16 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	_, thread, err := access.Thread(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	user := r.User[models.User]()
-	if issue.AssigneeID != nil && *issue.AssigneeID == user.ID {
+	if issue, ok := thread.(*models.Issue); ok && issue.AssigneeID != nil && *issue.AssigneeID == user.ID {
 		return web.Abortf(http.StatusBadRequest, "Assignees cannot unsubscribe from an issue they are assigned to")
 	}
-	if err := issue.Unsubscribe(r, user.ID); err != nil {
+	if err := thread.Unsubscribe(r, user.ID); err != nil {
 		return web.Fail(err)
 	}
 

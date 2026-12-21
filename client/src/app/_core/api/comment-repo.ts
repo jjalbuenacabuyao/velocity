@@ -1,28 +1,32 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
-import { Comment, CreateCommentRequest, UpdateCommentRequest } from '@_shared/types';
+import {
+  Comment,
+  CreateCommentRequest,
+  Thread,
+  UpdateCommentRequest,
+} from '@_shared/types';
+import { threadUrl } from './thread-url';
 
 @Service()
 export class CommentRepo {
   private http = inject(HttpClient);
 
-  getIssueComments(workspaceId: string, issueId: string) {
+  getComments(workspaceId: string, thread: Thread) {
     return lastValueFrom(
-      this.http.get<Comment[]>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/comments`,
-      ),
+      this.http.get<Comment[]>(`${threadUrl(workspaceId, thread)}/comments`),
     );
   }
 
   createComment(
     workspaceId: string,
-    issueId: string,
+    thread: Thread,
     req: CreateCommentRequest,
   ) {
     return lastValueFrom(
       this.http.post<Comment>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/comments`,
+        `${threadUrl(workspaceId, thread)}/comments`,
         req,
       ),
     );
@@ -30,22 +34,22 @@ export class CommentRepo {
 
   updateComment(
     workspaceId: string,
-    issueId: string,
+    thread: Thread,
     commentId: string,
     req: UpdateCommentRequest,
   ) {
     return lastValueFrom(
       this.http.patch<Comment>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/comments/${commentId}`,
+        `${threadUrl(workspaceId, thread)}/comments/${commentId}`,
         req,
       ),
     );
   }
 
-  deleteComment(workspaceId: string, issueId: string, commentId: string) {
+  deleteComment(workspaceId: string, thread: Thread, commentId: string) {
     return lastValueFrom(
       this.http.delete<void>(
-        `/api/workspaces/${workspaceId}/issues/${issueId}/comments/${commentId}`,
+        `${threadUrl(workspaceId, thread)}/comments/${commentId}`,
       ),
     );
   }

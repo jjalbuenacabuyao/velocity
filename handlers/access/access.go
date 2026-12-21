@@ -64,6 +64,59 @@ func Issue(r *web.Request, ability func(*models.Workspace, *models.Issue) auth.A
 	return workspace, issue, auth.Authorize(r, ability(&workspace, &issue))
 }
 
+// Sprint finds a sprint of the workspace that isn't someone else's draft, and
+// checks what the user may do in its team.
+func Sprint(r *web.Request, ability func(*models.Workspace, *models.Team) auth.Ability[models.User]) (models.Workspace, models.Sprint, error) {
+	var none models.Sprint
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	sprint, err := models.VisibleSprints(model.Query[models.Sprint]().WhereEq("workspace_id", workspace.ID), r.User[models.User]().ID).
+		FromRoute(r, "sprint")
+	if db.IsNotFound(err) {
+		return workspace, none, auth.DenyAsNotFound()
+	}
+	if err != nil {
+		return workspace, none, err
+	}
+	team, err := model.Related[models.Team](&workspace, "teams").Find(r, sprint.TeamID)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	return workspace, sprint, auth.Authorize(r, ability(&workspace, &team))
+}
+
+// Thread finds the issue or the sprint in the route and checks that the user may
+// see it.
+func Thread(r *web.Request) (models.Workspace, models.Thread, error) {
+	return thread(r, policies.ViewIssue, policies.ViewTeam)
+}
+
+// EditableThread also checks that the user may change it.
+func EditableThread(r *web.Request) (models.Workspace, models.Thread, error) {
+	return thread(r, policies.EditIssue, policies.ManageTeam)
+}
+
+func thread(
+	r *web.Request,
+	onIssue func(*models.Workspace, *models.Issue) auth.Ability[models.User],
+	onSprint func(*models.Workspace, *models.Team) auth.Ability[models.User],
+) (models.Workspace, models.Thread, error) {
+	if r.PathValue("sprint") != "" {
+		workspace, sprint, err := Sprint(r, onSprint)
+
+		return workspace, &sprint, err
+	}
+
+	workspace, issue, err := Issue(r, onIssue)
+
+	return workspace, &issue, err
+}
+
 func WorkspaceQuery(r *web.Request) (models.Workspace, models.WorkspaceRole, error) {
 	id, err := uuid.Parse(r.URL.Query().Get("workspaceId"))
 	if err != nil {

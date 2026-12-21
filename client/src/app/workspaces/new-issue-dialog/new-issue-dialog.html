@@ -4,7 +4,10 @@
     class="flex flex-col max-h-[80dvh] sm:min-w-2xl"
   >
     <hlm-dialog-header class="shrink flex-row items-center">
-      <vel-team-selection [formField]="newIssueForm.teamId" />
+      <vel-team-selection
+        [initialTeamId]="defaultTeamId()"
+        [formField]="newIssueForm.teamId"
+      />
       <ng-icon [svg]="chevronIcon" />
       <h3
         hlmDialogTitle
@@ -103,6 +106,7 @@
             />
           }
           <vel-project-selection
+            [projectId]="defaultProjectId()"
             [teamId]="newIssueModel().teamId"
             [formField]="newIssueForm.projectId"
           />

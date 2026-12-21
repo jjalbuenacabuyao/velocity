@@ -34,6 +34,8 @@ export const SHOTS = {
   'project-narrow': { width: 390, height: 760 },
   projects: { width: 936, height: 384 },
   'projects-narrow': { width: 390, height: 720 },
+  'sprint-page': { width: 936, height: 884 },
+  'sprint-page-narrow': { width: 390, height: 900 },
   sprints: { width: 936, height: 484 },
   'sprints-narrow': { width: 390, height: 720 },
   statuses: { width: 672, height: 510 },
