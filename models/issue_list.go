@@ -438,6 +438,7 @@ type IssueSummary struct {
 	Groups         []IssueGroupCount `json:"groups"`
 	Total          int64             `json:"total"`
 	StoryPointsSum int64             `json:"storyPointsSum"`
+	Unestimated    int64             `json:"unestimated"`
 }
 
 var issueGroups = map[string]string{
@@ -468,15 +469,17 @@ func (s IssueSearch) Summarize(ctx context.Context, grouping string) (IssueSumma
 	type totals struct {
 		Total          int64
 		StoryPointsSum int64
+		Unestimated    int64
 	}
 	total, err := s.query().
 		SelectRaw("count(*) as total").
 		SelectRaw("coalesce(sum(issues.story_points), 0) as story_points_sum").
+		SelectRaw("coalesce(sum(case when issues.story_points is null then 1 else 0 end), 0) as unestimated").
 		First[totals](ctx)
 	if err != nil {
 		return summary, err
 	}
-	summary.Total, summary.StoryPointsSum = total.Total, total.StoryPointsSum
+	summary.Total, summary.StoryPointsSum, summary.Unestimated = total.Total, total.StoryPointsSum, total.Unestimated
 
 	query := s.query()
 	expr, ok := issueGroups[grouping]

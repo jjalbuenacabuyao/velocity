@@ -1,0 +1,549 @@
+<vel-public-header [signedIn]="signedIn.value() ?? false" />
+
+<main>
+  <div class="field">
+    <div class="on-field mx-auto w-full max-w-6xl px-4 pt-8 pb-12 sm:px-6">
+      <h1 class="display text-4xl leading-tight md:text-5xl">
+        How to use Velocity
+      </h1>
+      <p class="mt-4 max-w-xl text-base leading-relaxed text-pretty opacity-80">
+        Set up a workspace, bring your team in and run the work: issues,
+        sprints, projects and pages.
+      </p>
+    </div>
+  </div>
+
+  <div class="@container mx-auto w-full max-w-6xl">
+    <vel-table-of-contents [content]="content" />
+
+    <article
+      #content
+      class="px-4 py-12 sm:px-6 @min-[62rem]:pr-56 @min-[72rem]:pr-80"
+    >
+      <h2 id="getting-started">
+        <a href="/docs#getting-started">Getting started</a>
+      </h2>
+
+      <h3 id="create-a-workspace">
+        <a href="/docs#create-a-workspace">Create your workspace</a>
+      </h3>
+      <p>
+        <a
+          class="underline underline-offset-4"
+          routerLink="/signup"
+          >Sign up</a
+        >
+        with your name, your email address and a password of at least 8
+        characters. Velocity then takes you through two steps: naming your
+        workspace and creating your first team.
+      </p>
+      <vel-docs-figure
+        name="onboarding"
+        alt="The first setup step, with a name and a description for the workspace"
+      >
+        A workspace holds your people, teams and settings. Whoever creates it is
+        its admin.
+      </vel-docs-figure>
+      <p>
+        A team has a short code, such as WEB. It starts the key of every issue
+        the team has: WEB-1, WEB-2 and so on.
+      </p>
+
+      <h3 id="join-by-invitation">
+        <a href="/docs#join-by-invitation">Join by invitation</a>
+      </h3>
+      <p>
+        If someone invited you, open the link in their email. Create an account
+        from it, or sign in if you already have one under the invited address.
+        The link works for 7 days.
+      </p>
+
+      <h3 id="find-your-way">
+        <a href="/docs#find-your-way">Find your way around</a>
+      </h3>
+      <p>
+        The sidebar starts with your workspace and My Issues, which lists what
+        is assigned to you. Under them are the workspace’s projects, pages,
+        teams and members, then your teams. The + beside the workspace name
+        creates an issue, team or workspace from anywhere. Notifications and the
+        light and dark switch are at the top right.
+      </p>
+      <vel-docs-figure
+        name="overview"
+        alt="A team’s list of issues, with the sidebar on its left"
+      >
+        Open a team in the sidebar to reach its issues, sprints, projects, pages
+        and members. On a phone, the button at the top left opens the sidebar.
+      </vel-docs-figure>
+
+      <h2 id="people">
+        <a href="/docs#people">People and roles</a>
+      </h2>
+      <p>
+        Your workspace role says what you can manage across the workspace. Your
+        role in a team says what you can do with that team’s work.
+      </p>
+
+      <h3 id="workspace-roles">
+        <a href="/docs#workspace-roles">Workspace roles</a>
+      </h3>
+      <ul>
+        <li>
+          <strong>Admin:</strong> sees and does everything in every team, and
+          manages members, invitations and settings.
+        </li>
+        <li>
+          <strong>Member:</strong> sees the teams they belong to and the
+          workspace’s projects and pages, and can create teams.
+        </li>
+      </ul>
+
+      <h3 id="team-roles">
+        <a href="/docs#team-roles">Team roles</a>
+      </h3>
+      <div hlmTableContainer>
+        <table hlmTable>
+          <caption class="sr-only">
+            What each team role can do
+          </caption>
+          <thead hlmTableHeader>
+            <tr hlmTableRow>
+              <th
+                hlmTableHead
+                scope="col"
+              >
+                In the team
+              </th>
+              <th
+                hlmTableHead
+                scope="col"
+              >
+                Lead
+              </th>
+              <th
+                hlmTableHead
+                scope="col"
+              >
+                Member
+              </th>
+              <th
+                hlmTableHead
+                scope="col"
+              >
+                Reporter
+              </th>
+            </tr>
+          </thead>
+          <tbody hlmTableBody>
+            @for (row of teamRoles; track row.task) {
+              <tr hlmTableRow>
+                <th
+                  hlmTableCell
+                  scope="row"
+                  class="text-left font-normal"
+                >
+                  {{ row.task }}
+                </th>
+                <td hlmTableCell>{{ row.lead }}</td>
+                <td hlmTableCell>{{ row.member }}</td>
+                <td hlmTableCell>{{ row.reporter }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="invite">
+        <a href="/docs#invite">Invite people</a>
+      </h3>
+      <p>
+        Admins invite people from <strong>Members</strong> in the sidebar. Team
+        leads invite them straight into a team from the team’s own Members page.
+        Select <strong>Invite</strong>, enter up to 20 addresses, choose a role
+        and send.
+      </p>
+      <vel-docs-figure
+        name="invite"
+        alt="The invitation form with two email addresses and the Member role"
+      />
+      <p>
+        Invitations that haven’t been accepted are listed under the members,
+        where you can resend or cancel them. They expire after 7 days.
+      </p>
+
+      <h3 id="manage-members">
+        <a href="/docs#manage-members">Manage members</a>
+      </h3>
+      <p>
+        On the Members page, admins change workspace roles and remove people.
+        Removing someone also takes them out of every team. A workspace always
+        keeps at least one admin, and a team at least one lead.
+      </p>
+      <vel-docs-figure
+        name="members"
+        alt="The workspace’s members with their email addresses and roles"
+      />
+
+      <h2 id="teams">
+        <a href="/docs#teams">Teams</a>
+      </h2>
+      <p>
+        Each team has its own issues, sprints, projects, pages and members.
+        Anyone in the workspace can create one with the + beside
+        <strong>Teams</strong> in the sidebar, and leads it. Leads and admins
+        can rename it and edit its description. Only admins can delete it.
+      </p>
+      <vel-docs-figure
+        name="team"
+        alt="A team’s home page with its active sprint, projects and members"
+      >
+        The team’s home page shows the active sprint and the days left, how far
+        each project has got, and who is on the team.
+      </vel-docs-figure>
+
+      <h2 id="issues">
+        <a href="/docs#issues">Issues</a>
+      </h2>
+      <p>
+        An issue is one piece of work, such as a bug, a task or a request. It
+        belongs to one team.
+      </p>
+
+      <h3 id="create-an-issue">
+        <a href="/docs#create-an-issue">Create an issue</a>
+      </h3>
+      <p>
+        Select <strong>New issue</strong> and give it a title and a description,
+        which are required. You can also set its status, priority, assignee,
+        start and due dates, project, sprint and tags.
+      </p>
+      <vel-docs-figure
+        name="new-issue"
+        alt="The new issue form with a title and a description filled in"
+      />
+
+      <h3 id="work-on-an-issue">
+        <a href="/docs#work-on-an-issue">Work on an issue</a>
+      </h3>
+      <p>
+        Open an issue to read and change it. Select the title or the description
+        to edit it; changes save by themselves. The properties panel holds the
+        status, priority, assignee, story points, dates, project and tags. On a
+        phone, open it with <strong>Properties</strong>.
+      </p>
+      <vel-docs-figure
+        name="issue"
+        alt="An issue with its description, attachment, sub-issues, comments, properties and dependencies"
+      />
+
+      <h3 id="attachments">
+        <a href="/docs#attachments">Attach files</a>
+      </h3>
+      <p>
+        Drag files onto the attachments area, or use the paperclip. Each file
+        can be up to 20 MB. An issue holds up to 20 files of its own, and a
+        comment up to 10.
+      </p>
+
+      <h3 id="sub-issues">
+        <a href="/docs#sub-issues">Sub-issues and dependencies</a>
+      </h3>
+      <p>
+        Break a large issue into parts with the + beside
+        <strong>Sub-issues</strong>. An issue with sub-issues takes its Done %
+        from their average; without them, you set it yourself.
+      </p>
+      <p>
+        Under <strong>Dependencies</strong>, add the issues that block this one,
+        or that it blocks. Reporters can’t change dependencies.
+      </p>
+
+      <h3 id="comments">
+        <a href="/docs#comments">Comments and history</a>
+      </h3>
+      <p>
+        Write a comment under <strong>Activity</strong> and post it with
+        <kbd>Ctrl</kbd> + <kbd>Enter</kbd>, or <kbd>⌘</kbd> + <kbd>Return</kbd>
+        on a Mac. You can reply to a comment, and edit or delete your own.
+        Changes to the issue appear among the comments, with who made each one
+        and when.
+      </p>
+
+      <h3 id="formatting">
+        <a href="/docs#formatting">Format text</a>
+      </h3>
+      <p>
+        Descriptions, comments and pages share one editor. Select text to make
+        it bold, italic, underlined, struck through, code or a link. Type
+        <kbd>/</kbd> for headings, lists, checklists, code blocks and tables.
+      </p>
+
+      <h2 id="views">
+        <a href="/docs#views">Views</a>
+      </h2>
+      <p>
+        A team’s issues can be shown as a list, a board, a table or a timeline.
+        Switch with the buttons above them.
+      </p>
+
+      <h3 id="list">
+        <a href="/docs#list">List</a>
+      </h3>
+      <p>
+        One line per issue, in groups. Change a property right on its line.
+        Right-click a line to open or delete the issue.
+      </p>
+      <vel-docs-figure
+        name="list"
+        alt="Issues in a list, grouped by status"
+      />
+
+      <h3 id="board">
+        <a href="/docs#board">Board</a>
+      </h3>
+      <p>
+        A column for each group, by status unless you choose otherwise. Drag a
+        card to another column to change it. To arrange the cards within a
+        column, set sorting to <strong>Manual</strong>.
+      </p>
+      <vel-docs-figure
+        name="board"
+        alt="Issue cards in Backlog, In Progress and Done columns"
+      />
+
+      <h3 id="table">
+        <a href="/docs#table">Table</a>
+      </h3>
+      <p>
+        Columns for comparing many issues at once. Drag a column’s edge to
+        resize it.
+      </p>
+      <vel-docs-figure
+        name="table"
+        alt="Issues in a table with status, priority and assignee columns"
+      />
+
+      <h3 id="gantt">
+        <a href="/docs#gantt">Timeline</a>
+      </h3>
+      <p>
+        The Gantt view draws issues from their start date to their due date,
+        with arrows showing what blocks what. Zoom by day, week or month. Issues
+        without dates aren’t drawn.
+      </p>
+      <vel-docs-figure
+        name="gantt"
+        alt="Issues as bars on a timeline, joined where one blocks another"
+      />
+
+      <h3 id="view-options">
+        <a href="/docs#view-options">Group and sort</a>
+      </h3>
+      <p>
+        <strong>View options</strong>, the gear, sets how issues are grouped,
+        with an optional second level, and how they are sorted. It also chooses
+        which fields the list shows and which columns the table has.
+      </p>
+      <vel-docs-figure
+        name="view-options"
+        alt="The view options: grouping, sub-grouping, sorting and list fields"
+      />
+
+      <h3 id="filters">
+        <a href="/docs#filters">Filter, search and save views</a>
+      </h3>
+      <p>
+        Filter by status, priority, assignee, tag, project, sprint, start date,
+        due date or quarter, either including or leaving out the values you
+        pick. Search matches issue titles and keys.
+      </p>
+      <p>
+        The + after the saved views keeps your filters, grouping, sorting and
+        view under a name. A private view is yours alone; otherwise your team
+        sees it too. Changes you make while your own view is selected are saved
+        to it. Right-click it to rename or delete it.
+      </p>
+      <vel-docs-figure
+        name="filters"
+        alt="A saved view called Urgent, filtering the list to two priorities"
+      />
+
+      <h2 id="sprints">
+        <a href="/docs#sprints">Sprints</a>
+      </h2>
+      <p>
+        A sprint is a fixed stretch of work for one team. Leads and admins
+        create one with <strong>New sprint</strong>, giving it a title, dates
+        and, if you like, a capacity in story points.
+      </p>
+      <p>
+        A new sprint is a draft that only its creator sees. Move it to Planning
+        to share it, and to Active when work starts. A team has one active
+        sprint at a time.
+      </p>
+      <vel-docs-figure
+        name="sprints"
+        alt="A team’s sprints, each with its dates and issues"
+      />
+
+      <h3 id="sprint-planning">
+        <a href="/docs#sprint-planning">Plan a sprint</a>
+      </h3>
+      <p>
+        <strong>Sprint Planning</strong> shows the issues that aren’t in a
+        sprint beside the sprint you’re filling. Drag issues across, or use the
+        arrow at the end of a line. The bars above show how much of the sprint’s
+        time has passed and how much of its capacity is taken.
+      </p>
+      <vel-docs-figure
+        name="planning"
+        alt="The backlog beside the active sprint, with time and capacity bars"
+      />
+
+      <h2 id="projects">
+        <a href="/docs#projects">Projects</a>
+      </h2>
+      <p>
+        A project gathers a team’s issues toward one outcome. Everyone in the
+        workspace can see its projects. The team’s leads and admins create, edit
+        and delete them.
+      </p>
+      <vel-docs-figure
+        name="projects"
+        alt="The workspace’s projects with their descriptions and due dates"
+      />
+      <p>
+        A project’s page shows its progress and lists the issues in it that you
+        can see.
+      </p>
+      <vel-docs-figure
+        name="project"
+        alt="A project with its progress, issues, priority, dates and team"
+      />
+
+      <h2 id="pages">
+        <a href="/docs#pages">Pages</a>
+      </h2>
+      <p>
+        Pages hold what doesn’t fit in an issue: checklists, notes, decisions. A
+        page belongs either to the workspace, where every member can read and
+        edit it, or to one team, for its members and admins.
+      </p>
+      <p>
+        Pages save as you type. A page’s author and admins can delete it, and so
+        can the leads of a team’s page.
+      </p>
+      <vel-docs-figure
+        name="page"
+        alt="A page called Release checklist, with the formatting toolbar over selected text"
+      />
+
+      <h2 id="notifications">
+        <a href="/docs#notifications">Notifications</a>
+      </h2>
+      <p>
+        The bell at the top lists what happened to the issues you follow:
+        comments, changes and being assigned. You follow an issue once it’s
+        assigned to you, or when you select the bell on the issue. You’re never
+        told about your own actions.
+      </p>
+      <vel-docs-figure
+        name="notifications"
+        alt="Three notifications about comments and a change of priority"
+      />
+      <p>
+        Notifications and other people’s changes arrive as they happen, so you
+        don’t need to reload.
+      </p>
+
+      <h2 id="settings">
+        <a href="/docs#settings">Workspace settings</a>
+      </h2>
+      <p>
+        Admins open <strong>Settings</strong> in the sidebar to rename the
+        workspace and shape it to how you work.
+      </p>
+
+      <h3 id="statuses">
+        <a href="/docs#statuses">Statuses</a>
+      </h3>
+      <p>
+        Every issue status is one of five kinds: Backlog, In Progress, Done,
+        Cancelled or Duplicate. Add your own under a kind, such as “In review”
+        under In Progress. Progress counts the issues whose status is a kind of
+        Done. Sprint statuses work the same way, as kinds of Draft, Planning,
+        Active and Done.
+      </p>
+      <vel-docs-figure
+        name="statuses"
+        alt="The five kinds of issue status, each with its statuses"
+      />
+
+      <h3 id="priorities-and-tags">
+        <a href="/docs#priorities-and-tags">Priorities and tags</a>
+      </h3>
+      <p>
+        Add, rename and recolour priority levels and tags to suit your team.
+      </p>
+      <vel-docs-figure
+        name="labels"
+        alt="The priority levels and tags of a workspace"
+      />
+      <p>
+        A status that issues or sprints still have can’t be deleted until you
+        move them to another. At the bottom of the page, admins can delete the
+        workspace, which removes its teams, issues and settings for good.
+      </p>
+
+      <h2 id="account">
+        <a href="/docs#account">Your account</a>
+      </h2>
+      <p>Select your name at the bottom of the sidebar to:</p>
+      <ul>
+        <li>
+          <strong>Change thumbnail:</strong> upload a picture, which is cropped
+          to a square.
+        </li>
+        <li>
+          <strong>Change email:</strong> we send a link to the new address. Open
+          it within an hour to make the change.
+        </li>
+        <li><strong>Log out.</strong></li>
+      </ul>
+      <vel-docs-figure
+        name="account"
+        alt="The account menu: change thumbnail, change email, log out and delete account"
+      />
+      <p>
+        Forgot your password? Use
+        <a
+          class="underline underline-offset-4"
+          routerLink="/forgot-password"
+          >the reset page</a
+        >.
+      </p>
+      <p>
+        <strong>Deleting your account is permanent.</strong> It also deletes the
+        workspaces you created and still run, even if others use them, any
+        you’re alone in, and the issues, projects, comments and files you added
+        to other workspaces. If you’re the only admin of a workspace someone
+        else created, make another person an admin first.
+      </p>
+    </article>
+  </div>
+</main>
+
+<footer class="field">
+  <div class="on-field mx-auto w-full max-w-6xl px-4 py-16 sm:px-6">
+    <p class="display max-w-xl text-3xl leading-tight">
+      Set up a workspace and invite your team.
+    </p>
+    <a
+      hlmBtn
+      size="lg"
+      class="mt-8 px-6"
+      [routerLink]="signedIn.value() ? '/workspaces' : '/signup'"
+      >{{ signedIn.value() ? 'Open Velocity' : 'Sign up' }}</a
+    >
+  </div>
+</footer>

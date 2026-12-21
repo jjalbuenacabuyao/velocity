@@ -31,8 +31,8 @@
   transition: opacity 0.5s;
 }
 
-/* A card's place is in hundredths of the window's width, like its size. */
-.card {
+/* A piece's place is in hundredths of the window's width, like its size. */
+.piece {
   position: absolute;
   top: 0;
   left: 0;
@@ -41,11 +41,11 @@
   transition: translate 0.7s cubic-bezier(0.3, 0.7, 0.2, 1);
 }
 
-.card.moved {
+.piece.moved {
   z-index: 1;
 }
 
-.card img {
+.piece img {
   grid-area: 1 / 1;
   width: 100%;
   transition: opacity 0.5s;

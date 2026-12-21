@@ -1,24 +1,4 @@
-<header class="field">
-  <div
-    class="on-field mx-auto flex w-full max-w-6xl items-center gap-2 px-6 py-4"
-  >
-    <div class="mr-auto flex items-center gap-2 text-base font-semibold">
-      <vel-logo />
-      Velocity
-    </div>
-    <a
-      hlmBtn
-      variant="ghost"
-      routerLink="/login"
-      >Sign in</a
-    >
-    <a
-      hlmBtn
-      routerLink="/signup"
-      >Sign up</a
-    >
-  </div>
-</header>
+<vel-public-header />
 
 <main>
   <div class="hero pt-10 md:pt-14">
@@ -158,12 +138,21 @@
     <p class="display max-w-xl text-3xl leading-tight md:text-4xl">
       Set up a workspace and invite your team.
     </p>
-    <a
-      hlmBtn
-      size="lg"
-      class="mt-8 px-6"
-      routerLink="/signup"
-      >Sign up</a
-    >
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a
+        hlmBtn
+        size="lg"
+        class="px-6"
+        routerLink="/signup"
+        >Sign up</a
+      >
+      <a
+        hlmBtn
+        variant="ghost"
+        size="lg"
+        routerLink="/docs"
+        >Read the docs</a
+      >
+    </div>
   </div>
 </footer>

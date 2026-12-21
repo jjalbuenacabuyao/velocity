@@ -135,6 +135,8 @@ export class SprintViews {
 
   constructor() {
     injectViewAutoSave(
+      () =>
+        `${this.activeViewId()} ${serializeSprintViewPayload(this.settings(), this.filters())}`,
       () => this.isModified() && this.canEditActiveView(),
       () => this.updateActiveView(),
     );
@@ -165,7 +167,12 @@ export class SprintViews {
     this.activeViewId.set(view.id);
   }
 
-  onViewDeleted() {
-    this.activeViewId.set(null);
+  async onViewDeleting(view: View, deletion: Promise<unknown>) {
+    try {
+      await deletion;
+    } catch {
+      return; // The mutation says why and puts the view back.
+    }
+    if (this.activeViewId() === view.id) this.activeViewId.set(null);
   }
 }

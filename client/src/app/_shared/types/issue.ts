@@ -64,11 +64,12 @@ export type IssueGroupCount = {
 };
 
 // Response from a group-summary endpoint (`GET .../issues/summary`):
-// per-group counts plus the distinct-issue total and story-point sum (the
-// latter used for sprint capacity, since it can't be derived from a partial
-// page).
+// per-group counts plus the distinct-issue total, story-point sum and count of
+// issues without points (the last two used for sprint capacity, since they
+// can't be derived from a partial page).
 export type IssueSummaryResponse = {
   groups: IssueGroupCount[];
   total: number;
   storyPointsSum: number;
+  unestimated: number;
 };

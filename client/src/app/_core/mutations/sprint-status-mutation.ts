@@ -40,6 +40,9 @@ export class SprintStatusMutation {
       onSuccess: (data, vars, onMutateResult, context) => {
         this.invalidateWorkspaceSprintStatusQuery(workspaceId, context);
       },
+      onError: (error) => {
+        toast.error(apiErrorMessage(error));
+      },
     });
   }
 
@@ -66,6 +69,7 @@ export class SprintStatusMutation {
         return { prevSprintStatus };
       },
       onError: (err, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(err));
         this.undoOptimisticUpdate(
           workspaceId,
           context,
@@ -96,6 +100,7 @@ export class SprintStatusMutation {
         return { prevSprintStatus };
       },
       onError: (err, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(err));
         this.undoOptimisticUpdate(
           workspaceId,
           context,

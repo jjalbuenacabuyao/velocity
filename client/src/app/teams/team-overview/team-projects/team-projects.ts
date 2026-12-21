@@ -8,6 +8,7 @@ import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { PriorityLevelQuery, ProjectQuery } from '@core/queries';
 import { colorTextMapping, priorityLevelIconMapping } from '@_shared/utils';
 import { NewProjectPopover } from '../../../projects/new-project-popover/new-project-popover';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
 
 @Component({
   selector: 'vel-team-projects',
@@ -26,6 +27,8 @@ export class TeamProjects {
 
   private readonly projectQueryService = inject(ProjectQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
+
+  protected readonly canManageTeam = injectTeamPermissions().canManageTeam;
 
   private readonly noPriorityIcon = lucideMinus;
 

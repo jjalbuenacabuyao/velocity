@@ -28,7 +28,8 @@ export class DeleteViewAlertDialog {
 
   readonly view = input.required<View>();
   readonly viewType = input.required<ViewType>();
-  readonly deleted = output<void>();
+  /** Emits on confirm with the request, which rejects if the server refuses. */
+  readonly deleting = output<Promise<unknown>>();
   readonly teamId = input<string | null | undefined>(undefined);
 
   private readonly routeParams = params<{
@@ -55,7 +56,8 @@ export class DeleteViewAlertDialog {
   }
 
   confirm() {
-    this.mutation.mutate();
-    this.deleted.emit();
+    // The view leaves the list at once, taking this dialog with it, so the
+    // parent is handed the outcome now.
+    this.deleting.emit(this.mutation.mutateAsync());
   }
 }

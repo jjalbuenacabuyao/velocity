@@ -15,7 +15,7 @@ import { interval } from '@signality/core/scheduling/interval';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
-import { BOARD_SIZE, FRAMES } from '../screens';
+import { FRAMES, WINDOW_SIZE } from '../screens';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const TICK_MS = 2800;
@@ -29,20 +29,7 @@ const VIEWS = [
 type View = (typeof VIEWS)[number]['id'];
 
 /** A length in the capture, as hundredths of the capture's width. */
-const share = (pixels: number) => (pixels / BOARD_SIZE.width) * 100;
-
-// Each card in a fixed order, so that it stays one element wherever it goes,
-// with every look it takes: they are all loaded before one is needed.
-const CARDS = FRAMES[0].cards.map(({ key }) => ({
-  key,
-  looks: [
-    ...new Set(
-      FRAMES.flatMap((frame) => frame.cards)
-        .filter((card) => card.key === key)
-        .map((card) => card.image),
-    ),
-  ],
-}));
+const share = (pixels: number) => (pixels / WINDOW_SIZE.width) * 100;
 
 @Component({
   selector: 'vel-product-window',
@@ -68,33 +55,39 @@ export class ProductWindow {
   protected readonly paused = linkedSignal(() => this.reducedMotion());
   private readonly ticker = interval(() => this.advance(), TICK_MS);
 
-  protected readonly cards = computed(() => {
-    const step = this.step();
+  /** What is behind the view's pieces, one picture for each frame. */
+  protected readonly layers = computed(() =>
+    FRAMES.map((_, frame) => `${this.view()}-${frame}`),
+  );
 
-    return CARDS.map(({ key, looks }) => {
-      const at = (frame: number) =>
-        FRAMES[frame].cards.find((card) => card.key === key)!;
-      const card = at(step);
+  /** The view's cards or rows, each where the current frame has it. */
+  protected readonly pieces = computed(() => {
+    const view = this.view();
+    const step = this.step();
+    const frames = FRAMES.map((frame) => frame.views[view]);
+
+    // In a fixed order, so that each stays one element wherever it goes.
+    return frames[0].map(({ key }) => {
+      const places = frames.map((pieces) =>
+        pieces.find((piece) => piece.key === key)!,
+      );
+      const place = places[step];
+      // Every look it takes: they are all loaded before one is needed.
+      const looks = [...new Set(places.map((each) => each.image))];
 
       return {
-        key,
+        id: `${view}/${key}`,
         looks,
-        look: looks.indexOf(card.image),
-        x: share(card.x),
-        y: share(card.y),
-        width: share(card.width),
-        moved: step > 0 && at(step - 1).image !== card.image,
+        look: looks.indexOf(place.image),
+        x: share(place.x),
+        y: share(place.y),
+        width: share(place.width),
+        moved: FRAMES[step].moved === key,
       };
     });
   });
 
-  protected readonly caption = computed(() => {
-    const view = VIEWS.find((option) => option.id === this.view())!;
-
-    return view.id === 'board'
-      ? FRAMES[this.step()].caption
-      : `The same issues in the ${view.name} view`;
-  });
+  protected readonly caption = computed(() => FRAMES[this.step()].caption);
 
   protected image(name: string) {
     return `home/${this.theme()}/${name}.webp`;
@@ -104,15 +97,12 @@ export class ProductWindow {
     const view = VIEWS.find((option) => option.id === value);
     if (!view) return;
 
-    // The other views were captured before anything moved.
-    this.step.set(0);
     this.view.set(view.id);
   }
 
   private advance() {
     if (
       this.paused() ||
-      this.view() !== 'board' ||
       !this.onScreen().isVisible ||
       this.pageState() !== 'visible'
     ) {

@@ -37,7 +37,8 @@
 
     <hlm-dialog-header class="shrink flex-row items-center">
       <vel-team-selection
-        [initialTeamId]="projectTeamId()"
+        managedOnly
+        [initialTeamId]="initial().teamId || null"
         [formField]="projectForm.teamId"
       />
       <ng-icon name="lucideChevronRight" />
@@ -98,7 +99,7 @@
       </hlm-field>
       <div class="flex flex-wrap gap-2">
         <vel-priority-level-selection
-          [priorityLevelId]="projectPriorityLevelId()"
+          [priorityLevelId]="initial().priorityLevelId"
           [formField]="projectForm.priorityLevelId"
         />
         @defer (on immediate) {
@@ -106,7 +107,7 @@
             label="Start date"
             iconType="calendarPlus"
             [placeholder]="'Set start date'"
-            [date]="projectStartDate()"
+            [date]="initial().startDate"
             [maxDate]="projectForm.dueDate().value()"
             [formField]="projectForm.startDate"
           />
@@ -114,7 +115,7 @@
             label="Due date"
             iconType="calendarX"
             [placeholder]="'Set due date'"
-            [date]="projectDueDate()"
+            [date]="initial().dueDate"
             [minDate]="projectForm.startDate().value()"
             [formField]="projectForm.dueDate"
           />

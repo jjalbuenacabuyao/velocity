@@ -23,12 +23,12 @@ describe('SPRINT_PLANNING_FIELDS', () => {
     );
   });
 
-  it('hides story points by default', () => {
+  it('shows story points by default', () => {
     expect(
       DEFAULT_SPRINT_PLANNING_FIELDS.find(
         (field) => field.id === 'storyPoints',
       ),
-    ).toEqual({ id: 'storyPoints', visible: false });
+    ).toEqual({ id: 'storyPoints', visible: true });
   });
 });
 
@@ -85,7 +85,7 @@ describe('normalizeSprintPlanningFields', () => {
     ]);
 
     expect(fields.find((field) => field.id === 'storyPoints')?.visible).toBe(
-      false,
+      true,
     );
   });
 

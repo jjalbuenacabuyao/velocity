@@ -1,0 +1,11 @@
+<figure [style.max-width.px]="width()">
+  <div class="frame">
+    <vel-screenshot
+      [name]="name()"
+      [alt]="alt()"
+    />
+  </div>
+  <figcaption class="text-muted-foreground mt-2 text-xs leading-relaxed">
+    <ng-content />
+  </figcaption>
+</figure>

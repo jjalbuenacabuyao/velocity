@@ -3,6 +3,7 @@ import { IssueRepo } from '@core/api/issue-repo';
 import {
   CreateIssueRequest,
   Issue,
+  IssueFilter,
   IssueListPage,
   UpdateIssueDependenciesRequest,
   UpdateIssueRequest,
@@ -13,7 +14,12 @@ import {
   QueryClient,
 } from '@tanstack/angular-query';
 import { IssueQuery, IssueSubscriptionQuery } from '@core/queries';
-import { compareOrder, generateLexicographicalOrder } from '@_shared/utils';
+import {
+  compareOrder,
+  encodeIssueQueryParams,
+  generateLexicographicalOrder,
+  withGroupFilter,
+} from '@_shared/utils';
 
 @Service()
 export class IssueMutation {
@@ -28,6 +34,7 @@ export class IssueMutation {
     update: ['issue', 'update'],
     updateDependencies: ['issue', 'update-dependencies'],
     delete: ['issue', 'delete'],
+    carryOver: ['issue', 'carry-over'],
   };
 
   create(workspaceId: string) {
@@ -158,6 +165,49 @@ export class IssueMutation {
           this.issueQuery.keys.issue(issueId),
           previousIssue,
         );
+      },
+      onSettled: () => {
+        this.refetchIssues();
+      },
+    });
+  }
+
+  // Moves every issue of one sprint that the filters match into another.
+  carryOver(workspaceId: string, teamId: string) {
+    return mutationOptions({
+      mutationKey: this.keys.carryOver,
+      mutationFn: async (vars: {
+        fromSprintId: string;
+        toSprintId: string;
+        filters: IssueFilter[];
+        search: string;
+      }) => {
+        const params = encodeIssueQueryParams(
+          withGroupFilter(vars.filters, 'sprint', vars.fromSprintId),
+          vars.search,
+        );
+
+        // Read every page before the first move changes what's on them.
+        const ids: string[] = [];
+        let cursor: string | null = null;
+        do {
+          const page: IssueListPage = await this.issueRepo.getTeamIssuesPage(
+            workspaceId,
+            teamId,
+            { ...params, limit: '100', ...(cursor && { cursor }) },
+          );
+          ids.push(...page.items.map((issue) => issue.id));
+          cursor = page.nextCursor;
+        } while (cursor);
+
+        // One at a time, as each update locks the workspace.
+        for (const id of ids) {
+          await this.issueRepo.updateIssue(workspaceId, id, {
+            sprintId: vars.toSprintId,
+          });
+        }
+
+        return ids.length;
       },
       onSettled: () => {
         this.refetchIssues();
@@ -302,9 +352,7 @@ export class IssueMutation {
       .findAll({ queryKey: ['issue'] });
 
     for (const query of queries) {
-      const data = query.state.data as
-        | InfiniteData<IssueListPage>
-        | undefined;
+      const data = query.state.data as InfiniteData<IssueListPage> | undefined;
       if (!data?.pages) continue;
       if (
         !data.pages.some((page) =>

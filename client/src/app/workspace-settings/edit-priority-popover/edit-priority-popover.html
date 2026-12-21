@@ -1,4 +1,9 @@
-<hlm-popover align="end" sideOffset="4">
+<hlm-popover
+  align="end"
+  sideOffset="4"
+  [state]="popoverState()"
+  (stateChanged)="onStateChange($event)"
+>
   <button
     hlmBtn
     hlmPopoverTrigger
@@ -88,8 +93,12 @@
         <button
           hlmBtn
           type="submit"
-          [disabled]="form().invalid() || !form().dirty() || !valueChanged()"
-          (click)="ctx.close()"
+          [disabled]="
+            priorityLevelMutation.isPending() ||
+            form().invalid() ||
+            !form().dirty() ||
+            !valueChanged()
+          "
         >
           Save
         </button>

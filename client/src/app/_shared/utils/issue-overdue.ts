@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { Issue, Status, StatusType } from '@_shared/types';
 
-const CLOSED_STATUS_TYPES: ReadonlySet<StatusType> = new Set([
+export const CLOSED_STATUS_TYPES: ReadonlySet<StatusType> = new Set([
   StatusType.Done,
   StatusType.Cancelled,
   StatusType.Duplicate,

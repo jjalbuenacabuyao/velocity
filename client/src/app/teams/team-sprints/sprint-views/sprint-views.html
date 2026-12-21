@@ -64,7 +64,7 @@
         #deleteDialog
         viewType="sprints"
         [view]="view"
-        (deleted)="onViewDeleted()"
+        (deleting)="onViewDeleting(view, $event)"
       />
     </div>
   }

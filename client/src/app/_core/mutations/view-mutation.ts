@@ -8,6 +8,8 @@ import {
   ViewType,
 } from '@_shared/types';
 import { ViewQuery } from '@core/queries';
+import { toast } from '@spartan-ng/brain/sonner';
+import { apiErrorMessage } from '@_shared/utils';
 
 @Service()
 export class ViewMutation {
@@ -39,6 +41,7 @@ export class ViewMutation {
         context.client.setQueryData(viewsKey, (old: View[]) => [...old, data]);
       },
       onError: (error, vars, onMutationResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getViewsQueryKey(workspaceId, teamId, type),
           onMutationResult?.prev,
@@ -82,6 +85,10 @@ export class ViewMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        // The auto-save gets here too, with no button pressed: say what failed.
+        toast.error("Couldn't save the view", {
+          description: apiErrorMessage(error),
+        });
         context.client.setQueryData(
           this.getViewsQueryKey(workspaceId, teamId, type),
           onMutateResult?.prev,
@@ -118,6 +125,7 @@ export class ViewMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getViewsQueryKey(workspaceId, teamId, type),
           onMutateResult?.prev,

@@ -1,11 +1,11 @@
-<div class="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2">
+<div
+  class="flex shrink-0 flex-wrap items-center justify-between gap-3 px-4 py-2"
+>
   <h2 class="text-sm font-medium">Sprint Planning</h2>
   <div class="flex w-full items-center gap-2 sm:w-auto sm:shrink-0">
     <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
       <hlm-input-group-addon>
-        <ng-icon
-          name="lucideSearch"
-        />
+        <ng-icon name="lucideSearch" />
       </hlm-input-group-addon>
       <input
         hlmInputGroupInput
@@ -26,9 +26,7 @@
       size="sm"
       (click)="newIssueDialog.open()"
     >
-      <ng-icon
-        name="lucidePlus"
-      />
+      <ng-icon name="lucidePlus" />
       <span class="hidden sm:inline">New issue</span>
     </button>
     <vel-sprint-planning-view-settings [(fields)]="fieldConfig" />
@@ -45,8 +43,8 @@
   >
     <h3 class="font-medium">No sprint to plan</h3>
     <p class="max-w-sm text-sm text-muted-foreground">
-      Create or activate a sprint from the Sprints tab to start planning
-      issues into it.
+      Create or activate a sprint from the Sprints tab to start planning issues
+      into it.
     </p>
     <a
       hlmBtn
@@ -105,9 +103,25 @@
           dateRangeLabel()
         }}</span>
       }
+      @if (canManageSprints()) {
+        @let sprint = activeSprint()!;
+        <vel-edit-sprint-dialog
+          class="flex shrink-0 self-center"
+          triggerClass=""
+          [sprintId]="sprint.id"
+          [sprintTitle]="sprint.title"
+          [sprintDescription]="sprint.description"
+          [sprintStartDate]="sprint.startDate"
+          [sprintEndDate]="sprint.endDate"
+          [sprintCapacity]="sprint.capacity"
+          [sprintStatusId]="sprint.sprintStatusId"
+          (opened)="startEditing(sprint.id)"
+          (closed)="stopEditing()"
+        />
+      }
     </div>
-    <div class="flex items-center gap-7">
-      <div class="flex min-w-40 flex-col gap-1">
+    <div class="flex w-full flex-wrap items-center gap-x-7 gap-y-3 sm:w-auto">
+      <div class="flex min-w-40 flex-1 flex-col gap-1 sm:flex-none">
         <div class="flex justify-between text-[11px] text-muted-foreground">
           <span>Time elapsed</span>
           <span>{{ timeElapsedPct() }}%</span>
@@ -121,23 +135,38 @@
         </div>
       </div>
       @if (activeSprint()!.capacity) {
-        <div class="flex min-w-40 flex-col gap-1">
-          <div class="flex justify-between text-[11px] text-muted-foreground">
-            <span>Capacity</span>
-            <span
-              >{{ capacityUsed() }} / {{ activeSprint()!.capacity }} pts</span
-            >
+        <div
+          class="order-last flex min-w-40 basis-full flex-col gap-1 sm:order-none sm:basis-auto"
+        >
+          <div
+            class="flex justify-between gap-3 text-[11px] whitespace-nowrap text-muted-foreground"
+          >
+            <span>
+              Capacity
+              @if (unestimatedCount() > 0) {
+                ({{ unestimatedCount() }} unestimated)
+              }
+            </span>
+            <span [class.text-destructive]="overCapacity() > 0">{{
+              capacityLabel()
+            }}</span>
           </div>
           <div
             hlmProgress
             aria-label="Capacity committed"
             [value]="capacityPct()"
+            [getValueLabel]="capacityValueLabel"
           >
-            <div hlmProgressIndicator></div>
+            <div
+              hlmProgressIndicator
+              class="data-[over=true]:bg-destructive"
+              [attr.data-over]="overCapacity() > 0"
+            ></div>
           </div>
         </div>
       }
       <vel-sprint-status-selection
+        [readonly]="!canManageSprints()"
         [sprintStatusId]="activeSprint()!.sprintStatusId"
         (sprintStatusIdChanged)="onSprintStatusChange($event)"
       />
@@ -163,6 +192,21 @@
           >{{ backlogCount() }}</span
         >
       </div>
+      @for (group of carryOverGroups(); track group.id) {
+        @if (!isCollapsed(carryOverCollapseKey(group))) {
+          <ng-container
+            velIssueGroupFeed
+            viewMode="sprint-planning"
+            [workspaceId]="workspaceId() ?? ''"
+            [feedScope]="feedScope()"
+            [filters]="carryOverFilters()"
+            [search]="debouncedSearch()"
+            [groupField]="'sprint'"
+            [groupValue]="group.id"
+          />
+        }
+      }
+
       <!-- Headless feeds: one per expanded lane, rendering nothing themselves.
            A collapsed lane keeps its feed out of the tree, so it runs no query
            at all — the same as a collapsed group in the list view. -->
@@ -232,6 +276,21 @@
                     }}</span>
                   </button>
                 </h3>
+                @if (carryOverKeys().has(row.bucket.key)) {
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    class="shrink-0"
+                    [attr.title]="'Move all to ' + activeSprint()!.title"
+                    [disabled]="carryOverMutation.isPending()"
+                    (click)="carryOver(row.bucket.group!.id)"
+                  >
+                    {{ carryOverMutation.isPending() ? 'Moving…' : 'Move all' }}
+                    <ng-icon name="lucideArrowRightToLine" />
+                  </button>
+                }
               </div>
             }
             @case ('issue') {
@@ -333,8 +392,7 @@
                 />
               </div>
             }
-            @case ('empty') {
-            }
+            @case ('empty') {}
             @case ('load-more') {
               @if (row.isFetchingNextPage) {
                 <div class="flex h-7 items-center gap-2 px-2">

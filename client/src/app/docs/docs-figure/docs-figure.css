@@ -1,0 +1,11 @@
+:host {
+  display: block;
+  margin-block: 1.5rem;
+}
+
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--background);
+}

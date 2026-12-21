@@ -3,6 +3,8 @@ import { ProjectRepo } from '@core/api/project-repo';
 import { mutationOptions } from '@tanstack/angular-query';
 import { CreateProjectRequest, Project, UpdateProjectRequest } from '@_shared/types';
 import { ProjectQuery } from '@core/queries';
+import { toast } from '@spartan-ng/brain/sonner';
+import { apiErrorMessage } from '@_shared/utils';
 
 @Service()
 export class ProjectMutation {
@@ -35,6 +37,7 @@ export class ProjectMutation {
         );
       },
       onError: (error, vars, onMutationResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspaceProjectsQueryKey(workspaceId),
           onMutationResult?.prev,
@@ -87,6 +90,7 @@ export class ProjectMutation {
         );
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspaceProjectsQueryKey(workspaceId),
           onMutateResult?.prev,
@@ -124,6 +128,7 @@ export class ProjectMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspaceProjectsQueryKey(workspaceId),
           onMutateResult?.prev,

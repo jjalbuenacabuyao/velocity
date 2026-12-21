@@ -2,28 +2,6 @@
   display: block;
 }
 
-.field {
-  background: #000;
-  color: #fff;
-}
-
-/* Parts the footer from the page, which is nearly as black in dark mode. */
-footer.field {
-  border-top: 1px solid var(--border);
-}
-
-/* The field stays black in dark mode, so what sits on it stays white. */
-.on-field {
-  --foreground: #fff;
-  --muted: rgb(255 255 255 / 0.12);
-  --primary: #fff;
-  --primary-foreground: #000;
-  --ring: #fff;
-  --sidebar-primary: #fff;
-  --sidebar-primary-foreground: #000;
-  color: #fff;
-}
-
 /* The black stops partway down the product window. */
 .hero {
   position: relative;
@@ -36,14 +14,6 @@ footer.field {
   inset: 0 0 12rem;
   z-index: -1;
   background: #000;
-}
-
-.display {
-  font-family: 'Google Sans Flex', var(--font-sans);
-  font-stretch: 112%;
-  font-weight: 650;
-  letter-spacing: -0.025em;
-  text-wrap: balance;
 }
 
 /* The frame round a screenshot. */

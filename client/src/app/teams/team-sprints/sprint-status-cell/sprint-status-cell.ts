@@ -11,13 +11,12 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
   selector: 'vel-sprint-status-cell',
   imports: [SprintStatusSelection],
   template: `
-    <span class="contents" [class.pointer-events-none]="readonly()">
-      <vel-sprint-status-selection
-        [iconOnly]="true"
-        [sprintStatusId]="sprint().sprintStatusId"
-        (sprintStatusIdChanged)="onSprintStatusIdChanged($event)"
-      />
-    </span>
+    <vel-sprint-status-selection
+      [iconOnly]="true"
+      [readonly]="readonly()"
+      [sprintStatusId]="sprint().sprintStatusId"
+      (sprintStatusIdChanged)="onSprintStatusIdChanged($event)"
+    />
   `,
   host: {
     '(click)': '$event.stopPropagation()',

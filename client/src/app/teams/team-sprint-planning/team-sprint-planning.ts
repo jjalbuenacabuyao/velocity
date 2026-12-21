@@ -24,6 +24,7 @@ import {
 } from '@angular/cdk/scrolling';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideArrowRightToLine,
   lucideChevronDown,
   lucideChevronRight,
   lucidePlus,
@@ -53,7 +54,7 @@ import {
 import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import { IssueRepo } from '@core/api/issue-repo';
-import { SprintMutation } from '@core/mutations';
+import { IssueMutation, SprintMutation } from '@core/mutations';
 import { Issue, IssueFilter, Sprint, SprintStatusType } from '@_shared/types';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import {
@@ -61,6 +62,7 @@ import {
   getGroupOptionsFromCounts,
   GroupOption,
 } from '@_shared/utils';
+import { CLOSED_STATUS_TYPES } from '@_shared/utils/issue-overdue';
 import { SprintPlanningIssueRow } from './sprint-planning-issue-row/sprint-planning-issue-row';
 import { SprintPlanningViewSettings } from './sprint-planning-view-settings/sprint-planning-view-settings';
 import {
@@ -80,6 +82,8 @@ import {
   VirtualIssueListRow,
 } from '../team-issues/issue-group/issue-group-virtualization';
 import { injectPageTitle } from '@core/navigation/page-title';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { EditSprintDialog } from '../team-sprints/edit-sprint-dialog/edit-sprint-dialog';
 import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 const SPRINT_FEED_KEY = '__sprint';
@@ -112,6 +116,7 @@ const VIRTUAL_LOAD_BUFFER = 15;
     SprintPlanningIssueRow,
     SprintPlanningViewSettings,
     NewIssueDialog,
+    EditSprintDialog,
     SprintStatusSelection,
     NgIcon,
     IssueGroupFeed,
@@ -124,6 +129,7 @@ const VIRTUAL_LOAD_BUFFER = 15;
       lucideSearch,
       lucideChevronDown,
       lucideChevronRight,
+      lucideArrowRightToLine,
     }),
   ],
   host: { class: 'flex h-full flex-col' },
@@ -138,9 +144,12 @@ export class TeamSprintPlanning {
   private readonly teamQueryService = inject(TeamQuery);
   private readonly issueRepo = inject(IssueRepo);
   private readonly sprintMutationService = inject(SprintMutation);
+  private readonly issueMutationService = inject(IssueMutation);
   private readonly queryClient = inject(QueryClient);
   private readonly breakpoint = inject(BreakpointService);
   protected readonly isMobile = this.breakpoint.isMobile;
+  protected readonly canManageSprints =
+    injectTeamPermissions().canManageSprints;
 
   readonly workspaceId = input.required<string>();
   readonly teamId = input.required<string>();
@@ -153,7 +162,7 @@ export class TeamSprintPlanning {
     [57, 43],
   );
   readonly fieldConfig = storage(
-    'velocity:sprint-planning-view-settings',
+    'velocity:sprint-planning-fields',
     DEFAULT_SPRINT_PLANNING_FIELDS,
     { mergeResolver: (stored) => normalizeSprintPlanningFields(stored) },
   );
@@ -250,7 +259,16 @@ export class TeamSprintPlanning {
       });
   });
 
+  // Held while its dialog is open, so that saving a new status can't put another
+  // sprint into the form.
+  private readonly editingSprintId = signal<string | null>(null);
+
   readonly activeSprint = computed<Sprint | null>(() => {
+    const editing = this.sprints()?.find(
+      (sprint) => sprint.id === this.editingSprintId(),
+    );
+    if (editing) return editing;
+
     const plannable = this.plannableSprints();
     const selectedId = this.selectedSprintId();
 
@@ -282,6 +300,13 @@ export class TeamSprintPlanning {
     ),
   }));
 
+  // Done, cancelled and duplicate issues aren't left to plan.
+  private readonly openStatuses = computed(() =>
+    (this.statuses() ?? []).filter(
+      (status) => !CLOSED_STATUS_TYPES.has(status.statusType),
+    ),
+  );
+
   readonly backlogGroupOptions = computed<GroupOption[]>(() => {
     const counts: Record<string, number> = {};
     for (const group of this.backlogSummaryQuery.data()?.groups ?? []) {
@@ -290,10 +315,86 @@ export class TeamSprintPlanning {
 
     return getGroupOptionsFromCounts(
       'status',
-      { statuses: this.statuses() ?? [], priorityLevels: [], members: [] },
+      { statuses: this.openStatuses(), priorityLevels: [], members: [] },
       counts,
     );
   });
+
+  private readonly finishedSprints = computed<Sprint[]>(() => {
+    const done = new Set(
+      (this.sprintStatuses() ?? [])
+        .filter((status) => status.sprintStatusType === SprintStatusType.Done)
+        .map((status) => status.id),
+    );
+
+    return (this.sprints() ?? [])
+      .filter((sprint) => done.has(sprint.sprintStatusId ?? ''))
+      .sort((a, b) => (b.endDate ?? '').localeCompare(a.endDate ?? ''));
+  });
+
+  readonly carryOverFilters = computed<IssueFilter[]>(() => [
+    {
+      field: 'status',
+      operator: 'is',
+      values: this.openStatuses().map((status) => status.id),
+    },
+  ]);
+
+  private readonly carryOverSummaryParams = computed<IssueSummaryQueryParams>(
+    () => ({
+      filters: [
+        ...this.carryOverFilters(),
+        {
+          field: 'sprint',
+          operator: 'is',
+          values: this.finishedSprints().map((sprint) => sprint.id),
+        },
+      ],
+      search: this.debouncedSearch(),
+      groupBy: 'sprint',
+    }),
+  );
+
+  readonly carryOverSummaryQuery = injectQuery(() => ({
+    ...this.issueQueryService.teamIssuesSummary(
+      this.workspaceId(),
+      this.teamId(),
+      this.carryOverSummaryParams(),
+    ),
+    // A filter with no values lets everything through.
+    enabled:
+      this.finishedSprints().length > 0 && this.openStatuses().length > 0,
+  }));
+
+  // The unfinished issues of each finished sprint, listed above the backlog.
+  readonly carryOverGroups = computed<GroupOption[]>(() => {
+    const counts: Record<string, number> = {};
+    for (const group of this.carryOverSummaryQuery.data()?.groups ?? []) {
+      counts[group.groupKey] = group.count;
+    }
+
+    return getGroupOptionsFromCounts(
+      'sprint',
+      {
+        statuses: [],
+        priorityLevels: [],
+        members: [],
+        sprints: this.finishedSprints(),
+      },
+      counts,
+    ).map((group) => ({ ...group, label: `Unfinished in ${group.label}` }));
+  });
+
+  readonly carryOverKeys = computed(
+    () =>
+      new Set(
+        this.carryOverGroups().map((group) => this.carryOverCollapseKey(group)),
+      ),
+  );
+
+  carryOverCollapseKey(group: GroupOption): string {
+    return `sprint:${group.id}`;
+  }
 
   backlogCollapseKey(status: GroupOption): string {
     return `status:${status.id}`;
@@ -382,8 +483,16 @@ export class TeamSprintPlanning {
     return snapshots;
   });
 
-  readonly backlogRows = computed<VirtualIssueListRow[]>(() =>
-    buildVirtualIssueListRows({
+  readonly backlogRows = computed<VirtualIssueListRow[]>(() => [
+    ...buildVirtualIssueListRows({
+      grouping: 'sprint',
+      subGrouping: 'none',
+      groups: this.carryOverGroups(),
+      feeds: this.feedSnapshots(),
+      subSummaries: EMPTY_SUB_SUMMARIES,
+      collapsed: this.collapsed(),
+    }),
+    ...buildVirtualIssueListRows({
       grouping: 'status',
       subGrouping: 'none',
       groups: this.backlogGroupOptions(),
@@ -391,7 +500,7 @@ export class TeamSprintPlanning {
       subSummaries: EMPTY_SUB_SUMMARIES,
       collapsed: this.collapsed(),
     }),
-  );
+  ]);
 
   readonly sprintRows = computed<VirtualIssueListRow[]>(() => {
     const sprintFeed = this.feedSnapshots().get(SPRINT_FEED_KEY);
@@ -466,9 +575,42 @@ export class TeamSprintPlanning {
     return Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
   });
 
+  // The search narrows what's listed, not what the sprint holds.
+  private readonly sprintTotalsQuery = injectQuery(() => ({
+    ...this.issueQueryService.teamIssuesSummary(
+      this.workspaceId(),
+      this.teamId(),
+      { filters: this.sprintFilters(), search: '', groupBy: 'none' },
+    ),
+    enabled: this.activeSprint() !== null,
+  }));
+
   readonly capacityUsed = computed(
-    () => this.sprintSummaryQuery.data()?.storyPointsSum ?? 0,
+    () => this.sprintTotalsQuery.data()?.storyPointsSum ?? 0,
   );
+
+  readonly unestimatedCount = computed(
+    () => this.sprintTotalsQuery.data()?.unestimated ?? 0,
+  );
+
+  readonly overCapacity = computed(() => {
+    const capacity = this.activeSprint()?.capacity;
+
+    return capacity ? Math.max(0, this.capacityUsed() - capacity) : 0;
+  });
+
+  readonly capacityLabel = computed(() => {
+    const label = `${this.capacityUsed()} / ${this.activeSprint()?.capacity} pts`;
+
+    return this.overCapacity() > 0
+      ? `${label}, ${this.overCapacity()} over`
+      : label;
+  });
+
+  protected readonly capacityValueLabel = (used: number, max: number) =>
+    this.overCapacity() > 0
+      ? `Over capacity by ${this.overCapacity()} points`
+      : `${Math.round((used / max) * 100)}%`;
 
   readonly capacityPct = computed(() => {
     const sprint = this.activeSprint();
@@ -486,6 +628,15 @@ export class TeamSprintPlanning {
 
   selectSprint(sprint: Sprint | null | undefined) {
     this.selectedSprintId.set(sprint?.id ?? null);
+  }
+
+  startEditing(sprintId: string) {
+    this.selectedSprintId.set(sprintId);
+    this.editingSprintId.set(sprintId);
+  }
+
+  stopEditing() {
+    this.editingSprintId.set(null);
   }
 
   private readonly activeSprintId = computed(
@@ -507,6 +658,31 @@ export class TeamSprintPlanning {
     this.sprintStatusMutation.mutate(
       { sprintStatusId },
       { onError: (error) => toast.error(apiErrorMessage(error)) },
+    );
+  }
+
+  readonly carryOverMutation = injectMutation(() => ({
+    ...this.issueMutationService.carryOver(this.workspaceId(), this.teamId()),
+  }));
+
+  carryOver(fromSprintId: string) {
+    const target = this.activeSprint();
+    if (!target || this.carryOverMutation.isPending()) return;
+
+    this.carryOverMutation.mutate(
+      {
+        fromSprintId,
+        toSprintId: target.id,
+        filters: this.carryOverFilters(),
+        search: this.debouncedSearch(),
+      },
+      {
+        onSuccess: (moved) =>
+          toast.success(
+            `Moved ${moved} ${moved === 1 ? 'issue' : 'issues'} to ${target.title}`,
+          ),
+        onError: (error) => toast.error(apiErrorMessage(error)),
+      },
     );
   }
 

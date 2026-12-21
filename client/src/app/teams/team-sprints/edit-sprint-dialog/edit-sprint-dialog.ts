@@ -3,7 +3,8 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
+  output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
@@ -33,6 +34,20 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
+
+const NO_VALUES: {
+  title: string;
+  description: string;
+  startDate: string | null;
+  endDate: string | null;
+  capacity: number | null;
+} = {
+  title: '',
+  description: '',
+  startDate: null,
+  endDate: null,
+  capacity: null,
+};
 
 @Component({
   selector: 'vel-edit-sprint-dialog',
@@ -67,15 +82,19 @@ export class EditSprintDialog {
   readonly sprintEndDate = input<string | null>(null);
   readonly sprintCapacity = input<number | null>(null);
   readonly sprintStatusId = input<string | null>(null);
+  readonly triggerClass = input('hover:bg-background');
 
-  readonly sprintModel = linkedSignal(() => ({
-    title: this.sprintTitle(),
-    description: this.sprintDescription(),
-    startDate: this.sprintStartDate(),
-    endDate: this.sprintEndDate(),
-    capacity: this.sprintCapacity(),
-  }));
-  readonly selectedSprintStatusId = linkedSignal(() => this.sprintStatusId());
+  readonly opened = output();
+  readonly closed = output();
+
+  // What the dialog opened with. The inputs change while a save is tried, and
+  // change back if it is refused, which must not undo what was typed.
+  protected readonly initial = signal({
+    ...NO_VALUES,
+    sprintStatusId: null as string | null,
+  });
+  readonly sprintModel = signal(NO_VALUES);
+  readonly selectedSprintStatusId = signal<string | null>(null);
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -105,24 +124,25 @@ export class EditSprintDialog {
   });
 
   readonly titleChanged = computed(() => {
-    return this.sprintForm.title().value() !== this.sprintTitle().trim();
+    return this.sprintForm.title().value() !== this.initial().title.trim();
   });
   readonly descriptionChanged = computed(() => {
     return (
-      this.sprintForm.description().value() !== this.sprintDescription().trim()
+      this.sprintForm.description().value() !==
+      this.initial().description.trim()
     );
   });
   readonly startDateChanged = computed(() => {
-    return this.sprintForm.startDate().value() !== this.sprintStartDate();
+    return this.sprintForm.startDate().value() !== this.initial().startDate;
   });
   readonly endDateChanged = computed(() => {
-    return this.sprintForm.endDate().value() !== this.sprintEndDate();
+    return this.sprintForm.endDate().value() !== this.initial().endDate;
   });
   readonly capacityChanged = computed(() => {
-    return this.sprintForm.capacity().value() !== this.sprintCapacity();
+    return this.sprintForm.capacity().value() !== this.initial().capacity;
   });
   readonly sprintStatusChanged = computed(() => {
-    return this.selectedSprintStatusId() !== this.sprintStatusId();
+    return this.selectedSprintStatusId() !== this.initial().sprintStatusId;
   });
   readonly valueChanged = computed(() => {
     return (
@@ -136,6 +156,17 @@ export class EditSprintDialog {
   });
 
   open() {
+    const values = {
+      title: this.sprintTitle(),
+      description: this.sprintDescription(),
+      startDate: this.sprintStartDate(),
+      endDate: this.sprintEndDate(),
+      capacity: this.sprintCapacity(),
+    };
+    this.initial.set({ ...values, sprintStatusId: this.sprintStatusId() });
+    this.sprintForm().reset(values);
+    this.selectedSprintStatusId.set(this.sprintStatusId());
+    this.opened.emit();
     this.dialog().open();
   }
 

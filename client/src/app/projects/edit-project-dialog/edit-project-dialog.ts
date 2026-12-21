@@ -3,7 +3,7 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
+  signal,
   viewChild,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
@@ -31,6 +31,22 @@ import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+
+const NO_VALUES: {
+  name: string;
+  description: string;
+  priorityLevelId: string | null;
+  startDate: string | null;
+  dueDate: string | null;
+  teamId: string;
+} = {
+  name: '',
+  description: '',
+  priorityLevelId: null,
+  startDate: null,
+  dueDate: null,
+  teamId: '',
+};
 
 @Component({
   selector: 'vel-edit-project-dialog',
@@ -66,14 +82,10 @@ export class EditProjectDialog {
   readonly projectDueDate = input<string | null>(null);
   readonly projectTeamId = input<string | null>(null);
 
-  readonly projectModel = linkedSignal(() => ({
-    name: this.projectName(),
-    description: this.projectDescription(),
-    priorityLevelId: this.projectPriorityLevelId(),
-    startDate: this.projectStartDate(),
-    dueDate: this.projectDueDate(),
-    teamId: this.projectTeamId() ?? '',
-  }));
+  // What the dialog opened with. The inputs change while a save is tried, and
+  // change back if it is refused, which must not undo what was typed.
+  protected readonly initial = signal(NO_VALUES);
+  readonly projectModel = signal(NO_VALUES);
 
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -112,28 +124,28 @@ export class EditProjectDialog {
   });
 
   readonly nameChanged = computed(() => {
-    return this.projectForm.name().value() !== this.projectName().trim();
+    return this.projectForm.name().value() !== this.initial().name.trim();
   });
   readonly descriptionChanged = computed(() => {
     return (
       this.projectForm.description().value() !==
-      this.projectDescription().trim()
+      this.initial().description.trim()
     );
   });
   readonly priorityLevelIdChanged = computed(() => {
     return (
       this.projectForm.priorityLevelId().value() !==
-      this.projectPriorityLevelId()
+      this.initial().priorityLevelId
     );
   });
   readonly startDateChanged = computed(() => {
-    return this.projectForm.startDate().value() !== this.projectStartDate();
+    return this.projectForm.startDate().value() !== this.initial().startDate;
   });
   readonly dueDateChanged = computed(() => {
-    return this.projectForm.dueDate().value() !== this.projectDueDate();
+    return this.projectForm.dueDate().value() !== this.initial().dueDate;
   });
   readonly teamIdChanged = computed(() => {
-    return this.projectForm.teamId().value() !== (this.projectTeamId() ?? '');
+    return this.projectForm.teamId().value() !== this.initial().teamId;
   });
   readonly valueChanged = computed(() => {
     return (
@@ -147,6 +159,16 @@ export class EditProjectDialog {
   });
 
   open() {
+    const values = {
+      name: this.projectName(),
+      description: this.projectDescription(),
+      priorityLevelId: this.projectPriorityLevelId(),
+      startDate: this.projectStartDate(),
+      dueDate: this.projectDueDate(),
+      teamId: this.projectTeamId() ?? '',
+    };
+    this.initial.set(values);
+    this.projectForm().reset(values);
     this.dialog().open();
   }
 

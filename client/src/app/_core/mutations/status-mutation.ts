@@ -28,6 +28,9 @@ export class StatusMutation {
       onSuccess: (data, vars, onMutateResult, context) => {
         this.invalidateWorkspaceStatusQuery(workspaceId, context);
       },
+      onError: (error) => {
+        toast.error(apiErrorMessage(error));
+      },
     });
   }
 
@@ -58,6 +61,7 @@ export class StatusMutation {
         return { prevStatus };
       },
       onError: (err, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(err));
         this.undoOptimisticUpdate(
           workspaceId,
           context,
@@ -88,6 +92,7 @@ export class StatusMutation {
         return { prevStatus };
       },
       onError: (err, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(err));
         this.undoOptimisticUpdate(
           workspaceId,
           context,

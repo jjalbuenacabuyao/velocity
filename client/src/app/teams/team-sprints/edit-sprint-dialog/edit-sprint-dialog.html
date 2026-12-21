@@ -3,15 +3,15 @@
   type="button"
   variant="ghost"
   size="icon-xs"
-  class="hover:bg-background"
   hlmTooltip="Edit sprint"
+  [class]="triggerClass()"
   (click)="open()"
 >
   <ng-icon name="lucidePencil" />
   <span class="sr-only">Edit</span>
 </button>
 
-<hlm-dialog>
+<hlm-dialog (closed)="closed.emit()">
   <hlm-dialog-content
     *hlmDialogPortal="let ctx"
     class="sm:max-w-106.25"
@@ -97,7 +97,7 @@
             label="Start date"
             iconType="calendarPlus"
             [placeholder]="'Set start date'"
-            [date]="sprintStartDate()"
+            [date]="initial().startDate"
             [maxDate]="sprintModel().endDate"
             [formField]="sprintForm.startDate"
           />
@@ -105,7 +105,7 @@
             label="Due date"
             iconType="calendarX"
             [placeholder]="'Set due date'"
-            [date]="sprintEndDate()"
+            [date]="initial().endDate"
             [minDate]="sprintModel().startDate"
             [formField]="sprintForm.endDate"
           />

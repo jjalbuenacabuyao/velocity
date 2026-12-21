@@ -15,6 +15,12 @@ export const routes: Routes = [
     canActivate: [guestGuard],
     loadComponent: () => import('./home/home').then((m) => m.Home),
   },
+  // No guard: anyone may read it, signed in or not.
+  {
+    path: 'docs',
+    title: 'Documentation',
+    loadComponent: () => import('./docs/docs').then((m) => m.Docs),
+  },
   {
     path: 'signup',
     title: 'Sign up',
@@ -111,8 +117,7 @@ export const routes: Routes = [
           {
             path: '',
             pathMatch: 'full',
-            loadComponent: () =>
-              import('./pages/pages').then((m) => m.Pages),
+            loadComponent: () => import('./pages/pages').then((m) => m.Pages),
           },
           {
             path: ':pageId',

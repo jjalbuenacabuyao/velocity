@@ -21,7 +21,7 @@ export const SPRINT_PLANNING_FIELDS: {
   { id: 'status', label: 'Status', defaultVisible: true },
   { id: 'issueKey', label: 'Issue code', defaultVisible: true },
   { id: 'title', label: 'Title', defaultVisible: true },
-  { id: 'storyPoints', label: 'Story points', defaultVisible: false },
+  { id: 'storyPoints', label: 'Story points', defaultVisible: true },
   { id: 'tags', label: 'Tags', defaultVisible: true },
   { id: 'assignee', label: 'Assignee', defaultVisible: true },
 ];

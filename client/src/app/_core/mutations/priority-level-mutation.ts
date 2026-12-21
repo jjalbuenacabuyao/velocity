@@ -7,6 +7,8 @@ import {
   UpdatePriorityLevelRequest,
 } from '@_shared/types';
 import { PriorityLevelQuery } from '@core/queries';
+import { toast } from '@spartan-ng/brain/sonner';
+import { apiErrorMessage } from '@_shared/utils';
 
 @Service()
 export class PriorityLevelMutation {
@@ -39,6 +41,7 @@ export class PriorityLevelMutation {
         ]);
       },
       onError: (error, vars, onMutationResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspacePlQueryKey(workspaceId),
           onMutationResult?.prev,
@@ -76,6 +79,7 @@ export class PriorityLevelMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspacePlQueryKey(workspaceId),
           onMutateResult?.prev,
@@ -106,6 +110,7 @@ export class PriorityLevelMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspacePlQueryKey(workspaceId),
           onMutateResult?.prev,
@@ -135,6 +140,7 @@ export class PriorityLevelMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspacePlQueryKey(workspaceId),
           onMutateResult?.prev,

@@ -16,6 +16,7 @@ import { DeleteProjectAlertDialog } from './delete-project-alert-dialog/delete-p
 import { priorityLevelIconMapping } from '@_shared/utils';
 import { DateTime } from 'luxon';
 import { injectPageTitle } from '@core/navigation/page-title';
+import { injectManagedTeams } from '@core/permissions/managed-teams';
 
 @Component({
   selector: 'vel-projects',
@@ -41,6 +42,12 @@ export class Projects {
   private priorityLevelQueryService = inject(PriorityLevelQuery);
   private readonly noPriorityIcon = lucideMinus;
   protected readonly folderIcon = lucideFolder;
+
+  private readonly managedTeams = injectManagedTeams();
+  protected readonly canCreate = computed(
+    () => !!this.managedTeams.teams()?.length,
+  );
+  protected readonly canManage = this.managedTeams.canManage;
 
   private readonly syncPageTitle = injectPageTitle(() => 'Projects');
 

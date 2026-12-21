@@ -47,6 +47,7 @@ export class SprintStatusSelection implements FormValueControl<string> {
   readonly align = input<'start' | 'end'>('end');
   readonly block = input(false);
   readonly sprintStatusId = input<string | null>(null);
+  readonly readonly = input(false);
 
   private sprintStatusQueryService = inject(SprintStatusQuery);
 
@@ -62,6 +63,7 @@ export class SprintStatusSelection implements FormValueControl<string> {
   readonly sprintStatuses = this.sprintStatusQuery.data;
 
   protected readonly colorClass = colorTextMapping;
+  protected readonly draftType = SprintStatusType.Draft;
 
   readonly orderedSprintStatuses = computed(() => {
     const sprintStatuses = this.sprintStatuses();

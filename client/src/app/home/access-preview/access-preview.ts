@@ -1,6 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
-import { Screenshot } from '../screenshot/screenshot';
+import { Screenshot } from '@_shared/ui-widgets/screenshot/screenshot';
 
 const ROLES = [
   { id: 'member', name: 'Member', note: 'Sees all of the team’s issues' },

@@ -92,8 +92,16 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 	}
 	invalid := web.Errorf(http.StatusBadRequest, "Invalid issue link")
 
+	role, err := workspace.RoleOf(ctx, user.ID)
+	if err != nil {
+		return err
+	}
+	visibility, err := workspace.VisibilityFor(ctx, user, role)
+	if err != nil {
+		return err
+	}
+
 	for _, side := range sides {
-		var err error
 		side.before, err = model.Related[models.Issue](issue, side.relation).Get(ctx)
 		if err != nil {
 			return err
@@ -144,6 +152,21 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		if len(linked) != len(side.after) {
 			return invalid
 		}
+
+		// A link already there stays, even to an issue the user can't see.
+		added := slices.DeleteFunc(slices.Clone(side.after), func(id uuid.UUID) bool {
+			return slices.Contains(idsOf(side.before), id)
+		})
+		if len(added) > 0 {
+			visible, err := visibility.Scope(db.Table("issues").WhereIn("issues.id", added)).Count(ctx)
+			if err != nil {
+				return err
+			}
+			if visible != len(added) {
+				return invalid
+			}
+		}
+
 		if _, err := model.Sync(ctx, issue, side.relation, side.after); err != nil {
 			return err
 		}

@@ -29,7 +29,6 @@ import { ProjectMutation } from '@core/mutations';
 import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
-import { Team } from '@_shared/types';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
@@ -85,7 +84,6 @@ export class NewProjectPopover {
   readonly compact = input(false, { transform: booleanAttribute });
   // Off where something else opens the popover through `open`.
   readonly showTrigger = input(true, { transform: booleanAttribute });
-  readonly teams = input<Team[] | null>(null);
 
   readonly popoverState = signal<BrnDialogState | null>(null);
   readonly anchor = signal<HTMLElement | null>(null);

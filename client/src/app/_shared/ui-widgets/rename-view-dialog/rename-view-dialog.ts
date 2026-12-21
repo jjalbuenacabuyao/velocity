@@ -3,7 +3,7 @@ import {
   computed,
   inject,
   input,
-  linkedSignal,
+  signal,
   viewChild,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
@@ -50,7 +50,7 @@ export class RenameViewDialog {
   readonly viewType = input.required<ViewType>();
   readonly teamId = input<string | null | undefined>(undefined);
 
-  readonly viewModel = linkedSignal(() => ({ name: this.view().name }));
+  readonly viewModel = signal({ name: '' });
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -84,7 +84,7 @@ export class RenameViewDialog {
   });
 
   open() {
-    this.viewModel.set({ name: this.view().name });
+    this.viewForm().reset({ name: this.view().name });
     this.dialog().open();
   }
 

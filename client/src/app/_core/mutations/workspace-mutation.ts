@@ -10,6 +10,8 @@ import {
   Workspace,
 } from '@_shared/types';
 import { CurrentUserQuery, WorkspaceQuery } from '@core/queries';
+import { toast } from '@spartan-ng/brain/sonner';
+import { apiErrorMessage } from '@_shared/utils';
 
 @Injectable({
   providedIn: 'root',
@@ -50,7 +52,8 @@ export class WorkspaceMutation {
 
         return { previous };
       },
-      onError: (_error, _req, context) => {
+      onError: (error, _req, context) => {
+        toast.error(apiErrorMessage(error));
         this.queryClient.setQueryData(queryKey, context?.previous);
       },
       onSettled: () => {
@@ -71,6 +74,9 @@ export class WorkspaceMutation {
         this.queryClient.invalidateQueries({
           queryKey: this.currentUserQuery.keys.myWorkspaces,
         }),
+      onError: (error) => {
+        toast.error(apiErrorMessage(error));
+      },
     });
   }
 }

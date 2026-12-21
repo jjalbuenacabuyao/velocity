@@ -1,10 +1,5 @@
-import {
-  Component,
-  computed,
-  inject,
-  input,
-  linkedSignal,
-} from '@angular/core';
+import { Component, computed, inject, input, signal } from '@angular/core';
+import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
@@ -48,10 +43,15 @@ export class EditSprintStatusPopover {
   readonly sprintStatusId = input.required<string>();
   readonly sprintStatusColor = input.required<string>();
 
-  readonly model = linkedSignal(() => ({
-    name: this.sprintStatusName(),
-    color: this.sprintStatusColor(),
-  }));
+  readonly popoverState = signal<BrnDialogState | null>(null);
+
+  // What the popover opened with. The inputs change while a save is tried, and
+  // change back if it is refused, which must not undo what was typed.
+  private readonly initial = signal({
+    name: '',
+    color: '',
+  });
+  readonly model = signal(this.initial());
 
   form = form(
     this.model,
@@ -85,17 +85,19 @@ export class EditSprintStatusPopover {
 
           if (Object.keys(payload).length === 0) return;
 
-          this.sprintStatusMutation.mutate(payload);
+          this.sprintStatusMutation.mutate(payload, {
+            onSuccess: () => this.popoverState.set('closed'),
+          });
         },
       },
     },
   );
 
   readonly nameChanged = computed(() => {
-    return this.form.name().value() !== this.sprintStatusName().trim();
+    return this.form.name().value() !== this.initial().name.trim();
   });
   readonly colorChanged = computed(() => {
-    return this.form.color().value() !== this.sprintStatusColor();
+    return this.form.color().value() !== this.initial().color;
   });
   readonly valueChanged = computed(() => {
     return this.nameChanged() || this.colorChanged();
@@ -110,4 +112,16 @@ export class EditSprintStatusPopover {
       this.sprintStatusId(),
     ),
   }));
+
+  onStateChange(state: BrnDialogState) {
+    this.popoverState.set(state);
+    if (state !== 'open') return;
+
+    const values = {
+      name: this.sprintStatusName(),
+      color: this.sprintStatusColor(),
+    };
+    this.initial.set(values);
+    this.form().reset(values);
+  }
 }

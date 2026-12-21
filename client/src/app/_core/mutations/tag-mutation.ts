@@ -3,6 +3,8 @@ import { TagRepo } from '@core/api/tag-repo';
 import { mutationOptions } from '@tanstack/angular-query';
 import { CreateTagRequest, Tag, UpdateTagRequest } from '@_shared/types';
 import { TagQuery } from '@core/queries';
+import { toast } from '@spartan-ng/brain/sonner';
+import { apiErrorMessage } from '@_shared/utils';
 
 @Service()
 export class TagMutation {
@@ -35,6 +37,7 @@ export class TagMutation {
         ]);
       },
       onError: (error, vars, onMutationResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspaceTagsQueryKey(workspaceId),
           onMutationResult?.prev,
@@ -72,6 +75,7 @@ export class TagMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspaceTagsQueryKey(workspaceId),
           onMutateResult?.prev,
@@ -100,6 +104,7 @@ export class TagMutation {
         return { prev };
       },
       onError: (error, vars, onMutateResult, context) => {
+        toast.error(apiErrorMessage(error));
         context.client.setQueryData(
           this.getWorkspaceTagsQueryKey(workspaceId),
           onMutateResult?.prev,

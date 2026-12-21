@@ -1,7 +1,9 @@
 <section>
-  <div class="mb-3 flex items-center justify-between gap-2">
+  <div class="mb-3 flex min-h-9 items-center justify-between gap-2">
     <h2 class="text-sm font-semibold text-muted-foreground">Projects</h2>
-    <vel-new-project-popover />
+    @if (canManageTeam()) {
+      <vel-new-project-popover />
+    }
   </div>
   <div class="flex flex-col gap-0.5">
     @for (project of projects(); track project.id) {

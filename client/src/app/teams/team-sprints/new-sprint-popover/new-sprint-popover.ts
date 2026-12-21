@@ -32,7 +32,6 @@ import { apiErrorMessage } from '@_shared/utils';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
-import { Team } from '@_shared/types';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
@@ -79,7 +78,6 @@ export class NewSprintPopover {
   readonly align = input<BrnPopoverAlign>('end');
   // Off where something else opens the popover through `open`.
   readonly showTrigger = input(true, { transform: booleanAttribute });
-  readonly teams = input<Team[] | null>(null);
 
   readonly popoverState = signal<BrnDialogState | null>(null);
   readonly anchor = signal<HTMLElement | null>(null);

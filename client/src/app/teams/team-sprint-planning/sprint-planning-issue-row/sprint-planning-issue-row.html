@@ -56,18 +56,6 @@
         "
       />
     }
-    @if (visible().assignee) {
-      <vel-assignee-selection
-        [iconOnly]="true"
-        [assigneeId]="issue().assigneeId"
-        (memberIdChanged)="
-          update({
-            key: 'assigneeId',
-            value: $event,
-          })
-        "
-      />
-    }
     @if (visible().tags) {
       <vel-tag-selection
         variant="icon"
@@ -75,6 +63,18 @@
         (tagIdsChanged)="
           update({
             key: 'tagIds',
+            value: $event,
+          })
+        "
+      />
+    }
+    @if (visible().assignee) {
+      <vel-assignee-selection
+        [iconOnly]="true"
+        [assigneeId]="issue().assigneeId"
+        (memberIdChanged)="
+          update({
+            key: 'assigneeId',
             value: $event,
           })
         "
