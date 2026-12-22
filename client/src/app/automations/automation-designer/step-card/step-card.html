@@ -1,6 +1,6 @@
 @let current = step();
 <article
-  class="bg-card text-card-foreground data-problem:ring-2 data-problem:ring-amber-600 data-selected:outline-foreground dark:data-problem:ring-amber-400 flex w-[min(28rem,calc(100cqi-3rem))] items-center gap-1 rounded-lg border border-t-[3px] p-1.5 shadow-sm data-selected:outline-2 data-selected:outline-offset-2"
+  class="bg-card text-card-foreground relative data-problem:ring-2 data-problem:ring-amber-600 data-selected:outline-foreground dark:data-problem:ring-amber-400 flex w-[min(28rem,calc(100cqi-3rem))] items-center gap-1 rounded-lg border border-t-[3px] p-1.5 shadow-sm data-selected:outline-2 data-selected:outline-offset-2"
   [id]="draft.nodeId(current.id)"
   [class]="tone().edge"
   [attr.data-problem]="hasProblem() || null"

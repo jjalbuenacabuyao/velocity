@@ -311,7 +311,7 @@
         />
         <div
           #canvas
-          class="flow-canvas @container min-h-0 min-w-0 flex-1 overflow-auto @max-4xl:data-covered:invisible"
+          class="flow-canvas @container relative min-h-0 min-w-0 flex-1 overflow-auto @max-4xl:data-covered:invisible"
           [attr.data-covered]="draft.selected() !== null || null"
         >
           <div
