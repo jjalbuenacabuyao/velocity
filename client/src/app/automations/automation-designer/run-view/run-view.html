@@ -1,0 +1,66 @@
+@let current = run();
+<div class="grid gap-6">
+  <div
+    class="bg-card flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border px-4 py-3 text-sm"
+  >
+    <vel-run-status-badge [status]="current.status" />
+    <div class="grid">
+      <span class="text-muted-foreground text-xs">Started</span>
+      <span>{{ started() }}</span>
+    </div>
+    <div class="grid">
+      <span class="text-muted-foreground text-xs">Duration</span>
+      <span>{{ duration() }}</span>
+    </div>
+    <div class="grid">
+      <span class="text-muted-foreground text-xs">Source</span>
+      <span>{{ source() }}</span>
+    </div>
+    @if (current.issue; as issue) {
+      <div class="grid min-w-0">
+        <span class="text-muted-foreground text-xs">Issue</span>
+        <a
+          class="truncate underline-offset-4 hover:underline"
+          [routerLink]="issueLink(issue)"
+          >{{ issue.issueKey }} {{ issue.title }}</a
+        >
+      </div>
+    } @else if (current.sprint; as sprint) {
+      <div class="grid min-w-0">
+        <span class="text-muted-foreground text-xs">Sprint</span>
+        <a
+          class="truncate underline-offset-4 hover:underline"
+          [routerLink]="sprintLink(sprint)"
+          >{{ sprint.title }}</a
+        >
+      </div>
+    }
+    @if (current.error) {
+      <p
+        class="basis-full text-sm"
+        [class.text-destructive]="current.status === 'failed'"
+        [class.text-muted-foreground]="current.status !== 'failed'"
+      >
+        {{ current.error }}
+      </p>
+    }
+  </div>
+
+  <div class="@container relative flex min-h-80 items-start">
+    <vel-flow-drawer
+      class="bg-background absolute inset-0 z-20 overflow-hidden rounded-lg border @4xl:sticky @4xl:inset-auto @4xl:top-0 @4xl:mr-6 @4xl:max-h-[calc(100dvh-12rem)] @4xl:w-104 @4xl:shrink-0"
+    />
+    <div
+      class="@container min-w-0 flex-1 overflow-x-auto @max-4xl:data-covered:invisible"
+      [attr.data-covered]="draft.selected() !== null || null"
+    >
+      <div class="mx-auto flex w-max min-w-full flex-col items-center pb-10">
+        <vel-trigger-card />
+        <vel-flow-steps
+          [steps]="draft.steps()"
+          [place]="top"
+        />
+      </div>
+    </div>
+  </div>
+</div>

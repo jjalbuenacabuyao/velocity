@@ -95,121 +95,9 @@ func Store(r *web.Request) *web.Response {
 	var issue models.Issue
 
 	err = db.Transaction(r, func(ctx context.Context) error {
-		if err := workspace.Lock(ctx); err != nil {
-			return err
-		}
+		issue, err = Create(ctx, &workspace, user, form)
 
-		// Which team the user may file the issue in comes before the rest.
-		team, err := teamIn(ctx, &workspace, form.TeamID)
-		if err != nil {
-			return err
-		}
-		if err := auth.Authorize(ctx, policies.JoinTeamIssues(&workspace, &team)); err != nil {
-			return err
-		}
-
-		issue = models.Issue{
-			WorkspaceID: workspace.ID,
-			TeamID:      team.ID,
-			CreatedByID: &user.ID,
-			Title:       form.Title,
-			Description: models.SanitizeRichText(form.Description),
-		}
-
-		status, err := statusIn(ctx, &workspace, form.StatusID)
-		if err != nil {
-			return err
-		}
-		issue.StatusID = status.ID
-
-		if form.PriorityLevelID != nil {
-			priority, err := priorityIn(ctx, &workspace, *form.PriorityLevelID)
-			if err != nil {
-				return err
-			}
-			issue.PriorityLevelID = &priority.ID
-		}
-		if form.AssigneeID != nil {
-			assignee, err := assigneeIn(ctx, &workspace, *form.AssigneeID)
-			if err != nil {
-				return err
-			}
-			issue.AssigneeID = &assignee.ID
-		}
-		if form.ProjectID != nil {
-			project, err := projectIn(ctx, &team, *form.ProjectID)
-			if err != nil {
-				return err
-			}
-			issue.ProjectID = &project.ID
-		}
-		if form.SprintID != nil {
-			sprint, err := sprintIn(ctx, &team, user, *form.SprintID)
-			if err != nil {
-				return err
-			}
-			issue.SprintID = &sprint.ID
-		}
-
-		if issue.StartDate, err = parseDate(form.StartDate); err != nil {
-			return err
-		}
-		if issue.DueDate, err = parseDate(form.DueDate); err != nil {
-			return err
-		}
-
-		if form.ParentIssueID != nil {
-			parent, err := model.Related[models.Issue](&workspace, "issues").Find(ctx, *form.ParentIssueID)
-			if db.IsNotFound(err) {
-				return invalid("parent issue")
-			}
-			if err != nil {
-				return err
-			}
-			if err := auth.Authorize(ctx, policies.ViewIssue(&workspace, &parent)); err != nil {
-				return err
-			}
-			issue.ParentIssueID = &parent.ID
-		}
-
-		tags, err := tagsIn(ctx, &workspace, form.TagIDs)
-		if err != nil {
-			return err
-		}
-
-		if issue.IssueKey, err = workspace.NextIssueKey(ctx, team.TeamCode); err != nil {
-			return err
-		}
-		if issue.Order, err = workspace.NextIssueOrder(ctx); err != nil {
-			return err
-		}
-		if err := model.Create(ctx, &issue); err != nil {
-			return err
-		}
-		if _, err := model.Sync(ctx, &issue, "tags", tagIDs(tags)); err != nil {
-			return err
-		}
-
-		if err := issue.Record(ctx, user.ID, models.Change{Field: models.ActivityCreated, Message: "created this issue"}); err != nil {
-			return err
-		}
-		if err := issue.MovedSprint(ctx, user, nil, issue.SprintID); err != nil {
-			return err
-		}
-		if issue.AssigneeID != nil {
-			if err := issue.Subscribe(ctx, *issue.AssigneeID); err != nil {
-				return err
-			}
-			if err := issue.NotifyAssignee(ctx, user, *issue.AssigneeID); err != nil {
-				return err
-			}
-		}
-
-		if err := models.RecalculateProgress(ctx, issue.ParentIssueID); err != nil {
-			return err
-		}
-
-		return event.Dispatch(broadcast.ToOthers(ctx), events.IssueCreated{WorkspaceID: workspace.ID, IssueID: issue.ID})
+		return err
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -225,6 +113,130 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	return web.Created(described)
+}
+
+// Create files a new issue in the workspace. Call it inside a transaction.
+func Create(ctx context.Context, workspace *models.Workspace, user *models.User, form StoreIssue) (models.Issue, error) {
+	var issue models.Issue
+	if err := workspace.Lock(ctx); err != nil {
+		return issue, err
+	}
+
+	// Which team the user may file the issue in comes before the rest.
+	team, err := teamIn(ctx, workspace, form.TeamID)
+	if err != nil {
+		return issue, err
+	}
+	if err := auth.Authorize(ctx, policies.JoinTeamIssues(workspace, &team)); err != nil {
+		return issue, err
+	}
+
+	issue = models.Issue{
+		WorkspaceID: workspace.ID,
+		TeamID:      team.ID,
+		CreatedByID: &user.ID,
+		Title:       form.Title,
+		Description: models.SanitizeRichText(form.Description),
+	}
+
+	status, err := statusIn(ctx, workspace, form.StatusID)
+	if err != nil {
+		return issue, err
+	}
+	issue.StatusID = status.ID
+
+	if form.PriorityLevelID != nil {
+		priority, err := priorityIn(ctx, workspace, *form.PriorityLevelID)
+		if err != nil {
+			return issue, err
+		}
+		issue.PriorityLevelID = &priority.ID
+	}
+	if form.AssigneeID != nil {
+		assignee, err := assigneeIn(ctx, workspace, *form.AssigneeID)
+		if err != nil {
+			return issue, err
+		}
+		issue.AssigneeID = &assignee.ID
+	}
+	if form.ProjectID != nil {
+		project, err := projectIn(ctx, &team, *form.ProjectID)
+		if err != nil {
+			return issue, err
+		}
+		issue.ProjectID = &project.ID
+	}
+	if form.SprintID != nil {
+		sprint, err := sprintIn(ctx, &team, user, *form.SprintID)
+		if err != nil {
+			return issue, err
+		}
+		issue.SprintID = &sprint.ID
+	}
+
+	if issue.StartDate, err = parseDate(form.StartDate); err != nil {
+		return issue, err
+	}
+	if issue.DueDate, err = parseDate(form.DueDate); err != nil {
+		return issue, err
+	}
+
+	if form.ParentIssueID != nil {
+		parent, err := model.Related[models.Issue](workspace, "issues").Find(ctx, *form.ParentIssueID)
+		if db.IsNotFound(err) {
+			return issue, invalid("parent issue")
+		}
+		if err != nil {
+			return issue, err
+		}
+		if err := auth.Authorize(ctx, policies.ViewIssue(workspace, &parent)); err != nil {
+			return issue, err
+		}
+		issue.ParentIssueID = &parent.ID
+	}
+
+	tags, err := tagsIn(ctx, workspace, form.TagIDs)
+	if err != nil {
+		return issue, err
+	}
+
+	if issue.IssueKey, err = workspace.NextIssueKey(ctx, team.TeamCode); err != nil {
+		return issue, err
+	}
+	if issue.Order, err = workspace.NextIssueOrder(ctx); err != nil {
+		return issue, err
+	}
+	if err := model.Create(ctx, &issue); err != nil {
+		return issue, err
+	}
+	if _, err := model.Sync(ctx, &issue, "tags", tagIDs(tags)); err != nil {
+		return issue, err
+	}
+
+	if err := issue.Record(ctx, user.ID, models.Change{Field: models.ActivityCreated, Message: "created this issue"}); err != nil {
+		return issue, err
+	}
+	if err := issue.MovedSprint(ctx, user, nil, issue.SprintID); err != nil {
+		return issue, err
+	}
+	if issue.AssigneeID != nil {
+		if err := issue.Subscribe(ctx, *issue.AssigneeID); err != nil {
+			return issue, err
+		}
+		if err := issue.NotifyAssignee(ctx, user, *issue.AssigneeID); err != nil {
+			return issue, err
+		}
+	}
+
+	if err := models.RecalculateProgress(ctx, issue.ParentIssueID); err != nil {
+		return issue, err
+	}
+
+	if err := issue.Triggered(ctx, user, models.TriggerIssueCreated, nil); err != nil {
+		return issue, err
+	}
+
+	return issue, event.Dispatch(broadcast.ToOthers(ctx), events.IssueCreated{WorkspaceID: workspace.ID, IssueID: issue.ID})
 }
 
 func Show(r *web.Request) *web.Response {

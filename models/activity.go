@@ -77,7 +77,7 @@ func record(ctx context.Context, subject Subject, userID *uuid.UUID, changes []C
 			RelatedIssueID: change.relatedIssueID(),
 			CreatedByID:    userID,
 			ActivityField:  change.Field,
-			Message:        change.Message,
+			Message:        automated(ctx, change.Message),
 		})
 		if err != nil {
 			return err

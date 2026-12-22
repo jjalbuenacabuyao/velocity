@@ -1,0 +1,357 @@
+@if (!isNew() && query.isError()) {
+  <vel-not-found
+    inline
+    heading="We couldn’t find that automation"
+    description="It may have been deleted, or it belongs to a team you’re not in."
+  />
+} @else if (loaded() === null) {
+  <div class="flex h-full flex-col">
+    <div class="flex h-13 items-center gap-3 border-b px-4">
+      <hlm-skeleton class="size-8 rounded-md" />
+      <hlm-skeleton class="h-5 w-64" />
+      <hlm-skeleton class="ml-auto h-8 w-40" />
+    </div>
+    <div class="flex h-11 items-center gap-3 border-b px-4">
+      <hlm-skeleton class="h-5 w-40" />
+    </div>
+    <div class="flow-canvas flex flex-1 flex-col items-center gap-10 pt-10">
+      <hlm-skeleton class="h-16 w-md rounded-lg" />
+      <hlm-skeleton class="h-14 w-md rounded-lg" />
+      <hlm-skeleton class="h-14 w-md rounded-lg" />
+    </div>
+  </div>
+} @else {
+  <div class="flex h-full min-h-0 flex-col">
+    <div class="flex flex-wrap items-center gap-2 border-b px-3 py-2 sm:px-4">
+      <a
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        hlmTooltip="All automations"
+        aria-label="All automations"
+        [routerLink]="['/workspaces', workspaceId(), 'automations']"
+      >
+        <ng-icon name="lucideArrowLeft" />
+      </a>
+      <span
+        class="flex size-8 shrink-0 items-center justify-center rounded-md"
+        [class]="tone().tile"
+      >
+        <ng-icon
+          size="16"
+          [svg]="triggerOption().icon"
+        />
+      </span>
+      <input
+        type="text"
+        class="hover:border-input focus-visible:border-ring focus-visible:ring-ring/50 min-w-0 flex-1 basis-48 rounded-md border border-transparent bg-transparent px-2 py-1 text-base font-semibold outline-none focus-visible:ring-3 read-only:hover:border-transparent"
+        aria-label="Automation name"
+        maxlength="255"
+        [readOnly]="draft.readonly()"
+        [value]="draft.name()"
+        (input)="rename($any($event.target).value)"
+        (keydown.enter)="$any($event.target).blur()"
+        (keydown.escape)="$any($event.target).blur()"
+      />
+      @if (!draft.readonly()) {
+        @let status = saveStatus();
+        <span
+          class="text-muted-foreground flex items-center gap-1.5 text-xs"
+          role="status"
+        >
+          @switch (status) {
+            @case ('saving') {
+              Saving…
+            }
+            @case ('saved') {
+              <ng-icon name="lucideCloud" />
+              Saved
+            }
+            @case ('blocked') {
+              Saves once the flow checker finds no problems
+            }
+            @case ('refused') {
+              Not saved
+            }
+            @case ('pending') {
+              Unsaved changes
+            }
+            @default never;
+          }
+        </span>
+        @if (status === 'refused') {
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="xs"
+            (click)="save()"
+          >
+            Try again
+          </button>
+        }
+      }
+
+      <div class="ml-auto flex items-center gap-1.5">
+        @if (!draft.readonly()) {
+          <hlm-popover align="end">
+            <button
+              hlmBtn
+              hlmPopoverTrigger
+              type="button"
+              variant="ghost"
+              size="sm"
+              class="data-problems:text-amber-700 dark:data-problems:text-amber-400"
+              [attr.data-problems]="draft.problems().length > 0 || null"
+            >
+              <ng-icon
+                [name]="
+                  draft.problems().length > 0
+                    ? 'lucideTriangleAlert'
+                    : 'lucideShieldCheck'
+                "
+              />
+              <span class="hidden md:inline">Flow checker</span>
+              @if (draft.problems().length > 0) {
+                <span
+                  class="rounded-full bg-amber-100 px-1.5 text-xs font-semibold text-amber-800 dark:bg-amber-500/20 dark:text-amber-300"
+                  >{{ draft.problems().length }}</span
+                >
+              }
+            </button>
+            <hlm-popover-content
+              *hlmPopoverPortal="let ctx"
+              class="w-80 p-0"
+            >
+              <div class="border-b px-3 py-2">
+                <h2 class="text-sm font-semibold">Flow checker</h2>
+                <p class="text-muted-foreground text-xs">
+                  What has to be fixed before it can be saved.
+                </p>
+              </div>
+              @for (problem of draft.problems(); track $index) {
+                <button
+                  type="button"
+                  class="hover:bg-accent flex w-full items-start gap-2 border-b px-3 py-2 text-left text-sm last:border-b-0"
+                  (click)="goToProblem(problem.stepId); ctx.close()"
+                >
+                  <ng-icon
+                    class="mt-0.5 shrink-0 text-amber-700 dark:text-amber-400"
+                    name="lucideTriangleAlert"
+                  />
+                  {{ problem.message }}
+                </button>
+              } @empty {
+                <p class="flex items-center gap-2 px-3 py-3 text-sm">
+                  <ng-icon
+                    class="text-emerald-600"
+                    name="lucideCircleCheck"
+                  />
+                  No problems found.
+                </p>
+              }
+            </hlm-popover-content>
+          </hlm-popover>
+
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            [disabled]="saving() || testMutation.isPending()"
+            (click)="test()"
+          >
+            <ng-icon name="lucideFlaskConical" />
+            Test
+          </button>
+        }
+        @if (!isNew() && automation()?.canEdit) {
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="More"
+            [hlmDropdownMenuTrigger]="more"
+          >
+            <ng-icon name="lucideEllipsis" />
+          </button>
+          <ng-template #more>
+            <hlm-dropdown-menu class="min-w-40">
+              <hlm-dropdown-menu-group>
+                <button
+                  hlmDropdownMenuItem
+                  variant="destructive"
+                  type="button"
+                  (triggered)="deleteDialog.open()"
+                >
+                  <ng-icon name="lucideTrash2" />
+                  Delete
+                </button>
+              </hlm-dropdown-menu-group>
+            </hlm-dropdown-menu>
+          </ng-template>
+          <vel-delete-automation-alert-dialog
+            #deleteDialog
+            [automationId]="automation()!.id"
+            [name]="automation()!.name"
+            (deleted)="deleted()"
+          />
+        }
+      </div>
+    </div>
+
+    <hlm-tabs
+      class="min-h-0 flex-1 gap-0"
+      [tab]="tab()"
+      (tabActivated)="tab.set($any($event))"
+    >
+      <div
+        class="flex flex-wrap items-center gap-x-5 gap-y-1.5 border-b px-3 py-1.5 sm:px-4"
+      >
+        <hlm-tabs-list variant="line">
+          <button
+            type="button"
+            hlmTabsTrigger="designer"
+          >
+            Designer
+          </button>
+          <button
+            type="button"
+            hlmTabsTrigger="runs"
+            [disabled]="isNew()"
+          >
+            Run history
+          </button>
+        </hlm-tabs-list>
+
+        <div
+          class="ml-auto flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm"
+        >
+          <div class="flex items-center gap-2">
+            <label
+              class="text-muted-foreground text-xs"
+              for="automation-team"
+              >Team</label
+            >
+            @if (draft.readonly()) {
+              <span id="automation-team">{{
+                lookups.teamName(draft.teamId())
+              }}</span>
+            } @else {
+              <hlm-select
+                [value]="draft.teamId()"
+                [itemToString]="teamLabel"
+                (valueChange)="draft.teamId.set($event ?? null)"
+              >
+                <hlm-select-trigger
+                  class="h-7! min-w-32"
+                  buttonId="automation-team"
+                >
+                  <hlm-select-value
+                    class="text-sm"
+                    placeholder="Choose a team"
+                  />
+                </hlm-select-trigger>
+                <hlm-select-content *hlmSelectPortal>
+                  <hlm-select-group>
+                    @for (team of teamChoices(); track team.id) {
+                      <hlm-select-item [value]="team.id">{{
+                        team.name
+                      }}</hlm-select-item>
+                    }
+                  </hlm-select-group>
+                </hlm-select-content>
+              </hlm-select>
+            }
+          </div>
+
+          <div
+            class="flex items-center gap-2"
+            hlmTooltip="An automation acts as whoever changed it last, with what they may do."
+          >
+            <span class="text-muted-foreground text-xs">Runs as</span>
+            @if (!isNew() && automation()?.actor; as actor) {
+              <vel-user-avatar [user]="actor" />
+              <span class="max-w-32 truncate"
+                >{{ actor.firstName }} {{ actor.lastName }}</span
+              >
+            } @else if (isNew()) {
+              <span>You, once saved</span>
+            } @else {
+              <span class="text-muted-foreground"
+                >Nobody — change it to run it as you</span
+              >
+            }
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label
+              class="text-xs"
+              for="automation-enabled"
+              [class.text-muted-foreground]="!draft.enabled()"
+              >{{ draft.enabled() ? 'On' : 'Off' }}</label
+            >
+            <hlm-switch
+              inputId="automation-enabled"
+              [checked]="draft.enabled()"
+              [disabled]="draft.readonly() || saving()"
+              (checkedChange)="setEnabled($event)"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div
+        hlmTabsContent="designer"
+        class="@container relative flex min-h-0"
+      >
+        <vel-flow-drawer
+          class="absolute inset-0 z-20 @4xl:static @4xl:w-104 @4xl:shrink-0 @4xl:border-r"
+        />
+        <div
+          #canvas
+          class="flow-canvas @container min-h-0 min-w-0 flex-1 overflow-auto @max-4xl:data-covered:invisible"
+          [attr.data-covered]="draft.selected() !== null || null"
+        >
+          <div
+            class="mx-auto flex w-max min-w-full flex-col items-center px-6 pt-8 pb-16"
+          >
+            <vel-trigger-card />
+            <vel-flow-steps
+              [steps]="draft.steps()"
+              [place]="top"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div
+        hlmTabsContent="runs"
+        class="min-h-0 overflow-auto p-4"
+      >
+        @if (automation(); as current) {
+          <div class="mx-auto max-w-5xl">
+            <vel-run-history
+              [automation]="current"
+              [(selectedRunId)]="selectedRunId"
+            />
+          </div>
+        }
+      </div>
+    </hlm-tabs>
+  </div>
+
+  @if (automation(); as current) {
+    @let on = runsOn();
+    @if (on !== 'nothing') {
+      <vel-test-run-dialog
+        [workspaceId]="workspaceId()"
+        [teamId]="current.teamId"
+        [subject]="on"
+        [running]="testMutation.isPending()"
+        (run)="runTest($event)"
+      />
+    }
+  }
+}

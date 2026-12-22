@@ -127,6 +127,26 @@ export const routes: Routes = [
         ],
       },
       {
+        path: 'automations',
+        data: { breadcrumb: 'Automations' },
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () =>
+              import('./automations/automations').then((m) => m.Automations),
+          },
+          {
+            // "new" too, so that saving a new one keeps the page as it is.
+            path: ':automationId',
+            loadComponent: () =>
+              import('./automations/automation-designer/automation-designer').then(
+                (m) => m.AutomationDesigner,
+              ),
+          },
+        ],
+      },
+      {
         path: 'members',
         data: { breadcrumb: 'Members' },
         loadComponent: () =>

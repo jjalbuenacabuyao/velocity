@@ -15,6 +15,7 @@ import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import {
+  AutomationQuery,
   CurrentUserQuery,
   IssueQuery,
   PageQuery,
@@ -50,6 +51,7 @@ export class Shell {
   private projectQueryService = inject(ProjectQuery);
   private pageQueryService = inject(PageQuery);
   private sprintQueryService = inject(SprintQuery);
+  private automationQueryService = inject(AutomationQuery);
   private readonly router = inject(Router);
   private readonly issueOrigin = inject(IssueOrigin);
   private readonly notificationRealtime = inject(NotificationRealtime);
@@ -84,6 +86,16 @@ export class Shell {
   private readonly pageId = computed(() => {
     this.navigationEnd();
     return findRouteParam(this.router.routerState.snapshot.root, 'pageId');
+  });
+
+  private readonly automationId = computed(() => {
+    this.navigationEnd();
+    const id = findRouteParam(
+      this.router.routerState.snapshot.root,
+      'automationId',
+    );
+
+    return id === 'new' ? undefined : id;
   });
 
   // A sprint is found in its team's list, so the header needs both ids. The
@@ -142,6 +154,16 @@ export class Shell {
     enabled: this.workspaceId() !== undefined && this.pageId() !== undefined,
   }));
   readonly page = this.pageQuery.data;
+
+  readonly automationQuery = injectQuery(() => ({
+    ...this.automationQueryService.getAutomation(
+      this.workspaceId()!,
+      this.automationId()!,
+    ),
+    enabled:
+      this.workspaceId() !== undefined && this.automationId() !== undefined,
+  }));
+  readonly automation = this.automationQuery.data;
 
   private readonly sprintsQuery = injectQuery(() => ({
     ...this.sprintQueryService.getTeamSprints(

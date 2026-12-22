@@ -102,7 +102,8 @@ func lockWorkspacesOf(ctx context.Context, userID uuid.UUID) ([]Workspace, error
 			union select workspace_id from projects where created_by_id = ?
 			union select workspace_id from sprints where created_by_id = ?
 			union select workspace_id from pages where created_by_id = ?
-		)`, userID, userID, userID, userID, userID).
+			union select workspace_id from automations where actor_id = ?
+		)`, userID, userID, userID, userID, userID, userID).
 		OrderBy("id").
 		LockForUpdate().
 		Get(ctx)
@@ -163,6 +164,15 @@ func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
 	// Notifications about what they did go with it. Those they received go with
 	// the user, and those about their issues with the issues.
 	if _, err := db.Table("notifications").WhereEq("actor_id", userID).Delete(ctx); err != nil {
+		return nil, err
+	}
+
+	// An automation acts as whoever saved it last, so with nobody to act as it
+	// stops until someone saves it again.
+	_, err = db.Table("automations").
+		WhereEq("actor_id", userID).
+		Update(ctx, db.Values{"actor_id": nil, "enabled": false, "next_run_at": nil})
+	if err != nil {
 		return nil, err
 	}
 

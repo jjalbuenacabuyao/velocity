@@ -1,0 +1,494 @@
+@let current = step();
+<div class="grid gap-4">
+  @switch (current.kind) {
+    @case ('setStatus') {
+      <div class="grid gap-1.5">
+        <span
+          hlmLabel
+          class="text-xs"
+          >Status</span
+        >
+        <vel-status-selection
+          align="start"
+          [block]="true"
+          [statusId]="current.statusId ?? null"
+          (statusIdChanged)="update({ statusId: $event })"
+        />
+      </div>
+    }
+    @case ('setPriority') {
+      <div class="grid gap-1.5">
+        <span
+          hlmLabel
+          class="text-xs"
+          >Priority</span
+        >
+        <vel-priority-level-selection
+          align="start"
+          [block]="true"
+          [priorityLevelId]="current.priorityLevelId ?? null"
+          (priorityLevelIdChanged)="update({ priorityLevelId: $event })"
+        />
+        <p class="text-muted-foreground text-xs">
+          Choose “No priority” to clear it.
+        </p>
+      </div>
+    }
+    @case ('assign') {
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-assign'"
+          >Assign to</label
+        >
+        <hlm-select
+          [value]="current.assignTo ?? 'creator'"
+          [itemToString]="assignLabel"
+          (valueChange)="setAssignTo($event)"
+        >
+          <hlm-select-trigger
+            class="h-8! w-full"
+            [buttonId]="id() + '-assign'"
+          >
+            <hlm-select-value class="text-sm" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (option of assignOptions; track option.value) {
+                <hlm-select-item [value]="option.value">{{
+                  option.label
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+      @if (current.assignTo === 'user') {
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Person</span
+          >
+          <vel-assignee-selection
+            align="start"
+            [block]="true"
+            [assigneeId]="current.userId ?? null"
+            (memberIdChanged)="update({ userId: $event })"
+          />
+        </div>
+      }
+    }
+    @case ('addTags') {
+      <div class="grid gap-1.5">
+        <span
+          hlmLabel
+          class="text-xs"
+          >Tags to add</span
+        >
+        <vel-tag-selection
+          variant="summary"
+          align="start"
+          tooltipMessage="Tags to add"
+          [tagIds]="current.tagIds ?? []"
+          (tagIdsChanged)="update({ tagIds: $event })"
+        />
+      </div>
+    }
+    @case ('removeTags') {
+      <div class="grid gap-1.5">
+        <span
+          hlmLabel
+          class="text-xs"
+          >Tags to remove</span
+        >
+        <vel-tag-selection
+          variant="summary"
+          align="start"
+          tooltipMessage="Tags to remove"
+          [tagIds]="current.tagIds ?? []"
+          (tagIdsChanged)="update({ tagIds: $event })"
+        />
+      </div>
+    }
+    @case ('setDueDate') {
+      <div class="flex items-center justify-between gap-3">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-clear'"
+          >Clear the due date instead</label
+        >
+        <hlm-switch
+          [inputId]="id() + '-clear'"
+          [checked]="current.days === null"
+          (checkedChange)="update({ days: $event ? null : 7 })"
+        />
+      </div>
+      @if (current.days !== null && current.days !== undefined) {
+        <div class="grid gap-1.5">
+          <label
+            hlmLabel
+            class="text-xs"
+            [for]="id() + '-days'"
+            >Due in (days from the run)</label
+          >
+          <input
+            hlmInput
+            type="number"
+            min="0"
+            max="3650"
+            class="h-8 w-28 text-sm"
+            [id]="id() + '-days'"
+            [value]="current.days"
+            (input)="setDays($any($event.target).value)"
+          />
+        </div>
+      }
+    }
+    @case ('comment') {
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-text'"
+          >Comment</label
+        >
+        <vel-dynamic-text
+          placeholder="What should the comment say?"
+          [inputId]="id() + '-text'"
+          [multiline]="true"
+          [value]="current.text ?? ''"
+          (valueChange)="update({ text: $event })"
+        />
+      </div>
+    }
+    @case ('createIssue') {
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-title'"
+          >Title</label
+        >
+        <vel-dynamic-text
+          placeholder="Title of the new issue"
+          [inputId]="id() + '-title'"
+          [value]="current.title ?? ''"
+          (valueChange)="update({ title: $event })"
+        />
+      </div>
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-description'"
+          >Description
+          <span class="text-muted-foreground">(optional)</span></label
+        >
+        <vel-dynamic-text
+          [inputId]="id() + '-description'"
+          [multiline]="true"
+          [value]="current.text ?? ''"
+          (valueChange)="update({ text: $event })"
+        />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Status</span
+          >
+          <vel-status-selection
+            align="start"
+            [block]="true"
+            [statusId]="current.statusId ?? null"
+            (statusIdChanged)="update({ statusId: $event })"
+          />
+        </div>
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Priority</span
+          >
+          <vel-priority-level-selection
+            align="start"
+            [block]="true"
+            [priorityLevelId]="current.priorityLevelId ?? null"
+            (priorityLevelIdChanged)="update({ priorityLevelId: $event })"
+          />
+        </div>
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Assignee</span
+          >
+          <vel-assignee-selection
+            align="start"
+            [block]="true"
+            [assigneeId]="current.userId ?? null"
+            (memberIdChanged)="update({ userId: $event })"
+          />
+        </div>
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Tags</span
+          >
+          <vel-tag-selection
+            variant="summary"
+            align="start"
+            [tagIds]="current.tagIds ?? []"
+            (tagIdsChanged)="update({ tagIds: $event })"
+          />
+        </div>
+      </div>
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-sprint-to'"
+          >Sprint to put it in</label
+        >
+        <hlm-select
+          [value]="current.sprintTo || 'none'"
+          [itemToString]="sprintTargetLabel"
+          (valueChange)="setSprintTo($event)"
+        >
+          <hlm-select-trigger
+            class="h-8! w-full"
+            [buttonId]="id() + '-sprint-to'"
+          >
+            <hlm-select-value class="text-sm" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (target of sprintTargets(); track target) {
+                <hlm-select-item [value]="target">{{
+                  sprintTargetLabel(target)
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+      @if (current.sprintTo === 'chosen') {
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Sprint</span
+          >
+          <vel-sprint-selection
+            align="start"
+            [block]="true"
+            [teamId]="draft.teamId()"
+            [sprintId]="current.sprintId ?? null"
+            (sprintIdChanged)="update({ sprintId: $event })"
+          />
+        </div>
+      }
+      @if (on() === 'issue') {
+        <div class="flex items-center justify-between gap-3">
+          <label
+            hlmLabel
+            class="text-xs"
+            [for]="id() + '-sub'"
+            >Make it a sub-issue of the trigger’s issue</label
+          >
+          <hlm-switch
+            [inputId]="id() + '-sub'"
+            [checked]="!!current.subIssue"
+            (checkedChange)="update({ subIssue: $event })"
+          />
+        </div>
+      }
+    }
+    @case ('moveToSprint') {
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-sprint-to'"
+          >Move the issue to</label
+        >
+        <hlm-select
+          [value]="current.sprintTo || 'none'"
+          [itemToString]="sprintTargetLabel"
+          (valueChange)="setSprintTo($event)"
+        >
+          <hlm-select-trigger
+            class="h-8! w-full"
+            [buttonId]="id() + '-sprint-to'"
+          >
+            <hlm-select-value class="text-sm" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (target of sprintTargets(); track target) {
+                <hlm-select-item [value]="target">{{
+                  sprintTargetLabel(target)
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+      @if (current.sprintTo === 'chosen') {
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Sprint</span
+          >
+          <vel-sprint-selection
+            align="start"
+            [block]="true"
+            [teamId]="draft.teamId()"
+            [sprintId]="current.sprintId ?? null"
+            (sprintIdChanged)="update({ sprintId: $event })"
+          />
+        </div>
+      }
+    }
+    @case ('moveUnfinished') {
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-sprint-to'"
+          >Move its unfinished issues to</label
+        >
+        <hlm-select
+          [value]="current.sprintTo || 'none'"
+          [itemToString]="sprintTargetLabel"
+          (valueChange)="setSprintTo($event)"
+        >
+          <hlm-select-trigger
+            class="h-8! w-full"
+            [buttonId]="id() + '-sprint-to'"
+          >
+            <hlm-select-value class="text-sm" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (target of sprintTargets(); track target) {
+                <hlm-select-item [value]="target">{{
+                  sprintTargetLabel(target)
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </div>
+      @if (current.sprintTo === 'chosen') {
+        <div class="grid gap-1.5">
+          <span
+            hlmLabel
+            class="text-xs"
+            >Sprint</span
+          >
+          <vel-sprint-selection
+            align="start"
+            [block]="true"
+            [teamId]="draft.teamId()"
+            [sprintId]="current.sprintId ?? null"
+            (sprintIdChanged)="update({ sprintId: $event })"
+          />
+        </div>
+      }
+      <p class="text-muted-foreground text-xs">
+        Unfinished means not done, cancelled or a duplicate.
+      </p>
+    }
+    @case ('createSprint') {
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-title'"
+          >Title</label
+        >
+        <vel-dynamic-text
+          placeholder="Title of the new sprint"
+          [inputId]="id() + '-title'"
+          [value]="current.title ?? ''"
+          (valueChange)="update({ title: $event })"
+        />
+      </div>
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          [for]="id() + '-description'"
+          >Description
+          <span class="text-muted-foreground">(optional)</span></label
+        >
+        <vel-dynamic-text
+          [inputId]="id() + '-description'"
+          [multiline]="true"
+          [value]="current.text ?? ''"
+          (valueChange)="update({ text: $event })"
+        />
+      </div>
+      <div class="grid gap-1.5">
+        <span
+          hlmLabel
+          class="text-xs"
+          >Status</span
+        >
+        <vel-sprint-status-selection
+          align="start"
+          [block]="true"
+          [sprintStatusId]="current.sprintStatusId ?? null"
+          (sprintStatusIdChanged)="update({ sprintStatusId: $event })"
+        />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="grid gap-1.5">
+          <label
+            hlmLabel
+            class="text-xs"
+            [for]="id() + '-start-in'"
+            >Starts (days after the run)</label
+          >
+          <input
+            hlmInput
+            type="number"
+            min="0"
+            max="3650"
+            class="h-8 w-full text-sm"
+            [id]="id() + '-start-in'"
+            [value]="current.startIn ?? 0"
+            (input)="setNumber('startIn', $any($event.target).value)"
+          />
+        </div>
+        <div class="grid gap-1.5">
+          <label
+            hlmLabel
+            class="text-xs"
+            [for]="id() + '-length'"
+            >Lasts (days)</label
+          >
+          <input
+            hlmInput
+            type="number"
+            min="1"
+            max="365"
+            class="h-8 w-full text-sm"
+            [id]="id() + '-length'"
+            [value]="current.length ?? 14"
+            (input)="setNumber('length', $any($event.target).value)"
+          />
+        </div>
+      </div>
+    }
+    @case ('condition') {}
+    @default never;
+  }
+</div>

@@ -11,4 +11,6 @@ var All = []laravel.Listener{
 	laravel.Listen(PublishSprintChanged),
 	laravel.Listen(PublishSprintFeedChanged),
 	laravel.Listen(PublishSprintDeleted),
+	laravel.ListenQueued(QueueAutomations),
+	laravel.ListenQueued(QueueSprintAutomations),
 }

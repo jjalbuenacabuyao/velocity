@@ -9,7 +9,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Issue, Page, Project, Sprint } from '@_shared/types';
+import { Automation, Issue, Page, Project, Sprint } from '@_shared/types';
 import { IssueOrigin } from '@core/navigation/issue-origin';
 import { TeamQuery } from '@core/queries';
 import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
@@ -53,6 +53,7 @@ export class Header {
   readonly project = input<Project | undefined>();
   readonly page = input<Page | undefined>();
   readonly sprint = input<Sprint | undefined>();
+  readonly automation = input<Automation | undefined>();
   readonly hasAssistant = input(false);
   readonly chatOpen = model(false);
 
@@ -206,6 +207,12 @@ export class Header {
 
     if (route.routeConfig?.path === ':pageId') {
       return this.page()?.title ?? 'Page';
+    }
+
+    if (route.routeConfig?.path === ':automationId') {
+      if (route.params['automationId'] === 'new') return 'New automation';
+
+      return this.automation()?.name ?? 'Automation';
     }
 
     return breadcrumb;

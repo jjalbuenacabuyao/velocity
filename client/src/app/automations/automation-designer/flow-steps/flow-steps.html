@@ -1,0 +1,72 @@
+@for (step of steps(); track step.id; let i = $index) {
+  <div class="flow-joint">
+    <span class="flow-line"></span>
+    @if (!draft.readonly()) {
+      <vel-add-step-menu
+        [place]="place()"
+        [index]="i"
+      />
+    }
+    <span class="flow-arrow"></span>
+  </div>
+
+  <vel-step-card [step]="step" />
+
+  @if (step.kind === 'condition') {
+    <div class="flow-split">
+      @for (branch of branches; track branch) {
+        <section
+          class="flow-branch"
+          [attr.aria-label]="branch === 'yes' ? 'If yes' : 'If no'"
+          [attr.data-taken]="taken(step, branch)"
+        >
+          <span class="flow-line h-4"></span>
+          <h3
+            class="flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+            [class]="
+              branch === 'yes'
+                ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/10 dark:text-emerald-300'
+                : 'border-rose-300 bg-rose-50 text-rose-800 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300'
+            "
+          >
+            <ng-icon
+              size="13"
+              [name]="branch === 'yes' ? 'lucideCheck' : 'lucideX'"
+            />
+            {{ branch === 'yes' ? 'If yes' : 'If no' }}
+            @if (!taken(step, branch)) {
+              <span class="font-normal">· not taken</span>
+            }
+          </h3>
+          <vel-flow-steps
+            [steps]="step[branch] ?? []"
+            [place]="branchPlace(step, branch)"
+          />
+          <span class="flow-line flow-tail"></span>
+        </section>
+      }
+    </div>
+  }
+}
+
+@if (!draft.readonly()) {
+  <div class="flow-joint">
+    <span class="flow-line"></span>
+    <span class="flow-arrow"></span>
+  </div>
+  <vel-add-step-menu
+    variant="button"
+    [label]="nested() ? 'Add an action' : 'New step'"
+    [place]="place()"
+    [index]="steps().length"
+  />
+} @else if (nested() && steps().length === 0) {
+  <div class="flow-joint">
+    <span class="flow-line"></span>
+  </div>
+  <p
+    class="text-muted-foreground rounded-md border border-dashed px-3 py-2 text-xs"
+  >
+    No steps
+  </p>
+}

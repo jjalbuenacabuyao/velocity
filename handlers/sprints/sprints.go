@@ -145,7 +145,22 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	user := r.User[models.User]()
+	var sprint models.Sprint
+	err = db.Transaction(r, func(ctx context.Context) error {
+		sprint, err = Create(ctx, &workspace, &team, r.User[models.User](), form)
+
+		return err
+	})
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.Created(sprint)
+}
+
+// Create makes the team's sprint, for the user who may manage the team. Call
+// it inside a transaction.
+func Create(ctx context.Context, workspace *models.Workspace, team *models.Team, user *models.User, form StoreSprint) (models.Sprint, error) {
 	sprint := models.Sprint{
 		WorkspaceID: workspace.ID,
 		TeamID:      team.ID,
@@ -158,52 +173,50 @@ func Store(r *web.Request) *web.Response {
 	sprint.StartDate, startOK = models.ParseDate(form.StartDate)
 	sprint.EndDate, endOK = models.ParseDate(form.EndDate)
 	if !startOK || !endOK {
-		return web.Fail(web.Errorf(http.StatusBadRequest, "Invalid date"))
+		return sprint, web.Errorf(http.StatusBadRequest, "Invalid date")
 	}
 	if err := check(sprint.StartDate, sprint.EndDate, sprint.Capacity); err != nil {
-		return web.Fail(err)
+		return sprint, err
 	}
 
-	err = db.Transaction(r, func(ctx context.Context) error {
-		if err := workspace.Lock(ctx); err != nil {
-			return err
-		}
+	if err := workspace.Lock(ctx); err != nil {
+		return sprint, err
+	}
 
-		var status models.SprintStatus
-		var err error
-		if form.SprintStatusID != nil {
-			status, err = statusIn(ctx, &workspace, &team, *form.SprintStatusID, uuid.UUID{})
-		} else {
-			// A new sprint is a draft, private to its creator, unless the
-			// workspace has no draft status left.
-			status, err = model.Related[models.SprintStatus](&workspace, "sprint_statuses").
-				WhereEq("sprint_status_type", models.SprintDraft).OrderBy("sort_order").First(ctx)
-			if db.IsNotFound(err) {
-				err = nil
-			}
+	var status models.SprintStatus
+	var err error
+	if form.SprintStatusID != nil {
+		status, err = statusIn(ctx, workspace, team, *form.SprintStatusID, uuid.UUID{})
+	} else {
+		// A new sprint is a draft, private to its creator, unless the
+		// workspace has no draft status left.
+		status, err = model.Related[models.SprintStatus](workspace, "sprint_statuses").
+			WhereEq("sprint_status_type", models.SprintDraft).OrderBy("sort_order").First(ctx)
+		if db.IsNotFound(err) {
+			err = nil
 		}
-		if err != nil {
-			return err
-		}
-		if status.ID != (uuid.UUID{}) {
-			sprint.SprintStatusID = &status.ID
-		}
-
-		if err := model.Create(ctx, &sprint); err != nil {
-			return err
-		}
-		created := models.Change{Field: models.ActivityCreated, Message: "created this sprint"}
-		if err := sprint.Record(ctx, &user.ID, created); err != nil {
-			return err
-		}
-
-		return event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: true})
-	})
+	}
 	if err != nil {
-		return web.Fail(err)
+		return sprint, err
+	}
+	if status.ID != (uuid.UUID{}) {
+		sprint.SprintStatusID = &status.ID
 	}
 
-	return web.Created(sprint)
+	if err := model.Create(ctx, &sprint); err != nil {
+		return sprint, err
+	}
+	created := models.Change{Field: models.ActivityCreated, Message: "created this sprint"}
+	if err := sprint.Record(ctx, &user.ID, created); err != nil {
+		return sprint, err
+	}
+	if status.ID != (uuid.UUID{}) {
+		if err := sprint.EnteredStage(ctx, user, status.SprintStatusType); err != nil {
+			return sprint, err
+		}
+	}
+
+	return sprint, event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: true})
 }
 
 func Update(r *web.Request) *web.Response {
@@ -234,12 +247,28 @@ func Update(r *web.Request) *web.Response {
 		if err != nil {
 			return err
 		}
+		var before *uuid.UUID
+		if sprint.SprintStatusID != nil {
+			id := *sprint.SprintStatusID
+			before = &id
+		}
 		changes, err := apply(ctx, &workspace, &team, &sprint, form)
 		if err != nil {
 			return err
 		}
 		if err := record(ctx, &sprint, user, changes); err != nil {
 			return err
+		}
+		if statusID, ok := form.SprintStatusID.Get(); ok {
+			stage, entered, err := stageEntered(ctx, before, statusID)
+			if err != nil {
+				return err
+			}
+			if entered {
+				if err := sprint.EnteredStage(ctx, user, stage); err != nil {
+					return err
+				}
+			}
 		}
 
 		return event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: wasPrivate})
@@ -413,6 +442,28 @@ func statusIn(ctx context.Context, workspace *models.Workspace, team *models.Tea
 	}
 
 	return status, err
+}
+
+// stageEntered is the stage of the status a sprint moves to, when it isn't the
+// stage it was in.
+func stageEntered(ctx context.Context, from *uuid.UUID, to uuid.UUID) (models.SprintStatusType, bool, error) {
+	stage := func(id uuid.UUID) (models.SprintStatusType, error) {
+		return db.Table("sprint_statuses").WhereEq("id", id).Value[models.SprintStatusType](ctx, "sprint_status_type")
+	}
+
+	next, err := stage(to)
+	if err != nil || from == nil {
+		return next, err == nil, err
+	}
+	if *from == to {
+		return next, false, nil
+	}
+	previous, err := stage(*from)
+	if db.IsNotFound(err) {
+		return next, true, nil
+	}
+
+	return next, err == nil && previous != next, err
 }
 
 func check(start, end *time.Time, capacity *int) error {

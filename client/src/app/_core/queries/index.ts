@@ -19,3 +19,4 @@ export * from './sprint-query';
 export * from './inject-team-sprints';
 export * from './sprint-status-query';
 export * from './view-query';
+export * from './automation-query';

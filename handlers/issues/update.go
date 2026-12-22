@@ -78,7 +78,7 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return apply(ctx, &workspace, &issue, user, form)
+		return Apply(ctx, &workspace, &issue, user, form)
 	})
 	if db.IsNotFound(err) {
 		return web.Abort(http.StatusNotFound)
@@ -99,7 +99,10 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(described)
 }
 
-func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User, form UpdateIssue) error {
+// Apply makes the changes the form sends, records and tells of them. Call it
+// inside a transaction, with the workspace locked and the user's right to edit
+// the issue checked.
+func Apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User, form UpdateIssue) error {
 	values := db.Values{}
 	var changes []models.Change
 	change := func(field models.ActivityField, format string, args ...any) {
@@ -329,6 +332,9 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 	}
 	if len(values) == 0 && len(changes) == 0 {
 		return nil
+	}
+	if err := issue.Triggered(ctx, user, models.TriggerIssueUpdated, nil, changes...); err != nil {
+		return err
 	}
 
 	return event.Dispatch(broadcast.ToOthers(ctx), events.IssueChanged{

@@ -152,25 +152,36 @@ func Store(r *web.Request) *web.Response {
 		Content:         content,
 	}
 	err = db.Transaction(r, func(ctx context.Context) error {
-		if err := model.Create(ctx, &record); err != nil {
-			return err
-		}
-
-		if err := claim(ctx, record, user.ID, files); err != nil {
-			return err
-		}
-
-		if err := thread.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this "+thread.Noun()); err != nil {
-			return err
-		}
-
-		return event.Dispatch(broadcast.ToOthers(ctx), thread.FeedChanged())
+		return Post(ctx, thread, user, &record, files)
 	})
 	if err != nil {
 		return web.Fail(err)
 	}
 
 	return respond(r, workspace, record, web.Created)
+}
+
+// Post saves a new comment with the uploads it claims, and tells the thread's
+// followers. Call it inside a transaction.
+func Post(ctx context.Context, thread models.Thread, user *models.User, record *models.Comment, files []uuid.UUID) error {
+	if err := model.Create(ctx, record); err != nil {
+		return err
+	}
+
+	if err := claim(ctx, *record, user.ID, files); err != nil {
+		return err
+	}
+
+	if err := thread.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this "+thread.Noun()); err != nil {
+		return err
+	}
+	if issue, ok := thread.(*models.Issue); ok {
+		if err := issue.Triggered(ctx, user, models.TriggerCommentCreated, &record.ID); err != nil {
+			return err
+		}
+	}
+
+	return event.Dispatch(broadcast.ToOthers(ctx), thread.FeedChanged())
 }
 
 func Update(r *web.Request) *web.Response {

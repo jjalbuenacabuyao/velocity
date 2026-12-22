@@ -53,7 +53,7 @@ func (i *Issue) NotifyFollowers(ctx context.Context, actor *User, kind Notificat
 	for _, recipient := range recipients {
 		for _, message := range messages {
 			notifications = append(notifications, i.notification(actor, recipient, kind,
-				fmt.Sprintf("%s: %s %s %s", i.IssueKey, actor.FirstName, actor.LastName, message)))
+				automated(ctx, fmt.Sprintf("%s: %s %s %s", i.IssueKey, actor.FirstName, actor.LastName, message))))
 		}
 	}
 
@@ -70,7 +70,7 @@ func (i *Issue) NotifyAssignee(ctx context.Context, actor *User, assigneeID uuid
 	}
 
 	notification := i.notification(actor, assigneeID, NotificationActivity,
-		fmt.Sprintf("%s was assigned to you by %s %s", i.IssueKey, actor.FirstName, actor.LastName))
+		automated(ctx, fmt.Sprintf("%s was assigned to you by %s %s", i.IssueKey, actor.FirstName, actor.LastName)))
 
 	if err := model.Create(ctx, &notification); err != nil {
 		return err

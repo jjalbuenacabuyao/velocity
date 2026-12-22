@@ -1,0 +1,14 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.flow-canvas {
+  background-color: color-mix(in oklab, var(--color-muted) 45%, transparent);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-foreground) 14%, transparent) 1px,
+    transparent 1.2px
+  );
+  background-size: 18px 18px;
+}

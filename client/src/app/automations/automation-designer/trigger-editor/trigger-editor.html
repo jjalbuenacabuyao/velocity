@@ -1,0 +1,170 @@
+<div class="grid gap-4">
+  <fieldset class="grid gap-3">
+    <legend class="mb-1.5 text-xs font-medium">Starts when</legend>
+    @for (group of triggerGroups; track group.group) {
+      <div
+        class="grid gap-1.5"
+        role="group"
+        [attr.aria-labelledby]="name + '-' + group.group"
+      >
+        <span
+          class="text-muted-foreground text-[11px] font-medium tracking-wide uppercase"
+          [id]="name + '-' + group.group"
+          >{{ group.group }}</span
+        >
+        @for (choice of group.options; track choice.type) {
+          <label
+            class="hover:bg-accent has-checked:border-foreground has-checked:bg-accent has-focus-visible:ring-ring/50 relative flex cursor-pointer items-start gap-3 rounded-md border px-3 py-2 transition-colors has-focus-visible:ring-3"
+          >
+            <input
+              type="radio"
+              class="sr-only"
+              [name]="name"
+              [value]="choice.type"
+              [checked]="trigger().type === choice.type"
+              (change)="setType(choice.type)"
+            />
+            <ng-icon
+              class="text-muted-foreground mt-0.5 shrink-0"
+              [svg]="choice.icon"
+            />
+            <span class="grid flex-1 gap-0.5">
+              <span class="text-sm font-medium">{{ choice.label }}</span>
+              <span class="text-muted-foreground text-xs">{{
+                choice.description
+              }}</span>
+            </span>
+            @if (trigger().type === choice.type) {
+              <ng-icon
+                class="mt-0.5 shrink-0"
+                name="lucideCircleCheck"
+              />
+            } @else {
+              <span
+                class="border-muted-foreground mt-0.5 size-4 shrink-0 rounded-full border"
+              ></span>
+            }
+          </label>
+        }
+      </div>
+    }
+  </fieldset>
+
+  @let type = trigger().type;
+  @switch (type) {
+    @case ('issue.updated') {
+      <fieldset class="grid gap-2">
+        <legend class="mb-0.5 text-xs font-medium">
+          Only when these change
+          <span class="text-muted-foreground font-normal"
+            >— none chosen means any change</span
+          >
+        </legend>
+        <div class="flex flex-wrap gap-1.5">
+          @for (field of fieldOptions; track field.value) {
+            <label
+              class="hover:bg-accent has-checked:border-foreground has-checked:bg-foreground has-checked:text-background has-focus-visible:ring-ring/50 relative flex min-h-6 cursor-pointer items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-colors has-focus-visible:ring-3"
+            >
+              <input
+                type="checkbox"
+                class="sr-only"
+                [checked]="isWatched(field.value)"
+                (change)="toggleField(field.value)"
+              />
+              @if (isWatched(field.value)) {
+                <ng-icon
+                  name="lucideCheck"
+                  size="12"
+                />
+              }
+              {{ field.label }}
+            </label>
+          }
+        </div>
+      </fieldset>
+    }
+    @case ('schedule') {
+      <div class="grid grid-cols-[6rem_1fr] gap-3">
+        <div class="grid gap-1.5">
+          <label
+            hlmLabel
+            class="text-xs"
+            for="trigger-interval"
+            >Every</label
+          >
+          <input
+            id="trigger-interval"
+            hlmInput
+            type="number"
+            min="1"
+            max="1000"
+            class="h-8 text-sm"
+            [value]="trigger().interval ?? 1"
+            (input)="setInterval($any($event.target).value)"
+          />
+        </div>
+        <div class="grid gap-1.5">
+          <label
+            hlmLabel
+            class="text-xs"
+            for="trigger-frequency"
+            >Frequency</label
+          >
+          <hlm-select
+            [value]="trigger().frequency ?? 'day'"
+            [itemToString]="frequencyLabel"
+            (valueChange)="setFrequency($event)"
+          >
+            <hlm-select-trigger
+              class="h-8! w-full"
+              buttonId="trigger-frequency"
+            >
+              <hlm-select-value class="text-sm" />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-group>
+                @for (choice of frequencyOptions; track choice.value) {
+                  <hlm-select-item [value]="choice.value">{{
+                    choice.label
+                  }}</hlm-select-item>
+                }
+              </hlm-select-group>
+            </hlm-select-content>
+          </hlm-select>
+        </div>
+      </div>
+      <div class="grid gap-1.5">
+        <label
+          hlmLabel
+          class="text-xs"
+          for="trigger-start"
+          >Starting</label
+        >
+        <input
+          id="trigger-start"
+          hlmInput
+          type="datetime-local"
+          class="h-8 text-sm"
+          [value]="startLocal()"
+          (change)="setStart($any($event.target).value)"
+        />
+        <p class="text-muted-foreground text-xs">{{ summary() }}.</p>
+      </div>
+    }
+    @case ('sprint.planned') {
+      <p class="text-muted-foreground text-xs">
+        A draft is its owner’s alone, so it starts nothing until it is ready to
+        plan.
+      </p>
+    }
+    @case ('sprint.started') {}
+    @case ('sprint.completed') {}
+    @case ('issue.created') {}
+    @case ('comment.created') {}
+    @default never;
+  }
+
+  <p class="text-muted-foreground text-xs">
+    Changes made by automations never start other automations.
+  </p>
+</div>

@@ -26,3 +26,4 @@ export * from './thread';
 export * from './view';
 export * from './chat-message';
 export * from './features';
+export * from './automation';

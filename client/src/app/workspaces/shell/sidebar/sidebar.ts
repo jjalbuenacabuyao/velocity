@@ -22,6 +22,7 @@ import {
   lucideSettings,
   lucideUsers,
   lucideUsersRound,
+  lucideWorkflow,
 } from '@ng-icons/lucide';
 import { matWorkspacesOutline } from '@ng-icons/material-icons/outline';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
@@ -273,6 +274,12 @@ export class Sidebar {
       label: 'Pages',
       icon: lucideFileText,
       routerLink: ['pages'],
+      exact: false,
+    },
+    {
+      label: 'Automations',
+      icon: lucideWorkflow,
+      routerLink: ['automations'],
       exact: false,
     },
     {

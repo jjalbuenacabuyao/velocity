@@ -1,0 +1,42 @@
+<article
+  class="bg-card text-card-foreground data-problem:ring-2 data-problem:ring-amber-600 data-selected:outline-foreground dark:data-problem:ring-amber-400 flex w-[min(28rem,calc(100cqi-3rem))] rounded-lg border border-t-[3px] p-1.5 shadow-sm data-selected:outline-2 data-selected:outline-offset-2"
+  [id]="draft.nodeId('trigger')"
+  [class]="tone().edge"
+  [attr.data-problem]="hasProblem() || null"
+  [attr.data-selected]="selected() || null"
+>
+  <button
+    type="button"
+    class="hover:bg-accent focus-visible:ring-ring/50 flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-md p-1.5 text-left outline-hidden transition-colors focus-visible:ring-3"
+    [attr.aria-controls]="draft.drawerId"
+    [attr.aria-expanded]="selected()"
+    (click)="draft.choose('trigger')"
+  >
+    <span
+      class="flex size-7 shrink-0 items-center justify-center rounded-md"
+      [class]="tone().tile"
+    >
+      <ng-icon
+        size="15"
+        [svg]="option().icon"
+      />
+    </span>
+    <span class="grid min-w-0 flex-1">
+      <span
+        class="text-muted-foreground text-[11px] font-medium tracking-wide uppercase"
+        >Trigger</span
+      >
+      <span class="truncate text-sm font-medium">{{ option().label }}</span>
+      <span class="text-muted-foreground truncate text-xs">{{
+        summary()
+      }}</span>
+    </span>
+    @if (hasProblem()) {
+      <ng-icon
+        class="shrink-0 text-amber-700 dark:text-amber-400"
+        name="lucideTriangleAlert"
+      />
+      <span class="sr-only">Needs attention.</span>
+    }
+  </button>
+</article>

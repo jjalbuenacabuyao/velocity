@@ -1,0 +1,150 @@
+@if (selected(); as run) {
+  <div class="grid gap-4">
+    <div>
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="sm"
+        class="-ml-2"
+        (click)="selectedRunId.set(null)"
+      >
+        <ng-icon name="lucideArrowLeft" />
+        All runs
+      </button>
+    </div>
+    <vel-run-view
+      [run]="run"
+      [teamId]="automation().teamId"
+    />
+  </div>
+} @else {
+  <div class="grid gap-3">
+    <div class="flex items-center justify-between gap-3">
+      <div>
+        <h2 class="text-sm font-semibold">Run history</h2>
+        <p class="text-muted-foreground text-xs">
+          The last 28 days. Choose a run to see what each step did.
+        </p>
+      </div>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="sm"
+        [disabled]="runsQuery.isFetching()"
+        (click)="runsQuery.refetch()"
+      >
+        <ng-icon
+          name="lucideRefreshCw"
+          [class.animate-spin]="runsQuery.isFetching()"
+        />
+        Refresh
+      </button>
+    </div>
+
+    <div hlmTableContainer>
+      <table hlmTable>
+        <caption class="sr-only">
+          Runs
+        </caption>
+        <thead hlmTableHeader>
+          <tr hlmTableRow>
+            <th hlmTableHead>Start</th>
+            <th hlmTableHead>Status</th>
+            <th hlmTableHead>Acted on</th>
+            <th hlmTableHead>Source</th>
+            <th
+              hlmTableHead
+              class="text-right"
+            >
+              Duration
+            </th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @if (runsQuery.isPending()) {
+            @for (i of skeletonRows; track i) {
+              <tr
+                hlmTableRow
+                class="h-11"
+              >
+                <td hlmTableCell><hlm-skeleton class="h-4 w-40" /></td>
+                <td hlmTableCell>
+                  <hlm-skeleton class="h-5 w-20 rounded-full" />
+                </td>
+                <td hlmTableCell><hlm-skeleton class="h-4 w-32" /></td>
+                <td hlmTableCell><hlm-skeleton class="h-4 w-16" /></td>
+                <td hlmTableCell><hlm-skeleton class="ml-auto h-4 w-12" /></td>
+              </tr>
+            }
+          } @else {
+            @for (run of runs(); track run.id) {
+              <tr
+                hlmTableRow
+                class="h-11 cursor-pointer"
+                (click)="selectedRunId.set(run.id)"
+              >
+                <td hlmTableCell>
+                  <button
+                    type="button"
+                    class="text-left underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
+                    (click)="
+                      $event.stopPropagation(); selectedRunId.set(run.id)
+                    "
+                  >
+                    {{ started(run) }}
+                    <span class="text-muted-foreground text-xs">
+                      · {{ relative(run) }}</span
+                    >
+                  </button>
+                </td>
+                <td hlmTableCell>
+                  <vel-run-status-badge [status]="run.status" />
+                </td>
+                <td
+                  hlmTableCell
+                  class="max-w-64 truncate"
+                >
+                  @if (run.issue; as issue) {
+                    <span class="font-medium">{{ issue.issueKey }}</span>
+                    <span class="text-muted-foreground">
+                      {{ issue.title }}</span
+                    >
+                  } @else if (run.sprint; as sprint) {
+                    <span class="text-muted-foreground">Sprint</span>
+                    <span class="font-medium"> {{ sprint.title }}</span>
+                  } @else {
+                    <span class="text-muted-foreground">—</span>
+                  }
+                </td>
+                <td
+                  hlmTableCell
+                  class="text-muted-foreground"
+                >
+                  {{ source(run) }}
+                </td>
+                <td
+                  hlmTableCell
+                  class="text-muted-foreground text-right tabular-nums"
+                >
+                  {{ duration(run) }}
+                </td>
+              </tr>
+            } @empty {
+              <tr hlmTableRow>
+                <td colspan="5">
+                  <vel-empty-state
+                    title="No runs yet"
+                    description="Runs show up here once the automation is on and something sets it off — or run a test."
+                    [icon]="historyIcon"
+                  />
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

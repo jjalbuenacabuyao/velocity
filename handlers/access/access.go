@@ -163,3 +163,28 @@ func Page(r *web.Request, ability func(*models.Workspace, *models.Page) auth.Abi
 
 	return workspace, page, auth.Authorize(r, ability(&workspace, &page))
 }
+
+// Automation finds an automation of the workspace, and checks what the user may
+// do in its team.
+func Automation(r *web.Request, ability func(*models.Workspace, *models.Team) auth.Ability[models.User]) (models.Workspace, models.Automation, error) {
+	var none models.Automation
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	automation, err := model.Related[models.Automation](&workspace, "automations").FromRoute(r, "automation")
+	if db.IsNotFound(err) {
+		return workspace, none, auth.DenyAsNotFound()
+	}
+	if err != nil {
+		return workspace, none, err
+	}
+	team, err := model.Related[models.Team](&workspace, "teams").Find(r, automation.TeamID)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	return workspace, automation, auth.Authorize(r, ability(&workspace, &team))
+}

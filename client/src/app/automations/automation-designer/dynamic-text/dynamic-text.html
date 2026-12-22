@@ -1,0 +1,63 @@
+<div class="grid gap-1.5">
+  @if (multiline()) {
+    <textarea
+      #field
+      hlmTextarea
+      rows="3"
+      class="min-h-20 text-sm"
+      [id]="inputId()"
+      [placeholder]="placeholder()"
+      [value]="value()"
+      (input)="value.set($any($event.target).value)"
+    ></textarea>
+  } @else {
+    <input
+      #field
+      hlmInput
+      type="text"
+      class="h-8 text-sm"
+      [id]="inputId()"
+      [placeholder]="placeholder()"
+      [value]="value()"
+      (input)="value.set($any($event.target).value)"
+    />
+  }
+  <div class="flex">
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="xs"
+      class="text-muted-foreground -ml-1.5"
+      [hlmDropdownMenuTrigger]="tokens"
+    >
+      <ng-icon name="lucideBraces" />
+      Dynamic content
+    </button>
+  </div>
+</div>
+
+<ng-template #tokens>
+  <hlm-dropdown-menu class="w-72">
+    @for (group of groups(); track group.name; let last = $last) {
+      <hlm-dropdown-menu-label>{{ group.name }}</hlm-dropdown-menu-label>
+      <hlm-dropdown-menu-group>
+        @for (token of group.tokens; track token.token) {
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            (triggered)="insert(token)"
+          >
+            <span class="flex-1 text-left">{{ token.label }}</span>
+            <code class="text-muted-foreground text-[11px]">{{
+              token.token
+            }}</code>
+          </button>
+        }
+      </hlm-dropdown-menu-group>
+      @if (!last) {
+        <hlm-dropdown-menu-separator />
+      }
+    }
+  </hlm-dropdown-menu>
+</ng-template>

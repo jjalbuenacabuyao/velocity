@@ -1,0 +1,30 @@
+<hlm-alert-dialog>
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-96!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Delete “{{ name() }}”?</h2>
+      <p hlmAlertDialogDescription>
+        It stops running at once, and its run history goes with it. This can’t
+        be undone.
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="confirm()"
+      >
+        Delete
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

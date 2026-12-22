@@ -12,6 +12,8 @@ import (
 	"app/features"
 	"app/handlers/activities"
 	"app/handlers/attachments"
+	"app/handlers/automationruns"
+	"app/handlers/automations"
 	"app/handlers/chat"
 	"app/handlers/comments"
 	"app/handlers/currentuser"
@@ -203,6 +205,16 @@ func workspaceRoutes(route *routing.Router) {
 	})
 	issueRoutes(route.Prefix("/issues/{issue}").Name("issues."))
 	sprintRoutes(route.Prefix("/sprints/{sprint}").Name("sprints."))
+	route.Resource("automations", routing.Resource{
+		Index:     automations.Index,
+		Store:     automations.Store,
+		Show:      automations.Show,
+		Update:    automations.Update,
+		Destroy:   automations.Destroy,
+		Parameter: "automation",
+	})
+	route.Get("/automations/{automation}/runs", automationruns.Index)
+	route.Post("/automations/{automation}/runs", automationruns.Store)
 }
 
 func issueRoutes(route *routing.Router) {

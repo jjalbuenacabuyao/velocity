@@ -1,0 +1,63 @@
+@if (variant() === 'connector') {
+  <button
+    type="button"
+    class="bg-background text-muted-foreground hover:border-foreground/40 hover:text-foreground focus-visible:ring-ring/50 aria-expanded:border-foreground/40 aria-expanded:text-foreground relative z-10 flex size-6 items-center justify-center rounded-full border shadow-xs transition-colors outline-none focus-visible:ring-3"
+    hlmTooltip="Insert a step"
+    [attr.aria-label]="'Insert a step'"
+    [hlmDropdownMenuTrigger]="menu"
+  >
+    <ng-icon
+      name="lucidePlus"
+      size="14"
+    />
+  </button>
+} @else {
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    size="sm"
+    class="bg-background"
+    [hlmDropdownMenuTrigger]="menu"
+  >
+    <ng-icon name="lucidePlus" />
+    {{ label() }}
+  </button>
+}
+
+<ng-template #menu>
+  <hlm-dropdown-menu class="w-72">
+    @for (group of groups(); track group.name; let last = $last) {
+      <hlm-dropdown-menu-label>{{ group.name }}</hlm-dropdown-menu-label>
+      <hlm-dropdown-menu-group>
+        @for (option of group.items; track option.kind) {
+          <button
+            hlmDropdownMenuItem
+            type="button"
+            class="items-start gap-3 py-2"
+            (triggered)="add(option.kind)"
+          >
+            <span
+              class="flex size-7 shrink-0 items-center justify-center rounded-md"
+              [class]="toneClasses[option.tone].tile"
+            >
+              <ng-icon
+                size="15"
+                [svg]="option.icon"
+              />
+            </span>
+            <span class="grid gap-0.5 text-left">
+              <span class="font-medium">{{ option.label }}</span>
+              <span class="text-muted-foreground text-xs">{{
+                option.description
+              }}</span>
+            </span>
+          </button>
+        }
+      </hlm-dropdown-menu-group>
+      @if (!last) {
+        <hlm-dropdown-menu-separator />
+      }
+    }
+  </hlm-dropdown-menu>
+</ng-template>

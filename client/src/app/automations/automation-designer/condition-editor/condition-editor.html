@@ -1,0 +1,183 @@
+<div class="grid gap-3">
+  <div class="flex items-center gap-2 text-sm">
+    <hlm-select
+      [value]="step().match ?? 'all'"
+      [itemToString]="matchLabel"
+      (valueChange)="setMatch($event)"
+    >
+      <hlm-select-trigger
+        class="h-8! w-20"
+        [buttonId]="id() + '-match'"
+      >
+        <hlm-select-value class="text-sm" />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        <hlm-select-group>
+          <hlm-select-item value="all">All</hlm-select-item>
+          <hlm-select-item value="any">Any</hlm-select-item>
+        </hlm-select-group>
+      </hlm-select-content>
+    </hlm-select>
+    <label
+      class="text-muted-foreground"
+      [for]="id() + '-match'"
+      >of these are true</label
+    >
+  </div>
+
+  <ol class="grid gap-2">
+    @for (rule of rules(); track $index; let i = $index) {
+      @let option = ruleField(rule.field);
+      <li
+        class="bg-muted/40 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-start gap-2 rounded-md border p-2"
+      >
+        <hlm-select
+          [value]="rule.field"
+          [itemToString]="fieldLabel"
+          (valueChange)="setField(i, $event)"
+        >
+          <hlm-select-trigger
+            class="bg-background h-8! w-full"
+            [buttonId]="id() + '-field-' + i"
+          >
+            <hlm-select-value class="text-sm" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (field of fields(); track field.field) {
+                <hlm-select-item [value]="field.field">{{
+                  field.label
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+
+        <hlm-select
+          [value]="rule.operator"
+          [itemToString]="operatorLabel"
+          (valueChange)="setOperator(i, $event)"
+        >
+          <hlm-select-trigger
+            class="bg-background h-8! w-full"
+            [buttonId]="id() + '-operator-' + i"
+          >
+            <hlm-select-value class="text-sm" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (operator of option.operators; track operator) {
+                <hlm-select-item [value]="operator">{{
+                  operatorLabel(operator)
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+
+        <button
+          hlmBtn
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          class="text-muted-foreground"
+          hlmTooltip="Remove rule"
+          [disabled]="rules().length === 1"
+          (click)="removeRule(i)"
+        >
+          <ng-icon name="lucideTrash2" />
+          <span class="sr-only">Remove rule</span>
+        </button>
+
+        @if (takesValue(rule.operator)) {
+          <div class="col-span-2">
+            @switch (option.value) {
+              @case ('status') {
+                <vel-status-selection
+                  align="start"
+                  [block]="true"
+                  [statusId]="rule.value"
+                  (statusIdChanged)="updateRule(i, { value: $event })"
+                />
+              }
+              @case ('priority') {
+                <vel-priority-level-selection
+                  align="start"
+                  [block]="true"
+                  [priorityLevelId]="rule.value"
+                  (priorityLevelIdChanged)="updateRule(i, { value: $event })"
+                />
+              }
+              @case ('member') {
+                <vel-assignee-selection
+                  align="start"
+                  [block]="true"
+                  [assigneeId]="rule.value"
+                  (memberIdChanged)="updateRule(i, { value: $event })"
+                />
+              }
+              @case ('tag') {
+                <hlm-select
+                  [value]="rule.value"
+                  [itemToString]="tagLabel"
+                  (valueChange)="updateRule(i, { value: $event })"
+                >
+                  <hlm-select-trigger
+                    class="bg-background h-8! w-full"
+                    [buttonId]="id() + '-value-' + i"
+                  >
+                    <hlm-select-value
+                      class="text-sm"
+                      placeholder="Choose a tag"
+                    />
+                  </hlm-select-trigger>
+                  <hlm-select-content *hlmSelectPortal>
+                    <hlm-select-group>
+                      @for (tag of lookups.tags(); track tag.id) {
+                        <hlm-select-item [value]="tag.id">{{
+                          tag.name
+                        }}</hlm-select-item>
+                      } @empty {
+                        <p class="text-muted-foreground px-2 py-1.5 text-sm">
+                          The workspace has no tags yet.
+                        </p>
+                      }
+                    </hlm-select-group>
+                  </hlm-select-content>
+                </hlm-select>
+              }
+              @case ('text') {
+                <input
+                  hlmInput
+                  type="text"
+                  class="bg-background h-8 w-full text-sm"
+                  placeholder="Text"
+                  [attr.aria-label]="option.label + ' text'"
+                  [value]="rule.value ?? ''"
+                  (input)="updateRule(i, { value: $any($event.target).value })"
+                />
+              }
+              @case (null) {}
+              @default never;
+            }
+          </div>
+        }
+      </li>
+    }
+  </ol>
+
+  <div>
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="sm"
+      class="-ml-2"
+      [disabled]="rules().length >= 10"
+      (click)="addRule()"
+    >
+      <ng-icon name="lucidePlus" />
+      Add rule
+    </button>
+  </div>
+</div>
