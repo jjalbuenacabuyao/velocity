@@ -179,8 +179,12 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := r.User[models.User]()
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
+			return err
+		}
+		if err := project.TakeFromIssues(ctx, user); err != nil {
 			return err
 		}
 
@@ -219,7 +223,7 @@ func Issues(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	described, err := models.DescribeIssues(r, issues)
+	described, err := models.DescribeIssues(r, issues, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -276,7 +280,7 @@ func apply(ctx context.Context, workspace *models.Workspace, project *models.Pro
 		return err
 	}
 	if moved {
-		return project.TakeFromOtherTeams(ctx, user.ID)
+		return project.TakeFromOtherTeams(ctx, user)
 	}
 
 	return nil

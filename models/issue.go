@@ -3,6 +3,8 @@ package models
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 	"uuid"
 
@@ -52,7 +54,9 @@ type issueLink struct {
 	ID      uuid.UUID
 }
 
-func DescribeIssues(ctx context.Context, issues []Issue) ([]IssueDetails, error) {
+// DescribeIssues gives each issue its tags and the issues linked to it, leaving
+// out the linked issues that the visibility doesn't take in.
+func DescribeIssues(ctx context.Context, issues []Issue, visibility Visibility) ([]IssueDetails, error) {
 	details := make([]IssueDetails, len(issues))
 	ids := make([]uuid.UUID, len(issues))
 	for i, issue := range issues {
@@ -62,8 +66,8 @@ func DescribeIssues(ctx context.Context, issues []Issue) ([]IssueDetails, error)
 		return details, nil
 	}
 
-	links := func(table, issueColumn, idColumn string) (map[uuid.UUID][]uuid.UUID, error) {
-		rows, err := db.Table(table).
+	links := func(query *db.Query, issueColumn, idColumn string) (map[uuid.UUID][]uuid.UUID, error) {
+		rows, err := query.
 			Select(issueColumn+" as issue_id", idColumn+" as id").
 			WhereIn(issueColumn, ids).
 			OrderBy(idColumn).
@@ -79,21 +83,24 @@ func DescribeIssues(ctx context.Context, issues []Issue) ([]IssueDetails, error)
 
 		return byIssue, nil
 	}
+	linked := func(column string) *db.Query {
+		return visibility.Scope(db.Table("issue_blocker").Join("issues", "issues.id", "=", column))
+	}
 
-	tags, err := links("issue_tag", "issue_id", "tag_id")
+	tags, err := links(db.Table("issue_tag"), "issue_tag.issue_id", "issue_tag.tag_id")
 	if err != nil {
 		return nil, err
 	}
 	// IDs are time-ordered, so sub-issues come out oldest first.
-	subIssues, err := links("issues", "parent_issue_id", "id")
+	subIssues, err := links(visibility.Scope(db.Table("issues")), "issues.parent_issue_id", "issues.id")
 	if err != nil {
 		return nil, err
 	}
-	blockedBy, err := links("issue_blocker", "issue_id", "blocked_by_issue_id")
+	blockedBy, err := links(linked("issue_blocker.blocked_by_issue_id"), "issue_blocker.issue_id", "issue_blocker.blocked_by_issue_id")
 	if err != nil {
 		return nil, err
 	}
-	blocking, err := links("issue_blocker", "blocked_by_issue_id", "issue_id")
+	blocking, err := links(linked("issue_blocker.issue_id"), "issue_blocker.blocked_by_issue_id", "issue_blocker.issue_id")
 	if err != nil {
 		return nil, err
 	}
@@ -111,13 +118,31 @@ func DescribeIssues(ctx context.Context, issues []Issue) ([]IssueDetails, error)
 	return details, nil
 }
 
-func (i Issue) Describe(ctx context.Context) (IssueDetails, error) {
-	details, err := DescribeIssues(ctx, []Issue{i})
+func (i Issue) Describe(ctx context.Context, visibility Visibility) (IssueDetails, error) {
+	details, err := DescribeIssues(ctx, []Issue{i}, visibility)
 	if err != nil {
 		return IssueDetails{}, err
 	}
 
 	return details[0], nil
+}
+
+// Linked is every issue linked to this one: its sub-issues, and the issues
+// that block it or that it blocks.
+func (d IssueDetails) Linked() []uuid.UUID {
+	return slices.Concat(d.SubIssueIDs, d.BlockedByIssueIDs, d.BlockingIssueIDs)
+}
+
+// Only leaves out the linked issues that aren't seen.
+func (d IssueDetails) Only(seen func(uuid.UUID) bool) IssueDetails {
+	keep := func(ids []uuid.UUID) []uuid.UUID {
+		return slices.DeleteFunc(slices.Clone(ids), func(id uuid.UUID) bool { return !seen(id) })
+	}
+	d.SubIssueIDs = keep(d.SubIssueIDs)
+	d.BlockedByIssueIDs = keep(d.BlockedByIssueIDs)
+	d.BlockingIssueIDs = keep(d.BlockingIssueIDs)
+
+	return d
 }
 
 // NextIssueKey claims the workspace's next key for a team code, like "ENG-3".
@@ -143,6 +168,47 @@ func (w *Workspace) NextIssueKey(ctx context.Context, teamCode string) (string, 
 	}
 
 	return fmt.Sprintf("%s-%d", teamCode, last+1), nil
+}
+
+// The characters order keys are made of, as the client makes them. A key never
+// ends in the lowest: nothing would sort between it and the key without it.
+const (
+	orderLow  = '0'
+	orderHigh = 'z'
+)
+
+// OrderAfter is an order key that sorts after the given one. It counts up, so
+// keys stay short however many issues are put at the end one after another.
+func OrderAfter(key string) string {
+	if key == "" {
+		return "m"
+	}
+
+	next := []byte(key)
+	for i := len(next) - 1; i >= 0; i-- {
+		if next[i] < orderHigh {
+			next[i]++
+			return string(next)
+		}
+		next[i] = orderLow + 1
+	}
+
+	// Every place is at its highest. Twice the places leave room for many more.
+	return key + strings.Repeat(string(rune(orderLow+1)), len(key))
+}
+
+// NextIssueOrder is the order key that puts a new issue after all the
+// workspace's others. Call it with the workspace locked.
+func (w *Workspace) NextIssueOrder(ctx context.Context) (string, error) {
+	last, err := db.Table("issues").
+		WhereEq("workspace_id", w.ID).
+		OrderByRaw(`sort_order collate "C" desc`).
+		Value[string](ctx, "sort_order")
+	if err != nil && !db.IsNotFound(err) {
+		return "", err
+	}
+
+	return OrderAfter(last), nil
 }
 
 // RecalculateProgress sets an issue's done percentage to the mean of its

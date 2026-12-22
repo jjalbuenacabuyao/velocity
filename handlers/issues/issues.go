@@ -20,11 +20,10 @@ import (
 	"app/policies"
 )
 
-// StoreIssue is a new issue. Its order key comes from the client.
+// StoreIssue is a new issue. It goes after the workspace's others.
 type StoreIssue struct {
 	Title           string      `json:"title"`
 	Description     string      `json:"description"`
-	Order           string      `json:"order"`
 	StatusID        uuid.UUID   `json:"statusId"`
 	TeamID          uuid.UUID   `json:"teamId"`
 	ParentIssueID   *uuid.UUID  `json:"parentIssueId"`
@@ -41,7 +40,6 @@ func (f *StoreIssue) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
 		rule.Field(&f.Description, rule.Required),
-		rule.Field(&f.Order, rule.Required, rule.Max(255)),
 		rule.Field(&f.StatusID, rule.Required),
 		rule.Field(&f.TeamID, rule.Required),
 		rule.Field(&f.TagIDs, rule.Max(100)),
@@ -74,7 +72,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	described, err := models.DescribeIssues(r, found)
+	described, err := models.DescribeIssues(r, found, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -116,7 +114,6 @@ func Store(r *web.Request) *web.Response {
 			CreatedByID: &user.ID,
 			Title:       form.Title,
 			Description: models.SanitizeRichText(form.Description),
-			Order:       form.Order,
 		}
 
 		status, err := statusIn(ctx, &workspace, form.StatusID)
@@ -183,6 +180,9 @@ func Store(r *web.Request) *web.Response {
 		if issue.IssueKey, err = workspace.NextIssueKey(ctx, team.TeamCode); err != nil {
 			return err
 		}
+		if issue.Order, err = workspace.NextIssueOrder(ctx); err != nil {
+			return err
+		}
 		if err := model.Create(ctx, &issue); err != nil {
 			return err
 		}
@@ -215,7 +215,11 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	described, err := issue.Describe(r)
+	visibility, err := workspace.VisibilityOf(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	described, err := issue.Describe(r, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -224,12 +228,16 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	_, issue, err := access.Issue(r, policies.ViewIssue)
+	workspace, issue, err := access.Issue(r, policies.ViewIssue)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	described, err := issue.Describe(r)
+	visibility, err := workspace.VisibilityOf(r, r.User[models.User]())
+	if err != nil {
+		return web.Fail(err)
+	}
+	described, err := issue.Describe(r, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}

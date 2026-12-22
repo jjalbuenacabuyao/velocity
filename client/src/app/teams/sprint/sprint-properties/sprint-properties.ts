@@ -49,8 +49,9 @@ export class SprintProperties {
 
   protected changeStatus(sprintStatusId: string) {
     // The picker also reports the status it starts with.
-    const current = this.sprint().sprintStatusId;
-    if (!this.canManage() || !current || current === sprintStatusId) return;
+    if (!this.canManage() || this.sprint().sprintStatusId === sprintStatusId) {
+      return;
+    }
 
     this.changed.emit({ sprintStatusId });
   }

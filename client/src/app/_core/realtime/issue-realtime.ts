@@ -4,7 +4,7 @@ import { params } from '@signality/core';
 import { IssueQuery } from '@core/queries';
 import { invalidateSprintProgress } from '@core/queries/sprint-query';
 import { Issue } from '@_shared/types';
-import { IssueRemoved, RealtimeSocket } from './realtime-socket';
+import { IssueRemoved, IssueSent, RealtimeSocket } from './realtime-socket';
 
 @Service()
 export class IssueRealtime {
@@ -71,29 +71,32 @@ export class IssueRealtime {
     this.queryClient.invalidateQueries({ queryKey: ['issue'] });
   }
 
-  private upsert(issue: Issue) {
-    const teamKey = this.issueQuery.keys.teamIssues(issue.teamId);
+  private upsert(sent: IssueSent) {
+    const teamKey = this.issueQuery.keys.teamIssues(sent.teamId);
 
     this.queryClient.setQueryData<Issue[]>(teamKey, (old) => {
       if (!old) return old;
-      if (old.some((i) => i.id === issue.id)) {
-        return old.map((i) => (i.id === issue.id ? issue : i));
+      if (old.some((i) => i.id === sent.id)) {
+        return old.map((i) => (i.id === sent.id ? { ...i, ...sent } : i));
       }
 
-      if (issue.parentIssueId !== null) return old;
+      if (sent.parentIssueId !== null) return old;
 
-      return [...old, issue];
+      return [...old, { ...sent, description: '' }];
     });
 
-    this.queryClient.setQueryData<Issue>(
-      this.issueQuery.keys.issue(issue.id),
-      (old) => (old ? issue : old),
+    const issueKey = this.issueQuery.keys.issue(sent.id);
+    this.queryClient.setQueryData<Issue>(issueKey, (old) =>
+      old ? { ...old, ...sent } : old,
     );
+    // For the description.
+    this.queryClient.invalidateQueries({ queryKey: issueKey, exact: true });
 
-    this.invalidatePaginatedTeamQueries(issue.teamId);
-    this.invalidatePaginatedMyQueries(issue.workspaceId);
+    this.invalidatePaginatedTeamQueries(sent.teamId);
+    this.invalidatePaginatedMyQueries(sent.workspaceId);
     this.invalidatePaginatedProjectQueries();
     this.invalidateSprintIssues();
+    this.invalidateRelatedIssues();
   }
 
   private remove(issue: IssueRemoved) {
@@ -103,10 +106,26 @@ export class IssueRealtime {
       old ? old.filter((i) => i.id !== issue.id) : old,
     );
 
+    // Its open page asks again, and shows that it's gone or, when the issue
+    // only moved to another team, shows it there.
+    this.queryClient.resetQueries({
+      queryKey: this.issueQuery.keys.issue(issue.id),
+      exact: true,
+    });
+
     this.invalidatePaginatedTeamQueries(issue.teamId);
     this.invalidatePaginatedMyQueries(issue.workspaceId);
     this.invalidatePaginatedProjectQueries();
     this.invalidateSprintIssues();
+    this.invalidateRelatedIssues();
+  }
+
+  // Every issue's: the event doesn't say which lists showed the issue, or
+  // which it has just left.
+  private invalidateRelatedIssues() {
+    for (const kind of ['sub-issues', 'blocked-by', 'blocking']) {
+      this.queryClient.invalidateQueries({ queryKey: ['issue', kind] });
+    }
   }
 
   // Every sprint: the event doesn't say which one the issue has just left.

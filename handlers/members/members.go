@@ -80,6 +80,8 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := r.User[models.User]()
+	var files []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
 		member, err := lockMember(ctx, &workspace, r.PathValue("user"), true)
 		if err != nil {
@@ -89,12 +91,17 @@ func Destroy(r *web.Request) *web.Response {
 		if _, err := model.DetachFrom(ctx, &workspace, "members", member.ID); err != nil {
 			return err
 		}
+		if err := leaveTeams(ctx, &workspace, &member.User); err != nil {
+			return err
+		}
+		files, err = workspace.DeleteDraftsOf(ctx, user, member.ID, nil)
 
-		return leaveTeams(ctx, &workspace, &member.User)
+		return err
 	})
 	if err != nil {
 		return web.Fail(err)
 	}
+	models.DeleteAttachmentFiles(r, files)
 
 	return web.NoContent()
 }

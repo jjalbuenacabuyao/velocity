@@ -70,7 +70,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Progress(r *web.Request) *web.Response {
-	_, team, err := access.Team(r, policies.ViewTeam)
+	workspace, team, err := access.Team(r, policies.ViewTeam)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -84,7 +84,11 @@ func Progress(r *web.Request) *web.Response {
 	for i, sprint := range sprints {
 		ids[i] = sprint.ID
 	}
-	progress, err := models.ProgressBy(r, "sprint_id", ids)
+	visibility, err := workspace.VisibilityOf(r, r.User[models.User]())
+	if err != nil {
+		return web.Fail(err)
+	}
+	progress, err := models.ProgressBy(r, "sprint_id", ids, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -122,7 +126,7 @@ func Issues(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	described, err := models.DescribeIssues(r, issues)
+	described, err := models.DescribeIssues(r, issues, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -251,7 +255,7 @@ func Update(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	workspace, team, sprint, err := managed(r)
+	workspace, _, sprint, err := managed(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -262,29 +266,9 @@ func Destroy(r *web.Request) *web.Response {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
+		files, err = sprint.Delete(broadcast.ToOthers(ctx), user)
 
-		wasPrivate, err := sprint.IsDraft(ctx)
-		if err != nil {
-			return err
-		}
-		files, err = model.Query[models.Attachment]().WhereEq("sprint_id", sprint.ID).Get(ctx)
-		if err != nil {
-			return err
-		}
-		if err := removeIssues(ctx, &workspace, &sprint, user); err != nil {
-			return err
-		}
-		if err := model.Delete(ctx, &sprint); err != nil {
-			return err
-		}
-
-		return event.Dispatch(broadcast.ToOthers(ctx), events.SprintDeleted{
-			WorkspaceID: workspace.ID,
-			SprintID:    sprint.ID,
-			TeamID:      team.ID,
-			CreatedByID: sprint.CreatedByID,
-			WasPrivate:  wasPrivate,
-		})
+		return err
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -292,34 +276,6 @@ func Destroy(r *web.Request) *web.Response {
 	models.DeleteAttachmentFiles(r, files)
 
 	return web.NoContent()
-}
-
-// removeIssues takes the sprint's issues out of it before it goes, so that
-// their history says so.
-func removeIssues(ctx context.Context, workspace *models.Workspace, sprint *models.Sprint, user *models.User) error {
-	issues, err := model.Query[models.Issue]().WhereEq("sprint_id", sprint.ID).Get(ctx)
-	if err != nil {
-		return err
-	}
-
-	change := models.Change{Field: models.ActivitySprint, Message: "removed from sprint"}
-	for _, issue := range issues {
-		if err := model.Update(ctx, &issue, db.Values{"sprint_id": nil}); err != nil {
-			return err
-		}
-		if err := issue.Record(ctx, user.ID, change); err != nil {
-			return err
-		}
-		if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, change.Message); err != nil {
-			return err
-		}
-		changed := events.IssueChanged{WorkspaceID: workspace.ID, IssueID: issue.ID}
-		if err := event.Dispatch(broadcast.ToOthers(ctx), changed); err != nil {
-			return err
-		}
-	}
-
-	return nil
 }
 
 // record adds the changes to the sprint's history and tells its followers.

@@ -4,6 +4,7 @@ import {
   infiniteQueryOptions,
   queryOptions,
 } from '@tanstack/angular-query';
+import { DateTime } from 'luxon';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { IssueQueryFilter, IssueQueryFilterField } from '@_shared/types';
 import { encodeIssueQueryParams, withGroupFilter } from '@_shared/utils';
@@ -52,13 +53,29 @@ export type IssueListQueryParams = {
   // start or due date so it doesn't drain every page just to filter out undated
   // issues client-side. Part of the wire params (and therefore the cache key).
   scheduled?: boolean;
+  // Sub-issues as well as top-level issues. Only team lists take it: My Issues
+  // always has them.
+  subIssues?: boolean;
 };
 
 export type IssueSummaryQueryParams = {
   filters: IssueQueryFilter[];
   search: string;
   groupBy: string;
+  subIssues?: boolean;
 };
+
+// The server groups and filters by due and start date against the user's day,
+// not its own.
+function withScope(
+  query: Record<string, string>,
+  subIssues: boolean | undefined,
+): Record<string, string> {
+  const today = DateTime.now().toISODate();
+  if (today) query['today'] = today;
+  if (subIssues) query['subIssues'] = 'true';
+  return query;
+}
 
 function toListSearchParams(
   params: IssueListQueryParams,
@@ -76,7 +93,7 @@ function toListSearchParams(
   if (params.scheduled) query['scheduled'] = 'true';
   if (cursor) query['cursor'] = cursor;
 
-  return query;
+  return withScope(query, params.subIssues);
 }
 
 function toSummarySearchParams(
@@ -84,7 +101,7 @@ function toSummarySearchParams(
 ): Record<string, string> {
   const query = encodeIssueQueryParams(params.filters, params.search);
   query['groupBy'] = params.groupBy;
-  return query;
+  return withScope(query, params.subIssues);
 }
 
 @Service()

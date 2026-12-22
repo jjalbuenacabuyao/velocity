@@ -106,6 +106,7 @@ func teamSearch(r *web.Request, workspace *models.Workspace, team *models.Team) 
 
 	search, err := searchOf(r, r, workspace, user, role)
 	search.TeamID = &team.ID
+	search.SubIssues = r.URL.Query().Get("subIssues") == "true"
 
 	return search, err
 }
@@ -127,6 +128,8 @@ func mySearch(r *web.Request, workspace *models.Workspace, role models.Workspace
 	user := r.User[models.User]()
 	search, err := searchOf(r, r, workspace, user, role)
 	search.AssigneeID = &user.ID
+	// What is theirs to do, wherever it sits.
+	search.SubIssues = true
 
 	return search, err
 }
@@ -135,7 +138,7 @@ func mySearch(r *web.Request, workspace *models.Workspace, role models.Workspace
 // written field=in:a,b, or field=not:a,b to leave those values out.
 func searchOf(ctx context.Context, r *web.Request, workspace *models.Workspace, user *models.User, role models.WorkspaceRole) (models.IssueSearch, error) {
 	query := r.URL.Query()
-	search := models.IssueSearch{WorkspaceID: workspace.ID, Term: query.Get("search")}
+	search := models.IssueSearch{WorkspaceID: workspace.ID, Term: query.Get("search"), Today: query.Get("today")}
 
 	var err error
 	search.Visibility, err = workspace.VisibilityFor(ctx, user, role)

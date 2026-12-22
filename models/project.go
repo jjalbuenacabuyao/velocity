@@ -6,7 +6,10 @@ import (
 	"uuid"
 
 	"go.laravel.com/db"
+	"go.laravel.com/event"
 	"go.laravel.com/model"
+
+	"app/events"
 )
 
 type Project struct {
@@ -52,8 +55,8 @@ func (w *Workspace) WithTeams(ctx context.Context, user *User, role WorkspaceRol
 }
 
 // TakeFromOtherTeams takes the project off the issues of every team but its
-// own, and records that in their history. An issue's project is its team's.
-func (p *Project) TakeFromOtherTeams(ctx context.Context, userID uuid.UUID) error {
+// own: an issue's project is its team's. Call it inside the move's transaction.
+func (p *Project) TakeFromOtherTeams(ctx context.Context, actor *User) error {
 	issues, err := model.Query[Issue]().
 		WhereEq("project_id", p.ID).
 		Where("team_id", "!=", p.TeamID).
@@ -62,12 +65,32 @@ func (p *Project) TakeFromOtherTeams(ctx context.Context, userID uuid.UUID) erro
 		return err
 	}
 
+	return takeProjectFrom(ctx, actor, issues)
+}
+
+// TakeFromIssues takes the project off all its issues, before it is deleted.
+func (p *Project) TakeFromIssues(ctx context.Context, actor *User) error {
+	issues, err := model.Query[Issue]().WhereEq("project_id", p.ID).Get(ctx)
+	if err != nil {
+		return err
+	}
+
+	return takeProjectFrom(ctx, actor, issues)
+}
+
+func takeProjectFrom(ctx context.Context, actor *User, issues []Issue) error {
+	change := Change{Field: ActivityProject, Message: "removed from project"}
 	for _, issue := range issues {
 		if err := model.Update(ctx, &issue, db.Values{"project_id": nil}); err != nil {
 			return err
 		}
-		change := Change{Field: ActivityProject, Message: "removed from project"}
-		if err := issue.Record(ctx, userID, change); err != nil {
+		if err := issue.Record(ctx, actor.ID, change); err != nil {
+			return err
+		}
+		if err := issue.NotifyFollowers(ctx, actor, NotificationActivity, change.Message); err != nil {
+			return err
+		}
+		if err := event.Dispatch(ctx, events.IssueChanged{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID}); err != nil {
 			return err
 		}
 	}

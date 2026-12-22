@@ -26,7 +26,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Progress(r *web.Request) *web.Response {
-	_, team, err := access.Team(r, policies.ViewTeam)
+	workspace, team, err := access.Team(r, policies.ViewTeam)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -40,7 +40,11 @@ func Progress(r *web.Request) *web.Response {
 	for i, project := range projects {
 		ids[i] = project.ID
 	}
-	progress, err := models.ProgressBy(r, "project_id", ids)
+	visibility, err := workspace.VisibilityOf(r, r.User[models.User]())
+	if err != nil {
+		return web.Fail(err)
+	}
+	progress, err := models.ProgressBy(r, "project_id", ids, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}

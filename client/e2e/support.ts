@@ -154,16 +154,12 @@ export async function createWorkspace(
   };
 }
 
-let order = 0;
-
 export function createIssue(
   request: APIRequestContext,
   workspace: Workspace,
   title: string,
   fields: Record<string, unknown> = {},
 ): Promise<Issue> {
-  order += 1;
-
   return call<Issue>(
     request,
     'POST',
@@ -171,7 +167,6 @@ export function createIssue(
     {
       title,
       description: '<p>Details</p>',
-      order: `m${String(order).padStart(4, '0')}`,
       teamId: workspace.team.id,
       statusId: workspace.status['Backlog'],
       tagIds: [],

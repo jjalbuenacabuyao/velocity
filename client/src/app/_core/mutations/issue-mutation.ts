@@ -15,12 +15,7 @@ import {
 } from '@tanstack/angular-query';
 import { IssueQuery, SubscriptionQuery } from '@core/queries';
 import { invalidateSprintProgress } from '@core/queries/sprint-query';
-import {
-  compareOrder,
-  encodeIssueQueryParams,
-  generateLexicographicalOrder,
-  withGroupFilter,
-} from '@_shared/utils';
+import { encodeIssueQueryParams, withGroupFilter } from '@_shared/utils';
 
 @Service()
 export class IssueMutation {
@@ -42,13 +37,7 @@ export class IssueMutation {
     return mutationOptions({
       mutationKey: this.keys.create,
       mutationFn: (req: CreateIssueRequest) =>
-        this.issueRepo.createIssue(workspaceId, {
-          ...req,
-          order: generateLexicographicalOrder(
-            this.lastTeamIssueOrder(req.teamId),
-            null,
-          ),
-        }),
+        this.issueRepo.createIssue(workspaceId, req),
       onSuccess: (data, vars, _onMutateResult, context) => {
         const issueQueryKey = this.issueQuery.keys.issue(data.id);
         const subIssuesQueryKey = this.issueQuery.keys.subIssues(data.id);
@@ -198,7 +187,12 @@ export class IssueMutation {
           const page: IssueListPage = await this.issueRepo.getTeamIssuesPage(
             workspaceId,
             teamId,
-            { ...params, limit: '100', ...(cursor && { cursor }) },
+            {
+              ...params,
+              subIssues: 'true',
+              limit: '100',
+              ...(cursor && { cursor }),
+            },
           );
           ids.push(...page.items.map((issue) => issue.id));
           cursor = page.nextCursor;
@@ -288,18 +282,6 @@ export class IssueMutation {
         deletedIssueId === undefined ||
         !query.queryKey.includes(deletedIssueId),
     });
-  }
-
-  private lastTeamIssueOrder(teamId: string): string | null {
-    const issues = this.queryClient.getQueryData<Issue[]>(
-      this.issueQuery.keys.teamIssues(teamId),
-    );
-    if (!issues || issues.length === 0) return null;
-
-    return issues.reduce(
-      (max, issue) => (compareOrder(issue.order, max) > 0 ? issue.order : max),
-      issues[0].order,
-    );
   }
 
   private updateAbortKey(issueId: string, req: UpdateIssueRequest) {

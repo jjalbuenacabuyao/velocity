@@ -16,4 +16,5 @@ var All = []db.Migration{
 	{Name: "2026_12_17_000004_create_invitations_table", Run: createInvitationsTable},
 	{Name: "2026_12_20_000000_create_features_table", Run: createFeaturesTable},
 	{Name: "2026_12_21_000000_add_sprint_threads", Run: addSprintThreads},
+	{Name: "2026_12_22_000000_order_issues_uniquely", Run: orderIssuesUniquely},
 }

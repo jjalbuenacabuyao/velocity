@@ -6,13 +6,17 @@ import { ECHO_FACTORY, EchoClient } from './echo-client';
 
 export type RealtimeEvent =
   | { type: 'notification'; data: Notification }
-  | { type: 'issue:created'; data: Issue }
-  | { type: 'issue:updated'; data: Issue }
+  | { type: 'issue:created'; data: IssueSent }
+  | { type: 'issue:updated'; data: IssueSent }
   | { type: 'issue:deleted'; data: IssueRemoved }
   | { type: 'issue:feed-updated'; data: { issueId: string } }
   | { type: 'sprint:upserted'; data: Sprint }
   | { type: 'sprint:removed'; data: { id: string; teamId: string } }
   | { type: 'sprint:feed-updated'; data: { sprintId: string } };
+
+// Without the description, which has no length limit: a page that shows it
+// fetches it.
+export type IssueSent = Omit<Issue, 'description'>;
 
 // Id-only, so a member who just lost sight of an issue (e.g. it moved to a team
 // they aren't in) can drop it without receiving its contents.

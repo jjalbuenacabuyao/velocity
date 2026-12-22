@@ -290,6 +290,7 @@ export class TeamSprintPlanning {
       filters: this.backlogBaseFilters(),
       search: this.debouncedSearch(),
       groupBy: 'status',
+      subIssues: true,
     }),
   );
 
@@ -353,6 +354,7 @@ export class TeamSprintPlanning {
       ],
       search: this.debouncedSearch(),
       groupBy: 'sprint',
+      subIssues: true,
     }),
   );
 
@@ -440,6 +442,7 @@ export class TeamSprintPlanning {
       filters: this.sprintFilters(),
       search: this.debouncedSearch(),
       groupBy: 'none',
+      subIssues: true,
     }),
   );
 

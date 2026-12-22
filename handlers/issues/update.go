@@ -87,7 +87,11 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	described, err := issue.Describe(r)
+	visibility, err := workspace.VisibilityOf(r, user)
+	if err != nil {
+		return web.Fail(err)
+	}
+	described, err := issue.Describe(r, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}

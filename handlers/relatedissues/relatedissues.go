@@ -61,7 +61,7 @@ func visible(r *web.Request, workspace *models.Workspace, query *db.Query) *web.
 		return web.Fail(err)
 	}
 
-	described, err := models.DescribeIssues(r, issues)
+	described, err := models.DescribeIssues(r, issues, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}

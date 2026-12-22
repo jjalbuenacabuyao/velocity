@@ -7,6 +7,7 @@ import {
   model,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -48,6 +49,9 @@ export class SprintStatusSelection implements FormValueControl<string> {
   readonly block = input(false);
   readonly sprintStatusId = input<string | null>(null);
   readonly readonly = input(false);
+  // For a new sprint, which starts with the first status unless one is picked.
+  // An existing sprint without one shows that it has none.
+  readonly selectFirst = input(false);
 
   private sprintStatusQueryService = inject(SprintStatusQuery);
 
@@ -64,6 +68,7 @@ export class SprintStatusSelection implements FormValueControl<string> {
 
   protected readonly colorClass = colorTextMapping;
   protected readonly draftType = SprintStatusType.Draft;
+  protected readonly noStatusIcon = lucideCircleDashed;
 
   readonly orderedSprintStatuses = computed(() => {
     const sprintStatuses = this.sprintStatuses();
@@ -87,6 +92,8 @@ export class SprintStatusSelection implements FormValueControl<string> {
     this.sprintStatusIdChanged.emit(selectedSprintStatus.id);
   });
 
+  private refetchedFor: string | null = null;
+
   private setDefaultSprintStatus = effect(() => {
     const sprintStatuses = this.orderedSprintStatuses();
     const sprintStatusId = this.sprintStatusId();
@@ -94,14 +101,21 @@ export class SprintStatusSelection implements FormValueControl<string> {
     if (!sprintStatuses) return;
 
     if (sprintStatusId) {
-      const sprintStatus =
-        sprintStatuses.find((s) => s.id === sprintStatusId) ?? null;
-      this.selectedSprintStatus.set(sprintStatus);
-      this.value.update(() => sprintStatus!.id);
-    } else if (sprintStatuses.length) {
+      const sprintStatus = sprintStatuses.find((s) => s.id === sprintStatusId);
+      this.selectedSprintStatus.set(sprintStatus ?? null);
+      if (sprintStatus) {
+        this.value.set(sprintStatus.id);
+      } else if (this.refetchedFor !== sprintStatusId) {
+        // Made since the statuses were fetched.
+        this.refetchedFor = sprintStatusId;
+        void untracked(() => this.sprintStatusQuery.refetch());
+      }
+    } else if (this.selectFirst() && sprintStatuses.length) {
       const firstSprintStatus = sprintStatuses[0];
       this.selectedSprintStatus.set(firstSprintStatus);
-      this.value.update(() => firstSprintStatus.id);
+      this.value.set(firstSprintStatus.id);
+    } else {
+      this.selectedSprintStatus.set(null);
     }
   });
 

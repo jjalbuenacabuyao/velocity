@@ -35,7 +35,7 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	described, err := models.DescribeIssues(r, issues)
+	described, err := models.DescribeIssues(r, issues, visibility)
 	if err != nil {
 		return web.Fail(err)
 	}

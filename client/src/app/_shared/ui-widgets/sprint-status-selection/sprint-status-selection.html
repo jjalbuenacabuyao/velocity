@@ -15,6 +15,21 @@
       <span class="sr-only">Sprint status:</span>
       <span [class.sr-only]="iconOnly()">{{ status.name }}</span>
     </span>
+  } @else if (sprintStatuses()) {
+    <span
+      class="flex items-center gap-2 text-muted-foreground"
+      hlmTooltip="No status"
+      [class]="
+        iconOnly() ? 'size-6 justify-center text-sm' : 'h-7 px-2 text-xs'
+      "
+    >
+      <ng-icon
+        [size]="iconOnly() ? '1em' : '1rem'"
+        [svg]="noStatusIcon"
+      />
+      <span class="sr-only">Sprint status:</span>
+      <span [class.sr-only]="iconOnly()">No status</span>
+    </span>
   }
 } @else {
   <hlm-field>
@@ -40,8 +55,19 @@
           'w-full min-w-0': block(),
         }"
         [attr.data-icon-only]="iconOnly()"
-        [hlmTooltip]="`${selectedSprintStatus()?.name}`"
+        [hlmTooltip]="selectedSprintStatus()?.name ?? 'No status'"
       >
+        <hlm-combobox-placeholder>
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="noStatusIcon"
+          />
+          @if (!iconOnly()) {
+            <span class="truncate text-xs text-muted-foreground"
+              >No status</span
+            >
+          }
+        </hlm-combobox-placeholder>
         <ng-template
           let-value
           hlmComboboxValueTemplate

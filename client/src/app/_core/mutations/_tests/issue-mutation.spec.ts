@@ -61,39 +61,6 @@ describe('IssueMutation', () => {
       teamId: 't1',
     } as never;
 
-    it('appends after the last issue of the team', async () => {
-      client.setQueryData(query.keys.teamIssues('t1'), [
-        makeIssue({ id: 'i1', order: 'a' }),
-        makeIssue({ id: 'i2', order: 'm' }),
-      ]);
-      repo.createIssue.mockResolvedValue(makeIssue({ id: 'i3' }));
-
-      await runMutation(client, mutation.create('w1'), req);
-
-      const sent = repo.createIssue.mock.calls[0][1];
-      expect(sent.order > 'm').toBe(true);
-    });
-
-    it('seeds a mid-range order when the team has no issues yet', async () => {
-      repo.createIssue.mockResolvedValue(makeIssue({ id: 'i1' }));
-
-      await runMutation(client, mutation.create('w1'), req);
-
-      expect(repo.createIssue.mock.calls[0][1].order).toBe('m');
-    });
-
-    it('picks the highest order, not the last array element', async () => {
-      client.setQueryData(query.keys.teamIssues('t1'), [
-        makeIssue({ id: 'i1', order: 'z' }),
-        makeIssue({ id: 'i2', order: 'a' }),
-      ]);
-      repo.createIssue.mockResolvedValue(makeIssue({ id: 'i3' }));
-
-      await runMutation(client, mutation.create('w1'), req);
-
-      expect(repo.createIssue.mock.calls[0][1].order > 'z').toBe(true);
-    });
-
     it('adds the created issue to the cached team list', async () => {
       const existing = makeIssue({ id: 'i1', order: 'a' });
       client.setQueryData(query.keys.teamIssues('t1'), [existing]);

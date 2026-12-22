@@ -136,6 +136,8 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	user := r.User[models.User]()
+	var files []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
 		missing := web.Errorf(http.StatusNotFound, "Member not found")
 		member, onlyLead, err := lockMember(ctx, &workspace, &team, r.PathValue("user"), missing)
@@ -146,13 +148,17 @@ func Destroy(r *web.Request) *web.Response {
 			return web.Errorf(http.StatusBadRequest, "Assign another lead before removing the last one")
 		}
 
-		_, err = model.DetachFrom(ctx, &team, "members", member.ID)
+		if _, err := model.DetachFrom(ctx, &team, "members", member.ID); err != nil {
+			return err
+		}
+		files, err = workspace.DeleteDraftsOf(ctx, user, member.ID, &team.ID)
 
 		return err
 	})
 	if err != nil {
 		return web.Fail(err)
 	}
+	models.DeleteAttachmentFiles(r, files)
 
 	return web.NoContent()
 }

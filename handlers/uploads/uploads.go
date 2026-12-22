@@ -55,7 +55,25 @@ func Store(r *web.Request) *web.Response {
 		MimeType:    "application/octet-stream",
 		Size:        size,
 	}
-	if err := model.Create(r, &upload); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		// One upload at a time per user, so that two can't both pass the count.
+		if _, err := model.Query[models.User]().WhereEq("id", user.ID).LockForUpdate().First(ctx); err != nil {
+			return err
+		}
+		pending, err := model.Query[models.Attachment]().
+			WhereEq("created_by_id", user.ID).
+			WhereNull("attached_at").
+			Count(ctx)
+		if err != nil {
+			return err
+		}
+		if pending >= models.MaxPendingUploads {
+			return web.Errorf(http.StatusTooManyRequests, "Finish or remove your other uploads first")
+		}
+
+		return model.Create(ctx, &upload)
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 

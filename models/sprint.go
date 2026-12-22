@@ -9,6 +9,8 @@ import (
 	"go.laravel.com/db"
 	"go.laravel.com/event"
 	"go.laravel.com/model"
+
+	"app/events"
 )
 
 type Sprint struct {
@@ -100,6 +102,83 @@ func (i *Issue) MovedSprint(ctx context.Context, actor *User, from, to *uuid.UUI
 	}
 
 	return nil
+}
+
+// Delete takes the sprint's issues out of it, so that their history says so,
+// and deletes it. It returns the sprint's files, for DeleteAttachmentFiles once
+// the transaction commits. Call it with the workspace locked.
+func (s *Sprint) Delete(ctx context.Context, actor *User) ([]Attachment, error) {
+	wasPrivate, err := s.IsDraft(ctx)
+	if err != nil {
+		return nil, err
+	}
+	files, err := model.Query[Attachment]().WhereEq("sprint_id", s.ID).Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+	issues, err := model.Query[Issue]().WhereEq("sprint_id", s.ID).Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	change := Change{Field: ActivitySprint, Message: "removed from sprint"}
+	for _, issue := range issues {
+		if err := model.Update(ctx, &issue, db.Values{"sprint_id": nil}); err != nil {
+			return nil, err
+		}
+		if err := issue.Record(ctx, actor.ID, change); err != nil {
+			return nil, err
+		}
+		if err := issue.NotifyFollowers(ctx, actor, NotificationActivity, change.Message); err != nil {
+			return nil, err
+		}
+		if err := event.Dispatch(ctx, events.IssueChanged{WorkspaceID: s.WorkspaceID, IssueID: issue.ID}); err != nil {
+			return nil, err
+		}
+	}
+
+	if err := model.Delete(ctx, s); err != nil {
+		return nil, err
+	}
+
+	return files, event.Dispatch(ctx, events.SprintDeleted{
+		WorkspaceID: s.WorkspaceID,
+		SprintID:    s.ID,
+		TeamID:      s.TeamID,
+		CreatedByID: s.CreatedByID,
+		WasPrivate:  wasPrivate,
+	})
+}
+
+// DeleteDraftsOf deletes the user's draft sprints in the workspace, or in one of
+// its teams. Only they may see a draft, so once they've left there is nobody
+// who could, and its issues would be stuck in it. Call it with the workspace
+// locked.
+func (w *Workspace) DeleteDraftsOf(ctx context.Context, actor *User, userID uuid.UUID, teamID *uuid.UUID) ([]Attachment, error) {
+	query := model.Query[Sprint]().
+		WhereEq("workspace_id", w.ID).
+		WhereEq("created_by_id", userID).
+		WhereIn("sprint_status_id", db.Table("sprint_statuses").
+			WhereEq("sprint_status_type", SprintDraft).
+			Select("id"))
+	if teamID != nil {
+		query = query.WhereEq("team_id", *teamID)
+	}
+	drafts, err := query.Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	var files []Attachment
+	for _, draft := range drafts {
+		gone, err := draft.Delete(ctx, actor)
+		if err != nil {
+			return files, err
+		}
+		files = append(files, gone...)
+	}
+
+	return files, nil
 }
 
 // IsDraft says whether the sprint is a draft, which is its creator's alone. It

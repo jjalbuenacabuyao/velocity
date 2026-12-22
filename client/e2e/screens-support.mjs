@@ -198,11 +198,9 @@ export async function seed() {
     ],
   ];
   const issues = {};
-  let order = 0;
   const newIssue = (user, fields) =>
     post(user, 'issues', {
       description: '<p>Details</p>',
-      order: `m${String(++order).padStart(4, '0')}`,
       teamId: team.id,
       sprintId: sprint.id,
       projectId: project.id,

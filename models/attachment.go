@@ -17,6 +17,9 @@ const (
 	MaxAttachmentBytes       = 20 << 20
 	MaxAttachmentsPerIssue   = 20
 	MaxAttachmentsPerComment = 10
+	// MaxPendingUploads is how many uploads a user may have that aren't on
+	// anything yet. Abandoned ones stay for a day, so it bounds what that holds.
+	MaxPendingUploads = 2 * MaxAttachmentsPerIssue
 )
 
 // Attachment is a file on an issue or a sprint, or on one of their comments. It

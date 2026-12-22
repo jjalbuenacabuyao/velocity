@@ -8,6 +8,7 @@ import {
 } from '@core/queries/issue-query';
 import { STALE_TIME } from '@core/config';
 import { makeIssue } from '@testing/fixtures';
+import { freezeClock } from '@testing/time';
 import { callInfiniteQueryFn, callQueryFn } from '@testing/query';
 
 function listParams(
@@ -57,6 +58,7 @@ describe('IssueQuery', () => {
       providers: [{ provide: IssueRepo, useValue: repo }],
     });
     query = TestBed.inject(IssueQuery);
+    freezeClock('2026-12-22T09:00:00Z');
   });
 
   describe('simple keys', () => {
@@ -165,6 +167,7 @@ describe('IssueQuery', () => {
           sort: 'created',
           dir: 'asc',
           limit: '50',
+          today: '2026-12-22',
         },
       );
     });
@@ -386,7 +389,7 @@ describe('IssueQuery', () => {
       expect(repo.getTeamIssuesSummary).toHaveBeenCalledWith(
         'w1',
         't1',
-        { groupBy: 'assignee', status: 'in:s1' },
+        { groupBy: 'assignee', status: 'in:s1', today: '2026-12-22' },
         expect.any(AbortSignal),
       );
     });
@@ -405,12 +408,13 @@ describe('IssueQuery', () => {
       );
       expect(repo.getProjectIssuesSummary).toHaveBeenCalledWith('w1', 'p1', {
         groupBy: 'status',
+        today: '2026-12-22',
       });
 
       await callQueryFn(query.myIssuesSummary('w1', summaryParams()));
       expect(repo.getMyIssuesSummary).toHaveBeenCalledWith(
         'w1',
-        { groupBy: 'status' },
+        { groupBy: 'status', today: '2026-12-22' },
         expect.any(AbortSignal),
       );
     });

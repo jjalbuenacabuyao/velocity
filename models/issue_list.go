@@ -47,6 +47,16 @@ func (w *Workspace) VisibilityFor(ctx context.Context, user *User, role Workspac
 	return visibility, nil
 }
 
+// VisibilityOf is VisibilityFor with the role the user has in the workspace.
+func (w *Workspace) VisibilityOf(ctx context.Context, user *User) (Visibility, error) {
+	role, err := w.RoleOf(ctx, user.ID)
+	if err != nil {
+		return Visibility{}, err
+	}
+
+	return w.VisibilityFor(ctx, user, role)
+}
+
 func (v Visibility) Scope(query *db.Query) *db.Query {
 	if v.All {
 		return query
@@ -79,12 +89,18 @@ type IssueSearch struct {
 	Visibility  Visibility
 	Filters     []IssueFilter
 	Term        string
+	// SubIssues takes in sub-issues as well as the top-level issues.
+	SubIssues bool
+	// Today is the reader's date, YYYY-MM-DD, which the date filters and groups
+	// go by. When empty, the database's date is used.
+	Today string
 }
 
 func (s IssueSearch) query() *db.Query {
-	query := db.Table("issues").
-		WhereEq("issues.workspace_id", s.WorkspaceID).
-		WhereNull("issues.parent_issue_id")
+	query := db.Table("issues").WhereEq("issues.workspace_id", s.WorkspaceID)
+	if !s.SubIssues {
+		query = query.WhereNull("issues.parent_issue_id")
+	}
 	if s.TeamID != nil {
 		query = query.WhereEq("issues.team_id", *s.TeamID)
 	}
@@ -97,7 +113,7 @@ func (s IssueSearch) query() *db.Query {
 	query = s.Visibility.Scope(query)
 
 	for _, filter := range s.Filters {
-		sql, args := filter.predicate(s.Visibility.UserID)
+		sql, args := filter.predicate(s.Visibility.UserID, s.today())
 		if sql == "" {
 			continue
 		}
@@ -122,7 +138,15 @@ func SearchIssues(query *db.Query, term string) *db.Query {
 	})
 }
 
-func (f IssueFilter) predicate(viewer uuid.UUID) (string, []any) {
+func (s IssueSearch) today() string {
+	if isDay(s.Today) {
+		return s.Today
+	}
+
+	return ""
+}
+
+func (f IssueFilter) predicate(viewer uuid.UUID, today string) (string, []any) {
 	if len(f.Values) == 0 {
 		return "", nil
 	}
@@ -144,9 +168,9 @@ func (f IssueFilter) predicate(viewer uuid.UUID) (string, []any) {
 	case "tag":
 		return tagPredicate(f.Values)
 	case "startDate":
-		return datePredicate("issues.start_date", f.Values)
+		return datePredicate("issues.start_date", f.Values, today)
 	case "dueDate":
-		return datePredicate("issues.due_date", f.Values)
+		return datePredicate("issues.due_date", f.Values, today)
 	case "quarter":
 		return quarterPredicate(f.Values)
 	}
@@ -192,15 +216,24 @@ func tagPredicate(values []string) (string, []any) {
 	return strings.Join(clauses, " or "), args
 }
 
-// The last day of the current week, which starts on Monday.
-const weekEnd = "(date_trunc('week', current_date) + interval '6 days')::date"
+// calendar is the SQL for today and for the last day of its week, which starts
+// on Monday, with the arguments each takes.
+func calendar(today string) (string, []any, string, []any) {
+	if today == "" {
+		return "current_date", nil, "(date_trunc('week', current_date) + interval '6 days')::date", nil
+	}
 
-func datePredicate(column string, values []string) (string, []any) {
+	return "?::date", []any{today}, "(date_trunc('week', ?::date) + interval '6 days')::date", []any{today}
+}
+
+func datePredicate(column string, values []string, today string) (string, []any) {
 	day := column + "::date"
+	now, nowArgs, weekEnd, weekEndArgs := calendar(today)
 	var clauses []string
 	var args []any
-	add := func(clause string) {
+	add := func(clause string, clauseArgs ...[]any) {
 		clauses = append(clauses, "("+column+" is not null and "+clause+")")
+		args = append(args, slices.Concat(clauseArgs...)...)
 	}
 
 	for _, value := range values {
@@ -208,19 +241,18 @@ func datePredicate(column string, values []string) (string, []any) {
 		case "date:none":
 			clauses = append(clauses, column+" is null")
 		case "date:overdue":
-			add(day + " < current_date")
+			add(day+" < "+now, nowArgs)
 		case "date:today":
-			add(day + " = current_date")
+			add(day+" = "+now, nowArgs)
 		case "date:week":
-			add(day + " > current_date and " + day + " <= " + weekEnd)
+			add(day+" > "+now+" and "+day+" <= "+weekEnd, nowArgs, weekEndArgs)
 		case "date:later":
-			add(day + " > " + weekEnd)
+			add(day+" > "+weekEnd, weekEndArgs)
 		default:
 			span, ok := strings.CutPrefix(value, "range:")
 			from, to, split := strings.Cut(span, "..")
 			if ok && split && isDay(from) && isDay(to) {
-				add(day + " >= ?::date and " + day + " <= ?::date")
-				args = append(args, from, to)
+				add(day+" >= ?::date and "+day+" <= ?::date", []any{from, to})
 			}
 		}
 	}
@@ -444,7 +476,7 @@ func (s IssueSearch) List(ctx context.Context, page IssuePage) (IssueList, error
 		}
 	}
 
-	list.Items, err = DescribeIssues(ctx, issues)
+	list.Items, err = DescribeIssues(ctx, issues, s.Visibility)
 
 	return list, err
 }
@@ -462,24 +494,29 @@ type IssueSummary struct {
 }
 
 var issueGroups = map[string]string{
-	"status":    "issues.status_id::text",
-	"team":      "issues.team_id::text",
-	"priority":  "coalesce(issues.priority_level_id::text, 'none')",
-	"assignee":  "coalesce(issues.assignee_id::text, 'none')",
-	"project":   "coalesce(issues.project_id::text, 'none')",
-	"sprint":    "coalesce(issues.sprint_id::text, 'none')",
-	"dueDate":   dateBucket("issues.due_date"),
-	"startDate": dateBucket("issues.start_date"),
+	"status":   "issues.status_id::text",
+	"team":     "issues.team_id::text",
+	"priority": "coalesce(issues.priority_level_id::text, 'none')",
+	"assignee": "coalesce(issues.assignee_id::text, 'none')",
+	"project":  "coalesce(issues.project_id::text, 'none')",
+	"sprint":   "coalesce(issues.sprint_id::text, 'none')",
 }
 
-func dateBucket(column string) string {
+var dateGroups = map[string]string{
+	"dueDate":   "issues.due_date",
+	"startDate": "issues.start_date",
+}
+
+func dateBucket(column, today string) (string, []any) {
 	day := column + "::date"
+	now, nowArgs, weekEnd, weekEndArgs := calendar(today)
 
 	return "case when " + column + " is null then 'date:none'" +
-		" when " + day + " < current_date then 'date:overdue'" +
-		" when " + day + " = current_date then 'date:today'" +
-		" when " + day + " <= " + weekEnd + " then 'date:week'" +
-		" else 'date:later' end"
+			" when " + day + " < " + now + " then 'date:overdue'" +
+			" when " + day + " = " + now + " then 'date:today'" +
+			" when " + day + " <= " + weekEnd + " then 'date:week'" +
+			" else 'date:later' end",
+		slices.Concat(nowArgs, nowArgs, weekEndArgs)
 }
 
 // Summarize counts the issues, in total and in each group of the grouping. An
@@ -504,6 +541,11 @@ func (s IssueSearch) Summarize(ctx context.Context, grouping string) (IssueSumma
 
 	query := s.query()
 	expr, ok := issueGroups[grouping]
+	var args []any
+	if column, dated := dateGroups[grouping]; dated {
+		expr, args = dateBucket(column, s.today())
+		ok = true
+	}
 	if grouping == "tag" {
 		query = query.Join("issue_tag", "issue_tag.issue_id", "=", "issues.id")
 		expr, ok = "issue_tag.tag_id::text", true
@@ -513,7 +555,7 @@ func (s IssueSearch) Summarize(ctx context.Context, grouping string) (IssueSumma
 	}
 
 	groups, err := query.
-		SelectRaw(expr + " as group_key").
+		SelectRaw(expr+" as group_key", args...).
 		SelectRaw("count(*) as count").
 		GroupBy("group_key").
 		Get[IssueGroupCount](ctx)

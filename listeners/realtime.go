@@ -73,22 +73,33 @@ type sprintRemoved struct {
 	TeamID uuid.UUID `json:"teamId"`
 }
 
+// sentIssue is an issue as browsers are told of it. Its description is left
+// out, as it has no length limit and Reverb refuses large requests: a page that
+// shows it fetches it.
+type sentIssue struct {
+	models.IssueDetails
+	// Hides the issue's own.
+	Description *string `json:"description,omitempty"`
+}
+
 func (rm room) issues(ctx context.Context, eventType string, issues []models.Issue) error {
 	if len(issues) == 0 {
 		return nil
 	}
 
-	details, err := models.DescribeIssues(ctx, issues)
+	details, err := models.DescribeIssues(ctx, issues, models.Visibility{All: true})
 	if err != nil {
 		return err
 	}
 	for _, issue := range details {
-		users, err := models.IssueViewers(ctx, issue.WorkspaceID, issue.TeamID, issue.CreatedByID, rm.users)
+		audiences, err := models.IssueAudiences(ctx, issue, rm.users)
 		if err != nil {
 			return err
 		}
-		if err := rm.tell(ctx, users, eventType, issue); err != nil {
-			return err
+		for _, audience := range audiences {
+			if err := rm.tell(ctx, audience.Users, eventType, sentIssue{IssueDetails: audience.Issue}); err != nil {
+				return err
+			}
 		}
 	}
 

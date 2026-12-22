@@ -26,6 +26,13 @@ func Options() laravel.Options {
 			Channels: routes.Channels,
 			Health:   "/up",
 		},
+		Configure: func(cfg *config.Config, env *config.Env) {
+			// Each broadcast request names up to 100 private channels, which
+			// alone go past Reverb's default of 10,000 bytes.
+			if _, set := env.Lookup("REVERB_MAX_REQUEST_SIZE"); !set {
+				cfg.Reverb.MaxRequestSize = 1 << 20
+			}
+		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
 		},

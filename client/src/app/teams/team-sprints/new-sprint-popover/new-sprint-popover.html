@@ -112,6 +112,7 @@
           />
         }
         <vel-sprint-status-selection
+          [selectFirst]="true"
           [sprintStatusId]="selectedSprintStatusId()"
           (sprintStatusIdChanged)="selectedSprintStatusId.set($event)"
         />

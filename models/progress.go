@@ -15,10 +15,11 @@ type Progress struct {
 	DonePercentage int `json:"donePercentage"`
 }
 
-// ProgressBy counts the issues, and the done ones, of each project or sprint.
-// The column is the one of issues that says which: project_id or sprint_id.
-// One with no issues isn't in the result, and so is all zeros.
-func ProgressBy(ctx context.Context, column string, ids []uuid.UUID) (map[uuid.UUID]Progress, error) {
+// ProgressBy counts the issues the visibility takes in, and the done ones, of
+// each project or sprint. The column is the one of issues that says which:
+// project_id or sprint_id. One with no issues isn't in the result, and so is
+// all zeros.
+func ProgressBy(ctx context.Context, column string, ids []uuid.UUID, visibility Visibility) (map[uuid.UUID]Progress, error) {
 	progress := map[uuid.UUID]Progress{}
 	if len(ids) == 0 {
 		return progress, nil
@@ -29,7 +30,7 @@ func ProgressBy(ctx context.Context, column string, ids []uuid.UUID) (map[uuid.U
 		Total   int
 		Done    int
 	}
-	rows, err := db.Table("issues").
+	rows, err := visibility.Scope(db.Table("issues")).
 		Join("statuses", "statuses.id", "=", "issues.status_id").
 		WhereIn("issues."+column, ids).
 		SelectRaw("issues." + column + " as group_id").

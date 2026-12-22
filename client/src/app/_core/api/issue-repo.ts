@@ -166,10 +166,7 @@ export class IssueRepo {
     );
   }
 
-  createIssue(
-    workspaceId: string,
-    issue: CreateIssueRequest & { order: string },
-  ) {
+  createIssue(workspaceId: string, issue: CreateIssueRequest) {
     return lastValueFrom(
       this.http.post<Issue>(`/api/workspaces/${workspaceId}/issues`, issue),
     );

@@ -201,6 +201,7 @@
             [feedScope]="feedScope()"
             [filters]="carryOverFilters()"
             [search]="debouncedSearch()"
+            [subIssues]="true"
             [groupField]="'sprint'"
             [groupValue]="group.id"
           />
@@ -219,6 +220,7 @@
             [feedScope]="feedScope()"
             [filters]="backlogBaseFilters()"
             [search]="debouncedSearch()"
+            [subIssues]="true"
             [groupField]="'status'"
             [groupValue]="status.id"
           />
@@ -351,6 +353,7 @@
         [feedScope]="feedScope()"
         [filters]="sprintFilters()"
         [search]="debouncedSearch()"
+        [subIssues]="true"
       />
 
       <!-- Outside the viewport, so an empty sprint still renders a drop target
