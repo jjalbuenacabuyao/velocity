@@ -114,7 +114,7 @@ export class TagSelection implements FormValueControl<string[]> {
   }
 
   protected iconTriggerClass() {
-    return this.selectedTags().length === 0 ? 'size-6' : 'h-6 gap-1';
+    return this.selectedTags().length === 0 ? 'size-6' : 'h-6 max-w-full gap-1';
   }
 
   private arrayEquals(a: string[], b: string[]) {

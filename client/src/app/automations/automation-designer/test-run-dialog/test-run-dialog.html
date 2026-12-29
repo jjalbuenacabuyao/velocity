@@ -29,7 +29,8 @@
       />
     </hlm-input-group>
 
-    <fieldset class="max-h-72 overflow-y-auto rounded-md border">
+    <!-- A fieldset is otherwise at least as wide as its longest title. -->
+    <fieldset class="max-h-72 min-w-0 overflow-y-auto rounded-md border">
       <legend class="sr-only">
         {{ subject() === 'issue' ? 'Issues' : 'Sprints' }}
       </legend>

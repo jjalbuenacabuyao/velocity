@@ -19,4 +19,5 @@ var All = []db.Migration{
 	{Name: "2026_12_22_000000_order_issues_uniquely", Run: orderIssuesUniquely},
 	{Name: "2026_12_22_000001_create_automations_tables", Run: createAutomationsTables},
 	{Name: "2026_12_22_000002_add_sprint_to_automation_runs", Run: addSprintToAutomationRuns},
+	{Name: "2026_12_29_000000_create_favorites_table", Run: createFavoritesTable},
 }

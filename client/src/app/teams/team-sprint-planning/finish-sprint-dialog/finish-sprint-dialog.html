@@ -1,0 +1,66 @@
+<hlm-dialog
+  [state]="sprint() ? 'open' : 'closed'"
+  (closed)="onClosed()"
+>
+  <hlm-dialog-content
+    *hlmDialogPortal
+    class="sm:max-w-md"
+    [showCloseButton]="false"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Finish {{ shown()?.title }}?</h3>
+      <p hlmDialogDescription>{{ progress() }}</p>
+    </hlm-dialog-header>
+
+    @if (unfinishedCount() > 0) {
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="finish-sprint-destination"
+          >Move unfinished issues to</label
+        >
+        <hlm-select
+          [value]="destination()"
+          [itemToString]="destinationLabel"
+          (valueChange)="chosen.set($event ?? null)"
+        >
+          <hlm-select-trigger
+            id="finish-sprint-destination"
+            class="w-full"
+          >
+            <hlm-select-value />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              @for (option of destinations(); track option.id) {
+                <hlm-select-item [value]="option.id">{{
+                  option.title
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      </hlm-field>
+    }
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="closed.emit()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        [disabled]="!isCounted() || mutation.isPending()"
+        (click)="finish()"
+      >
+        {{ mutation.isPending() ? 'Finishing…' : 'Finish sprint' }}
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

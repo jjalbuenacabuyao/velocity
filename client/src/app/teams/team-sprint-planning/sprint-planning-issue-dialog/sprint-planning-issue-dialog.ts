@@ -59,6 +59,8 @@ export class SprintPlanningIssueDialog {
   });
 
   onClosed() {
-    void this.router.navigate(this.parentUrl());
+    void this.router.navigate(this.parentUrl(), {
+      queryParamsHandling: 'preserve',
+    });
   }
 }

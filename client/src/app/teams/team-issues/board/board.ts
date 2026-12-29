@@ -80,6 +80,7 @@ import {
 import { refetchFailed } from '../refetch-failed';
 import { injectGroupingLookups } from '../grouping-lookups';
 import { followRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
+import { TOUCH_DRAG_DELAY } from '@_shared/utils/touch-drag';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -138,6 +139,8 @@ const EMPTY_LANE_SUB_SUMMARY: BoardSubSummary = {
   viewProviders: [provideIcons({ lucidePlus, matArrowDropDownOutline })],
 })
 export class Board {
+  protected readonly dragStartDelay = TOUCH_DRAG_DELAY;
+
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');

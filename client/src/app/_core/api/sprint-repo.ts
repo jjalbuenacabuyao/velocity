@@ -3,6 +3,8 @@ import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import {
   CreateSprintRequest,
+  FinishedSprint,
+  FinishSprintRequest,
   Sprint,
   SprintWithProgress,
   UpdateSprintRequest,
@@ -46,6 +48,20 @@ export class SprintRepo {
     return lastValueFrom(
       this.http.patch<Sprint>(
         `/api/workspaces/${workspaceId}/teams/${teamId}/sprints/${sprintId}`,
+        req,
+      ),
+    );
+  }
+
+  finishSprint(
+    workspaceId: string,
+    teamId: string,
+    sprintId: string,
+    req: FinishSprintRequest,
+  ) {
+    return lastValueFrom(
+      this.http.post<FinishedSprint>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/sprints/${sprintId}/finish`,
         req,
       ),
     );

@@ -237,41 +237,12 @@ func Update(r *web.Request) *web.Response {
 		}
 
 		// Read it again now that nothing else can change it.
-		sprint, err = models.VisibleSprints(model.Related[models.Sprint](&team, "sprints"), user.ID).
-			Find(ctx, sprint.ID)
+		sprint, err = team.VisibleSprint(ctx, user, sprint.ID)
 		if err != nil {
 			return err
 		}
 
-		wasPrivate, err := sprint.IsDraft(ctx)
-		if err != nil {
-			return err
-		}
-		var before *uuid.UUID
-		if sprint.SprintStatusID != nil {
-			id := *sprint.SprintStatusID
-			before = &id
-		}
-		changes, err := apply(ctx, &workspace, &team, &sprint, form)
-		if err != nil {
-			return err
-		}
-		if err := record(ctx, &sprint, user, changes); err != nil {
-			return err
-		}
-		if statusID, ok := form.SprintStatusID.Get(); ok {
-			stage, entered, err := stageEntered(ctx, before, statusID)
-			if err != nil {
-				return err
-			}
-			if entered {
-				if err := sprint.EnteredStage(ctx, user, stage); err != nil {
-					return err
-				}
-			}
-		}
-
-		return event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: wasPrivate})
+		return save(ctx, &workspace, &team, &sprint, user, form)
 	})
 	if db.IsNotFound(err) {
 		return web.Abort(http.StatusNotFound)
@@ -281,6 +252,40 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(sprint)
+}
+
+// save makes the changes the form sends, records and tells of them. Call it
+// inside a transaction, with the workspace locked.
+func save(ctx context.Context, workspace *models.Workspace, team *models.Team, sprint *models.Sprint, user *models.User, form UpdateSprint) error {
+	wasPrivate, err := sprint.IsDraft(ctx)
+	if err != nil {
+		return err
+	}
+	var before *uuid.UUID
+	if sprint.SprintStatusID != nil {
+		id := *sprint.SprintStatusID
+		before = &id
+	}
+	changes, err := apply(ctx, workspace, team, sprint, form)
+	if err != nil {
+		return err
+	}
+	if err := record(ctx, sprint, user, changes); err != nil {
+		return err
+	}
+	if statusID, ok := form.SprintStatusID.Get(); ok {
+		stage, entered, err := stageEntered(ctx, before, statusID)
+		if err != nil {
+			return err
+		}
+		if entered {
+			if err := sprint.EnteredStage(ctx, user, stage); err != nil {
+				return err
+			}
+		}
+	}
+
+	return event.Dispatch(ctx, events.SprintChanged{WorkspaceID: workspace.ID, SprintID: sprint.ID, WasPrivate: wasPrivate})
 }
 
 func Destroy(r *web.Request) *web.Response {
@@ -436,9 +441,9 @@ func statusIn(ctx context.Context, workspace *models.Workspace, team *models.Tea
 		return status, err
 	}
 
-	taken, err := team.HasOtherActiveSprint(ctx, sprintID)
-	if err == nil && taken {
-		err = web.Errorf(http.StatusBadRequest, "This team already has an active sprint")
+	active, err := team.OtherActiveSprint(ctx, sprintID)
+	if err == nil && active != "" {
+		err = web.Errorf(http.StatusBadRequest, "“%s” is still active. Finish it before you start another sprint.", active)
 	}
 
 	return status, err

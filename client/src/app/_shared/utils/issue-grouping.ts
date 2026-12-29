@@ -53,7 +53,7 @@ export type IssueGroupingRefs = {
   teams?: Team[];
 };
 
-const EMPTY_DEFAULTS = {
+export const EMPTY_DEFAULTS = {
   defaultStatusId: null,
   defaultPriorityLevelId: null,
   defaultAssigneeId: null,

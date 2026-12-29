@@ -3,6 +3,7 @@ import { ProjectRepo } from '@core/api/project-repo';
 import { mutationOptions } from '@tanstack/angular-query';
 import { CreateProjectRequest, Project, UpdateProjectRequest } from '@_shared/types';
 import { ProjectQuery } from '@core/queries';
+import { invalidateFavorites } from '@core/queries/favorite-query';
 import { toast } from '@spartan-ng/brain/sonner';
 import { apiErrorMessage } from '@_shared/utils';
 
@@ -104,6 +105,9 @@ export class ProjectMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspaceProjectsQueryKey(workspaceId),
         });
+        if (vars.name !== undefined) {
+          invalidateFavorites(context.client, workspaceId);
+        }
         if (vars.teamId) {
           // Moving a project takes its issues out of it.
           context.client.invalidateQueries({ queryKey: ['issue'] });
@@ -139,6 +143,7 @@ export class ProjectMutation {
           queryKey: this.getWorkspaceProjectsQueryKey(workspaceId),
         });
         context.client.invalidateQueries({ queryKey: ['issue'] });
+        invalidateFavorites(context.client, workspaceId);
       },
     });
   }

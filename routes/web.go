@@ -19,6 +19,7 @@ import (
 	"app/handlers/currentuser"
 	"app/handlers/dependencies"
 	"app/handlers/emailchanges"
+	"app/handlers/favorites"
 	"app/handlers/invitations"
 	"app/handlers/issuelists"
 	"app/handlers/issues"
@@ -167,6 +168,7 @@ func workspaceRoutes(route *routing.Router) {
 	route.Get("/notifications", notifications.Index)
 	route.Patch("/notifications/read-all", notifications.ReadAll)
 	route.Patch("/notifications/{notification}/read", notifications.Read)
+	favoriteRoutes(route)
 	route.Resource("pages", routing.Resource{
 		Index:     pages.Index,
 		Store:     pages.Store,
@@ -215,6 +217,20 @@ func workspaceRoutes(route *routing.Router) {
 	})
 	route.Get("/automations/{automation}/runs", automationruns.Index)
 	route.Post("/automations/{automation}/runs", automationruns.Store)
+}
+
+func favoriteRoutes(route *routing.Router) {
+	route.Get("/favorites", favorites.Index)
+	for _, item := range []string{
+		"/issues/{issue}",
+		"/pages/{page}",
+		"/projects/{project}",
+		"/sprints/{sprint}",
+		"/teams/{team}",
+	} {
+		route.Post(item+"/favorite", favorites.Store)
+		route.Delete(item+"/favorite", favorites.Destroy)
+	}
 }
 
 func issueRoutes(route *routing.Router) {
@@ -280,6 +296,7 @@ func teamRoutes(route *routing.Router) {
 	route.Post("/invitations/{invitation}/resend", teaminvitations.Resend)
 	route.Delete("/invitations/{invitation}", teaminvitations.Destroy)
 	route.Get("/issues", teamissues.Index)
+	route.Patch("/issues", teamissues.Update).Name("issues.update")
 	route.Get("/issues/list", issuelists.Team)
 	route.Get("/issues/summary", issuelists.TeamSummary)
 	route.Get("/projects", teamprojects.Index)
@@ -292,6 +309,7 @@ func teamRoutes(route *routing.Router) {
 		Destroy:   sprints.Destroy,
 		Parameter: "sprint",
 	})
+	route.Post("/sprints/{sprint}/finish", sprints.Finish).Name("sprints.finish")
 	route.Resource("views", routing.Resource{
 		Index:     teamviews.Index,
 		Store:     teamviews.Store,

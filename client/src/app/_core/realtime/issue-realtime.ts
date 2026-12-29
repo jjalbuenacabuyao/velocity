@@ -1,6 +1,7 @@
 import { DestroyRef, effect, inject, Service } from '@angular/core';
 import { QueryClient } from '@tanstack/angular-query';
 import { params } from '@signality/core';
+import { IssueMutation } from '@core/mutations/issue-mutation';
 import { IssueQuery } from '@core/queries';
 import { invalidateSprintProgress } from '@core/queries/sprint-query';
 import { Issue } from '@_shared/types';
@@ -10,6 +11,7 @@ import { IssueRemoved, IssueSent, RealtimeSocket } from './realtime-socket';
 export class IssueRealtime {
   private queryClient = inject(QueryClient);
   private issueQuery = inject(IssueQuery);
+  private issueMutation = inject(IssueMutation);
   private socket = inject(RealtimeSocket);
 
   private refs = 0;
@@ -135,6 +137,13 @@ export class IssueRealtime {
   }
 
   private invalidatePaginatedTeamQueries(teamId: string) {
+    // A refetch would put an issue that is still moving back where it was. The
+    // move refetches everything itself once it's saved.
+    const moving = this.queryClient.isMutating({
+      mutationKey: this.issueMutation.keys.move,
+    });
+    if (moving > 0) return;
+
     this.queryClient.invalidateQueries({
       predicate: (query) =>
         query.queryKey[0] === 'issue' &&
@@ -163,7 +172,6 @@ export class IssueRealtime {
         (query.queryKey[3] === 'list' || query.queryKey[3] === 'summary'),
     });
   }
-
 }
 
 export function injectIssueRealtime(): void {

@@ -8,6 +8,7 @@ import {
   UpdatePageRequest,
 } from '@_shared/types';
 import { PageQuery } from '@core/queries';
+import { invalidateFavorites } from '@core/queries/favorite-query';
 
 @Service()
 export class PageMutation {
@@ -92,6 +93,9 @@ export class PageMutation {
         context.client.invalidateQueries({
           queryKey: this.listKey(workspaceId, teamId),
         });
+        if (vars.title !== undefined) {
+          invalidateFavorites(context.client, workspaceId);
+        }
       },
     });
   }
@@ -125,6 +129,7 @@ export class PageMutation {
         context.client.invalidateQueries({
           queryKey: this.listKey(workspaceId, teamId),
         });
+        invalidateFavorites(context.client, workspaceId);
       },
     });
   }

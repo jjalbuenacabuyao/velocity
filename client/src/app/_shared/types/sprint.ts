@@ -35,3 +35,15 @@ export type UpdateSprintRequest = Partial<
     | 'capacity'
   >
 >;
+
+export type FinishSprintRequest = {
+  sprintStatusId: string;
+  // The sprint for the unfinished issues, or null for the backlog. They stay
+  // where they are when it's left out.
+  moveTo?: string | null;
+};
+
+export type FinishedSprint = {
+  sprint: Sprint;
+  moved: number;
+};

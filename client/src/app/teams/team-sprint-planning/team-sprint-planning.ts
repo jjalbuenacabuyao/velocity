@@ -1,22 +1,25 @@
 import {
   Component,
   computed,
+  effect,
   inject,
+  linkedSignal,
   signal,
   untracked,
   viewChild,
   viewChildren,
   input,
 } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { debounced } from '@signality/core';
+import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { debounced, queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import {
-  injectMutation,
-  injectQuery,
-  QueryClient,
-} from '@tanstack/angular-query';
-import { CdkDrag, CdkDragDrop, CdkDropList } from '@angular/cdk/drag-drop';
+  CdkDrag,
+  CdkDragDrop,
+  CdkDragPreview,
+  CdkDropList,
+} from '@angular/cdk/drag-drop';
 import {
   CdkFixedSizeVirtualScroll,
   CdkVirtualForOf,
@@ -32,7 +35,6 @@ import {
 } from '@ng-icons/lucide';
 import { DateTime } from 'luxon';
 import { toast } from '@spartan-ng/brain/sonner';
-import { apiErrorMessage } from '@_shared/utils';
 import {
   BrnComboboxAnchor,
   BrnComboboxPopoverTrigger,
@@ -46,25 +48,65 @@ import { HlmResizableImports } from '@spartan-ng/helm/resizable';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import {
   IssueQuery,
+  PriorityLevelQuery,
+  ProjectQuery,
   SprintQuery,
   SprintStatusQuery,
   StatusQuery,
+  TagQuery,
   TeamQuery,
+  UserQuery,
 } from '@core/queries';
 import { IssueSummaryQueryParams } from '@core/queries/issue-query';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
-import { IssueRepo } from '@core/api/issue-repo';
 import { IssueMutation, SprintMutation } from '@core/mutations';
-import { Issue, IssueFilter, Sprint, SprintStatusType } from '@_shared/types';
+import {
+  Issue,
+  IssueChanges,
+  IssueFilter,
+  ISSUE_FILTER_FIELDS,
+  NO_VALUE_FILTER_ID,
+  Sprint,
+  SprintStatusType,
+  UpdateSprintRequest,
+} from '@_shared/types';
+import { GroupGlyph } from '@_shared/ui-widgets/group-glyph/group-glyph';
+import { IssueFilterAddButton } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-add-button/issue-filter-add-button';
+import { IssueFilterBar } from '@_shared/ui-widgets/issue-filter-bar/issue-filter-bar';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 import {
+  apiErrorMessage,
+  areIssueFiltersEqual,
   BreakpointService,
+  colorTextMapping,
+  compareOrder,
+  decodeIssueFilters,
+  EMPTY_DEFAULTS,
+  encodeIssueFilters,
   getGroupOptionsFromCounts,
+  groupingToFilterField,
   GroupOption,
+  IssueGroupingRefs,
+  sprintStatusIconMapping,
 } from '@_shared/utils';
 import { CLOSED_STATUS_TYPES } from '@_shared/utils/issue-overdue';
+import { TOUCH_DRAG_DELAY } from '@_shared/utils/touch-drag';
+import { amount } from './amount';
+import {
+  FinishSprintDialog,
+  SprintDestination,
+} from './finish-sprint-dialog/finish-sprint-dialog';
+import { PlanningPanelHeader } from './planning-panel-header/planning-panel-header';
 import { SprintPlanningIssueRow } from './sprint-planning-issue-row/sprint-planning-issue-row';
 import { SprintPlanningViewSettings } from './sprint-planning-view-settings/sprint-planning-view-settings';
+import { readPlanningDrop } from './sprint-planning-drop';
+import {
+  DEFAULT_SPRINT_PLANNING_VIEW,
+  normalizeSprintPlanningView,
+  SprintPlanningGrouping,
+} from './sprint-planning-view';
+import { SprintWorkload } from './sprint-workload/sprint-workload';
+import { StartSprintDialog } from './start-sprint-dialog/start-sprint-dialog';
 import {
   DEFAULT_SPRINT_PLANNING_FIELDS,
   normalizeSprintPlanningFields,
@@ -77,6 +119,7 @@ import {
 import {
   buildVirtualIssueListRows,
   getVirtualIssueFeedKeysNearRange,
+  IssueListBucket,
   IssueListFeedSnapshot,
   UNGROUPED_FEED_KEY,
   VirtualIssueListRow,
@@ -84,14 +127,63 @@ import {
 import { injectPageTitle } from '@core/navigation/page-title';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { EditSprintDialog } from '../team-sprints/edit-sprint-dialog/edit-sprint-dialog';
+import { NewSprintPopover } from '../team-sprints/new-sprint-popover/new-sprint-popover';
+import { SprintCapacityInput } from '../sprint/sprint-capacity-input/sprint-capacity-input';
 import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
 const SPRINT_FEED_KEY = '__sprint';
 
 const EMPTY_SUB_SUMMARIES = new Map<string, never>();
+const NO_FEEDS = new Map<string, never>();
 const NO_COLLAPSED = new Set<string>();
 
 const VIRTUAL_LOAD_BUFFER = 15;
+
+type SprintStatusChange = { sprintId: string; statusId: string };
+
+type IssueListGrouping = SprintPlanningGrouping | 'sprint';
+
+// The issues in other people's draft sprints. They're listed so that nobody
+// wonders where they went, but moving them would empty a draft behind its
+// owner's back.
+const DRAFTED = 'drafted';
+const DRAFTED_KEY = `sprint:${DRAFTED}`;
+
+const isMovable = (row: VirtualIssueListRow) =>
+  row.kind === 'issue' && row.bucket.key !== DRAFTED_KEY;
+
+// An issue with several tags is listed once under each.
+const issuesIn = (rows: VirtualIssueListRow[]): Issue[] => {
+  const issues = new Map<string, Issue>();
+  for (const row of rows) {
+    if (row.kind === 'issue' && isMovable(row) && !issues.has(row.issue.id)) {
+      issues.set(row.issue.id, row.issue);
+    }
+  }
+
+  return [...issues.values()];
+};
+
+// The sprint in the URL is the one being planned, not a filter.
+const FILTER_FIELDS = ISSUE_FILTER_FIELDS.filter((field) => field !== 'sprint');
+
+// An issue dragged into a group takes on the group's value. A tag or a date
+// can't be given that way.
+const DRAGGABLE_GROUPINGS = new Set<SprintPlanningGrouping>([
+  'none',
+  'status',
+  'priority',
+  'assignee',
+  'project',
+]);
+
+const hasValues = (issue: Issue, values: IssueChanges) =>
+  Object.entries(values).every(
+    ([field, value]) => issue[field as keyof IssueChanges] === value,
+  );
+
+const first = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value[0] : value;
 
 @Component({
   selector: 'vel-team-sprint-planning',
@@ -110,6 +202,7 @@ const VIRTUAL_LOAD_BUFFER = 15;
     BrnComboboxTrigger,
     CdkDropList,
     CdkDrag,
+    CdkDragPreview,
     CdkVirtualScrollViewport,
     CdkFixedSizeVirtualScroll,
     CdkVirtualForOf,
@@ -117,8 +210,16 @@ const VIRTUAL_LOAD_BUFFER = 15;
     SprintPlanningViewSettings,
     NewIssueDialog,
     EditSprintDialog,
+    NewSprintPopover,
+    StartSprintDialog,
+    FinishSprintDialog,
+    PlanningPanelHeader,
     SprintStatusSelection,
-    NgIcon,
+    SprintCapacityInput,
+    SprintWorkload,
+    IssueFilterAddButton,
+    IssueFilterBar,
+    GroupGlyph,
     IssueGroupFeed,
   ],
   templateUrl: './team-sprint-planning.html',
@@ -142,11 +243,14 @@ export class TeamSprintPlanning {
   private readonly sprintStatusQueryService = inject(SprintStatusQuery);
   private readonly statusQueryService = inject(StatusQuery);
   private readonly teamQueryService = inject(TeamQuery);
-  private readonly issueRepo = inject(IssueRepo);
+  private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
+  private readonly projectQueryService = inject(ProjectQuery);
+  private readonly tagQueryService = inject(TagQuery);
+  private readonly userQueryService = inject(UserQuery);
   private readonly sprintMutationService = inject(SprintMutation);
   private readonly issueMutationService = inject(IssueMutation);
-  private readonly queryClient = inject(QueryClient);
   private readonly breakpoint = inject(BreakpointService);
+  private readonly router = inject(Router);
   protected readonly isMobile = this.breakpoint.isMobile;
   protected readonly canManageSprints =
     injectTeamPermissions().canManageSprints;
@@ -165,6 +269,11 @@ export class TeamSprintPlanning {
     'velocity:sprint-planning-fields',
     DEFAULT_SPRINT_PLANNING_FIELDS,
     { mergeResolver: (stored) => normalizeSprintPlanningFields(stored) },
+  );
+  readonly view = storage(
+    'velocity:sprint-planning-view',
+    DEFAULT_SPRINT_PLANNING_VIEW,
+    { mergeResolver: (stored) => normalizeSprintPlanningView(stored) },
   );
 
   readonly feedScope = computed<IssueListScope>(() => ({
@@ -207,11 +316,55 @@ export class TeamSprintPlanning {
     () =>
       this.sprintQuery.isPending() ||
       this.sprintStatusQuery.isPending() ||
-      this.statusQuery.isPending() ||
-      this.backlogSummaryQuery.isPending(),
+      this.statusQuery.isPending(),
   );
 
-  readonly selectedSprintId = signal<string | null>(null);
+  private readonly urlParams =
+    queryParams<Partial<Record<string, string | string[]>>>();
+  private readonly selectedSprintId = linkedSignal(
+    () => first(this.urlParams()['sprint']) ?? null,
+  );
+
+  protected readonly filterFields = FILTER_FIELDS;
+  private readonly urlFilters = computed(() =>
+    decodeIssueFilters(this.urlParams(), FILTER_FIELDS),
+  );
+  readonly filters = linkedSignal(() => this.urlFilters(), {
+    equal: areIssueFiltersEqual,
+  });
+
+  private readonly keepFiltersInUrl = effect(() => {
+    if (!areIssueFiltersEqual(this.filters(), untracked(this.urlFilters))) {
+      untracked(() => this.writeUrl(true));
+    }
+  });
+
+  // Writes the filters and the sprint together: a navigation drops one that is
+  // still under way, and with it whatever only that one would have written.
+  private writeUrl(replaceUrl: boolean) {
+    void this.router.navigate([], {
+      queryParams: {
+        ...encodeIssueFilters(this.filters()),
+        sprint: this.selectedSprintId(),
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl,
+    });
+  }
+
+  private readonly sprintStatusTypes = computed(
+    () =>
+      new Map(
+        (this.sprintStatuses() ?? []).map((status) => [
+          status.id,
+          status.sprintStatusType,
+        ]),
+      ),
+  );
+
+  private stageOf(sprint: Sprint | null): SprintStatusType | undefined {
+    return this.sprintStatusTypes().get(sprint?.sprintStatusId ?? '');
+  }
 
   readonly plannableSprints = computed<Sprint[]>(() => {
     const sprints = this.sprints();
@@ -272,55 +425,194 @@ export class TeamSprintPlanning {
     const plannable = this.plannableSprints();
     const selectedId = this.selectedSprintId();
 
-    if (selectedId) {
-      const selected = plannable.find((sprint) => sprint.id === selectedId);
-      if (selected) return selected;
-    }
-
-    return plannable[0] ?? null;
+    // The one to plan is the next sprint, not the one that's under way.
+    return (
+      plannable.find((sprint) => sprint.id === selectedId) ??
+      plannable.find(
+        (sprint) => this.stageOf(sprint) !== SprintStatusType.Active,
+      ) ??
+      plannable[0] ??
+      null
+    );
   });
 
-  readonly backlogBaseFilters = computed<IssueFilter[]>(() => [
-    // Not 'none', which also takes in issues in other people's draft sprints.
-    { field: 'sprint', operator: 'is', values: ['unplanned'] },
-  ]);
+  // So that a reload or a shared link shows the same sprint, even once another
+  // one is next.
+  private readonly keepSprintInUrl = effect(() => {
+    const sprint = this.activeSprint();
+    const selectedId = this.selectedSprintId();
+    if (!sprint || sprint.id === selectedId) return;
+    // A linked sprint can be newer than the cached list.
+    if (selectedId && this.sprintQuery.isFetching()) return;
 
-  private readonly backlogSummaryParams = computed<IssueSummaryQueryParams>(
-    () => ({
-      filters: this.backlogBaseFilters(),
-      search: this.debouncedSearch(),
-      groupBy: 'status',
-      subIssues: true,
-    }),
+    this.showSprint(sprint.id, true);
+  });
+
+  private showSprint(sprintId: string, replaceUrl = false) {
+    this.selectedSprintId.set(sprintId);
+    untracked(() => this.writeUrl(replaceUrl));
+  }
+
+  // Done, cancelled and duplicate issues aren't left to plan.
+  private readonly openStatuses = computed(() => {
+    const chosen = this.filters().find((filter) => filter.field === 'status');
+
+    return (this.statuses() ?? []).filter(
+      (status) =>
+        !CLOSED_STATUS_TYPES.has(status.statusType) &&
+        (!chosen ||
+          chosen.values.includes(status.id) === (chosen.operator === 'is')),
+    );
+  });
+
+  // What the backlog, and whatever is listed with it, is narrowed to.
+  protected readonly openFilters = computed<IssueFilter[]>(() => {
+    const statusIds = this.openStatuses().map((status) => status.id);
+
+    return [
+      {
+        field: 'status',
+        operator: 'is',
+        // A filter with no values lets everything through.
+        values: statusIds.length > 0 ? statusIds : [NO_VALUE_FILTER_ID],
+      },
+      ...this.filters().filter((filter) => filter.field !== 'status'),
+    ];
+  });
+
+  protected readonly isNarrowed = computed(
+    () => this.debouncedSearch().trim() !== '' || this.filters().length > 0,
   );
 
-  readonly backlogSummaryQuery = injectQuery(() => ({
+  protected readonly clearLabel = computed(() => {
+    if (this.filters().length === 0) return 'Clear search';
+
+    return this.search().trim() === ''
+      ? 'Clear filters'
+      : 'Clear search and filters';
+  });
+
+  protected clearNarrowing() {
+    this.search.set('');
+    this.filters.set([]);
+  }
+
+  protected readonly backlogFilters = computed<IssueFilter[]>(() => [
+    // Not 'none', which also takes in issues in other people's draft sprints.
+    { field: 'sprint', operator: 'is', values: ['unplanned'] },
+    ...this.openFilters(),
+  ]);
+
+  private readonly backlogSummaryQuery = injectQuery(() => ({
     ...this.issueQueryService.teamIssuesSummary(
       this.workspaceId(),
       this.teamId(),
-      this.backlogSummaryParams(),
+      {
+        filters: this.backlogFilters(),
+        search: this.debouncedSearch(),
+        groupBy: this.view().grouping,
+        subIssues: true,
+      },
     ),
+    enabled: this.statuses() !== undefined,
   }));
 
-  // Done, cancelled and duplicate issues aren't left to plan.
-  private readonly openStatuses = computed(() =>
-    (this.statuses() ?? []).filter(
-      (status) => !CLOSED_STATUS_TYPES.has(status.statusType),
+  private readonly priorityLevelsQuery = injectQuery(() =>
+    this.priorityLevelQueryService.getWorkspacePriorityLevels(
+      this.workspaceId(),
     ),
   );
+  private readonly membersQuery = injectQuery(() =>
+    this.userQueryService.getWorkspaceMembers(this.workspaceId()),
+  );
+  private readonly projectsQuery = injectQuery(() => ({
+    ...this.projectQueryService.getTeamProjects(
+      this.workspaceId(),
+      this.teamId(),
+    ),
+    enabled: this.view().grouping === 'project',
+  }));
+  private readonly tagsQuery = injectQuery(() => ({
+    ...this.tagQueryService.getWorkspaceTags(this.workspaceId()),
+    enabled: this.view().grouping === 'tag',
+  }));
 
-  readonly backlogGroupOptions = computed<GroupOption[]>(() => {
+  protected readonly members = computed(() => this.membersQuery.data() ?? []);
+
+  private readonly groupingRefs = computed<IssueGroupingRefs>(() => ({
+    statuses: this.openStatuses(),
+    priorityLevels: this.priorityLevelsQuery.data() ?? [],
+    members: this.members(),
+    projects: this.projectsQuery.data() ?? [],
+    tags: this.tagsQuery.data() ?? [],
+  }));
+
+  private readonly isBacklogPending = computed(() => {
+    if (this.backlogSummaryQuery.isPending()) return true;
+
+    switch (this.view().grouping) {
+      case 'priority':
+        return this.priorityLevelsQuery.isPending();
+      case 'assignee':
+        return this.membersQuery.isPending();
+      case 'project':
+        return this.projectsQuery.isPending();
+      case 'tag':
+        return this.tagsQuery.isPending();
+      default:
+        return false;
+    }
+  });
+
+  private readonly backlogCounts = computed(() => {
     const counts: Record<string, number> = {};
     for (const group of this.backlogSummaryQuery.data()?.groups ?? []) {
       counts[group.groupKey] = group.count;
     }
 
-    return getGroupOptionsFromCounts(
-      'status',
-      { statuses: this.openStatuses(), priorityLevels: [], members: [] },
-      counts,
-    );
+    return counts;
   });
+
+  private readonly backlogGroups = computed<GroupOption[]>(() => {
+    const { grouping } = this.view();
+    if (grouping !== 'none') {
+      return getGroupOptionsFromCounts(
+        grouping,
+        this.groupingRefs(),
+        this.backlogCounts(),
+      );
+    }
+
+    const count = this.backlogSummaryQuery.data()?.total ?? 0;
+
+    return count > 0
+      ? [
+          {
+            ...EMPTY_DEFAULTS,
+            id: UNGROUPED_FEED_KEY,
+            label: 'Not in a sprint',
+            count,
+          },
+        ]
+      : [];
+  });
+
+  // The groups to load. A status has its list even while that's empty, so that
+  // an issue moved there shows before it's saved.
+  protected readonly backlogLanes = computed<GroupOption[]>(() =>
+    this.view().grouping === 'status'
+      ? getGroupOptionsFromCounts(
+          'status',
+          this.groupingRefs(),
+          this.backlogCounts(),
+          true,
+        )
+      : this.backlogGroups(),
+  );
+
+  protected readonly backlogGroupField = computed(
+    () => groupingToFilterField(this.view().grouping) ?? undefined,
+  );
 
   private readonly finishedSprints = computed<Sprint[]>(() => {
     const done = new Set(
@@ -334,18 +626,10 @@ export class TeamSprintPlanning {
       .sort((a, b) => (b.endDate ?? '').localeCompare(a.endDate ?? ''));
   });
 
-  readonly carryOverFilters = computed<IssueFilter[]>(() => [
-    {
-      field: 'status',
-      operator: 'is',
-      values: this.openStatuses().map((status) => status.id),
-    },
-  ]);
-
   private readonly carryOverSummaryParams = computed<IssueSummaryQueryParams>(
     () => ({
       filters: [
-        ...this.carryOverFilters(),
+        ...this.openFilters(),
         {
           field: 'sprint',
           operator: 'is',
@@ -365,9 +649,43 @@ export class TeamSprintPlanning {
       this.carryOverSummaryParams(),
     ),
     // A filter with no values lets everything through.
-    enabled:
-      this.finishedSprints().length > 0 && this.openStatuses().length > 0,
+    enabled: this.finishedSprints().length > 0 && this.statuses() !== undefined,
   }));
+
+  protected readonly draftedKey = DRAFTED_KEY;
+  protected readonly isMovable = isMovable;
+
+  private readonly draftedSummaryQuery = injectQuery(() => ({
+    ...this.issueQueryService.teamIssuesSummary(
+      this.workspaceId(),
+      this.teamId(),
+      {
+        filters: [
+          ...this.openFilters(),
+          { field: 'sprint', operator: 'is', values: [DRAFTED] },
+        ],
+        search: this.debouncedSearch(),
+        groupBy: 'none',
+        subIssues: true,
+      },
+    ),
+    enabled: this.statuses() !== undefined,
+  }));
+
+  protected readonly draftedGroups = computed<GroupOption[]>(() => {
+    const count = this.draftedSummaryQuery.data()?.total ?? 0;
+
+    return count > 0
+      ? [
+          {
+            ...EMPTY_DEFAULTS,
+            id: DRAFTED,
+            label: 'In a teammate’s draft sprint',
+            count,
+          },
+        ]
+      : [];
+  });
 
   // The unfinished issues of each finished sprint, listed above the backlog.
   readonly carryOverGroups = computed<GroupOption[]>(() => {
@@ -399,11 +717,19 @@ export class TeamSprintPlanning {
     return `sprint:${group.id}`;
   }
 
-  backlogCollapseKey(status: GroupOption): string {
-    return `status:${status.id}`;
+  protected backlogCollapseKey(group: GroupOption): string {
+    const { grouping } = this.view();
+
+    return grouping === 'none' ? UNGROUPED_FEED_KEY : `${grouping}:${group.id}`;
   }
 
-  private readonly collapsed = signal<Set<string>>(new Set());
+  protected groupingOf(bucket: IssueListBucket) {
+    return bucket.key === DRAFTED_KEY || this.carryOverKeys().has(bucket.key)
+      ? 'sprint'
+      : this.view().grouping;
+  }
+
+  private readonly collapsed = signal<Set<string>>(new Set([DRAFTED_KEY]));
 
   isCollapsed(key: string): boolean {
     return this.collapsed().has(key);
@@ -423,11 +749,10 @@ export class TeamSprintPlanning {
     });
   }
 
-  readonly backlogCount = computed(() =>
-    this.backlogGroupOptions().reduce(
-      (sum, option) => sum + (option.count ?? 0),
-      0,
-    ),
+  readonly backlogCount = computed(
+    () =>
+      (this.backlogSummaryQuery.data()?.total ?? 0) +
+      (this.carryOverSummaryQuery.data()?.total ?? 0),
   );
 
   readonly sprintFilters = computed<IssueFilter[]>(() => {
@@ -437,27 +762,31 @@ export class TeamSprintPlanning {
       : [];
   });
 
-  private readonly sprintSummaryParams = computed<IssueSummaryQueryParams>(
-    () => ({
-      filters: this.sprintFilters(),
-      search: this.debouncedSearch(),
-      groupBy: 'none',
-      subIssues: true,
-    }),
-  );
-
-  readonly sprintSummaryQuery = injectQuery(() => ({
+  // Said when nothing in the backlog matches, since what was looked for may be
+  // in the sprint already.
+  private readonly sprintMatchesQuery = injectQuery(() => ({
     ...this.issueQueryService.teamIssuesSummary(
       this.workspaceId(),
       this.teamId(),
-      this.sprintSummaryParams(),
+      {
+        filters: [...this.filters(), ...this.sprintFilters()],
+        search: this.debouncedSearch(),
+        groupBy: 'none',
+        subIssues: true,
+      },
     ),
-    enabled: this.activeSprint() !== null,
+    enabled:
+      this.activeSprint() !== null &&
+      this.isNarrowed() &&
+      this.backlogRows().length === 0,
   }));
 
-  readonly sprintCount = computed(
-    () => this.sprintSummaryQuery.data()?.total ?? 0,
-  );
+  protected readonly sprintMatches = computed(() => {
+    const count = this.sprintMatchesQuery.data()?.total ?? 0;
+    if (count === 0) return null;
+
+    return `${amount(count, 'matching issue')} ${count === 1 ? 'is' : 'are'} already in ${this.activeSprint()?.title}.`;
+  });
 
   private readonly feeds = viewChildren(IssueGroupFeed);
   private readonly backlogViewport =
@@ -475,11 +804,19 @@ export class TeamSprintPlanning {
   });
 
   private readonly feedSnapshots = computed(() => {
+    const counted = new Set(this.backlogGroups().map((group) => group.id));
     const snapshots = new Map<string, IssueListFeedSnapshot>();
     for (const [key, feed] of this.feedsByKey()) {
+      const issues = feed.issues();
+      // A group that a move has just made has its issue once that is saved.
+      const isWaiting =
+        counted.has(key) &&
+        issues.length === 0 &&
+        (feed.isFetching() || this.moveMutation.isPending());
+
       snapshots.set(key, {
-        issues: feed.issues(),
-        isPending: feed.isPending(),
+        issues,
+        isPending: feed.isPending() || isWaiting,
         isFetchingNextPage: feed.isFetchingNextPage(),
         hasNextPage: feed.hasNextPage(),
       });
@@ -487,24 +824,53 @@ export class TeamSprintPlanning {
     return snapshots;
   });
 
-  readonly backlogRows = computed<VirtualIssueListRow[]>(() => [
-    ...buildVirtualIssueListRows({
-      grouping: 'sprint',
+  readonly backlogRows = computed<VirtualIssueListRow[]>(() => {
+    if (this.isBacklogPending()) return this.buildRows('none', [], NO_FEEDS);
+
+    const carriedOver = this.buildRows('sprint', this.carryOverGroups());
+    const drafted = this.buildRows('sprint', this.draftedGroups());
+    const own = this.ownBacklogRows();
+
+    // On its own, the heading would only repeat the panel's.
+    const isLone =
+      carriedOver.length === 0 &&
+      drafted.length === 0 &&
+      this.backlogGroups().length === 1 &&
+      ['none', 'status'].includes(this.view().grouping) &&
+      !this.isCollapsed(this.backlogCollapseKey(this.backlogGroups()[0]));
+
+    return [...carriedOver, ...(isLone ? own.slice(1) : own), ...drafted];
+  });
+
+  private ownBacklogRows(): VirtualIssueListRow[] {
+    const { grouping } = this.view();
+    const groups = this.backlogGroups();
+    if (grouping !== 'none') return this.buildRows(grouping, groups);
+    if (groups.length === 0) return [];
+
+    const rows = this.buildRows('none', []);
+    const bucket = { ...rows[0].bucket, group: groups[0] };
+
+    return [
+      { kind: 'group', key: `group:${bucket.key}`, bucket },
+      ...(this.isCollapsed(bucket.key) ? [] : rows),
+    ];
+  }
+
+  private buildRows(
+    grouping: IssueListGrouping,
+    groups: GroupOption[],
+    feeds: ReadonlyMap<string, IssueListFeedSnapshot> = this.feedSnapshots(),
+  ) {
+    return buildVirtualIssueListRows({
+      grouping,
       subGrouping: 'none',
-      groups: this.carryOverGroups(),
-      feeds: this.feedSnapshots(),
+      groups,
+      feeds,
       subSummaries: EMPTY_SUB_SUMMARIES,
       collapsed: this.collapsed(),
-    }),
-    ...buildVirtualIssueListRows({
-      grouping: 'status',
-      subGrouping: 'none',
-      groups: this.backlogGroupOptions(),
-      feeds: this.feedSnapshots(),
-      subSummaries: EMPTY_SUB_SUMMARIES,
-      collapsed: this.collapsed(),
-    }),
-  ]);
+    });
+  }
 
   readonly sprintRows = computed<VirtualIssueListRow[]>(() => {
     const sprintFeed = this.feedSnapshots().get(SPRINT_FEED_KEY);
@@ -551,10 +917,7 @@ export class TeamSprintPlanning {
     });
   }
 
-  readonly dateRangeLabel = computed(() => {
-    const sprint = this.activeSprint();
-    if (!sprint) return '';
-
+  private dateRangeOf(sprint: Sprint): string {
     const format = (date: string) => DateTime.fromISO(date).toFormat('MMM d');
 
     if (sprint.startDate && sprint.endDate) {
@@ -564,30 +927,77 @@ export class TeamSprintPlanning {
     if (sprint.endDate) return `Until ${format(sprint.endDate)}`;
 
     return '';
-  });
+  }
 
-  readonly timeElapsedPct = computed(() => {
+  readonly dateRangeLabel = computed(() => {
     const sprint = this.activeSprint();
-    if (!sprint?.startDate || !sprint.endDate) return 0;
 
-    const start = DateTime.fromISO(sprint.startDate);
-    const end = DateTime.fromISO(sprint.endDate);
-    const total = end.diff(start).as('milliseconds');
-    if (total <= 0) return 0;
-
-    const elapsed = DateTime.now().diff(start).as('milliseconds');
-    return Math.max(0, Math.min(100, Math.round((elapsed / total) * 100)));
+    return sprint ? this.dateRangeOf(sprint) : '';
   });
 
-  // The search narrows what's listed, not what the sprint holds.
+  // How long the sprint is or, once it has started, how long is left of it.
+  protected readonly daysLabel = computed(() => {
+    const sprint = this.activeSprint();
+    if (!sprint?.endDate) return '';
+
+    const end = DateTime.fromISO(sprint.endDate);
+    const daysFrom = (start: DateTime) =>
+      Math.round(end.diff(start, 'days').days);
+
+    if (!this.isStarted()) {
+      return sprint.startDate
+        ? amount(daysFrom(DateTime.fromISO(sprint.startDate)) + 1, 'day')
+        : '';
+    }
+
+    const left = daysFrom(DateTime.now().startOf('day'));
+    if (left === 0) return 'Ends today';
+
+    return left > 0
+      ? `${amount(left, 'day')} left`
+      : `Ended ${amount(-left, 'day')} ago`;
+  });
+
+  protected readonly sprintOptions = computed(() => {
+    const statuses = new Map(
+      (this.sprintStatuses() ?? []).map((status) => [status.id, status]),
+    );
+
+    return this.plannableSprints().map((sprint) => {
+      const status = statuses.get(sprint.sprintStatusId ?? '');
+
+      return {
+        sprint,
+        icon: status && sprintStatusIconMapping[status.sprintStatusType],
+        colorClass: colorTextMapping[status?.color ?? 'gray'],
+        details: [status?.name, this.dateRangeOf(sprint) || 'No dates']
+          .filter(Boolean)
+          .join(' · '),
+      };
+    });
+  });
+
   private readonly sprintTotalsQuery = injectQuery(() => ({
     ...this.issueQueryService.teamIssuesSummary(
       this.workspaceId(),
       this.teamId(),
-      { filters: this.sprintFilters(), search: '', groupBy: 'none' },
+      {
+        filters: this.sprintFilters(),
+        search: '',
+        groupBy: 'assignee',
+        subIssues: true,
+      },
     ),
     enabled: this.activeSprint() !== null,
   }));
+
+  readonly sprintCount = computed(
+    () => this.sprintTotalsQuery.data()?.total ?? 0,
+  );
+
+  protected readonly sprintLoads = computed(
+    () => this.sprintTotalsQuery.data()?.groups ?? [],
+  );
 
   readonly capacityUsed = computed(
     () => this.sprintTotalsQuery.data()?.storyPointsSum ?? 0,
@@ -631,11 +1041,14 @@ export class TeamSprintPlanning {
   }
 
   selectSprint(sprint: Sprint | null | undefined) {
-    this.selectedSprintId.set(sprint?.id ?? null);
+    if (sprint) this.showSprint(sprint.id);
+  }
+
+  onSprintCreated(sprint: Sprint) {
+    if (sprint.teamId === this.teamId()) this.showSprint(sprint.id);
   }
 
   startEditing(sprintId: string) {
-    this.selectedSprintId.set(sprintId);
     this.editingSprintId.set(sprintId);
   }
 
@@ -647,7 +1060,136 @@ export class TeamSprintPlanning {
     () => this.activeSprint()?.id ?? '',
   );
 
-  readonly sprintStatusMutation = injectMutation(() => ({
+  // The change each dialog asks about. Both are set while the active sprint is
+  // finished to make way for the one to start.
+  protected readonly starting = signal<SprintStatusChange | null>(null);
+  protected readonly finishing = signal<SprintStatusChange | null>(null);
+
+  private sprintOf(change: SprintStatusChange | null): Sprint | null {
+    return (
+      this.sprints()?.find((sprint) => sprint.id === change?.sprintId) ?? null
+    );
+  }
+
+  protected readonly sprintToStart = computed(() =>
+    this.finishing() ? null : this.sprintOf(this.starting()),
+  );
+  protected readonly sprintToFinish = computed(() =>
+    this.sprintOf(this.finishing()),
+  );
+
+  // Shows the picked status until its dialog is answered, and the sprint's own
+  // again if that's cancelled.
+  protected readonly shownStatusId = computed(() => {
+    const active = this.activeSprint();
+    const change = [this.finishing(), this.starting()].find(
+      (change) => change?.sprintId === active?.id,
+    );
+
+    return change?.statusId ?? active?.sprintStatusId ?? null;
+  });
+
+  private firstStatusId(stage: SprintStatusType): string | null {
+    const statuses = (this.sprintStatuses() ?? [])
+      .filter((status) => status.sprintStatusType === stage)
+      .sort((a, b) => compareOrder(a.order, b.order));
+
+    return statuses[0]?.id ?? null;
+  }
+
+  protected readonly isStarted = computed(
+    () => this.stageOf(this.activeSprint()) === SprintStatusType.Active,
+  );
+
+  protected readonly nextStage = computed(() => {
+    if (!this.canManageSprints()) return null;
+
+    const statusId = this.firstStatusId(
+      this.isStarted() ? SprintStatusType.Done : SprintStatusType.Active,
+    );
+
+    return (
+      statusId && {
+        statusId,
+        label: this.isStarted() ? 'Finish sprint' : 'Start sprint',
+      }
+    );
+  });
+
+  protected readonly otherActiveSprint = computed(
+    () =>
+      this.plannableSprints().find(
+        (sprint) =>
+          sprint.id !== this.starting()?.sprintId &&
+          this.stageOf(sprint) === SprintStatusType.Active,
+      ) ?? null,
+  );
+
+  protected readonly startFacts = computed<string[]>(() => {
+    const sprint = this.activeSprint();
+    const totals = this.sprintTotalsQuery.data();
+    if (!sprint || !totals) return [];
+
+    const points = sprint.capacity
+      ? `${this.capacityUsed()} of ${amount(sprint.capacity, 'point')}`
+      : amount(this.capacityUsed(), 'point');
+    const facts = [
+      totals.total === 0
+        ? 'No issues in it yet'
+        : `${amount(totals.total, 'issue')}, ${points}`,
+    ];
+
+    if (this.overCapacity() > 0) {
+      facts.push(`${amount(this.overCapacity(), 'point')} over capacity`);
+    }
+    if (this.unestimatedCount() > 0) {
+      facts.push(`${amount(this.unestimatedCount(), 'issue')} not estimated`);
+    }
+    facts.push(this.dateRangeLabel() || 'No dates set');
+    if (this.stageOf(sprint) === SprintStatusType.Draft) {
+      facts.push('It’s a draft now, so your team will start to see it');
+    }
+
+    return facts;
+  });
+
+  protected readonly finishDestinations = computed<SprintDestination[]>(() =>
+    this.plannableSprints()
+      .filter((sprint) => sprint.id !== this.finishing()?.sprintId)
+      .map((sprint) => ({
+        id: sprint.id,
+        title:
+          this.stageOf(sprint) === SprintStatusType.Draft
+            ? `${sprint.title} (draft)`
+            : sprint.title,
+      })),
+  );
+
+  protected readonly suggestedDestinationId = computed(
+    () =>
+      this.starting()?.sprintId ??
+      this.plannableSprints().find(
+        (sprint) =>
+          sprint.id !== this.finishing()?.sprintId &&
+          this.stageOf(sprint) === SprintStatusType.Planning,
+      )?.id ??
+      null,
+  );
+
+  protected finishOtherSprint() {
+    const other = this.otherActiveSprint();
+    const statusId = this.firstStatusId(SprintStatusType.Done);
+    if (other && statusId) {
+      this.finishing.set({ sprintId: other.id, statusId });
+    }
+  }
+
+  protected onSprintFinished(movedTo: string | null) {
+    this.finishing.set(null);
+    if (movedTo && !this.starting()) this.showSprint(movedTo);
+  }
+
+  private readonly sprintMutation = injectMutation(() => ({
     ...this.sprintMutationService.update(
       this.workspaceId(),
       this.teamId(),
@@ -657,12 +1199,31 @@ export class TeamSprintPlanning {
 
   onSprintStatusChange(sprintStatusId: string) {
     const active = this.activeSprint();
-    if (!active || active.sprintStatusId === sprintStatusId) return;
+    if (!active || this.shownStatusId() === sprintStatusId) return;
 
-    this.sprintStatusMutation.mutate(
-      { sprintStatusId },
-      { onError: (error) => toast.error(apiErrorMessage(error)) },
-    );
+    const change = { sprintId: active.id, statusId: sprintStatusId };
+    const stage = this.sprintStatusTypes().get(sprintStatusId);
+
+    if (stage !== this.stageOf(active)) {
+      if (stage === SprintStatusType.Active) {
+        this.starting.set(change);
+        return;
+      }
+      if (stage === SprintStatusType.Done) {
+        this.finishing.set(change);
+        return;
+      }
+    }
+
+    this.updateSprint({ sprintStatusId });
+  }
+
+  protected updateSprint(
+    req: Pick<UpdateSprintRequest, 'sprintStatusId' | 'capacity'>,
+  ) {
+    this.sprintMutation.mutate(req, {
+      onError: (error) => toast.error(apiErrorMessage(error)),
+    });
   }
 
   readonly carryOverMutation = injectMutation(() => ({
@@ -677,17 +1238,72 @@ export class TeamSprintPlanning {
       {
         fromSprintId,
         toSprintId: target.id,
-        filters: this.carryOverFilters(),
+        filters: this.openFilters(),
         search: this.debouncedSearch(),
       },
       {
         onSuccess: (moved) =>
-          toast.success(
-            `Moved ${moved} ${moved === 1 ? 'issue' : 'issues'} to ${target.title}`,
-          ),
+          toast.success(`Moved ${amount(moved, 'issue')} to ${target.title}`),
         onError: (error) => toast.error(apiErrorMessage(error)),
       },
     );
+  }
+
+  private readonly moveMutation = injectMutation(() => ({
+    ...this.issueMutationService.move(this.workspaceId(), this.teamId()),
+  }));
+
+  protected readonly dragStartDelay = TOUCH_DRAG_DELAY;
+
+  private readonly selectedIds = linkedSignal<string, ReadonlySet<string>>({
+    source: this.activeSprintId,
+    computation: () => new Set(),
+  });
+  private lastToggledId: string | null = null;
+
+  protected readonly backlogSelection = computed(() =>
+    issuesIn(this.backlogRows()).filter(({ id }) => this.selectedIds().has(id)),
+  );
+  protected readonly sprintSelection = computed(() =>
+    issuesIn(this.sprintRows()).filter(({ id }) => this.selectedIds().has(id)),
+  );
+
+  protected isSelected(issue: Issue): boolean {
+    return this.selectedIds().has(issue.id);
+  }
+
+  protected toggleSelected(
+    issue: Issue,
+    rows: VirtualIssueListRow[],
+    toLastToggled: boolean,
+  ) {
+    const issues = issuesIn(rows);
+    const start = issues.findIndex(({ id }) => id === this.lastToggledId);
+    const end = issues.findIndex(({ id }) => id === issue.id);
+    const toggled =
+      toLastToggled && start !== -1
+        ? issues.slice(Math.min(start, end), Math.max(start, end) + 1)
+        : [issue];
+
+    this.lastToggledId = issue.id;
+    this.setSelected(toggled, !this.isSelected(issue));
+  }
+
+  protected setSelected(issues: Issue[], selected: boolean) {
+    this.selectedIds.update((current) => {
+      const next = new Set(current);
+      for (const { id } of issues) {
+        if (selected) next.add(id);
+        else next.delete(id);
+      }
+
+      return next;
+    });
+  }
+
+  // Dragging a selected issue takes the rest of the selection along.
+  protected draggedWith(issue: Issue, selection: Issue[]): Issue[] {
+    return selection.some(({ id }) => id === issue.id) ? selection : [issue];
   }
 
   protected readonly sprintToString = (sprint: Sprint) => sprint.title;
@@ -696,46 +1312,123 @@ export class TeamSprintPlanning {
     selectedValue: Sprint | null | undefined,
   ) => itemValue.id === selectedValue?.id;
 
-  onDropToBacklog(event: CdkDragDrop<VirtualIssueListRow[]>) {
-    this.handleDrop(event, null);
+  protected onDropToSprint(event: CdkDragDrop<VirtualIssueListRow[]>) {
+    const drop = this.readDrop(event, this.sprintRows(), this.sprintViewport());
+    if (!drop) return;
+
+    this.moveIssues(
+      drop.issues,
+      { sprintId: this.activeSprintId() },
+      drop.orders,
+    );
   }
 
-  onDropToSprint(event: CdkDragDrop<VirtualIssueListRow[]>) {
-    const active = this.activeSprint();
-    if (!active) return;
-    this.handleDrop(event, active.id);
+  protected onDropToBacklog(event: CdkDragDrop<VirtualIssueListRow[]>) {
+    const drop = this.readDrop(
+      event,
+      this.backlogRows(),
+      this.backlogViewport(),
+    );
+    if (!drop) return;
+
+    const { issues, bucket, orders } = drop;
+    const values = this.valuesOf(bucket);
+    const isManual = this.view().sortField === 'manual';
+
+    // An issue taken out of the sprint goes to its own group, wherever it's let
+    // go: dropping it there isn't asking to change its status or assignee.
+    if (event.previousContainer !== event.container) {
+      const isOwnGroup =
+        values !== null && issues.every((issue) => hasValues(issue, values));
+
+      this.moveIssues(
+        issues,
+        { sprintId: null },
+        isManual && isOwnGroup ? orders : undefined,
+      );
+      return;
+    }
+
+    if (values) {
+      if (!isManual && issues.every((issue) => hasValues(issue, values))) {
+        toast.info('Switch sorting to Manual to rank issues.');
+        return;
+      }
+      this.moveIssues(issues, values, isManual ? orders : undefined);
+      return;
+    }
+
+    // Nothing can be dragged into the group, but its own issues can be ranked.
+    const own = new Set(bucket.issues.map((issue) => issue.id));
+    if (isManual && issues.every((issue) => own.has(issue.id))) {
+      this.moveIssues(issues, {}, orders);
+    }
   }
 
-  private handleDrop(
+  // What an issue dragged into a group of the backlog takes on, or null if none
+  // can be.
+  private valuesOf(bucket: IssueListBucket): IssueChanges | null {
+    if (
+      this.groupingOf(bucket) === 'sprint' ||
+      !DRAGGABLE_GROUPINGS.has(this.view().grouping)
+    ) {
+      return null;
+    }
+    const { statusId, priorityLevelId, assigneeId, projectId } =
+      bucket.fieldUpdates;
+
+    return {
+      sprintId: null,
+      ...(statusId !== undefined && { statusId }),
+      ...(priorityLevelId !== undefined && { priorityLevelId }),
+      ...(assigneeId !== undefined && { assigneeId }),
+      ...(projectId !== undefined && { projectId }),
+    };
+  }
+
+  private readDrop(
     event: CdkDragDrop<VirtualIssueListRow[]>,
-    targetSprintId: string | null,
+    rows: VirtualIssueListRow[],
+    viewport: CdkVirtualScrollViewport | undefined,
   ) {
-    if (event.previousContainer === event.container) return;
-
     const row = event.item.data as VirtualIssueListRow;
-    if (row.kind !== 'issue') return;
+    if (row.kind !== 'issue' || !viewport) return null;
+    if (
+      event.previousContainer === event.container &&
+      event.previousIndex === event.currentIndex
+    ) {
+      return null;
+    }
 
-    void this.moveIssue(row.issue, targetSprintId);
-  }
-
-  private async moveIssue(issue: Issue, sprintId: string | null) {
-    if (issue.sprintId === sprintId) return;
-
-    const workspaceId = this.workspaceId();
-    if (!workspaceId) return;
-
-    const issueKey = this.issueQueryService.keys.issue(issue.id);
-    const previous = this.queryClient.getQueryData<Issue>(issueKey);
-    this.queryClient.setQueryData<Issue>(issueKey, (current) =>
-      current ? { ...current, sprintId } : current,
+    const source = issuesIn(event.previousContainer.data).filter(({ id }) =>
+      this.selectedIds().has(id),
+    );
+    const issues = this.draggedWith(row.issue, source);
+    const { start, end } = viewport.getRenderedRange();
+    const drop = readPlanningDrop(
+      rows.slice(start, end),
+      row.key,
+      event.currentIndex,
+      issues.map((issue) => issue.id),
     );
 
-    try {
-      await this.issueRepo.updateIssue(workspaceId, issue.id, { sprintId });
-    } catch {
-      if (previous) this.queryClient.setQueryData(issueKey, previous);
-    } finally {
-      void this.queryClient.invalidateQueries({ queryKey: ['issue'] });
-    }
+    return drop && { issues, ...drop };
+  }
+
+  protected moveIssues(
+    issues: Issue[],
+    values: IssueChanges,
+    orders?: string[],
+  ) {
+    const changes: IssueChanges = Object.fromEntries(
+      Object.entries(values).filter(([field, value]) =>
+        issues.some((issue) => !hasValues(issue, { [field]: value })),
+      ),
+    );
+    if (issues.length === 0) return;
+    if (Object.keys(changes).length === 0 && !orders) return;
+
+    if (changes.sprintId !== undefined) this.setSelected(issues, false);
+    this.moveMutation.mutate({ issues, changes, orders });
   }
 }

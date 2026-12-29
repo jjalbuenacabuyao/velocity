@@ -27,3 +27,4 @@ export * from './view';
 export * from './chat-message';
 export * from './features';
 export * from './automation';
+export * from './favorite';

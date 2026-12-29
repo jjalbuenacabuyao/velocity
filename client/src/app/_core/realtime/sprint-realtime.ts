@@ -78,6 +78,12 @@ export class SprintRealtime {
 
   private upsert(workspaceId: string, sprint: Sprint) {
     const key = this.sprintQuery.keys.teamSprints(workspaceId, sprint.teamId);
+    const known = this.queryClient.getQueryData<Sprint[]>(key);
+
+    // It may have been someone's draft, whose issues were listed as such.
+    if (known && !known.some((s) => s.id === sprint.id)) {
+      this.issueRealtime.resync();
+    }
 
     this.queryClient.setQueryData<Sprint[]>(key, (old) => {
       if (!old) return old;

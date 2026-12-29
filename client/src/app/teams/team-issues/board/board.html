@@ -149,6 +149,7 @@
                 class="box-border pe-2 pb-1"
                 [cdkDragData]="row"
                 [cdkDragDisabled]="row.kind !== 'issue'"
+                [cdkDragStartDelay]="dragStartDelay"
               >
                 @switch (row.kind) {
                   @case ('subgroup') {

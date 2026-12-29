@@ -28,6 +28,19 @@ export function sortIssues(
     return direction === 'desc' ? sorted.reverse() : sorted;
   }
 
+  const compare = issueComparator(field, direction, refs);
+
+  return [...issues].sort(
+    (a, b) => compare(a, b) || compareOrder(a.order, b.order),
+  );
+}
+
+// Compares by the field alone, leaving ties to the caller.
+export function issueComparator(
+  field: IssueSortField,
+  direction: IssueSortDirection,
+  refs: IssueSortRefs,
+): (a: Issue, b: Issue) => number {
   const maps: SortMaps = {
     statusById: new Map(refs.statuses.map((s) => [s.id, s])),
     priorityById: new Map(refs.priorityLevels.map((p) => [p.id, p])),
@@ -35,10 +48,7 @@ export function sortIssues(
   };
   const dir = direction === 'desc' ? -1 : 1;
 
-  return [...issues].sort((a, b) => {
-    const result = compareField(a, b, field, maps, dir);
-    return result !== 0 ? result : compareOrder(a.order, b.order);
-  });
+  return (a, b) => compareField(a, b, field, maps, dir);
 }
 
 function compareField(

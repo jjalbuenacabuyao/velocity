@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { params } from '@signality/core';
 import { injectMutation } from '@tanstack/angular-query';
@@ -6,9 +6,10 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeftToLine,
   lucideArrowRightToLine,
+  lucideCornerLeftUp,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
-import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
+import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { IssueMutation } from '@core/mutations';
 import { Issue, UpdateIssueRequest } from '@_shared/types';
 import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
@@ -38,14 +39,18 @@ type IssueUpdate<
     TagSelection,
     StoryPointsSelection,
     HlmButtonImports,
-    HlmTooltipImports,
+    HlmCheckboxImports,
     NgIcon,
     RouterLink,
   ],
   templateUrl: './sprint-planning-issue-row.html',
   styleUrl: './sprint-planning-issue-row.css',
   viewProviders: [
-    provideIcons({ lucideArrowRightToLine, lucideArrowLeftToLine }),
+    provideIcons({
+      lucideArrowRightToLine,
+      lucideArrowLeftToLine,
+      lucideCornerLeftUp,
+    }),
   ],
 })
 export class SprintPlanningIssueRow {
@@ -53,7 +58,15 @@ export class SprintPlanningIssueRow {
 
   readonly issue = input.required<Issue>();
   readonly fieldConfig = input.required<SprintPlanningFieldConfig[]>();
+  // Null when the issue can't be moved from here.
   readonly activeSprintId = input<string | null>(null);
+  // The sprint to move the issue into, or null for the backlog.
+  readonly moved = output<string | null>();
+  readonly selected = input(false);
+  // Whether any issue in the same list is selected.
+  readonly selecting = input(false);
+  // Emits whether shift was held, to select every issue in between.
+  readonly selectionToggled = output<boolean>();
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -91,16 +104,5 @@ export class SprintPlanningIssueRow {
     const updateRequest = { [key]: value } as Pick<UpdateIssueRequest, K>;
 
     this.issueMutation.mutate(updateRequest);
-  }
-
-  moveToBacklog() {
-    this.update({ key: 'sprintId', value: null });
-  }
-
-  moveToSprint() {
-    const sprintId = this.activeSprintId();
-    if (!sprintId) return;
-
-    this.update({ key: 'sprintId', value: sprintId });
   }
 }

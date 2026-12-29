@@ -58,6 +58,9 @@
         }
       </ol>
     </nav>
+    @if (favorite(); as favorite) {
+      <vel-favorite-button [favorite]="favorite" />
+    }
     @if (pageHeading(); as heading) {
       <h1 class="sr-only">{{ heading }}</h1>
     }

@@ -3,8 +3,8 @@ export type SprintPlanningFieldId =
   | 'status'
   | 'issueKey'
   | 'title'
-  | 'storyPoints'
   | 'tags'
+  | 'storyPoints'
   | 'assignee';
 
 export type SprintPlanningFieldConfig = {
@@ -21,8 +21,8 @@ export const SPRINT_PLANNING_FIELDS: {
   { id: 'status', label: 'Status', defaultVisible: true },
   { id: 'issueKey', label: 'Issue code', defaultVisible: true },
   { id: 'title', label: 'Title', defaultVisible: true },
-  { id: 'storyPoints', label: 'Story points', defaultVisible: true },
   { id: 'tags', label: 'Tags', defaultVisible: true },
+  { id: 'storyPoints', label: 'Story points', defaultVisible: true },
   { id: 'assignee', label: 'Assignee', defaultVisible: true },
 ];
 
@@ -47,7 +47,8 @@ export function normalizeSprintPlanningFields(
     stored
       .filter(
         (field) =>
-          field && SPRINT_PLANNING_FIELD_META.has(field.id as SprintPlanningFieldId),
+          field &&
+          SPRINT_PLANNING_FIELD_META.has(field.id as SprintPlanningFieldId),
       )
       .map((field) => [field.id as SprintPlanningFieldId, field]),
   );
@@ -59,7 +60,9 @@ export function normalizeSprintPlanningFields(
     normalized.push({
       id: meta.id,
       visible:
-        typeof stored?.visible === 'boolean' ? stored.visible : meta.defaultVisible,
+        typeof stored?.visible === 'boolean'
+          ? stored.visible
+          : meta.defaultVisible,
     });
   }
 

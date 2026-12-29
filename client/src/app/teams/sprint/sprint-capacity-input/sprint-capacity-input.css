@@ -1,0 +1,9 @@
+/* The browser's up and down arrows take room from the placeholder. */
+input {
+  appearance: textfield;
+}
+
+input::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
+}

@@ -3,10 +3,12 @@ import { SprintRepo } from '@core/api/sprint-repo';
 import { mutationOptions } from '@tanstack/angular-query';
 import {
   CreateSprintRequest,
+  FinishSprintRequest,
   Sprint,
   UpdateSprintRequest,
 } from '@_shared/types';
 import { ActivityQuery, SprintQuery } from '@core/queries';
+import { invalidateFavorites } from '@core/queries/favorite-query';
 
 @Service()
 export class SprintMutation {
@@ -18,6 +20,7 @@ export class SprintMutation {
     create: ['sprint', 'create'],
     update: (sprintId: string) => ['sprint', 'update', sprintId],
     delete: (sprintId: string) => ['sprint', 'delete', sprintId],
+    finish: ['sprint', 'finish'],
   };
 
   create(workspaceId: string, teamId: string) {
@@ -92,6 +95,9 @@ export class SprintMutation {
             id: sprintId,
           }),
         });
+        if (vars.title !== undefined) {
+          invalidateFavorites(context.client, workspaceId);
+        }
       },
     });
   }
@@ -120,6 +126,35 @@ export class SprintMutation {
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
           queryKey: this.getTeamSprintsQueryKey(workspaceId, teamId),
+        });
+        context.client.invalidateQueries({ queryKey: ['issue'] });
+        invalidateFavorites(context.client, workspaceId);
+      },
+    });
+  }
+
+  finish(workspaceId: string, teamId: string) {
+    const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
+
+    return mutationOptions({
+      mutationKey: this.keys.finish,
+      mutationFn: ({
+        sprintId,
+        ...req
+      }: FinishSprintRequest & { sprintId: string }) =>
+        this.sprintRepo.finishSprint(workspaceId, teamId, sprintId, req),
+      onSuccess: ({ sprint }, vars, onMutateResult, context) => {
+        context.client.setQueryData(teamSprintsKey, (old?: Sprint[]) =>
+          old?.map((s) => (s.id === sprint.id ? sprint : s)),
+        );
+      },
+      onSettled: (data, error, { sprintId }, onMutateResult, context) => {
+        context.client.invalidateQueries({ queryKey: teamSprintsKey });
+        context.client.invalidateQueries({
+          queryKey: this.activityQuery.keys.activities({
+            type: 'sprint',
+            id: sprintId,
+          }),
         });
         context.client.invalidateQueries({ queryKey: ['issue'] });
       },

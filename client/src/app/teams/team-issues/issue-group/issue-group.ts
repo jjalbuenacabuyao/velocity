@@ -72,6 +72,7 @@ import {
 import { refetchFailed } from '../refetch-failed';
 import { injectGroupingLookups } from '../grouping-lookups';
 import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
+import { TOUCH_DRAG_DELAY } from '@_shared/utils/touch-drag';
 
 type IssueCreationDefaults = {
   defaultStatusId: string | null;
@@ -118,6 +119,8 @@ const VIRTUAL_LOAD_BUFFER = 15;
   viewProviders: [provideIcons({ lucideChevronRight, lucidePlus })],
 })
 export class IssueGroup {
+  protected readonly dragStartDelay = TOUCH_DRAG_DELAY;
+
   readonly feedScope = input<IssueListScope | undefined>(undefined);
   readonly settings = input<IssueViewSettings>(DEFAULT_ISSUE_VIEW_SETTINGS);
   readonly search = input<string>('');

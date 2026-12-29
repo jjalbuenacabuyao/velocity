@@ -41,12 +41,20 @@ type Issue struct {
 	Blocking  []Issue `json:"-" model:"belongs_to_many,table=issue_blocker,parent_column=blocked_by_issue_id,related_column=issue_id"`
 }
 
+// IssueReference is enough of an issue to name it and link to it.
+type IssueReference struct {
+	ID       uuid.UUID `json:"id"`
+	IssueKey string    `json:"issueKey"`
+	Title    string    `json:"title"`
+}
+
 type IssueDetails struct {
 	Issue
-	TagIDs            []uuid.UUID `json:"tagIds"`
-	SubIssueIDs       []uuid.UUID `json:"subIssueIds"`
-	BlockedByIssueIDs []uuid.UUID `json:"blockedByIssueIds"`
-	BlockingIssueIDs  []uuid.UUID `json:"blockingIssueIds"`
+	Parent            *IssueReference `json:"parent"`
+	TagIDs            []uuid.UUID     `json:"tagIds"`
+	SubIssueIDs       []uuid.UUID     `json:"subIssueIds"`
+	BlockedByIssueIDs []uuid.UUID     `json:"blockedByIssueIds"`
+	BlockingIssueIDs  []uuid.UUID     `json:"blockingIssueIds"`
 }
 
 type issueLink struct {
@@ -105,9 +113,19 @@ func DescribeIssues(ctx context.Context, issues []Issue, visibility Visibility) 
 		return nil, err
 	}
 
+	parents, err := parentsOf(ctx, issues, visibility)
+	if err != nil {
+		return nil, err
+	}
+
 	for i, issue := range issues {
+		var parent *IssueReference
+		if issue.ParentIssueID != nil {
+			parent = parents[*issue.ParentIssueID]
+		}
 		details[i] = IssueDetails{
 			Issue:             issue,
+			Parent:            parent,
 			TagIDs:            append([]uuid.UUID{}, tags[issue.ID]...),
 			SubIssueIDs:       append([]uuid.UUID{}, subIssues[issue.ID]...),
 			BlockedByIssueIDs: append([]uuid.UUID{}, blockedBy[issue.ID]...),
@@ -116,6 +134,31 @@ func DescribeIssues(ctx context.Context, issues []Issue, visibility Visibility) 
 	}
 
 	return details, nil
+}
+
+func parentsOf(ctx context.Context, issues []Issue, visibility Visibility) (map[uuid.UUID]*IssueReference, error) {
+	parents := map[uuid.UUID]*IssueReference{}
+	var ids []uuid.UUID
+	for _, issue := range issues {
+		if issue.ParentIssueID != nil {
+			ids = append(ids, *issue.ParentIssueID)
+		}
+	}
+	if len(ids) == 0 {
+		return parents, nil
+	}
+
+	found, err := visibility.Scope(db.Table("issues").WhereIn("issues.id", ids)).
+		Select("issues.id", "issues.issue_key", "issues.title").
+		Get[IssueReference](ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, parent := range found {
+		parents[parent.ID] = &parent
+	}
+
+	return parents, nil
 }
 
 func (i Issue) Describe(ctx context.Context, visibility Visibility) (IssueDetails, error) {
@@ -127,10 +170,15 @@ func (i Issue) Describe(ctx context.Context, visibility Visibility) (IssueDetail
 	return details[0], nil
 }
 
-// Linked is every issue linked to this one: its sub-issues, and the issues
-// that block it or that it blocks.
+// Linked is every issue linked to this one: its parent and sub-issues, and the
+// issues that block it or that it blocks.
 func (d IssueDetails) Linked() []uuid.UUID {
-	return slices.Concat(d.SubIssueIDs, d.BlockedByIssueIDs, d.BlockingIssueIDs)
+	linked := slices.Concat(d.SubIssueIDs, d.BlockedByIssueIDs, d.BlockingIssueIDs)
+	if d.Parent != nil {
+		linked = append(linked, d.Parent.ID)
+	}
+
+	return linked
 }
 
 // Only leaves out the linked issues that aren't seen.
@@ -141,6 +189,9 @@ func (d IssueDetails) Only(seen func(uuid.UUID) bool) IssueDetails {
 	d.SubIssueIDs = keep(d.SubIssueIDs)
 	d.BlockedByIssueIDs = keep(d.BlockedByIssueIDs)
 	d.BlockingIssueIDs = keep(d.BlockingIssueIDs)
+	if d.Parent != nil && !seen(d.Parent.ID) {
+		d.Parent = nil
+	}
 
 	return d
 }

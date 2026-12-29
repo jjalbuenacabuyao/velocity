@@ -8,6 +8,7 @@ import {
   IssueSummaryResponse,
   UpdateIssueDependenciesRequest,
   UpdateIssueRequest,
+  UpdateIssuesRequest,
 } from '@_shared/types';
 
 function toQueryString(params: Record<string, string>): string {
@@ -181,6 +182,15 @@ export class IssueRepo {
     return abortableLastValueFrom(
       this.http.patch(`/api/workspaces/${workspaceId}/issues/${issueId}`, req),
       signal,
+    );
+  }
+
+  updateIssues(workspaceId: string, teamId: string, req: UpdateIssuesRequest) {
+    return lastValueFrom(
+      this.http.patch<void>(
+        `/api/workspaces/${workspaceId}/teams/${teamId}/issues`,
+        req,
+      ),
     );
   }
 

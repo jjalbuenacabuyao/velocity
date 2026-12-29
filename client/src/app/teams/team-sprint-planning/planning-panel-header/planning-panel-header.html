@@ -1,0 +1,38 @@
+<div class="flex h-11 items-center gap-2 border-b border-border px-4">
+  @if (selectedCount() === 0) {
+    <h2 class="shrink-0 text-sm font-semibold">{{ title() }}</h2>
+    <span
+      class="shrink-0 rounded-full bg-foreground/5 px-1.5 py-px text-xs text-muted-foreground"
+      >{{ count() }}</span
+    >
+    <div class="flex min-w-0 flex-1 items-center justify-end gap-2">
+      <ng-content />
+    </div>
+  } @else {
+    <span
+      role="status"
+      class="shrink-0 text-sm font-medium"
+      >{{ selectedCount() }} selected</span
+    >
+    <button
+      hlmBtn
+      type="button"
+      variant="ghost"
+      size="xs"
+      (click)="cleared.emit()"
+    >
+      Clear
+    </button>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="xs"
+      class="ms-auto min-w-0"
+      (click)="moved.emit()"
+    >
+      <span class="truncate">Move to {{ destination() }}</span>
+      <ng-icon [name]="icon()" />
+    </button>
+  }
+</div>

@@ -18,10 +18,14 @@ export type Issue = Base & {
   donePercentage: number;
   tagIds: string[];
   parentIssueId: string | null;
+  // Null as well when the user can't see the parent.
+  parent?: IssueReference | null;
   subIssueIds: string[];
   blockedByIssueIds: string[];
   blockingIssueIds: string[];
 };
+
+export type IssueReference = Pick<Issue, 'id' | 'issueKey' | 'title'>;
 
 export type CreateIssueRequest = Omit<
   Issue,
@@ -32,6 +36,7 @@ export type CreateIssueRequest = Omit<
   | 'createdById'
   | 'issueKey'
   | 'workspaceId'
+  | 'parent'
   | 'subIssueIds'
   | 'blockedByIssueIds'
   | 'blockingIssueIds'
@@ -44,6 +49,18 @@ export type UpdateIssueRequest = Partial<CreateIssueRequest> & {
   order?: string;
   storyPoints?: number | null;
   donePercentage?: number;
+};
+
+// The fields that can be changed for several of a team's issues at once.
+export type IssueChanges = Pick<
+  UpdateIssueRequest,
+  'sprintId' | 'statusId' | 'priorityLevelId' | 'assigneeId' | 'projectId'
+>;
+
+export type UpdateIssuesRequest = IssueChanges & {
+  issueIds: string[];
+  // An order for each issue, to rank them.
+  orders?: string[];
 };
 
 // Dependencies are updated through the dedicated
@@ -61,12 +78,14 @@ export type IssueListPage = {
 export type IssueGroupCount = {
   groupKey: string;
   count: number;
+  storyPointsSum: number;
+  unestimated: number;
 };
 
 // Response from a group-summary endpoint (`GET .../issues/summary`):
-// per-group counts plus the distinct-issue total, story-point sum and count of
-// issues without points (the last two used for sprint capacity, since they
-// can't be derived from a partial page).
+// the number of issues, their story-point sum and how many have no points, for
+// each group and for all of them (used for sprint capacity, since they can't be
+// derived from a partial page).
 export type IssueSummaryResponse = {
   groups: IssueGroupCount[];
   total: number;

@@ -3,6 +3,7 @@ import { IssueRepo } from '@core/api/issue-repo';
 import {
   CreateIssueRequest,
   Issue,
+  IssueChanges,
   IssueFilter,
   IssueListPage,
   UpdateIssueDependenciesRequest,
@@ -13,15 +14,32 @@ import {
   mutationOptions,
   QueryClient,
 } from '@tanstack/angular-query';
-import { IssueQuery, SubscriptionQuery } from '@core/queries';
+import {
+  IssueQuery,
+  PriorityLevelQuery,
+  StatusQuery,
+  SubscriptionQuery,
+  UserQuery,
+} from '@core/queries';
+import { invalidateFavorites } from '@core/queries/favorite-query';
 import { invalidateSprintProgress } from '@core/queries/sprint-query';
-import { encodeIssueQueryParams, withGroupFilter } from '@_shared/utils';
+import {
+  apiErrorMessage,
+  encodeIssueQueryParams,
+  IssueSortRefs,
+  withGroupFilter,
+} from '@_shared/utils';
+import { toast } from '@spartan-ng/brain/sonner';
+import { placeIssue } from './place-issue';
 
 @Service()
 export class IssueMutation {
   private issueRepo = inject(IssueRepo);
   private issueQuery = inject(IssueQuery);
   private subscriptionQuery = inject(SubscriptionQuery);
+  private statusQuery = inject(StatusQuery);
+  private priorityLevelQuery = inject(PriorityLevelQuery);
+  private userQuery = inject(UserQuery);
   private queryClient = inject(QueryClient);
   private updateAbortControllers = new Map<string, AbortController>();
 
@@ -31,6 +49,7 @@ export class IssueMutation {
     updateDependencies: ['issue', 'update-dependencies'],
     delete: ['issue', 'delete'],
     carryOver: ['issue', 'carry-over'],
+    move: ['issue', 'move'],
   };
 
   create(workspaceId: string) {
@@ -112,8 +131,11 @@ export class IssueMutation {
 
         return previousIssues;
       },
-      onSuccess: () => {
+      onSuccess: (_data, req) => {
         this.refetchIssues();
+        if (req.title !== undefined || req.teamId !== undefined) {
+          invalidateFavorites(this.queryClient, workspaceId);
+        }
         this.queryClient.invalidateQueries({
           queryKey: this.subscriptionQuery.keys.subscription({
             type: 'issue',
@@ -165,6 +187,88 @@ export class IssueMutation {
     });
   }
 
+  // Makes the same changes to several of a team's issues on the sprint planning
+  // page, such as putting them in a sprint, and ranks them if given orders.
+  move(workspaceId: string, teamId: string) {
+    const place = (from: Issue[], to: Issue[]) => {
+      const refs = this.sortRefs(workspaceId);
+      from.forEach((issue, index) =>
+        placeIssue(this.queryClient, teamId, issue, to[index], refs),
+      );
+    };
+
+    return mutationOptions({
+      mutationKey: this.keys.move,
+      // One at a time, so that quick moves of an issue are saved in order.
+      scope: { id: 'move-issues' },
+      mutationFn: (vars: {
+        issues: Issue[];
+        changes: IssueChanges;
+        orders?: string[];
+      }) =>
+        this.issueRepo.updateIssues(workspaceId, teamId, {
+          issueIds: vars.issues.map((issue) => issue.id),
+          ...vars.changes,
+          orders: vars.orders,
+        }),
+      onMutate: async ({ issues, changes, orders }) => {
+        await this.queryClient.cancelQueries({
+          queryKey: this.issueQuery.keys.teamIssues(teamId),
+        });
+
+        const updatedAt = new Date().toISOString();
+        const moved = issues.map((issue, index) => ({
+          ...issue,
+          ...changes,
+          order: orders?.[index] ?? issue.order,
+          updatedAt,
+        }));
+        place(issues, moved);
+
+        return moved;
+      },
+      onSuccess: (_data, { issues }) => {
+        for (const { id } of issues) {
+          this.queryClient.invalidateQueries({
+            queryKey: this.subscriptionQuery.keys.subscription({
+              type: 'issue',
+              id,
+            }),
+          });
+        }
+      },
+      onError: (error, { issues }, moved) => {
+        if (moved) place(moved, issues);
+        toast.error(apiErrorMessage(error));
+      },
+      onSettled: () => {
+        // Refetching while other moves wait would put their issues back.
+        const pending = this.queryClient.isMutating({
+          mutationKey: this.keys.move,
+        });
+        if (pending === 1) this.refetchIssues();
+      },
+    });
+  }
+
+  private sortRefs(workspaceId: string): IssueSortRefs {
+    return {
+      statuses:
+        this.queryClient.getQueryData(
+          this.statusQuery.getWorkspaceStatuses(workspaceId).queryKey,
+        ) ?? [],
+      priorityLevels:
+        this.queryClient.getQueryData(
+          this.priorityLevelQuery.getWorkspacePriorityLevels(workspaceId)
+            .queryKey,
+        ) ?? [],
+      members:
+        this.queryClient.getQueryData(
+          this.userQuery.getWorkspaceMembers(workspaceId).queryKey,
+        ) ?? [],
+    };
+  }
+
   // Moves every issue of one sprint that the filters match into another.
   carryOver(workspaceId: string, teamId: string) {
     return mutationOptions({
@@ -181,7 +285,7 @@ export class IssueMutation {
         );
 
         // Read every page before the first move changes what's on them.
-        const ids: string[] = [];
+        const pages: string[][] = [];
         let cursor: string | null = null;
         do {
           const page: IssueListPage = await this.issueRepo.getTeamIssuesPage(
@@ -194,18 +298,18 @@ export class IssueMutation {
               ...(cursor && { cursor }),
             },
           );
-          ids.push(...page.items.map((issue) => issue.id));
+          pages.push(page.items.map((issue) => issue.id));
           cursor = page.nextCursor;
         } while (cursor);
 
-        // One at a time, as each update locks the workspace.
-        for (const id of ids) {
-          await this.issueRepo.updateIssue(workspaceId, id, {
+        for (const ids of pages.filter((page) => page.length > 0)) {
+          await this.issueRepo.updateIssues(workspaceId, teamId, {
+            issueIds: ids,
             sprintId: vars.toSprintId,
           });
         }
 
-        return ids.length;
+        return pages.flat().length;
       },
       onSettled: () => {
         this.refetchIssues();
@@ -233,6 +337,7 @@ export class IssueMutation {
         return previousIssues;
       },
       onSuccess: (_data, issueId) => {
+        invalidateFavorites(this.queryClient, workspaceId);
         this.refetchIssues(issueId);
       },
       onError: (_error, _issueId, previousIssues) => {

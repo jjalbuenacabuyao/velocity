@@ -89,8 +89,7 @@
                   hlmSidebarMenuButton
                   [routerLink]="link.routerLink"
                   [isActive]="
-                    rla.isActive ||
-                    (link.holdsOpenedIssue && openedFromMyIssues())
+                    isMainLinkActive(link.holdsOpenedIssue, rla.isActive)
                   "
                 >
                   <ng-icon [svg]="link.icon" />
@@ -101,6 +100,13 @@
           </ul>
         </div>
       </div>
+
+      <vel-favorites-group
+        [links]="shownFavorites()"
+        [openId]="openFavoriteId()"
+        [hasMore]="hasMoreFavorites()"
+        [(expanded)]="allFavoritesShown"
+      />
 
       <div hlmSidebarGroup>
         <div hlmSidebarGroupLabel>Workspace</div>
@@ -114,7 +120,7 @@
                   hlmSidebarMenuButton
                   [routerLinkActiveOptions]="{ exact: !!link.exact }"
                   [routerLink]="link.routerLink"
-                  [isActive]="rla.isActive"
+                  [isActive]="rla.isActive && !isFavoriteOpen()"
                 >
                   <ng-icon [svg]="link.icon" />
                   <span>{{ link.label }}</span>
@@ -194,7 +200,13 @@
                             class="group/link text-accent-foreground/80 data-[active=true]:text-foreground w-full data-[active=true]:font-medium"
                             [routerLink]="['teams', team.id]"
                             [routerLinkActiveOptions]="{ exact: true }"
-                            [isActive]="teamHomeRla.isActive"
+                            [isActive]="
+                              isTeamLinkActive(
+                                team.id,
+                                '',
+                                teamHomeRla.isActive
+                              )
+                            "
                           >
                             <ng-icon
                               class="text-accent-foreground/80 group-hover/link:text-foreground"

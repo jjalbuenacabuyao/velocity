@@ -138,6 +138,7 @@
           class="h-9 min-w-0"
           [cdkDragData]="row"
           [cdkDragDisabled]="row.kind !== 'issue'"
+          [cdkDragStartDelay]="dragStartDelay"
         >
           @switch (row.kind) {
             @case ('group') {

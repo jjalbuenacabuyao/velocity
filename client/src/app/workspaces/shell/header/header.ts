@@ -9,9 +9,18 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSeparatorImports } from '@spartan-ng/helm/separator';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { filter, map, startWith } from 'rxjs';
-import { Automation, Issue, Page, Project, Sprint } from '@_shared/types';
+import {
+  Automation,
+  Favorite,
+  FavoriteType,
+  Issue,
+  Page,
+  Project,
+  Sprint,
+} from '@_shared/types';
 import { IssueOrigin } from '@core/navigation/issue-origin';
 import { TeamQuery } from '@core/queries';
+import { FavoriteButton } from '@_shared/ui-widgets/favorite-button/favorite-button';
 import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
 import { NotificationPopover } from './notification-popover/notification-popover';
 
@@ -21,6 +30,27 @@ type Breadcrumb = {
   keepTrail: boolean;
 };
 
+type FavoriteSource = {
+  id: string;
+  title?: string;
+  name?: string;
+  teamId?: string | null;
+};
+
+function toFavorite(
+  type: FavoriteType,
+  source: FavoriteSource | undefined,
+): Favorite | undefined {
+  if (!source) return undefined;
+
+  return {
+    type,
+    id: source.id,
+    teamId: type === 'team' ? source.id : (source.teamId ?? null),
+    title: source.title ?? source.name ?? '',
+  };
+}
+
 @Component({
   selector: 'vel-header',
   imports: [
@@ -28,6 +58,7 @@ type Breadcrumb = {
     HlmSeparatorImports,
     HlmBreadcrumbImports,
     HlmButtonImports,
+    FavoriteButton,
     NgIcon,
     NotificationPopover,
   ],
@@ -162,6 +193,28 @@ export class Header {
   protected readonly pageHeading = computed(
     () => this.breadcrumbs().at(-1)?.label,
   );
+
+  protected readonly favorite = computed(() => {
+    this.navigationEnd();
+    let route = this.router.routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+
+    // A team's home is the empty path under ":teamId".
+    switch (route.routeConfig?.path || route.parent?.routeConfig?.path) {
+      case ':issueId':
+        return toFavorite('issue', this.issue());
+      case ':projectId':
+        return toFavorite('project', this.project());
+      case ':sprintId':
+        return toFavorite('sprint', this.sprint());
+      case ':pageId':
+        return toFavorite('page', this.page());
+      case ':teamId':
+        return toFavorite('team', this.team());
+      default:
+        return undefined;
+    }
+  });
 
   private collectBreadcrumbs(
     route: ActivatedRouteSnapshot,

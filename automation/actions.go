@@ -442,28 +442,9 @@ func (r *runner) moveUnfinished(ctx context.Context, step models.Step) (string, 
 			to = &target.ID
 		}
 
-		unfinished, err := model.Related[models.Issue](&r.workspace, "issues").
-			WhereEq("sprint_id", sprint.ID).
-			WhereIn("status_id", db.Table("statuses").
-				WhereIn("status_type", []int{int(models.StatusBacklog), int(models.StatusInProgress)}).
-				Select("id")).
-			OrderBy("created_at").
-			OrderBy("id").
-			Get(ctx)
-		if err != nil {
-			return err
-		}
-		for _, issue := range unfinished {
-			if err := auth.Authorize(ctx, policies.EditIssue(&r.workspace, &issue)); err != nil {
-				return err
-			}
-			if err := issues.Apply(ctx, &r.workspace, &issue, &r.actor, issues.UpdateIssue{SprintID: some(to)}); err != nil {
-				return err
-			}
-		}
-		moved = len(unfinished)
+		moved, err = issues.MoveUnfinished(ctx, &r.workspace, &r.actor, sprint.ID, to)
 
-		return nil
+		return err
 	})
 	if err != nil {
 		return "", err

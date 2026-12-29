@@ -184,21 +184,37 @@ func (w *Workspace) DeleteDraftsOf(ctx context.Context, actor *User, userID uuid
 // IsDraft says whether the sprint is a draft, which is its creator's alone. It
 // is what VisibleSprints leaves out for everyone else.
 func (s Sprint) IsDraft(ctx context.Context) (bool, error) {
+	return s.IsIn(ctx, SprintDraft)
+}
+
+func (s Sprint) IsIn(ctx context.Context, stage SprintStatusType) (bool, error) {
 	if s.SprintStatusID == nil {
 		return false, nil
 	}
 
 	return db.Table("sprint_statuses").
 		WhereEq("id", *s.SprintStatusID).
-		WhereEq("sprint_status_type", SprintDraft).
+		WhereEq("sprint_status_type", stage).
 		Exists(ctx)
 }
 
-func (t *Team) HasOtherActiveSprint(ctx context.Context, sprintID uuid.UUID) (bool, error) {
-	return db.Table("sprints").
+// VisibleSprint finds the team's sprint, unless it's someone else's draft.
+func (t *Team) VisibleSprint(ctx context.Context, user *User, id uuid.UUID) (Sprint, error) {
+	return VisibleSprints(model.Related[Sprint](t, "sprints"), user.ID).Find(ctx, id)
+}
+
+// OtherActiveSprint is the title of the team's active sprint, or empty when it
+// has none besides the sprint given.
+func (t *Team) OtherActiveSprint(ctx context.Context, sprintID uuid.UUID) (string, error) {
+	title, err := db.Table("sprints").
 		Join("sprint_statuses", "sprint_statuses.id", "=", "sprints.sprint_status_id").
 		WhereEq("sprints.team_id", t.ID).
 		Where("sprints.id", "!=", sprintID).
 		WhereEq("sprint_statuses.sprint_status_type", SprintActive).
-		Exists(ctx)
+		Value[string](ctx, "sprints.title")
+	if db.IsNotFound(err) {
+		return "", nil
+	}
+
+	return title, err
 }

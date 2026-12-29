@@ -1,0 +1,16 @@
+@if (isStarred() !== undefined) {
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-xs"
+    class="text-muted-foreground aria-pressed:text-foreground aria-pressed:[&_svg]:fill-current"
+    position="bottom"
+    [attr.aria-label]="'Favorite ' + favorite().title"
+    [attr.aria-pressed]="isStarred()"
+    [hlmTooltip]="isStarred() ? 'Remove from favorites' : 'Add to favorites'"
+    (click)="toggle()"
+  >
+    <ng-icon name="lucideStar" />
+  </button>
+}

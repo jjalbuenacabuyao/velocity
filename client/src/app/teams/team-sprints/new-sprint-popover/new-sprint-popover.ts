@@ -4,6 +4,7 @@ import {
   computed,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
@@ -28,6 +29,7 @@ import { SprintMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { toast } from '@spartan-ng/brain/sonner';
+import { Sprint } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
@@ -78,6 +80,8 @@ export class NewSprintPopover {
   readonly align = input<BrnPopoverAlign>('end');
   // Off where something else opens the popover through `open`.
   readonly showTrigger = input(true, { transform: booleanAttribute });
+
+  readonly created = output<Sprint>();
 
   readonly popoverState = signal<BrnDialogState | null>(null);
   readonly anchor = signal<HTMLElement | null>(null);
@@ -140,9 +144,10 @@ export class NewSprintPopover {
         sprintStatusId: this.selectedSprintStatusId() ?? undefined,
       },
       {
-        onSuccess: () => {
+        onSuccess: (sprint) => {
           this.popoverState.set('closed');
           this.reset();
+          this.created.emit(sprint);
         },
         onError: (error) => toast.error(apiErrorMessage(error)),
       },

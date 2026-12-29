@@ -108,7 +108,9 @@ test('renames a team from its overview', async ({ page, workspace }) => {
   await name.fill('Platform');
   await name.press('Tab');
 
-  await expect(page.getByRole('button', { name: 'Platform' })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Platform', exact: true }),
+  ).toBeVisible();
   await page.reload();
   await expect(name).toHaveValue('Platform');
 });

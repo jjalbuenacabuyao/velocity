@@ -18,3 +18,4 @@ export * from './sprint-mutation';
 export * from './sprint-status-mutation';
 export * from './view-mutation';
 export * from './automation-mutation';
+export * from './favorite-mutation';

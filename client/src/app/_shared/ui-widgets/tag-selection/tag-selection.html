@@ -62,6 +62,7 @@
       [align]="align()"
       [iconOnly]="selectedTags().length === 0"
       [triggerClass]="iconTriggerClass()"
+      [tooltip]="tagsTooltip()"
       [tags]="tags() ?? []"
       [selected]="selectedTags()"
       (valueChange)="selectTags($event)"

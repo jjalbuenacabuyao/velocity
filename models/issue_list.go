@@ -180,12 +180,17 @@ func (f IssueFilter) predicate(viewer uuid.UUID, today string) (string, []any) {
 
 // The viewer is shown no sprint for an issue in someone else's draft, so "none"
 // takes those in too, as grouping does. "unplanned" leaves them out: planning
-// from them would empty a draft behind its owner's back.
+// from them would empty a draft behind its owner's back. "drafted" is only them.
 func sprintPredicate(values []string, viewer uuid.UUID) (string, []any) {
 	sql := "coalesce(issues.sprint_id::text, 'none') in (?)"
 	args := []any{db.In(values)}
+	const noneShown = "not exists (select 1 from sprints where sprints.id = issues.sprint_id and (" + SprintNotHidden + "))"
 	if slices.Contains(values, "none") {
-		sql += " or not exists (select 1 from sprints where sprints.id = issues.sprint_id and (" + SprintNotHidden + "))"
+		sql += " or " + noneShown
+		args = append(args, viewer, SprintDraft)
+	}
+	if slices.Contains(values, "drafted") {
+		sql += " or (issues.sprint_id is not null and " + noneShown + ")"
 		args = append(args, viewer, SprintDraft)
 	}
 	if slices.Contains(values, "unplanned") {
@@ -482,8 +487,10 @@ func (s IssueSearch) List(ctx context.Context, page IssuePage) (IssueList, error
 }
 
 type IssueGroupCount struct {
-	GroupKey string `json:"groupKey"`
-	Count    int64  `json:"count"`
+	GroupKey       string `json:"groupKey"`
+	Count          int64  `json:"count"`
+	StoryPointsSum int64  `json:"storyPointsSum"`
+	Unestimated    int64  `json:"unestimated"`
 }
 
 type IssueSummary struct {
@@ -519,25 +526,23 @@ func dateBucket(column, today string) (string, []any) {
 		slices.Concat(nowArgs, nowArgs, weekEndArgs)
 }
 
-// Summarize counts the issues, in total and in each group of the grouping. An
-// issue with several tags is in each of their groups.
+func countIssues(query *db.Query) *db.Query {
+	return query.
+		SelectRaw("count(*) as count").
+		SelectRaw("coalesce(sum(issues.story_points), 0) as story_points_sum").
+		SelectRaw("coalesce(sum(case when issues.story_points is null then 1 else 0 end), 0) as unestimated")
+}
+
+// Summarize counts the issues and their points, in total and in each group of
+// the grouping. An issue with several tags is in each of their groups.
 func (s IssueSearch) Summarize(ctx context.Context, grouping string) (IssueSummary, error) {
 	summary := IssueSummary{Groups: []IssueGroupCount{}}
 
-	type totals struct {
-		Total          int64
-		StoryPointsSum int64
-		Unestimated    int64
-	}
-	total, err := s.query().
-		SelectRaw("count(*) as total").
-		SelectRaw("coalesce(sum(issues.story_points), 0) as story_points_sum").
-		SelectRaw("coalesce(sum(case when issues.story_points is null then 1 else 0 end), 0) as unestimated").
-		First[totals](ctx)
+	total, err := countIssues(s.query()).SelectRaw("'' as group_key").First[IssueGroupCount](ctx)
 	if err != nil {
 		return summary, err
 	}
-	summary.Total, summary.StoryPointsSum, summary.Unestimated = total.Total, total.StoryPointsSum, total.Unestimated
+	summary.Total, summary.StoryPointsSum, summary.Unestimated = total.Count, total.StoryPointsSum, total.Unestimated
 
 	query := s.query()
 	expr, ok := issueGroups[grouping]
@@ -554,9 +559,7 @@ func (s IssueSearch) Summarize(ctx context.Context, grouping string) (IssueSumma
 		return summary, nil
 	}
 
-	groups, err := query.
-		SelectRaw(expr+" as group_key", args...).
-		SelectRaw("count(*) as count").
+	groups, err := countIssues(query.SelectRaw(expr+" as group_key", args...)).
 		GroupBy("group_key").
 		Get[IssueGroupCount](ctx)
 	if err != nil {
@@ -565,12 +568,14 @@ func (s IssueSearch) Summarize(ctx context.Context, grouping string) (IssueSumma
 	summary.Groups = append(summary.Groups, groups...)
 
 	if grouping == "tag" {
-		untagged, err := s.query().WhereRaw("not " + tagged + ")").Count(ctx)
+		untagged, err := countIssues(s.query().WhereRaw("not " + tagged + ")")).
+			SelectRaw("'none' as group_key").
+			First[IssueGroupCount](ctx)
 		if err != nil {
 			return summary, err
 		}
-		if untagged > 0 {
-			summary.Groups = append(summary.Groups, IssueGroupCount{GroupKey: "none", Count: int64(untagged)})
+		if untagged.Count > 0 {
+			summary.Groups = append(summary.Groups, untagged)
 		}
 	}
 

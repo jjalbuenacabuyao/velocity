@@ -1,9 +1,24 @@
 <div
-  class="flex h-7 min-w-0 max-w-full items-center gap-4 rounded-md px-2 hover:bg-foreground/5"
+  class="group/row row flex h-7 min-w-0 max-w-full items-center gap-2 rounded-md px-2 @md:gap-4 hover:bg-foreground/5 data-[selected=true]:bg-foreground/10"
+  [attr.data-selected]="selected()"
+  [attr.data-selecting]="selecting()"
 >
   <div class="flex min-w-0 flex-1 items-center gap-1.5">
+    @if (activeSprintId()) {
+      <hlm-checkbox
+        class="opacity-0 group-hover/row:opacity-100 group-data-[selecting=true]/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        [aria-label]="'Select ' + issue().issueKey"
+        [checked]="selected()"
+        (mousedown)="$event.shiftKey && $event.preventDefault()"
+        (click)="selectionToggled.emit($event.shiftKey)"
+      />
+    } @else {
+      <span class="size-4 shrink-0"></span>
+    }
     @if (visible().priority) {
       <vel-priority-level-selection
+        class="field"
+        [attr.data-empty]="issue().priorityLevelId === null"
         [iconOnly]="true"
         [priorityLevelId]="issue().priorityLevelId"
         (priorityLevelIdChanged)="
@@ -29,23 +44,60 @@
     @if (visible().issueKey) {
       <a
         class="shrink-0 text-muted-foreground"
+        queryParamsHandling="preserve"
         [routerLink]="['issues', issue().id]"
         >{{ issue().issueKey }}</a
       >
     }
     @if (visible().title) {
-      <h4 class="min-w-0 flex-1">
+      <h4 class="min-w-0">
         <a
           class="block w-full truncate"
+          queryParamsHandling="preserve"
           [routerLink]="['issues', issue().id]"
           >{{ issue().title }}</a
         >
       </h4>
     }
+    @if (issue().parent; as parent) {
+      <a
+        class="relative flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
+        queryParamsHandling="preserve"
+        [routerLink]="['issues', parent.id]"
+        [attr.title]="'Sub-issue of ' + parent.title"
+      >
+        <ng-icon name="lucideCornerLeftUp" />
+        <span class="sr-only">Sub-issue of</span>
+        <span class="@max-md:sr-only">{{ parent.issueKey }}</span>
+      </a>
+    } @else if (issue().parentIssueId) {
+      <span
+        class="relative flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground"
+      >
+        <ng-icon name="lucideCornerLeftUp" />
+        <span class="@max-md:sr-only">Sub-issue</span>
+      </span>
+    }
   </div>
   <div class="flex shrink-0 items-center gap-0.5">
+    @if (visible().tags) {
+      <vel-tag-selection
+        class="field min-w-0 max-w-40 @max-md:hidden"
+        variant="icon"
+        [attr.data-empty]="issue().tagIds.length === 0"
+        [tagIds]="issue().tagIds"
+        (tagIdsChanged)="
+          update({
+            key: 'tagIds',
+            value: $event,
+          })
+        "
+      />
+    }
     @if (visible().storyPoints) {
       <vel-story-points-selection
+        class="field w-10 shrink-0"
+        [attr.data-empty]="issue().storyPoints === null"
         [iconOnly]="true"
         [storyPoints]="issue().storyPoints"
         (storyPointsChanged)="
@@ -56,20 +108,10 @@
         "
       />
     }
-    @if (visible().tags) {
-      <vel-tag-selection
-        variant="icon"
-        [tagIds]="issue().tagIds"
-        (tagIdsChanged)="
-          update({
-            key: 'tagIds',
-            value: $event,
-          })
-        "
-      />
-    }
     @if (visible().assignee) {
       <vel-assignee-selection
+        class="field"
+        [attr.data-empty]="issue().assigneeId === null"
         [iconOnly]="true"
         [assigneeId]="issue().assigneeId"
         (memberIdChanged)="
@@ -86,14 +128,18 @@
         type="button"
         variant="ghost"
         size="icon-xs"
-        [hlmTooltip]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
+        [attr.title]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
         [attr.aria-label]="inSprint() ? 'Move to backlog' : 'Move to sprint'"
-        (click)="inSprint() ? moveToBacklog() : moveToSprint()"
+        (click)="moved.emit(inSprint() ? null : activeSprintId())"
       >
         <ng-icon
-          [name]="inSprint() ? 'lucideArrowLeftToLine' : 'lucideArrowRightToLine'"
+          [name]="
+            inSprint() ? 'lucideArrowLeftToLine' : 'lucideArrowRightToLine'
+          "
         />
       </button>
+    } @else {
+      <span class="size-6 shrink-0"></span>
     }
   </div>
 </div>

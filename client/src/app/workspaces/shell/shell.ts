@@ -17,6 +17,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import {
   AutomationQuery,
   CurrentUserQuery,
+  FavoriteQuery,
   IssueQuery,
   PageQuery,
   SprintQuery,
@@ -47,6 +48,7 @@ import { filter, map, startWith } from 'rxjs';
 export class Shell {
   private workspaceQueryService = inject(WorkspaceQuery);
   private currentUserQuery = inject(CurrentUserQuery);
+  private favoriteQueryService = inject(FavoriteQuery);
   private issueQueryService = inject(IssueQuery);
   private projectQueryService = inject(ProjectQuery);
   private pageQueryService = inject(PageQuery);
@@ -130,6 +132,14 @@ export class Shell {
     enabled: this.workspaceId() !== undefined,
   }));
   readonly teams = this.teamsQuery.data;
+
+  private readonly favoritesQuery = injectQuery(() => ({
+    ...this.favoriteQueryService.getFavorites(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  protected readonly favorites = computed(
+    () => this.favoritesQuery.data() ?? [],
+  );
 
   readonly issueQuery = injectQuery(() => ({
     ...this.issueQueryService.getIssueById(

@@ -7,6 +7,7 @@ import {
 } from '@tanstack/angular-query';
 import { TeamQuery } from '@core/queries/team-query';
 import { CurrentUserQuery } from '@core/queries';
+import { invalidateFavorites } from '@core/queries/favorite-query';
 
 @Service()
 export class TeamMutation {
@@ -96,9 +97,12 @@ export class TeamMutation {
           team,
         );
       },
-      onSettled: (_team, error) => {
+      onSettled: (_team, error, { name }) => {
         for (const queryKey of this.teamListKeys(workspaceId)) {
           this.queryClient.invalidateQueries({ queryKey });
+        }
+        if (name !== undefined) {
+          invalidateFavorites(this.queryClient, workspaceId);
         }
 
         if (error) {
@@ -150,6 +154,7 @@ export class TeamMutation {
           this.queryClient.invalidateQueries({ queryKey });
         }
         this.queryClient.invalidateQueries({ queryKey: ['issue'] });
+        invalidateFavorites(this.queryClient, workspaceId);
       },
     });
   }

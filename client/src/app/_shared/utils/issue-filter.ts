@@ -124,9 +124,7 @@ export function decodeIssueFilters(
       rawValues = value.slice('not:'.length);
     }
 
-    const values = [
-      ...new Set(rawValues.split(',').filter((id) => id !== '')),
-    ];
+    const values = [...new Set(rawValues.split(',').filter((id) => id !== ''))];
     if (values.length === 0) continue;
 
     filters.push({ field, operator, values });
@@ -231,10 +229,7 @@ export function withGroupFilter(
   ];
 }
 
-export function filterIssues(
-  issues: Issue[],
-  filters: IssueFilter[],
-): Issue[] {
+export function filterIssues(issues: Issue[], filters: IssueFilter[]): Issue[] {
   const activeFilters = filters.filter((filter) => filter.values.length > 0);
   if (activeFilters.length === 0) return issues;
 
@@ -253,7 +248,9 @@ export function filterIssues(
         case 'sprint':
           return values.has(issue.sprintId ?? NO_VALUE_FILTER_ID);
         case 'tag':
-          return issue.tagIds.some((tagId) => values.has(tagId));
+          return issue.tagIds.length > 0
+            ? issue.tagIds.some((tagId) => values.has(tagId))
+            : values.has(NO_VALUE_FILTER_ID);
         case 'startDate':
           return filter.values.some((value) =>
             matchesDateValue(issue.startDate, value),

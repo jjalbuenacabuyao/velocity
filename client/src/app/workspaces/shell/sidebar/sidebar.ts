@@ -37,7 +37,7 @@ import {
   RouterLink,
   RouterLinkActive,
 } from '@angular/router';
-import { Team, Workspace } from '@_shared/types';
+import { Favorite, FavoriteType, Team, Workspace } from '@_shared/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamPopover } from '../../new-team-popover/new-team-popover';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
@@ -49,12 +49,25 @@ import { findRouteParam } from '@_shared/utils';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
 import { ChangeEmailDialog } from './change-email-dialog/change-email-dialog';
 import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
+import {
+  FavoriteLink,
+  FavoritesGroup,
+} from './favorites-group/favorites-group';
 import { Session } from '@core/auth';
 import { IssueOrigin } from '@core/navigation/issue-origin';
 import { filter, map, startWith } from 'rxjs';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 const MAX_RECENT_WORKSPACES = 3;
+const FAVORITES_SHOWN = 5;
+
+const FAVORITE_ICONS: Record<FavoriteType, string> = {
+  issue: lucideLayers2,
+  page: lucideFileText,
+  project: lucideBox,
+  sprint: lucideOrbit,
+  team: lucideUsersRound,
+};
 
 @Component({
   selector: 'vel-sidebar',
@@ -75,6 +88,7 @@ const MAX_RECENT_WORKSPACES = 3;
     ChangeThumbnailDialog,
     ChangeEmailDialog,
     DeleteAccountAlertDialog,
+    FavoritesGroup,
   ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.css',
@@ -97,6 +111,7 @@ export class Sidebar {
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
   readonly teamsLoading = input<boolean>(false);
+  readonly favorites = input<Favorite[]>([]);
 
   protected readonly workspaceIcon = matWorkspacesOutline;
 
@@ -189,14 +204,56 @@ export class Sidebar {
     { initialValue: this.router.url },
   );
 
+  protected readonly allFavoritesShown = signal(false);
+  protected readonly hasMoreFavorites = computed(
+    () => this.favorites().length > FAVORITES_SHOWN,
+  );
+  protected readonly shownFavorites = computed<FavoriteLink[]>(() =>
+    this.favorites()
+      .slice(0, this.allFavoritesShown() ? undefined : FAVORITES_SHOWN)
+      .map((favorite) => ({
+        id: favorite.id,
+        title: favorite.title,
+        icon: FAVORITE_ICONS[favorite.type],
+        routerLink: this.favoriteLink(favorite),
+      })),
+  );
+
+  // A favorite is the only link highlighted while it is open, though the page
+  // is also under Projects, or its team's Issues.
+  protected readonly openFavoriteId = computed(() => {
+    const path = this.navigationEnd().split(/[?#]/)[0];
+    // An issue opened there is a dialog, and the page behind it stays current.
+    if (path.includes('/sprint-planning/')) return undefined;
+
+    return this.shownFavorites().find(({ id }) => path.endsWith(`/${id}`))?.id;
+  });
+  protected readonly isFavoriteOpen = computed(
+    () => this.openFavoriteId() !== undefined,
+  );
+
+  private favoriteLink({ type, id, teamId }: Favorite): string[] {
+    if (type === 'team') return ['teams', id];
+    // Everyone in the workspace may open a project, but not its team.
+    if (type === 'project' || teamId === null) return [`${type}s`, id];
+
+    return ['teams', teamId, `${type}s`, id];
+  }
+
   private readonly issueOrigin = inject(IssueOrigin);
-  protected readonly openedFromMyIssues = this.issueOrigin.openedFromMyIssues;
+  private readonly openedFromMyIssues = this.issueOrigin.openedFromMyIssues;
+
+  protected isMainLinkActive(holdsOpenedIssue: boolean, matched: boolean) {
+    if (this.isFavoriteOpen()) return false;
+    return matched || (holdsOpenedIssue && this.openedFromMyIssues());
+  }
 
   protected isTeamLinkActive(
     teamId: string,
     path: string,
     matched: boolean,
   ): boolean {
+    if (this.isFavoriteOpen()) return false;
     // Its route is under Issues, but the person is still in the sprint.
     if (this.issueOrigin.openedFromSprint()?.teamId === teamId) {
       return path === 'sprints';
@@ -207,7 +264,7 @@ export class Sidebar {
   private readonly activeTeamId = computed(() => {
     this.navigationEnd();
     // Such an issue's route is under its team, but it opens no team group.
-    if (this.openedFromMyIssues()) return undefined;
+    if (this.openedFromMyIssues() || this.isFavoriteOpen()) return undefined;
     return findRouteParam(this.router.routerState.snapshot.root, 'teamId');
   });
 

@@ -1,0 +1,59 @@
+<hlm-dialog
+  [state]="sprint() ? 'open' : 'closed'"
+  (closed)="onClosed()"
+>
+  <hlm-dialog-content
+    *hlmDialogPortal
+    class="sm:max-w-md"
+    [showCloseButton]="false"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>Start {{ shown()?.title }}?</h3>
+      @if (otherActive(); as other) {
+        <p hlmDialogDescription>
+          “{{ other.title }}” is still active, and a team has one active sprint
+          at a time. Finish it, then you can start this one.
+        </p>
+      }
+    </hlm-dialog-header>
+
+    @if (!otherActive()) {
+      <ul class="grid list-disc gap-1 ps-4 text-sm text-muted-foreground">
+        @for (fact of facts(); track fact) {
+          <li>{{ fact }}</li>
+        }
+      </ul>
+    }
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        [disabled]="mutation.isPending()"
+        (click)="closed.emit()"
+      >
+        Cancel
+      </button>
+      @if (otherActive(); as other) {
+        <button
+          hlmBtn
+          type="button"
+          class="min-w-0"
+          (click)="finishOther.emit()"
+        >
+          <span class="truncate">Finish {{ other.title }}</span>
+        </button>
+      } @else {
+        <button
+          hlmBtn
+          type="button"
+          [disabled]="mutation.isPending()"
+          (click)="start()"
+        >
+          Start sprint
+        </button>
+      }
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

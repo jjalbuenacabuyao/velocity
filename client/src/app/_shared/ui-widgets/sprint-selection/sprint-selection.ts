@@ -69,9 +69,13 @@ export class SprintSelection implements FormValueControl<string | null> {
   readonly value = model<string | null>(null);
   readonly sprintIdChanged = output<string | null>();
 
+  // A later change to the list of sprints must not undo another choice.
+  private appliedId: string | null = null;
+
   private readonly setDefaultSprint = effect(() => {
     const sprintId = this.sprintId();
     if (!sprintId) {
+      this.appliedId = null;
       this.selectedSprint.set(null);
       this.value.set(null);
       return;
@@ -83,7 +87,14 @@ export class SprintSelection implements FormValueControl<string | null> {
     if (!sprints) return;
 
     const sprint = sprints.find((s) => s.id === sprintId);
-    if (!sprint || untracked(this.selectedSprint)?.id === sprint.id) return;
+    if (!sprint) {
+      this.appliedId = null;
+      return;
+    }
+    if (this.appliedId === sprintId) return;
+
+    this.appliedId = sprintId;
+    if (untracked(this.selectedSprint)?.id === sprintId) return;
 
     this.selectedSprint.set(sprint);
     this.value.set(sprint.id);
