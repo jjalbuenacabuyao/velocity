@@ -94,14 +94,13 @@ func (w *Workspace) refusalToInvite(ctx context.Context, team *Team, email strin
 		if teamRole != "" {
 			return "Already a team member", nil
 		}
+
+		return "", nil
 	}
 
 	role, err := w.RoleOf(ctx, user.ID)
-	switch {
-	case err != nil || role == "":
+	if err != nil || role == "" {
 		return "", err
-	case team != nil:
-		return "Already in the workspace, so add them from the list", nil
 	}
 
 	return "Already a member", nil

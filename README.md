@@ -138,8 +138,9 @@ Abandoned uploads are cleared out once a day by the scheduler, so have cron run
 
 An admin invites people to the workspace from its Members page. An admin or a
 team's lead invites people to a team from the team's Members page, and a
-newcomer who is invited to a team joins the workspace as a member too. Each
-invitee gets an email with a link that works for that address, once, for 7 days.
+newcomer who is invited to a team joins the workspace as a member too. People
+already in the workspace join a team the same way, by accepting. Each invitee
+gets an email with a link that works for that address, once, for 7 days.
 
 Several addresses can be invited at once with one role, separated by commas,
 spaces or new lines. Those who are already in are skipped and named, and the

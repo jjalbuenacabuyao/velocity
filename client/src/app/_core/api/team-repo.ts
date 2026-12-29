@@ -2,7 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import {
-  AddTeamMemberRequest,
   CreateTeamRequest,
   SetTeamMemberRoleRequest,
   Team,
@@ -51,19 +50,6 @@ export class TeamRepo {
     return lastValueFrom(
       this.http.get<TeamMember[]>(
         `/api/workspaces/${workspaceId}/teams/${teamId}/members`,
-      ),
-    );
-  }
-
-  addTeamMember(
-    workspaceId: string,
-    teamId: string,
-    req: AddTeamMemberRequest,
-  ) {
-    return lastValueFrom(
-      this.http.post<TeamMember>(
-        `/api/workspaces/${workspaceId}/teams/${teamId}/members`,
-        req,
       ),
     );
   }

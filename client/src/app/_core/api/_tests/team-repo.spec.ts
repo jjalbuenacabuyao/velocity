@@ -62,16 +62,6 @@ describe('TeamRepo', () => {
     });
   });
 
-  it('adds a team member', async () => {
-    const req = { userId: 'u1' } as never;
-
-    await expectCall(http, repo.addTeamMember('w1', 't1', req), {
-      method: 'POST',
-      url: '/api/workspaces/w1/teams/t1/members',
-      body: req,
-    });
-  });
-
   it('removes a team member by user id', async () => {
     await expectCall(http, repo.removeTeamMember('w1', 't1', 'u1'), {
       method: 'DELETE',

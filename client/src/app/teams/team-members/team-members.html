@@ -22,7 +22,6 @@
     </hlm-input-group>
     <div class="flex items-center gap-2">
       @if (canManage()) {
-        <vel-add-team-member-popover [eligibleMembers]="eligibleMembers()" />
         <vel-invite-dialog
           [workspaceId]="workspaceId()"
           [teamId]="teamId()"
@@ -194,7 +193,7 @@
               <td colspan="6">
                 <vel-empty-state
                   title="No members found"
-                  description="Add people from this workspace to collaborate on the team."
+                  description="Invite people to collaborate on the team."
                   [icon]="usersIcon"
                 />
               </td>

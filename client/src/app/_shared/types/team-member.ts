@@ -7,11 +7,6 @@ export type TeamMember = User & {
   isLeader: boolean;
 };
 
-export type AddTeamMemberRequest = {
-  userId: string;
-  role: TeamRole;
-};
-
 export type SetTeamMemberRoleRequest = {
   role: TeamRole;
 };

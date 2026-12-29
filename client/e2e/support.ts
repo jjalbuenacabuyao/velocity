@@ -217,6 +217,38 @@ export async function addMember(
   });
 }
 
+/** Invites someone who is in the workspace to its team. Returns the link. */
+export async function inviteToTeam(
+  owner: APIRequestContext,
+  email: string,
+  workspace: Workspace,
+): Promise<string> {
+  // The log still holds the link that brought them into the workspace.
+  const earlier = await mailLink(email, 'invitations');
+  await call(
+    owner,
+    'POST',
+    `/api/workspaces/${workspace.id}/teams/${workspace.team.id}/invitations`,
+    { emails: [email], role: 'member' },
+  );
+
+  return newerMailLink(email, 'invitations', earlier);
+}
+
+/** The first link to `path` mailed to `email` after the `earlier` one. */
+export async function newerMailLink(
+  email: string,
+  path: string,
+  earlier: string,
+): Promise<string> {
+  let link = earlier;
+  await expect
+    .poll(async () => (link = await mailLink(email, path)), { timeout: 15_000 })
+    .not.toBe(earlier);
+
+  return link;
+}
+
 /** Sends the app's WebSocket to the tests' Reverb instead of the dev one. */
 export async function isolate(context: BrowserContext): Promise<void> {
   await context.addInitScript((port) => {

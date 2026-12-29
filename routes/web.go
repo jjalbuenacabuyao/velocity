@@ -266,7 +266,6 @@ func threadRoutes(route *routing.Router) {
 func teamRoutes(route *routing.Router) {
 	route.Resource("members", routing.Resource{
 		Index:     teammembers.Index,
-		Store:     teammembers.Store,
 		Destroy:   teammembers.Destroy,
 		Parameter: "user",
 	})

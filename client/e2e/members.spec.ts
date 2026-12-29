@@ -2,8 +2,10 @@ import {
   call,
   createIssue,
   expect,
+  inviteToTeam,
   mailLink,
   newAccount,
+  newerMailLink,
   password,
   test,
 } from './support';
@@ -68,17 +70,26 @@ test('changes a member’s role, then removes them', async ({
   await expect(row).toBeHidden();
 });
 
-test('adds a workspace member to the team and removes them', async ({
+test('invites a workspace member to the team and removes them', async ({
   page,
   workspace,
   member,
 }) => {
-  const name = `${member.account.firstName} ${member.account.lastName}`;
+  const { email } = member.account;
+  const earlier = await mailLink(email, 'invitations');
   await page.goto(workspace.teamUrl('members'));
 
-  await page.getByRole('combobox').filter({ hasText: 'Add member' }).click();
-  await page.getByRole('option', { name: new RegExp(name) }).click();
-  await page.getByRole('button', { name: 'Add 1 member' }).click();
+  await page.getByRole('button', { name: 'Invite' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Invite by email' });
+  await dialog.getByRole('textbox', { name: 'Email' }).fill(email);
+  await dialog.getByRole('button', { name: 'Send invitation' }).click();
+  await expect(dialog).toBeHidden();
+
+  await member.page.goto(await newerMailLink(email, 'invitations', earlier));
+  await member.page.getByRole('button', { name: /accept|join/i }).click();
+  await expect(member.page).toHaveURL(new RegExp(workspace.team.id));
+
+  await page.reload();
   const row = page.getByRole('row', { name: new RegExp(member.account.email) });
   await expect(row).toBeVisible();
 
@@ -157,12 +168,12 @@ test('explains an issue that doesn’t exist', async ({ page, workspace }) => {
 
 test.describe('live updates', () => {
   test.beforeEach(async ({ context, workspace, member }) => {
-    await call(
+    const link = await inviteToTeam(
       context.request,
-      'POST',
-      `/api/workspaces/${workspace.id}/teams/${workspace.team.id}/members`,
-      { userId: member.account.id, role: 'member' },
+      member.account.email,
+      workspace,
     );
+    await call(member.context.request, 'POST', `/api${link}/accept`);
   });
 
   const subscribed = (page: import('@playwright/test').Page) =>

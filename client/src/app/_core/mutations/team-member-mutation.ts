@@ -5,7 +5,7 @@ import {
 } from '@tanstack/angular-query';
 import { TeamRepo } from '@core/api/team-repo';
 import { TeamQuery } from '@core/queries';
-import { AddTeamMemberRequest, TeamMember, TeamRole } from '@_shared/types';
+import { TeamMember, TeamRole } from '@_shared/types';
 
 @Service()
 export class TeamMemberMutation {
@@ -13,28 +13,9 @@ export class TeamMemberMutation {
   private teamQuery = inject(TeamQuery);
 
   readonly keys = {
-    add: (teamId: string) => ['team-member', 'add', teamId],
     remove: (teamId: string) => ['team-member', 'remove', teamId],
     setRole: (teamId: string) => ['team-member', 'set-role', teamId],
   };
-
-  add(workspaceId: string, teamId: string) {
-    return mutationOptions({
-      mutationKey: this.keys.add(teamId),
-      mutationFn: (req: AddTeamMemberRequest) =>
-        this.teamRepo.addTeamMember(workspaceId, teamId, req),
-      onSuccess: (member, vars, onMutateResult, context) => {
-        context.client.setQueryData(
-          this.membersKey(teamId),
-          (old: TeamMember[] = []) =>
-            old.some((m) => m.id === member.id) ? old : [...old, member],
-        );
-      },
-      onSettled: (data, error, vars, onMutateResult, context) => {
-        this.invalidateMembers(teamId, context);
-      },
-    });
-  }
 
   remove(workspaceId: string, teamId: string) {
     return mutationOptions({
@@ -46,8 +27,7 @@ export class TeamMemberMutation {
 
         context.client.setQueryData(
           this.membersKey(teamId),
-          (old: TeamMember[] = []) =>
-            old.filter((m) => m.id !== vars.userId),
+          (old: TeamMember[] = []) => old.filter((m) => m.id !== vars.userId),
         );
 
         return { prev };

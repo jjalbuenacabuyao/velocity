@@ -94,6 +94,14 @@ func Destroy(r *web.Request) *web.Response {
 		if err := leaveTeams(ctx, &workspace, &member.User); err != nil {
 			return err
 		}
+		// A pending team invitation would let them back into the workspace.
+		_, err = model.Query[models.Invitation]().
+			WhereEq("workspace_id", workspace.ID).
+			WhereEq("email", member.Email).
+			Delete(ctx)
+		if err != nil {
+			return err
+		}
 		files, err = workspace.DeleteDraftsOf(ctx, user, member.ID, nil)
 
 		return err

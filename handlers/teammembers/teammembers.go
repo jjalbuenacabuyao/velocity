@@ -16,18 +16,6 @@ import (
 	"app/policies"
 )
 
-type StoreTeamMember struct {
-	UserID uuid.UUID       `json:"userId"`
-	Role   models.TeamRole `json:"role"`
-}
-
-func (f *StoreTeamMember) Rules() validation.Rules {
-	return validation.For(f,
-		rule.Field(&f.UserID, rule.Required),
-		rule.Field(&f.Role, rule.Required, rule.In(models.TeamRoleLead, models.TeamRoleMember, models.TeamRoleReporter)),
-	)
-}
-
 type UpdateTeamMember struct {
 	Role models.TeamRole `json:"role"`
 }
@@ -57,45 +45,6 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(members)
-}
-
-func Store(r *web.Request) *web.Response {
-	workspace, team, err := access.Team(r, policies.ManageTeam)
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	form, err := r.Validate[StoreTeamMember]()
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	var user models.WorkspaceUser
-	err = db.Transaction(r, func(ctx context.Context) error {
-		if err := workspace.Lock(ctx); err != nil {
-			return err
-		}
-
-		user, err = model.Related[models.WorkspaceUser](&workspace, "members").Find(ctx, form.UserID)
-		if db.IsNotFound(err) {
-			return web.Errorf(http.StatusBadRequest, "User is not a workspace member")
-		}
-		if err != nil {
-			return err
-		}
-
-		link := map[uuid.UUID]db.Values{user.ID: {"role": form.Role}}
-
-		return model.AttachWith(ctx, &team, link, "members")
-	})
-	if db.IsUniqueViolation(err) {
-		return web.Abortf(http.StatusConflict, "User is already a team member")
-	}
-	if err != nil {
-		return web.Fail(err)
-	}
-
-	return web.Created(models.NewTeamMember(user.User, form.Role))
 }
 
 func Update(r *web.Request) *web.Response {

@@ -93,19 +93,10 @@ export async function seed() {
     });
   }
 
-  await post(maya, 'invitations', {
-    emails: ['jon@example.com', 'priya@example.com', 'sam@example.com'],
-    role: 'member',
-  });
   const join_ = async (firstName, lastName, role) => {
     const email = `${firstName.toLowerCase()}@example.com`;
-    const user = await register(
-      firstName,
-      lastName,
-      await invitationFor(email),
-    );
-    await post(maya, `teams/${team.id}/members`, { userId: user.id, role });
-    return user;
+    await post(maya, `teams/${team.id}/invitations`, { emails: [email], role });
+    return register(firstName, lastName, await invitationFor(email));
   };
   const jon = await join_('Jon', 'Kim', 'member');
   const priya = await join_('Priya', 'Rao', 'member');

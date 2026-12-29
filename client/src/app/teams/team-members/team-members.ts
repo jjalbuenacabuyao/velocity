@@ -10,14 +10,13 @@ import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
-import { TeamQuery, UserQuery } from '@core/queries';
+import { TeamQuery } from '@core/queries';
 import { TeamMemberMutation } from '@core/mutations';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
-import { TeamMember, TeamRole, WorkspaceMember } from '@_shared/types';
+import { TeamMember, TeamRole } from '@_shared/types';
 import { InviteDialog } from '@_shared/ui-widgets/invite-dialog/invite-dialog';
 import { PendingInvitations } from '@_shared/ui-widgets/pending-invitations/pending-invitations';
-import { AddTeamMemberPopover } from './add-team-member-popover/add-team-member-popover';
 import { injectPageTitle } from '@core/navigation/page-title';
 
 @Component({
@@ -32,7 +31,6 @@ import { injectPageTitle } from '@core/navigation/page-title';
     HlmInputGroupImports,
     NgIcon,
     UserAvatar,
-    AddTeamMemberPopover,
     InviteDialog,
     PendingInvitations,
     EmptyState,
@@ -45,7 +43,6 @@ export class TeamMembers {
   readonly workspaceId = input.required<string>();
   readonly teamId = input.required<string>();
   private readonly teamQuery = inject(TeamQuery);
-  private readonly userQuery = inject(UserQuery);
   private readonly memberMutationService = inject(TeamMemberMutation);
 
   private readonly permissions = injectTeamPermissions();
@@ -64,16 +61,6 @@ export class TeamMembers {
     const team = this.team();
 
     return team && `${team.teamCode} | Members`;
-  });
-
-  private readonly workspaceMembersQuery = injectQuery(() => ({
-    ...this.userQuery.getWorkspaceMembers(this.workspaceId()),
-  }));
-
-  readonly eligibleMembers = computed<WorkspaceMember[]>(() => {
-    const workspaceMembers = this.workspaceMembersQuery.data() ?? [];
-    const memberIds = new Set((this.members() ?? []).map((m) => m.id));
-    return workspaceMembers.filter((m) => !memberIds.has(m.id));
   });
 
   private readonly leadCount = computed(
