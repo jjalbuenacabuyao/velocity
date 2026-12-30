@@ -53,6 +53,10 @@ export type IssueListQueryParams = {
   // start or due date so it doesn't drain every page just to filter out undated
   // issues client-side. Part of the wire params (and therefore the cache key).
   scheduled?: boolean;
+  // Only the calendar sets this: the days it shows, the last one included.
+  within?: { from: string; to: string };
+  // Only the calendar sets this: unfinished issues without a start or due date.
+  unscheduled?: boolean;
   // Sub-issues as well as top-level issues. Only team lists take it: My Issues
   // always has them.
   subIssues?: boolean;
@@ -91,6 +95,8 @@ function toListSearchParams(
   query['dir'] = params.sortDirection;
   query['limit'] = String(params.limit ?? DEFAULT_ISSUE_PAGE_LIMIT);
   if (params.scheduled) query['scheduled'] = 'true';
+  if (params.within) Object.assign(query, params.within);
+  if (params.unscheduled) query['unscheduled'] = 'true';
   if (cursor) query['cursor'] = cursor;
 
   return withScope(query, params.subIssues);

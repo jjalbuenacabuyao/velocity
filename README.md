@@ -16,10 +16,10 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
   admins or members. You can also delete your account.
 - **Teams.** Each workspace has teams with their own members, who are leads,
   members or reporters. Admins and a team's leads can invite people to it.
-- **Issues.** List, board, table and Gantt views, with search, filters, grouping
-  and saved views, for a team, a project or just the issues given to you. An
-  issue has sub-issues, dependencies, comments, a history, file attachments and
-  followers.
+- **Issues.** List, board, table, Gantt and calendar views, with search, filters,
+  grouping and saved views, for a team, a project or just the issues given to
+  you. An issue has sub-issues, dependencies, comments, a history, file
+  attachments and followers.
 - **Projects and sprints.** Projects with their issues and progress, and sprints
   with saved views and sprint planning.
 - **Pages.** Rich-text pages for the workspace and for each team.

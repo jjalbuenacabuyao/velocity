@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"slices"
 	"strconv"
@@ -422,7 +423,19 @@ type IssuePage struct {
 	Cursor     string
 	Limit      int
 	Scheduled  bool
+	// From and To, both YYYY-MM-DD, keep the issues that are under way on any
+	// of the days between them. An issue with one date is only on that day.
+	From string
+	To   string
+	// Unscheduled keeps the issues that Summarize counts as such.
+	Unscheduled bool
 }
+
+// unscheduled is an issue that still needs its dates. One that is finished
+// without them no longer does.
+var unscheduled = fmt.Sprintf("issues.start_date is null and issues.due_date is null"+
+	" and exists (select 1 from statuses where statuses.id = issues.status_id and statuses.status_type in (%d, %d))",
+	StatusBacklog, StatusInProgress)
 
 type IssueList struct {
 	Items      []IssueDetails `json:"items"`
@@ -452,6 +465,15 @@ func (s IssueSearch) List(ctx context.Context, page IssuePage) (IssueList, error
 	}
 	if page.Scheduled {
 		query = query.WhereRaw("issues.start_date is not null or issues.due_date is not null")
+	}
+	if isDay(page.From) && isDay(page.To) {
+		// greatest() passes over nulls, and takes an issue due before it starts
+		// as being on the day it starts.
+		query = query.WhereRaw("coalesce(issues.start_date, issues.due_date)::date <= ?::date"+
+			" and greatest(issues.start_date, issues.due_date)::date >= ?::date", page.To, page.From)
+	}
+	if page.Unscheduled {
+		query = query.WhereRaw(unscheduled)
 	}
 	query = sort.after(query, cursor, page.Descending)
 
@@ -525,6 +547,7 @@ type IssueSummary struct {
 	Total          int64             `json:"total"`
 	StoryPointsSum int64             `json:"storyPointsSum"`
 	Unestimated    int64             `json:"unestimated"`
+	Unscheduled    int64             `json:"unscheduled"`
 }
 
 var issueGroups = map[string]string{
@@ -565,11 +588,20 @@ func countIssues(query *db.Query) *db.Query {
 func (s IssueSearch) Summarize(ctx context.Context, grouping string) (IssueSummary, error) {
 	summary := IssueSummary{Groups: []IssueGroupCount{}}
 
-	total, err := countIssues(s.query()).SelectRaw("'' as group_key").First[IssueGroupCount](ctx)
+	type totals struct {
+		Count          int64
+		StoryPointsSum int64
+		Unestimated    int64
+		Unscheduled    int64
+	}
+	total, err := countIssues(s.query()).
+		SelectRaw("count(*) filter (where " + unscheduled + ") as unscheduled").
+		First[totals](ctx)
 	if err != nil {
 		return summary, err
 	}
-	summary.Total, summary.StoryPointsSum, summary.Unestimated = total.Count, total.StoryPointsSum, total.Unestimated
+	summary.Total, summary.StoryPointsSum = total.Count, total.StoryPointsSum
+	summary.Unestimated, summary.Unscheduled = total.Unestimated, total.Unscheduled
 
 	query := s.query()
 	expr, ok := issueGroups[grouping]

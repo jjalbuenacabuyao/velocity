@@ -136,13 +136,18 @@ export class IssueRealtime {
     invalidateSprintProgress(this.queryClient);
   }
 
+  // A refetch would put an issue that is still moving back where it was. The
+  // move refetches everything itself once it's saved.
+  private isMoving(): boolean {
+    const { move, schedule } = this.issueMutation.keys;
+
+    return [move, schedule].some(
+      (mutationKey) => this.queryClient.isMutating({ mutationKey }) > 0,
+    );
+  }
+
   private invalidatePaginatedTeamQueries(teamId: string) {
-    // A refetch would put an issue that is still moving back where it was. The
-    // move refetches everything itself once it's saved.
-    const moving = this.queryClient.isMutating({
-      mutationKey: this.issueMutation.keys.move,
-    });
-    if (moving > 0) return;
+    if (this.isMoving()) return;
 
     this.queryClient.invalidateQueries({
       predicate: (query) =>
@@ -164,6 +169,8 @@ export class IssueRealtime {
   }
 
   private invalidatePaginatedMyQueries(workspaceId: string) {
+    if (this.isMoving()) return;
+
     this.queryClient.invalidateQueries({
       predicate: (query) =>
         query.queryKey[0] === 'issue' &&

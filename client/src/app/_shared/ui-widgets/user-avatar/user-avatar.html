@@ -2,6 +2,7 @@
   <img
     class="user-avatar"
     alt=""
+    [class.user-avatar--xs]="size() === 'xs'"
     [class.user-avatar--md]="size() === 'md'"
     [class.user-avatar--lg]="size() === 'lg'"
     [src]="thumbnail"
@@ -9,6 +10,7 @@
 } @else {
   <span
     class="user-avatar"
+    [class.user-avatar--xs]="size() === 'xs'"
     [class.user-avatar--md]="size() === 'md'"
     [class.user-avatar--lg]="size() === 'lg'"
     [style.--avatar-hue]="hue()"

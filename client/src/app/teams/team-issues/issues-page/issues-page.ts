@@ -3,6 +3,7 @@ import { debounced, params } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideCalendarDays,
   lucideChartGantt,
   lucideKanban,
   lucideList,
@@ -13,6 +14,7 @@ import {
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
+import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
@@ -23,6 +25,7 @@ import { IssueFilterField, ISSUE_FILTER_FIELDS } from '@_shared/types';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
 import { Board } from '../board/board';
 import { Gantt } from '../gantt/gantt';
+import { IssueCalendar } from '../issue-calendar/issue-calendar';
 import { IssueGroup } from '../issue-group/issue-group';
 import { IssueTable } from '../issue-table/issue-table';
 import { IssueViewPayload } from '../issue-views/issue-view-payload';
@@ -45,6 +48,7 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
     LoadError,
     Board,
     Gantt,
+    IssueCalendar,
     IssueGroup,
     IssueTable,
     IssueViews,
@@ -55,6 +59,7 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
     HlmButtonImports,
     HlmIconImports,
     HlmInputGroupImports,
+    HlmSkeletonImports,
     HlmToggleGroupImports,
     HlmTooltipImports,
     NgIcon,
@@ -62,6 +67,7 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
   templateUrl: './issues-page.html',
   providers: [
     provideIcons({
+      lucideCalendarDays,
       lucideChartGantt,
       lucideKanban,
       lucideList,
@@ -119,6 +125,7 @@ export class IssuesPage {
     { value: 'kanban', label: 'Board', icon: 'lucideKanban' },
     { value: 'table', label: 'Table', icon: 'lucideTable' },
     { value: 'gantt', label: 'Gantt', icon: 'lucideChartGantt' },
+    { value: 'calendar', label: 'Calendar', icon: 'lucideCalendarDays' },
   ];
 
   protected readonly filterCount = computed(() => this.filters().length);

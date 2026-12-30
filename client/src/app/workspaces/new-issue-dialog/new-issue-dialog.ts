@@ -96,6 +96,7 @@ export class NewIssueDialog {
   private readonly draft = inject(NewIssueDraft);
   private readonly router = inject(Router);
   private readonly restored = signal<UnfinishedIssue | null>(null);
+  private readonly askedDueDate = signal<string | null>(null);
   // Its workspace while it is open. The route may be another's once it closes.
   private openIn: string | null = null;
 
@@ -106,6 +107,7 @@ export class NewIssueDialog {
     projectId: this.defaultProjectId(),
     sprintId: this.defaultSprintId(),
     teamId: this.defaultTeamId() ?? this.teamId() ?? '',
+    dueDate: this.askedDueDate(),
   }));
 
   // The pickers show what they are given rather than what the form holds.
@@ -117,7 +119,6 @@ export class NewIssueDialog {
         title: '',
         description: '',
         startDate: null,
-        dueDate: null,
         tagIds: [],
         parentIssueId: null,
         ...defaults,
@@ -182,7 +183,8 @@ export class NewIssueDialog {
     });
   }
 
-  open() {
+  open(dueDate: string | null = null) {
+    this.askedDueDate.set(dueDate);
     this.restored.set(this.draft.in(this.workspaceId()));
     this.newIssueModel.set(this.startingIssue());
     this.newIssueForm().reset();

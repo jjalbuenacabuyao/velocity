@@ -15,7 +15,7 @@ export class UserAvatar {
     lastName: string;
     thumbnail?: string | null;
   }>();
-  readonly size = input<'sm' | 'md' | 'lg'>('sm');
+  readonly size = input<'xs' | 'sm' | 'md' | 'lg'>('sm');
 
   protected readonly initials = computed(() => {
     const { firstName, lastName } = this.user();

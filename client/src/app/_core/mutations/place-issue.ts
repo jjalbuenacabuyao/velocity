@@ -186,6 +186,7 @@ function recount(
   }
 
   return {
+    ...summary,
     groups: [...groups.values()],
     total: Math.max(0, summary.total + change),
     storyPointsSum: Math.max(0, summary.storyPointsSum + points),

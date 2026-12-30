@@ -290,6 +290,12 @@ const pictures = [
     tall: 720,
   },
   {
+    name: 'calendar',
+    path: `${teamUrl}/issues?view=calendar`,
+    height: 760,
+    tall: 720,
+  },
+  {
     name: 'filters',
     path: list,
     height: 420,

@@ -14,6 +14,7 @@ import {
   mutationOptions,
   MutationObserver,
   QueryClient,
+  QueryFilters,
 } from '@tanstack/angular-query';
 import {
   IssueQuery,
@@ -54,6 +55,7 @@ export class IssueMutation {
     delete: ['issue', 'delete'],
     carryOver: ['issue', 'carry-over'],
     move: ['issue', 'move'],
+    schedule: ['issue', 'schedule'],
   };
 
   create(workspaceId: string) {
@@ -416,6 +418,55 @@ export class IssueMutation {
         });
         this.restoreTeamIssues(teamId, previousIssues);
         this.invalidateScopedIssueQueries(teamId, workspaceId);
+      },
+    });
+  }
+
+  // Gives an issue without dates the day it is due, which takes it from the
+  // calendar's list of those to the calendar itself.
+  schedule(workspaceId: string) {
+    const shown = (...viewModes: string[]): QueryFilters => ({
+      type: 'active',
+      queryKey: ['issue'],
+      predicate: ({ queryKey }) =>
+        queryKey[3] === 'list' && viewModes.includes(queryKey[5] as string),
+    });
+
+    return mutationOptions({
+      mutationKey: this.keys.schedule,
+      mutationFn: ({ issue, dueDate }: { issue: Issue; dueDate: string }) =>
+        this.issueRepo.updateIssue(workspaceId, issue.id, { dueDate }),
+      onMutate: async ({ issue, dueDate }) => {
+        await this.queryClient.cancelQueries(
+          shown('calendar', 'calendar-undated'),
+        );
+
+        this.queryClient.setQueriesData<InfiniteData<IssueListPage>>(
+          shown('calendar'),
+          (list) =>
+            list && {
+              ...list,
+              pages: list.pages.map((page, index) =>
+                index === list.pages.length - 1
+                  ? { ...page, items: [...page.items, issue] }
+                  : page,
+              ),
+            },
+        );
+        this.patchInfiniteIssueCaches(issue.id, { dueDate });
+      },
+      onError: (error, { issue }) => {
+        this.patchInfiniteIssueCaches(issue.id, { dueDate: null });
+        toast.error('Couldn’t set the due date', {
+          description: apiErrorMessage(error),
+        });
+      },
+      onSettled: () => {
+        // Refetching while others are being saved would put those back.
+        const pending = this.queryClient.isMutating({
+          mutationKey: this.keys.schedule,
+        });
+        if (pending === 1) this.refetchIssues();
       },
     });
   }

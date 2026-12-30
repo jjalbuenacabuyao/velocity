@@ -74,6 +74,7 @@ export class IssueGroupSummary {
   });
 
   readonly total = computed(() => this.query.data()?.total ?? 0);
+  readonly unscheduled = computed(() => this.query.data()?.unscheduled ?? 0);
   readonly isPending = computed(() => this.query.isPending());
   readonly isPlaceholderData = computed(() => this.query.isPlaceholderData());
   readonly hasError = computed(

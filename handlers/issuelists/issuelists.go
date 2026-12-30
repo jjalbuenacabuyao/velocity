@@ -170,11 +170,14 @@ func list(r *web.Request, search models.IssueSearch) *web.Response {
 	limit, _ := strconv.Atoi(query.Get("limit"))
 
 	page, err := search.List(r, models.IssuePage{
-		Sort:       query.Get("sort"),
-		Descending: query.Get("dir") == "desc",
-		Cursor:     query.Get("cursor"),
-		Limit:      limit,
-		Scheduled:  query.Get("scheduled") == "true",
+		Sort:        query.Get("sort"),
+		Descending:  query.Get("dir") == "desc",
+		Cursor:      query.Get("cursor"),
+		Limit:       limit,
+		Scheduled:   query.Get("scheduled") == "true",
+		Unscheduled: query.Get("unscheduled") == "true",
+		From:        query.Get("from"),
+		To:          query.Get("to"),
 	})
 	if err != nil {
 		return web.Fail(err)

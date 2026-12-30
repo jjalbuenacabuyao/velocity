@@ -4,6 +4,8 @@ export const SHOTS = {
   'account-narrow': { width: 390, height: 860 },
   board: { width: 936, height: 604 },
   'board-narrow': { width: 390, height: 720 },
+  calendar: { width: 936, height: 744 },
+  'calendar-narrow': { width: 390, height: 720 },
   filters: { width: 936, height: 404 },
   'filters-narrow': { width: 390, height: 640 },
   gantt: { width: 936, height: 584 },

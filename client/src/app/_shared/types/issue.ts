@@ -85,10 +85,12 @@ export type IssueGroupCount = {
 // Response from a group-summary endpoint (`GET .../issues/summary`):
 // the number of issues, their story-point sum and how many have no points, for
 // each group and for all of them (used for sprint capacity, since they can't be
-// derived from a partial page).
+// derived from a partial page). `unscheduled` counts the unfinished issues that
+// have neither a start nor a due date.
 export type IssueSummaryResponse = {
   groups: IssueGroupCount[];
   total: number;
   storyPointsSum: number;
   unestimated: number;
+  unscheduled: number;
 };

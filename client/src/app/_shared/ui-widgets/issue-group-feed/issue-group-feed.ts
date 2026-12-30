@@ -27,11 +27,14 @@ export class IssueGroupFeed {
   readonly groupField = input<IssueQueryFilterField | undefined>(undefined);
   readonly groupValue = input<string | undefined>(undefined);
   readonly feedKey = input<string | undefined>(undefined);
-  readonly resolvedFeedKey = computed(() => this.feedKey() ?? this.groupValue());
+  readonly resolvedFeedKey = computed(
+    () => this.feedKey() ?? this.groupValue(),
+  );
   readonly limit = input<number>(50);
   readonly viewMode = input<string>('list');
   readonly subGrouping = input<string>('none');
   readonly subIssues = input(false);
+  readonly unscheduled = input(false);
 
   private readonly issueQueryService = inject(IssueQuery);
 
@@ -46,6 +49,7 @@ export class IssueGroupFeed {
     viewMode: this.viewMode(),
     subGrouping: this.subGrouping(),
     subIssues: this.subIssues(),
+    unscheduled: this.unscheduled(),
   }));
 
   readonly query = injectInfiniteQuery(() => {

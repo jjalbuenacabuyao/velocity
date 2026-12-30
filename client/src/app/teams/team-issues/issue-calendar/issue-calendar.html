@@ -1,0 +1,194 @@
+<ng-container
+  velIssueGroupSummary
+  groupBy="none"
+  [workspaceId]="workspaceId()"
+  [feedScope]="feedScope()"
+  [filters]="filters()"
+  [search]="search()"
+/>
+<div class="flex h-full min-h-0 flex-col">
+  <div
+    class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-y px-4 py-2"
+  >
+    <hlm-toggle-group
+      type="single"
+      variant="outline"
+      size="sm"
+      aria-label="Calendar range"
+      [value]="span()"
+      [nullable]="false"
+      (valueChange)="selectSpan($event)"
+    >
+      <button
+        hlmToggleGroupItem
+        type="button"
+        value="month"
+      >
+        Month
+      </button>
+      <button
+        hlmToggleGroupItem
+        type="button"
+        value="week"
+      >
+        Week
+      </button>
+    </hlm-toggle-group>
+    <div class="flex items-center gap-1">
+      <button
+        hlmBtn
+        variant="outline"
+        size="sm"
+        type="button"
+        (click)="show(null)"
+      >
+        Today
+      </button>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        [aria-label]="'Previous ' + span()"
+        [hlmTooltip]="'Previous ' + span()"
+        (click)="step(-1)"
+      >
+        <ng-icon name="lucideChevronLeft" />
+      </button>
+      <button
+        hlmBtn
+        variant="ghost"
+        size="icon-sm"
+        type="button"
+        [aria-label]="'Next ' + span()"
+        [hlmTooltip]="'Next ' + span()"
+        (click)="step(1)"
+      >
+        <ng-icon name="lucideChevronRight" />
+      </button>
+    </div>
+    <h2
+      class="text-sm font-medium"
+      aria-live="polite"
+    >
+      {{ title() }}
+    </h2>
+
+    @if (isCapped()) {
+      <p class="text-xs text-muted-foreground">
+        Showing the first 1,000 issues on these dates. Filter them to see the
+        rest.
+      </p>
+    }
+
+    @if (unscheduledCount() > 0) {
+      <button
+        hlmBtn
+        class="ml-auto"
+        variant="outline"
+        size="sm"
+        type="button"
+        aria-controls="undated-issues"
+        [attr.aria-expanded]="showsUndated()"
+        (click)="showsUndated.set(!showsUndated())"
+      >
+        <ng-icon name="lucideCalendarOff" />
+        {{ unscheduledCount() }}
+        {{ unscheduledCount() === 1 ? 'issue' : 'issues' }} to schedule
+      </button>
+    }
+  </div>
+
+  <div class="flex min-h-0 flex-1 flex-col md:flex-row">
+    <div class="relative isolate min-h-0 min-w-0 flex-1">
+      <full-calendar
+        class="h-full motion-safe:transition-opacity data-[refreshing]:opacity-60"
+        [attr.data-refreshing]="isRefreshing() || null"
+        [attr.aria-busy]="isRefreshing() || null"
+        [inert]="hasLoadError()"
+        [options]="options"
+        [events]="events()"
+      >
+        <ng-template
+          #eventContent
+          let-info
+        >
+          @let issue = info.event.extendedProps.issue;
+          @let assignee = info.event.extendedProps.assignee;
+          @let overdue = info.event.extendedProps.overdue;
+          @let closed = info.event.extendedProps.closed;
+          <span
+            class="flex min-w-0 items-center gap-1 overflow-hidden text-xs leading-5"
+            [class]="info.isNarrow ? 'px-1' : 'px-1.5'"
+            [title]="
+              issue.issueKey +
+              ' — ' +
+              issue.title +
+              (assignee
+                ? ' — ' + assignee.firstName + ' ' + assignee.lastName
+                : '') +
+              (overdue ? ' (overdue)' : '')
+            "
+          >
+            @if (overdue && !info.isNarrow) {
+              <ng-icon
+                class="shrink-0 text-destructive"
+                size="0.75rem"
+                name="lucideClockAlert"
+                aria-label="Overdue"
+                role="img"
+              />
+            }
+            @if (assignee && !info.isNarrow) {
+              <vel-user-avatar
+                class="shrink-0"
+                size="xs"
+                aria-hidden="true"
+                [user]="assignee"
+              />
+            }
+            <span
+              class="shrink-0"
+              [class]="
+                overdue
+                  ? 'text-[color-mix(in_oklab,var(--destructive)_75%,var(--foreground))]'
+                  : closed
+                    ? ''
+                    : 'text-foreground/70'
+              "
+              >{{ issue.issueKey }}</span
+            >
+            <span class="min-w-0 truncate">{{ issue.title }}</span>
+            @if (assignee) {
+              <span class="sr-only"
+                >Assigned to {{ assignee.firstName }}
+                {{ assignee.lastName }}</span
+              >
+            }
+          </span>
+        </ng-template>
+        <ng-template #popoverCloseContent>
+          <ng-icon name="lucideX" />
+        </ng-template>
+      </full-calendar>
+
+      @if (hasLoadError()) {
+        <div class="absolute inset-0 z-10 flex bg-background">
+          <vel-issue-list-error (retry)="retry()" />
+        </div>
+      }
+    </div>
+    @if (showsUndated() && unscheduledCount() > 0) {
+      <vel-undated-issues
+        id="undated-issues"
+        class="h-48 shrink-0 border-t md:h-auto md:w-64 md:border-t-0 md:border-l"
+        [workspaceId]="workspaceId()"
+        [feedScope]="feedScope()"
+        [filters]="filters()"
+        [search]="search()"
+        [colors]="colors()"
+        [assignees]="assignees()"
+      />
+    }
+  </div>
+</div>

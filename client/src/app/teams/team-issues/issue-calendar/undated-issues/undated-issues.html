@@ -1,0 +1,86 @@
+<ng-container
+  #feed="issueGroupFeed"
+  velIssueGroupFeed
+  viewMode="calendar-undated"
+  sortField="priority"
+  [unscheduled]="true"
+  [workspaceId]="workspaceId()"
+  [feedScope]="feedScope()"
+  [filters]="filters()"
+  [search]="search()"
+/>
+@if (canEditAny()) {
+  <p class="shrink-0 px-3 pt-3 text-xs text-muted-foreground">
+    Drag an issue to the day it’s due.
+  </p>
+}
+@if (feed.hasError()) {
+  <vel-issue-list-error (retry)="feed.retry()" />
+} @else {
+  <div class="relative min-h-0 flex-1 overflow-y-auto p-3">
+    <ul
+      #list
+      class="flex flex-col gap-1.5"
+      [attr.aria-busy]="feed.isPending() || null"
+    >
+      @for (issue of issues(); track issue.id) {
+        @let assignee = assignees().get(issue.assigneeId ?? '');
+        @let canEdit = canEditIssue(issue);
+        <li>
+          <a
+            class="block rounded-sm border border-[color-mix(in_oklab,var(--issue-color)_45%,var(--background))] bg-[color-mix(in_oklab,var(--issue-color)_18%,var(--background))] px-2 py-1 text-xs leading-5 text-foreground select-none focus-visible:outline-2 focus-visible:outline-ring"
+            draggable="false"
+            [class.cursor-grab]="canEdit"
+            [style.--issue-color]="colors().get(issue.statusId)"
+            [attr.data-issue-id]="canEdit ? issue.id : null"
+            [routerLink]="[
+              '/workspaces',
+              issue.workspaceId,
+              'teams',
+              issue.teamId,
+              'issues',
+              issue.id,
+            ]"
+          >
+            <span class="flex items-center gap-1.5">
+              <span class="text-foreground/70">{{ issue.issueKey }}</span>
+              @if (assignee) {
+                <vel-user-avatar
+                  class="ml-auto"
+                  size="xs"
+                  aria-hidden="true"
+                  [title]="assignee.firstName + ' ' + assignee.lastName"
+                  [user]="assignee"
+                />
+                <span class="sr-only"
+                  >Assigned to {{ assignee.firstName }}
+                  {{ assignee.lastName }}</span
+                >
+              }
+            </span>
+            <span class="line-clamp-2">{{ issue.title }}</span>
+          </a>
+        </li>
+      } @empty {
+        @if (feed.isPending()) {
+          @for (row of [0, 1, 2]; track row) {
+            <li><hlm-skeleton class="h-12 w-full" /></li>
+          }
+        }
+      }
+    </ul>
+    @if (feed.hasNextPage()) {
+      <button
+        hlmBtn
+        variant="ghost"
+        size="sm"
+        type="button"
+        class="mt-2 w-full"
+        [disabled]="feed.isFetchingNextPage()"
+        (click)="feed.loadMore()"
+      >
+        Show more
+      </button>
+    }
+  </div>
+}
