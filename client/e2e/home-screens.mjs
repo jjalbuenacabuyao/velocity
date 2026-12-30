@@ -80,6 +80,8 @@ async function apart(theme, view, frame) {
     await save(theme, image, await page.screenshot({ clip }));
     pieces.push({ key, image, ...clip });
   }
+  // The first frame whole, which stands in until all of its pieces are loaded.
+  if (frame === 0) await save(theme, view, await page.screenshot());
   await page.addStyleTag({
     content: `${VIEWS[view].hidden} { opacity: 0 !important; transition: none !important }`,
   });

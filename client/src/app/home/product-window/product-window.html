@@ -32,56 +32,78 @@
   </button>
 </div>
 
-<!-- Screenshots of the app; see e2e/home-screens.mjs. -->
-<div
-  role="img"
-  class="window max-sm:hidden"
-  [attr.aria-label]="
-    'The Web team’s issues in Velocity, in the ' + view() + ' view'
-  "
->
-  <!-- Each later frame fades in over the one before, so nothing dips. -->
-  @for (layer of layers(); track layer) {
+<!--
+  Screenshots of the app; see e2e/home-screens.mjs. The first frame is shown
+  whole, and index.html preloads it. What moves is shown once all of it is in.
+-->
+@if (wide()) {
+  <div
+    role="img"
+    class="window"
+    [attr.aria-label]="
+      'The Web team’s issues in Velocity, in the ' + view() + ' view'
+    "
+  >
     <img
       alt=""
-      loading="lazy"
+      fetchpriority="high"
       class="layer"
-      [class.opacity-0]="$index > step()"
-      [src]="image(layer)"
+      [src]="image(view())"
     />
-  }
-  @for (piece of pieces(); track piece.id) {
-    <div
-      class="piece"
-      [class.moved]="piece.moved"
-      [style.--x]="piece.x"
-      [style.--y]="piece.y"
-      [style.width.%]="piece.width"
-    >
-      @for (look of piece.looks; track look) {
+    <div [class.invisible]="!ready()">
+      <!-- Each later frame fades in over the one before, so nothing dips. -->
+      @for (layer of layers(); track layer) {
         <img
           alt=""
-          loading="lazy"
-          [class.opacity-0]="$index > piece.look"
-          [src]="image(look)"
+          fetchpriority="low"
+          class="layer"
+          [class.opacity-0]="$index > step()"
+          [src]="image(layer)"
+          (load)="loaded.set(loaded() + 1)"
         />
       }
+      @for (piece of pieces(); track piece.id) {
+        <div
+          class="piece"
+          [class.moved]="piece.moved"
+          [style.--x]="piece.x"
+          [style.--y]="piece.y"
+          [style.width.%]="piece.width"
+        >
+          @for (look of piece.looks; track look) {
+            <img
+              alt=""
+              fetchpriority="low"
+              [class.opacity-0]="$index > piece.look"
+              [src]="image(look)"
+              (load)="loaded.set(loaded() + 1)"
+            />
+          }
+        </div>
+      }
     </div>
-  }
-</div>
-
-<div
-  role="img"
-  aria-label="The Web team’s issues in Velocity on a phone"
-  class="phone sm:hidden"
->
-  @for (frame of frames; track $index) {
+  </div>
+} @else {
+  <div
+    role="img"
+    aria-label="The Web team’s issues in Velocity on a phone"
+    class="phone"
+  >
     <img
       alt=""
-      loading="lazy"
+      fetchpriority="high"
       class="layer"
-      [class.opacity-0]="$index > step()"
-      [src]="image('phone-' + $index)"
+      [src]="image('phone-0')"
     />
-  }
-</div>
+    @for (layer of phoneLayers; track layer) {
+      <img
+        alt=""
+        fetchpriority="low"
+        class="layer"
+        [class.opacity-0]="$index >= step()"
+        [src]="image(layer)"
+        (load)="loaded.set(loaded() + 1)"
+      />
+    }
+  </div>
+}

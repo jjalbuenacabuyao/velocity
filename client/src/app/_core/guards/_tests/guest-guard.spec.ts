@@ -10,7 +10,7 @@ import { Session } from '@core/auth';
 describe('guestGuard', () => {
   const router = { navigate: vi.fn().mockResolvedValue(true) };
 
-  const session = { isSignedIn: vi.fn() };
+  const session = { isKnownGuest: () => false, isSignedIn: vi.fn() };
 
   beforeEach(() => {
     TestBed.configureTestingModule({

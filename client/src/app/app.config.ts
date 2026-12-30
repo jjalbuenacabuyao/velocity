@@ -4,12 +4,17 @@ import {
   provideAppInitializer,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
-import { provideRouter, withComponentInputBinding } from '@angular/router';
+import {
+  provideRouter,
+  withComponentInputBinding,
+  withPreloading,
+} from '@angular/router';
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query';
 
 import { routes } from './app.routes';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { auth, calendarDates, socketId } from '@core/interceptors';
+import { GuestPreloading } from '@core/navigation/guest-preloading';
 import { RouteAnnouncer } from '@core/navigation/route-announcer';
 import { provideHlmSidebarConfig } from '@_shared/ui/sidebar/src/lib/hlm-sidebar.token';
 
@@ -24,6 +29,7 @@ export const appConfig: ApplicationConfig = {
         queryParams: false,
         unmatchedInputBehavior: 'undefinedIfStale',
       }),
+      withPreloading(GuestPreloading),
     ),
     provideAppInitializer(() => {
       inject(RouteAnnouncer);

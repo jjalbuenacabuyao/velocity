@@ -1,5 +1,7 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
 import { AuthRepo } from '@core/api/auth-repo';
+import { STALE_TIME } from '@core/config';
 import { CurrentUserQuery } from '@core/queries/current-user-query';
 import { QueryClient } from '@tanstack/angular-query';
 import {
@@ -28,6 +30,18 @@ export class Session {
     } catch {
       return false;
     }
+  }
+
+  /** Whether the server said, not long ago, that nobody is signed in. */
+  isKnownGuest(): boolean {
+    const me = this.queryClient.getQueryState(this.currentUserQuery.keys.me);
+
+    return (
+      me?.status === 'error' &&
+      me.error instanceof HttpErrorResponse &&
+      me.error.status === 401 &&
+      Date.now() - me.errorUpdatedAt < STALE_TIME
+    );
   }
 
   requestPasswordReset(email: string): Promise<void> {

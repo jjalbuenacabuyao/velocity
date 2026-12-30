@@ -20,17 +20,20 @@ export const routes: Routes = [
   {
     path: 'docs',
     title: 'Documentation',
+    data: { preload: true },
     loadComponent: () => import('./docs/docs').then((m) => m.Docs),
   },
   {
     path: 'signup',
     title: 'Sign up',
+    data: { preload: true },
     canActivate: [guestGuard],
     loadComponent: () => import('./signup/signup').then((m) => m.Signup),
   },
   {
     path: 'login',
     title: 'Sign in',
+    data: { preload: true },
     canActivate: [guestGuard],
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },

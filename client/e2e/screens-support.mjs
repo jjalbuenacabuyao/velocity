@@ -5,6 +5,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
+import sharp from 'sharp';
 
 export const client = fileURLToPath(new URL('..', import.meta.url));
 const log = join(client, 'e2e', '.output', 'server.log');
@@ -265,24 +266,12 @@ export async function camera(folder) {
   }
 
   const browser = await chromium.launch();
-  const encoder = await browser.newPage();
 
-  /** Writes a PNG screenshot as WebP, which is a fraction of the size. */
+  /** Saves a screenshot as it is: lossless is also smallest for flat colours. */
   async function save(theme, name, png) {
-    const webp = await encoder.evaluate(async (base64) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${base64}`;
-      await image.decode();
-      const canvas = document.createElement('canvas');
-      canvas.width = image.width;
-      canvas.height = image.height;
-      canvas.getContext('2d').drawImage(image, 0, 0);
-      return canvas.toDataURL('image/webp', 0.86).split(',')[1];
-    }, png.toString('base64'));
-    writeFileSync(
-      join(images, theme, `${name}.webp`),
-      Buffer.from(webp, 'base64'),
-    );
+    await sharp(png)
+      .webp({ lossless: true, effort: 6 })
+      .toFile(join(images, theme, `${name}.webp`));
   }
 
   async function open(theme, user, viewport, path) {
