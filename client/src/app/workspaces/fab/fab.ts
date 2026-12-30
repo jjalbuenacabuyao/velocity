@@ -1,10 +1,9 @@
-import { Component, computed } from '@angular/core';
+import { Component, computed, output } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
 import { NewWorkspacePopover } from '../new-workspace-popover/new-workspace-popover';
-import { NewIssueDialog } from '../new-issue-dialog/new-issue-dialog';
 import { NewTeamPopover } from '../new-team-popover/new-team-popover';
 import { NewProjectPopover } from '../../projects/new-project-popover/new-project-popover';
 import { NewSprintPopover } from '../../teams/team-sprints/new-sprint-popover/new-sprint-popover';
@@ -17,7 +16,6 @@ import { injectManagedTeams } from '@core/permissions/managed-teams';
     HlmDropdownMenuImports,
     NgIcon,
     NewWorkspacePopover,
-    NewIssueDialog,
     NewTeamPopover,
     NewProjectPopover,
     NewSprintPopover,
@@ -27,6 +25,8 @@ import { injectManagedTeams } from '@core/permissions/managed-teams';
   viewProviders: [provideIcons({ lucidePlus })],
 })
 export class Fab {
+  readonly newIssue = output<void>();
+
   private readonly managedTeams = injectManagedTeams();
 
   protected readonly canCreate = computed(

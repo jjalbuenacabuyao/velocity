@@ -2,7 +2,7 @@ import { Component, computed, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePlus } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { ButtonVariants, HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -44,6 +44,7 @@ export class NewPagePopover {
   private readonly teamId = computed(() => this.routeParams().teamId ?? null);
 
   readonly align = input<BrnPopoverAlign>('end');
+  readonly variant = input<ButtonVariants['variant']>('default');
 
   readonly popoverState = signal<BrnDialogState | null>(null);
 

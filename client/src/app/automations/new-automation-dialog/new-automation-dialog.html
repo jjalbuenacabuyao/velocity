@@ -1,0 +1,28 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="flex max-h-[85dvh] flex-col sm:max-w-3xl"
+  >
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle>Create automation</h2>
+      <p hlmDialogDescription>
+        Start from scratch, or from a template you can change. It stays off
+        until you turn it on.
+      </p>
+    </hlm-dialog-header>
+
+    <div class="-mx-6 grid min-h-0 gap-3 overflow-y-auto px-6 py-1">
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="h-11 w-full"
+        (click)="pick(undefined, ctx)"
+      >
+        <ng-icon name="lucidePlus" />
+        Start from scratch
+      </button>
+      <vel-automation-templates (picked)="pick($event, ctx)" />
+    </div>
+  </hlm-dialog-content>
+</hlm-dialog>

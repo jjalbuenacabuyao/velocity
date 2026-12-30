@@ -76,7 +76,7 @@ export class TeamIssuesViewSettings {
   readonly options = computed<IssueGroupingOption[]>(() => [
     { label: 'None', value: 'none' },
     { label: 'Status', value: 'status' },
-    { label: 'Priority Level', value: 'priority' },
+    { label: 'Priority level', value: 'priority' },
     { label: 'Assignee', value: 'assignee' },
     ...(this.teamGrouping() ? [{ label: 'Team', value: 'team' } as const] : []),
     { label: 'Project', value: 'project' },
@@ -92,7 +92,7 @@ export class TeamIssuesViewSettings {
     { label: 'Updated', value: 'updated' },
     { label: 'Title', value: 'title' },
     { label: 'Status', value: 'status' },
-    { label: 'Priority Level', value: 'priority' },
+    { label: 'Priority level', value: 'priority' },
     { label: 'Start date', value: 'startDate' },
     { label: 'Due date', value: 'dueDate' },
     { label: 'Assignee', value: 'assignee' },

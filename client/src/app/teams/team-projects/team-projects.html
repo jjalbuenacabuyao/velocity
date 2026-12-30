@@ -9,6 +9,7 @@
         />
       </hlm-input-group-addon>
       <input
+        #searchInput
         hlmInputGroupInput
         type="text"
         aria-label="Search projects"
@@ -46,7 +47,7 @@
             hlmTableHead
             class="w-32"
           >
-            Due Date
+            Due date
           </th>
           <th
             hlmTableHead
@@ -79,6 +80,26 @@
               </td>
             </tr>
           }
+        } @else if (!projects()) {
+          <tr hlmTableRow>
+            <td
+              hlmTableCell
+              colspan="4"
+              class="text-muted-foreground"
+            >
+              Couldn’t load the projects. Reload the page to try again.
+            </td>
+          </tr>
+        } @else if (projects()?.length && filteredProjects().length === 0) {
+          <tr hlmTableRow>
+            <td colspan="4">
+              <vel-no-matches
+                things="projects"
+                [search]="search()"
+                (cleared)="updateSearch(''); searchInput.focus()"
+              />
+            </td>
+          </tr>
         } @else if (filteredProjects().length === 0) {
           <tr hlmTableRow>
             <td colspan="4">
@@ -88,7 +109,10 @@
                 [icon]="folderIcon"
               >
                 @if (canManageTeam()) {
-                  <vel-new-project-popover align="center" />
+                  <vel-new-project-popover
+                    align="center"
+                    variant="outline"
+                  />
                 }
               </vel-empty-state>
             </td>
@@ -139,15 +163,15 @@
                 data-label="Description"
               >
                 <span class="block truncate">
-                  {{ project.description | plainText }}
+                  {{ (project.description | plainText) || '—' }}
                 </span>
               </td>
               <td
                 hlmTableCell
                 class="text-muted-foreground"
-                data-label="Due Date"
+                data-label="Due date"
               >
-                {{ formatDueDate(project.dueDate) }}
+                {{ (project.dueDate | shortDate) ?? '—' }}
               </td>
               <!-- Swallows the click so the dialog triggers don't also
                    navigate the row's routerLink. -->

@@ -13,12 +13,12 @@ import {
   lucidePlus,
   lucideSearch,
 } from '@ng-icons/lucide';
-import { DateTime } from 'luxon';
 import { PriorityLevelQuery, ProjectQuery, TeamQuery } from '@core/queries';
 import { priorityLevelIconMapping } from '@_shared/utils';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
-import { PlainTextPipe } from '@_shared/pipes';
+import { PlainTextPipe, ShortDatePipe } from '@_shared/pipes';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { NoMatches } from '@_shared/ui-widgets/no-matches/no-matches';
 import { NewProjectPopover } from '../../projects/new-project-popover/new-project-popover';
 import { EditProjectDialog } from '../../projects/edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from '../../projects/delete-project-alert-dialog/delete-project-alert-dialog';
@@ -27,6 +27,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
 @Component({
   selector: 'vel-team-projects-page',
   imports: [
+    ShortDatePipe,
     RouterLink,
     HlmTableImports,
     HlmButtonImports,
@@ -35,6 +36,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
     HlmSkeletonImports,
     PlainTextPipe,
     EmptyState,
+    NoMatches,
     NewProjectPopover,
     EditProjectDialog,
     DeleteProjectAlertDialog,
@@ -112,11 +114,5 @@ export class TeamProjectsPage {
     if (!priorityLevel) return this.noPriorityIcon;
 
     return priorityLevelIconMapping[priorityLevel.icon] ?? this.noPriorityIcon;
-  }
-
-  formatDueDate(dueDate: string | null) {
-    if (!dueDate) return '—';
-
-    return DateTime.fromISO(dueDate).toFormat('MMM d, yyyy');
   }
 }

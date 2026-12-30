@@ -10,7 +10,6 @@ import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection
 import { SubIssueSelection } from '@_shared/ui-widgets/sub-issue-selection/sub-issue-selection';
 import { IssueMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query';
-import { IssueContextMenu } from '../issue-context-menu/issue-context-menu';
 import { RouterLink } from '@angular/router';
 import { injectIssueOverdue } from '../inject-issue-overdue';
 import { params } from '@signality/core';
@@ -39,7 +38,6 @@ type IssueUpdate<
     ProjectSelection,
     DateSelection,
     SubIssueSelection,
-    IssueContextMenu,
     RouterLink,
   ],
   templateUrl: './issue-row.html',

@@ -2,7 +2,11 @@
   <div class="mb-3 flex min-h-9 items-center justify-between gap-2">
     <h2 class="text-sm font-semibold text-muted-foreground">Projects</h2>
     @if (canManageTeam()) {
-      <vel-new-project-popover />
+      <vel-new-project-popover variant="outline" />
+    } @else if (seesOwnIssuesOnly() && projects().length > 0) {
+      <p class="text-xs text-muted-foreground">
+        Only counts issues you reported.
+      </p>
     }
   </div>
   <div class="flex flex-col gap-0.5">
@@ -43,11 +47,10 @@
         >
           {{ issueCountLabel(project.issueCount) }}
         </span>
-        @if (project.dueDate) {
-          <span class="shrink-0 text-xs text-muted-foreground">{{
-            project.dueDate | date: 'MMM d'
-          }}</span>
-        }
+        <span
+          class="shrink-0 text-right text-xs text-muted-foreground sm:w-20"
+          >{{ project.dueDate | shortDate }}</span
+        >
       </a>
     } @empty {
       <p

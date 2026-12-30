@@ -1,0 +1,72 @@
+<hlm-command
+  [filter]="showAll"
+  [(search)]="search"
+>
+  <hlm-command-input
+    placeholder="Search issues, projects, pages and sprints"
+    (keydown.enter)="onEnter($event)"
+  />
+  @if (count() === 0) {
+    <div
+      class="text-muted-foreground flex h-80 max-h-[60dvh] items-center justify-center p-4 text-center text-sm"
+    >
+      @if (!term()) {
+        <p>Type a name, or an issue’s number.</p>
+      } @else if (resultsQuery.isError()) {
+        <vel-load-error
+          message="Couldn’t search."
+          retryable
+          (retry)="resultsQuery.refetch()"
+        />
+      } @else if (isBehind() || resultsQuery.isPending()) {
+        <p>Searching…</p>
+      } @else {
+        <p class="min-w-0 break-words">Nothing found for “{{ term() }}”.</p>
+      }
+    </div>
+  }
+  <hlm-command-list
+    class="h-80 max-h-[60dvh] data-empty:hidden"
+    [attr.data-empty]="count() === 0 ? '' : null"
+  >
+    @for (group of groups(); track group.type) {
+      <hlm-command-group [attr.aria-label]="group.label">
+        <hlm-command-group-label>{{ group.label }}</hlm-command-group-label>
+        @for (result of group.results; track result.id) {
+          <button
+            hlmCommandItem
+            type="button"
+            [value]="result.id"
+            (selected)="openResult(result)"
+          >
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="icons[result.type]"
+            />
+            @if (result.issueKey) {
+              <span
+                class="text-muted-foreground group-data-selected/command-item:text-foreground shrink-0"
+                >{{ result.issueKey }}</span
+              >
+            }
+            <span class="truncate">{{ result.title }}</span>
+            @if (teamName(result); as team) {
+              <span
+                class="text-muted-foreground group-data-selected/command-item:text-foreground ml-auto max-w-1/3 shrink-0 truncate pl-2 text-xs"
+                >{{ team }}</span
+              >
+            }
+          </button>
+        }
+      </hlm-command-group>
+    }
+  </hlm-command-list>
+  <p
+    class="sr-only"
+    role="status"
+  >
+    @if (count() > 0 && !isBehind()) {
+      {{ count() }} {{ count() === 1 ? 'result' : 'results' }}
+    }
+  </p>
+</hlm-command>

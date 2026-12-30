@@ -43,6 +43,11 @@
           placeholder="Issue title"
           [formField]="newSubIssueForm.title"
         ></textarea>
+        @if (newSubIssueForm.title().touched()) {
+          @for (error of newSubIssueForm.title().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
       </hlm-field>
 
       <hlm-field>
@@ -112,7 +117,7 @@
         <button
           hlmBtn
           type="submit"
-          [disabled]="newSubIssueForm().invalid() || mutation.isPending()"
+          [disabled]="mutation.isPending()"
         >
           Create sub-issue
         </button>

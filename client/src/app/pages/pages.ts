@@ -12,6 +12,7 @@ import { DateTime } from 'luxon';
 import { CurrentUserQuery, PageQuery, TeamQuery } from '@core/queries';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { NoMatches } from '@_shared/ui-widgets/no-matches/no-matches';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { PageSummary } from '@_shared/types';
 import { NewPagePopover } from './new-page-popover/new-page-popover';
@@ -28,6 +29,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
     HlmIconImports,
     HlmSkeletonImports,
     EmptyState,
+    NoMatches,
     UserAvatar,
     NewPagePopover,
     DeletePageAlertDialog,

@@ -5,6 +5,7 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from '@angular/aria/accordion';
+import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -24,6 +25,7 @@ import { IssueListFieldConfig } from '../../team-issues/team-issues-view-setting
     AccordionGroup,
     AccordionPanel,
     AccordionTrigger,
+    RouterLink,
     NgIcon,
     HlmButtonImports,
     HlmSkeletonImports,
@@ -39,9 +41,21 @@ export class SprintIssues {
   private readonly issueQueryService = inject(IssueQuery);
 
   readonly sprintId = input.required<string>();
+  readonly ownIssuesOnly = input(false);
+  readonly canPlan = input(false);
 
-  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly routeParams = params<{
+    workspaceId: string;
+    teamId: string;
+  }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+  protected readonly planningLink = computed(() => [
+    '/workspaces',
+    this.workspaceId(),
+    'teams',
+    this.routeParams().teamId,
+    'sprint-planning',
+  ]);
 
   protected readonly issuesQuery = injectQuery(() => ({
     ...this.issueQueryService.getSprintIssues(
@@ -51,10 +65,9 @@ export class SprintIssues {
     enabled: this.workspaceId() !== undefined,
   }));
 
-  // Its sprint, so that an issue can be taken out of this one or moved on.
   protected readonly listFields: IssueListFieldConfig[] = [
     { id: 'assignee', visible: true },
-    { id: 'sprint', visible: true },
+    { id: 'dueDate', visible: true },
   ];
 
   protected readonly skeletonRows = [0, 1];

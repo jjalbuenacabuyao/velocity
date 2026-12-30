@@ -21,8 +21,8 @@ test('signs up, onboards and lands on the new team', async ({ page }) => {
   await page
     .getByRole('textbox', { name: 'Password', exact: true })
     .fill(password);
-  await page.getByRole('textbox', { name: 'Confirm Password' }).fill(password);
-  await page.getByRole('button', { name: 'Create Account' }).click();
+  await page.getByRole('textbox', { name: 'Confirm password' }).fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page).toHaveURL(/\/onboarding/);
   await page.locator('#workspaceName').fill('Compilers');
@@ -50,8 +50,8 @@ test('rejects a sign-up with an email that is taken', async ({
   await page
     .getByRole('textbox', { name: 'Password', exact: true })
     .fill(password);
-  await page.getByRole('textbox', { name: 'Confirm Password' }).fill(password);
-  await page.getByRole('button', { name: 'Create Account' }).click();
+  await page.getByRole('textbox', { name: 'Confirm password' }).fill(password);
+  await page.getByRole('button', { name: 'Create account' }).click();
 
   await expect(page.getByText(/already been taken/i)).toBeVisible();
   await expect(page).toHaveURL(/\/signup/);
@@ -67,15 +67,15 @@ test('rejects a wrong password, then logs in and out', async ({
   await page.goto('/login');
   await page.getByLabel('Email').fill(account.email);
   await page.getByRole('textbox', { name: 'Password' }).fill('not-my-password');
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText(/credentials|incorrect|invalid/i)).toBeVisible();
 
   await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/my-issues/);
 
   await page.getByRole('button', { name: new RegExp(account.email) }).click();
-  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login$/);
 
   await page.goBack();
@@ -144,7 +144,7 @@ test('resets a forgotten password from the mailed link', async ({
   if (/login/.test(page.url())) {
     await page.getByLabel('Email').fill(account.email);
     await page.getByRole('textbox', { name: 'Password' }).fill(next);
-    await page.getByRole('button', { name: 'Login' }).click();
+    await page.getByRole('button', { name: 'Sign in' }).click();
     await expect(page).toHaveURL(/\/my-issues/);
   }
 });

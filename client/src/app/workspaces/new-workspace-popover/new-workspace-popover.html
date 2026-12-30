@@ -51,14 +51,6 @@
           placeholder="Describe the workspace"
           [formField]="workspaceForm.description"
         />
-        @if (
-          workspaceForm.description().invalid() &&
-          workspaceForm.description().touched()
-        ) {
-          @for (error of workspaceForm.description().errors(); track error) {
-            <hlm-field-error>{{ error.message }}</hlm-field-error>
-          }
-        }
       </hlm-field>
 
       <div class="flex justify-end gap-2">
@@ -75,9 +67,9 @@
         <button
           hlmBtn
           type="submit"
-          [disabled]="workspaceForm().invalid() || mutation.isPending()"
+          [disabled]="mutation.isPending()"
         >
-          Save
+          Create workspace
         </button>
       </div>
     </form>

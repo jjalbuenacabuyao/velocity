@@ -39,6 +39,8 @@
     [teams]="teams()"
     [teamsLoading]="teamsQuery.isPending()"
     [favorites]="favorites()"
+    (searchOpened)="searchOpen.set(true)"
+    (newIssue)="openNewIssue()"
   >
     <main
       hlmSidebarInset
@@ -61,18 +63,6 @@
       >
         <router-outlet />
       </div>
-      <footer
-        class="shrink-0 border-t px-4 py-1.5 text-xs text-muted-foreground"
-      >
-        Built by
-        <a
-          class="font-medium text-foreground underline underline-offset-4"
-          href="https://github.com/jjalbuenacabuyao"
-          target="_blank"
-          rel="noopener"
-          >Joel Cabuyao</a
-        >
-      </footer>
     </main>
     @if (hasAssistant()) {
       @defer (when chatOpen(); prefetch on idle) {
@@ -80,4 +70,12 @@
       }
     }
   </vel-sidebar>
+  <vel-new-issue-dialog [defaultTeamId]="teamId() ?? null" />
+  @defer (when searchOpen(); prefetch on idle) {
+    <vel-search-dialog
+      [workspaceId]="workspace()!.id"
+      [teams]="teams()"
+      [(open)]="searchOpen"
+    />
+  }
 }

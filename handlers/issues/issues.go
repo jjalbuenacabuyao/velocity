@@ -39,7 +39,6 @@ type StoreIssue struct {
 func (f *StoreIssue) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Required),
 		rule.Field(&f.StatusID, rule.Required),
 		rule.Field(&f.TeamID, rule.Required),
 		rule.Field(&f.TagIDs, rule.Max(100)),

@@ -9,6 +9,10 @@ export type TeamPermissions = {
   isAdmin: Signal<boolean>;
   canManageTeam: Signal<boolean>;
   canManageSprints: Signal<boolean>;
+  /** Not a reporter, who sees too few issues to plan with. */
+  canPlanSprints: Signal<boolean>;
+  /** A reporter sees, and has counted, only the issues they reported. */
+  seesOwnIssuesOnly: Signal<boolean>;
   /** Edit an issue's properties (admin, lead/member, or the reporter's own). */
   canEditIssue: (issue: Issue | undefined) => boolean;
   /** Edit an issue's dependencies (admin or lead/member; never a reporter). */
@@ -52,11 +56,16 @@ export function injectTeamPermissions(): TeamPermissions {
     return membersQuery.data()?.find((m) => m.id === id)?.role;
   });
 
-  const canManageTeam = computed(
-    () => isAdmin() || teamRole() === 'lead',
+  const canManageTeam = computed(() => isAdmin() || teamRole() === 'lead');
+
+  const seesOwnIssuesOnly = computed(
+    () =>
+      teamRole() === 'reporter' &&
+      workspaceMembersQuery.isSuccess() &&
+      !isAdmin(),
   );
 
-  const canEditDependencies = computed(
+  const isBeyondReporter = computed(
     () => isAdmin() || teamRole() === 'lead' || teamRole() === 'member',
   );
 
@@ -73,7 +82,9 @@ export function injectTeamPermissions(): TeamPermissions {
     isAdmin,
     canManageTeam,
     canManageSprints: canManageTeam,
+    canPlanSprints: isBeyondReporter,
+    seesOwnIssuesOnly,
     canEditIssue,
-    canEditDependencies,
+    canEditDependencies: isBeyondReporter,
   };
 }

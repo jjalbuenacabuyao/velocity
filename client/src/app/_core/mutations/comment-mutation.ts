@@ -8,6 +8,8 @@ import {
   Thread,
   UpdateCommentRequest,
 } from '@_shared/types';
+import { apiErrorMessage } from '@_shared/utils';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Service()
 export class CommentMutation {
@@ -44,6 +46,11 @@ export class CommentMutation {
           return [data, ...old];
         });
       },
+      onError: (error) => {
+        toast.error('Couldn’t post the comment', {
+          description: apiErrorMessage(error),
+        });
+      },
       onSettled: (data, error, vars, onMutationResult, context) => {
         context.client.invalidateQueries({
           queryKey: this.commentQuery.keys.comments(thread),
@@ -68,6 +75,9 @@ export class CommentMutation {
         return { prev };
       },
       onError: (error, vars, onMutationResult, context) => {
+        toast.error('Couldn’t save the comment', {
+          description: apiErrorMessage(error),
+        });
         context.client.setQueryData(
           this.commentQuery.keys.comments(thread),
           onMutationResult?.prev,
@@ -104,6 +114,9 @@ export class CommentMutation {
         return { prev };
       },
       onError: (error, vars, onMutationResult, context) => {
+        toast.error('Couldn’t delete the comment', {
+          description: apiErrorMessage(error),
+        });
         context.client.setQueryData(
           this.commentQuery.keys.comments(thread),
           onMutationResult?.prev,

@@ -2,10 +2,8 @@
   <div class="w-full max-w-sm">
     <hlm-card>
       <hlm-card-header>
-        <h1 hlmCardTitle>Login to your account</h1>
-        <p hlmCardDescription>
-          Enter your email below to login to your account
-        </p>
+        <h1 hlmCardTitle>Sign in to your account</h1>
+        <p hlmCardDescription>Enter your email and password to sign in</p>
       </hlm-card-header>
       <div hlmCardContent>
         @if (needsAccount()) {
@@ -83,13 +81,13 @@
                 type="submit"
                 [disabled]="isSubmitting()"
               >
-                Login
+                Sign in
               </button>
               <p
                 hlmFieldDescription
                 class="text-center"
               >
-                Dont have an account?
+                Don’t have an account?
                 <a routerLink="/signup">Sign up</a>
               </p>
             </hlm-field>

@@ -16,6 +16,7 @@ export * from './format-bytes';
 export * from './platform';
 export * from './invitation-destination';
 export * from './calendar-dates';
+export * from './short-date';
 export * from './parse-emails';
 export * from './is-name-taken';
 export * from './tell-apart-by-team';

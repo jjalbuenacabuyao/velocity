@@ -101,6 +101,37 @@
     />
   </div>
 
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Sprint</span>
+    <vel-sprint-selection
+      class="min-w-0 flex-1"
+      [plain]="true"
+      [teamId]="issue().teamId"
+      [sprintId]="issue().sprintId"
+      (sprintIdChanged)="updateIssue({ sprintId: $event })"
+    />
+    @if (sprint(); as sprint) {
+      <a
+        hlmBtn
+        variant="ghost"
+        size="icon-xs"
+        class="shrink-0 text-muted-foreground"
+        [routerLink]="[
+          '/workspaces',
+          workspaceId(),
+          'teams',
+          sprint.teamId,
+          'sprints',
+          sprint.id,
+        ]"
+        [hlmTooltip]="'Open ' + sprint.title"
+      >
+        <ng-icon [svg]="openIcon" />
+        <span class="sr-only">Open {{ sprint.title }}</span>
+      </a>
+    }
+  </div>
+
   <div class="flex items-start gap-2 rounded-md px-2 py-1">
     <span class="w-20 shrink-0 pt-1 text-xs text-muted-foreground">Tags</span>
     <vel-tag-selection

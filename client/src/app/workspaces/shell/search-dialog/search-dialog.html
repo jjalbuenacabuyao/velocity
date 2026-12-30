@@ -1,0 +1,22 @@
+<hlm-dialog
+  [state]="open() ? 'open' : 'closed'"
+  (stateChanged)="open.set($event === 'open')"
+>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="gap-0 p-0 sm:max-w-xl"
+    [showCloseButton]="false"
+  >
+    <hlm-dialog-header class="sr-only">
+      <h2 hlmDialogTitle>Search</h2>
+      <p hlmDialogDescription>
+        Find issues, projects, pages and sprints in this workspace.
+      </p>
+    </hlm-dialog-header>
+    <vel-workspace-search
+      [workspaceId]="workspaceId()"
+      [teams]="teams()"
+      (opened)="open.set(false)"
+    />
+  </hlm-dialog-content>
+</hlm-dialog>

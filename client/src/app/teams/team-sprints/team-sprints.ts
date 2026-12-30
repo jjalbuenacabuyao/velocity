@@ -1,9 +1,9 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideInbox, lucideSearch } from '@ng-icons/lucide';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
@@ -13,23 +13,28 @@ import { SprintQuery } from '@core/queries';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import { injectPageTitle } from '@core/navigation/page-title';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { SprintStatusChange } from '@_shared/types';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { sortSprints } from '@_shared/utils';
+import { SprintStatusDialogs } from '../team-sprint-planning/sprint-status-dialogs/sprint-status-dialogs';
 import { NewSprintPopover } from './new-sprint-popover/new-sprint-popover';
 import { SprintStatusCell } from './sprint-status-cell/sprint-status-cell';
+import { ShortDatePipe } from '@_shared/pipes';
 
 @Component({
   selector: 'vel-team-sprints',
   imports: [
-    DatePipe,
+    ShortDatePipe,
     RouterLink,
     NgIcon,
+    HlmButtonImports,
     HlmIconImports,
     HlmInputGroupImports,
     HlmProgressImports,
     HlmSkeletonImports,
     HlmTableImports,
     EmptyState,
+    SprintStatusDialogs,
     NewSprintPopover,
     SprintStatusCell,
   ],
@@ -43,8 +48,10 @@ export class TeamSprints {
   // Issues move the counts in the Progress column.
   private readonly realtimeIssues = injectIssueRealtime();
   private readonly realtimeSprints = injectSprintRealtime();
-  protected readonly canManageSprints =
-    injectTeamPermissions().canManageSprints;
+  private readonly permissions = injectTeamPermissions();
+  protected readonly canManageSprints = this.permissions.canManageSprints;
+  protected readonly canPlanSprints = this.permissions.canPlanSprints;
+  protected readonly seesOwnIssuesOnly = this.permissions.seesOwnIssuesOnly;
 
   readonly workspaceId = input.required<string>();
   readonly teamId = input.required<string>();
@@ -64,6 +71,7 @@ export class TeamSprints {
 
   private readonly syncPageTitle = injectPageTitle(() => 'Sprints');
 
+  protected readonly changing = signal<SprintStatusChange | null>(null);
   protected readonly search = signal('');
   protected readonly isPending = this.sprintsQuery.isPending;
   protected readonly isError = this.sprintsQuery.isError;

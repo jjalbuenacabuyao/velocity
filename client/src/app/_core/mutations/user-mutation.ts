@@ -1,7 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { CurrentUserRepo } from '@core/api/current-user-repo';
 import { CurrentUserQuery } from '@core/queries';
-import { ChangeEmailRequest } from '@_shared/types';
+import {
+  ChangeEmailRequest,
+  ChangePasswordRequest,
+  UpdateNameRequest,
+} from '@_shared/types';
 import { mutationOptions } from '@tanstack/angular-query';
 
 @Injectable({
@@ -15,6 +19,28 @@ export class UserMutation {
     return mutationOptions({
       mutationKey: ['user', 'deleteAccount'],
       mutationFn: () => this.currentUserRepo.deleteMe(),
+    });
+  }
+
+  updateName() {
+    return mutationOptions({
+      mutationKey: ['user', 'updateName'],
+      scope: { id: 'user-name' },
+      mutationFn: (req: UpdateNameRequest) =>
+        this.currentUserRepo.updateName(req),
+      onSuccess: (user, _req, _result, context) => {
+        context.client.setQueryData(this.currentUserQuery.keys.me, user);
+        // Issues, comments, member lists and more carry the old name.
+        void context.client.invalidateQueries();
+      },
+    });
+  }
+
+  changePassword() {
+    return mutationOptions({
+      mutationKey: ['user', 'changePassword'],
+      mutationFn: (req: ChangePasswordRequest) =>
+        this.currentUserRepo.changePassword(req),
     });
   }
 

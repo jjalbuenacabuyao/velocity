@@ -9,7 +9,11 @@ import { NgIcon } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { IssueFilter, RANGE_VALUE_PREFIX } from '@_shared/types';
-import { issueFilterFieldMeta, parseRangeToken } from '@_shared/utils';
+import {
+  issueFilterFieldMeta,
+  parseRangeToken,
+  shortDateRange,
+} from '@_shared/utils';
 import { injectIssueFilterOptions } from '../issue-filter-options';
 import { IssueFilterValueSelect } from '../issue-filter-value-select/issue-filter-value-select';
 
@@ -44,9 +48,7 @@ export class IssueFilterChip {
     const value = values[0];
     if (value.startsWith(RANGE_VALUE_PREFIX)) {
       const range = parseRangeToken(value);
-      return range
-        ? `${range.from.toFormat('LLL d')} – ${range.to.toFormat('LLL d')}`
-        : '…';
+      return range ? shortDateRange(range.from, range.to) : '…';
     }
 
     const option = this.filterOptions

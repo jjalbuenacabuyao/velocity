@@ -15,7 +15,7 @@
       class="min-w-0 flex-1"
       [plain]="true"
       [readonly]="!canManage()"
-      [sprintStatusId]="sprint().sprintStatusId"
+      [sprintStatusId]="shownStatusId()"
       (sprintStatusIdChanged)="changeStatus($event)"
     />
   </div>
@@ -35,7 +35,7 @@
       />
     } @else {
       <span class="px-2.5 py-1 text-xs tabular-nums">{{
-        (sprint().startDate | date: 'MM/dd/yyyy') ?? 'None'
+        (sprint().startDate | shortDate) ?? 'None'
       }}</span>
     }
   </div>
@@ -55,7 +55,7 @@
       />
     } @else {
       <span class="px-2.5 py-1 text-xs tabular-nums">{{
-        (sprint().endDate | date: 'MM/dd/yyyy') ?? 'None'
+        (sprint().endDate | shortDate) ?? 'None'
       }}</span>
     }
   </div>
@@ -87,5 +87,10 @@
         </span>
       </div>
     </div>
+    @if (ownIssuesOnly()) {
+      <p class="px-2 text-xs text-muted-foreground">
+        Only counts issues you reported.
+      </p>
+    }
   }
 </div>

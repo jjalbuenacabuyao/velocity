@@ -16,9 +16,12 @@
       <button
         hlmDropdownMenuItem
         type="button"
-        (triggered)="issueDialog.open()"
+        (triggered)="newIssue.emit()"
       >
         Issue
+        <hlm-dropdown-menu-shortcut class="pointer-coarse:hidden"
+          >C</hlm-dropdown-menu-shortcut
+        >
       </button>
       <button
         hlmDropdownMenuItem
@@ -57,7 +60,6 @@
   </hlm-dropdown-menu>
 </ng-template>
 
-<vel-new-issue-dialog #issueDialog />
 <vel-new-workspace-popover #workspacePopover />
 <vel-new-team-popover
   #teamPopover

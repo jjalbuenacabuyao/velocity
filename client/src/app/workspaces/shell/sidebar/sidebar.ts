@@ -4,6 +4,8 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -11,7 +13,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBox,
-  lucideCalendarRange,
   lucideChevronRight,
   lucideChevronsUpDown,
   lucideFileText,
@@ -19,13 +20,15 @@ import {
   lucideLayers2,
   lucideOrbit,
   lucidePlus,
+  lucideSearch,
   lucideSettings,
   lucideUsers,
   lucideUsersRound,
   lucideWorkflow,
 } from '@ng-icons/lucide';
 import { matWorkspacesOutline } from '@ng-icons/material-icons/outline';
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
+import { HlmKbdImports } from '@spartan-ng/helm/kbd';
 import { HlmComboboxImports } from '@spartan-ng/helm/combobox';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { Fab } from '../../fab/fab';
@@ -37,7 +40,7 @@ import {
   RouterLink,
   RouterLinkActive,
 } from '@angular/router';
-import { Favorite, FavoriteType, Team, Workspace } from '@_shared/types';
+import { Favorite, Team, Workspace } from '@_shared/types';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { NewTeamPopover } from '../../new-team-popover/new-team-popover';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
@@ -46,13 +49,12 @@ import { params } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { findRouteParam } from '@_shared/utils';
-import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
-import { ChangeEmailDialog } from './change-email-dialog/change-email-dialog';
-import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-account-alert-dialog';
+import { isApplePlatform } from '@_shared/utils/platform';
 import {
   FavoriteLink,
   FavoritesGroup,
 } from './favorites-group/favorites-group';
+import { ITEM_ICONS, itemLink } from '../item-link';
 import { Session } from '@core/auth';
 import { IssueOrigin } from '@core/navigation/issue-origin';
 import { filter, map, startWith } from 'rxjs';
@@ -61,18 +63,11 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 const MAX_RECENT_WORKSPACES = 3;
 const FAVORITES_SHOWN = 5;
 
-const FAVORITE_ICONS: Record<FavoriteType, string> = {
-  issue: lucideLayers2,
-  page: lucideFileText,
-  project: lucideBox,
-  sprint: lucideOrbit,
-  team: lucideUsersRound,
-};
-
 @Component({
   selector: 'vel-sidebar',
   imports: [
     HlmSidebarImports,
+    HlmKbdImports,
     HlmSkeletonImports,
     NgIcon,
     HlmComboboxImports,
@@ -85,9 +80,6 @@ const FAVORITE_ICONS: Record<FavoriteType, string> = {
     HlmCollapsibleImports,
     RouterLinkActive,
     UserAvatar,
-    ChangeThumbnailDialog,
-    ChangeEmailDialog,
-    DeleteAccountAlertDialog,
     FavoritesGroup,
   ],
   templateUrl: './sidebar.html',
@@ -96,6 +88,7 @@ const FAVORITE_ICONS: Record<FavoriteType, string> = {
     provideIcons({
       lucideChevronsUpDown,
       lucidePlus,
+      lucideSearch,
       lucideChevronRight,
       lucideLayers2,
       lucideBox,
@@ -107,11 +100,16 @@ export class Sidebar {
   private userQuery = inject(UserQuery);
   private router = inject(Router);
   private session = inject(Session);
+  private readonly sidebarService = inject(HlmSidebarService);
 
   readonly workspace = input.required<Workspace>();
   readonly teams = input<Team[] | undefined>();
   readonly teamsLoading = input<boolean>(false);
   readonly favorites = input<Favorite[]>([]);
+  readonly searchOpened = output<void>();
+  readonly newIssue = output<void>();
+
+  protected readonly searchKeys = isApplePlatform() ? '⌘K' : 'Ctrl K';
 
   protected readonly workspaceIcon = matWorkspacesOutline;
 
@@ -204,6 +202,12 @@ export class Sidebar {
     { initialValue: this.router.url },
   );
 
+  // The create menu opens what it made, which no link here was clicked for.
+  private readonly closeOnNavigation = effect(() => {
+    this.navigationEnd();
+    untracked(() => this.sidebarService.setOpenMobile(false));
+  });
+
   protected readonly allFavoritesShown = signal(false);
   protected readonly hasMoreFavorites = computed(
     () => this.favorites().length > FAVORITES_SHOWN,
@@ -214,8 +218,8 @@ export class Sidebar {
       .map((favorite) => ({
         id: favorite.id,
         title: favorite.title,
-        icon: FAVORITE_ICONS[favorite.type],
-        routerLink: this.favoriteLink(favorite),
+        icon: ITEM_ICONS[favorite.type],
+        routerLink: itemLink(favorite),
       })),
   );
 
@@ -231,14 +235,6 @@ export class Sidebar {
   protected readonly isFavoriteOpen = computed(
     () => this.openFavoriteId() !== undefined,
   );
-
-  private favoriteLink({ type, id, teamId }: Favorite): string[] {
-    if (type === 'team') return ['teams', id];
-    // Everyone in the workspace may open a project, but not its team.
-    if (type === 'project' || teamId === null) return [`${type}s`, id];
-
-    return ['teams', teamId, `${type}s`, id];
-  }
 
   private readonly issueOrigin = inject(IssueOrigin);
   private readonly openedFromMyIssues = this.issueOrigin.openedFromMyIssues;
@@ -258,7 +254,13 @@ export class Sidebar {
     if (this.issueOrigin.openedFromSprint()?.teamId === teamId) {
       return path === 'sprints';
     }
+    if (path === 'sprints' && this.isPlanning(teamId)) return true;
     return matched && !(path === 'issues' && this.openedFromMyIssues());
+  }
+
+  // Reached from Sprints, and has no link of its own.
+  private isPlanning(teamId: string): boolean {
+    return this.navigationEnd().includes(`/teams/${teamId}/sprint-planning`);
   }
 
   private readonly activeTeamId = computed(() => {
@@ -268,28 +270,18 @@ export class Sidebar {
     return findRouteParam(this.router.routerState.snapshot.root, 'teamId');
   });
 
-  // Per-team collapsible open state, controlled by the user. A team absent from
-  // the map defaults to "open when it is the active team". Navigating into a
-  // team latches it open (see `latchActiveTeam`) so switching pages never
-  // collapses an already-open team — only the trigger closes it.
-  private readonly expandedTeams = signal<Record<string, boolean>>({});
-
-  private readonly latchActiveTeam = effect(() => {
-    const teamId = this.activeTeamId();
-    if (!teamId) return;
-
-    untracked(() => {
-      if (this.expandedTeams()[teamId]) return;
-      this.expandedTeams.update((state) => ({ ...state, [teamId]: true }));
-    });
+  // One team is open at a time. Going to a page of another team opens that one,
+  // and leaving for a page of none keeps the last one open.
+  protected readonly openTeamId = linkedSignal<
+    string | undefined,
+    string | undefined
+  >({
+    source: this.activeTeamId,
+    computation: (teamId, previous) => teamId ?? previous?.value,
   });
 
-  protected isTeamExpanded(teamId: string): boolean {
-    return this.expandedTeams()[teamId] ?? this.activeTeamId() === teamId;
-  }
-
   protected setTeamExpanded(teamId: string, expanded: boolean): void {
-    this.expandedTeams.update((state) => ({ ...state, [teamId]: expanded }));
+    this.openTeamId.set(expanded ? teamId : undefined);
   }
 
   readonly membersQuery = injectQuery(() => ({
@@ -367,7 +359,7 @@ export class Sidebar {
 
   protected readonly homeIcon = lucideHouse;
 
-  readonly teamLinks = [
+  protected readonly teamLinks = [
     {
       label: 'Issues',
       path: 'issues',
@@ -389,16 +381,15 @@ export class Sidebar {
       icon: lucideFileText,
     },
     {
-      label: 'Sprint Planning',
-      path: 'sprint-planning',
-      icon: lucideCalendarRange,
-    },
-    {
       label: 'Members',
       path: 'members',
       icon: lucideUsers,
     },
   ];
+
+  protected openAccount() {
+    void this.router.navigate(['/workspaces', this.workspace().id, 'account']);
+  }
 
   async logout() {
     await this.session.logout();

@@ -4,30 +4,45 @@
   </h2>
 
   @if (activeSprint(); as sprint) {
-    <div class="flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5">
+    <div
+      class="relative flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5 hover:bg-muted/70 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring"
+    >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-baseline gap-2.5">
-          <span class="text-base font-semibold">{{ sprint.title }}</span>
+          <a
+            class="text-base font-semibold outline-none after:absolute after:inset-0"
+            [routerLink]="[
+              '/workspaces',
+              workspaceId(),
+              'teams',
+              teamId(),
+              'sprints',
+              sprint.id,
+            ]"
+            >{{ sprint.title }}</a
+          >
           @if (sprint.startDate && sprint.endDate) {
             <span class="text-xs text-muted-foreground">
-              {{ sprint.startDate | date: 'MMM d' }} –
-              {{ sprint.endDate | date: 'MMM d' }}
+              {{ dateRange(sprint.startDate, sprint.endDate) }}
             </span>
           }
         </div>
-        @if (daysLeft() !== null) {
-          <span class="text-xs font-semibold text-primary"
-            >{{ daysLeft() }} days left</span
+        @if (timeLeft(); as timeLeft) {
+          <span
+            class="text-xs font-semibold"
+            [class]="isOverdue() ? 'text-destructive' : 'text-primary'"
+            >{{ timeLeft }}</span
           >
         }
       </div>
 
       <div class="flex flex-col gap-1.5">
         <div class="flex justify-between text-xs text-muted-foreground">
-          <span>Tasks completed</span>
+          <span>{{
+            seesOwnIssuesOnly() ? 'Issues you reported' : 'Issues completed'
+          }}</span>
           <span
-            >{{ sprint.doneIssueCount }} / {{ sprint.issueCount }} tasks
-            done</span
+            >{{ sprint.doneIssueCount }} / {{ sprint.issueCount }} done</span
           >
         </div>
         <div

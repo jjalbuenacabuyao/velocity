@@ -1,7 +1,7 @@
 // Written by e2e/docs-screens.mjs. Do not edit.
 export const SHOTS = {
-  account: { width: 240, height: 215 },
-  'account-narrow': { width: 287, height: 215 },
+  account: { width: 936, height: 744 },
+  'account-narrow': { width: 390, height: 860 },
   board: { width: 936, height: 604 },
   'board-narrow': { width: 390, height: 720 },
   filters: { width: 936, height: 404 },

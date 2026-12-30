@@ -31,39 +31,50 @@
           />
         </div>
 
-        <section>
-          <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
-            Progress
-          </h2>
-
-          <div class="flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="w-full flex items-baseline justify-between gap-2.5">
-                <span class="text-base font-semibold"
-                  >{{ progress().pct }}% complete</span
-                >
-                <span class="text-xs text-muted-foreground">
-                  {{ progress().done }} / {{ progress().total }} issues done
-                </span>
-              </div>
-            </div>
+        @if (!isOutsideTeam()) {
+          <section>
+            <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
+              Progress
+            </h2>
 
             <div
-              hlmProgress
-              aria-label="Project progress"
-              [value]="progress().pct"
+              class="flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5"
             >
-              <div hlmProgressIndicator></div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="w-full flex items-baseline justify-between gap-2.5">
+                  <span class="text-base font-semibold"
+                    >{{ progress().pct }}% complete</span
+                  >
+                  <span class="text-xs text-muted-foreground">
+                    {{ progress().done }} / {{ progress().total }} issues done
+                  </span>
+                </div>
+              </div>
+
+              <div
+                hlmProgress
+                aria-label="Project progress"
+                [value]="progress().pct"
+              >
+                <div hlmProgressIndicator></div>
+              </div>
+              @if (seesOwnIssuesOnly()) {
+                <p class="text-xs text-muted-foreground">
+                  Only counts issues you reported.
+                </p>
+              }
             </div>
-          </div>
-        </section>
+          </section>
+        }
 
         <section>
           <div class="mb-3 flex items-center justify-between gap-2">
             <h2 class="text-sm font-semibold text-muted-foreground">Issues</h2>
-            <span class="text-xs text-muted-foreground">{{
-              issueCountLabel(progress().total)
-            }}</span>
+            @if (!isOutsideTeam()) {
+              <span class="text-xs text-muted-foreground">{{
+                issueCountLabel(progress().total)
+              }}</span>
+            }
           </div>
 
           <div class="flex flex-col gap-5">
@@ -104,7 +115,7 @@
                     }}</span>
                     @if (issue.dueDate) {
                       <span class="shrink-0 text-xs text-muted-foreground">{{
-                        issue.dueDate | date: 'MMM d'
+                        issue.dueDate | shortDate
                       }}</span>
                     }
                     @if (assignee(issue.assigneeId); as assignee) {
@@ -120,7 +131,14 @@
               <p
                 class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
               >
-                No issues yet.
+                @if (isOutsideTeam()) {
+                  Only people in this project’s team can see its issues and
+                  progress.
+                } @else if (seesOwnIssuesOnly()) {
+                  None of the issues you reported are in this project.
+                } @else {
+                  No issues yet.
+                }
               </p>
             }
           </div>
@@ -182,11 +200,7 @@
                 />
               } @else {
                 <span class="min-w-0 flex-1 text-sm">
-                  {{
-                    project.startDate
-                      ? (project.startDate | date: 'MMM d, yyyy')
-                      : 'No start date'
-                  }}
+                  {{ (project.startDate | shortDate) ?? 'No start date' }}
                 </span>
               }
             </div>
@@ -211,11 +225,7 @@
                 />
               } @else {
                 <span class="min-w-0 flex-1 text-sm">
-                  {{
-                    project.dueDate
-                      ? (project.dueDate | date: 'MMM d, yyyy')
-                      : 'No due date'
-                  }}
+                  {{ (project.dueDate | shortDate) ?? 'No due date' }}
                 </span>
               }
             </div>
@@ -240,6 +250,8 @@
                 team.name
               }}</span>
             </a>
+          } @else if (isOutsideTeam()) {
+            <p class="text-sm text-muted-foreground">A team you aren’t in.</p>
           } @else {
             <p class="text-sm text-muted-foreground">No team assigned.</p>
           }

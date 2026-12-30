@@ -25,17 +25,29 @@
         [class]="{ 'rotate-90': trigger.expanded() }"
       />
     </div>
-    <button
-      hlmBtn
-      type="button"
-      variant="ghost"
-      size="icon-xs"
-      hlmTooltip="New issue"
-      (click)="newIssueDialog.open()"
-    >
-      <ng-icon name="lucidePlus" />
-      <span class="sr-only">New issue</span>
-    </button>
+    <div class="flex items-center gap-1">
+      @if (canPlan()) {
+        <a
+          hlmBtn
+          variant="outline"
+          size="xs"
+          [routerLink]="planningLink()"
+          [queryParams]="{ sprint: sprintId() }"
+          >Plan</a
+        >
+      }
+      <button
+        hlmBtn
+        type="button"
+        variant="ghost"
+        size="icon-xs"
+        hlmTooltip="New issue"
+        (click)="newIssueDialog.open()"
+      >
+        <ng-icon name="lucidePlus" />
+        <span class="sr-only">New issue</span>
+      </button>
+    </div>
   </h2>
 
   <div
@@ -59,8 +71,7 @@
       } @else {
         <ul>
           @for (issue of issuesQuery.data(); track issue.id) {
-            <!-- A long sprint name would otherwise crowd out the issue's. -->
-            <li class="px-2 [&_vel-sprint-selection_button]:max-w-40">
+            <li class="px-2">
               <vel-issue-row
                 [issue]="issue"
                 [listFields]="listFields"
@@ -68,7 +79,11 @@
             </li>
           } @empty {
             <li class="px-2 py-1 text-sm text-muted-foreground">
-              No issues yet.
+              {{
+                ownIssuesOnly()
+                  ? 'None of the issues you reported are in this sprint.'
+                  : 'No issues yet.'
+              }}
             </li>
           }
         </ul>

@@ -8,19 +8,20 @@ import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { provideIcons } from '@ng-icons/core';
 import { lucideFolder, lucideMinus, lucideSearch } from '@ng-icons/lucide';
-import { PlainTextPipe } from '@_shared/pipes';
+import { PlainTextPipe, ShortDatePipe } from '@_shared/pipes';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
+import { NoMatches } from '@_shared/ui-widgets/no-matches/no-matches';
 import { NewProjectPopover } from './new-project-popover/new-project-popover';
 import { EditProjectDialog } from './edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from './delete-project-alert-dialog/delete-project-alert-dialog';
 import { priorityLevelIconMapping } from '@_shared/utils';
-import { DateTime } from 'luxon';
 import { injectPageTitle } from '@core/navigation/page-title';
 import { injectManagedTeams } from '@core/permissions/managed-teams';
 
 @Component({
   selector: 'vel-projects',
   imports: [
+    ShortDatePipe,
     RouterLink,
     HlmTableImports,
     HlmInputGroupImports,
@@ -28,6 +29,7 @@ import { injectManagedTeams } from '@core/permissions/managed-teams';
     HlmSkeletonImports,
     PlainTextPipe,
     EmptyState,
+    NoMatches,
     NewProjectPopover,
     EditProjectDialog,
     DeleteProjectAlertDialog,
@@ -95,11 +97,5 @@ export class Projects {
     if (!priorityLevel) return this.noPriorityIcon;
 
     return priorityLevelIconMapping[priorityLevel.icon] ?? this.noPriorityIcon;
-  }
-
-  formatDueDate(dueDate: string | null) {
-    if (!dueDate) return '—';
-
-    return DateTime.fromISO(dueDate).toFormat('MMM d, yyyy');
   }
 }

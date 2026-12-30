@@ -2,7 +2,6 @@ package models
 
 import (
 	"context"
-	"slices"
 	"time"
 	"uuid"
 
@@ -75,21 +74,10 @@ func (w *Workspace) FavoritesOf(ctx context.Context, user *User) ([]Favorite, er
 
 	issues := visibility.Scope(starred(FavoriteIssue, "issues.team_id", "issues.title"))
 	projects := starred(FavoriteProject, "projects.team_id", "projects.name")
-	pages := starred(FavoritePage, "pages.team_id", "pages.title")
-	sprints := starred(FavoriteSprint, "sprints.team_id", "sprints.title").
+	pages := visibility.ScopePages(starred(FavoritePage, "pages.team_id", "pages.title"))
+	sprints := visibility.ScopeTeams(starred(FavoriteSprint, "sprints.team_id", "sprints.title"), "sprints.team_id").
 		WhereRaw(SprintNotHidden, user.ID, SprintDraft)
-	teams := starred(FavoriteTeam, "teams.id", "teams.name")
-
-	if !visibility.All {
-		visible := slices.Concat(visibility.Teams, visibility.ReporterTeams)
-		pages = pages.WhereGroup(func(q *db.Query) *db.Query {
-			return q.WhereNull("pages.team_id").OrWhereGroup(func(q *db.Query) *db.Query {
-				return q.WhereIn("pages.team_id", visible)
-			})
-		})
-		sprints = sprints.WhereIn("sprints.team_id", visible)
-		teams = teams.WhereIn("teams.id", visible)
-	}
+	teams := visibility.ScopeTeams(starred(FavoriteTeam, "teams.id", "teams.name"), "teams.id")
 
 	return issues.
 		UnionAll(projects).

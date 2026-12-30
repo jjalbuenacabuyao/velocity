@@ -366,29 +366,7 @@ const pictures = [
     tall: 2000,
     clip: (page) => span(page, 'vel-priority-settings', 'vel-tag-settings'),
   },
-  {
-    name: 'account',
-    path: list,
-    height: 640,
-    tall: 720,
-    act: async (page, phone) => {
-      await sidebar(page, phone);
-      await button(page, /maya@example\.com/).click();
-    },
-    clip: async (page) => {
-      const menu = await box(page, page.getByRole('menu').first());
-      const who = await box(page, button(page, /maya@example\.com/));
-      const x = Math.max(0, Math.min(menu.x, who.x) - 8);
-      const y = menu.y - 8;
-
-      return {
-        x,
-        y,
-        width: Math.max(menu.x + menu.width, who.x + who.width) + 8 - x,
-        height: Math.max(menu.y + menu.height, who.y + who.height) + 8 - y,
-      };
-    },
-  },
+  { name: 'account', path: `${app}/account`, height: 760, tall: 860 },
 ];
 
 const failures = [];

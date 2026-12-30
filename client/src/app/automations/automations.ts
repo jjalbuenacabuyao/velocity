@@ -29,16 +29,17 @@ import { Automation } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
 import { RunStatusBadge } from './automation-designer/run-history/run-status-badge';
 import {
-  automationTemplates,
   countSteps,
   toneClasses,
   triggerFieldOptions,
   triggerOption,
 } from './automation-catalog';
 import { injectWorkspaceRefs } from './workspace-refs';
+import { AutomationTemplates } from './automation-templates/automation-templates';
+import { NewAutomationDialog } from './new-automation-dialog/new-automation-dialog';
 import { DeleteAutomationAlertDialog } from './delete-automation-alert-dialog/delete-automation-alert-dialog';
 
-/** Every automation of the teams the user is in, and templates to start one. */
+/** Every automation of the teams the user is in. */
 @Component({
   selector: 'vel-automations',
   imports: [
@@ -55,6 +56,8 @@ import { DeleteAutomationAlertDialog } from './delete-automation-alert-dialog/de
     EmptyState,
     UserAvatar,
     RunStatusBadge,
+    AutomationTemplates,
+    NewAutomationDialog,
     DeleteAutomationAlertDialog,
   ],
   templateUrl: './automations.html',
@@ -79,13 +82,16 @@ export class Automations {
 
   protected readonly workflowIcon = lucideWorkflow;
   protected readonly skeletonRows = [0, 1, 2, 3];
-  protected readonly templates = automationTemplates;
   protected readonly toneClasses = toneClasses;
   protected readonly triggerOption = triggerOption;
   protected readonly countSteps = countSteps;
 
   protected readonly automationsQuery = injectQuery(() =>
     this.automationQuery.getAutomations(this.workspaceId()),
+  );
+
+  protected readonly hasNone = computed(
+    () => this.automationsQuery.data()?.length === 0,
   );
 
   protected readonly canCreate = computed(
@@ -161,10 +167,10 @@ export class Automations {
     ]);
   }
 
-  protected newAutomation(options: { template?: string }) {
+  protected newAutomation(template: string | undefined) {
     this.router.navigate(
       ['/workspaces', this.workspaceId(), 'automations', 'new'],
-      { queryParams: options },
+      { queryParams: { template } },
     );
   }
 

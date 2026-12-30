@@ -4,6 +4,7 @@ import {
   inject,
   input,
   linkedSignal,
+  model,
   output,
   signal,
 } from '@angular/core';
@@ -14,15 +15,29 @@ import { HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { SprintMutation } from '@core/mutations';
-import { IssueQuery, StatusQuery } from '@core/queries';
-import { IssueSummaryResponse, Sprint } from '@_shared/types';
-import { apiErrorMessage } from '@_shared/utils';
+import {
+  IssueQuery,
+  SprintQuery,
+  SprintStatusQuery,
+  StatusQuery,
+} from '@core/queries';
+import {
+  IssueSummaryResponse,
+  Sprint,
+  SprintStatusChange,
+  SprintStatusType,
+} from '@_shared/types';
+import {
+  apiErrorMessage,
+  plannableSprints,
+  sprintStageOf,
+} from '@_shared/utils';
 import { CLOSED_STATUS_TYPES } from '@_shared/utils/issue-overdue';
 
 const BACKLOG = 'backlog';
 const STAY = 'stay';
 
-export type SprintDestination = { id: string; title: string };
+type SprintDestination = { id: string; title: string };
 
 @Component({
   selector: 'vel-finish-sprint-dialog',
@@ -38,19 +53,37 @@ export class FinishSprintDialog {
   private readonly sprintMutationService = inject(SprintMutation);
   private readonly issueQueryService = inject(IssueQuery);
   private readonly statusQueryService = inject(StatusQuery);
+  private readonly sprintQueryService = inject(SprintQuery);
+  private readonly sprintStatusQueryService = inject(SprintStatusQuery);
 
   readonly workspaceId = input.required<string>();
   readonly teamId = input.required<string>();
   /** The sprint to finish. The dialog is open while there is one. */
-  readonly sprint = input<Sprint | null>(null);
-  readonly statusId = input<string | null>(null);
-  /** The sprints that can take its unfinished issues. */
-  readonly sprints = input<SprintDestination[]>([]);
+  readonly change = model<SprintStatusChange | null>(null);
+  /** Offered first, instead of the next planned sprint. */
   readonly suggestedSprintId = input<string | null>(null);
 
-  readonly closed = output();
   /** Emits the sprint that took the unfinished issues, if one did. */
   readonly finished = output<string | null>();
+
+  private readonly sprintsQuery = injectQuery(() => ({
+    ...this.sprintQueryService.getTeamSprints(
+      this.workspaceId(),
+      this.teamId(),
+    ),
+  }));
+  private readonly sprintStatusesQuery = injectQuery(() => ({
+    ...this.sprintStatusQueryService.getWorkspaceSprintStatuses(
+      this.workspaceId(),
+    ),
+  }));
+
+  protected readonly sprint = computed(
+    () =>
+      this.sprintsQuery
+        .data()
+        ?.find((sprint) => sprint.id === this.change()?.sprintId) ?? null,
+  );
 
   // The last sprint, so that its name stays while the dialog closes.
   protected readonly shown = linkedSignal<Sprint | null, Sprint | null>({
@@ -126,14 +159,33 @@ export class FinishSprintDialog {
     return `${total - this.unfinishedCount()} of ${total} issues are finished.`;
   });
 
+  private readonly otherSprints = computed(() => {
+    const statuses = this.sprintStatusesQuery.data() ?? [];
+
+    return plannableSprints(this.sprintsQuery.data() ?? [], statuses)
+      .filter((sprint) => sprint.id !== this.shown()?.id)
+      .map((sprint) => ({
+        ...sprint,
+        stage: sprintStageOf(statuses, sprint.sprintStatusId),
+      }));
+  });
   protected readonly destinations = computed<SprintDestination[]>(() => [
-    ...this.sprints(),
+    ...this.otherSprints().map(({ id, title, stage }) => ({
+      id,
+      title: stage === SprintStatusType.Draft ? `${title} (draft)` : title,
+    })),
     { id: BACKLOG, title: 'Backlog' },
     { id: STAY, title: `Leave them in ${this.shown()?.title}` },
   ]);
   protected readonly chosen = signal<string | null>(null);
   protected readonly destination = computed(
-    () => this.chosen() ?? this.suggestedSprintId() ?? BACKLOG,
+    () =>
+      this.chosen() ??
+      this.suggestedSprintId() ??
+      this.otherSprints().find(
+        ({ stage }) => stage === SprintStatusType.Planning,
+      )?.id ??
+      BACKLOG,
   );
   protected readonly destinationLabel = (id: string) =>
     this.destinations().find((option) => option.id === id)?.title ?? '';
@@ -144,12 +196,12 @@ export class FinishSprintDialog {
 
   protected onClosed() {
     this.chosen.set(null);
-    if (this.sprint()) this.closed.emit();
+    this.change.set(null);
   }
 
   protected finish() {
     const sprint = this.sprint();
-    const sprintStatusId = this.statusId();
+    const sprintStatusId = this.change()?.statusId;
     if (!sprint || !sprintStatusId) return;
 
     const destination = this.destination();
@@ -172,6 +224,7 @@ export class FinishSprintDialog {
               ? `Finished ${sprint.title}`
               : `Finished ${sprint.title} and moved ${moved} ${moved === 1 ? 'issue' : 'issues'} to ${label}`,
           );
+          this.change.set(null);
           this.finished.emit(moved > 0 ? moveTo : null);
         },
         onError: (error) => toast.error(apiErrorMessage(error)),

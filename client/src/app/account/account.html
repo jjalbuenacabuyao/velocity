@@ -1,0 +1,129 @@
+<div class="mx-auto my-8 grid max-w-2xl gap-10 px-4 lg:my-16">
+  @if (me(); as user) {
+    <vel-setting-group>
+      <h2
+        ngProjectAs="group-title"
+        class="pl-4 text-lg font-medium"
+      >
+        Profile
+      </h2>
+      <div>
+        <vel-setting-item>
+          <h3 ngProjectAs="setting-title">Photo</h3>
+          <div
+            ngProjectAs="setting-fields"
+            class="flex shrink-0 items-center gap-3"
+          >
+            <vel-user-avatar
+              size="md"
+              [user]="user"
+            />
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              (click)="photoDialog.open()"
+            >
+              Change photo
+            </button>
+          </div>
+        </vel-setting-item>
+        <vel-setting-item>
+          <vel-account-name
+            ngProjectAs="setting-fields"
+            class="w-full"
+            [firstName]="user.firstName"
+            [lastName]="user.lastName"
+          />
+        </vel-setting-item>
+      </div>
+    </vel-setting-group>
+
+    <vel-setting-group>
+      <h2
+        ngProjectAs="group-title"
+        class="pl-4 text-lg font-medium"
+      >
+        Signing in
+      </h2>
+      <div>
+        <vel-setting-item>
+          <h3 ngProjectAs="setting-title">Email</h3>
+          <p
+            ngProjectAs="setting-description"
+            class="text-muted-foreground text-sm break-all"
+          >
+            {{ user.email }}
+          </p>
+          <button
+            ngProjectAs="setting-fields"
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            class="ml-3"
+            (click)="emailDialog.open()"
+          >
+            Change email
+          </button>
+        </vel-setting-item>
+        <vel-setting-item>
+          <h3 ngProjectAs="setting-title">Password</h3>
+          <button
+            ngProjectAs="setting-fields"
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            class="ml-3"
+            (click)="passwordDialog.open()"
+          >
+            Change password
+          </button>
+        </vel-setting-item>
+      </div>
+    </vel-setting-group>
+
+    <vel-setting-group>
+      <h2
+        ngProjectAs="group-title"
+        class="text-destructive pl-4 text-lg font-medium"
+      >
+        Danger zone
+      </h2>
+      <div>
+        <vel-setting-item class="border-destructive/40">
+          <h3 ngProjectAs="setting-title">Delete your account</h3>
+          <p
+            ngProjectAs="setting-description"
+            class="text-muted-foreground text-sm"
+          >
+            Deletes your account, and what you made with it.
+          </p>
+          <button
+            ngProjectAs="setting-fields"
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            class="text-destructive hover:text-destructive ml-3"
+            (click)="deleteDialog.open()"
+          >
+            Delete account
+          </button>
+        </vel-setting-item>
+      </div>
+    </vel-setting-group>
+  } @else {
+    <div class="grid gap-2 pl-4">
+      <hlm-skeleton class="h-4 w-16" />
+      <hlm-skeleton class="h-9 w-full max-w-sm" />
+    </div>
+  }
+</div>
+
+<vel-change-thumbnail-dialog #photoDialog />
+<vel-change-email-dialog #emailDialog />
+<vel-change-password-dialog #passwordDialog />
+<vel-delete-account-alert-dialog #deleteDialog />

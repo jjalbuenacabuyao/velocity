@@ -18,7 +18,11 @@
           [thread]="thread()"
           [editable]="canManage()"
         />
-        <vel-sprint-issues [sprintId]="sprint.id" />
+        <vel-sprint-issues
+          [sprintId]="sprint.id"
+          [ownIssuesOnly]="seesOwnIssuesOnly()"
+          [canPlan]="canPlan()"
+        />
         <vel-activity-feed [thread]="thread()" />
       </div>
     </ng-template>
@@ -54,6 +58,8 @@
               <vel-sprint-properties
                 [sprint]="sprint"
                 [canManage]="canManage()"
+                [ownIssuesOnly]="seesOwnIssuesOnly()"
+                [(changing)]="changing"
                 (changed)="updateSprint($event)"
                 (deleted)="leave()"
               />
@@ -91,6 +97,8 @@
             <vel-sprint-properties
               [sprint]="sprint"
               [canManage]="canManage()"
+              [ownIssuesOnly]="seesOwnIssuesOnly()"
+              [(changing)]="changing"
               (changed)="updateSprint($event)"
               (deleted)="leave()"
             />
@@ -133,3 +141,9 @@
     />
   }
 </div>
+
+<vel-sprint-status-dialogs
+  [workspaceId]="workspaceId()"
+  [teamId]="teamId()"
+  [(change)]="changing"
+/>

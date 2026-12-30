@@ -21,9 +21,20 @@
       (input)="search.set($any($event.target).value)"
     />
   </hlm-input-group>
-  @if (canManageSprints()) {
-    <vel-new-sprint-popover />
-  }
+  <div class="flex items-center gap-2">
+    @if (canPlanSprints() && hasSprints()) {
+      <a
+        hlmBtn
+        variant="outline"
+        size="sm"
+        routerLink="../sprint-planning"
+        >Plan sprints</a
+      >
+    }
+    @if (canManageSprints()) {
+      <vel-new-sprint-popover />
+    }
+  </div>
 </div>
 
 @if (isError()) {
@@ -72,7 +83,7 @@
             hlmTableHead
             class="w-44"
           >
-            Issues done
+            {{ seesOwnIssuesOnly() ? 'Your issues done' : 'Issues done' }}
           </th>
           <th
             hlmTableHead
@@ -109,6 +120,7 @@
                   class="relative z-10 inline-block"
                   [sprint]="row.sprint"
                   [readonly]="!canManageSprints()"
+                  [(changing)]="changing"
                 />
               </td>
               <th
@@ -126,13 +138,13 @@
                 hlmTableCell
                 class="tabular-nums text-muted-foreground"
               >
-                {{ (row.sprint.startDate | date: 'MMM d, y') ?? '—' }}
+                {{ (row.sprint.startDate | shortDate) ?? '—' }}
               </td>
               <td
                 hlmTableCell
                 class="tabular-nums text-muted-foreground"
               >
-                {{ (row.sprint.endDate | date: 'MMM d, y') ?? '—' }}
+                {{ (row.sprint.endDate | shortDate) ?? '—' }}
               </td>
               <td hlmTableCell>
                 @if (row.progress; as progress) {
@@ -179,3 +191,9 @@
     </table>
   </div>
 }
+
+<vel-sprint-status-dialogs
+  [workspaceId]="workspaceId()"
+  [teamId]="teamId()"
+  [(change)]="changing"
+/>

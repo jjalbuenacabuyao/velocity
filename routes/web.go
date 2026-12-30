@@ -33,10 +33,12 @@ import (
 	"app/handlers/pages"
 	"app/handlers/passwordresetlinks"
 	"app/handlers/passwordresets"
+	"app/handlers/passwords"
 	"app/handlers/prioritylevels"
 	"app/handlers/projects"
 	"app/handlers/registrations"
 	"app/handlers/relatedissues"
+	"app/handlers/search"
 	"app/handlers/sessions"
 	"app/handlers/spa"
 	"app/handlers/sprints"
@@ -72,6 +74,9 @@ var passwordReset = middleware.ThrottlePerMinute(10).WithBucket("password-reset"
 // emailChange limits password guesses, and mail to addresses nobody has proven.
 var emailChange = middleware.ThrottlePerMinute(10).WithBucket("email-change")
 
+// passwordChange limits guesses at the current password.
+var passwordChange = middleware.ThrottlePerMinute(10).WithBucket("password-change")
+
 // Web holds the JSON API as well as the Angular fallback: only web routes get
 // the session and CSRF protection that cookie sign-in needs.
 func Web(route *routing.Router, cfg *config.Config) {
@@ -89,7 +94,9 @@ func Web(route *routing.Router, cfg *config.Config) {
 		route.Post("/logout", sessions.Destroy)
 		route.Post("/invitations/{token}/accept", invitations.Accept).Middleware(openInvitation)
 		route.Get("/me", currentuser.Show)
+		route.Patch("/me", currentuser.Update)
 		route.Delete("/me", currentuser.Destroy)
+		route.Put("/me/password", passwords.Update).Middleware(passwordChange)
 		route.Post("/me/email-changes", emailchanges.Store).Middleware(emailChange)
 		route.Get("/me/email-changes/{token}", emailchanges.Show).Middleware(emailChange)
 		route.Put("/me/email-changes/{token}", emailchanges.Update).Middleware(emailChange)
@@ -168,6 +175,7 @@ func workspaceRoutes(route *routing.Router) {
 	route.Get("/notifications", notifications.Index)
 	route.Patch("/notifications/read-all", notifications.ReadAll)
 	route.Patch("/notifications/{notification}/read", notifications.Read)
+	route.Get("/search", search.Index)
 	favoriteRoutes(route)
 	route.Resource("pages", routing.Resource{
 		Index:     pages.Index,

@@ -1,13 +1,12 @@
 import { inject, Service } from '@angular/core';
 import { TeamRepo } from '@core/api/team-repo';
 import { CreateTeamRequest, Team, UpdateTeamRequest } from '@_shared/types';
-import {
-  mutationOptions,
-  QueryClient,
-} from '@tanstack/angular-query';
+import { mutationOptions, QueryClient } from '@tanstack/angular-query';
 import { TeamQuery } from '@core/queries/team-query';
 import { CurrentUserQuery } from '@core/queries';
 import { invalidateFavorites } from '@core/queries/favorite-query';
+import { apiErrorMessage } from '@_shared/utils';
+import { toast } from '@spartan-ng/brain/sonner';
 
 @Service()
 export class TeamMutation {
@@ -79,7 +78,10 @@ export class TeamMutation {
 
         return previous;
       },
-      onError: (_error, _req, previous) => {
+      onError: (error, _req, previous) => {
+        toast.error('Couldn’t save the team', {
+          description: apiErrorMessage(error),
+        });
         for (const [queryKey, data] of previous?.lists ?? []) {
           this.queryClient.setQueryData(queryKey, data);
         }

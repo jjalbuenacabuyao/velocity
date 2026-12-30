@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import type { BrnPopoverAlign } from '@spartan-ng/brain/popover';
+import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
@@ -36,6 +37,7 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import { showFormErrors } from '@_shared/utils/show-form-errors';
 
 const EMPTY_SPRINT: {
   title: string;
@@ -76,11 +78,14 @@ const EMPTY_SPRINT: {
 })
 export class NewSprintPopover {
   private readonly sprintMutationService = inject(SprintMutation);
+  private readonly router = inject(Router);
 
   readonly align = input<BrnPopoverAlign>('end');
   // Off where something else opens the popover through `open`.
   readonly showTrigger = input(true, { transform: booleanAttribute });
 
+  // Off where the page shows the new sprint itself.
+  readonly opensCreated = input(true, { transform: booleanAttribute });
   readonly created = output<Sprint>();
 
   readonly popoverState = signal<BrnDialogState | null>(null);
@@ -134,6 +139,12 @@ export class NewSprintPopover {
   submit(event: SubmitEvent) {
     event.preventDefault();
 
+    if (this.sprintForm().invalid()) {
+      showFormErrors(this.sprintForm);
+      return;
+    }
+    if (this.mutation.isPending()) return;
+
     this.mutation.mutate(
       {
         title: this.sprintModel().title,
@@ -148,6 +159,16 @@ export class NewSprintPopover {
           this.popoverState.set('closed');
           this.reset();
           this.created.emit(sprint);
+          if (!this.opensCreated()) return;
+
+          void this.router.navigate([
+            '/workspaces',
+            sprint.workspaceId,
+            'teams',
+            sprint.teamId,
+            'sprints',
+            sprint.id,
+          ]);
         },
         onError: (error) => toast.error(apiErrorMessage(error)),
       },

@@ -61,16 +61,76 @@ export const ISSUE_TABLE_COLUMNS: {
   defaultVisible: boolean;
   minWidth: number;
 }[] = [
-  { id: 'key', label: 'Key', defaultWidth: 88, defaultVisible: true, minWidth: 64 },
-  { id: 'title', label: 'Title', defaultWidth: 360, defaultVisible: true, minWidth: 120 },
-  { id: 'status', label: 'Status', defaultWidth: 140, defaultVisible: true, minWidth: 80 },
-  { id: 'priority', label: 'Priority', defaultWidth: 120, defaultVisible: true, minWidth: 80 },
-  { id: 'assignee', label: 'Assignee', defaultWidth: 160, defaultVisible: true, minWidth: 80 },
-  { id: 'dueDate', label: 'Due date', defaultWidth: 120, defaultVisible: true, minWidth: 80 },
-  { id: 'tags', label: 'Tags', defaultWidth: 200, defaultVisible: false, minWidth: 120 },
-  { id: 'startDate', label: 'Start date', defaultWidth: 120, defaultVisible: false, minWidth: 80 },
-  { id: 'sprint', label: 'Sprint', defaultWidth: 150, defaultVisible: false, minWidth: 80 },
-  { id: 'project', label: 'Project', defaultWidth: 170, defaultVisible: false, minWidth: 80 },
+  {
+    id: 'key',
+    label: 'Key',
+    defaultWidth: 88,
+    defaultVisible: true,
+    minWidth: 64,
+  },
+  {
+    id: 'title',
+    label: 'Title',
+    defaultWidth: 360,
+    defaultVisible: true,
+    minWidth: 120,
+  },
+  {
+    id: 'status',
+    label: 'Status',
+    defaultWidth: 140,
+    defaultVisible: true,
+    minWidth: 80,
+  },
+  {
+    id: 'priority',
+    label: 'Priority',
+    defaultWidth: 120,
+    defaultVisible: true,
+    minWidth: 80,
+  },
+  {
+    id: 'assignee',
+    label: 'Assignee',
+    defaultWidth: 160,
+    defaultVisible: true,
+    minWidth: 80,
+  },
+  {
+    id: 'dueDate',
+    label: 'Due date',
+    defaultWidth: 120,
+    defaultVisible: true,
+    minWidth: 80,
+  },
+  {
+    id: 'tags',
+    label: 'Tags',
+    defaultWidth: 200,
+    defaultVisible: false,
+    minWidth: 120,
+  },
+  {
+    id: 'startDate',
+    label: 'Start date',
+    defaultWidth: 120,
+    defaultVisible: false,
+    minWidth: 80,
+  },
+  {
+    id: 'sprint',
+    label: 'Sprint',
+    defaultWidth: 150,
+    defaultVisible: false,
+    minWidth: 80,
+  },
+  {
+    id: 'project',
+    label: 'Project',
+    defaultWidth: 170,
+    defaultVisible: false,
+    minWidth: 80,
+  },
 ];
 
 export const ISSUE_COLUMN_META = new Map(
@@ -85,12 +145,7 @@ export const DEFAULT_ISSUE_TABLE_COLUMNS: IssueColumnConfig[] =
   }));
 
 export type IssueListFieldId =
-  | 'assignee'
-  | 'tags'
-  | 'sprint'
-  | 'project'
-  | 'startDate'
-  | 'dueDate';
+  'assignee' | 'tags' | 'sprint' | 'project' | 'startDate' | 'dueDate';
 
 export type IssueListFieldConfig = {
   id: IssueListFieldId;
@@ -171,14 +226,18 @@ export function coerceIssueViewMode(value: unknown): IssueViewMode {
   return 'list';
 }
 
-export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] {
+export function normalizeIssueTableColumns(
+  value: unknown,
+): IssueColumnConfig[] {
   const stored = Array.isArray(value)
     ? (value as Partial<IssueColumnConfig>[])
     : [];
 
   const byId = new Map(
     stored
-      .filter((column) => column && ISSUE_COLUMN_META.has(column.id as IssueColumnId))
+      .filter(
+        (column) => column && ISSUE_COLUMN_META.has(column.id as IssueColumnId),
+      )
       .map((column) => [column.id as IssueColumnId, column]),
   );
 
@@ -186,7 +245,11 @@ export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] 
 
   for (const column of stored) {
     const id = column?.id as IssueColumnId | undefined;
-    if (!id || !ISSUE_COLUMN_META.has(id) || normalized.some((c) => c.id === id)) {
+    if (
+      !id ||
+      !ISSUE_COLUMN_META.has(id) ||
+      normalized.some((c) => c.id === id)
+    ) {
       continue;
     }
 
@@ -194,7 +257,9 @@ export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] 
     normalized.push({
       id,
       visible:
-        typeof column?.visible === 'boolean' ? column.visible : meta.defaultVisible,
+        typeof column?.visible === 'boolean'
+          ? column.visible
+          : meta.defaultVisible,
       width:
         typeof column?.width === 'number' && column.width >= meta.minWidth
           ? column.width
@@ -214,7 +279,9 @@ export function normalizeIssueTableColumns(value: unknown): IssueColumnConfig[] 
   return normalized;
 }
 
-export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[] {
+export function normalizeIssueListFields(
+  value: unknown,
+): IssueListFieldConfig[] {
   const stored = Array.isArray(value)
     ? (value as Partial<IssueListFieldConfig>[])
     : [];
@@ -222,7 +289,8 @@ export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[]
   const byId = new Map(
     stored
       .filter(
-        (field) => field && ISSUE_LIST_FIELD_META.has(field.id as IssueListFieldId),
+        (field) =>
+          field && ISSUE_LIST_FIELD_META.has(field.id as IssueListFieldId),
       )
       .map((field) => [field.id as IssueListFieldId, field]),
   );
@@ -231,7 +299,11 @@ export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[]
 
   for (const field of stored) {
     const id = field?.id as IssueListFieldId | undefined;
-    if (!id || !ISSUE_LIST_FIELD_META.has(id) || normalized.some((f) => f.id === id)) {
+    if (
+      !id ||
+      !ISSUE_LIST_FIELD_META.has(id) ||
+      normalized.some((f) => f.id === id)
+    ) {
       continue;
     }
 
@@ -239,7 +311,9 @@ export function normalizeIssueListFields(value: unknown): IssueListFieldConfig[]
     normalized.push({
       id,
       visible:
-        typeof field?.visible === 'boolean' ? field.visible : meta.defaultVisible,
+        typeof field?.visible === 'boolean'
+          ? field.visible
+          : meta.defaultVisible,
     });
   }
 
@@ -270,7 +344,9 @@ const ISSUE_GROUPING_OPTION_VALUES: IssueGroupingOptionValue[] = [
 export function coerceIssueGroupingOptionValue(
   value: unknown,
 ): IssueGroupingOptionValue {
-  return ISSUE_GROUPING_OPTION_VALUES.includes(value as IssueGroupingOptionValue)
+  return ISSUE_GROUPING_OPTION_VALUES.includes(
+    value as IssueGroupingOptionValue,
+  )
     ? (value as IssueGroupingOptionValue)
     : 'none';
 }
@@ -298,20 +374,4 @@ export function normalizeIssueViewSettings(value: unknown): IssueViewSettings {
     tableColumns: normalizeIssueTableColumns(settings.tableColumns),
     listFields: normalizeIssueListFields(settings.listFields),
   };
-}
-
-// For a page of one team's issues, where grouping by team says nothing.
-export function withoutTeamGrouping(
-  settings: IssueViewSettings,
-): IssueViewSettings {
-  const grouping =
-    settings.grouping === 'team'
-      ? DEFAULT_ISSUE_VIEW_SETTINGS.grouping
-      : settings.grouping;
-  const subGrouping =
-    settings.subGrouping === 'team' || settings.subGrouping === grouping
-      ? 'none'
-      : settings.subGrouping;
-
-  return { ...settings, grouping, subGrouping };
 }

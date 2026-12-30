@@ -1,5 +1,4 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon } from '@ng-icons/core';
@@ -9,11 +8,12 @@ import { PriorityLevelQuery, ProjectQuery } from '@core/queries';
 import { colorTextMapping, priorityLevelIconMapping } from '@_shared/utils';
 import { NewProjectPopover } from '../../../projects/new-project-popover/new-project-popover';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { ShortDatePipe } from '@_shared/pipes';
 
 @Component({
   selector: 'vel-team-projects',
   imports: [
-    DatePipe,
+    ShortDatePipe,
     RouterLink,
     NgIcon,
     HlmProgressImports,
@@ -28,7 +28,9 @@ export class TeamProjects {
   private readonly projectQueryService = inject(ProjectQuery);
   private readonly priorityLevelQueryService = inject(PriorityLevelQuery);
 
-  protected readonly canManageTeam = injectTeamPermissions().canManageTeam;
+  private readonly permissions = injectTeamPermissions();
+  protected readonly canManageTeam = this.permissions.canManageTeam;
+  protected readonly seesOwnIssuesOnly = this.permissions.seesOwnIssuesOnly;
 
   private readonly noPriorityIcon = lucideMinus;
 

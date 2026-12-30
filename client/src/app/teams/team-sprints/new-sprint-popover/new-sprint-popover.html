@@ -12,7 +12,6 @@
       hlmPopoverTrigger
       hlmBtn
       type="button"
-      variant="outline"
       size="sm"
     >
       <ng-icon
@@ -36,6 +35,11 @@
       <ng-icon name="lucideChevronRight" />
       <h3 class="text-sm font-medium">New sprint</h3>
     </div>
+    @if (sprintForm.teamId().touched()) {
+      @for (error of sprintForm.teamId().errors(); track error) {
+        <hlm-field-error>{{ error.message }}</hlm-field-error>
+      }
+    }
 
     <form
       class="grid gap-4"
@@ -132,9 +136,9 @@
         <button
           hlmBtn
           type="submit"
-          [disabled]="sprintForm().invalid() || mutation.isPending()"
+          [disabled]="mutation.isPending()"
         >
-          Save
+          Create sprint
         </button>
       </div>
     </form>

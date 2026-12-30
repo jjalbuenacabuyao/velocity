@@ -1,9 +1,10 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, model } from '@angular/core';
 import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { SprintMutation } from '@core/mutations';
-import { Sprint } from '@_shared/types';
+import { Sprint, SprintStatusChange } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
+import { injectAsksFirst } from '../../sprint/asks-first';
 import { toast } from '@spartan-ng/brain/sonner';
 import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selection/sprint-status-selection';
 
@@ -15,7 +16,7 @@ import { SprintStatusSelection } from '@_shared/ui-widgets/sprint-status-selecti
       align="start"
       [plain]="true"
       [readonly]="readonly()"
-      [sprintStatusId]="sprint().sprintStatusId"
+      [sprintStatusId]="shownStatusId()"
       (sprintStatusIdChanged)="onSprintStatusIdChanged($event)"
     />
   `,
@@ -29,6 +30,18 @@ export class SprintStatusCell {
 
   readonly sprint = input.required<Sprint>();
   readonly readonly = input(false);
+  readonly changing = model<SprintStatusChange | null>(null);
+
+  private readonly asksFirst = injectAsksFirst();
+
+  // The picked status until its dialog is answered.
+  protected readonly shownStatusId = computed(() => {
+    const change = this.changing();
+
+    return change?.sprintId === this.sprint().id
+      ? change.statusId
+      : this.sprint().sprintStatusId;
+  });
 
   private readonly routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
@@ -43,7 +56,15 @@ export class SprintStatusCell {
 
   onSprintStatusIdChanged(sprintStatusId: string) {
     if (this.readonly()) return;
-    if (this.sprint().sprintStatusId === sprintStatusId) return;
+    if (this.shownStatusId() === sprintStatusId) return;
+
+    if (this.asksFirst(this.sprint(), sprintStatusId)) {
+      this.changing.set({
+        sprintId: this.sprint().id,
+        statusId: sprintStatusId,
+      });
+      return;
+    }
 
     this.mutation.mutate(
       { sprintStatusId },

@@ -27,6 +27,7 @@ import { DateTime } from 'luxon';
 type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
 
 import { nextControlId } from '@_shared/utils/control-id';
+import { shortDate } from '@_shared/utils/short-date';
 
 @Component({
   selector: 'vel-date-selection',
@@ -40,12 +41,7 @@ import { nextControlId } from '@_shared/utils/control-id';
   ],
   templateUrl: './date-selection.html',
   styleUrl: './date-selection.css',
-  providers: [
-    provideHlmDatePickerConfig({
-      formatDate: (date: Date) =>
-        DateTime.fromJSDate(date).toFormat('MM/dd/yyyy'),
-    }),
-  ],
+  providers: [provideHlmDatePickerConfig({ formatDate: shortDate })],
 })
 export class DateSelection implements FormValueControl<string | null> {
   protected readonly controlId = nextControlId('date');
@@ -89,9 +85,7 @@ export class DateSelection implements FormValueControl<string | null> {
 
   readonly tooltipText = computed(() => {
     const date = this.selectedDate();
-    return date
-      ? `${this.label()}: ${DateTime.fromJSDate(date).toFormat('MM/dd/yyyy')}`
-      : this.tooltipMessage();
+    return date ? `${this.label()}: ${shortDate(date)}` : this.tooltipMessage();
   });
 
   readonly icon = computed(() => {

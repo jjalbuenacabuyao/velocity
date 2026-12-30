@@ -87,6 +87,8 @@ export class EditSprintDialog {
 
   readonly opened = output();
   readonly closed = output();
+  // Left to the page, which asks first when it starts or finishes the sprint.
+  readonly statusPicked = output<string>();
 
   // What the dialog opened with. The inputs change while a save is tried, and
   // change back if it is refused, which must not undo what was typed.
@@ -195,13 +197,23 @@ export class EditSprintDialog {
     if (this.capacityChanged()) {
       payload.capacity = this.sprintForm.capacity().value();
     }
-    if (this.sprintStatusChanged() && this.selectedSprintStatusId()) {
-      payload.sprintStatusId = this.selectedSprintStatusId()!;
+
+    if (Object.keys(payload).length === 0) {
+      this.finishSaving();
+      return;
     }
 
     this.mutation.mutate(payload, {
-      onSuccess: () => this.close(),
+      onSuccess: () => this.finishSaving(),
       onError: (error) => toast.error(apiErrorMessage(error)),
     });
+  }
+
+  private finishSaving() {
+    const statusId = this.selectedSprintStatusId();
+    const statusChanged = this.sprintStatusChanged();
+
+    this.close();
+    if (statusId && statusChanged) this.statusPicked.emit(statusId);
   }
 }

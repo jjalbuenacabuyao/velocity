@@ -38,6 +38,7 @@ export async function seedEveryPage(
     teams: workspace.url('teams'),
     members: workspace.url('members'),
     settings: workspace.url('settings'),
+    account: workspace.url('account'),
     overview: workspace.teamUrl(),
     issues: workspace.teamUrl('issues'),
     issue: workspace.teamUrl(`issues/${issue.id}`),

@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight, lucidePlus } from '@ng-icons/lucide';
-import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { ButtonVariants, HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -31,6 +31,9 @@ import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import { Project } from '@_shared/types';
+import { showFormErrors } from '@_shared/utils/show-form-errors';
+import { Router } from '@angular/router';
 
 const EMPTY_PROJECT: {
   name: string;
@@ -70,6 +73,7 @@ const EMPTY_PROJECT: {
 })
 export class NewProjectPopover {
   private readonly projectMutationService = inject(ProjectMutation);
+  private readonly router = inject(Router);
 
   private readonly routeParams = params<{
     workspaceId: string;
@@ -80,7 +84,7 @@ export class NewProjectPopover {
 
   readonly align = input<BrnPopoverAlign>('end');
   readonly size = input<'default' | 'sm'>('default');
-  readonly label = input('New project');
+  readonly variant = input<ButtonVariants['variant']>('default');
   readonly compact = input(false, { transform: booleanAttribute });
   // Off where something else opens the popover through `open`.
   readonly showTrigger = input(true, { transform: booleanAttribute });
@@ -106,14 +110,6 @@ export class NewProjectPopover {
       message: 'Name cannot be an empty space',
     });
 
-    required(schemaPath.description, { message: 'Description is required' });
-    minLength(schemaPath.description, 3, {
-      message: 'Description must be at least 3 characters',
-    });
-    whitespace(schemaPath.description, {
-      message: 'Description cannot be an empty space',
-    });
-
     required(schemaPath.teamId, { message: 'Team is required' });
   });
 
@@ -127,6 +123,19 @@ export class NewProjectPopover {
     if (state === 'closed') this.reset();
   }
 
+  private openProject(project: Project) {
+    const team =
+      project.teamId === this.teamId() ? ['teams', project.teamId] : [];
+
+    void this.router.navigate([
+      '/workspaces',
+      project.workspaceId,
+      ...team,
+      'projects',
+      project.id,
+    ]);
+  }
+
   reset() {
     this.projectForm().reset({
       ...EMPTY_PROJECT,
@@ -136,7 +145,11 @@ export class NewProjectPopover {
 
   submit(event: SubmitEvent) {
     event.preventDefault();
-    if (this.projectForm().invalid()) return;
+    if (this.projectForm().invalid()) {
+      showFormErrors(this.projectForm);
+      return;
+    }
+    if (this.mutation.isPending()) return;
 
     this.mutation.mutate(
       {
@@ -148,9 +161,10 @@ export class NewProjectPopover {
         teamId: this.projectModel().teamId,
       },
       {
-        onSuccess: () => {
+        onSuccess: (project) => {
           this.popoverState.set('closed');
           this.reset();
+          this.openProject(project);
         },
       },
     );

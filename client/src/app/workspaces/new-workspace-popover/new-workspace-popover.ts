@@ -16,6 +16,7 @@ import { Router } from '@angular/router';
 import { whitespace } from '@_shared/validators';
 import { WorkspaceMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query';
+import { showFormErrors } from '@_shared/utils/show-form-errors';
 
 const EMPTY_WORKSPACE = {
   workspaceName: '',
@@ -58,16 +59,6 @@ export class NewWorkspacePopover {
     whitespace(schemaPath.workspaceName, {
       message: 'Workspace name cannot be an empty space',
     });
-
-    required(schemaPath.description, {
-      message: 'Description is required',
-    });
-    minLength(schemaPath.description, 3, {
-      message: 'Description must be at least 3 characters',
-    });
-    whitespace(schemaPath.description, {
-      message: 'Description cannot be an empty space',
-    });
   });
 
   open(anchor: HTMLElement) {
@@ -82,6 +73,12 @@ export class NewWorkspacePopover {
 
   submit(event: SubmitEvent) {
     event.preventDefault();
+
+    if (this.workspaceForm().invalid()) {
+      showFormErrors(this.workspaceForm);
+      return;
+    }
+    if (this.mutation.isPending()) return;
 
     this.mutation.mutate(
       {

@@ -62,12 +62,25 @@
         <a href="/docs#find-your-way">Find your way around</a>
       </h3>
       <p>
-        The sidebar starts with your workspace and My Issues, which lists what
-        is assigned to you. Under them are the workspace’s projects, pages,
-        teams and members, then your teams. The + beside the workspace name
-        creates an issue, team or workspace from anywhere. Notifications and the
-        light and dark switch are at the top right.
+        The sidebar starts with your workspace, search and My Issues, which
+        lists what is assigned to you. Under them are the workspace’s projects,
+        pages, teams and members, then your teams. The + beside the workspace
+        name creates an issue, team, project, sprint or workspace from anywhere,
+        and opens it. Notifications and the light and dark switch are at the top
+        right.
       </p>
+      <p>
+        <strong>Search</strong> finds issues, projects, pages and sprints
+        anywhere in the workspace. Type part of a name, or an issue’s key, such
+        as WEB-12. Two keys save you the trip to the sidebar:
+      </p>
+      <ul>
+        <li>
+          <strong>Ctrl K</strong>, or <strong>⌘K</strong> on a Mac, opens
+          search.
+        </li>
+        <li><strong>C</strong> starts a new issue.</li>
+      </ul>
       <vel-docs-figure
         name="overview"
         alt="A team’s list of issues, with the sidebar on its left"
@@ -198,8 +211,9 @@
         name="team"
         alt="A team’s home page with its active sprint, projects and members"
       >
-        The team’s home page shows the active sprint and the days left, how far
-        each project has got, and who is on the team.
+        The team’s home page shows the active sprint and the days left, or how
+        many days it is overdue, how far each project has got, and who is on the
+        team. Select the sprint to open it.
       </vel-docs-figure>
 
       <h2 id="issues">
@@ -214,9 +228,10 @@
         <a href="/docs#create-an-issue">Create an issue</a>
       </h3>
       <p>
-        Select <strong>New issue</strong> and give it a title and a description,
-        which are required. You can also set its status, priority, assignee,
-        start and due dates, project, sprint and tags.
+        Select <strong>New issue</strong>, or press <strong>C</strong>, and give
+        it a title. The rest is optional: a description, status, priority,
+        assignee, start and due dates, project, sprint and tags. The new issue
+        opens once it’s created.
       </p>
       <vel-docs-figure
         name="new-issue"
@@ -229,8 +244,9 @@
       <p>
         Open an issue to read and change it. Select the title or the description
         to edit it; changes save by themselves. The properties panel holds the
-        status, priority, assignee, story points, dates, project and tags. On a
-        phone, open it with <strong>Properties</strong>.
+        status, priority, assignee, story points, dates, project, sprint and
+        tags. The arrow beside the sprint opens it. On a phone, open the panel
+        with <strong>Properties</strong>.
       </p>
       <vel-docs-figure
         name="issue"
@@ -284,16 +300,14 @@
       </h2>
       <p>
         A team’s issues can be shown as a list, a board, a table or a timeline.
-        Switch with the buttons above them.
+        Switch with the buttons above them. My Issues and each team remember
+        their own choice.
       </p>
 
       <h3 id="list">
         <a href="/docs#list">List</a>
       </h3>
-      <p>
-        One line per issue, in groups. Change a property right on its line.
-        Right-click a line to open or delete the issue.
-      </p>
+      <p>One line per issue, in groups. Change a property right on its line.</p>
       <vel-docs-figure
         name="list"
         alt="Issues in a list, grouped by status"
@@ -396,10 +410,12 @@
       <p>
         A sprint’s page has its description, files and issues, with its status,
         dates, capacity and progress beside them. Leads and admins change them
-        there, or delete the sprint. Under <strong>Activity</strong> you can
-        post an update or a comment. Issues added to or removed from the sprint
-        appear there too, along with every change to the sprint, with who made
-        each one and when.
+        there, or delete the sprint. Setting its status to Active shows what
+        you’re about to start and asks you to confirm. Setting it to Done asks
+        where the unfinished issues should go. Under
+        <strong>Activity</strong> you can post an update or a comment. Issues
+        added to or removed from the sprint appear there too, along with every
+        change to the sprint, with who made each one and when.
       </p>
       <vel-docs-figure
         name="sprint-page"
@@ -410,12 +426,15 @@
         <a href="/docs#sprint-planning">Plan a sprint</a>
       </h3>
       <p>
-        <strong>Sprint Planning</strong> shows the issues that aren’t in a
-        sprint beside the sprint you’re filling. It opens on the next sprint;
-        select its name to plan another. Drag issues across, or use the arrow at
-        the end of a line. To move several at once, tick them first, holding
-        Shift to tick every issue in between. A new issue made here joins the
-        sprint you’re filling, unless you pick another.
+        Select <strong>Plan sprints</strong> on the Sprints page, or
+        <strong>Plan</strong> on the page of a sprint that isn’t finished.
+        Sprint Planning shows the issues that aren’t in a sprint beside the
+        sprint you’re filling. From the Sprints page it opens on the next
+        sprint; select its name to plan another. Drag issues across, or use the
+        arrow at the end of a line. To move several at once, tick them first,
+        holding Shift to tick every issue in between. A new issue made here
+        joins the sprint you’re filling, unless you pick another. Reporters
+        don’t have this page, since they only see the issues they reported.
       </p>
       <p>
         The bar at the top shows how much of the sprint’s capacity is taken, and
@@ -456,8 +475,9 @@
         alt="The workspace’s projects with their descriptions and due dates"
       />
       <p>
-        A project’s page shows its progress and lists the issues in it that you
-        can see.
+        A project’s page lists the issues in it that you can see, and its
+        progress counts only those: a reporter’s own issues, or none if you
+        aren’t in the project’s team.
       </p>
       <vel-docs-figure
         name="project"
@@ -541,21 +561,28 @@
       <h2 id="account">
         <a href="/docs#account">Your account</a>
       </h2>
-      <p>Select your name at the bottom of the sidebar to:</p>
+      <p>
+        Select your name at the bottom of the sidebar, then
+        <strong>Account</strong>, to change:
+      </p>
       <ul>
         <li>
-          <strong>Change thumbnail:</strong> upload a picture, which is cropped
-          to a square.
+          <strong>Your photo:</strong> upload a picture, which is cropped to a
+          square.
         </li>
+        <li><strong>Your name:</strong> it saves when you leave the fields.</li>
         <li>
-          <strong>Change email:</strong> we send a link to the new address. Open
+          <strong>Your email:</strong> we send a link to the new address. Open
           it within an hour to make the change.
         </li>
-        <li><strong>Log out.</strong></li>
+        <li>
+          <strong>Your password:</strong> this also signs you out on your other
+          devices.
+        </li>
       </ul>
       <vel-docs-figure
         name="account"
-        alt="The account menu: change thumbnail, change email, log out and delete account"
+        alt="The account page with a photo, name, email and password, and a button to delete the account"
       />
       <p>
         Forgot your password? Use

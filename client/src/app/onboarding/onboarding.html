@@ -58,23 +58,12 @@
                   placeholder="Describe the workspace"
                   [formField]="workspaceForm.description"
                 />
-                @if (workspaceForm.description().touched()) {
-                  @for (
-                    error of workspaceForm.description().errors();
-                    track error
-                  ) {
-                    <hlm-field-error>{{ error.message }}</hlm-field-error>
-                  }
-                }
               </hlm-field>
               <hlm-field>
                 <button
                   hlmBtn
                   type="submit"
-                  [disabled]="
-                    workspaceForm().invalid() ||
-                    workspaceMutationRef.isPending()
-                  "
+                  [disabled]="workspaceMutationRef.isPending()"
                 >
                   Continue
                 </button>
@@ -163,19 +152,12 @@
                 <hlm-field-description>
                   A short summary of what the team does.
                 </hlm-field-description>
-                @if (teamForm.description().touched()) {
-                  @for (error of teamForm.description().errors(); track error) {
-                    <hlm-field-error>{{ error.message }}</hlm-field-error>
-                  }
-                }
               </hlm-field>
               <hlm-field>
                 <button
                   hlmBtn
                   type="submit"
-                  [disabled]="
-                    teamForm().invalid() || teamMutationRef.isPending()
-                  "
+                  [disabled]="teamMutationRef.isPending()"
                 >
                   Finish setup
                 </button>

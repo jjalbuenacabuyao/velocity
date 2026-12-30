@@ -3,10 +3,12 @@ import { inject, Service } from '@angular/core';
 import { lastValueFrom } from 'rxjs';
 import {
   ChangeEmailRequest,
+  ChangePasswordRequest,
   EmailChange,
   Features,
   MyTeamRole,
   Team,
+  UpdateNameRequest,
   User,
   Workspace,
 } from '@_shared/types';
@@ -17,6 +19,14 @@ export class CurrentUserRepo {
 
   getMe() {
     return lastValueFrom(this.http.get<User>('/api/me'));
+  }
+
+  updateName(req: UpdateNameRequest) {
+    return lastValueFrom(this.http.patch<User>('/api/me', req));
+  }
+
+  changePassword(req: ChangePasswordRequest) {
+    return lastValueFrom(this.http.put<void>('/api/me/password', req));
   }
 
   uploadThumbnail(picture: Blob) {

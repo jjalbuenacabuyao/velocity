@@ -35,8 +35,8 @@ test('invites someone by email who then joins', async ({
   await visit
     .getByRole('textbox', { name: 'Password', exact: true })
     .fill(password);
-  await visit.getByRole('textbox', { name: 'Confirm Password' }).fill(password);
-  await visit.getByRole('button', { name: 'Create Account' }).click();
+  await visit.getByRole('textbox', { name: 'Confirm password' }).fill(password);
+  await visit.getByRole('button', { name: 'Create account' }).click();
   await expect(visit).toHaveURL(new RegExp(`/workspaces/${workspace.id}`));
   await theirs.close();
 

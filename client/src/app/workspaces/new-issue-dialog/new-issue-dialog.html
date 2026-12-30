@@ -1,11 +1,11 @@
-<hlm-dialog>
+<hlm-dialog (stateChanged)="onStateChanged($event)">
   <hlm-dialog-content
     *hlmDialogPortal="let ctx"
     class="flex flex-col max-h-[80dvh] sm:min-w-2xl"
   >
     <hlm-dialog-header class="shrink flex-row items-center">
       <vel-team-selection
-        [initialTeamId]="defaultTeamId()"
+        [initialTeamId]="startingIssue().teamId"
         [formField]="newIssueForm.teamId"
       />
       <ng-icon [svg]="chevronIcon" />
@@ -36,6 +36,11 @@
             placeholder="Issue title"
             [formField]="newIssueForm.title"
           ></textarea>
+          @if (newIssueForm.title().touched()) {
+            @for (error of newIssueForm.title().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
         </hlm-field>
         <hlm-field>
           <label
@@ -71,15 +76,15 @@
         </hlm-field>
         <div class="flex gap-2 items-center flex-wrap">
           <vel-status-selection
-            [statusId]="defaultStatusId()"
+            [statusId]="startingIssue().statusId"
             [formField]="newIssueForm.statusId"
           />
           <vel-priority-level-selection
-            [priorityLevelId]="defaultPriorityLevelId()"
+            [priorityLevelId]="startingIssue().priorityLevelId"
             [formField]="newIssueForm.priorityLevelId"
           />
           <vel-assignee-selection
-            [assigneeId]="defaultAssigneeId()"
+            [assigneeId]="startingIssue().assigneeId"
             [formField]="newIssueForm.assigneeId"
           />
           @defer (on immediate) {
@@ -106,27 +111,40 @@
             />
           }
           <vel-project-selection
-            [projectId]="defaultProjectId()"
+            [projectId]="startingIssue().projectId"
             [teamId]="newIssueModel().teamId"
             [formField]="newIssueForm.projectId"
           />
           <vel-sprint-selection
-            [sprintId]="defaultSprintId()"
+            [sprintId]="startingIssue().sprintId"
             [teamId]="newIssueModel().teamId"
             [formField]="newIssueForm.sprintId"
           />
-          <vel-tag-selection [formField]="newIssueForm.tagIds" />
+          <vel-tag-selection
+            [tagIds]="startingIssue().tagIds"
+            [formField]="newIssueForm.tagIds"
+          />
         </div>
+        @if (newIssueForm.teamId().touched()) {
+          @for (error of newIssueForm.teamId().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+        @if (newIssueForm.statusId().touched()) {
+          @for (error of newIssueForm.statusId().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
       </hlm-field-group>
     </form>
 
     <hlm-dialog-footer class="shrink">
       <button
         hlmBtn
-        hlmDialogClose
         variant="outline"
         type="button"
         [disabled]="mutation.isPending()"
+        (click)="discard()"
       >
         Cancel
       </button>
@@ -134,11 +152,7 @@
         hlmBtn
         type="submit"
         form="new-issue-form"
-        [disabled]="
-          newIssueForm().invalid() ||
-          !newIssueForm().dirty ||
-          mutation.isPending()
-        "
+        [disabled]="mutation.isPending()"
       >
         Create issue
       </button>

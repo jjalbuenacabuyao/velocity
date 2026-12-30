@@ -9,7 +9,8 @@
       <button
         hlmBtn
         type="button"
-        (click)="newAutomation({})"
+        aria-haspopup="dialog"
+        (click)="newAutomationDialog.open()"
       >
         <ng-icon name="lucidePlus" />
         Create automation
@@ -17,7 +18,7 @@
     }
   </header>
 
-  @if (canCreate()) {
+  @if (canCreate() && hasNone()) {
     <section
       class="grid gap-3"
       aria-labelledby="templates-heading"
@@ -28,41 +29,7 @@
       >
         Start from a template
       </h2>
-      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        @for (template of templates; track template.id) {
-          @let option = triggerOption(template.trigger);
-          <li>
-            <button
-              type="button"
-              class="bg-card hover:border-foreground/40 hover:bg-accent/50 focus-visible:ring-ring/50 group flex h-full w-full flex-col gap-3 rounded-lg border p-4 text-left shadow-xs transition-colors outline-hidden focus-visible:ring-3"
-              (click)="newAutomation({ template: template.id })"
-            >
-              <span class="flex items-center gap-1.5">
-                <span
-                  class="flex size-7 items-center justify-center rounded-md"
-                  [class]="toneClasses[option.tone].tile"
-                >
-                  <ng-icon
-                    size="15"
-                    [svg]="option.icon"
-                  />
-                </span>
-              </span>
-              <span class="grid gap-1">
-                <span class="text-sm leading-snug font-medium">{{
-                  template.name
-                }}</span>
-                <span class="text-muted-foreground text-xs leading-relaxed">{{
-                  template.description
-                }}</span>
-              </span>
-              <span class="text-muted-foreground mt-auto text-xs">
-                {{ option.label }}
-              </span>
-            </button>
-          </li>
-        }
-      </ul>
+      <vel-automation-templates (picked)="newAutomation($event)" />
     </section>
   }
 
@@ -196,6 +163,16 @@
                 <td hlmTableCell></td>
               </tr>
             }
+          } @else if (automationsQuery.isError()) {
+            <tr hlmTableRow>
+              <td
+                hlmTableCell
+                colspan="7"
+                class="text-muted-foreground"
+              >
+                Couldn’t load the automations. Reload the page to try again.
+              </td>
+            </tr>
           } @else {
             @for (automation of automations(); track automation.id) {
               @let option = triggerOption(automation.trigger.type);
@@ -344,14 +321,14 @@
                 <td colspan="7">
                   <vel-empty-state
                     [title]="
-                      search() || teamFilter() !== 'all'
-                        ? 'No automations match'
-                        : 'No automations yet'
+                      hasNone() ? 'No automations yet' : 'No automations match'
                     "
                     [description]="
-                      canCreate()
-                        ? 'Start from a template above, or build one from scratch.'
-                        : 'A team lead or a workspace admin can set them up for the team.'
+                      !hasNone()
+                        ? 'Try a different search or team.'
+                        : canCreate()
+                          ? 'Start from a template above, or build one from scratch.'
+                          : 'A team lead or a workspace admin can set them up for the team.'
                     "
                     [icon]="workflowIcon"
                   />
@@ -364,3 +341,8 @@
     </div>
   </section>
 </div>
+
+<vel-new-automation-dialog
+  #newAutomationDialog
+  (picked)="newAutomation($event)"
+/>

@@ -69,7 +69,9 @@
       "@spartan-ng/helm/tabs": ["./src/app/_shared/ui/tabs/src/index.ts"],
       "@spartan-ng/helm/checkbox": [
         "./src/app/_shared/ui/checkbox/src/index.ts"
-      ]
+      ],
+      "@spartan-ng/helm/command": ["./src/app/_shared/ui/command/src/index.ts"],
+      "@spartan-ng/helm/kbd": ["./src/app/_shared/ui/kbd/src/index.ts"]
     }
   },
   "angularCompilerOptions": {

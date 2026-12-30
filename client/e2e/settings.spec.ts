@@ -2,7 +2,7 @@ import { createIssue, expect, test } from './support';
 
 for (const { button, value, field } of [
   { button: 'New Backlog status', value: 'Icebox', field: 'Status' },
-  { button: 'New Priority', value: 'Whenever', field: 'Priority Level' },
+  { button: 'New priority', value: 'Whenever', field: 'Priority level' },
 ]) {
   test(`offers a new ${field.toLowerCase()} on issues`, async ({
     page,
@@ -34,7 +34,7 @@ test('adds, renames and deletes a tag', async ({ page, workspace }) => {
   const row = (name: string) =>
     page.getByRole('listitem').filter({ hasText: name });
 
-  await page.getByRole('button', { name: 'New Tag' }).click();
+  await page.getByRole('button', { name: 'New tag' }).click();
   const popover = page.getByRole('dialog');
   await popover.getByRole('textbox', { name: 'Name' }).fill('Chore');
   await popover.getByRole('button', { name: 'Create' }).click();

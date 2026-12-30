@@ -5,11 +5,16 @@ import {
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
 import { ChatDrawer } from './chat-drawer/chat-drawer';
+import { SearchDialog } from './search-dialog/search-dialog';
+import { NewIssueDialog } from '../new-issue-dialog/new-issue-dialog';
+import { isPageShortcut, isSearchShortcut } from './shortcuts';
 import { NotFound } from '../../not-found/not-found';
 import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -37,6 +42,8 @@ import { filter, map, startWith } from 'rxjs';
     Sidebar,
     Header,
     ChatDrawer,
+    SearchDialog,
+    NewIssueDialog,
     HlmSidebarImports,
     HlmSkeletonImports,
     RouterOutlet,
@@ -44,6 +51,7 @@ import { filter, map, startWith } from 'rxjs';
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.css',
+  host: { '(document:keydown)': 'onKeydown($event)' },
 })
 export class Shell {
   private workspaceQueryService = inject(WorkspaceQuery);
@@ -59,7 +67,11 @@ export class Shell {
   private readonly notificationRealtime = inject(NotificationRealtime);
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly dialogs = inject(Dialog);
+  private readonly newIssueDialog = viewChild(NewIssueDialog);
+
   protected readonly chatOpen = signal(false);
+  protected readonly searchOpen = signal(false);
   protected readonly skeletonNavRows = [0, 1, 2];
   protected readonly skeletonTeamRows = [0, 1, 2];
 
@@ -78,6 +90,11 @@ export class Shell {
   private readonly issueId = computed(() => {
     this.navigationEnd();
     return findRouteParam(this.router.routerState.snapshot.root, 'issueId');
+  });
+
+  protected readonly teamId = computed(() => {
+    this.navigationEnd();
+    return findRouteParam(this.router.routerState.snapshot.root, 'teamId');
   });
 
   private readonly projectId = computed(() => {
@@ -199,5 +216,24 @@ export class Shell {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.notificationRealtime.disconnect());
+  }
+
+  protected openNewIssue() {
+    this.newIssueDialog()?.open();
+  }
+
+  protected onKeydown(event: KeyboardEvent) {
+    if (event.defaultPrevented || event.repeat || !this.workspace()) return;
+
+    if (isSearchShortcut(event)) {
+      event.preventDefault();
+      this.searchOpen.update((open) => !open);
+      return;
+    }
+
+    if (isPageShortcut(event, 'c') && this.dialogs.openDialogs.length === 0) {
+      event.preventDefault();
+      this.openNewIssue();
+    }
   }
 }

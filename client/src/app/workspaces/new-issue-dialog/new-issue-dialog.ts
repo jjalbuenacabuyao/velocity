@@ -1,11 +1,15 @@
 import {
   Component,
   computed,
+  DestroyRef,
   inject,
   input,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
+import { Router } from '@angular/router';
+import { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDialog, HlmDialogImports } from '@spartan-ng/helm/dialog';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
@@ -28,11 +32,17 @@ import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query';
-import { CreateIssueRequest } from '@_shared/types';
+import { CreateIssueRequest, Issue } from '@_shared/types';
 import { IssueQuery } from '@core/queries';
 import { params } from '@signality/core';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import {
+  NewIssueDefaults,
+  NewIssueDraft,
+  UnfinishedIssue,
+} from './new-issue-draft';
+import { showFormErrors } from '@_shared/utils/show-form-errors';
 
 @Component({
   selector: 'vel-new-issue-dialog',
@@ -69,6 +79,8 @@ export class NewIssueDialog {
   readonly defaultSprintId = input<string | null>(null);
   readonly defaultProjectId = input<string | null>(null);
   readonly defaultTeamId = input<string | null>(null);
+  /** The page of the team that shows an issue over itself. */
+  readonly opensOver = input<string | null>(null);
 
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);
@@ -81,8 +93,58 @@ export class NewIssueDialog {
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
   private readonly teamId = computed(() => this.routeParams().teamId);
 
+  private readonly draft = inject(NewIssueDraft);
+  private readonly router = inject(Router);
+  private readonly restored = signal<UnfinishedIssue | null>(null);
+  // Its workspace while it is open. The route may be another's once it closes.
+  private openIn: string | null = null;
+
+  private readonly defaults = computed<NewIssueDefaults>(() => ({
+    statusId: this.defaultStatusId() ?? '',
+    priorityLevelId: this.defaultPriorityLevelId(),
+    assigneeId: this.defaultAssigneeId(),
+    projectId: this.defaultProjectId(),
+    sprintId: this.defaultSprintId(),
+    teamId: this.defaultTeamId() ?? this.teamId() ?? '',
+  }));
+
+  // The pickers show what they are given rather than what the form holds.
+  protected readonly startingIssue = computed<CreateIssueRequest>(() => {
+    const defaults = this.defaults();
+    const restored = this.restored();
+    if (!restored) {
+      return {
+        title: '',
+        description: '',
+        startDate: null,
+        dueDate: null,
+        tagIds: [],
+        parentIssueId: null,
+        ...defaults,
+      };
+    }
+
+    // The button may ask for something else than the one the draft was started
+    // from, such as the status of the column it is in.
+    const asked = Object.fromEntries(
+      Object.entries(defaults).filter(
+        ([field, value]) =>
+          value && value !== restored.defaults[field as keyof NewIssueDefaults],
+      ),
+    );
+    const issue: CreateIssueRequest = { ...restored.issue, ...asked };
+    if (issue.teamId === restored.issue.teamId) return issue;
+
+    // The draft's project and sprint belong to its team.
+    return {
+      ...issue,
+      projectId: defaults.projectId,
+      sprintId: defaults.sprintId,
+    };
+  });
+
   readonly newIssueModel = signal<CreateIssueRequest>(
-    this.getDefaultNewIssueModel(),
+    untracked(this.startingIssue),
   );
 
   readonly newIssueForm = form(
@@ -94,12 +156,6 @@ export class NewIssueDialog {
       whitespace(schema.title, {
         message: 'Title must not be a whitespace',
       });
-      required(schema.description, {
-        message: 'Description is required',
-      });
-      whitespace(schema.description, {
-        message: 'Description must not be a whitespace',
-      });
       required(schema.statusId, {
         message: 'Status is required',
       });
@@ -110,6 +166,7 @@ export class NewIssueDialog {
     {
       submission: {
         action: async () => this.submit(),
+        onInvalid: (form) => showFormErrors(form),
       },
     },
   );
@@ -118,45 +175,70 @@ export class NewIssueDialog {
     ...this.issueMutation.create(this.workspaceId()!),
   }));
 
+  constructor() {
+    // Leaving the page takes the dialog with it, without closing it first.
+    inject(DestroyRef).onDestroy(() => {
+      if (!this.mutation.isPending()) this.keepDraft();
+    });
+  }
+
   open() {
-    this.resetForm();
+    this.restored.set(this.draft.in(this.workspaceId()));
+    this.newIssueModel.set(this.startingIssue());
+    this.newIssueForm().reset();
+    this.openIn = this.workspaceId() ?? null;
     this.dialog().open();
   }
 
-  close() {
+  protected onStateChanged(state: BrnDialogState) {
+    if (state === 'closed') this.keepDraft();
+  }
+
+  /** Closes it for good, unlike a click outside, which may be a slip. */
+  protected discard() {
     this.dialog().close();
+    this.draft.clear();
+  }
+
+  private keepDraft() {
+    const workspaceId = this.openIn;
+    if (!workspaceId) return;
+
+    this.openIn = null;
+    const issue = this.newIssueModel();
+    if (!issue.title.trim() && !issue.description.trim()) {
+      this.draft.clear();
+      return;
+    }
+
+    this.draft.keep({ workspaceId, issue, defaults: this.defaults() });
+  }
+
+  private openIssue({ id, workspaceId, teamId }: Issue) {
+    const over = teamId === this.teamId() ? this.opensOver() : null;
+
+    void this.router.navigate(
+      [
+        '/workspaces',
+        workspaceId,
+        'teams',
+        teamId,
+        ...(over ? [over] : []),
+        'issues',
+        id,
+      ],
+      { queryParamsHandling: over ? 'preserve' : '' },
+    );
   }
 
   private submit() {
     if (this.newIssueForm().invalid() || this.mutation.isPending()) return;
 
     this.mutation.mutate(this.newIssueForm().value(), {
-      onSuccess: () => {
-        this.resetForm();
-        this.close();
+      onSuccess: (issue) => {
+        this.discard();
+        this.openIssue(issue);
       },
     });
-  }
-
-  private resetForm() {
-    this.newIssueModel.set(this.getDefaultNewIssueModel());
-    this.newIssueForm().reset();
-  }
-
-  private getDefaultNewIssueModel(): CreateIssueRequest {
-    return {
-      title: '',
-      description: '',
-      statusId: this.defaultStatusId() ?? '',
-      priorityLevelId: this.defaultPriorityLevelId(),
-      assigneeId: this.defaultAssigneeId(),
-      startDate: null,
-      dueDate: null,
-      projectId: this.defaultProjectId(),
-      sprintId: this.defaultSprintId(),
-      teamId: this.teamId() ?? '',
-      tagIds: [],
-      parentIssueId: null,
-    };
   }
 }

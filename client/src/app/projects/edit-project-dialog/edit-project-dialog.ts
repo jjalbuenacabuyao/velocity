@@ -108,16 +108,6 @@ export class EditProjectDialog {
       message: 'Name cannot be an empty space',
     });
 
-    required(schemaPath.description, {
-      message: 'Description is required',
-    });
-    minLength(schemaPath.description, 3, {
-      message: 'Description must be at least 3 characters',
-    });
-    whitespace(schemaPath.description, {
-      message: 'Description cannot be an empty space',
-    });
-
     required(schemaPath.teamId, {
       message: 'Team is required',
     });

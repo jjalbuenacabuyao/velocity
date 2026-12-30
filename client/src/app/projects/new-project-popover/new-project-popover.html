@@ -12,6 +12,7 @@
       hlmPopoverTrigger
       hlmBtn
       type="button"
+      [variant]="variant()"
       [size]="size()"
     >
       <ng-icon
@@ -19,7 +20,7 @@
         size="sm"
         name="lucidePlus"
       />
-      <span [class]="compact() ? 'max-sm:sr-only' : ''">{{ label() }}</span>
+      <span [class]="compact() ? 'max-sm:sr-only' : ''">New project</span>
     </button>
   }
 
@@ -35,6 +36,11 @@
       <ng-icon name="lucideChevronRight" />
       <h3 class="text-sm font-medium">New project</h3>
     </div>
+    @if (projectForm.teamId().touched()) {
+      @for (error of projectForm.teamId().errors(); track error) {
+        <hlm-field-error>{{ error.message }}</hlm-field-error>
+      }
+    }
 
     <form
       id="new-project-popover-form"
@@ -72,14 +78,6 @@
           placeholder="Describe the project"
           [formField]="projectForm.description"
         />
-        @if (
-          projectForm.description().invalid() &&
-          projectForm.description().touched()
-        ) {
-          @for (error of projectForm.description().errors(); track error) {
-            <hlm-field-error>{{ error.message }}</hlm-field-error>
-          }
-        }
       </hlm-field>
       <div class="flex flex-wrap gap-2">
         <vel-priority-level-selection
@@ -124,9 +122,9 @@
         <button
           hlmBtn
           type="submit"
-          [disabled]="projectForm().invalid() || mutation.isPending()"
+          [disabled]="mutation.isPending()"
         >
-          Save
+          Create project
         </button>
       </div>
     </form>

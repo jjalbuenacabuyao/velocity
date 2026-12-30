@@ -23,19 +23,20 @@ type StoreWorkspace struct {
 func (f *StoreWorkspace) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Required, rule.Max(10000)),
+		rule.Field(&f.Description, rule.Max(10000)),
 	)
 }
 
+// UpdateWorkspace takes a cleared description as nil.
 type UpdateWorkspace struct {
-	Name        validation.Sometimes[string] `json:"name"`
-	Description validation.Sometimes[string] `json:"description"`
+	Name        validation.Sometimes[string]  `json:"name"`
+	Description validation.Sometimes[*string] `json:"description"`
 }
 
 func (f *UpdateWorkspace) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Required, rule.Max(10000)),
+		rule.Field(&f.Description, rule.Max(10000)),
 	)
 }
 
@@ -91,10 +92,15 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	err = model.Update(r, &workspace, db.Values{
-		"name":        form.Name,
-		"description": form.Description,
-	})
+	values := db.Values{"name": form.Name}
+	if description, sent := form.Description.Get(); sent {
+		values["description"] = ""
+		if description != nil {
+			values["description"] = *description
+		}
+	}
+
+	err = model.Update(r, &workspace, values)
 	if err != nil {
 		return web.Fail(err)
 	}

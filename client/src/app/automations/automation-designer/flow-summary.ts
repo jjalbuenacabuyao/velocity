@@ -44,7 +44,7 @@ export function triggerSummary(
         )?.label ?? ''
       ).toLowerCase();
       const start = trigger.startAt
-        ? DateTime.fromISO(trigger.startAt).toFormat('ccc d LLL, HH:mm')
+        ? DateTime.fromISO(trigger.startAt).toFormat('ccc, LLL d, HH:mm')
         : '';
 
       return `Every ${interval === 1 ? unit : `${interval} ${unit}s`}${

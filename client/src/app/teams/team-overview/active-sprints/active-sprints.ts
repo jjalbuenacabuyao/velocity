@@ -1,5 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { injectQuery } from '@tanstack/angular-query';
 import { HlmProgressImports } from '@spartan-ng/helm/progress';
 import { DateTime } from 'luxon';
@@ -9,6 +9,7 @@ import {
   SprintStatusQuery,
   StatusQuery,
 } from '@core/queries';
+import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { injectIssueRealtime, injectSprintRealtime } from '@core/realtime';
 import {
   Issue,
@@ -18,6 +19,7 @@ import {
 } from '@_shared/types';
 
 type SprintBreakdown = { label: string; count: number; colorClass: string };
+import { shortDateRange } from '@_shared/utils/short-date';
 
 const STATUS_TYPE_LABELS: Record<StatusType, string> = {
   [StatusType.Backlog]: 'Backlog',
@@ -30,7 +32,7 @@ const STATUS_TYPE_LABELS: Record<StatusType, string> = {
 const STATUS_TYPE_COLORS: Record<StatusType, string> = {
   [StatusType.Backlog]: 'bg-muted-foreground',
   [StatusType.InProgress]: 'bg-yellow-500',
-  [StatusType.Done]: 'bg-violet-500',
+  [StatusType.Done]: 'bg-green-500',
   [StatusType.Cancelled]: 'bg-red-500',
   [StatusType.Duplicate]: 'bg-blue-500',
 };
@@ -45,12 +47,16 @@ const STATUS_TYPE_ORDER: StatusType[] = [
 
 @Component({
   selector: 'vel-active-sprints',
-  imports: [DatePipe, HlmProgressImports],
+  imports: [HlmProgressImports, RouterLink],
   templateUrl: './active-sprints.html',
 })
 export class ActiveSprints {
   readonly workspaceId = input.required<string>();
   readonly teamId = input.required<string>();
+
+  protected readonly seesOwnIssuesOnly =
+    injectTeamPermissions().seesOwnIssuesOnly;
+  protected readonly dateRange = shortDateRange;
 
   private readonly realtimeSprints = injectSprintRealtime();
   private readonly realtimeIssues = injectIssueRealtime();
@@ -139,13 +145,21 @@ export class ActiveSprints {
     );
   });
 
-  protected readonly daysLeft = computed(() => {
+  // Below zero once it is overdue.
+  private readonly daysLeft = computed(() => {
     const endDate = this.activeSprint()?.endDate;
     if (!endDate) return null;
 
     const today = DateTime.now().startOf('day');
-    const days = Math.round(DateTime.fromISO(endDate).diff(today, 'days').days);
+    return Math.round(DateTime.fromISO(endDate).diff(today, 'days').days);
+  });
+  protected readonly isOverdue = computed(() => (this.daysLeft() ?? 0) < 0);
+  protected readonly timeLeft = computed(() => {
+    const daysLeft = this.daysLeft();
+    if (daysLeft === null) return null;
+    if (daysLeft === 0) return 'Ends today';
 
-    return Math.max(days, 0);
+    const days = Math.abs(daysLeft);
+    return `${days} ${days === 1 ? 'day' : 'days'} ${daysLeft < 0 ? 'overdue' : 'left'}`;
   });
 }

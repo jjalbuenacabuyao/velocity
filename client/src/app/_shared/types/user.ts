@@ -25,6 +25,14 @@ export type ResetPasswordRequest = {
   password_confirmation: string;
 };
 
+export type UpdateNameRequest = Pick<User, 'firstName' | 'lastName'>;
+
+export type ChangePasswordRequest = {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+};
+
 export type ChangeEmailRequest = {
   email: string;
   password: string;

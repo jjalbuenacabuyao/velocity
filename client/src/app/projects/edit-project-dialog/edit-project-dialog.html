@@ -88,14 +88,6 @@
           placeholder="Describe the project"
           [formField]="projectForm.description"
         />
-        @if (
-          projectForm.description().invalid() &&
-          projectForm.description().touched()
-        ) {
-          @for (error of projectForm.description().errors(); track error) {
-            <hlm-field-error>{{ error.message }}</hlm-field-error>
-          }
-        }
       </hlm-field>
       <div class="flex flex-wrap gap-2">
         <vel-priority-level-selection

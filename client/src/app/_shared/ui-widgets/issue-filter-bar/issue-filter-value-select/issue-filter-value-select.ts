@@ -9,7 +9,12 @@ import {
 } from '@spartan-ng/helm/date-picker';
 import { DateTime } from 'luxon';
 import { IssueFilterField, RANGE_VALUE_PREFIX } from '@_shared/types';
-import { buildRangeToken, parseRangeToken } from '@_shared/utils';
+import {
+  buildRangeToken,
+  parseRangeToken,
+  shortDate,
+  shortDateRange,
+} from '@_shared/utils';
 import { injectIssueFilterOptions } from '../issue-filter-options';
 
 @Component({
@@ -22,12 +27,11 @@ import { injectIssueFilterOptions } from '../issue-filter-options';
   ],
   providers: [
     provideHlmDateRangePickerConfig<Date>({
-      formatDates: ([from, to]) =>
-        [from, to]
-          .map((date) =>
-            date ? DateTime.fromJSDate(date).toFormat('MM/dd/yyyy') : '',
-          )
-          .join(' - '),
+      formatDates: ([from, to]) => {
+        if (from && to) return shortDateRange(from, to);
+
+        return from ? `${shortDate(from)} –` : '';
+      },
     }),
   ],
   templateUrl: './issue-filter-value-select.html',

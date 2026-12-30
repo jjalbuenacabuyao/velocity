@@ -4,6 +4,7 @@ import {
   authGuard,
   guestGuard,
   onboardingGuard,
+  planningGuard,
   workspaceRedirectGuard,
 } from '@core/guards';
 
@@ -29,7 +30,7 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    title: 'Login',
+    title: 'Sign in',
     canActivate: [guestGuard],
     loadComponent: () => import('./login/login').then((m) => m.Login),
   },
@@ -164,6 +165,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'account',
+        data: { breadcrumb: 'Account' },
+        loadComponent: () => import('./account/account').then((m) => m.Account),
+      },
+      {
         path: 'teams',
         children: [
           {
@@ -231,6 +237,7 @@ export const routes: Routes = [
               {
                 path: 'sprint-planning',
                 data: { breadcrumb: 'Sprint Planning' },
+                canActivate: [planningGuard],
                 loadComponent: () =>
                   import('./teams/team-sprint-planning/team-sprint-planning').then(
                     (m) => m.TeamSprintPlanning,

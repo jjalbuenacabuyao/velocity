@@ -6,16 +6,20 @@ test('creates an issue from the dialog', async ({ page, workspace }) => {
 
   const dialog = page.getByRole('dialog', { name: 'New issue' });
   const submit = dialog.getByRole('button', { name: 'Create issue' });
-  await expect(submit).toBeDisabled();
+  await submit.click();
+  await expect(dialog.getByText('Title is required')).toBeVisible();
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Broken export');
   await dialog.locator('vel-editor [contenteditable=true]').fill('No file');
-  await dialog.getByRole('combobox', { name: 'Priority Level' }).click();
+  await dialog.getByRole('combobox', { name: 'Priority level' }).click();
   await page.getByRole('option', { name: 'High' }).click();
   await submit.click();
 
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('link', { name: 'Broken export' })).toBeVisible();
-  await page.reload();
+  await expect(page).toHaveURL(/\/issues\/[0-9a-f-]+$/);
+  await expect(page.getByRole('textbox', { name: 'Issue title' })).toHaveValue(
+    'Broken export',
+  );
+  await page.goto(workspace.teamUrl('issues'));
   await expect(page.getByRole('link', { name: 'Broken export' })).toBeVisible();
 });
 
@@ -68,7 +72,7 @@ test('changes status, priority and assignee', async ({
     await page.getByRole('option', { name: option }).click();
   };
   await choose('Status', 'In Progress');
-  await choose('Priority Level', 'Low');
+  await choose('Priority level', 'Low');
   await choose('Assignee', new RegExp(user.firstName));
   await expect(page.getByText(/In Progress/).last()).toBeVisible();
 
@@ -78,7 +82,7 @@ test('changes status, priority and assignee', async ({
     { useInnerText: true },
   );
   await expect(
-    page.getByRole('combobox', { name: 'Priority Level' }),
+    page.getByRole('combobox', { name: 'Priority level' }),
   ).toHaveText('Low', { useInnerText: true });
   await expect(page.getByRole('combobox', { name: 'Assignee' })).toContainText(
     user.firstName,
@@ -321,12 +325,12 @@ test.describe('east of UTC', () => {
     });
     await page.goto(workspace.teamUrl(`issues/${issue.id}`));
     const due = page.getByRole('button', { name: 'Due date' });
-    await expect(due).toContainText('12/22/2026');
+    await expect(due).toContainText('Dec 22');
 
     await due.click();
     await page.getByRole('gridcell', { name: '24', exact: true }).click();
 
-    await expect(due).toContainText('12/24/2026');
+    await expect(due).toContainText('Dec 24');
     await expect
       .poll(() =>
         call(

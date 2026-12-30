@@ -1,5 +1,4 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon } from '@ng-icons/core';
@@ -29,11 +28,12 @@ import { NotFound } from '../../not-found/not-found';
 import { ProjectNameInput } from './project-name-input/project-name-input';
 import { ProjectDescriptionInput } from './project-description-input/project-description-input';
 import { injectPageTitle } from '@core/navigation/page-title';
+import { ShortDatePipe } from '@_shared/pipes';
 
 @Component({
   selector: 'vel-project-overview',
   imports: [
-    DatePipe,
+    ShortDatePipe,
     RouterLink,
     NgIcon,
     HlmProgressImports,
@@ -123,6 +123,25 @@ export class ProjectOverview {
     const teamId = this.project()?.teamId;
     return !!teamId && this.myTeamRoles().get(teamId) === 'lead';
   });
+
+  // The server leaves issues out of the counts below: a reporter gets their own,
+  // and someone outside the team none.
+  private readonly hasLimitedView = computed(
+    () =>
+      this.meQuery.isSuccess() &&
+      this.workspaceMembersQuery.isSuccess() &&
+      this.myTeamRolesQuery.isSuccess() &&
+      !this.isAdmin(),
+  );
+  private readonly teamRole = computed(() =>
+    this.myTeamRoles().get(this.project()?.teamId ?? ''),
+  );
+  protected readonly seesOwnIssuesOnly = computed(
+    () => this.hasLimitedView() && this.teamRole() === 'reporter',
+  );
+  protected readonly isOutsideTeam = computed(
+    () => this.hasLimitedView() && this.teamRole() === undefined,
+  );
 
   private readonly projectMutation = injectMutation(() =>
     this.projectMutationService.update(this.workspaceId(), this.projectId()),

@@ -109,7 +109,7 @@
                 data-label="Description"
               >
                 <span class="text-muted-foreground block truncate text-sm">
-                  {{ team.description | plainText }}
+                  {{ (team.description | plainText) || '—' }}
                 </span>
               </td>
               @if (isAdmin()) {

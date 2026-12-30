@@ -70,6 +70,28 @@ func (v Visibility) Scope(query *db.Query) *db.Query {
 	})
 }
 
+// ScopePages keeps the workspace's own pages, and those of the user's teams.
+func (v Visibility) ScopePages(query *db.Query) *db.Query {
+	if v.All {
+		return query
+	}
+
+	return query.WhereGroup(func(q *db.Query) *db.Query {
+		return q.WhereNull("pages.team_id").OrWhereGroup(func(q *db.Query) *db.Query {
+			return v.ScopeTeams(q, "pages.team_id")
+		})
+	})
+}
+
+// ScopeTeams keeps the rows whose column names one of the user's teams.
+func (v Visibility) ScopeTeams(query *db.Query, column string) *db.Query {
+	if v.All {
+		return query
+	}
+
+	return query.WhereIn(column, slices.Concat(v.Teams, v.ReporterTeams))
+}
+
 type IssueFilter struct {
 	Field  string
 	Not    bool
@@ -130,8 +152,13 @@ func (s IssueSearch) query() *db.Query {
 	return query
 }
 
+// containing is the LIKE pattern for text that has the term in it.
+func containing(term string) string {
+	return "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(term) + "%"
+}
+
 func SearchIssues(query *db.Query, term string) *db.Query {
-	pattern := "%" + strings.NewReplacer(`\`, `\\`, "%", `\%`, "_", `\_`).Replace(term) + "%"
+	pattern := containing(term)
 
 	return query.WhereGroup(func(q *db.Query) *db.Query {
 		return q.WhereLike("issues.issue_key", pattern, false).OrWhereLike("issues.title", pattern, false)

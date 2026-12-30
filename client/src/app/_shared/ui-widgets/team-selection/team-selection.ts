@@ -60,7 +60,7 @@ export class TeamSelection implements FormValueControl<string> {
     const teams = this.teamOptions();
     if (!teams) return null;
 
-    const seedId = this.initialTeamId() ?? this.teamId();
+    const seedId = this.initialTeamId() || this.teamId();
     if (seedId) return teams.find((t) => t.id === seedId) ?? null;
 
     // The + menu sits outside the team routes, so ask which page is open.

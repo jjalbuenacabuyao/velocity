@@ -62,7 +62,7 @@
               </hlm-combobox-content>
             </hlm-combobox>
 
-            <vel-fab />
+            <vel-fab (newIssue)="newIssue.emit()" />
           </div>
         </li>
       </ul>
@@ -81,6 +81,22 @@
         </div>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
+            <li hlmSidebarMenuItem>
+              <button
+                hlmSidebarMenuButton
+                type="button"
+                (click)="searchOpened.emit()"
+              >
+                <ng-icon name="lucideSearch" />
+                <span>Search</span>
+                <kbd
+                  hlmKbd
+                  class="text-accent-foreground/80 ml-auto pointer-coarse:hidden"
+                  aria-hidden="true"
+                  >{{ searchKeys }}</kbd
+                >
+              </button>
+            </li>
             @for (link of mainLinks; track link.label) {
               <li hlmSidebarMenuItem>
                 <a
@@ -156,7 +172,7 @@
             hlm
             name="lucidePlus"
           />
-          <span class="sr-only">Add Team</span>
+          <span class="sr-only">Create a team</span>
         </button>
         <div hlmSidebarGroupContent>
           <ul hlmSidebarMenu>
@@ -171,7 +187,7 @@
                 <li hlmSidebarMenuItem>
                   <hlm-collapsible
                     class="group/collapsible block"
-                    [expanded]="isTeamExpanded(team.id)"
+                    [expanded]="openTeamId() === team.id"
                     (expandedChange)="setTeamExpanded(team.id, $event)"
                   >
                     <button
@@ -288,38 +304,27 @@
             <button
               hlmDropdownMenuItem
               type="button"
-              (triggered)="changeThumbnailDialog.open()"
+              (triggered)="openAccount()"
             >
-              Change thumbnail
+              Account
             </button>
-            <button
-              hlmDropdownMenuItem
-              type="button"
-              (triggered)="changeEmailDialog.open()"
-            >
-              Change email
-            </button>
-          </hlm-dropdown-menu-group>
-          <hlm-dropdown-menu-group>
             <button
               hlmDropdownMenuItem
               type="button"
               (triggered)="logout()"
             >
-              Log out
+              Sign out
             </button>
           </hlm-dropdown-menu-group>
           <hlm-dropdown-menu-separator />
-          <hlm-dropdown-menu-group>
-            <button
-              hlmDropdownMenuItem
-              variant="destructive"
-              type="button"
-              (triggered)="deleteAccountDialog.open()"
-            >
-              Delete account...
-            </button>
-          </hlm-dropdown-menu-group>
+          <a
+            hlmDropdownMenuItem
+            class="text-muted-foreground text-xs"
+            href="https://github.com/jjalbuenacabuyao"
+            target="_blank"
+            rel="noopener"
+            >Built by Joel Cabuyao</a
+          >
         </hlm-dropdown-menu>
       </ng-template>
     </hlm-sidebar-footer>
@@ -332,6 +337,3 @@
   align="start"
   showTrigger="false"
 />
-<vel-change-thumbnail-dialog #changeThumbnailDialog />
-<vel-change-email-dialog #changeEmailDialog />
-<vel-delete-account-alert-dialog #deleteAccountDialog />

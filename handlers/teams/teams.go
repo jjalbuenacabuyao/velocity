@@ -27,7 +27,7 @@ func (f *StoreTeam) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
 		rule.Field(&f.TeamCode, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Required, rule.Max(10000)),
+		rule.Field(&f.Description, rule.Max(10000)),
 	)
 }
 

@@ -31,6 +31,7 @@ import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection
 import { whitespace } from '@_shared/validators';
 import { params } from '@signality/core';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import { showFormErrors } from '@_shared/utils/show-form-errors';
 
 @Component({
   selector: 'vel-new-sub-issue-popover',
@@ -115,12 +116,6 @@ export class NewSubIssuePopover {
       whitespace(schema.title, {
         message: 'Title must not be a whitespace',
       });
-      required(schema.description, {
-        message: 'Description is required',
-      });
-      whitespace(schema.description, {
-        message: 'Description must not be a whitespace',
-      });
       required(schema.statusId, {
         message: 'Status is required',
       });
@@ -134,6 +129,7 @@ export class NewSubIssuePopover {
     {
       submission: {
         action: async () => this.submit(),
+        onInvalid: (form) => showFormErrors(form),
       },
     },
   );

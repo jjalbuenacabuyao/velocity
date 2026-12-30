@@ -22,10 +22,9 @@ test('creates, renames and deletes a sprint', async ({ page, workspace }) => {
   await page.getByRole('button', { name: 'New sprint' }).click();
   const dialog = page.getByRole('dialog', { name: 'New sprint' });
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Kickoff');
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  await dialog.getByRole('button', { name: 'Create sprint' }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole('link', { name: 'Kickoff' }).click();
   await expect(page.getByText('created this sprint')).toBeVisible();
   const title = page.getByRole('textbox', { name: 'Sprint title' });
   await title.fill('Launch');
@@ -116,16 +115,15 @@ test('opens an issue over the planning board', async ({
 
 test('creates, edits and deletes a project', async ({ page, workspace }) => {
   await page.goto(workspace.url('projects'));
-  await page.getByRole('button', { name: 'New Project', exact: true }).click();
+  await page.getByRole('button', { name: 'New project' }).first().click();
   const dialog = page.getByRole('dialog', { name: 'New project' });
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Gemini');
   await dialog
     .getByRole('textbox', { name: 'Description' })
     .fill('Two astronauts');
-  await dialog.getByRole('button', { name: 'Save' }).click();
+  await dialog.getByRole('button', { name: 'Create project' }).click();
   await expect(dialog).toBeHidden();
 
-  await page.getByRole('link', { name: 'Gemini' }).click();
   const name = page.getByRole('textbox', { name: 'Project name' });
   await name.fill('Gemini II');
   await name.press('Tab');

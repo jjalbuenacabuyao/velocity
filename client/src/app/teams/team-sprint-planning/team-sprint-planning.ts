@@ -67,6 +67,7 @@ import {
   ISSUE_FILTER_FIELDS,
   NO_VALUE_FILTER_ID,
   Sprint,
+  SprintStatusChange,
   SprintStatusType,
   UpdateSprintRequest,
 } from '@_shared/types';
@@ -87,15 +88,13 @@ import {
   groupingToFilterField,
   GroupOption,
   IssueGroupingRefs,
+  plannableSprints,
   sprintStatusIconMapping,
 } from '@_shared/utils';
 import { CLOSED_STATUS_TYPES } from '@_shared/utils/issue-overdue';
 import { TOUCH_DRAG_DELAY } from '@_shared/utils/touch-drag';
 import { amount } from './amount';
-import {
-  FinishSprintDialog,
-  SprintDestination,
-} from './finish-sprint-dialog/finish-sprint-dialog';
+import { sprintDateRange } from './sprint-date-range';
 import { PlanningPanelHeader } from './planning-panel-header/planning-panel-header';
 import { SprintPlanningIssueRow } from './sprint-planning-issue-row/sprint-planning-issue-row';
 import { SprintPlanningViewSettings } from './sprint-planning-view-settings/sprint-planning-view-settings';
@@ -106,7 +105,7 @@ import {
   SprintPlanningGrouping,
 } from './sprint-planning-view';
 import { SprintWorkload } from './sprint-workload/sprint-workload';
-import { StartSprintDialog } from './start-sprint-dialog/start-sprint-dialog';
+import { SprintStatusDialogs } from './sprint-status-dialogs/sprint-status-dialogs';
 import {
   DEFAULT_SPRINT_PLANNING_FIELDS,
   normalizeSprintPlanningFields,
@@ -128,6 +127,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { EditSprintDialog } from '../team-sprints/edit-sprint-dialog/edit-sprint-dialog';
 import { NewSprintPopover } from '../team-sprints/new-sprint-popover/new-sprint-popover';
+import { injectAsksFirst } from '../sprint/asks-first';
 import { SprintCapacityInput } from '../sprint/sprint-capacity-input/sprint-capacity-input';
 import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 
@@ -138,8 +138,6 @@ const NO_FEEDS = new Map<string, never>();
 const NO_COLLAPSED = new Set<string>();
 
 const VIRTUAL_LOAD_BUFFER = 15;
-
-type SprintStatusChange = { sprintId: string; statusId: string };
 
 type IssueListGrouping = SprintPlanningGrouping | 'sprint';
 
@@ -211,8 +209,7 @@ const first = (value: string | string[] | undefined) =>
     NewIssueDialog,
     EditSprintDialog,
     NewSprintPopover,
-    StartSprintDialog,
-    FinishSprintDialog,
+    SprintStatusDialogs,
     PlanningPanelHeader,
     SprintStatusSelection,
     SprintCapacityInput,
@@ -366,51 +363,9 @@ export class TeamSprintPlanning {
     return this.sprintStatusTypes().get(sprint?.sprintStatusId ?? '');
   }
 
-  readonly plannableSprints = computed<Sprint[]>(() => {
-    const sprints = this.sprints();
-    const statuses = this.sprintStatuses();
-    if (!sprints || !statuses) return [];
-
-    const plannableStatusRanks = new Map<string, number>(
-      statuses
-        .filter(
-          (status) =>
-            status.sprintStatusType === SprintStatusType.Active ||
-            status.sprintStatusType === SprintStatusType.Planning ||
-            status.sprintStatusType === SprintStatusType.Draft,
-        )
-        .map((status) => [status.id, status.sprintStatusType]),
-    );
-
-    return sprints
-      .filter(
-        (sprint) =>
-          sprint.sprintStatusId !== null &&
-          plannableStatusRanks.has(sprint.sprintStatusId),
-      )
-      .sort((a, b) => {
-        const rankDiff =
-          plannableStatusRanks.get(b.sprintStatusId!)! -
-          plannableStatusRanks.get(a.sprintStatusId!)!;
-        if (rankDiff !== 0) return rankDiff;
-
-        if (a.startDate !== null && b.startDate !== null) {
-          const diff =
-            DateTime.fromISO(a.startDate).toMillis() -
-            DateTime.fromISO(b.startDate).toMillis();
-          if (diff !== 0) return diff;
-        } else if (a.startDate !== null) {
-          return -1;
-        } else if (b.startDate !== null) {
-          return 1;
-        }
-
-        return (
-          DateTime.fromISO(a.createdAt).toMillis() -
-          DateTime.fromISO(b.createdAt).toMillis()
-        );
-      });
-  });
+  readonly plannableSprints = computed<Sprint[]>(() =>
+    plannableSprints(this.sprints() ?? [], this.sprintStatuses() ?? []),
+  );
 
   // Held while its dialog is open, so that saving a new status can't put another
   // sprint into the form.
@@ -917,22 +872,10 @@ export class TeamSprintPlanning {
     });
   }
 
-  private dateRangeOf(sprint: Sprint): string {
-    const format = (date: string) => DateTime.fromISO(date).toFormat('MMM d');
-
-    if (sprint.startDate && sprint.endDate) {
-      return `${format(sprint.startDate)} – ${format(sprint.endDate)}`;
-    }
-    if (sprint.startDate) return `From ${format(sprint.startDate)}`;
-    if (sprint.endDate) return `Until ${format(sprint.endDate)}`;
-
-    return '';
-  }
-
   readonly dateRangeLabel = computed(() => {
     const sprint = this.activeSprint();
 
-    return sprint ? this.dateRangeOf(sprint) : '';
+    return sprint ? sprintDateRange(sprint) : '';
   });
 
   // How long the sprint is or, once it has started, how long is left of it.
@@ -970,7 +913,7 @@ export class TeamSprintPlanning {
         sprint,
         icon: status && sprintStatusIconMapping[status.sprintStatusType],
         colorClass: colorTextMapping[status?.color ?? 'gray'],
-        details: [status?.name, this.dateRangeOf(sprint) || 'No dates']
+        details: [status?.name, sprintDateRange(sprint) || 'No dates']
           .filter(Boolean)
           .join(' · '),
       };
@@ -1056,37 +999,23 @@ export class TeamSprintPlanning {
     this.editingSprintId.set(null);
   }
 
+  private readonly asksFirst = injectAsksFirst();
+
   private readonly activeSprintId = computed(
     () => this.activeSprint()?.id ?? '',
   );
 
-  // The change each dialog asks about. Both are set while the active sprint is
-  // finished to make way for the one to start.
-  protected readonly starting = signal<SprintStatusChange | null>(null);
-  protected readonly finishing = signal<SprintStatusChange | null>(null);
+  // Held until its dialog is answered. The sprint shows its own status again
+  // if that's cancelled.
+  protected readonly changing = signal<SprintStatusChange | null>(null);
 
-  private sprintOf(change: SprintStatusChange | null): Sprint | null {
-    return (
-      this.sprints()?.find((sprint) => sprint.id === change?.sprintId) ?? null
-    );
-  }
-
-  protected readonly sprintToStart = computed(() =>
-    this.finishing() ? null : this.sprintOf(this.starting()),
-  );
-  protected readonly sprintToFinish = computed(() =>
-    this.sprintOf(this.finishing()),
-  );
-
-  // Shows the picked status until its dialog is answered, and the sprint's own
-  // again if that's cancelled.
   protected readonly shownStatusId = computed(() => {
     const active = this.activeSprint();
-    const change = [this.finishing(), this.starting()].find(
-      (change) => change?.sprintId === active?.id,
-    );
+    const change = this.changing();
 
-    return change?.statusId ?? active?.sprintStatusId ?? null;
+    return change && change.sprintId === active?.id
+      ? change.statusId
+      : (active?.sprintStatusId ?? null);
   });
 
   private firstStatusId(stage: SprintStatusType): string | null {
@@ -1116,77 +1045,8 @@ export class TeamSprintPlanning {
     );
   });
 
-  protected readonly otherActiveSprint = computed(
-    () =>
-      this.plannableSprints().find(
-        (sprint) =>
-          sprint.id !== this.starting()?.sprintId &&
-          this.stageOf(sprint) === SprintStatusType.Active,
-      ) ?? null,
-  );
-
-  protected readonly startFacts = computed<string[]>(() => {
-    const sprint = this.activeSprint();
-    const totals = this.sprintTotalsQuery.data();
-    if (!sprint || !totals) return [];
-
-    const points = sprint.capacity
-      ? `${this.capacityUsed()} of ${amount(sprint.capacity, 'point')}`
-      : amount(this.capacityUsed(), 'point');
-    const facts = [
-      totals.total === 0
-        ? 'No issues in it yet'
-        : `${amount(totals.total, 'issue')}, ${points}`,
-    ];
-
-    if (this.overCapacity() > 0) {
-      facts.push(`${amount(this.overCapacity(), 'point')} over capacity`);
-    }
-    if (this.unestimatedCount() > 0) {
-      facts.push(`${amount(this.unestimatedCount(), 'issue')} not estimated`);
-    }
-    facts.push(this.dateRangeLabel() || 'No dates set');
-    if (this.stageOf(sprint) === SprintStatusType.Draft) {
-      facts.push('It’s a draft now, so your team will start to see it');
-    }
-
-    return facts;
-  });
-
-  protected readonly finishDestinations = computed<SprintDestination[]>(() =>
-    this.plannableSprints()
-      .filter((sprint) => sprint.id !== this.finishing()?.sprintId)
-      .map((sprint) => ({
-        id: sprint.id,
-        title:
-          this.stageOf(sprint) === SprintStatusType.Draft
-            ? `${sprint.title} (draft)`
-            : sprint.title,
-      })),
-  );
-
-  protected readonly suggestedDestinationId = computed(
-    () =>
-      this.starting()?.sprintId ??
-      this.plannableSprints().find(
-        (sprint) =>
-          sprint.id !== this.finishing()?.sprintId &&
-          this.stageOf(sprint) === SprintStatusType.Planning,
-      )?.id ??
-      null,
-  );
-
-  protected finishOtherSprint() {
-    const other = this.otherActiveSprint();
-    const statusId = this.firstStatusId(SprintStatusType.Done);
-    if (other && statusId) {
-      this.finishing.set({ sprintId: other.id, statusId });
-    }
-  }
-
   protected onSprintFinished(movedTo: string | null) {
-    this.finishing.set(null);
-    if (movedTo && !this.starting()) this.showSprint(movedTo);
+    if (movedTo) this.showSprint(movedTo);
   }
 
   private readonly sprintMutation = injectMutation(() => ({
@@ -1201,18 +1061,9 @@ export class TeamSprintPlanning {
     const active = this.activeSprint();
     if (!active || this.shownStatusId() === sprintStatusId) return;
 
-    const change = { sprintId: active.id, statusId: sprintStatusId };
-    const stage = this.sprintStatusTypes().get(sprintStatusId);
-
-    if (stage !== this.stageOf(active)) {
-      if (stage === SprintStatusType.Active) {
-        this.starting.set(change);
-        return;
-      }
-      if (stage === SprintStatusType.Done) {
-        this.finishing.set(change);
-        return;
-      }
+    if (this.asksFirst(active, sprintStatusId)) {
+      this.changing.set({ sprintId: active.id, statusId: sprintStatusId });
+      return;
     }
 
     this.updateSprint({ sprintStatusId });

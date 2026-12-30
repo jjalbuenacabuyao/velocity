@@ -21,6 +21,7 @@ import { whitespace } from '@_shared/validators';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMoveRight } from '@ng-icons/lucide';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import { showFormErrors } from '@_shared/utils/show-form-errors';
 
 @Component({
   selector: 'vel-onboarding',
@@ -70,15 +71,6 @@ export class Onboarding {
       when: () => this.workspaceMutationRef.isPending(),
     });
 
-    required(schema.description, {
-      message: 'Description is required',
-    });
-    minLength(schema.description, 3, {
-      message: 'Description must be at least 3 characters',
-    });
-    whitespace(schema.description, {
-      message: 'Description cannot be an empty space',
-    });
     disabled(schema.description, {
       when: () => this.workspaceMutationRef.isPending(),
     });
@@ -126,12 +118,6 @@ export class Onboarding {
       when: () => this.teamMutationRef.isPending(),
     });
 
-    required(schema.description, {
-      message: 'Description is required',
-    });
-    whitespace(schema.description, {
-      message: 'Description must not be a whitespace',
-    });
     disabled(schema.description, {
       when: () => this.teamMutationRef.isPending(),
     });
@@ -150,12 +136,11 @@ export class Onboarding {
   submitWorkspace(event: SubmitEvent) {
     event.preventDefault();
 
-    if (
-      this.workspaceForm().invalid() ||
-      this.workspaceMutationRef.isPending()
-    ) {
+    if (this.workspaceForm().invalid()) {
+      showFormErrors(this.workspaceForm);
       return;
     }
+    if (this.workspaceMutationRef.isPending()) return;
 
     this.workspaceMutationRef.mutate(
       {
@@ -176,13 +161,11 @@ export class Onboarding {
 
     const workspace = this.createdWorkspace();
 
-    if (
-      !workspace ||
-      this.teamForm().invalid() ||
-      this.teamMutationRef.isPending()
-    ) {
+    if (this.teamForm().invalid()) {
+      showFormErrors(this.teamForm);
       return;
     }
+    if (!workspace || this.teamMutationRef.isPending()) return;
 
     this.teamMutationRef.mutate(this.teamForm().value(), {
       onSuccess: (team) => {

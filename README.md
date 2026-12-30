@@ -196,7 +196,7 @@ saved.
 
 ## Changing your email
 
-You ask for the change from the account menu, with the new address and your
+You ask for the change on your Account page, with the new address and your
 password. The new address gets a link and the current one a notice. Nothing
 changes until you open the link, signed in to that account, and confirm. A link
 works once, for 60 minutes, and a new request replaces it.

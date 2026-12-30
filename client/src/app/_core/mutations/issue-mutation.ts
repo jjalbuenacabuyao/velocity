@@ -12,6 +12,7 @@ import {
 import {
   InfiniteData,
   mutationOptions,
+  MutationObserver,
   QueryClient,
 } from '@tanstack/angular-query';
 import {
@@ -31,6 +32,9 @@ import {
 } from '@_shared/utils';
 import { toast } from '@spartan-ng/brain/sonner';
 import { placeIssue } from './place-issue';
+
+// Long enough to notice that something typed was not saved.
+const UNSAVED_TOAST_DURATION = 15_000;
 
 @Service()
 export class IssueMutation {
@@ -89,6 +93,11 @@ export class IssueMutation {
 
         this.refetchIssues();
       },
+      onError: (error) => {
+        toast.error('Couldn’t create the issue', {
+          description: apiErrorMessage(error),
+        });
+      },
     });
   }
 
@@ -118,8 +127,8 @@ export class IssueMutation {
       onMutate: async (req: UpdateIssueRequest) => {
         this.patchInfiniteIssueCaches(issueId, req);
 
+        const previousIssue = await this.patchOpenIssue(issueId, req);
         const previousIssues = await this.getPreviousTeamIssues(teamId);
-        if (!previousIssues) return;
 
         this.setTeamIssues(teamId, (issues) => {
           if (!issues) return issues;
@@ -129,9 +138,10 @@ export class IssueMutation {
           );
         });
 
-        return previousIssues;
+        return { previousIssue, previousIssues };
       },
       onSuccess: (_data, req) => {
+        toast.dismiss(this.unsavedToastId(issueId, req));
         this.refetchIssues();
         if (req.title !== undefined || req.teamId !== undefined) {
           invalidateFavorites(this.queryClient, workspaceId);
@@ -143,10 +153,32 @@ export class IssueMutation {
           }),
         });
       },
-      onError: (error, _req, previousIssues) => {
+      onError: (error, req, previous) => {
         if (this.isAbortError(error)) return;
 
-        this.restoreTeamIssues(teamId, previousIssues);
+        const toastId = this.unsavedToastId(issueId, req);
+        toast.error('Couldn’t save the issue', {
+          id: toastId,
+          description: apiErrorMessage(error),
+          duration: UNSAVED_TOAST_DURATION,
+          action: {
+            label: 'Try again',
+            onClick: (event) => {
+              // Left to itself, the toast goes a moment later, and takes the
+              // next one with it if trying again fails right away.
+              event.preventDefault();
+              toast.dismiss(toastId);
+              this.retryUpdate(workspaceId, issueId, teamId, req);
+            },
+          },
+        });
+
+        const issueKey = this.issueQuery.keys.issue(issueId);
+        if (previous?.previousIssue) {
+          this.queryClient.setQueryData(issueKey, previous.previousIssue);
+        }
+        this.queryClient.invalidateQueries({ queryKey: issueKey, exact: true });
+        this.restoreTeamIssues(teamId, previous?.previousIssues);
         this.invalidateScopedIssueQueries(teamId, workspaceId);
       },
     });
@@ -173,7 +205,10 @@ export class IssueMutation {
 
         return previousIssue;
       },
-      onError: (_error, _req, previousIssue) => {
+      onError: (error, _req, previousIssue) => {
+        toast.error('Couldn’t save the dependencies', {
+          description: apiErrorMessage(error),
+        });
         if (!previousIssue) return;
 
         this.queryClient.setQueryData(
@@ -340,7 +375,10 @@ export class IssueMutation {
         invalidateFavorites(this.queryClient, workspaceId);
         this.refetchIssues(issueId);
       },
-      onError: (_error, _issueId, previousIssues) => {
+      onError: (error, _issueId, previousIssues) => {
+        toast.error('Couldn’t delete the issue', {
+          description: apiErrorMessage(error),
+        });
         this.restoreTeamIssues(teamId, previousIssues);
         this.invalidateScopedIssueQueries(teamId, workspaceId);
       },
@@ -372,7 +410,10 @@ export class IssueMutation {
       onSuccess: () => {
         this.refetchIssues();
       },
-      onError: (_error, _vars, previousIssues) => {
+      onError: (error, _vars, previousIssues) => {
+        toast.error('Couldn’t move the issue', {
+          description: apiErrorMessage(error),
+        });
         this.restoreTeamIssues(teamId, previousIssues);
         this.invalidateScopedIssueQueries(teamId, workspaceId);
       },
@@ -391,6 +432,42 @@ export class IssueMutation {
 
   private updateAbortKey(issueId: string, req: UpdateIssueRequest) {
     return `${issueId}:${Object.keys(req).sort().join(',')}`;
+  }
+
+  // One for each field, so that saving it again takes back the offer to retry
+  // an older value.
+  private unsavedToastId(issueId: string, req: UpdateIssueRequest) {
+    return `unsaved-issue:${this.updateAbortKey(issueId, req)}`;
+  }
+
+  private retryUpdate(
+    workspaceId: string,
+    issueId: string,
+    teamId: string | null | undefined,
+    req: UpdateIssueRequest,
+  ) {
+    const options = this.update(workspaceId, issueId, teamId);
+    // Failing again shows the toast again.
+    new MutationObserver(this.queryClient, options)
+      .mutate(req)
+      .catch(() => undefined);
+  }
+
+  // Patches the issue its own page shows, so that a picker goes back to the
+  // saved value if this one is refused. The title and description are left out:
+  // putting those back would throw away what was typed.
+  private async patchOpenIssue(
+    issueId: string,
+    { title, description, ...changes }: UpdateIssueRequest,
+  ) {
+    const queryKey = this.issueQuery.keys.issue(issueId);
+    const previous = this.queryClient.getQueryData<Issue>(queryKey);
+    if (!previous) return;
+
+    await this.queryClient.cancelQueries({ queryKey, exact: true });
+    this.queryClient.setQueryData<Issue>(queryKey, { ...previous, ...changes });
+
+    return previous;
   }
 
   private async getPreviousTeamIssues(teamId?: string | null) {

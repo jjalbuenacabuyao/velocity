@@ -225,6 +225,14 @@ export class Header {
     const segments = [...parentSegments, ...currentSegments];
     const label = this.getBreadcrumbLabel(route);
 
+    if (route.routeConfig?.path === 'sprint-planning') {
+      breadcrumbs.push({
+        label: 'Sprints',
+        link: `/${[...parentSegments, 'sprints'].join('/')}`,
+        keepTrail: false,
+      });
+    }
+
     if (label) {
       breadcrumbs.push({
         label,

@@ -1,0 +1,43 @@
+<div
+  class="grid gap-4 sm:grid-cols-2"
+  (focusout)="onFocusOut($event)"
+>
+  <hlm-field>
+    <label
+      hlmFieldLabel
+      for="account-first-name"
+      >First name</label
+    >
+    <input
+      hlmInput
+      id="account-first-name"
+      type="text"
+      autocomplete="given-name"
+      [formField]="nameForm.firstName"
+      (keydown.enter)="commit($event)"
+      (keydown.escape)="commit($event)"
+    />
+    @for (error of nameForm.firstName().errors(); track error) {
+      <hlm-field-error>{{ error.message }}</hlm-field-error>
+    }
+  </hlm-field>
+  <hlm-field>
+    <label
+      hlmFieldLabel
+      for="account-last-name"
+      >Last name</label
+    >
+    <input
+      hlmInput
+      id="account-last-name"
+      type="text"
+      autocomplete="family-name"
+      [formField]="nameForm.lastName"
+      (keydown.enter)="commit($event)"
+      (keydown.escape)="commit($event)"
+    />
+    @for (error of nameForm.lastName().errors(); track error) {
+      <hlm-field-error>{{ error.message }}</hlm-field-error>
+    }
+  </hlm-field>
+</div>

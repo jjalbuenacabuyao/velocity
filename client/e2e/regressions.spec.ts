@@ -38,14 +38,14 @@ test.describe('west of UTC', () => {
 
     await page.goto(workspace.teamUrl('issues'));
     const due = page.getByRole('button', { name: 'Due date' });
-    await expect(due).toContainText('12/22/2026');
+    await expect(due).toContainText('Dec 22');
 
     // A change made elsewhere arrives over the socket, not in a response.
     await listening;
     await call(context.request, 'PATCH', `${base}/issues/${issue.id}`, {
       dueDate: '2026-12-24',
     });
-    await expect(due).toContainText('12/24/2026');
+    await expect(due).toContainText('Dec 24');
 
     await page.goto(workspace.teamUrl());
     await expect(page.getByRole('link', { name: /Apollo/ })).toContainText(
@@ -69,7 +69,7 @@ test('logs out without console errors', async ({ page, workspace, user }) => {
   const closed = page
     .waitForEvent('console', { timeout: 3_000 })
     .catch(() => null);
-  await page.getByRole('menuitem', { name: 'Log out' }).click();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
   await expect(page).toHaveURL(/\/login$/);
   await closed;
 
@@ -130,7 +130,7 @@ test('reaches a tag’s edit button with the keyboard', async ({
   await page.goto(workspace.url('settings'));
   await expect(page.getByText('Feature', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'New Tag' }).focus();
+  await page.getByRole('button', { name: 'New tag' }).focus();
   await page.keyboard.press('Tab');
 
   await expect(page.locator(':focus')).toHaveText('Edit', { timeout: 2_000 });
@@ -138,7 +138,7 @@ test('reaches a tag’s edit button with the keyboard', async ({
 
 test('saves a new workspace name', async ({ page, context, workspace }) => {
   await page.goto(workspace.url('settings'));
-  const name = page.getByRole('textbox', { name: 'Workspace Name' });
+  const name = page.getByRole('textbox', { name: 'Workspace name' });
   await expect(name).toHaveValue('Acme');
 
   await name.fill('Globex');
@@ -265,7 +265,7 @@ async function signIn(page: Page, email: string): Promise<void> {
   clearRateLimits();
   await page.getByLabel('Email').fill(email);
   await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
 }
 
 test('returns a signed-out visitor to the link they followed', async ({

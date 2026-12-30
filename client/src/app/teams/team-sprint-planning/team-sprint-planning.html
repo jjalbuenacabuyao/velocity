@@ -124,6 +124,7 @@
             [sprintStatusId]="sprint.sprintStatusId"
             (opened)="startEditing(sprint.id)"
             (closed)="stopEditing()"
+            (statusPicked)="onSprintStatusChange($event)"
           />
           <button
             #newSprintButton
@@ -599,32 +600,20 @@
 
 <vel-new-issue-dialog
   #newIssueDialog
+  opensOver="sprint-planning"
   [defaultSprintId]="activeSprint()?.id ?? null"
 />
 <vel-new-sprint-popover
   #newSprintPopover
   align="start"
   showTrigger="false"
+  opensCreated="false"
   (created)="onSprintCreated($event)"
 />
-<vel-start-sprint-dialog
+<vel-sprint-status-dialogs
   [workspaceId]="workspaceId()"
   [teamId]="teamId()"
-  [sprint]="sprintToStart()"
-  [statusId]="starting()?.statusId ?? null"
-  [otherActive]="otherActiveSprint()"
-  [facts]="startFacts()"
-  (closed)="starting.set(null)"
-  (finishOther)="finishOtherSprint()"
-/>
-<vel-finish-sprint-dialog
-  [workspaceId]="workspaceId()"
-  [teamId]="teamId()"
-  [sprint]="sprintToFinish()"
-  [statusId]="finishing()?.statusId ?? null"
-  [sprints]="finishDestinations()"
-  [suggestedSprintId]="suggestedDestinationId()"
-  (closed)="finishing.set(null)"
+  [(change)]="changing"
   (finished)="onSprintFinished($event)"
 />
 <router-outlet />

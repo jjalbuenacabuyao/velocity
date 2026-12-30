@@ -36,6 +36,9 @@ export type UpdateSprintRequest = Partial<
   >
 >;
 
+// A status picked for a sprint that is only saved once a dialog is answered.
+export type SprintStatusChange = { sprintId: string; statusId: string };
+
 export type FinishSprintRequest = {
   sprintStatusId: string;
   // The sprint for the unfinished issues, or null for the backlog. They stay

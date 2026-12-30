@@ -20,7 +20,8 @@ test('changes the email address from the mailed link', async ({
   const next = newAccount().email;
   await page.goto(workspace.url('my-issues'));
   await page.getByRole('button', { name: new RegExp(user.email) }).click();
-  await page.getByRole('menuitem', { name: 'Change email' }).click();
+  await page.getByRole('menuitem', { name: 'Account' }).click();
+  await page.getByRole('button', { name: 'Change email' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox', { name: 'New email' }).fill(next);
   await dialog.getByLabel('Current password').fill(password);
@@ -29,9 +30,7 @@ test('changes the email address from the mailed link', async ({
 
   await page.goto(await mailLink(next, 'confirm-email'));
   await page.getByRole('button', { name: 'Confirm new email' }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Email confirmed' }),
-  ).toBeVisible();
+  await expect(page.getByText(`Your email is now ${next}`)).toBeVisible();
 
   await page.goto(workspace.url('my-issues'));
   await expect(
@@ -42,7 +41,8 @@ test('changes the email address from the mailed link', async ({
 test('deletes the account', async ({ page, workspace, user }) => {
   await page.goto(workspace.url('my-issues'));
   await page.getByRole('button', { name: new RegExp(user.email) }).click();
-  await page.getByRole('menuitem', { name: 'Delete account...' }).click();
+  await page.getByRole('menuitem', { name: 'Account' }).click();
+  await page.getByRole('button', { name: 'Delete account' }).click();
   const dialog = page.getByRole('alertdialog');
   await dialog.getByRole('textbox').fill('delete');
   await dialog.getByRole('button', { name: 'Delete account' }).click();
@@ -51,14 +51,15 @@ test('deletes the account', async ({ page, workspace, user }) => {
   await page.goto('/login');
   await page.getByLabel('Email').fill(user.email);
   await page.getByRole('textbox', { name: 'Password' }).fill(password);
-  await page.getByRole('button', { name: 'Login' }).click();
+  await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page.getByText(/credentials|incorrect|invalid/i)).toBeVisible();
 });
 
 test('changes the profile picture', async ({ page, workspace, user }) => {
   await page.goto(workspace.url('my-issues'));
   await page.getByRole('button', { name: new RegExp(user.email) }).click();
-  await page.getByRole('menuitem', { name: 'Change thumbnail' }).click();
+  await page.getByRole('menuitem', { name: 'Account' }).click();
+  await page.getByRole('button', { name: 'Change photo' }).click();
   const dialog = page.getByRole('dialog');
   await dialog.locator('input[type=file]').setInputFiles({
     name: 'me.png',

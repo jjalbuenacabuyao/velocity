@@ -29,14 +29,15 @@ type StoreProject struct {
 func (f *StoreProject) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Required, rule.Max(20000)),
+		rule.Field(&f.Description, rule.Max(20000)),
 		rule.Field(&f.TeamID, rule.Required),
 	)
 }
 
+// UpdateProject takes a cleared description as nil.
 type UpdateProject struct {
 	Name            validation.Sometimes[string]     `json:"name"`
-	Description     validation.Sometimes[string]     `json:"description"`
+	Description     validation.Sometimes[*string]    `json:"description"`
 	TeamID          validation.Sometimes[uuid.UUID]  `json:"teamId"`
 	StartDate       validation.Sometimes[*string]    `json:"startDate"`
 	DueDate         validation.Sometimes[*string]    `json:"dueDate"`
@@ -46,7 +47,7 @@ type UpdateProject struct {
 func (f *UpdateProject) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.Name, rule.Required, rule.Max(255)),
-		rule.Field(&f.Description, rule.Required, rule.Max(20000)),
+		rule.Field(&f.Description, rule.Max(20000)),
 	)
 }
 
@@ -197,6 +198,7 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
+// Issues lists the project's issues that the user may see, sub-issues too.
 func Issues(r *web.Request) *web.Response {
 	workspace, project, err := access.Project(r)
 	if err != nil {
@@ -213,9 +215,7 @@ func Issues(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	issues, err := visibility.Scope(db.Table("issues").
-		WhereEq("issues.project_id", project.ID).
-		WhereNull("issues.parent_issue_id")).
+	issues, err := visibility.Scope(db.Table("issues").WhereEq("issues.project_id", project.ID)).
 		OrderBy("issues.created_at").
 		OrderBy("issues.id").
 		Get[models.Issue](r)
@@ -248,7 +248,10 @@ func apply(ctx context.Context, workspace *models.Workspace, project *models.Pro
 		values["name"] = name
 	}
 	if description, ok := form.Description.Get(); ok {
-		values["description"] = models.SanitizeDescription(description)
+		values["description"] = ""
+		if description != nil {
+			values["description"] = models.SanitizeDescription(*description)
+		}
 	}
 	if priorityID, ok := form.PriorityLevelID.Get(); ok {
 		if priorityID != nil {

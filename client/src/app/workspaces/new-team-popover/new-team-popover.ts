@@ -33,6 +33,8 @@ import { TeamMutation } from '@core/mutations';
 import { params } from '@signality/core';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
+import { showFormErrors } from '@_shared/utils/show-form-errors';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'vel-new-team-popover',
@@ -54,6 +56,7 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 })
 export class NewTeamPopover {
   private teamMutation = inject(TeamMutation);
+  private readonly router = inject(Router);
 
   readonly align = input<BrnPopoverAlign>('end');
   // Off where something else opens the popover through `open`.
@@ -102,12 +105,6 @@ export class NewTeamPopover {
         when: () => this.mutation.isPending(),
       });
 
-      required(schema.description, {
-        message: 'Description is required',
-      });
-      whitespace(schema.description, {
-        message: 'Description must no be a whitespace',
-      });
       disabled(schema.description, {
         when: () => this.mutation.isPending(),
       });
@@ -115,6 +112,7 @@ export class NewTeamPopover {
     {
       submission: {
         action: async () => this.submit(),
+        onInvalid: (form) => showFormErrors(form),
       },
     },
   );
@@ -152,9 +150,15 @@ export class NewTeamPopover {
       return;
 
     this.mutation.mutate(this.form().value(), {
-      onSuccess: () => {
+      onSuccess: (team) => {
         this.popoverState.set('closed');
         this.form().reset({ ...this.INITIAL_MODEL });
+        void this.router.navigate([
+          '/workspaces',
+          team.workspaceId,
+          'teams',
+          team.id,
+        ]);
       },
     });
   }
