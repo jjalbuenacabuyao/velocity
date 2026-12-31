@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import {
   AccordionContent,
   AccordionGroup,
@@ -10,7 +10,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { Issue } from '@_shared/types';
 import { RouterLink } from '@angular/router';
-import { params } from '@signality/core';
 
 @Component({
   selector: 'vel-sub-issue-accordion',
@@ -28,9 +27,6 @@ import { params } from '@signality/core';
   viewProviders: [provideIcons({ lucideChevronRight })],
 })
 export class SubIssueAccordion {
+  readonly parent = input.required<Issue>();
   readonly subIssues = input.required<Issue[]>();
-
-  private routeParams = params<{ workspaceId: string; teamId: string }>();
-  readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  readonly teamId = computed(() => this.routeParams().teamId);
 }

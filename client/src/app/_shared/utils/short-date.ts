@@ -15,6 +15,15 @@ export function shortDate(value: string | Date | DateTime): string {
   );
 }
 
+/** "Dec 25", or "Dec 25 ’27" when its year isn't this one. */
+export function compactDate(value: string | Date | DateTime): string {
+  const date = toDateTime(value);
+
+  return date.toFormat(
+    date.year === DateTime.now().year ? 'MMM d' : 'MMM d ’yy',
+  );
+}
+
 /** "Friday, Dec 25", with its year when that isn't this one. */
 export function shortDateWithWeekday(value: string | Date | DateTime): string {
   return `${toDateTime(value).toFormat('cccc')}, ${shortDate(value)}`;

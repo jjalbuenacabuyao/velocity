@@ -10,6 +10,7 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { IssueQuery } from '@core/queries';
+import { Issue } from '@_shared/types';
 
 @Component({
   selector: 'vel-sub-issue-selection',
@@ -31,9 +32,8 @@ export class SubIssueSelection {
 
   private issueQueryService = inject(IssueQuery);
 
-  private routeParams = params<{ workspaceId: string; teamId: string }>();
+  private routeParams = params<{ workspaceId: string }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
 
   protected readonly workflowIcon = lucideWorkflow;
 
@@ -51,14 +51,14 @@ export class SubIssueSelection {
   }));
   readonly subIssues = this.subIssueQuery.data;
 
-  protected issueRoute(subIssueId: string) {
+  protected issueRoute(subIssue: Issue) {
     return [
       '/workspaces',
-      this.workspaceId(),
+      subIssue.workspaceId,
       'teams',
-      this.teamId(),
+      subIssue.teamId,
       'issues',
-      subIssueId,
+      subIssue.id,
     ];
   }
 }

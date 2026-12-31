@@ -71,6 +71,9 @@
     }
   </vel-sidebar>
   <vel-new-issue-dialog [defaultTeamId]="teamId() ?? null" />
+  @defer (when issueOverlay.issueId(); prefetch on idle) {
+    <vel-issue-overlay [workspaceId]="workspace()!.id" />
+  }
   @defer (when searchOpen(); prefetch on idle) {
     <vel-search-dialog
       [workspaceId]="workspace()!.id"

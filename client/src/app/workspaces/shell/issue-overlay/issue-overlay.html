@@ -1,0 +1,52 @@
+<hlm-sheet
+  side="right"
+  autoFocus="dialog"
+  (stateChanged)="onStateChanged($event)"
+>
+  <!-- One element for both views, so that moving an issue from one to the other
+       keeps what is being typed. The dialog fades in where it is, not from the
+       side as a sheet does. -->
+  <hlm-sheet-content
+    *hlmSheetPortal
+    class="w-full gap-0 sm:max-w-4xl data-[view=dialog]:inset-0 data-[view=dialog]:m-auto data-[view=dialog]:h-[90dvh] data-[view=dialog]:w-[calc(100vw-2rem)] data-[view=dialog]:max-w-6xl data-[view=dialog]:overflow-hidden data-[view=dialog]:rounded-lg data-[view=dialog]:border data-[view=dialog]:fade-in-0 data-[view=dialog]:fade-out-0 data-[view=dialog]:zoom-in-95 data-[view=dialog]:zoom-out-95 data-[view=dialog]:data-[state=open]:slide-in-from-right-0 data-[view=dialog]:data-[state=closed]:slide-out-to-right-0 data-[view=dialog]:data-[state=open]:duration-200 data-[view=dialog]:data-[state=closed]:duration-200"
+    [attr.data-view]="overlay.view()"
+    [showCloseButton]="false"
+  >
+    <header class="flex h-11 shrink-0 items-center gap-1 border-b pr-2 pl-4">
+      <h2
+        hlmSheetTitle
+        class="text-muted-foreground truncate text-sm font-normal"
+      >
+        {{ issue()?.issueKey ?? 'Issue' }}
+        <span class="sr-only">{{ issue()?.title }}</span>
+      </h2>
+      @if (favorite(); as favorite) {
+        <vel-favorite-button [favorite]="favorite" />
+      }
+      <div class="text-muted-foreground ml-auto flex shrink-0 items-center">
+        @if (issue(); as issue) {
+          <vel-issue-view-switch
+            [issue]="issue"
+            [view]="overlay.view()"
+          />
+        }
+        <button
+          hlmBtn
+          hlmSheetClose
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+        >
+          <ng-icon name="lucideX" />
+          <span class="sr-only">Close</span>
+        </button>
+      </div>
+    </header>
+    <vel-issue
+      class="min-h-0 flex-1"
+      [inDialog]="true"
+      [workspaceId]="workspaceId()"
+      [issueId]="issueId()"
+    />
+  </hlm-sheet-content>
+</hlm-sheet>

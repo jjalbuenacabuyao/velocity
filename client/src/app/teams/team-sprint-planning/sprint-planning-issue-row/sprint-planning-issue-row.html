@@ -44,8 +44,7 @@
     @if (visible().issueKey) {
       <a
         class="shrink-0 text-muted-foreground"
-        queryParamsHandling="preserve"
-        [routerLink]="['issues', issue().id]"
+        [routerLink]="['../issues', issue().id]"
         >{{ issue().issueKey }}</a
       >
     }
@@ -53,8 +52,7 @@
       <h4 class="min-w-0">
         <a
           class="block w-full truncate"
-          queryParamsHandling="preserve"
-          [routerLink]="['issues', issue().id]"
+          [routerLink]="['../issues', issue().id]"
           >{{ issue().title }}</a
         >
       </h4>
@@ -62,8 +60,7 @@
     @if (issue().parent; as parent) {
       <a
         class="relative flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
-        queryParamsHandling="preserve"
-        [routerLink]="['issues', parent.id]"
+        [routerLink]="['../issues', parent.id]"
         [attr.title]="'Sub-issue of ' + parent.title"
       >
         <ng-icon name="lucideCornerLeftUp" />

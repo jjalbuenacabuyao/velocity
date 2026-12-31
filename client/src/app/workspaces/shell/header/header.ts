@@ -22,6 +22,7 @@ import { IssueOrigin } from '@core/navigation/issue-origin';
 import { TeamQuery } from '@core/queries';
 import { FavoriteButton } from '@_shared/ui-widgets/favorite-button/favorite-button';
 import { ThemeStore } from '@_shared/ui-widgets/theme/theme';
+import { IssueViewSwitch } from '../issue-view-switch/issue-view-switch';
 import { NotificationPopover } from './notification-popover/notification-popover';
 
 type Breadcrumb = {
@@ -59,6 +60,7 @@ function toFavorite(
     HlmBreadcrumbImports,
     HlmButtonImports,
     FavoriteButton,
+    IssueViewSwitch,
     NgIcon,
     NotificationPopover,
   ],

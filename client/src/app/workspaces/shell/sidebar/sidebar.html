@@ -134,7 +134,9 @@
                   #rla="routerLinkActive"
                   routerLinkActive
                   hlmSidebarMenuButton
-                  [routerLinkActiveOptions]="{ exact: !!link.exact }"
+                  [routerLinkActiveOptions]="
+                    link.exact ? exactPath : { exact: false }
+                  "
                   [routerLink]="link.routerLink"
                   [isActive]="rla.isActive && !isFavoriteOpen()"
                 >
@@ -215,7 +217,7 @@
                             hlmSidebarMenuSubButton
                             class="group/link text-accent-foreground/80 data-[active=true]:text-foreground w-full data-[active=true]:font-medium"
                             [routerLink]="['teams', team.id]"
-                            [routerLinkActiveOptions]="{ exact: true }"
+                            [routerLinkActiveOptions]="exactPath"
                             [isActive]="
                               isTeamLinkActive(
                                 team.id,

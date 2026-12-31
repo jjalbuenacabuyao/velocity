@@ -19,14 +19,15 @@ export type TeamPermissions = {
   canEditDependencies: Signal<boolean>;
 };
 
-export function injectTeamPermissions(): TeamPermissions {
+/** For the team in the route, or the one `team` returns. */
+export function injectTeamPermissions(team?: () => string): TeamPermissions {
   const currentUserQuery = inject(CurrentUserQuery);
   const teamQuery = inject(TeamQuery);
   const userQuery = inject(UserQuery);
 
   const routeParams = params<{ workspaceId: string; teamId: string }>();
   const workspaceId = computed(() => routeParams().workspaceId);
-  const teamId = computed(() => routeParams().teamId);
+  const teamId = computed(() => team?.() ?? routeParams().teamId);
 
   const meQuery = injectQuery(() => ({ ...currentUserQuery.getMe() }));
 

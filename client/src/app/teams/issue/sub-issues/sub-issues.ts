@@ -1,10 +1,10 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { IssueQuery } from '@core/queries';
-import { params } from '@signality/core';
 import { injectQuery } from '@tanstack/angular-query';
 import { NewSubIssuePopover } from './new-sub-issue-popover/new-sub-issue-popover';
 import { SubIssueAccordion } from './sub-issue-accordion/sub-issue-accordion';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
+import { Issue } from '@_shared/types';
 
 @Component({
   selector: 'vel-sub-issues',
@@ -15,13 +15,10 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 export class SubIssues {
   private issueQuery = inject(IssueQuery);
 
-  readonly routeParams = params<{ workspaceId: string; issueId: string }>();
-  readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  readonly issueId = computed(() => this.routeParams().issueId);
+  readonly issue = input.required<Issue>();
 
   readonly subIssueQuery = injectQuery(() => ({
-    ...this.issueQuery.getSubIssues(this.workspaceId(), this.issueId()),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
+    ...this.issueQuery.getSubIssues(this.issue().workspaceId, this.issue().id),
   }));
   readonly subIssues = this.subIssueQuery.data;
 

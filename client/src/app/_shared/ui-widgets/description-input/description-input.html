@@ -1,15 +1,15 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="description"
     class="sr-only"
+    [for]="controlId"
     >Description</label
   >
   @boundary {
     <vel-editor
       #editor
-      id="description"
       label="Description"
+      [id]="controlId"
       [placeholder]="placeholder()"
       [disabled]="readonly()"
       [plain]="true"

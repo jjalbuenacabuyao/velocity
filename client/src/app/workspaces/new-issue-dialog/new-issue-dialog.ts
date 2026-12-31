@@ -79,8 +79,6 @@ export class NewIssueDialog {
   readonly defaultSprintId = input<string | null>(null);
   readonly defaultProjectId = input<string | null>(null);
   readonly defaultTeamId = input<string | null>(null);
-  /** The page of the team that shows an issue over itself. */
-  readonly opensOver = input<string | null>(null);
 
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);
@@ -220,20 +218,14 @@ export class NewIssueDialog {
   }
 
   private openIssue({ id, workspaceId, teamId }: Issue) {
-    const over = teamId === this.teamId() ? this.opensOver() : null;
-
-    void this.router.navigate(
-      [
-        '/workspaces',
-        workspaceId,
-        'teams',
-        teamId,
-        ...(over ? [over] : []),
-        'issues',
-        id,
-      ],
-      { queryParamsHandling: over ? 'preserve' : '' },
-    );
+    void this.router.navigate([
+      '/workspaces',
+      workspaceId,
+      'teams',
+      teamId,
+      'issues',
+      id,
+    ]);
   }
 
   private submit() {

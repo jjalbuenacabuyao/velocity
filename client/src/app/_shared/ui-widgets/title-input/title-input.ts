@@ -12,6 +12,7 @@ import { form, FormField, readonly, required } from '@angular/forms/signals';
 import { elementSize } from '@signality/core/elements';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { HlmInputImports } from '@spartan-ng/helm/input';
+import { nextControlId } from '@_shared/utils/control-id';
 import { whitespace } from '@_shared/validators';
 
 @Component({
@@ -21,6 +22,8 @@ import { whitespace } from '@_shared/validators';
   styleUrl: './title-input.css',
 })
 export class TitleInput {
+  protected readonly controlId = nextControlId('title');
+
   readonly title = input.required<string>();
   readonly label = input('Title');
   readonly readonly = input(false);

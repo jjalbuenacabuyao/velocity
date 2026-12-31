@@ -19,7 +19,7 @@
   </button>
 
   <hlm-popover-content
-    *hlmPopoverPortal
+    *hlmPopoverPortal="let ctx"
     class="w-64 gap-1 p-1"
   >
     @if (subIssueQuery.isPending()) {
@@ -34,7 +34,8 @@
           <li>
             <a
               class="flex items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent"
-              [routerLink]="issueRoute(subIssue.id)"
+              [routerLink]="issueRoute(subIssue)"
+              (click)="ctx.close()"
             >
               <span class="shrink-0 text-xs text-muted-foreground">{{
                 subIssue.issueKey

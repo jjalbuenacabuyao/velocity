@@ -51,8 +51,8 @@
   @if (isPending()) {
     <ul class="grid">
       @for (i of skeletonRows; track i) {
-        <li class="flex items-start gap-2 py-2">
-          <hlm-skeleton class="size-5 rounded-full mt-0.5 shrink-0" />
+        <li class="flex items-center gap-2 py-2">
+          <hlm-skeleton class="size-5 rounded-full shrink-0" />
           <hlm-skeleton class="h-3.5 w-48" />
         </li>
       }
@@ -71,7 +71,7 @@
           @switch (entry.kind) {
             @case ('activity') {
               <li
-                class="entry update flex gap-2 text-xs text-muted-foreground items-start"
+                class="entry update flex items-start gap-2 text-xs leading-5 text-muted-foreground"
               >
                 <span class="flex size-5 shrink-0 items-center justify-center">
                   <ng-icon [svg]="getIcon(entry.item)" />

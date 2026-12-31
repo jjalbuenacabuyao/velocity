@@ -1,6 +1,7 @@
 import { Component, input, output, viewChild } from '@angular/core';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
+import { nextControlId } from '@_shared/utils/control-id';
 import { HlmFieldImports } from '@spartan-ng/helm/field';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
@@ -11,6 +12,8 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
   styleUrl: './description-input.css',
 })
 export class DescriptionInput {
+  protected readonly controlId = nextControlId('description');
+
   readonly description = input.required<string>();
   readonly placeholder = input('Add a description');
   readonly readonly = input(false);

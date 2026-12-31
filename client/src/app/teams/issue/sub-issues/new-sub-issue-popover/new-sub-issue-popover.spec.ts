@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { makeIssue } from '@testing/fixtures';
 import { NewSubIssuePopover } from './new-sub-issue-popover';
 
 describe('NewSubIssuePopover', () => {
@@ -13,7 +14,8 @@ describe('NewSubIssuePopover', () => {
 
     fixture = TestBed.createComponent(NewSubIssuePopover);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('parent', makeIssue());
+    TestBed.tick();
   });
 
   it('should create', () => {

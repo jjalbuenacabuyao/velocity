@@ -27,7 +27,11 @@ import { DateTime } from 'luxon';
 type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
 
 import { nextControlId } from '@_shared/utils/control-id';
-import { shortDate, shortDateWithWeekday } from '@_shared/utils/short-date';
+import {
+  compactDate,
+  shortDate,
+  shortDateWithWeekday,
+} from '@_shared/utils/short-date';
 
 @Component({
   selector: 'vel-date-selection',
@@ -58,6 +62,7 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly plain = input(false);
   readonly overdue = input(false);
   readonly block = input(false);
+  /** Every date is as wide as the longest one, "May 28 ’27". */
   readonly fixedWidth = input(false);
   readonly showWeekday = input(false);
   readonly clearable = input(true);
@@ -85,9 +90,10 @@ export class DateSelection implements FormValueControl<string | null> {
     () => this.fixedWidth() && !!this.selectedDate(),
   );
 
-  protected readonly formatDate = computed(() =>
-    this.showWeekday() ? shortDateWithWeekday : shortDate,
-  );
+  protected readonly formatDate = computed(() => {
+    if (this.fixedWidth()) return compactDate;
+    return this.showWeekday() ? shortDateWithWeekday : shortDate;
+  });
 
   readonly tooltipText = computed(() => {
     const date = this.selectedDate();

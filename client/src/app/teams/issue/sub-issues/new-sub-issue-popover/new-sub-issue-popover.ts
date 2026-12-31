@@ -4,6 +4,7 @@ import {
   effect,
   inject,
   input,
+  linkedSignal,
   signal,
   untracked,
 } from '@angular/core';
@@ -19,7 +20,7 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { IssueMutation } from '@core/mutations';
 import { StatusQuery } from '@core/queries';
-import { CreateIssueRequest } from '@_shared/types';
+import { CreateIssueRequest, Issue } from '@_shared/types';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
@@ -29,7 +30,6 @@ import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-sel
 import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { whitespace } from '@_shared/validators';
-import { params } from '@signality/core';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 import { showFormErrors } from '@_shared/utils/show-form-errors';
 
@@ -66,18 +66,11 @@ export class NewSubIssuePopover {
   readonly alignMent = input<'start' | 'end'>('start');
   readonly defaultStatusId = input<string | null>(null);
 
-  private readonly routeParams = params<{
-    workspaceId: string;
-    teamId: string;
-    issueId: string;
-  }>();
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
-  private readonly issueId = computed(() => this.routeParams().issueId);
+  readonly parent = input.required<Issue>();
+  private readonly workspaceId = computed(() => this.parent().workspaceId);
 
   readonly statusQuery = injectQuery(() => ({
-    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId()),
   }));
 
   private readonly orderedStatuses = computed(() => {
@@ -92,9 +85,10 @@ export class NewSubIssuePopover {
   );
 
   readonly popoverState = signal<BrnDialogState | null>(null);
-  readonly newSubIssueModel = signal<CreateIssueRequest>(
-    this.createEmptyModel(),
-  );
+  readonly newSubIssueModel = linkedSignal<string, CreateIssueRequest>({
+    source: () => this.parent().id,
+    computation: () => untracked(() => this.createEmptyModel()),
+  });
 
   private readonly applyResolvedDefaultStatus = effect(() => {
     const statusId = this.resolvedDefaultStatusId();
@@ -135,7 +129,7 @@ export class NewSubIssuePopover {
   );
 
   readonly mutation = injectMutation(() => ({
-    ...this.issueMutation.create(this.workspaceId()!),
+    ...this.issueMutation.create(this.workspaceId()),
   }));
 
   clearForm() {
@@ -164,9 +158,9 @@ export class NewSubIssuePopover {
       dueDate: null,
       projectId: null,
       sprintId: null,
-      teamId: this.teamId() ?? '',
+      teamId: this.parent().teamId,
       tagIds: [],
-      parentIssueId: this.issueId(),
+      parentIssueId: this.parent().id,
     };
   }
 }

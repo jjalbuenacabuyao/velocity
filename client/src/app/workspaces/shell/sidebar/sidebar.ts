@@ -36,6 +36,7 @@ import { Fab } from '../../fab/fab';
 import { CurrentUserQuery, UserQuery } from '@core/queries';
 import { injectQuery } from '@tanstack/angular-query';
 import {
+  IsActiveMatchOptions,
   NavigationEnd,
   Router,
   RouterLink,
@@ -63,6 +64,13 @@ import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 
 const MAX_RECENT_WORKSPACES = 3;
 const FAVORITES_SHOWN = 5;
+// An issue opened over the page is in its query, which `exact: true` compares.
+const EXACT_PATH: IsActiveMatchOptions = {
+  paths: 'exact',
+  queryParams: 'ignored',
+  matrixParams: 'ignored',
+  fragment: 'ignored',
+};
 
 @Component({
   selector: 'vel-sidebar',
@@ -228,9 +236,6 @@ export class Sidebar {
   // is also under Projects, or its team's Issues.
   protected readonly openFavoriteId = computed(() => {
     const path = this.navigationEnd().split(/[?#]/)[0];
-    // An issue opened there is a dialog, and the page behind it stays current.
-    if (path.includes('/sprint-planning/')) return undefined;
-
     return this.shownFavorites().find(({ id }) => path.endsWith(`/${id}`))?.id;
   });
   protected readonly isFavoriteOpen = computed(
@@ -365,6 +370,7 @@ export class Sidebar {
   ]);
 
   protected readonly homeIcon = lucideHouse;
+  protected readonly exactPath = EXACT_PATH;
 
   protected readonly teamLinks = [
     {

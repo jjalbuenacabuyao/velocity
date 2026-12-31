@@ -15,7 +15,7 @@ test('creates an issue from the dialog', async ({ page, workspace }) => {
   await submit.click();
 
   await expect(dialog).toBeHidden();
-  await expect(page).toHaveURL(/\/issues\/[0-9a-f-]+$/);
+  await expect(page).toHaveURL(/\/issues\?.*issue=[0-9a-f-]+/);
   await expect(page.getByRole('textbox', { name: 'Issue title' })).toHaveValue(
     'Broken export',
   );

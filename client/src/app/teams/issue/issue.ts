@@ -59,6 +59,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
   },
 })
 export class Issue {
+  /** Shown over a page, which keeps its own title. */
   readonly inDialog = input(false);
 
   private issueQueryService = inject(IssueQuery);
@@ -82,6 +83,7 @@ export class Issue {
 
   private readonly syncPageTitle = injectPageTitle(() => {
     const issue = this.issue();
+    if (this.inDialog()) return undefined;
 
     return issue && `${issue.issueKey} | ${issue.title}`;
   });

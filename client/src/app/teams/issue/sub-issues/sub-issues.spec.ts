@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { makeIssue } from '@testing/fixtures';
 import { SubIssues } from './sub-issues';
 
 describe('SubIssues', () => {
@@ -13,7 +14,8 @@ describe('SubIssues', () => {
 
     fixture = TestBed.createComponent(SubIssues);
     component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture.componentRef.setInput('issue', makeIssue());
+    TestBed.tick();
   });
 
   it('should create', () => {

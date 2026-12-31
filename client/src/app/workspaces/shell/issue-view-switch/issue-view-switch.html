@@ -1,0 +1,44 @@
+@if (view() !== 'drawer') {
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    aria-label="Open in drawer"
+    hlmTooltip="Open in drawer"
+    position="bottom"
+    (click)="choose('drawer')"
+  >
+    <ng-icon name="lucidePanelRight" />
+  </button>
+}
+@if (view() !== 'dialog') {
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    aria-label="Open in dialog"
+    hlmTooltip="Open in dialog"
+    position="bottom"
+    (click)="choose('dialog')"
+  >
+    <ng-icon name="lucideAppWindow" />
+  </button>
+}
+@if (view() !== 'page') {
+  <a
+    hlmBtn
+    variant="ghost"
+    size="icon-sm"
+    aria-label="Open as page"
+    hlmTooltip="Open as page"
+    position="bottom"
+    replaceUrl
+    [routerLink]="pageRoute()"
+    [info]="asPage"
+    (click)="choosePage($event)"
+  >
+    <ng-icon name="lucideMaximize2" />
+  </a>
+}

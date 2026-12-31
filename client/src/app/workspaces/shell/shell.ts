@@ -12,6 +12,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { Sidebar } from './sidebar/sidebar';
 import { Header } from './header/header';
 import { ChatDrawer } from './chat-drawer/chat-drawer';
+import { IssueOverlayPanel } from './issue-overlay/issue-overlay';
 import { SearchDialog } from './search-dialog/search-dialog';
 import { NewIssueDialog } from '../new-issue-dialog/new-issue-dialog';
 import { isPageShortcut, isSearchShortcut } from './shortcuts';
@@ -34,6 +35,7 @@ import { params } from '@signality/core';
 import { NotificationRealtime } from '@core/realtime';
 import { findRouteParam } from '@_shared/utils';
 import { IssueOrigin } from '@core/navigation/issue-origin';
+import { IssueOverlay } from '@core/navigation/issue-overlay';
 import { filter, map, startWith } from 'rxjs';
 
 @Component({
@@ -42,6 +44,7 @@ import { filter, map, startWith } from 'rxjs';
     Sidebar,
     Header,
     ChatDrawer,
+    IssueOverlayPanel,
     SearchDialog,
     NewIssueDialog,
     HlmSidebarImports,
@@ -64,6 +67,7 @@ export class Shell {
   private automationQueryService = inject(AutomationQuery);
   private readonly router = inject(Router);
   private readonly issueOrigin = inject(IssueOrigin);
+  protected readonly issueOverlay = inject(IssueOverlay);
   private readonly notificationRealtime = inject(NotificationRealtime);
   private readonly destroyRef = inject(DestroyRef);
 

@@ -106,7 +106,7 @@ test('opens an issue over the planning board', async ({
   await expect(
     dialog.getByRole('textbox', { name: 'Issue title' }),
   ).toHaveValue('Peek');
-  await expect(page).toHaveURL(/sprint-planning\/issues\//);
+  await expect(page).toHaveURL(/sprint-planning\?.*issue=/);
 
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();

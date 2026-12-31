@@ -2,7 +2,6 @@ import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { lucideArrowUpRight } from '@ng-icons/lucide';
-import { params } from '@signality/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { injectMutation, injectQuery } from '@tanstack/angular-query';
@@ -44,29 +43,22 @@ import { DeleteIssueAlertDialog } from '../delete-issue-alert-dialog/delete-issu
 export class IssueProperties {
   readonly issue = input.required<Issue>();
 
-  readonly inDialog = input(false);
-
   protected readonly openIcon = lucideArrowUpRight;
 
   private issueMutationService = inject(IssueMutation);
   private readonly sprintQueryService = inject(SprintQuery);
 
-  private routeParams = params<{ workspaceId: string; issueId: string }>();
-  protected readonly workspaceId = computed(
-    () => this.routeParams().workspaceId,
-  );
-  private readonly issueId = computed(() => this.routeParams().issueId);
+  protected readonly workspaceId = computed(() => this.issue().workspaceId);
 
   readonly issueMutation = injectMutation(() => ({
-    ...this.issueMutationService.update(this.workspaceId()!, this.issueId()!),
+    ...this.issueMutationService.update(this.workspaceId(), this.issue().id),
   }));
 
   private readonly sprintsQuery = injectQuery(() => ({
     ...this.sprintQueryService.getTeamSprints(
-      this.workspaceId() ?? '',
+      this.workspaceId(),
       this.issue().teamId,
     ),
-    enabled: this.workspaceId() !== undefined,
   }));
   protected readonly sprint = computed(() =>
     this.sprintsQuery

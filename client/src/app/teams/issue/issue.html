@@ -40,9 +40,12 @@
         <div
           class="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2"
         >
-          <span class="text-muted-foreground text-sm">{{
-            issue()!.issueKey
-          }}</span>
+          <!-- What it opens in says which issue it is. -->
+          @if (!inDialog()) {
+            <span class="text-muted-foreground text-sm">{{
+              issue()!.issueKey
+            }}</span>
+          }
           <hlm-sheet side="bottom">
             <button
               hlmBtn
@@ -65,10 +68,7 @@
               <hlm-sheet-header>
                 <h3 hlmSheetTitle>Properties</h3>
               </hlm-sheet-header>
-              <vel-issue-properties
-                [issue]="issue()!"
-                [inDialog]="inDialog()"
-              />
+              <vel-issue-properties [issue]="issue()!" />
               <vel-issue-relations [issue]="issue()!" />
             </hlm-sheet-content>
           </hlm-sheet>
@@ -98,7 +98,7 @@
                 "
               />
               <vel-attachments [thread]="thread()" />
-              <vel-sub-issues />
+              <vel-sub-issues [issue]="issue()!" />
               <vel-activity-feed
                 [thread]="thread()"
                 [assigneeId]="issue()!.assigneeId"
@@ -139,7 +139,7 @@
                   "
                 />
                 <vel-attachments [thread]="thread()" />
-                <vel-sub-issues />
+                <vel-sub-issues [issue]="issue()!" />
                 <vel-activity-feed
                   [thread]="thread()"
                   [assigneeId]="issue()!.assigneeId"
@@ -155,10 +155,7 @@
           [maxSize]="sidebarMaxSize()"
         >
           <div class="h-full overflow-y-auto">
-            <vel-issue-properties
-              [issue]="issue()!"
-              [inDialog]="inDialog()"
-            />
+            <vel-issue-properties [issue]="issue()!" />
             <vel-issue-relations [issue]="issue()!" />
           </div>
         </hlm-resizable-panel>

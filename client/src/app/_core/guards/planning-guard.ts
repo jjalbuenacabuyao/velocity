@@ -27,7 +27,7 @@ export const planningGuard: CanActivateFn = async (route, state) => {
   const role = roles.find((team) => team.teamId === teamId)?.role;
   if (isAdmin || role !== 'reporter') return true;
 
-  const issueId = findRouteParam(route, 'issueId');
+  const issueId = route.queryParamMap.get('issue');
   return router.createUrlTree([
     '/workspaces',
     workspaceId,

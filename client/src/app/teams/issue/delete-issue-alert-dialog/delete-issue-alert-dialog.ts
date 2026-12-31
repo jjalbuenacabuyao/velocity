@@ -1,6 +1,5 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { params } from '@signality/core';
 import { injectMutation } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideTrash } from '@ng-icons/lucide';
@@ -9,6 +8,8 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { IssueMutation } from '@core/mutations';
 import { IssueOrigin } from '@core/navigation/issue-origin';
+import { IssueOverlay } from '@core/navigation/issue-overlay';
+import { Issue } from '@_shared/types';
 
 @Component({
   selector: 'vel-delete-issue-alert-dialog',
@@ -21,29 +22,36 @@ export class DeleteIssueAlertDialog {
   private issueMutationService = inject(IssueMutation);
   private router = inject(Router);
   private issueOrigin = inject(IssueOrigin);
+  private issueOverlay = inject(IssueOverlay);
 
-  readonly issueId = input.required<string>();
+  readonly issue = input.required<Issue>();
   readonly disabled = input(false);
 
-  private routeParams = params<{ workspaceId: string; teamId: string }>();
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId);
-
   readonly deleteIssueMutation = injectMutation(() => ({
-    ...this.issueMutationService.delete(this.workspaceId()!, this.teamId()),
+    ...this.issueMutationService.delete(
+      this.issue().workspaceId,
+      this.issue().teamId,
+    ),
   }));
 
   deleteIssue() {
+    const { id, workspaceId, teamId } = this.issue();
     const sprint = this.issueOrigin.openedFromSprint();
-    this.deleteIssueMutation.mutate(this.issueId(), {
-      onSuccess: () =>
-        this.router.navigate([
+    this.deleteIssueMutation.mutate(id, {
+      onSuccess: () => {
+        if (this.issueOverlay.issueId() === id) {
+          this.issueOverlay.close();
+          return;
+        }
+
+        void this.router.navigate([
           '/workspaces',
-          this.workspaceId(),
+          workspaceId,
           'teams',
-          this.teamId(),
+          teamId,
           ...(sprint ? ['sprints', sprint.sprintId] : ['issues']),
-        ]),
+        ]);
+      },
     });
   }
 }

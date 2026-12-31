@@ -1,6 +1,5 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { params } from '@signality/core';
 import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
@@ -41,12 +40,13 @@ export class IssueRelations {
   private issueQueryService = inject(IssueQuery);
   private statusQueryService = inject(StatusQuery);
 
-  private readonly permissions = injectTeamPermissions();
+  private readonly permissions = injectTeamPermissions(
+    () => this.issue().teamId,
+  );
   protected readonly canEditDependencies = this.permissions.canEditDependencies;
 
-  private routeParams = params<{ workspaceId: string; issueId: string }>();
-  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly issueId = computed(() => this.routeParams().issueId);
+  private readonly workspaceId = computed(() => this.issue().workspaceId);
+  private readonly issueId = computed(() => this.issue().id);
 
   protected readonly relationOptions = [
     { id: 'blockedBy', label: 'Blocked by' },
@@ -54,8 +54,7 @@ export class IssueRelations {
   ];
 
   private statusQuery = injectQuery(() => ({
-    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId() ?? ''),
-    enabled: this.workspaceId() !== undefined,
+    ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId()),
   }));
 
   private readonly statusMap = computed(
@@ -78,26 +77,24 @@ export class IssueRelations {
 
   readonly dependencyMutation = injectMutation(() => ({
     ...this.issueMutationService.updateDependencies(
-      this.workspaceId()!,
-      this.issueId()!,
+      this.workspaceId(),
+      this.issueId(),
     ),
   }));
 
   readonly blockedByQuery = injectQuery(() => ({
     ...this.issueQueryService.getBlockedByIssues(
-      this.workspaceId() ?? '',
-      this.issueId() ?? '',
+      this.workspaceId(),
+      this.issueId(),
     ),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
   readonly blockedByIssues = computed(() => this.blockedByQuery.data() ?? []);
 
   readonly blockingQuery = injectQuery(() => ({
     ...this.issueQueryService.getBlockingIssues(
-      this.workspaceId() ?? '',
-      this.issueId() ?? '',
+      this.workspaceId(),
+      this.issueId(),
     ),
-    enabled: this.workspaceId() !== undefined && this.issueId() !== undefined,
   }));
   readonly blockingIssues = computed(() => this.blockingQuery.data() ?? []);
 

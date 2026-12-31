@@ -1,8 +1,11 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 import {
   adminGuard,
   authGuard,
   guestGuard,
+  issueOverlayGuard,
+  issuePageGuard,
   onboardingGuard,
   planningGuard,
   workspaceRedirectGuard,
@@ -80,7 +83,9 @@ export const routes: Routes = [
   },
   {
     path: 'workspaces/:workspaceId',
-    canActivate: [authGuard],
+    canActivate: [authGuard, issuePageGuard],
+    // For the issue in the query, which issuePageGuard reads.
+    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     loadComponent: () =>
       import('./workspaces/workspaces').then((m) => m.Workspaces),
     children: [
@@ -243,6 +248,23 @@ export const routes: Routes = [
                   },
                 ],
               },
+              // Where an issue opened over the planning page used to be.
+              {
+                path: 'sprint-planning/issues/:issueId',
+                redirectTo: ({ params, queryParams }) =>
+                  inject(Router).createUrlTree(
+                    [
+                      '/workspaces',
+                      params['workspaceId'],
+                      'teams',
+                      params['teamId'],
+                      'sprint-planning',
+                    ],
+                    {
+                      queryParams: { ...queryParams, issue: params['issueId'] },
+                    },
+                  ),
+              },
               {
                 path: 'sprint-planning',
                 data: { breadcrumb: 'Sprint Planning' },
@@ -251,15 +273,6 @@ export const routes: Routes = [
                   import('./teams/team-sprint-planning/team-sprint-planning').then(
                     (m) => m.TeamSprintPlanning,
                   ),
-                children: [
-                  {
-                    path: 'issues/:issueId',
-                    loadComponent: () =>
-                      import('./teams/team-sprint-planning/sprint-planning-issue-dialog/sprint-planning-issue-dialog').then(
-                        (m) => m.SprintPlanningIssueDialog,
-                      ),
-                  },
-                ],
               },
               {
                 path: 'issues',
@@ -274,6 +287,7 @@ export const routes: Routes = [
                   },
                   {
                     path: ':issueId',
+                    canActivate: [issueOverlayGuard],
                     loadComponent: () =>
                       import('./teams/issue/issue').then((m) => m.Issue),
                   },

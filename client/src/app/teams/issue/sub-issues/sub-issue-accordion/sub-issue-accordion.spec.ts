@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { makeIssue } from '@testing/fixtures';
 import { SubIssueAccordion } from './sub-issue-accordion';
 
 describe('SubIssueAccordion', () => {
@@ -13,8 +14,9 @@ describe('SubIssueAccordion', () => {
 
     fixture = TestBed.createComponent(SubIssueAccordion);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('parent', makeIssue());
     fixture.componentRef.setInput('subIssues', []);
-    await fixture.whenStable();
+    TestBed.tick();
   });
 
   it('should create', () => {

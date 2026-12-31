@@ -1,16 +1,16 @@
 <hlm-field>
   <label
     hlmFieldLabel
-    for="title"
     class="sr-only"
+    [for]="controlId"
     >{{ label() }}</label
   >
   <textarea
     #titleInput
     hlmInput
-    id="title"
     rows="1"
     class="resize-none overflow-hidden border-none shadow-none font-semibold text-2xl! focus-visible:border-ring focus-visible:ring-0 p-0 bg-transparent!"
+    [id]="controlId"
     [formField]="form.title"
     (blur)="editTitle()"
     (keydown.enter)="commit($event, titleInput)"
