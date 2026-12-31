@@ -57,24 +57,6 @@
         >
       </h4>
     }
-    @if (issue().parent; as parent) {
-      <a
-        class="relative flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground hover:text-foreground"
-        [routerLink]="['../issues', parent.id]"
-        [attr.title]="'Sub-issue of ' + parent.title"
-      >
-        <ng-icon name="lucideCornerLeftUp" />
-        <span class="sr-only">Sub-issue of</span>
-        <span class="@max-md:sr-only">{{ parent.issueKey }}</span>
-      </a>
-    } @else if (issue().parentIssueId) {
-      <span
-        class="relative flex shrink-0 items-center gap-0.5 text-xs text-muted-foreground"
-      >
-        <ng-icon name="lucideCornerLeftUp" />
-        <span class="@max-md:sr-only">Sub-issue</span>
-      </span>
-    }
   </div>
   <div class="flex shrink-0 items-center gap-0.5">
     @if (visible().tags) {

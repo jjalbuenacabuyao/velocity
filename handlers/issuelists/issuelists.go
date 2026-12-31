@@ -128,8 +128,6 @@ func mySearch(r *web.Request, workspace *models.Workspace, role models.Workspace
 	user := r.User[models.User]()
 	search, err := searchOf(r, r, workspace, user, role)
 	search.AssigneeID = &user.ID
-	// What is theirs to do, wherever it sits.
-	search.SubIssues = true
 
 	return search, err
 }

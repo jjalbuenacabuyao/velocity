@@ -93,7 +93,6 @@ export class StartSprintDialog {
         ],
         search: '',
         groupBy: 'assignee',
-        subIssues: true,
       },
     ),
     enabled: this.sprint() !== null,

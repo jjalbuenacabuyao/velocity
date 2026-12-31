@@ -274,7 +274,6 @@
             [search]="debouncedSearch()"
             [sortField]="view().sortField"
             [sortDirection]="view().sortDirection"
-            [subIssues]="true"
             [groupField]="'sprint'"
             [groupValue]="group.id"
           />
@@ -292,7 +291,6 @@
           [search]="debouncedSearch()"
           [sortField]="view().sortField"
           [sortDirection]="view().sortDirection"
-          [subIssues]="true"
           [groupField]="'sprint'"
         />
       }
@@ -311,7 +309,6 @@
             [search]="debouncedSearch()"
             [sortField]="view().sortField"
             [sortDirection]="view().sortDirection"
-            [subIssues]="true"
             [groupField]="backlogGroupField()"
             [groupValue]="group.id"
           />
@@ -512,7 +509,6 @@
         [workspaceId]="workspaceId() ?? ''"
         [feedScope]="feedScope()"
         [filters]="sprintFilters()"
-        [subIssues]="true"
       />
 
       <!-- Outside the viewport, so an empty sprint still renders a drop target

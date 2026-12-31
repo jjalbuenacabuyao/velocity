@@ -108,6 +108,7 @@ export class FinishSprintDialog {
         ],
         search: '',
         groupBy: 'status',
+        // No list shows them, but the unfinished ones move too.
         subIssues: true,
       },
     ),

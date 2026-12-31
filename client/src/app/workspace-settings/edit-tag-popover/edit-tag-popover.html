@@ -68,7 +68,6 @@
           hlmBtn
           type="button"
           variant="outline"
-          [disabled]="tagMutation.isPending()"
           (pointerdown)="$event.preventDefault(); ctx.close()"
           (click)="ctx.close()"
         >

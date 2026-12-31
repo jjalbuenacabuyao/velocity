@@ -57,27 +57,21 @@ export type IssueListQueryParams = {
   within?: { from: string; to: string };
   // Only the calendar sets this: unfinished issues without a start or due date.
   unscheduled?: boolean;
-  // Sub-issues as well as top-level issues. Only team lists take it: My Issues
-  // always has them.
-  subIssues?: boolean;
 };
 
 export type IssueSummaryQueryParams = {
   filters: IssueQueryFilter[];
   search: string;
   groupBy: string;
+  // Counts sub-issues as well as top-level issues. Only team summaries take it.
   subIssues?: boolean;
 };
 
 // The server groups and filters by due and start date against the user's day,
 // not its own.
-function withScope(
-  query: Record<string, string>,
-  subIssues: boolean | undefined,
-): Record<string, string> {
+function withToday(query: Record<string, string>): Record<string, string> {
   const today = DateTime.now().toISODate();
   if (today) query['today'] = today;
-  if (subIssues) query['subIssues'] = 'true';
   return query;
 }
 
@@ -99,7 +93,7 @@ function toListSearchParams(
   if (params.unscheduled) query['unscheduled'] = 'true';
   if (cursor) query['cursor'] = cursor;
 
-  return withScope(query, params.subIssues);
+  return withToday(query);
 }
 
 function toSummarySearchParams(
@@ -107,7 +101,8 @@ function toSummarySearchParams(
 ): Record<string, string> {
   const query = encodeIssueQueryParams(params.filters, params.search);
   query['groupBy'] = params.groupBy;
-  return withScope(query, params.subIssues);
+  if (params.subIssues) query['subIssues'] = 'true';
+  return withToday(query);
 }
 
 @Service()

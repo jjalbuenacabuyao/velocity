@@ -45,8 +45,8 @@ export class EditStatusPopover {
 
   readonly popoverState = signal<BrnDialogState | null>(null);
 
-  // What the popover opened with. The inputs change while a save is tried, and
-  // change back if it is refused, which must not undo what was typed.
+  // What the popover opened with. The inputs change back when an earlier save is
+  // refused, which must not undo what was typed since.
   private readonly initial = signal({
     name: '',
     color: '',
@@ -85,9 +85,8 @@ export class EditStatusPopover {
 
           if (Object.keys(payload).length === 0) return;
 
-          this.statusMutation.mutate(payload, {
-            onSuccess: () => this.popoverState.set('closed'),
-          });
+          this.statusMutation.mutate(payload);
+          this.popoverState.set('closed');
         },
       },
     },

@@ -198,7 +198,7 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// Issues lists the project's issues that the user may see, sub-issues too.
+// Issues lists the project's top-level issues that the user may see.
 func Issues(r *web.Request) *web.Response {
 	workspace, project, err := access.Project(r)
 	if err != nil {
@@ -215,7 +215,9 @@ func Issues(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	issues, err := visibility.Scope(db.Table("issues").WhereEq("issues.project_id", project.ID)).
+	issues, err := visibility.Scope(db.Table("issues").
+		WhereEq("issues.project_id", project.ID).
+		WhereNull("issues.parent_issue_id")).
 		OrderBy("issues.created_at").
 		OrderBy("issues.id").
 		Get[models.Issue](r)

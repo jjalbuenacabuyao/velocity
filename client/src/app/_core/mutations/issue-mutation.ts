@@ -88,7 +88,7 @@ export class IssueMutation {
         context.client.setQueryData(
           teamIssuesQuery,
           (old: Issue[] | undefined) => {
-            if (!old) return old;
+            if (!old || data.parentIssueId !== null) return old;
             return [...old, data];
           },
         );
@@ -306,7 +306,8 @@ export class IssueMutation {
     };
   }
 
-  // Moves every issue of one sprint that the filters match into another.
+  // Moves every issue of one sprint that the filters match into another, the
+  // sub-issues too, which would otherwise be left behind unseen.
   carryOver(workspaceId: string, teamId: string) {
     return mutationOptions({
       mutationKey: this.keys.carryOver,

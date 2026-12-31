@@ -84,7 +84,6 @@
           hlmBtn
           type="button"
           variant="outline"
-          [disabled]="priorityLevelMutation.isPending()"
           (pointerdown)="$event.preventDefault(); ctx.close()"
           (click)="ctx.close()"
         >

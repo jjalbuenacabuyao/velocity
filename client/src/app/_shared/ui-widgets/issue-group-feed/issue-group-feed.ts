@@ -33,7 +33,6 @@ export class IssueGroupFeed {
   readonly limit = input<number>(50);
   readonly viewMode = input<string>('list');
   readonly subGrouping = input<string>('none');
-  readonly subIssues = input(false);
   readonly unscheduled = input(false);
 
   private readonly issueQueryService = inject(IssueQuery);
@@ -48,7 +47,6 @@ export class IssueGroupFeed {
     limit: this.limit(),
     viewMode: this.viewMode(),
     subGrouping: this.subGrouping(),
-    subIssues: this.subIssues(),
     unscheduled: this.unscheduled(),
   }));
 

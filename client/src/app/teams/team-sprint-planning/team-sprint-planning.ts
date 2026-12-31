@@ -466,7 +466,6 @@ export class TeamSprintPlanning {
         filters: this.backlogFilters(),
         search: this.debouncedSearch(),
         groupBy: this.view().grouping,
-        subIssues: true,
       },
     ),
     enabled: this.statuses() !== undefined,
@@ -593,7 +592,6 @@ export class TeamSprintPlanning {
       ],
       search: this.debouncedSearch(),
       groupBy: 'sprint',
-      subIssues: true,
     }),
   );
 
@@ -621,7 +619,6 @@ export class TeamSprintPlanning {
         ],
         search: this.debouncedSearch(),
         groupBy: 'none',
-        subIssues: true,
       },
     ),
     enabled: this.statuses() !== undefined,
@@ -727,7 +724,6 @@ export class TeamSprintPlanning {
         filters: [...this.filters(), ...this.sprintFilters()],
         search: this.debouncedSearch(),
         groupBy: 'none',
-        subIssues: true,
       },
     ),
     enabled:
@@ -928,7 +924,6 @@ export class TeamSprintPlanning {
         filters: this.sprintFilters(),
         search: '',
         groupBy: 'assignee',
-        subIssues: true,
       },
     ),
     enabled: this.activeSprint() !== null,

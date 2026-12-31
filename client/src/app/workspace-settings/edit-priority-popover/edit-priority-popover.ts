@@ -48,8 +48,8 @@ export class EditPriorityPopover {
 
   readonly popoverState = signal<BrnDialogState | null>(null);
 
-  // What the popover opened with. The inputs change while a save is tried, and
-  // change back if it is refused, which must not undo what was typed.
+  // What the popover opened with. The inputs change back when an earlier save is
+  // refused, which must not undo what was typed since.
   private readonly initial = signal({
     name: '',
     icon: '',
@@ -94,9 +94,8 @@ export class EditPriorityPopover {
 
           if (Object.keys(payload).length === 0) return;
 
-          this.priorityLevelMutation.mutate(payload, {
-            onSuccess: () => this.popoverState.set('closed'),
-          });
+          this.priorityLevelMutation.mutate(payload);
+          this.popoverState.set('closed');
         },
       },
     },

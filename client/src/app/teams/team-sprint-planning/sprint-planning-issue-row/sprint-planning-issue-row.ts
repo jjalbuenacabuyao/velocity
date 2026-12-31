@@ -6,7 +6,6 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideArrowLeftToLine,
   lucideArrowRightToLine,
-  lucideCornerLeftUp,
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
@@ -49,7 +48,6 @@ type IssueUpdate<
     provideIcons({
       lucideArrowRightToLine,
       lucideArrowLeftToLine,
-      lucideCornerLeftUp,
     }),
   ],
 })
