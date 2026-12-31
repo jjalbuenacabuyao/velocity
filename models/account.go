@@ -89,7 +89,7 @@ func DeleteAccount(ctx context.Context, user *User) ([]Attachment, error) {
 	}
 
 	// The database removes their memberships, subscriptions, favorites, saved
-	// views and scrum tasks.
+	// views, scrum tasks and scrum series.
 	return files, model.Delete(ctx, user)
 }
 

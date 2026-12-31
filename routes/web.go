@@ -38,6 +38,7 @@ import (
 	"app/handlers/projects"
 	"app/handlers/registrations"
 	"app/handlers/relatedissues"
+	"app/handlers/scrumseries"
 	"app/handlers/scrumsheets"
 	"app/handlers/scrumtasks"
 	"app/handlers/search"
@@ -190,6 +191,11 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   scrumtasks.Destroy,
 		Parameter: "scrumTask",
 	})
+	route.Post("/scrum-series", scrumseries.Store)
+	route.Patch("/scrum-series/{series}/days/{date}", scrumseries.UpdateDay)
+	route.Delete("/scrum-series/{series}/days/{date}", scrumseries.DestroyDay)
+	route.Patch("/scrum-series/{series}/from/{date}", scrumseries.UpdateFrom)
+	route.Delete("/scrum-series/{series}/from/{date}", scrumseries.DestroyFrom)
 	route.Resource("pages", routing.Resource{
 		Index:     pages.Index,
 		Store:     pages.Store,

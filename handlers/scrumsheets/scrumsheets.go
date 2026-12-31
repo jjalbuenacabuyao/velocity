@@ -1,6 +1,8 @@
 package scrumsheets
 
 import (
+	"net/http"
+	"slices"
 	"time"
 
 	"go.laravel.com/model"
@@ -12,6 +14,10 @@ import (
 	"app/models"
 	"app/policies"
 )
+
+// longestPeriod bounds how many days are worked out for tasks that repeat
+// without an end.
+const longestPeriod = 100 * 24 * time.Hour
 
 // Period keeps the tasks that are under way at any time in it.
 type Period struct {
@@ -62,6 +68,10 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
+	if period.To.Sub(period.From) > longestPeriod {
+		return web.Fail(web.Errorf(http.StatusBadRequest, "A period can't be longer than 100 days"))
+	}
+
 	tasks, err := model.Related[models.ScrumTask](&workspace, "scrum_tasks").
 		WhereEq("user_id", ownerID).
 		WhereLt("starts_at", period.To.UTC()).
@@ -72,6 +82,14 @@ func Show(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	repeated, err := workspace.ScrumSeriesDays(r, ownerID, period.From, period.To)
+	if err != nil {
+		return web.Fail(err)
+	}
+	tasks = append(tasks, repeated...)
+	slices.SortStableFunc(tasks, func(a, b models.ScrumTask) int {
+		return a.StartsAt.Compare(b.StartsAt)
+	})
 
 	visibility, err := workspace.VisibilityOf(r, r.User[models.User]())
 	if err != nil {

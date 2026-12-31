@@ -23,7 +23,8 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
 - **Projects and sprints.** Projects with their issues and progress, and sprints
   with saved views and sprint planning.
 - **Scrumsheets.** A day, week or month calendar where each person plans their
-  tasks and records what they did, with the issues each task was for.
+  tasks and records what they did, with the issues each task was for. Standups
+  and weekly meetings repeat.
 - **Pages.** Rich-text pages for the workspace and for each team.
 - **Configuration.** Each workspace has its own statuses, sprint statuses,
   priority levels and tags.

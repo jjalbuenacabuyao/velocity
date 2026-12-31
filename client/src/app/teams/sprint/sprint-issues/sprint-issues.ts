@@ -66,8 +66,8 @@ export class SprintIssues {
   }));
 
   protected readonly listFields: IssueListFieldConfig[] = [
-    { id: 'assignee', visible: true },
     { id: 'dueDate', visible: true },
+    { id: 'assignee', visible: true },
   ];
 
   protected readonly skeletonRows = [0, 1];

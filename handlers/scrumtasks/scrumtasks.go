@@ -75,7 +75,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := checkTimes(form.StartsAt.UTC(), form.EndsAt.UTC(), form.IsAllDay); err != nil {
+	if err := CheckTimes(form.StartsAt.UTC(), form.EndsAt.UTC(), form.IsAllDay); err != nil {
 		return web.Fail(err)
 	}
 
@@ -88,7 +88,7 @@ func Store(r *web.Request) *web.Response {
 		StartsAt:    form.StartsAt.UTC(),
 		EndsAt:      form.EndsAt.UTC(),
 		IsAllDay:    form.IsAllDay,
-		IsDone:      form.IsDone,
+		IsDone:      &form.IsDone,
 		Color:       cmp.Or(form.Color, "blue"),
 		IsFree:      form.IsFree,
 	}
@@ -100,13 +100,13 @@ func Store(r *web.Request) *web.Response {
 			return nil
 		}
 
-		return linkIssues(ctx, &workspace, user, &task, form.IssueIDs)
+		return LinkIssues(ctx, &workspace, user, &task, taskIssues(&task), form.IssueIDs)
 	})
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	return respond(r, &workspace, task, web.Created)
+	return Respond(r, &workspace, task, web.Created)
 }
 
 func Update(r *web.Request) *web.Response {
@@ -120,41 +120,8 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	values := db.Values{"title": form.Title, "is_done": form.IsDone, "color": form.Color, "is_free": form.IsFree}
-	if description, sent := form.Description.Get(); sent {
-		values["description"] = ""
-		if description != nil {
-			values["description"] = models.SanitizeRichText(*description)
-		}
-	}
-	startsAt, endsAt, isAllDay := task.StartsAt.UTC(), task.EndsAt.UTC(), task.IsAllDay
-	if at, sent := form.StartsAt.Get(); sent {
-		startsAt = at.UTC()
-		values["starts_at"] = startsAt
-	}
-	if at, sent := form.EndsAt.Get(); sent {
-		endsAt = at.UTC()
-		values["ends_at"] = endsAt
-	}
-	if allDay, sent := form.IsAllDay.Get(); sent {
-		isAllDay = allDay
-		values["is_all_day"] = isAllDay
-	}
-	if err := checkTimes(startsAt, endsAt, isAllDay); err != nil {
-		return web.Fail(err)
-	}
-
 	err = db.Transaction(r, func(ctx context.Context) error {
-		if err := model.Update(ctx, &task, values); err != nil {
-			return err
-		}
-
-		issueIDs, sent := form.IssueIDs.Get()
-		if !sent {
-			return nil
-		}
-
-		return linkIssues(ctx, &workspace, r.User[models.User](), &task, issueIDs)
+		return Save(ctx, &workspace, r.User[models.User](), &task, &form)
 	})
 	if db.IsNotFound(err) {
 		return web.Abort(http.StatusNotFound)
@@ -163,7 +130,7 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return respond(r, &workspace, task, web.JSON)
+	return Respond(r, &workspace, task, web.JSON)
 }
 
 func Destroy(r *web.Request) *web.Response {
@@ -179,7 +146,63 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-func checkTimes(startsAt, endsAt time.Time, isAllDay bool) error {
+// Save changes the fields that the form sends. Call it inside a transaction.
+func Save(ctx context.Context, workspace *models.Workspace, user *models.User, task *models.ScrumTask, form *UpdateScrumTask) error {
+	values := db.Values{"title": form.Title, "color": form.Color, "is_free": form.IsFree}
+	if description, sent := form.Description.Get(); sent {
+		values["description"] = ""
+		if description != nil {
+			values["description"] = models.SanitizeRichText(*description)
+		}
+	}
+
+	changed := *task
+	if at, sent := form.StartsAt.Get(); sent {
+		changed.StartsAt = at.UTC()
+		values["starts_at"] = changed.StartsAt
+	}
+	if at, sent := form.EndsAt.Get(); sent {
+		changed.EndsAt = at.UTC()
+		values["ends_at"] = changed.EndsAt
+	}
+	if allDay, sent := form.IsAllDay.Get(); sent {
+		changed.IsAllDay = allDay
+		values["is_all_day"] = allDay
+	}
+	if err := CheckTimes(changed.StartsAt.UTC(), changed.EndsAt.UTC(), changed.IsAllDay); err != nil {
+		return err
+	}
+
+	if done, sent := form.IsDone.Get(); sent {
+		changed.IsDone = &done
+	}
+	if task.SeriesID != nil && changed.IsDone != nil && !*changed.IsDone {
+		series, err := model.Query[models.ScrumSeries]().Find(ctx, *task.SeriesID)
+		if err != nil {
+			return err
+		}
+		// Not done yet is no reason not to be once it is over.
+		if !changed.IsOver(series.Location()) {
+			changed.IsDone = nil
+		}
+	}
+	values["is_done"] = changed.IsDone
+
+	if err := model.Update(ctx, task, values); err != nil {
+		return err
+	}
+
+	issueIDs, sent := form.IssueIDs.Get()
+	if !sent {
+		return nil
+	}
+
+	return LinkIssues(ctx, workspace, user, task, taskIssues(task), issueIDs)
+}
+
+// CheckTimes refuses a task that is all day but not one date, or that isn't all
+// day and takes no time or a day or more.
+func CheckTimes(startsAt, endsAt time.Time, isAllDay bool) error {
 	const day = 24 * time.Hour
 
 	switch length := endsAt.Sub(startsAt); {
@@ -196,10 +219,21 @@ func checkTimes(startsAt, endsAt time.Time, isAllDay bool) error {
 	return nil
 }
 
-// linkIssues makes these the task's issues. Each has to be one the user can see.
-// Links to issues they can no longer see stay, as they aren't shown those to
-// send back.
-func linkIssues(ctx context.Context, workspace *models.Workspace, user *models.User, task *models.ScrumTask, ids []uuid.UUID) error {
+// IssueLinks says where the issues of a task, or of a series, are kept.
+type IssueLinks struct {
+	Table string
+	Key   string
+	ID    uuid.UUID
+}
+
+func taskIssues(task *models.ScrumTask) IssueLinks {
+	return IssueLinks{Table: "issue_scrum_task", Key: "scrum_task_id", ID: task.ID}
+}
+
+// LinkIssues makes these the task's or the series' issues. Each has to be one
+// the user can see. Links to issues they can no longer see stay, as they aren't
+// shown those to send back.
+func LinkIssues[T any](ctx context.Context, workspace *models.Workspace, user *models.User, to *T, links IssueLinks, ids []uuid.UUID) error {
 	if err := workspace.Lock(ctx); err != nil {
 		return err
 	}
@@ -227,7 +261,7 @@ func linkIssues(ctx context.Context, workspace *models.Workspace, user *models.U
 		return web.Errorf(http.StatusBadRequest, "Invalid issue link")
 	}
 
-	linked, err := db.Table("issue_scrum_task").WhereEq("scrum_task_id", task.ID).Pluck[uuid.UUID](ctx, "issue_id")
+	linked, err := db.Table(links.Table).WhereEq(links.Key, links.ID).Pluck[uuid.UUID](ctx, "issue_id")
 	if err != nil {
 		return err
 	}
@@ -241,12 +275,13 @@ func linkIssues(ctx context.Context, workspace *models.Workspace, user *models.U
 		}
 	}
 
-	_, err = model.Sync(ctx, task, "issues", ids)
+	_, err = model.Sync(ctx, to, "issues", ids)
 
 	return err
 }
 
-func respond(r *web.Request, workspace *models.Workspace, task models.ScrumTask, with func(any) *web.Response) *web.Response {
+// Respond answers with the task, as the user may see it.
+func Respond(r *web.Request, workspace *models.Workspace, task models.ScrumTask, with func(any) *web.Response) *web.Response {
 	visibility, err := workspace.VisibilityOf(r, r.User[models.User]())
 	if err != nil {
 		return web.Fail(err)

@@ -110,6 +110,12 @@
         [events]="events()"
       >
         <ng-template
+          #dayHeaderContent
+          let-info
+        >
+          <vel-calendar-day-header [info]="info" />
+        </ng-template>
+        <ng-template
           #eventContent
           let-info
         >

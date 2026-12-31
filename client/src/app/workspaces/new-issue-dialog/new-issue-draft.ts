@@ -10,7 +10,7 @@ export type NewIssueDefaults = Pick<
   | 'projectId'
   | 'sprintId'
   | 'teamId'
-  | 'dueDate'
+  | 'startDate'
 >;
 
 export type UnfinishedIssue = {

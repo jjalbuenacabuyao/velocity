@@ -17,27 +17,31 @@ import { queryParams } from '@signality/core';
 import { storage } from '@signality/core/browser/storage';
 import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { HlmCheckboxImports } from '@spartan-ng/helm/checkbox';
 import { HlmToggleGroupImports } from '@spartan-ng/helm/toggle-group';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { Session } from '@core/auth';
 import { ScrumTaskMutation } from '@core/mutations';
 import { injectPageTitle } from '@core/navigation/page-title';
 import { ScrumsheetQuery } from '@core/queries';
-import { ScrumTask, User } from '@_shared/types';
+import { User } from '@_shared/types';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 import { BreakpointService } from '@_shared/utils';
 import {
   dayAfterStep,
   readDay,
 } from '../teams/team-issues/issue-calendar/calendar-dates';
+import { ChangeScopeDialog } from './change-scope-dialog/change-scope-dialog';
 import {
   ScrumCalendar,
   SheetSpan,
   ShownDates,
+  TaskMove,
 } from './scrum-calendar/scrum-calendar';
 import { ScrumTaskDialog } from './scrum-task-dialog/scrum-task-dialog';
 import { ScrumsheetOwnerSelection } from './scrumsheet-owner-selection/scrumsheet-owner-selection';
-import { defaultTimes, TaskTimes, TimeSpan } from './task-times';
+import { localTimeZone, movesAlone } from './task-repeat';
+import { defaultTimes, TaskTimes, toTaskTimes } from './task-times';
 
 const SPANS: { value: SheetSpan; label: string }[] = [
   { value: 'day', label: 'Day' },
@@ -48,7 +52,9 @@ const SPANS: { value: SheetSpan; label: string }[] = [
 @Component({
   selector: 'vel-scrumsheet',
   imports: [
+    ChangeScopeDialog,
     HlmButtonImports,
+    HlmCheckboxImports,
     HlmToggleGroupImports,
     HlmTooltipImports,
     LoadError,
@@ -90,6 +96,11 @@ export class Scrumsheet {
     () => this.chosenSpan() ?? (this.isMobile() ? 'day' : 'week'),
   );
 
+  protected readonly showsWeekends = storage(
+    'velocity:scrumsheet-weekends',
+    false,
+  );
+
   // Kept in the URL, so that a sheet can be linked to, and coming back from an
   // issue shows the same one.
   private readonly urlParams = queryParams<{
@@ -115,6 +126,7 @@ export class Scrumsheet {
 
   private readonly calendar = viewChild(ScrumCalendar);
   private readonly taskDialog = viewChild.required(ScrumTaskDialog);
+  private readonly changeScope = viewChild.required(ChangeScopeDialog);
 
   protected readonly shown = signal<ShownDates | null>(null);
   private readonly tasksQuery = injectQuery(() => {
@@ -174,8 +186,24 @@ export class Scrumsheet {
     return defaultTimes(isNow ? null : this.day());
   }
 
-  protected move({ task, times }: { task: ScrumTask; times: TimeSpan }) {
-    this.moveMutation.mutate({ id: task.id, req: times });
+  protected async move({ task, times, revert }: TaskMove) {
+    const from = toTaskTimes(task).day!;
+    const isAsked =
+      task.series && !movesAlone(task, from, toTaskTimes(times).day!);
+    const scope = isAsked ? await this.changeScope().ask(task.series!) : 'one';
+    if (!scope) {
+      revert();
+      return;
+    }
+
+    this.moveMutation.mutate({
+      task,
+      scope,
+      req: {
+        ...times,
+        ...(scope === 'later' && { timeZone: localTimeZone() }),
+      },
+    });
   }
 
   protected retry() {

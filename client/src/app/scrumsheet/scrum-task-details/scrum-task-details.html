@@ -16,6 +16,15 @@
       />
       {{ times() }}
     </span>
+    @if (repeats(); as repeats) {
+      <span class="flex items-center gap-1.5">
+        <ng-icon
+          name="lucideRepeat"
+          size="0.875rem"
+        />
+        {{ repeats }}
+      </span>
+    }
     <span class="flex items-center gap-1.5">
       <span
         class="size-2.5 rounded-full border"

@@ -27,6 +27,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCheck, lucideX } from '@ng-icons/lucide';
 import { DateTime } from 'luxon';
 import { ScrumTask, ScrumTaskDraft } from '@_shared/types';
+import { CalendarDayHeader } from '@_shared/ui-widgets/calendar-theme/calendar-day-header';
 import {
   CALENDAR_FOCUS_RING,
   calendarTheme,
@@ -54,6 +55,13 @@ export type ShownDates = {
   /** The day, week or month itself. */
   periodStart: Date;
   periodEnd: Date;
+};
+
+export type TaskMove = {
+  task: ScrumTask;
+  times: TimeSpan;
+  /** Puts it back where it was. */
+  revert: () => void;
 };
 
 const VIEWS: Record<SheetSpan, string> = {
@@ -93,7 +101,7 @@ function isTaskLength({ start, end, allDay }: DateSpanApi): boolean {
 
 @Component({
   selector: 'vel-scrum-calendar',
-  imports: [FullCalendarModule, NgIcon],
+  imports: [CalendarDayHeader, FullCalendarModule, NgIcon],
   templateUrl: './scrum-calendar.html',
   styleUrl: './scrum-calendar.css',
   // FullCalendar's own elements are outside this component's template.
@@ -111,13 +119,14 @@ export class ScrumCalendar {
   readonly span = input.required<SheetSpan>();
   /** A day of the period to show, or null for today's. */
   readonly day = input<string | null>(null);
+  readonly weekends = input(false);
   readonly editable = input(false);
 
   readonly datesShown = output<ShownDates>();
   readonly create = output<TaskTimes>();
   /** A task was clicked, and where it is on screen. */
   readonly opened = output<{ task: ScrumTask; anchor: DOMRect }>();
-  readonly moved = output<{ task: ScrumTask; times: TimeSpan }>();
+  readonly moved = output<TaskMove>();
 
   private readonly document = inject(DOCUMENT);
   private readonly host =
@@ -157,7 +166,10 @@ export class ScrumCalendar {
       ...this.fixedOptions,
       editable,
       selectable: editable,
+      weekends: this.weekends(),
       views: {
+        // The day asked for, whichever it is.
+        [VIEWS.day]: { weekends: true },
         timeGrid: {
           dayHeaderFormat: { weekday: 'short', day: 'numeric' },
         },
@@ -238,8 +250,8 @@ export class ScrumCalendar {
         anchor: this.visibleRect(el),
       });
     },
-    eventDrop: ({ event }) => this.move(event),
-    eventResize: ({ event }) => this.move(event),
+    eventDrop: ({ event, revert }) => this.move(event, revert),
+    eventResize: ({ event, revert }) => this.move(event, revert),
 
     ...calendarTheme,
     dayHeaderInnerClass: dayHeaderInnerClass('text-foreground'),
@@ -329,12 +341,16 @@ export class ScrumCalendar {
     this.closingPopover = !!this.document.querySelector(OPEN_POPOVER);
   }
 
-  private move({ start, end, startStr, allDay, extendedProps }: EventApi) {
+  private move(
+    { start, end, startStr, allDay, extendedProps }: EventApi,
+    revert: () => void,
+  ) {
     if (!start || !end) return;
 
     this.moved.emit({
       task: extendedProps['task'] as ScrumTask,
       times: allDay ? allDaySpan(startStr) : toTimeSpan(start, end),
+      revert,
     });
   }
 }

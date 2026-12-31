@@ -23,4 +23,5 @@ var All = []db.Migration{
 	{Name: "2026_12_30_000000_create_scrum_tasks_tables", Run: createScrumTasksTables},
 	{Name: "2026_12_31_000000_add_color_and_is_free_to_scrum_tasks", Run: addColorAndIsFreeToScrumTasks},
 	{Name: "2026_12_31_000001_add_is_all_day_to_scrum_tasks", Run: addIsAllDayToScrumTasks},
+	{Name: "2026_12_31_000002_create_scrum_series_tables", Run: createScrumSeriesTables},
 }

@@ -6,7 +6,7 @@
   <hlm-dialog-content
     *hlmDialogPortal="let ctx"
     #content
-    class="flex max-h-[85dvh] flex-col p-5 sm:max-w-125"
+    class="flex max-h-[85dvh] flex-col p-5 sm:max-w-132"
   >
     @if (canEdit()) {
       <hlm-dialog-header class="shrink-0">
@@ -54,6 +54,7 @@
                 [block]="true"
                 [clearable]="false"
                 [formField]="taskForm.day"
+                (dateChanged)="fitToDay()"
               />
               @if (!model().isAllDay) {
                 <div class="flex items-center gap-2 max-sm:w-full">
@@ -91,6 +92,11 @@
                 </p>
               }
             </div>
+            <vel-repeat-selection
+              [day]="model().day!"
+              [value]="model().repeat"
+              (valueChange)="setRepeat($event)"
+            />
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
@@ -231,17 +237,19 @@
             </ul>
           </section>
 
-          <div class="flex items-center gap-2">
-            <hlm-checkbox
-              inputId="scrum-task-done"
-              [formField]="taskForm.isDone"
-            />
-            <label
-              class="text-sm"
-              for="scrum-task-done"
-              >Done</label
-            >
-          </div>
+          @if (task() || !model().repeat) {
+            <div class="flex items-center gap-2">
+              <hlm-checkbox
+                inputId="scrum-task-done"
+                [formField]="taskForm.isDone"
+              />
+              <label
+                class="text-sm"
+                for="scrum-task-done"
+                >Done</label
+              >
+            </div>
+          }
         </hlm-field-group>
       </form>
 
@@ -278,3 +286,5 @@
     }
   </hlm-dialog-content>
 </hlm-dialog>
+
+<vel-change-scope-dialog />

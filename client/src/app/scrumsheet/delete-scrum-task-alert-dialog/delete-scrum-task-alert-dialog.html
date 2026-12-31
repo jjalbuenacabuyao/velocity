@@ -13,27 +13,62 @@
     *hlmAlertDialogPortal="let ctx"
     class="max-w-72!"
   >
-    <hlm-alert-dialog-header>
-      <h2 hlmAlertDialogTitle>Delete task?</h2>
-      <p hlmAlertDialogDescription>
-        This action cannot be undone. Are you absolutely sure?
-      </p>
-    </hlm-alert-dialog-header>
-    <hlm-alert-dialog-footer>
-      <button
-        hlmAlertDialogCancel
-        type="button"
-        (click)="ctx.close()"
-      >
-        Cancel
-      </button>
-      <button
-        hlmAlertDialogAction
-        type="button"
-        (click)="ctx.close(); delete()"
-      >
-        Delete
-      </button>
-    </hlm-alert-dialog-footer>
+    @if (task().series) {
+      <hlm-alert-dialog-header>
+        <h2 hlmAlertDialogTitle>Delete later ones too?</h2>
+        <p hlmAlertDialogDescription>
+          Later ones that you changed go with the rest, notes included. This
+          can’t be undone.
+        </p>
+      </hlm-alert-dialog-header>
+      <div class="grid gap-2">
+        <button
+          hlmAlertDialogAction
+          type="button"
+          (click)="ctx.close(); delete('one')"
+        >
+          Only this one
+        </button>
+        <button
+          hlmAlertDialogAction
+          type="button"
+          variant="outline"
+          (click)="ctx.close(); delete('later')"
+        >
+          This and later ones
+        </button>
+        <button
+          hlmAlertDialogCancel
+          type="button"
+          variant="ghost"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+      </div>
+    } @else {
+      <hlm-alert-dialog-header>
+        <h2 hlmAlertDialogTitle>Delete task?</h2>
+        <p hlmAlertDialogDescription>
+          This action cannot be undone. Are you absolutely sure?
+        </p>
+      </hlm-alert-dialog-header>
+      <hlm-alert-dialog-footer>
+        <button
+          hlmAlertDialogCancel
+          type="button"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmAlertDialogAction
+          type="button"
+          (click)="ctx.close(); delete('one')"
+        >
+          Delete
+        </button>
+      </hlm-alert-dialog-footer>
+    }
   </hlm-alert-dialog-content>
 </hlm-alert-dialog>

@@ -60,6 +60,20 @@
     {{ shown()?.title }}
   </h2>
 
+  @if (span() !== 'day') {
+    <div class="flex grow items-center justify-end gap-2">
+      <hlm-checkbox
+        inputId="scrumsheet-weekends"
+        [checked]="showsWeekends()"
+        (checkedChange)="showsWeekends.set($event)"
+      />
+      <label
+        class="text-sm"
+        for="scrumsheet-weekends"
+        >Show weekends</label
+      >
+    </div>
+  }
   <div class="ml-auto flex items-center gap-2">
     @if (owners().length > 1) {
       <vel-scrumsheet-owner-selection
@@ -94,6 +108,7 @@
       [draft]="taskDialog.draft()"
       [span]="span()"
       [day]="day()"
+      [weekends]="showsWeekends()"
       [editable]="isMine()"
       (datesShown)="shown.set($event)"
       (create)="add($event)"
@@ -132,6 +147,7 @@
   }
 </div>
 
+<vel-change-scope-dialog />
 <vel-scrum-task-dialog
   #taskDialog
   [workspaceId]="workspaceId()"

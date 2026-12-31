@@ -4,11 +4,17 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { ScrumsheetRepo } from '@core/api/scrumsheet-repo';
 import { ScrumsheetQuery } from '@core/queries';
 import {
+  ChangeScope,
+  CreateScrumSeriesRequest,
   CreateScrumTaskRequest,
   ScrumTask,
-  UpdateScrumTaskRequest,
+  UpdateScrumDayRequest,
+  UpdateScrumSeriesRequest,
 } from '@_shared/types';
 import { apiErrorMessage } from '@_shared/utils';
+
+/** For a repeating task, which of its days. A task of its own is only one. */
+type ScrumTaskChange = { task: ScrumTask; scope?: ChangeScope };
 
 /** Writes to the signed-in user's own scrumsheet, the only one they can edit. */
 @Service()
@@ -18,6 +24,7 @@ export class ScrumTaskMutation {
 
   readonly keys = {
     create: ['scrum-task', 'create'],
+    createSeries: ['scrum-task', 'create-series'],
     update: ['scrum-task', 'update'],
     delete: ['scrum-task', 'delete'],
   };
@@ -38,13 +45,40 @@ export class ScrumTaskMutation {
     });
   }
 
+  /** Adds a repeating task. The days after its first come with the refetch. */
+  createSeries(workspaceId: string, userId: string) {
+    return mutationOptions({
+      mutationKey: this.keys.createSeries,
+      mutationFn: (req: CreateScrumSeriesRequest) =>
+        this.scrumsheetRepo.createSeries(workspaceId, req),
+      onSuccess: (task, { taskId }, onMutateResult, context) => {
+        if (!taskId) this.add(context.client, workspaceId, userId, task);
+      },
+      onError: (error) => {
+        toast.error(apiErrorMessage(error));
+      },
+      onSettled: (data, error, vars, onMutateResult, context) => {
+        void this.refetch(context.client, workspaceId, userId);
+      },
+    });
+  }
+
   update(workspaceId: string, userId: string) {
     return mutationOptions({
       mutationKey: this.keys.update,
-      mutationFn: ({ id, req }: { id: string; req: UpdateScrumTaskRequest }) =>
-        this.scrumsheetRepo.updateTask(workspaceId, id, req),
-      onMutate: ({ id, req }, context) => {
-        // The titles of newly linked issues come back with the response.
+      mutationFn: ({
+        task: { id, series },
+        scope = 'one',
+        req,
+      }: ScrumTaskChange & {
+        req: UpdateScrumDayRequest | UpdateScrumSeriesRequest;
+      }) =>
+        series
+          ? this.scrumsheetRepo.updateDay(workspaceId, series, scope, req)
+          : this.scrumsheetRepo.updateTask(workspaceId, id, req),
+      onMutate: ({ task: { id }, req }, context) => {
+        // The titles of newly linked issues come back with the response, and
+        // the days after this one with the refetch.
         const { issueIds, ...fields } = req;
 
         return this.change(context.client, workspaceId, userId, (tasks) =>
@@ -63,11 +97,21 @@ export class ScrumTaskMutation {
   delete(workspaceId: string, userId: string) {
     return mutationOptions({
       mutationKey: this.keys.delete,
-      mutationFn: (id: string) =>
-        this.scrumsheetRepo.deleteTask(workspaceId, id),
-      onMutate: (id, context) =>
+      mutationFn: ({ task: { id, series }, scope = 'one' }: ScrumTaskChange) =>
+        series
+          ? this.scrumsheetRepo.deleteDay(workspaceId, series, scope)
+          : this.scrumsheetRepo.deleteTask(workspaceId, id),
+      onMutate: ({ task: { id, series }, scope }, context) =>
         this.change(context.client, workspaceId, userId, (tasks) =>
-          tasks.filter((task) => task.id !== id),
+          tasks.filter(
+            (task) =>
+              task.id !== id &&
+              !(
+                scope === 'later' &&
+                task.series?.id === series?.id &&
+                task.series!.occursOn >= series!.occursOn
+              ),
+          ),
         ),
       onError: (error, vars, onMutateResult) => {
         toast.error(apiErrorMessage(error));

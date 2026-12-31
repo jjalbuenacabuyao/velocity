@@ -3,7 +3,7 @@ import { injectMutation } from '@tanstack/angular-query';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { ScrumTaskMutation } from '@core/mutations';
-import { ScrumTask } from '@_shared/types';
+import { ChangeScope, ScrumTask } from '@_shared/types';
 
 @Component({
   selector: 'vel-delete-scrum-task-alert-dialog',
@@ -21,8 +21,8 @@ export class DeleteScrumTaskAlertDialog {
     this.scrumTaskMutation.delete(this.workspaceId(), this.task().userId),
   );
 
-  protected delete() {
-    this.mutation.mutate(this.task().id);
+  protected delete(scope: ChangeScope) {
+    this.mutation.mutate({ task: this.task(), scope });
     this.deleted.emit();
   }
 }

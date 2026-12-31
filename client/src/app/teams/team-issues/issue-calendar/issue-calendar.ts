@@ -47,6 +47,7 @@ import { injectCanEditIssue } from '@core/permissions/editable-issues';
 import { IssueQuery, StatusQuery, UserQuery } from '@core/queries';
 import { Issue, IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
+import { CalendarDayHeader } from '@_shared/ui-widgets/calendar-theme/calendar-day-header';
 import {
   CALENDAR_FOCUS_RING,
   calendarTheme,
@@ -87,6 +88,7 @@ const VIEWS: Record<CalendarSpan, string> = {
 @Component({
   selector: 'vel-issue-calendar',
   imports: [
+    CalendarDayHeader,
     FullCalendarModule,
     HlmButtonImports,
     HlmToggleGroupImports,
@@ -119,7 +121,7 @@ export class IssueCalendar {
   readonly search = input('');
   readonly filters = input<IssueFilter[]>([]);
   readonly feedScope = input.required<IssueListScope>();
-  /** Asks for a new issue due on a day, YYYY-MM-DD. */
+  /** Asks for a new issue that starts on a day, YYYY-MM-DD. */
   readonly create = output<string>();
 
   private readonly issueQueryService = inject(IssueQuery);
@@ -333,6 +335,7 @@ export class IssueCalendar {
       },
       dayGridWeek: {
         dayMaxEvents: false,
+        dayHeaderFormat: { weekday: 'short', day: 'numeric' },
         titleFormat: { year: 'numeric', month: 'short', day: 'numeric' },
       },
     },

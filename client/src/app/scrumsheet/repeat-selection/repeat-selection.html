@@ -1,0 +1,90 @@
+<div class="flex flex-wrap items-center gap-2">
+  <label
+    class="sr-only"
+    for="scrum-task-repeats"
+    >Repeats</label
+  >
+  <hlm-select
+    class="min-w-44 flex-1"
+    [value]="choice()"
+    [itemToString]="label()"
+    (valueChange)="choose($event)"
+  >
+    <hlm-select-trigger
+      class="w-full"
+      buttonId="scrum-task-repeats"
+    >
+      <hlm-select-value />
+    </hlm-select-trigger>
+    <hlm-select-content *hlmSelectPortal>
+      <hlm-select-group>
+        @for (choice of choices; track choice) {
+          <hlm-select-item [value]="choice">{{
+            label()(choice)
+          }}</hlm-select-item>
+        }
+      </hlm-select-group>
+    </hlm-select-content>
+  </hlm-select>
+  @if (value(); as repeat) {
+    <div class="flex items-center gap-2">
+      <span
+        class="text-sm"
+        aria-hidden="true"
+        >Ends</span
+      >
+      <vel-date-selection
+        class="w-32 [&_button]:h-9!"
+        label="Ends"
+        placeholder="Never"
+        [block]="true"
+        [minDate]="day()"
+        [value]="repeat.endsOn"
+        (dateChanged)="change({ endsOn: $event })"
+      />
+    </div>
+  }
+</div>
+@if (choice() === 'custom' && value(); as repeat) {
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    <hlm-toggle-group
+      type="multiple"
+      variant="outline"
+      size="sm"
+      aria-label="Repeats on"
+      [nullable]="false"
+      [value]="repeat.weekdays"
+      (valueChange)="setWeekdays($event)"
+    >
+      @for (weekday of weekdays; track weekday.value) {
+        <button
+          hlmToggleGroupItem
+          type="button"
+          class="w-8 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground"
+          [value]="weekday.value"
+          [aria-label]="weekday.name"
+        >
+          {{ weekday.letter }}
+        </button>
+      }
+    </hlm-toggle-group>
+    <div class="flex items-center gap-2 text-sm">
+      <label for="scrum-task-weeks">every</label>
+      <input
+        #weeks
+        hlmInput
+        id="scrum-task-weeks"
+        class="h-8 w-16"
+        type="number"
+        min="1"
+        aria-describedby="scrum-task-weeks-unit"
+        [max]="mostWeeks"
+        [value]="repeat.weeks"
+        (change)="setWeeks(weeks)"
+      />
+      <span id="scrum-task-weeks-unit">{{
+        repeat.weeks === 1 ? 'week' : 'weeks'
+      }}</span>
+    </div>
+  </div>
+}

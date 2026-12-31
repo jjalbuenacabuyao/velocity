@@ -224,3 +224,23 @@ func ScrumTask(r *web.Request) (models.Workspace, models.ScrumTask, error) {
 
 	return workspace, task, err
 }
+
+// ScrumSeries finds one of the user's own repeating tasks. Like a scrum task, it
+// is a 404 to everyone else.
+func ScrumSeries(r *web.Request) (models.Workspace, models.ScrumSeries, error) {
+	var none models.ScrumSeries
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	series, err := model.Related[models.ScrumSeries](&workspace, "scrum_series").
+		WhereEq("user_id", r.User[models.User]().ID).
+		FromRoute(r, "series")
+	if db.IsNotFound(err) {
+		return workspace, none, auth.DenyAsNotFound()
+	}
+
+	return workspace, series, err
+}

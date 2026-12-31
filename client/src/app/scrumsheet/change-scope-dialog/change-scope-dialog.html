@@ -1,0 +1,36 @@
+<hlm-alert-dialog (closed)="settle(null)">
+  <hlm-alert-dialog-content
+    *hlmAlertDialogPortal="let ctx"
+    class="max-w-72!"
+  >
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>Change later ones too?</h2>
+      <p hlmAlertDialogDescription>{{ repeats() }}.</p>
+    </hlm-alert-dialog-header>
+    <div class="grid gap-2">
+      <button
+        hlmBtn
+        type="button"
+        (click)="settle('one'); ctx.close()"
+      >
+        Only this one
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        (click)="settle('later'); ctx.close()"
+      >
+        This and later ones
+      </button>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        variant="ghost"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+    </div>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

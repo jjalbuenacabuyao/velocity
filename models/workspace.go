@@ -28,6 +28,7 @@ type Workspace struct {
 	Pages          []Page          `json:"-" model:"has_many"`
 	Automations    []Automation    `json:"-" model:"has_many"`
 	ScrumTasks     []ScrumTask     `json:"-" model:"has_many"`
+	ScrumSeries    []ScrumSeries   `json:"-" model:"has_many"`
 }
 
 type WorkspaceRole string

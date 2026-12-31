@@ -36,9 +36,11 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { ScrumTaskMutation } from '@core/mutations';
 import {
   Issue,
+  ScrumRepeat,
   ScrumTask,
   ScrumTaskDraft,
   ScrumTaskIssue,
+  UpdateScrumTaskRequest,
 } from '@_shared/types';
 import { ColorSelect } from '@_shared/ui-widgets/color-select/color-select';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
@@ -49,10 +51,19 @@ import { BreakpointService, colorMapping } from '@_shared/utils';
 import { showFormErrors } from '@_shared/utils/show-form-errors';
 import { whitespace } from '@_shared/validators';
 import { LinkIssuePopover } from '../../teams/issue/issue-relations/link-issue-popover/link-issue-popover';
+import { ChangeScopeDialog } from '../change-scope-dialog/change-scope-dialog';
 import { DeleteScrumTaskAlertDialog } from '../delete-scrum-task-alert-dialog/delete-scrum-task-alert-dialog';
+import { RepeatSelection } from '../repeat-selection/repeat-selection';
 import { ScrumTaskDetails } from '../scrum-task-details/scrum-task-details';
 import { TaskIssueLink } from '../task-issue-link/task-issue-link';
 import { DEFAULT_TASK_COLOR } from '../task-colors';
+import {
+  firstDay,
+  localTimeZone,
+  movesAlone,
+  sameRepeat,
+  weekdayOf,
+} from '../task-repeat';
 import {
   defaultTimes,
   endOf,
@@ -64,7 +75,9 @@ import {
 } from '../task-times';
 
 type TaskForm = TaskTimes &
-  Pick<ScrumTask, 'title' | 'description' | 'isDone' | 'color' | 'isFree'>;
+  Pick<ScrumTask, 'title' | 'description' | 'isDone' | 'color' | 'isFree'> & {
+    repeat: ScrumRepeat | null;
+  };
 
 // Beside what was clicked, on the right if there's room. In the day view, where
 // a task is as wide as the page, over the end of it.
@@ -100,6 +113,7 @@ function blankTask(times: TaskTimes): TaskForm {
     isDone: isOver(times),
     color: DEFAULT_TASK_COLOR,
     isFree: false,
+    repeat: null,
     ...times,
   };
 }
@@ -108,6 +122,7 @@ function blankTask(times: TaskTimes): TaskForm {
 @Component({
   selector: 'vel-scrum-task-dialog',
   imports: [
+    ChangeScopeDialog,
     ColorSelect,
     DateSelection,
     DeleteScrumTaskAlertDialog,
@@ -126,6 +141,7 @@ function blankTask(times: TaskTimes): TaskForm {
     LinkIssuePopover,
     LoadError,
     NgIcon,
+    RepeatSelection,
     ScrumTaskDetails,
     TaskIssueLink,
     TimeSelection,
@@ -145,6 +161,7 @@ export class ScrumTaskDialog {
   private readonly isMobile = inject(BreakpointService).isMobile;
 
   private readonly dialog = viewChild.required(HlmDialog);
+  private readonly changeScope = viewChild.required(ChangeScopeDialog);
   private readonly content = viewChild('content', { read: ElementRef });
 
   protected readonly state = signal<'open' | 'closed'>('closed');
@@ -214,22 +231,28 @@ export class ScrumTaskDialog {
 
   /** The task being added, for the calendar to show where it will be. */
   readonly draft = computed<ScrumTaskDraft | null>(() => {
-    const { title, isDone, color, isFree, ...times } = this.model();
+    const { title, isDone, color, isFree, repeat, ...times } = this.model();
     const span = toTimeSpan(times);
 
     return this.isAdding() && span
-      ? { title, isDone, color, isFree, ...span }
+      ? { title, isDone: isDone && !repeat, color, isFree, ...span }
       : null;
   });
 
   protected readonly createMutation = injectMutation(() =>
     this.scrumTaskMutation.create(this.workspaceId(), this.userId()),
   );
+  protected readonly createSeriesMutation = injectMutation(() =>
+    this.scrumTaskMutation.createSeries(this.workspaceId(), this.userId()),
+  );
   protected readonly updateMutation = injectMutation(() =>
     this.scrumTaskMutation.update(this.workspaceId(), this.userId()),
   );
   protected readonly isSaving = computed(
-    () => this.createMutation.isPending() || this.updateMutation.isPending(),
+    () =>
+      this.createMutation.isPending() ||
+      this.createSeriesMutation.isPending() ||
+      this.updateMutation.isPending(),
   );
 
   /** Opens beside the draft, which `findDraft` looks for once it is drawn. */
@@ -243,12 +266,18 @@ export class ScrumTaskDialog {
   }
 
   open(task: ScrumTask, anchor: DOMRect) {
+    const { series } = task;
     this.fill(task, {
       title: task.title,
       description: task.description,
       isDone: task.isDone,
       color: task.color,
       isFree: task.isFree,
+      repeat: series && {
+        weekdays: series.weekdays,
+        weeks: series.weeks,
+        endsOn: series.endsOn,
+      },
       ...toTaskTimes(task),
     });
     this.show(anchor);
@@ -266,6 +295,29 @@ export class ScrumTaskDialog {
   protected setEnd(end: string) {
     const minutes = minutesUntil(this.model(), end);
     if (minutes) this.model.update((model) => ({ ...model, minutes }));
+  }
+
+  protected setRepeat(repeat: ScrumRepeat | null) {
+    this.model.update((model) => ({
+      ...model,
+      repeat,
+      day: repeat ? firstDay(repeat, model.day!) : model.day,
+    }));
+  }
+
+  /** Keeps the repeat and a date that was just picked in step. */
+  protected fitToDay() {
+    const { day, repeat } = this.model();
+    if (!repeat || !day) return;
+
+    if (repeat.weekdays.length === 1) {
+      this.setRepeat({ ...repeat, weekdays: [weekdayOf(day)] });
+    } else if (!sameRepeat(repeat, this.task()?.series ?? null)) {
+      // The date field doesn't take another date before it has drawn this one.
+      afterNextRender(() => this.setRepeat(repeat), {
+        injector: this.injector,
+      });
+    }
   }
 
   // The arrow keys choose a color with a click too, one that no pointer made,
@@ -310,7 +362,7 @@ export class ScrumTaskDialog {
     const span = toTimeSpan(model);
     if (!span || this.isSaving()) return;
 
-    const { title, description, isDone, color, isFree } = model;
+    const { title, description, isDone, color, isFree, repeat } = model;
     const fields = {
       title: title.trim(),
       description,
@@ -323,18 +375,113 @@ export class ScrumTaskDialog {
     const onSuccess = () => this.close();
 
     const task = this.task();
-    if (!task) {
+    if (task?.series) {
+      void this.saveDay(task, fields);
+    } else if (repeat) {
+      this.createSeriesMutation.mutate(
+        {
+          ...fields,
+          ...repeat,
+          issueIds,
+          timeZone: localTimeZone(),
+          taskId: task?.id,
+        },
+        { onSuccess },
+      );
+    } else if (task) {
+      this.updateMutation.mutate(
+        {
+          task,
+          req: { ...fields, ...(this.isRelinked(task) && { issueIds }) },
+        },
+        { onSuccess },
+      );
+    } else {
       this.createMutation.mutate({ ...fields, issueIds }, { onSuccess });
+    }
+  }
+
+  /** Sends only what changed, as the later ones may be different in the rest. */
+  private async saveDay(task: ScrumTask, fields: UpdateScrumTaskRequest) {
+    const series = task.series!;
+    const { repeat, day } = this.model();
+    const from = toTaskTimes(task).day!;
+    const { startsAt, endsAt, isAllDay } = fields;
+    const isMoved =
+      isAllDay !== task.isAllDay ||
+      Date.parse(startsAt!) !== Date.parse(task.startsAt) ||
+      Date.parse(endsAt!) !== Date.parse(task.endsAt);
+    const times = { startsAt, endsAt, isAllDay };
+    const req: UpdateScrumTaskRequest = {
+      ...(fields.title !== task.title && { title: fields.title }),
+      ...(fields.description !== task.description && {
+        description: fields.description,
+      }),
+      ...(fields.isDone !== task.isDone && { isDone: fields.isDone }),
+      ...(fields.color !== task.color && { color: fields.color }),
+      ...(fields.isFree !== task.isFree && { isFree: fields.isFree }),
+      ...(this.isRelinked(task) && { issueIds: this.issueIds() }),
+      ...(isMoved && times),
+    };
+    const onSuccess = () => this.close();
+
+    if (!repeat) {
+      this.updateMutation.mutate(
+        { task, req: { ...req, stopsRepeating: true } },
+        { onSuccess },
+      );
       return;
     }
 
-    const linked = task.issues.map(({ id }) => id);
-    const relinked =
-      linked.length !== issueIds.length ||
-      linked.some((id) => !issueIds.includes(id));
+    // On a single weekday, another date is a move and not another repeat.
+    const isSameRepeat =
+      sameRepeat(repeat, series) ||
+      (day !== from &&
+        series.weekdays.length === 1 &&
+        sameRepeat(repeat, { ...series, weekdays: [weekdayOf(day!)] }));
+    if (!isSameRepeat) {
+      this.updateMutation.mutate(
+        {
+          task,
+          scope: 'later',
+          req: { ...req, ...times, ...repeat, timeZone: localTimeZone() },
+        },
+        { onSuccess },
+      );
+      return;
+    }
+
+    const changes = Object.keys(req);
+    if (changes.length === 0) {
+      this.close();
+      return;
+    }
+    const isAlone =
+      changes.every((field) => field === 'isDone') ||
+      movesAlone(task, from, day!);
+    const scope = isAlone ? 'one' : await this.changeScope().ask(series);
+    if (!scope) return;
+
     this.updateMutation.mutate(
-      { id: task.id, req: { ...fields, ...(relinked && { issueIds }) } },
+      {
+        task,
+        scope,
+        req: {
+          ...req,
+          ...(scope === 'later' && isMoved && { timeZone: localTimeZone() }),
+        },
+      },
       { onSuccess },
+    );
+  }
+
+  private isRelinked(task: ScrumTask): boolean {
+    const linked = task.issues.map(({ id }) => id);
+    const issueIds = this.issueIds();
+
+    return (
+      linked.length !== issueIds.length ||
+      linked.some((id) => !issueIds.includes(id))
     );
   }
 }

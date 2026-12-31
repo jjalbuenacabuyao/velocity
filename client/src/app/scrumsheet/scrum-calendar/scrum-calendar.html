@@ -7,24 +7,7 @@
     #dayHeaderContent
     let-info
   >
-    @if (info.inPopover || info.view.type === 'dayGridMonth') {
-      {{ info.text }}
-    } @else {
-      <span class="flex flex-col items-center gap-0.5">
-        <span class="text-[0.6875rem]/4 tracking-wider uppercase">{{
-          info.weekdayText
-        }}</span>
-        <span
-          class="flex size-9 items-center justify-center rounded-full text-xl font-normal md:size-11.5 md:text-[1.625rem]"
-          [class]="
-            info.isToday
-              ? 'bg-primary text-primary-foreground dark:bg-neutral-600 dark:text-white'
-              : 'text-foreground'
-          "
-          >{{ info.dayNumberText }}</span
-        >
-      </span>
-    }
+    <vel-calendar-day-header [info]="info" />
   </ng-template>
   <ng-template
     #eventContent
