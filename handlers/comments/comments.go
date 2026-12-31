@@ -172,7 +172,15 @@ func Post(ctx context.Context, thread models.Thread, user *models.User, record *
 		return err
 	}
 
-	if err := thread.NotifyFollowers(ctx, user, models.NotificationComment, "commented on this "+thread.Noun()); err != nil {
+	mentioned, err := models.NewlyMentioned(ctx, thread, user, "", record.Content)
+	if err != nil {
+		return err
+	}
+	commented := models.Change{Message: "commented on this " + thread.Noun(), Told: mentioned}
+	if err := thread.NotifyFollowers(ctx, user, models.NotificationComment, commented); err != nil {
+		return err
+	}
+	if err := models.NotifyMentioned(ctx, thread, user, mentioned); err != nil {
 		return err
 	}
 	if issue, ok := thread.(*models.Issue); ok {
@@ -207,8 +215,10 @@ func Update(r *web.Request) *web.Response {
 	user := r.User[models.User]()
 	var removed []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
-		// The lock keeps two edits from each keeping the other's files.
-		if _, err := model.Query[models.Comment]().WhereEq("id", record.ID).LockForUpdate().First(ctx); err != nil {
+		// The lock keeps two edits from each keeping the other's files, or
+		// telling the same people that they were mentioned.
+		saved, err := model.Query[models.Comment]().WhereEq("id", record.ID).LockForUpdate().First(ctx)
+		if err != nil {
 			return err
 		}
 		current, err := model.Query[models.Attachment]().WhereEq("comment_id", record.ID).Get(ctx)
@@ -251,6 +261,13 @@ func Update(r *web.Request) *web.Response {
 		}
 
 		if err := model.Update(ctx, &record, db.Values{"content": content}); err != nil {
+			return err
+		}
+		mentioned, err := models.NewlyMentioned(ctx, thread, user, saved.Content, content)
+		if err != nil {
+			return err
+		}
+		if err := models.NotifyMentioned(ctx, thread, user, mentioned); err != nil {
 			return err
 		}
 

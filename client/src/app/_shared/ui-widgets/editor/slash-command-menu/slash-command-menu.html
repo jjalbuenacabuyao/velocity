@@ -1,5 +1,7 @@
 <ui-trigger-menu
   #menu
+  (openchange)="onMatchChange($event)"
+  (querychange)="onMatchChange($event)"
   (itemselect)="onItemSelect($event)"
 >
   <ui-trigger-menu-status class="sr-only" />
@@ -8,31 +10,53 @@
     side-offset="4"
     class="bg-popover text-popover-foreground m-0 max-h-[min(16rem,var(--available-height))] min-w-52 overflow-y-auto rounded-md border p-1 shadow-md"
   >
-    <ui-trigger-menu-list aria-label="Insert block">
-      @for (group of editor.slashGroups; track group.label) {
-        <ui-trigger-menu-group>
-          <ui-trigger-menu-group-label
-            class="text-muted-foreground px-2 py-1.5 text-xs font-medium"
+    @if (trigger() === '@' && !peopleQuery.data()) {
+      <p class="text-muted-foreground px-2 py-1.5 text-sm">
+        {{ peopleQuery.isError() ? 'Couldn’t load the people.' : 'Loading...' }}
+      </p>
+    }
+    <ui-trigger-menu-list
+      [attr.aria-label]="trigger() === '@' ? 'Mention someone' : 'Insert block'"
+    >
+      @if (trigger() === '@') {
+        @for (person of peopleQuery.data(); track person.id) {
+          <ui-trigger-menu-item
+            class="data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm select-none"
+            [attr.value]="person.id"
+            [attr.label]="fullName(person)"
           >
-            {{ group.label }}
-          </ui-trigger-menu-group-label>
-
-          @for (item of group.items; track item.command.label) {
-            <ui-trigger-menu-item
-              class="data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm select-none"
-              [attr.value]="item.command.label"
-              [attr.label]="item.command.label"
+            <ui-trigger-menu-item-icon class="flex">
+              <vel-user-avatar [user]="person" />
+            </ui-trigger-menu-item-icon>
+            <span class="truncate">{{ fullName(person) }}</span>
+          </ui-trigger-menu-item>
+        }
+      } @else {
+        @for (group of editor.slashGroups; track group.label) {
+          <ui-trigger-menu-group>
+            <ui-trigger-menu-group-label
+              class="text-muted-foreground px-2 py-1.5 text-xs font-medium"
             >
-              <ui-trigger-menu-item-icon class="text-muted-foreground flex">
-                <ng-icon
-                  aria-hidden="true"
-                  [name]="item.command.icon"
-                />
-              </ui-trigger-menu-item-icon>
-              {{ item.command.label }}
-            </ui-trigger-menu-item>
-          }
-        </ui-trigger-menu-group>
+              {{ group.label }}
+            </ui-trigger-menu-group-label>
+
+            @for (item of group.items; track item.command.label) {
+              <ui-trigger-menu-item
+                class="data-highlighted:bg-accent data-highlighted:text-accent-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm select-none"
+                [attr.value]="item.command.label"
+                [attr.label]="item.command.label"
+              >
+                <ui-trigger-menu-item-icon class="text-muted-foreground flex">
+                  <ng-icon
+                    aria-hidden="true"
+                    [name]="item.command.icon"
+                  />
+                </ui-trigger-menu-item-icon>
+                {{ item.command.label }}
+              </ui-trigger-menu-item>
+            }
+          </ui-trigger-menu-group>
+        }
       }
     </ui-trigger-menu-list>
   </ui-trigger-menu-content>

@@ -1,7 +1,7 @@
 import { Base } from './base';
 import { User } from './user';
 
-export type NotificationType = 'comment' | 'activity';
+export type NotificationType = 'comment' | 'activity' | 'mention';
 
 export type NotificationIssue = {
   id: string;

@@ -142,6 +142,13 @@
   text-underline-offset: 0.2em;
 }
 
+.editor .mention {
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--primary) 10%, transparent);
+  font-weight: 500;
+  padding: 0.1em 0.25em;
+}
+
 .editor pre.code-block {
   position: relative;
   display: block;

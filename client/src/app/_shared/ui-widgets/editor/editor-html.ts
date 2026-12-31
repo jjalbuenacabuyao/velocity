@@ -4,6 +4,28 @@ type NormalizeMode = 'editing' | 'output';
 
 export const EMPTY_EDITOR_HTML = '<p><br></p>';
 
+const MENTION = 'bdi[data-mention]';
+
+export function isMention(node: Node): boolean {
+  return node instanceof HTMLElement && node.matches(MENTION);
+}
+
+// A <bdi>, not a <span>: Chrome's insertHTML drops a span inside a list item.
+export function createMention(userId: string, name: string): HTMLElement {
+  const mention = document.createElement('bdi');
+  mention.className = 'mention';
+  mention.dataset['mention'] = userId;
+  mention.textContent = `@${name}`;
+  return mention;
+}
+
+/** Makes each mention one thing to the caret, which can't go inside it. */
+function lockMentions(container: HTMLElement): void {
+  for (const mention of container.querySelectorAll(MENTION)) {
+    mention.setAttribute('contenteditable', 'false');
+  }
+}
+
 export function createEmptyParagraph(): HTMLParagraphElement {
   const paragraph = document.createElement('p');
   paragraph.appendChild(document.createElement('br'));
@@ -68,6 +90,10 @@ export function toStoredHtml(editor: HTMLElement): string {
     last = normalized.lastElementChild;
   }
 
+  for (const mention of normalized.querySelectorAll(MENTION)) {
+    mention.removeAttribute('contenteditable');
+  }
+
   return `<div class="editor">${normalized.innerHTML}</div>`;
 }
 
@@ -83,13 +109,17 @@ export function toEditableHtml(value: string): string {
     editable.innerHTML = value;
   }
 
-  return normalizeTopLevelNodes(editable, 'editing').innerHTML;
+  const normalized = normalizeTopLevelNodes(editable, 'editing');
+  lockMentions(normalized);
+
+  return normalized.innerHTML;
 }
 
 /** Repairs, in place, what the browser's own editing leaves behind. */
 export function normalizeWhileTyping(editor: HTMLElement): void {
   normalizeChecklists(editor);
   normalizeTablesInPlace(editor);
+  lockMentions(editor);
   if (needsTrailingEscapeBlock(editor)) {
     editor.appendChild(createEmptyParagraph());
   }

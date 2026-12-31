@@ -91,6 +91,11 @@
               <vel-description-input
                 placeholder="Describe the issue"
                 [description]="issue()!.description"
+                [mentionScope]="{
+                  workspaceId: workspaceId(),
+                  type: 'issue',
+                  id: issue()!.id,
+                }"
                 (descriptionChanged)="
                   updateIssue({
                     description: $event,
@@ -132,6 +137,11 @@
                 <vel-description-input
                   placeholder="Describe the issue"
                   [description]="issue()!.description"
+                  [mentionScope]="{
+                    workspaceId: workspaceId(),
+                    type: 'issue',
+                    id: issue()!.id,
+                  }"
                   (descriptionChanged)="
                     updateIssue({
                       description: $event,

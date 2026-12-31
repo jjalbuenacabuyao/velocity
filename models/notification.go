@@ -3,6 +3,7 @@ package models
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 	"uuid"
 
@@ -18,6 +19,7 @@ type NotificationType string
 const (
 	NotificationComment  NotificationType = "comment"
 	NotificationActivity NotificationType = "activity"
+	NotificationMention  NotificationType = "mention"
 )
 
 type Notification struct {
@@ -37,10 +39,10 @@ type Notification struct {
 }
 
 // NotifyFollowers tells everyone who follows the issue, except the actor, what
-// the actor did. Each message becomes one notification for each of them. It
+// the actor did. Each change becomes one notification for each of them. It
 // leaves out people who have left the workspace since they followed the issue.
-func (i *Issue) NotifyFollowers(ctx context.Context, actor *User, kind NotificationType, messages ...string) error {
-	if len(messages) == 0 {
+func (i *Issue) NotifyFollowers(ctx context.Context, actor *User, kind NotificationType, changes ...Change) error {
+	if len(changes) == 0 {
 		return nil
 	}
 
@@ -49,19 +51,31 @@ func (i *Issue) NotifyFollowers(ctx context.Context, actor *User, kind Notificat
 		return err
 	}
 
-	notifications := make([]Notification, 0, len(recipients)*len(messages))
+	notifications := make([]Notification, 0, len(recipients)*len(changes))
 	for _, recipient := range recipients {
-		for _, message := range messages {
-			notifications = append(notifications, i.notification(actor, recipient, kind,
-				automated(ctx, fmt.Sprintf("%s: %s %s %s", i.IssueKey, actor.FirstName, actor.LastName, message))))
+		for _, change := range changes {
+			if !slices.Contains(change.Told, recipient) {
+				notifications = append(notifications, i.notification(actor, recipient, kind, i.told(ctx, actor, change.Message)))
+			}
 		}
 	}
 
-	if err := model.CreateMany(ctx, notifications); err != nil {
-		return err
+	return deliver(ctx, notifications)
+}
+
+// Notify tells the recipients what the actor did, whether or not they follow
+// the issue. The caller has checked that they may see it.
+func (i *Issue) Notify(ctx context.Context, actor *User, kind NotificationType, message string, recipients ...uuid.UUID) error {
+	notifications := make([]Notification, len(recipients))
+	for n, recipient := range recipients {
+		notifications[n] = i.notification(actor, recipient, kind, i.told(ctx, actor, message))
 	}
 
-	return announce(ctx, notifications)
+	return deliver(ctx, notifications)
+}
+
+func (i *Issue) told(ctx context.Context, actor *User, message string) string {
+	return automated(ctx, fmt.Sprintf("%s: %s %s %s", i.IssueKey, actor.FirstName, actor.LastName, message))
 }
 
 func (i *Issue) NotifyAssignee(ctx context.Context, actor *User, assigneeID uuid.UUID) error {
@@ -72,26 +86,13 @@ func (i *Issue) NotifyAssignee(ctx context.Context, actor *User, assigneeID uuid
 	notification := i.notification(actor, assigneeID, NotificationActivity,
 		automated(ctx, fmt.Sprintf("%s was assigned to you by %s %s", i.IssueKey, actor.FirstName, actor.LastName)))
 
-	if err := model.Create(ctx, &notification); err != nil {
-		return err
-	}
-
-	return announce(ctx, []Notification{notification})
+	return deliver(ctx, []Notification{notification})
 }
 
-// NotifyFollowers is the sprint's counterpart of the issue's.
-func (s *Sprint) NotifyFollowers(ctx context.Context, actor *User, kind NotificationType, messages ...string) error {
-	changes := make([]Change, len(messages))
-	for i, message := range messages {
-		changes[i] = Change{Message: message}
-	}
-
-	return s.NotifyChanges(ctx, actor, kind, changes...)
-}
-
-// NotifyChanges leaves out followers who may no longer see the sprint, and for
-// a change that names an issue, those who may not read of that issue.
-func (s *Sprint) NotifyChanges(ctx context.Context, actor *User, kind NotificationType, changes ...Change) error {
+// NotifyFollowers is the sprint's counterpart of the issue's. It leaves out
+// followers who may no longer see the sprint, and for a change that names an
+// issue, those who may not read of that issue.
+func (s *Sprint) NotifyFollowers(ctx context.Context, actor *User, kind NotificationType, changes ...Change) error {
 	if len(changes) == 0 {
 		return nil
 	}
@@ -116,26 +117,37 @@ func (s *Sprint) NotifyChanges(ctx context.Context, actor *User, kind Notificati
 			}
 		}
 		for _, reader := range readers {
-			notifications = append(notifications, Notification{
-				WorkspaceID:    s.WorkspaceID,
-				RecipientID:    reader,
-				Subject:        s.Subject(),
-				RelatedIssueID: change.relatedIssueID(),
-				ActorID:        &actor.ID,
-				Type:           kind,
-				Message:        fmt.Sprintf("%s: %s %s %s", s.Title, actor.FirstName, actor.LastName, change.Message),
-			})
+			if slices.Contains(change.Told, reader) {
+				continue
+			}
+			notification := s.notification(actor, reader, kind, change.Message)
+			notification.RelatedIssueID = change.relatedIssueID()
+			notifications = append(notifications, notification)
 		}
 	}
-	if len(notifications) == 0 {
-		return nil
+
+	return deliver(ctx, notifications)
+}
+
+// Notify is the sprint's counterpart of the issue's.
+func (s *Sprint) Notify(ctx context.Context, actor *User, kind NotificationType, message string, recipients ...uuid.UUID) error {
+	notifications := make([]Notification, len(recipients))
+	for i, recipient := range recipients {
+		notifications[i] = s.notification(actor, recipient, kind, message)
 	}
 
-	if err := model.CreateMany(ctx, notifications); err != nil {
-		return err
-	}
+	return deliver(ctx, notifications)
+}
 
-	return announce(ctx, notifications)
+func (s *Sprint) notification(actor *User, recipient uuid.UUID, kind NotificationType, message string) Notification {
+	return Notification{
+		WorkspaceID: s.WorkspaceID,
+		RecipientID: recipient,
+		Subject:     s.Subject(),
+		ActorID:     &actor.ID,
+		Type:        kind,
+		Message:     fmt.Sprintf("%s: %s %s %s", s.Title, actor.FirstName, actor.LastName, message),
+	}
 }
 
 func followers(ctx context.Context, table string, subject Subject, workspaceID, actorID uuid.UUID) ([]uuid.UUID, error) {
@@ -146,11 +158,14 @@ func followers(ctx context.Context, table string, subject Subject, workspaceID, 
 		Pluck[uuid.UUID](ctx, "user_id")
 }
 
-// announce lets the listeners know that the notifications are saved, which they
-// hear once the transaction commits.
-func announce(ctx context.Context, notifications []Notification) error {
+// deliver saves the notifications and lets the listeners know of them, which
+// they hear once the transaction commits.
+func deliver(ctx context.Context, notifications []Notification) error {
 	if len(notifications) == 0 {
 		return nil
+	}
+	if err := model.CreateMany(ctx, notifications); err != nil {
+		return err
 	}
 
 	ids := make([]uuid.UUID, len(notifications))

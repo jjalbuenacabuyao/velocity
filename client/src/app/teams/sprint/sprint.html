@@ -11,6 +11,11 @@
         <vel-description-input
           placeholder="Describe the sprint"
           [description]="sprint.description"
+          [mentionScope]="{
+            workspaceId: workspaceId(),
+            type: 'sprint',
+            id: sprint.id,
+          }"
           [readonly]="!canManage()"
           (descriptionChanged)="updateSprint({ description: $event })"
         />

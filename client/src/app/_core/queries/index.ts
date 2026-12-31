@@ -5,6 +5,7 @@ export * from './invitation-query';
 export * from './issue-query';
 export * from './attachment-query';
 export * from './subscription-query';
+export * from './mentionable-query';
 export * from './notification-query';
 export * from './page-query';
 export * from './password-reset-query';

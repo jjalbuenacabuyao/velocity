@@ -7,6 +7,7 @@ export * from './issue';
 export * from './thread-attachment';
 export * from './invitation';
 export * from './issue-filter';
+export * from './mention';
 export * from './notification';
 export * from './page';
 export * from './priority-level';

@@ -183,12 +183,7 @@ func apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		return err
 	}
 
-	messages := make([]string, len(changes))
-	for i, change := range changes {
-		messages[i] = change.Message
-	}
-
-	if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, messages...); err != nil {
+	if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, changes...); err != nil {
 		return err
 	}
 	if len(changes) == 0 {

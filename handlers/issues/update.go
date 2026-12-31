@@ -304,6 +304,7 @@ func Apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		}
 	}
 
+	before := issue.Description
 	if len(values) > 0 {
 		if err := model.Update(ctx, issue, values); err != nil {
 			return err
@@ -322,7 +323,11 @@ func Apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 			return err
 		}
 	}
-	if err := notify(ctx, issue, user, changes, newAssignee); err != nil {
+	mentioned, err := models.NewlyMentioned(ctx, issue, user, before, issue.Description)
+	if err != nil {
+		return err
+	}
+	if err := notify(ctx, issue, user, changes, newAssignee, mentioned); err != nil {
 		return err
 	}
 	if percentageSent {
@@ -345,17 +350,25 @@ func Apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 	})
 }
 
-// notify tells the issue's followers what changed, and a new assignee that the
-// issue is theirs. The assignee isn't told twice: a change of assignee only
-// reaches them as the assignment.
-func notify(ctx context.Context, issue *models.Issue, user *models.User, changes []models.Change, newAssignee *uuid.UUID) error {
-	var messages []string
+// notify tells the issue's followers what changed, those whom its description
+// now mentions of that, and a new assignee that the issue is theirs. Nobody is
+// told twice: a change of assignee only reaches them as the assignment, and a
+// change of description reaches those it mentions as the mention.
+func notify(ctx context.Context, issue *models.Issue, user *models.User, changes []models.Change, newAssignee *uuid.UUID, mentioned []uuid.UUID) error {
+	var followed []models.Change
 	for _, change := range changes {
-		if change.Field != models.ActivityAssignee {
-			messages = append(messages, change.Message)
+		switch change.Field {
+		case models.ActivityAssignee:
+			continue
+		case models.ActivityDescription:
+			change.Told = mentioned
 		}
+		followed = append(followed, change)
 	}
-	if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, messages...); err != nil {
+	if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, followed...); err != nil {
+		return err
+	}
+	if err := models.NotifyMentioned(ctx, issue, user, mentioned); err != nil {
 		return err
 	}
 	if newAssignee == nil {

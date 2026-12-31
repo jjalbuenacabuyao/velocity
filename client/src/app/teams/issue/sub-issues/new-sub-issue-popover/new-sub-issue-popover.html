@@ -65,7 +65,9 @@
             label="Description"
             placeholder="Describe the issue"
             [formField]="newSubIssueForm.description"
-          />
+          >
+            <vel-slash-command-menu [mentionScope]="mentionScope()" />
+          </vel-editor>
         } @error {
           <vel-load-error
             message="The editor stopped working."

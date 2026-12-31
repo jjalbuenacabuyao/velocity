@@ -87,7 +87,7 @@ func takeProjectFrom(ctx context.Context, actor *User, issues []Issue) error {
 		if err := issue.Record(ctx, actor.ID, change); err != nil {
 			return err
 		}
-		if err := issue.NotifyFollowers(ctx, actor, NotificationActivity, change.Message); err != nil {
+		if err := issue.NotifyFollowers(ctx, actor, NotificationActivity, change); err != nil {
 			return err
 		}
 		if err := event.Dispatch(ctx, events.IssueChanged{WorkspaceID: issue.WorkspaceID, IssueID: issue.ID}); err != nil {

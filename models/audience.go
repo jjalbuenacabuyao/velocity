@@ -24,6 +24,11 @@ func IssueViewers(ctx context.Context, workspaceID, teamID uuid.UUID, createdByI
 		TeamRoleLead, TeamRoleMember, TeamRoleReporter, creator)
 }
 
+// Viewers picks from the users those who may see the issue.
+func (i *Issue) Viewers(ctx context.Context, among []uuid.UUID) ([]uuid.UUID, error) {
+	return IssueViewers(ctx, i.WorkspaceID, i.TeamID, i.CreatedByID, among)
+}
+
 // IssueAudience is some of the users who may see an issue, with the issue as
 // they may read it: they may all see the same ones of the issues linked to it.
 type IssueAudience struct {

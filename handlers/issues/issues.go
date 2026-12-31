@@ -226,6 +226,13 @@ func Create(ctx context.Context, workspace *models.Workspace, user *models.User,
 			return issue, err
 		}
 	}
+	mentioned, err := models.NewlyMentioned(ctx, &issue, user, "", issue.Description)
+	if err != nil {
+		return issue, err
+	}
+	if err := models.NotifyMentioned(ctx, &issue, user, mentioned); err != nil {
+		return issue, err
+	}
 
 	if err := models.RecalculateProgress(ctx, issue.ParentIssueID); err != nil {
 		return issue, err

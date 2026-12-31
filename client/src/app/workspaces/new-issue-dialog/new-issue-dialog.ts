@@ -17,6 +17,7 @@ import { HlmInputImports } from '@spartan-ng/helm/input';
 import { HlmLabelImports } from '@spartan-ng/helm/label';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
 import { form, required, FormField, FormRoot } from '@angular/forms/signals';
 import { whitespace } from '@_shared/validators';
 import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
@@ -32,7 +33,7 @@ import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query';
-import { CreateIssueRequest, Issue } from '@_shared/types';
+import { CreateIssueRequest, Issue, MentionScope } from '@_shared/types';
 import { IssueQuery } from '@core/queries';
 import { params } from '@signality/core';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -56,6 +57,7 @@ import { showFormErrors } from '@_shared/utils/show-form-errors';
     HlmInputImports,
     HlmTextareaImports,
     Editor,
+    SlashCommandMenu,
     FormField,
     FormRoot,
     StatusSelection,
@@ -148,6 +150,13 @@ export class NewIssueDialog {
   readonly newIssueModel = signal<CreateIssueRequest>(
     untracked(this.startingIssue),
   );
+
+  protected readonly mentionScope = computed<MentionScope | undefined>(() => {
+    const { teamId } = this.newIssueModel();
+    if (!teamId) return undefined;
+
+    return { workspaceId: this.workspaceId(), type: 'team', id: teamId };
+  });
 
   readonly newIssueForm = form(
     this.newIssueModel,

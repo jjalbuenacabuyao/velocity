@@ -93,7 +93,7 @@ func (i *Issue) MovedSprint(ctx context.Context, actor *User, from, to *uuid.UUI
 		if err := sprint.Record(ctx, &actor.ID, change); err != nil {
 			return err
 		}
-		if err := sprint.NotifyChanges(ctx, actor, NotificationActivity, change); err != nil {
+		if err := sprint.NotifyFollowers(ctx, actor, NotificationActivity, change); err != nil {
 			return err
 		}
 		if err := event.Dispatch(ctx, sprint.FeedChanged()); err != nil {
@@ -129,7 +129,7 @@ func (s *Sprint) Delete(ctx context.Context, actor *User) ([]Attachment, error) 
 		if err := issue.Record(ctx, actor.ID, change); err != nil {
 			return nil, err
 		}
-		if err := issue.NotifyFollowers(ctx, actor, NotificationActivity, change.Message); err != nil {
+		if err := issue.NotifyFollowers(ctx, actor, NotificationActivity, change); err != nil {
 			return nil, err
 		}
 		if err := event.Dispatch(ctx, events.IssueChanged{WorkspaceID: s.WorkspaceID, IssueID: issue.ID}); err != nil {

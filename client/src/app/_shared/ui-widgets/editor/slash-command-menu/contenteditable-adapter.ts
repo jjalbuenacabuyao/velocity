@@ -1,4 +1,5 @@
 import type { TextEditorAdapter, TextRange } from '@ui-sdk/web/trigger-menu';
+import { isMention } from '../editor-html';
 
 const BLOCK_TAGS = new Set([
   'BLOCKQUOTE',
@@ -44,6 +45,12 @@ function flatten(root: HTMLElement, point?: Point) {
     if (node.tagName === 'BR') {
       // A trailing <br> only holds an empty line open; it is not a character.
       if (node.nextSibling) text += '\n';
+      return;
+    }
+
+    if (isMention(node)) {
+      // One character, as ui-sdk reads a token: the `@` in it opens no menu.
+      text += '\uFFFC';
       return;
     }
 

@@ -268,12 +268,30 @@ func save(ctx context.Context, workspace *models.Workspace, team *models.Team, s
 		id := *sprint.SprintStatusID
 		before = &id
 	}
+	description := sprint.Description
 	changes, err := apply(ctx, workspace, team, sprint, form)
 	if err != nil {
 		return err
 	}
+	mentioned, err := models.NewlyMentioned(ctx, sprint, user, description, sprint.Description)
+	if err != nil {
+		return err
+	}
+	for i := range changes {
+		if changes[i].Field == models.ActivityDescription {
+			changes[i].Told = mentioned
+		}
+	}
 	if err := record(ctx, sprint, user, changes); err != nil {
 		return err
+	}
+	if err := models.NotifyMentioned(ctx, sprint, user, mentioned); err != nil {
+		return err
+	}
+	if wasPrivate {
+		if err := sprint.PublishMentions(ctx, user); err != nil {
+			return err
+		}
 	}
 	if statusID, ok := form.SprintStatusID.Get(); ok {
 		stage, entered, err := stageEntered(ctx, before, statusID)
@@ -322,7 +340,7 @@ func record(ctx context.Context, sprint *models.Sprint, user *models.User, chang
 	if err := sprint.Record(ctx, &user.ID, changes...); err != nil {
 		return err
 	}
-	if err := sprint.NotifyChanges(ctx, user, models.NotificationActivity, changes...); err != nil {
+	if err := sprint.NotifyFollowers(ctx, user, models.NotificationActivity, changes...); err != nil {
 		return err
 	}
 

@@ -20,6 +20,7 @@ import { AttachmentList } from '@_shared/ui-widgets/attachment-list/attachment-l
 import { AttachmentUploader } from '@_shared/ui-widgets/attachment-uploader/attachment-uploader';
 import { CodeBlockActions } from '@_shared/ui-widgets/code-block-actions/code-block-actions';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentMutation } from '@core/mutations';
 import { Comment, Thread } from '@_shared/types';
@@ -35,6 +36,7 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
     CodeBlockActions,
     Editor,
     HlmButtonImports,
+    SlashCommandMenu,
     HlmTooltipImports,
     NgIcon,
     UserAvatar,

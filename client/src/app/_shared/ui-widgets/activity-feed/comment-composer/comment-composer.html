@@ -26,7 +26,15 @@
         [plain]="true"
         [placeholder]="placeholder()"
         [(value)]="draft"
-      />
+      >
+        <vel-slash-command-menu
+          [mentionScope]="{
+            workspaceId: workspaceId(),
+            type: thread().type,
+            id: thread().id,
+          }"
+        />
+      </vel-editor>
     } @error {
       <vel-load-error
         message="The editor stopped working."

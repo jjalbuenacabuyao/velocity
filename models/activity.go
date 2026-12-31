@@ -48,6 +48,9 @@ type Change struct {
 	Message string
 	// Issue is the one that joined or left a sprint.
 	Issue *Issue
+	// Told are the people who hear of the change another way, so that they
+	// aren't also told as followers.
+	Told []uuid.UUID
 }
 
 func (c Change) relatedIssueID() *uuid.UUID {

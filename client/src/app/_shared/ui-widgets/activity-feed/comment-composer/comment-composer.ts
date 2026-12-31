@@ -15,6 +15,7 @@ import { lucidePaperclip } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { AttachmentUploader } from '@_shared/ui-widgets/attachment-uploader/attachment-uploader';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentMutation } from '@core/mutations';
 import { CurrentUserQuery } from '@core/queries';
@@ -29,6 +30,7 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
     AttachmentUploader,
     Editor,
     HlmButtonImports,
+    SlashCommandMenu,
     NgIcon,
     UserAvatar,
   ],

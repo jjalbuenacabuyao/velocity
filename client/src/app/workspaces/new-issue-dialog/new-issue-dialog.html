@@ -55,7 +55,9 @@
                 label="Description"
                 placeholder="Describe the issue"
                 [formField]="newIssueForm.description"
-              />
+              >
+                <vel-slash-command-menu [mentionScope]="mentionScope()" />
+              </vel-editor>
             } @placeholder {
               <hlm-skeleton class="h-[4lh] w-full text-sm leading-relaxed" />
             } @error {

@@ -20,8 +20,9 @@ import { HlmPopoverImports } from '@spartan-ng/helm/popover';
 import { HlmTextareaImports } from '@spartan-ng/helm/textarea';
 import { IssueMutation } from '@core/mutations';
 import { StatusQuery } from '@core/queries';
-import { CreateIssueRequest, Issue } from '@_shared/types';
+import { CreateIssueRequest, Issue, MentionScope } from '@_shared/types';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
+import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
 import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
@@ -44,6 +45,7 @@ import { showFormErrors } from '@_shared/utils/show-form-errors';
     HlmTextareaImports,
     NgIcon,
     Editor,
+    SlashCommandMenu,
     FormField,
     FormRoot,
     StatusSelection,
@@ -99,6 +101,13 @@ export class NewSubIssuePopover {
         this.newSubIssueModel.update((model) => ({ ...model, statusId }));
       }
     });
+  });
+
+  protected readonly mentionScope = computed<MentionScope | undefined>(() => {
+    const { teamId } = this.newSubIssueModel();
+    if (!teamId) return undefined;
+
+    return { workspaceId: this.workspaceId(), type: 'team', id: teamId };
   });
 
   readonly newSubIssueForm = form(

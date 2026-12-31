@@ -42,7 +42,9 @@ type Thread interface {
 	Subject() Subject
 	Noun() string
 	FeedChanged() any
-	NotifyFollowers(ctx context.Context, actor *User, kind NotificationType, messages ...string) error
+	Viewers(ctx context.Context, among []uuid.UUID) ([]uuid.UUID, error)
+	NotifyFollowers(ctx context.Context, actor *User, kind NotificationType, changes ...Change) error
+	Notify(ctx context.Context, actor *User, kind NotificationType, message string, recipients ...uuid.UUID) error
 	Subscribe(ctx context.Context, userID uuid.UUID) error
 	Unsubscribe(ctx context.Context, userID uuid.UUID) error
 	SubscribedBy(ctx context.Context, userID uuid.UUID) (bool, error)

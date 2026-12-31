@@ -24,6 +24,7 @@ import (
 	"app/handlers/issuelists"
 	"app/handlers/issues"
 	"app/handlers/members"
+	"app/handlers/mentionables"
 	"app/handlers/myfeatures"
 	"app/handlers/myteamroles"
 	"app/handlers/myteams"
@@ -278,6 +279,7 @@ func sprintRoutes(route *routing.Router) {
 // threadRoutes registers what issues and sprints both have.
 func threadRoutes(route *routing.Router) {
 	route.Get("/activities", activities.Index)
+	route.Get("/mentionables", mentionables.Index)
 	route.Get("/subscription", subscriptions.Show)
 	route.Post("/subscription", subscriptions.Store)
 	route.Delete("/subscription", subscriptions.Destroy)
@@ -318,6 +320,7 @@ func teamRoutes(route *routing.Router) {
 		Store:     teampages.Store,
 		Parameter: "page",
 	})
+	route.Get("/mentionables", mentionables.Team)
 	route.Get("/invitations", teaminvitations.Index)
 	route.Post("/invitations", teaminvitations.Store)
 	route.Post("/invitations/{invitation}/resend", teaminvitations.Resend)

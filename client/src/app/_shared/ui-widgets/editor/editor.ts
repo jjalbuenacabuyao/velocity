@@ -60,6 +60,7 @@ import {
 import { CodeBlocks } from './code-blocks';
 import { CodeCopy } from './code-copy';
 import {
+  createMention,
   EMPTY_EDITOR_HTML,
   isEmptyElement,
   isVisuallyBlank,
@@ -500,6 +501,26 @@ export class Editor
       this.slash.show(caretMenuPosition(this.selection));
       this.emitHtml();
     }
+  }
+
+  insertMention(userId: string, name: string, range: Range): void {
+    const after = range.endContainer.textContent?.[range.endOffset] ?? '';
+    const space = /\s/.test(after) ? '' : '&nbsp;';
+
+    this.selection.apply(range);
+    // execCommand, so that undo takes the mention back in one step.
+    document.execCommand(
+      'insertHTML',
+      false,
+      createMention(userId, name).outerHTML + space,
+    );
+
+    // Chrome copies the editor's own font size onto what it inserts, which in a
+    // heading is too small.
+    for (const styled of this.element().querySelectorAll('[style]')) {
+      styled.removeAttribute('style');
+    }
+    this.afterEdit();
   }
 
   protected applySlashCommand(command: SlashCommand): void {

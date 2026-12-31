@@ -29,7 +29,7 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
 - **Configuration.** Each workspace has its own statuses, sprint statuses,
   priority levels and tags.
 - **Notifications.** Followers hear about comments, changes and links on the
-  issues they follow.
+  issues they follow. Type `@` in an issue or a sprint to mention someone.
 - **Live updates.** Other people's changes to issues, comments, files and
   sprints, and new notifications, appear without a reload.
 
@@ -227,8 +227,10 @@ them.
 
 Someone who follows an issue is told when another person comments on it, changes
 it, or links it to another issue, and the person an issue is given to is told
-so. You aren't told about what you did yourself, or about issues you can no
-longer see. They are listed per workspace, newest first.
+so. So is anyone mentioned with `@` in a comment or a description, on an issue or
+a sprint, who follows it from then on. You aren't told about what you did
+yourself, or about issues you can no longer see. They are listed per workspace,
+newest first.
 
 ## Live updates
 
