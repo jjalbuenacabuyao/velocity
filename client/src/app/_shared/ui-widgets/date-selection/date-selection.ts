@@ -62,7 +62,7 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly plain = input(false);
   readonly overdue = input(false);
   readonly block = input(false);
-  /** Every date is as wide as the longest one, "May 28 ’27". */
+  /** Every date is short, and as wide as the longest one, "May ’28". */
   readonly fixedWidth = input(false);
   readonly showWeekday = input(false);
   readonly clearable = input(true);

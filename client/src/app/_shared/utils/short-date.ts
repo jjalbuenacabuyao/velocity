@@ -15,13 +15,15 @@ export function shortDate(value: string | Date | DateTime): string {
   );
 }
 
-/** "Dec 25", or "Dec 25 ’27" when its year isn't this one. */
+/**
+ * "Dec 25" within six months of today, where its year is clear, or else
+ * "Dec ’27".
+ */
 export function compactDate(value: string | Date | DateTime): string {
   const date = toDateTime(value);
+  const isNear = Math.abs(date.diffNow('months').months) < 6;
 
-  return date.toFormat(
-    date.year === DateTime.now().year ? 'MMM d' : 'MMM d ’yy',
-  );
+  return date.toFormat(isNear ? 'MMM d' : 'MMM ’yy');
 }
 
 /** "Friday, Dec 25", with its year when that isn't this one. */
