@@ -22,6 +22,8 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
   attachments and followers.
 - **Projects and sprints.** Projects with their issues and progress, and sprints
   with saved views and sprint planning.
+- **Scrumsheets.** A day, week or month calendar where each person plans their
+  tasks and records what they did, with the issues each task was for.
 - **Pages.** Rich-text pages for the workspace and for each team.
 - **Configuration.** Each workspace has its own statuses, sprint statuses,
   priority levels and tags.
@@ -37,12 +39,16 @@ the teams they're in, except that a team's **reporters** only see the issues
 they filed themselves. The server checks this on every request, in `policies/`,
 and the same rules decide who is told about a change live.
 
+A **scrumsheet** can only be changed by its owner. Admins can read everyone's,
+and a team's leads and members can read those of the people in their team.
+Reporters only see their own.
+
 ## Built with
 
 | | |
 | --- | --- |
 | Server | Go 1.27, [Laravel Go](https://laravel.com/go) (`go.laravel.com`), PostgreSQL |
-| Client | Angular 22 with signals and standalone components, TanStack Query, [spartan/ui](https://spartan.ng), Tailwind CSS 4 |
+| Client | Angular 22 with signals and standalone components, TanStack Query, [spartan/ui](https://spartan.ng), Angular Material’s timepicker, Tailwind CSS 4 |
 | Realtime | The framework's broadcasting over Reverb, with [Laravel Echo](https://github.com/laravel/echo) on the client |
 | Mail | Laravel Go's `mail` package: the log locally, [Resend](https://resend.com) in production |
 | Uploads | The [tus protocol](https://tus.io), in 1 MB parts |

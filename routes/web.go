@@ -38,6 +38,8 @@ import (
 	"app/handlers/projects"
 	"app/handlers/registrations"
 	"app/handlers/relatedissues"
+	"app/handlers/scrumsheets"
+	"app/handlers/scrumtasks"
 	"app/handlers/search"
 	"app/handlers/sessions"
 	"app/handlers/spa"
@@ -177,6 +179,17 @@ func workspaceRoutes(route *routing.Router) {
 	route.Patch("/notifications/{notification}/read", notifications.Read)
 	route.Get("/search", search.Index)
 	favoriteRoutes(route)
+	route.Resource("scrumsheets", routing.Resource{
+		Index:     scrumsheets.Index,
+		Show:      scrumsheets.Show,
+		Parameter: "user",
+	})
+	route.Resource("scrum-tasks", routing.Resource{
+		Store:     scrumtasks.Store,
+		Update:    scrumtasks.Update,
+		Destroy:   scrumtasks.Destroy,
+		Parameter: "scrumTask",
+	})
 	route.Resource("pages", routing.Resource{
 		Index:     pages.Index,
 		Store:     pages.Store,

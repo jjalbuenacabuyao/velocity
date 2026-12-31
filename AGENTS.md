@@ -35,6 +35,7 @@ the client's conventions.
 - Under `pages/{page}`, call `access.Page` first. These routes are the workspace's, also for a team's page, so the page's policy is what keeps others out. Deleting takes `policies.DeletePage`.
 - Look sprints up through `models.VisibleSprints`: someone else's draft is theirs alone. Under `sprints/{sprint}`, call `access.Sprint` first.
 - Comments, files, history, followers and notifications belong to an issue or a sprint (`models.Thread`). Routes both have are declared once (`threadRoutes`) and their handlers start with `access.Thread`, or `access.EditableThread` to change the thread itself.
+- A scrum task is its owner's alone to change, admins included: `access.ScrumTask` only finds the user's own. Reading a sheet takes `access.Scrumsheet`, whose rule is `Workspace.ScrumsheetOwners`. Always answer with `DescribeScrumTasks` (or `Describe`), which leaves out the linked issues the viewer may not see. There are no events for scrum tasks, so other browsers show a change only when they refetch.
 - A sprint's history records its own changes and the issues that join or leave it. Whatever changes which sprint an issue is in calls `models.MovedSprint`, deleting the issue included.
 - An issue's project and sprint belong to the issue's team. Whatever moves an issue or a project to another team has to clear them.
 - Creating, changing and deleting issues, projects and sprints takes `workspace.Lock` too, as does deleting a status, a sprint status or a team, since those point at each other.

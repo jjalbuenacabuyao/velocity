@@ -51,10 +51,10 @@ export function readDay(value: string | string[] | undefined): string | null {
   return day ? DateTime.fromISO(day).toISODate() : null;
 }
 
-/** The month or week `step` away, or null for the one today is in. */
+/** The month, week or day `step` away, or null for the one today is in. */
 export function dayAfterStep(
   shown: string | null,
-  span: CalendarSpan,
+  span: CalendarSpan | 'day',
   step: number,
 ): string | null {
   const now = DateTime.now();

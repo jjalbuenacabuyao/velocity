@@ -29,3 +29,4 @@ export * from './features';
 export * from './automation';
 export * from './favorite';
 export * from './search-result';
+export * from './scrum-task';

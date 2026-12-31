@@ -96,6 +96,12 @@ export const routes: Routes = [
           import('./teams/my-issues/my-issues').then((m) => m.MyIssues),
       },
       {
+        path: 'scrumsheet',
+        data: { breadcrumb: 'Scrumsheet' },
+        loadComponent: () =>
+          import('./scrumsheet/scrumsheet').then((m) => m.Scrumsheet),
+      },
+      {
         path: 'projects',
         data: { breadcrumb: 'Projects' },
         children: [

@@ -1,0 +1,25 @@
+<input
+  #field="matTimepickerInput"
+  hlmInput
+  class="pe-8! tabular-nums"
+  autocomplete="off"
+  [attr.aria-label]="label()"
+  [attr.inputmode]="isMobile() ? 'none' : null"
+  [matTimepicker]="picker"
+  [value]="time()"
+  (valueChange)="choose($event)"
+  (blur)="restore(field)"
+  (keydown.escape)="leave($event, field)"
+/>
+<ng-icon
+  class="pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2"
+  name="lucideClock"
+  size="0.875rem"
+/>
+<mat-timepicker
+  #picker
+  panelClass="time-selection-list"
+  disableRipple
+  [aria-label]="label()"
+  [options]="options()"
+/>

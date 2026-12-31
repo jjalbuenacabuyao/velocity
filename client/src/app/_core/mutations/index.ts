@@ -19,3 +19,4 @@ export * from './sprint-status-mutation';
 export * from './view-mutation';
 export * from './automation-mutation';
 export * from './favorite-mutation';
+export * from './scrum-task-mutation';

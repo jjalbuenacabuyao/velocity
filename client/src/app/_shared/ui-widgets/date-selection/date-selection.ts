@@ -27,7 +27,7 @@ import { DateTime } from 'luxon';
 type IconType = 'calendar' | 'calendarPlus' | 'calendarX';
 
 import { nextControlId } from '@_shared/utils/control-id';
-import { shortDate } from '@_shared/utils/short-date';
+import { shortDate, shortDateWithWeekday } from '@_shared/utils/short-date';
 
 @Component({
   selector: 'vel-date-selection',
@@ -59,6 +59,8 @@ export class DateSelection implements FormValueControl<string | null> {
   readonly overdue = input(false);
   readonly block = input(false);
   readonly fixedWidth = input(false);
+  readonly showWeekday = input(false);
+  readonly clearable = input(true);
 
   protected readonly calendarIcon = lucideCalendar;
   protected readonly calendarPlusIcon = lucideCalendarPlus;
@@ -83,6 +85,10 @@ export class DateSelection implements FormValueControl<string | null> {
     () => this.fixedWidth() && !!this.selectedDate(),
   );
 
+  protected readonly formatDate = computed(() =>
+    this.showWeekday() ? shortDateWithWeekday : shortDate,
+  );
+
   readonly tooltipText = computed(() => {
     const date = this.selectedDate();
     return date ? `${this.label()}: ${shortDate(date)}` : this.tooltipMessage();
@@ -102,6 +108,12 @@ export class DateSelection implements FormValueControl<string | null> {
   });
 
   selectDate(date: Date | null | undefined) {
+    // Clicking the day that is chosen already clears it.
+    if (!date && !this.clearable()) {
+      this.selectedDate.update((selected) => selected && new Date(selected));
+      return;
+    }
+
     const selectedDate = date ?? undefined;
     const selectedDateValue = selectedDate
       ? DateTime.fromJSDate(selectedDate).toISODate()

@@ -22,6 +22,7 @@
     }"
     [autoCloseOnSelect]="true"
     [showIcon]="false"
+    [formatDate]="formatDate()"
     [date]="selectedDate()"
     [min]="minBoundary()"
     [max]="maxBoundary()"
@@ -40,21 +41,23 @@
         >{{ placeholder() }}</span
       >
     }
-    <button
-      hlmDatePickerActions
-      hlmBtn
-      size="sm"
-      variant="ghost"
-      type="button"
-      class="w-full justify-start text-muted-foreground"
-      [disabled]="!selectedDate()"
-      (click)="clearDate()"
-    >
-      <ng-icon
-        class="text-sm"
-        [svg]="clearIcon"
-      />
-      <span>Clear</span>
-    </button>
+    @if (clearable()) {
+      <button
+        hlmDatePickerActions
+        hlmBtn
+        size="sm"
+        variant="ghost"
+        type="button"
+        class="w-full justify-start text-muted-foreground"
+        [disabled]="!selectedDate()"
+        (click)="clearDate()"
+      >
+        <ng-icon
+          class="text-sm"
+          [svg]="clearIcon"
+        />
+        <span>Clear</span>
+      </button>
+    }
   </hlm-date-picker>
 </hlm-field>

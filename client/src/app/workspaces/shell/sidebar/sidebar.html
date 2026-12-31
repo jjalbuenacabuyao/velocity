@@ -193,9 +193,9 @@
                     <button
                       hlmCollapsibleTrigger
                       hlmSidebarMenuButton
-                      [closeMobileSidebarOnClick]="false"
                       type="button"
                       class="flex w-full items-center"
+                      [closeMobileSidebarOnClick]="false"
                     >
                       <span class="truncate">{{ team.name }}</span>
                       <ng-icon
@@ -271,9 +271,9 @@
         <li hlmSidebarMenuItem>
           <button
             hlmSidebarMenuButton
-            [closeMobileSidebarOnClick]="false"
             type="button"
             size="lg"
+            [closeMobileSidebarOnClick]="false"
             [hlmDropdownMenuTrigger]="userMenu"
           >
             @if (me(); as currentUser) {

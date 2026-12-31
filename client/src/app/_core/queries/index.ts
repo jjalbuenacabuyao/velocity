@@ -22,3 +22,4 @@ export * from './view-query';
 export * from './automation-query';
 export * from './favorite-query';
 export * from './search-query';
+export * from './scrumsheet-query';

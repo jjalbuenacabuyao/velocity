@@ -1,0 +1,46 @@
+<hlm-combobox
+  autoFocus="first-tabbable"
+  align="end"
+  [value]="selected()"
+  [itemToString]="nameOf"
+  [isItemEqualToValue]="isSame"
+  (valueChange)="select($event)"
+>
+  <hlm-combobox-trigger
+    ariaLabel="Whose scrumsheet"
+    variant="outline"
+    class="h-8 max-w-56 justify-between font-normal"
+  >
+    <hlm-combobox-placeholder>
+      <span class="truncate text-xs">Choose a person</span>
+    </hlm-combobox-placeholder>
+    <ng-template
+      let-value
+      hlmComboboxValueTemplate
+    >
+      <span class="flex min-w-0 items-center gap-2">
+        <vel-user-avatar [user]="value" />
+        <span class="truncate text-xs">{{ nameOf(value) }}</span>
+      </span>
+    </ng-template>
+  </hlm-combobox-trigger>
+  <hlm-combobox-content
+    *hlmComboboxPortal
+    class="w-56"
+  >
+    <hlm-combobox-input
+      showTrigger="false"
+      placeholder="Search"
+      showClear
+    />
+    <hlm-combobox-empty>No one found.</hlm-combobox-empty>
+    <div hlmComboboxList>
+      @for (owner of choices(); track owner.id) {
+        <hlm-combobox-item [value]="owner">
+          <vel-user-avatar [user]="owner" />
+          <span class="truncate">{{ nameOf(owner) }}</span>
+        </hlm-combobox-item>
+      }
+    </div>
+  </hlm-combobox-content>
+</hlm-combobox>

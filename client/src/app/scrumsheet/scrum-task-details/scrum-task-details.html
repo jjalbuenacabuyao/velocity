@@ -1,0 +1,70 @@
+<hlm-dialog-header class="shrink-0 pe-8">
+  <h3
+    hlmDialogTitle
+    class="wrap-break-word"
+  >
+    {{ task().title }}
+  </h3>
+  <p
+    hlmDialogDescription
+    class="flex flex-wrap items-center gap-x-3 gap-y-1"
+  >
+    <span class="flex items-center gap-1.5">
+      <ng-icon
+        name="lucideClock"
+        size="0.875rem"
+      />
+      {{ times() }}
+    </span>
+    <span class="flex items-center gap-1.5">
+      <span
+        class="size-2.5 rounded-full border"
+        [class]="colorClass()"
+      ></span>
+      {{ task().isFree ? 'Free' : 'Busy' }}
+    </span>
+    @if (task().isDone) {
+      <span class="flex items-center gap-1.5">
+        <ng-icon
+          name="lucideCheck"
+          size="0.875rem"
+        />
+        Done
+      </span>
+    }
+  </p>
+</hlm-dialog-header>
+
+<div class="grid min-h-0 grow gap-4 overflow-y-auto">
+  @if (task().description) {
+    @defer (on immediate) {
+      <vel-editor
+        label="Description"
+        [plain]="true"
+        [disabled]="true"
+        [value]="task().description"
+      />
+    } @placeholder {
+      <hlm-skeleton class="h-[4lh] w-full text-sm leading-relaxed" />
+    } @error {
+      <vel-load-error
+        message="Couldn’t load the description. Reload the page to try again."
+      />
+    }
+  }
+  @if (task().issues.length > 0) {
+    <section>
+      <h4 class="text-sm font-medium">Related issues</h4>
+      <ul>
+        @for (issue of task().issues; track issue.id) {
+          <li class="flex min-w-0 py-1">
+            <vel-task-issue-link
+              [workspaceId]="task().workspaceId"
+              [issue]="issue"
+            />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</div>

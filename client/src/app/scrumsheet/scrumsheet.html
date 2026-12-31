@@ -1,0 +1,139 @@
+<div
+  class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b px-4 py-2"
+>
+  <hlm-toggle-group
+    type="single"
+    variant="outline"
+    size="sm"
+    aria-label="Calendar range"
+    [value]="span()"
+    [nullable]="false"
+    (valueChange)="selectSpan($event)"
+  >
+    @for (option of spans; track option.value) {
+      <button
+        hlmToggleGroupItem
+        type="button"
+        [value]="option.value"
+      >
+        {{ option.label }}
+      </button>
+    }
+  </hlm-toggle-group>
+  <div class="flex items-center gap-1">
+    <button
+      hlmBtn
+      variant="outline"
+      size="sm"
+      type="button"
+      (click)="showToday()"
+    >
+      Today
+    </button>
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
+      type="button"
+      [aria-label]="'Previous ' + span()"
+      [hlmTooltip]="'Previous ' + span()"
+      (click)="step(-1)"
+    >
+      <ng-icon name="lucideChevronLeft" />
+    </button>
+    <button
+      hlmBtn
+      variant="ghost"
+      size="icon-sm"
+      type="button"
+      [aria-label]="'Next ' + span()"
+      [hlmTooltip]="'Next ' + span()"
+      (click)="step(1)"
+    >
+      <ng-icon name="lucideChevronRight" />
+    </button>
+  </div>
+  <h2
+    class="text-sm font-medium"
+    aria-live="polite"
+  >
+    {{ shown()?.title }}
+  </h2>
+
+  <div class="ml-auto flex items-center gap-2">
+    @if (owners().length > 1) {
+      <vel-scrumsheet-owner-selection
+        [owners]="owners()"
+        [selected]="owner()"
+        [userId]="userId()"
+        (ownerChanged)="showOwner($event)"
+      />
+    }
+    @if (isMine()) {
+      <button
+        hlmBtn
+        size="sm"
+        type="button"
+        (click)="add(newTaskTimes())"
+      >
+        <ng-icon name="lucidePlus" />
+        New task
+      </button>
+    }
+  </div>
+</div>
+
+<div class="relative min-h-0 flex-1">
+  @boundary {
+    <vel-scrum-calendar
+      class="h-full motion-safe:transition-opacity data-[refreshing]:opacity-60"
+      [attr.data-refreshing]="isRefreshing() || null"
+      [attr.aria-busy]="isRefreshing() || null"
+      [inert]="hasLoadError()"
+      [tasks]="tasks()"
+      [draft]="taskDialog.draft()"
+      [span]="span()"
+      [day]="day()"
+      [editable]="isMine()"
+      (datesShown)="shown.set($event)"
+      (create)="add($event)"
+      (opened)="taskDialog.open($event.task, $event.anchor)"
+      (moved)="move($event)"
+    />
+  } @error {
+    <vel-load-error
+      class="h-full content-center justify-center"
+      message="The calendar stopped working."
+      retryable
+      (retry)="$reset()"
+    />
+  }
+
+  @if (hasLoadError()) {
+    <div
+      class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-background"
+    >
+      <vel-load-error
+        message="Couldn’t load this scrumsheet."
+        retryable
+        (retry)="retry()"
+      />
+      @if (!isMine()) {
+        <button
+          hlmBtn
+          size="sm"
+          type="button"
+          (click)="showMine()"
+        >
+          Go to yours
+        </button>
+      }
+    </div>
+  }
+</div>
+
+<vel-scrum-task-dialog
+  #taskDialog
+  [workspaceId]="workspaceId()"
+  [userId]="userId()"
+/>

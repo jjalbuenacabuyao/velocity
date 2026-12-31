@@ -1,0 +1,280 @@
+<hlm-dialog
+  [state]="state()"
+  [positionStrategy]="popoverPosition()"
+  (stateChanged)="setState($event)"
+>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    #content
+    class="flex max-h-[85dvh] flex-col p-5 sm:max-w-125"
+  >
+    @if (canEdit()) {
+      <hlm-dialog-header class="shrink-0">
+        <h3
+          hlmDialogTitle
+          class="text-sm"
+        >
+          {{ task() ? 'Edit task' : 'New task' }}
+        </h3>
+      </hlm-dialog-header>
+
+      <form
+        id="scrum-task-form"
+        class="min-h-0 grow overflow-y-auto p-1"
+        [formRoot]="taskForm"
+      >
+        <hlm-field-group class="gap-4">
+          <hlm-field>
+            <label
+              hlmFieldLabel
+              for="scrum-task-title"
+              >Title</label
+            >
+            <input
+              hlmInput
+              id="scrum-task-title"
+              autocomplete="off"
+              placeholder="What are you working on?"
+              [formField]="taskForm.title"
+            />
+            @if (taskForm.title().touched()) {
+              @for (error of taskForm.title().errors(); track error) {
+                <hlm-field-error>{{ error.message }}</hlm-field-error>
+              }
+            }
+          </hlm-field>
+
+          <div class="grid gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <vel-date-selection
+                class="min-w-44 flex-1 [&_button]:h-9!"
+                label="Date"
+                align="start"
+                [showWeekday]="true"
+                [block]="true"
+                [clearable]="false"
+                [formField]="taskForm.day"
+              />
+              @if (!model().isAllDay) {
+                <div class="flex items-center gap-2 max-sm:w-full">
+                  <vel-time-selection
+                    class="w-28 max-sm:flex-1"
+                    label="Start time"
+                    [formField]="taskForm.start"
+                    (escaped)="close()"
+                  />
+                  <span aria-hidden="true">-</span>
+                  <vel-time-selection
+                    class="w-28 max-sm:flex-1"
+                    label="End time"
+                    [after]="model().start"
+                    [value]="end().time"
+                    (valueChange)="setEnd($event)"
+                    (escaped)="close()"
+                  />
+                </div>
+              }
+            </div>
+            <div class="flex items-center gap-2">
+              <hlm-checkbox
+                inputId="scrum-task-all-day"
+                [formField]="taskForm.isAllDay"
+              />
+              <label
+                class="text-sm"
+                for="scrum-task-all-day"
+                >All day</label
+              >
+              @if (end().isNextDay && !model().isAllDay) {
+                <p class="ms-auto text-xs text-muted-foreground">
+                  Ends the next day
+                </p>
+              }
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <hlm-popover
+              align="start"
+              aria-label="Color"
+            >
+              <button
+                hlmBtn
+                hlmPopoverTrigger
+                type="button"
+                variant="outline"
+                size="sm"
+                class="font-normal"
+                [attr.aria-label]="'Color: ' + model().color"
+              >
+                <span
+                  class="size-3.5 rounded-full"
+                  [class]="colorClass[model().color]"
+                ></span>
+                <span class="capitalize">{{ model().color }}</span>
+                <ng-icon
+                  class="text-muted-foreground"
+                  name="lucideChevronDown"
+                  size="0.875rem"
+                />
+              </button>
+              <hlm-popover-content
+                *hlmPopoverPortal="let popover"
+                class="w-64"
+              >
+                <vel-color-select
+                  [formField]="taskForm.color"
+                  (click)="closeAfterPointer($event, popover)"
+                />
+              </hlm-popover-content>
+            </hlm-popover>
+            <hlm-toggle-group
+              type="single"
+              variant="outline"
+              size="sm"
+              aria-label="Availability"
+              [value]="model().isFree ? 'free' : 'busy'"
+              [nullable]="false"
+              (valueChange)="setIsFree($event)"
+            >
+              <button
+                hlmToggleGroupItem
+                type="button"
+                value="busy"
+              >
+                Busy
+              </button>
+              <button
+                hlmToggleGroupItem
+                type="button"
+                value="free"
+              >
+                Free
+              </button>
+            </hlm-toggle-group>
+          </div>
+
+          <hlm-field>
+            <span
+              class="text-sm leading-snug font-medium"
+              aria-hidden="true"
+              >Description</span
+            >
+            @boundary {
+              @defer (on immediate) {
+                <vel-editor
+                  label="Description"
+                  placeholder="Add notes"
+                  [formField]="taskForm.description"
+                />
+              } @placeholder {
+                <hlm-skeleton class="h-[4lh] w-full text-sm leading-relaxed" />
+              } @error {
+                <vel-load-error
+                  message="Couldn’t load the editor. Reload the page to try again."
+                />
+              }
+            } @error {
+              <vel-load-error
+                message="The editor stopped working."
+                retryable
+                (retry)="$reset()"
+              />
+            }
+          </hlm-field>
+
+          <section aria-labelledby="scrum-task-issues">
+            <header class="flex items-center justify-between">
+              <h4
+                id="scrum-task-issues"
+                class="text-sm font-medium"
+              >
+                Related issues
+              </h4>
+              <vel-link-issue-popover
+                label="Add"
+                [showLabel]="true"
+                [excludeIds]="issueIds()"
+                (picked)="linkIssue($event.issue)"
+              />
+            </header>
+            <ul>
+              @for (issue of issues(); track issue.id) {
+                <li
+                  class="flex min-w-0 items-center gap-2 rounded-md px-2 py-1 hover:bg-accent"
+                >
+                  <vel-task-issue-link
+                    [workspaceId]="workspaceId()"
+                    [issue]="issue"
+                  />
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    class="shrink-0 text-muted-foreground hover:text-foreground"
+                    hlmTooltip="Remove"
+                    [attr.aria-label]="'Remove ' + issue.issueKey"
+                    (click)="unlinkIssue(issue.id)"
+                  >
+                    <ng-icon
+                      name="lucideX"
+                      size="0.875rem"
+                    />
+                  </button>
+                </li>
+              } @empty {
+                <li class="text-xs text-muted-foreground">
+                  No related issues yet.
+                </li>
+              }
+            </ul>
+          </section>
+
+          <div class="flex items-center gap-2">
+            <hlm-checkbox
+              inputId="scrum-task-done"
+              [formField]="taskForm.isDone"
+            />
+            <label
+              class="text-sm"
+              for="scrum-task-done"
+              >Done</label
+            >
+          </div>
+        </hlm-field-group>
+      </form>
+
+      <hlm-dialog-footer class="shrink-0">
+        @if (task(); as task) {
+          <vel-delete-scrum-task-alert-dialog
+            class="sm:mr-auto"
+            [workspaceId]="workspaceId()"
+            [task]="task"
+            (deleted)="close()"
+          />
+        }
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          [disabled]="isSaving()"
+          (click)="close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          form="scrum-task-form"
+          [disabled]="isSaving()"
+          (click)="needsTitle.set(true)"
+        >
+          {{ task() ? 'Save' : 'Add task' }}
+        </button>
+      </hlm-dialog-footer>
+    } @else if (task(); as task) {
+      <vel-scrum-task-details [task]="task" />
+    }
+  </hlm-dialog-content>
+</hlm-dialog>

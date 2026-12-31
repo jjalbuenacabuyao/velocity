@@ -15,6 +15,11 @@ export function shortDate(value: string | Date | DateTime): string {
   );
 }
 
+/** "Friday, Dec 25", with its year when that isn't this one. */
+export function shortDateWithWeekday(value: string | Date | DateTime): string {
+  return `${toDateTime(value).toFormat('cccc')}, ${shortDate(value)}`;
+}
+
 /** "Jan 7 – Jan 20, 2027": a year that both dates share is written once. */
 export function shortDateRange(
   start: string | Date | DateTime,

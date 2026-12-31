@@ -1,0 +1,91 @@
+<full-calendar
+  class="h-full"
+  [options]="options()"
+  [events]="events()"
+>
+  <ng-template
+    #dayHeaderContent
+    let-info
+  >
+    @if (info.inPopover || info.view.type === 'dayGridMonth') {
+      {{ info.text }}
+    } @else {
+      <span class="flex flex-col items-center gap-0.5">
+        <span class="text-[0.6875rem]/4 tracking-wider uppercase">{{
+          info.weekdayText
+        }}</span>
+        <span
+          class="flex size-9 items-center justify-center rounded-full text-xl font-normal md:size-11.5 md:text-[1.625rem]"
+          [class]="
+            info.isToday
+              ? 'bg-primary text-primary-foreground dark:bg-neutral-600 dark:text-white'
+              : 'text-foreground'
+          "
+          >{{ info.dayNumberText }}</span
+        >
+      </span>
+    }
+  </ng-template>
+  <ng-template
+    #eventContent
+    let-info
+  >
+    @let task = info.event.extendedProps.task;
+    @let isLine =
+      info.isShort || info.event.allDay || info.view.type === 'dayGridMonth';
+    <!-- The lines a short task has no room for wrap into a second column, which
+         is cut off, so none is left half visible. -->
+    <span
+      class="flex h-full min-w-0 text-xs"
+      [class]="
+        isLine
+          ? 'items-center gap-1 leading-5'
+          : '[container-type:size] flex-col flex-wrap content-start gap-x-2 gap-y-0.5 py-1 leading-4'
+      "
+      [style.padding-inline.px]="info.isNarrow ? 3 : 6"
+      [title]="info.timeText + ' ' + info.event.title"
+    >
+      <span
+        class="flex min-w-0 gap-1"
+        [class]="isLine ? 'items-center' : 'w-full items-start'"
+      >
+        @if (task?.isDone) {
+          <ng-icon
+            class="shrink-0"
+            size="0.75rem"
+            name="lucideCheck"
+            aria-label="Done:"
+            role="img"
+            [class]="isLine ? '' : 'mt-0.5'"
+          />
+        }
+        <span
+          class="min-w-0 font-medium"
+          [class]="
+            isLine
+              ? 'truncate'
+              : 'line-clamp-2 wrap-break-word [@container(min-height:66px)]:line-clamp-3'
+          "
+          >{{ info.event.title }}</span
+        >
+      </span>
+      @if (info.timeText) {
+        <span
+          class="shrink-0 truncate"
+          [class]="info.isNarrow ? 'sr-only' : isLine ? '' : 'w-full'"
+          >{{ info.timeText }}</span
+        >
+      }
+      @if (!isLine && !info.isNarrow && task?.issues?.length) {
+        <span class="w-full truncate">
+          @for (issue of task.issues; track issue.id) {
+            {{ issue.issueKey }}{{ $last ? '' : ',' }}
+          }
+        </span>
+      }
+    </span>
+  </ng-template>
+  <ng-template #popoverCloseContent>
+    <ng-icon name="lucideX" />
+  </ng-template>
+</full-calendar>

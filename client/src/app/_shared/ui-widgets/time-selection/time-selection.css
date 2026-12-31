@@ -1,0 +1,35 @@
+.time-selection-list .mat-timepicker-panel {
+  --mat-timepicker-container-background-color: var(--popover);
+  --mat-timepicker-container-shape: calc(var(--radius) - 2px);
+  --mat-timepicker-container-elevation-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+  --mat-option-label-text-color: var(--popover-foreground);
+  --mat-option-label-text-font: inherit;
+  --mat-option-label-text-size: 0.875rem;
+  --mat-option-label-text-line-height: 1.25rem;
+  --mat-option-label-text-tracking: inherit;
+  --mat-option-label-text-weight: 400;
+  --mat-option-hover-state-layer-color: var(--accent);
+  --mat-option-focus-state-layer-color: var(--accent);
+  --mat-option-selected-state-layer-color: var(--accent);
+  --mat-option-selected-state-label-text-color: var(--accent-foreground);
+
+  margin-block: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--mat-timepicker-container-shape);
+  padding: 0.25rem;
+}
+
+.time-selection-list .mat-mdc-option {
+  min-height: 2rem;
+  border-radius: calc(var(--radius) - 4px);
+  padding-inline: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-selection-list .mat-mdc-option[aria-selected='true'] {
+  font-weight: 500;
+}
+
+.time-selection-list .mat-pseudo-checkbox {
+  display: none;
+}

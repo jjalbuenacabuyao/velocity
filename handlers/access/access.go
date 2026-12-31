@@ -188,3 +188,39 @@ func Automation(r *web.Request, ability func(*models.Workspace, *models.Team) au
 
 	return workspace, automation, auth.Authorize(r, ability(&workspace, &team))
 }
+
+// Scrumsheet finds the member whose scrumsheet is in the route, and checks that
+// the user may see it.
+func Scrumsheet(r *web.Request) (models.Workspace, uuid.UUID, error) {
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, uuid.UUID{}, err
+	}
+
+	ownerID, err := uuid.Parse(r.PathValue("user"))
+	if err != nil {
+		return workspace, ownerID, auth.DenyAsNotFound()
+	}
+
+	return workspace, ownerID, auth.Authorize(r, policies.ViewScrumsheet(&workspace, ownerID))
+}
+
+// ScrumTask finds one of the user's own scrum tasks. Nobody may change someone
+// else's, not even an admin, so to them it's a 404.
+func ScrumTask(r *web.Request) (models.Workspace, models.ScrumTask, error) {
+	var none models.ScrumTask
+
+	workspace, err := Workspace(r, policies.ViewWorkspace)
+	if err != nil {
+		return workspace, none, err
+	}
+
+	task, err := model.Related[models.ScrumTask](&workspace, "scrum_tasks").
+		WhereEq("user_id", r.User[models.User]().ID).
+		FromRoute(r, "scrumTask")
+	if db.IsNotFound(err) {
+		return workspace, none, auth.DenyAsNotFound()
+	}
+
+	return workspace, task, err
+}

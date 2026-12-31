@@ -13,6 +13,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBox,
+  lucideCalendarClock,
   lucideChevronRight,
   lucideChevronsUpDown,
   lucideFileText,
@@ -309,6 +310,12 @@ export class Sidebar {
       icon: lucideLayers2,
       routerLink: ['my-issues'],
       holdsOpenedIssue: true,
+    },
+    {
+      label: 'Scrumsheet',
+      icon: lucideCalendarClock,
+      routerLink: ['scrumsheet'],
+      holdsOpenedIssue: false,
     },
   ];
 

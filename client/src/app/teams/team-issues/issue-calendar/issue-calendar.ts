@@ -47,6 +47,13 @@ import { injectCanEditIssue } from '@core/permissions/editable-issues';
 import { IssueQuery, StatusQuery, UserQuery } from '@core/queries';
 import { Issue, IssueFilter, UpdateIssueRequest } from '@_shared/types';
 import { HlmToggleGroupImports } from '@_shared/ui/toggle-group/src';
+import {
+  CALENDAR_FOCUS_RING,
+  calendarTheme,
+  dayHeaderInnerClass,
+  OPEN_POPOVER,
+  rowResizeHandle,
+} from '@_shared/ui-widgets/calendar-theme/calendar-theme';
 import { IssueListScope } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
 import { IssueGroupSummary } from '@_shared/ui-widgets/issue-group-summary/issue-group-summary';
 import { IssueListError } from '@_shared/ui-widgets/issue-list-error/issue-list-error';
@@ -76,21 +83,6 @@ const VIEWS: Record<CalendarSpan, string> = {
   month: 'dayGridMonth',
   week: 'dayGridWeek',
 };
-
-const POPOVER_CLASS = 'issue-calendar-popover';
-// That one, and the app's own popovers and menus.
-const OPEN_POPOVER = `.${POPOVER_CLASS}, .cdk-overlay-pane:not(:has([role="tooltip"]))`;
-
-const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-ring';
-
-// Only a mouse has the hover that shows the strip to drag. On a touchscreen a
-// long press selects the issue, which shows a dot at each end instead.
-function resizeHandle(edge: string, isSelected: boolean) {
-  return isSelected
-    ? `absolute top-1/2 ${edge} -mt-1 size-2 rounded-full border border-foreground bg-background`
-    : `absolute inset-y-0 ${edge} hidden w-2 group-hover:block`;
-}
 
 @Component({
   selector: 'vel-issue-calendar',
@@ -335,6 +327,10 @@ export class IssueCalendar {
     fixedWeekCount: false,
     dayMaxEvents: true,
     views: {
+      dayGrid: {
+        dayCellClass: ({ inPopover }) =>
+          !inPopover && 'cursor-pointer hover:bg-muted/50',
+      },
       dayGridWeek: {
         dayMaxEvents: false,
         titleFormat: { year: 'numeric', month: 'short', day: 'numeric' },
@@ -374,43 +370,15 @@ export class IssueCalendar {
       this.save(issue, datesAfterResize(issue, event.startStr, event.endStr));
     },
 
-    viewClass: 'border-b',
-    tableHeaderClass: 'bg-background',
-    dayHeaderRowClass: 'border',
-    dayHeaderDividerClass: 'border-b',
-    dayHeaderAlign: ({ inPopover }) => (inPopover ? 'start' : 'center'),
-    dayHeaderClass: ({ inPopover }) =>
-      inPopover ? '' : 'border border-transparent',
-    dayHeaderInnerClass: ({ inPopover }) =>
-      inPopover
-        ? 'px-3 pt-2.5 pb-1 text-sm font-medium'
-        : 'px-1 py-1.5 text-xs font-medium text-muted-foreground',
-    dayRowClass: 'border',
-    dayCellClass: ({ inPopover, isOther }) =>
-      inPopover
-        ? ''
-        : joinClassNames(
-            'cursor-pointer border hover:bg-muted/50',
-            isOther && 'bg-muted/30',
-          ),
-    dayCellTopClass: 'flex justify-end p-1',
-    dayCellTopInnerClass: ({ isToday, isOther }) =>
-      joinClassNames(
-        'flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-xs',
-        isToday
-          ? 'bg-primary font-medium text-primary-foreground'
-          : isOther && 'text-muted-foreground',
-      ),
-    dayCellInnerClass: ({ inPopover }) => (inPopover ? 'px-2 pb-2' : ''),
-    dayCellBottomClass: 'min-h-1',
-    highlightClass: 'bg-foreground/10',
+    ...calendarTheme,
+    dayHeaderInnerClass: dayHeaderInnerClass(),
 
     eventClass: ({ event, isSelected, isDragging }) =>
       joinClassNames(
         event.extendedProps['closed']
           ? 'text-[color-mix(in_oklab,var(--muted-foreground)_85%,var(--foreground))]'
           : 'text-foreground',
-        FOCUS_RING,
+        CALENDAR_FOCUS_RING,
         isSelected && 'outline-2 outline-ring',
         isDragging && 'shadow-md',
       ),
@@ -427,20 +395,9 @@ export class IssueCalendar {
       ),
     rowEventInnerClass: 'min-w-0',
     rowEventBeforeClass: ({ isStartResizable, isSelected }) =>
-      isStartResizable && resizeHandle('-start-1', isSelected),
+      isStartResizable && rowResizeHandle('-start-1', isSelected),
     rowEventAfterClass: ({ isEndResizable, isSelected }) =>
-      isEndResizable && resizeHandle('-end-1', isSelected),
-
-    rowMoreLinkClass: joinClassNames(
-      'mx-1 mb-0.5 rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground',
-      FOCUS_RING,
-    ),
-    rowMoreLinkInnerClass: 'truncate px-1.5 text-xs leading-5',
-    popoverClass: `${POPOVER_CLASS} z-50 w-64 rounded-lg border bg-popover text-sm text-popover-foreground shadow-md`,
-    popoverCloseClass: joinClassNames(
-      'absolute end-2 top-2 flex size-6 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground',
-      FOCUS_RING,
-    ),
+      isEndResizable && rowResizeHandle('-end-1', isSelected),
   };
 
   private readonly syncShownDates = afterRenderEffect(() => {
