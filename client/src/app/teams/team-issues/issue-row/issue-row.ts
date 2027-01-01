@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Issue, UpdateIssueRequest } from '@_shared/types';
 import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
 import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
@@ -12,6 +12,7 @@ import { IssueMutation } from '@core/mutations';
 import { injectMutation } from '@tanstack/angular-query';
 import { RouterLink } from '@angular/router';
 import { injectIssueOverdue } from '../inject-issue-overdue';
+import { IssueCheckbox } from '../issue-checkbox/issue-checkbox';
 import { params } from '@signality/core';
 import { BreakpointService } from '@_shared/utils';
 import {
@@ -30,6 +31,7 @@ type IssueUpdate<
 @Component({
   selector: 'vel-issue-row',
   imports: [
+    IssueCheckbox,
     PriorityLevelSelection,
     StatusSelection,
     AssigneeSelection,
@@ -53,6 +55,10 @@ export class IssueRow {
   readonly listFields = input<IssueListFieldConfig[]>(
     DEFAULT_ISSUE_LIST_FIELDS,
   );
+  readonly selectable = input(false);
+  readonly selected = input(false);
+  readonly selecting = input(false);
+  readonly selectionToggled = output<boolean>();
 
   private static readonly MOBILE_LIST_FIELDS: ReadonlySet<IssueListFieldId> =
     new Set<IssueListFieldId>(['assignee']);

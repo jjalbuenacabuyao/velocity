@@ -28,6 +28,7 @@ import { SubIssues } from './sub-issues/sub-issues';
 import { ActivityFeed } from '@_shared/ui-widgets/activity-feed/activity-feed';
 import { IssueProperties } from './issue-properties/issue-properties';
 import { IssueRelations } from './issue-relations/issue-relations';
+import { IssueTimeSpent } from './issue-time-spent/issue-time-spent';
 import { NotFound } from '../../not-found/not-found';
 import { BreakpointService } from '@_shared/utils';
 import { injectPageTitle } from '@core/navigation/page-title';
@@ -44,6 +45,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
     ActivityFeed,
     IssueProperties,
     IssueRelations,
+    IssueTimeSpent,
     HlmSkeletonImports,
     HlmSheetImports,
     HlmButtonImports,

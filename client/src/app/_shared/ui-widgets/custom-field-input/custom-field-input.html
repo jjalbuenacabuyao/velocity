@@ -1,0 +1,117 @@
+@switch (field().type) {
+  @case ('date') {
+    <vel-date-selection
+      placeholder="Not set"
+      [label]="field().name"
+      [plain]="plain()"
+      [date]="value()"
+      (dateChanged)="save($event)"
+    />
+  }
+
+  @case ('checkbox') {
+    <span
+      class="flex h-7 items-center"
+      [class.px-2.5]="plain()"
+    >
+      <hlm-checkbox
+        [aria-label]="field().name"
+        [checked]="value() === 'true'"
+        (checkedChange)="save($event ? 'true' : null)"
+      />
+    </span>
+  }
+
+  @case ('select') {
+    <!-- Bound, as the browser aligns the text by a plain align attribute. -->
+    <hlm-combobox
+      autoFocus="first-tabbable"
+      [align]="'end'"
+      [value]="selectedOption()"
+      (valueChange)="selectOption($event)"
+    >
+      <label
+        class="sr-only"
+        [for]="controlId"
+        >{{ field().name }}</label
+      >
+      <hlm-combobox-trigger
+        class="h-7 max-w-full justify-between font-normal"
+        [buttonId]="controlId"
+        [hideIcon]="true"
+        [class]="plain() ? 'border-0 shadow-none' : ''"
+      >
+        <hlm-combobox-placeholder>
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="typeIcon()"
+          />
+          <span class="truncate text-xs">Not set</span>
+        </hlm-combobox-placeholder>
+        <ng-template
+          let-option
+          hlmComboboxValueTemplate
+        >
+          <span class="flex min-w-0 items-center gap-1.5">
+            <span
+              class="size-2 shrink-0 rounded-full"
+              [class]="dotClass[option.color] ?? dotClass['gray']"
+            ></span>
+            <span class="truncate text-xs">{{ option.name }}</span>
+          </span>
+        </ng-template>
+      </hlm-combobox-trigger>
+      <hlm-combobox-content
+        *hlmComboboxPortal
+        class="w-56"
+      >
+        <hlm-combobox-input
+          showTrigger="false"
+          placeholder="Search"
+          showClear
+        />
+        <hlm-combobox-empty>No options found.</hlm-combobox-empty>
+        <div hlmComboboxList>
+          <hlm-combobox-item [value]="null">
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="noneIcon"
+            />
+            <span>No {{ field().name }}</span>
+          </hlm-combobox-item>
+          @for (option of field().options; track option.id) {
+            <hlm-combobox-item [value]="option">
+              <span
+                class="size-2 shrink-0 rounded-full"
+                [class]="dotClass[option.color] ?? dotClass['gray']"
+              ></span>
+              <span class="truncate">{{ option.name }}</span>
+            </hlm-combobox-item>
+          }
+        </div>
+      </hlm-combobox-content>
+    </hlm-combobox>
+  }
+
+  @default {
+    <input
+      #box
+      hlmInput
+      placeholder="Not set"
+      class="h-7 px-2.5 text-xs!"
+      [class]="
+        plain()
+          ? 'border-transparent bg-transparent! shadow-none hover:border-border'
+          : ''
+      "
+      [aria-label]="field().name"
+      [type]="field().type === 'number' ? 'number' : 'text'"
+      [attr.step]="field().type === 'number' ? 'any' : null"
+      [attr.maxlength]="field().type === 'text' ? 1000 : null"
+      [value]="value() ?? ''"
+      (blur)="commit(box)"
+      (keydown.enter)="leave($event)"
+      (keydown.escape)="leave($event)"
+    />
+  }
+}

@@ -19,6 +19,7 @@ import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { PlainTextPipe, ShortDatePipe } from '@_shared/pipes';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { NoMatches } from '@_shared/ui-widgets/no-matches/no-matches';
+import { ProjectHealthBadge } from '@_shared/ui-widgets/project-health/project-health';
 import { NewProjectPopover } from '../../projects/new-project-popover/new-project-popover';
 import { EditProjectDialog } from '../../projects/edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from '../../projects/delete-project-alert-dialog/delete-project-alert-dialog';
@@ -40,6 +41,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
     NewProjectPopover,
     EditProjectDialog,
     DeleteProjectAlertDialog,
+    ProjectHealthBadge,
   ],
   templateUrl: './team-projects.html',
   providers: [provideIcons({ lucidePlus, lucideSearch })],

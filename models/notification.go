@@ -20,6 +20,8 @@ const (
 	NotificationComment  NotificationType = "comment"
 	NotificationActivity NotificationType = "activity"
 	NotificationMention  NotificationType = "mention"
+	// NotificationReminder is nobody's doing, so it has no actor.
+	NotificationReminder NotificationType = "reminder"
 )
 
 type Notification struct {
@@ -185,6 +187,43 @@ func (i *Issue) notification(actor *User, recipient uuid.UUID, kind Notification
 		Type:        kind,
 		Message:     message,
 	}
+}
+
+// NotificationsFor is the user's notifications about what they may still see:
+// the same rules as policies.ViewIssue, VisibleSprints and Visibility.Scope.
+func (w *Workspace) NotificationsFor(user *User, visibility Visibility) *model.Builder[Notification] {
+	query := model.Query[Notification]().
+		WhereEq("workspace_id", w.ID).
+		WhereEq("recipient_id", user.ID).
+		WhereRaw("sprint_id is null or sprint_id in (select id from sprints where "+SprintNotHidden+")",
+			user.ID, SprintDraft)
+	if visibility.All {
+		return query
+	}
+
+	seen := visibility.Scope(db.Table("issues").WhereEq("issues.workspace_id", w.ID)).Select("issues.id")
+	teams := slices.Concat(visibility.Teams, visibility.ReporterTeams)
+	sprints := db.Table("sprints").WhereIn("team_id", teams).Select("id")
+	reporting := db.Table("sprints").WhereIn("team_id", visibility.ReporterTeams).Select("id")
+	own := db.Table("issues").WhereEq("created_by_id", user.ID).Select("id")
+
+	return query.
+		WhereGroup(func(q *model.Builder[Notification]) *model.Builder[Notification] {
+			return q.WhereIn("issue_id", seen).OrWhereGroup(func(q *model.Builder[Notification]) *model.Builder[Notification] {
+				return q.WhereIn("sprint_id", sprints)
+			})
+		}).
+		// A sprint's notification that names an issue: a reporter reads of their
+		// own issues only.
+		WhereGroup(func(q *model.Builder[Notification]) *model.Builder[Notification] {
+			return q.WhereNull("related_issue_id").
+				OrWhereGroup(func(q *model.Builder[Notification]) *model.Builder[Notification] {
+					return q.WhereNotIn("sprint_id", reporting)
+				}).
+				OrWhereGroup(func(q *model.Builder[Notification]) *model.Builder[Notification] {
+					return q.WhereIn("related_issue_id", own)
+				})
+		})
 }
 
 type NotificationIssue struct {

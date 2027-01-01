@@ -166,9 +166,11 @@ export class NewSubIssuePopover {
       startDate: null,
       dueDate: null,
       projectId: null,
+      milestoneId: null,
       sprintId: null,
       teamId: this.parent().teamId,
       tagIds: [],
+      customFields: {},
       parentIssueId: this.parent().id,
     };
   }

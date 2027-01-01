@@ -1,0 +1,8 @@
+<hlm-checkbox
+  class="opacity-0 group-hover/issue:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+  [class]="selecting() ? 'opacity-100' : ''"
+  [aria-label]="'Select ' + issueKey()"
+  [checked]="selected()"
+  (mousedown)="$event.shiftKey && $event.preventDefault()"
+  (click)="toggled.emit($event.shiftKey)"
+/>

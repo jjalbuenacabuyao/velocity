@@ -14,4 +14,6 @@ export enum ActivityField {
   Dependency = 12,
   Capacity = 13,
   Issues = 14,
+  Milestone = 15,
+  CustomField = 16,
 }

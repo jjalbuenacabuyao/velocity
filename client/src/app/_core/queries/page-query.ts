@@ -1,9 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { PageRepo } from '@core/api/page-repo';
-import {
-  queryOptions,
-  QueryClient,
-} from '@tanstack/angular-query';
+import { queryOptions, QueryClient } from '@tanstack/angular-query';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { Page, PageSummary } from '@_shared/types';
 
@@ -34,6 +31,19 @@ export class PageQuery {
       'detail',
       pageId,
     ],
+    pageVersions: (workspaceId: string, pageId: string) => [
+      'workspaces',
+      workspaceId,
+      'page-versions',
+      pageId,
+    ],
+    pageVersion: (workspaceId: string, pageId: string, versionId: string) => [
+      'workspaces',
+      workspaceId,
+      'page-versions',
+      pageId,
+      versionId,
+    ],
   };
 
   getWorkspacePages(workspaceId: string) {
@@ -63,6 +73,23 @@ export class PageQuery {
       // This is placeholder rather than initial data precisely because the
       // body is missing — the query still fetches.
       placeholderData: () => this.seedFromPageLists(workspaceId, pageId),
+    });
+  }
+
+  getPageVersions(workspaceId: string, pageId: string) {
+    return queryOptions({
+      queryKey: this.keys.pageVersions(workspaceId, pageId),
+      queryFn: () => this.pageRepo.getPageVersions(workspaceId, pageId),
+      retry: retryExceptClientErrors,
+    });
+  }
+
+  getPageVersion(workspaceId: string, pageId: string, versionId: string) {
+    return queryOptions({
+      queryKey: this.keys.pageVersion(workspaceId, pageId, versionId),
+      queryFn: () =>
+        this.pageRepo.getPageVersion(workspaceId, pageId, versionId),
+      retry: retryExceptClientErrors,
     });
   }
 

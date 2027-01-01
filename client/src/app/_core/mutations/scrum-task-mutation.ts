@@ -2,7 +2,7 @@ import { inject, Service } from '@angular/core';
 import { mutationOptions, QueryClient } from '@tanstack/angular-query';
 import { toast } from '@spartan-ng/brain/sonner';
 import { ScrumsheetRepo } from '@core/api/scrumsheet-repo';
-import { ScrumsheetQuery } from '@core/queries';
+import { IssueQuery, ScrumsheetQuery } from '@core/queries';
 import {
   ChangeScope,
   CreateScrumSeriesRequest,
@@ -21,6 +21,7 @@ type ScrumTaskChange = { task: ScrumTask; scope?: ChangeScope };
 export class ScrumTaskMutation {
   private readonly scrumsheetRepo = inject(ScrumsheetRepo);
   private readonly scrumsheetQuery = inject(ScrumsheetQuery);
+  private readonly issueQuery = inject(IssueQuery);
 
   readonly keys = {
     create: ['scrum-task', 'create'],
@@ -169,6 +170,9 @@ export class ScrumTaskMutation {
   ) {
     if (client.isMutating({ mutationKey: ['scrum-task'] }) > 1) return;
 
+    void client.invalidateQueries({
+      queryKey: this.issueQuery.keys.timesSpent,
+    });
     await client.invalidateQueries({
       queryKey: this.scrumsheetQuery.keys.sheet(workspaceId, userId),
     });

@@ -1,0 +1,66 @@
+<label
+  class="sr-only"
+  [for]="controlId"
+  >Template</label
+>
+<hlm-combobox
+  align="end"
+  autoFocus="first-tabbable"
+  [value]="selected()"
+  (valueChange)="picked.emit($event ?? null)"
+>
+  <hlm-combobox-trigger
+    class="h-7 max-w-44 justify-between font-normal"
+    [buttonId]="controlId"
+    [hideIcon]="true"
+  >
+    <hlm-combobox-placeholder>
+      <ng-icon
+        class="text-muted-foreground"
+        [svg]="icon"
+      />
+      <span class="text-xs">Template</span>
+    </hlm-combobox-placeholder>
+    <ng-template
+      let-template
+      hlmComboboxValueTemplate
+    >
+      <span class="flex min-w-0 items-center gap-1.5">
+        <ng-icon
+          class="shrink-0 text-muted-foreground"
+          [svg]="icon"
+        />
+        <span class="truncate text-xs">{{ template.name }}</span>
+      </span>
+    </ng-template>
+  </hlm-combobox-trigger>
+  <hlm-combobox-content
+    *hlmComboboxPortal
+    class="w-56"
+  >
+    <hlm-combobox-input
+      showTrigger="false"
+      placeholder="Search"
+      showClear
+    />
+    <hlm-combobox-empty>No templates found.</hlm-combobox-empty>
+    <div hlmComboboxList>
+      <hlm-combobox-item [value]="null">
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="noneIcon"
+        />
+        <span>No template</span>
+      </hlm-combobox-item>
+      @for (template of templates(); track template.id) {
+        <hlm-combobox-item [value]="template">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="icon"
+          />
+          <span class="truncate">{{ template.name }}</span>
+        </hlm-combobox-item>
+      }
+    </div>
+  </hlm-combobox-content>
+</hlm-combobox>

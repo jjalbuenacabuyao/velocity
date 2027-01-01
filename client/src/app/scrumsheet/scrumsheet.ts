@@ -26,7 +26,7 @@ import { injectPageTitle } from '@core/navigation/page-title';
 import { ScrumsheetQuery } from '@core/queries';
 import { User } from '@_shared/types';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
-import { BreakpointService } from '@_shared/utils';
+import { BreakpointService, localTimeZone } from '@_shared/utils';
 import {
   dayAfterStep,
   readDay,
@@ -40,7 +40,7 @@ import {
 } from './scrum-calendar/scrum-calendar';
 import { ScrumTaskDialog } from './scrum-task-dialog/scrum-task-dialog';
 import { ScrumsheetOwnerSelection } from './scrumsheet-owner-selection/scrumsheet-owner-selection';
-import { localTimeZone, movesAlone } from './task-repeat';
+import { movesAlone } from './task-repeat';
 import { defaultTimes, TaskTimes, toTaskTimes } from './task-times';
 
 const SPANS: { value: SheetSpan; label: string }[] = [

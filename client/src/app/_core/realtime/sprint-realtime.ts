@@ -2,6 +2,7 @@ import { DestroyRef, effect, inject, Service } from '@angular/core';
 import { QueryClient } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { SprintQuery } from '@core/queries';
+import { invalidateReports } from '@core/queries/report-query';
 import { Sprint } from '@_shared/types';
 import { IssueRealtime } from './issue-realtime';
 import { RealtimeSocket } from './realtime-socket';
@@ -77,13 +78,10 @@ export class SprintRealtime {
   }
 
   private upsert(workspaceId: string, sprint: Sprint) {
+    invalidateReports(this.queryClient);
+
     const key = this.sprintQuery.keys.teamSprints(workspaceId, sprint.teamId);
     const known = this.queryClient.getQueryData<Sprint[]>(key);
-
-    // It may have been someone's draft, whose issues were listed as such.
-    if (known && !known.some((s) => s.id === sprint.id)) {
-      this.issueRealtime.resync();
-    }
 
     this.queryClient.setQueryData<Sprint[]>(key, (old) => {
       if (!old) return old;
@@ -92,6 +90,13 @@ export class SprintRealtime {
       }
       return [...old, sprint];
     });
+
+    if (known && !known.some((s) => s.id === sprint.id)) {
+      // This tab may have deleted it since the message was sent.
+      this.queryClient.invalidateQueries({ queryKey: key, exact: true });
+      // It may have been someone's draft, whose issues were listed as such.
+      this.issueRealtime.resync();
+    }
   }
 
   private remove(workspaceId: string, removed: { id: string; teamId: string }) {

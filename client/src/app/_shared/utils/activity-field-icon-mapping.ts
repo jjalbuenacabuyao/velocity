@@ -7,9 +7,11 @@ import {
   lucideFolder,
   lucideGauge,
   lucideListTodo,
+  lucideMilestone,
   lucideOctagonX,
   lucideRepeat,
   lucideSignal,
+  lucideSlidersHorizontal,
   lucideTag,
   lucideText,
   lucideUser,
@@ -33,4 +35,6 @@ export const activityFieldIconMapping: Record<ActivityField, string> = {
   [ActivityField.Dependency]: lucideOctagonX,
   [ActivityField.Capacity]: lucideGauge,
   [ActivityField.Issues]: lucideListTodo,
+  [ActivityField.Milestone]: lucideMilestone,
+  [ActivityField.CustomField]: lucideSlidersHorizontal,
 };

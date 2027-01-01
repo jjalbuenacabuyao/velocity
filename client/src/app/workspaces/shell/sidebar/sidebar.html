@@ -233,7 +233,7 @@
                             <span>Home</span>
                           </a>
                         </li>
-                        @for (item of teamLinks; track item.label) {
+                        @for (item of linksOf(team.id); track item.label) {
                           <li hlmSidebarMenuSubItem>
                             <a
                               #teamLinkRla="routerLinkActive"

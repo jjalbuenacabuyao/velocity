@@ -20,6 +20,8 @@
     <vel-sprint-status-settings />
     <vel-priority-settings />
     <vel-tag-settings />
+    <vel-custom-field-settings [workspaceId]="workspaceId()" />
+    <vel-issue-template-settings [workspaceId]="workspaceId()" />
 
     @if (isAdmin() && workspace() && !workspaceQuery.isPending()) {
       <vel-setting-group>

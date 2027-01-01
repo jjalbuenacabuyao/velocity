@@ -7,11 +7,18 @@ import {
   viewChild,
   input,
 } from '@angular/core';
-import { injectQuery } from '@tanstack/angular-query';
+import { NgIcon } from '@ng-icons/core';
+import { lucideLock } from '@ng-icons/lucide';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { DateTime } from 'luxon';
+import { PageMutation } from '@core/mutations';
+import { injectPagePermissions } from '@core/permissions/page-permission';
 import { PageQuery } from '@core/queries';
 import { PageAutosave } from '../page-autosave';
+import { PageEditorsSelection } from '../page-editors-selection/page-editors-selection';
+import { PageHistory } from '../page-history/page-history';
 import { UpdatePageRequest } from '@_shared/types';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { TableOfContents } from '@_shared/ui-widgets/table-of-contents/table-of-contents';
@@ -24,7 +31,11 @@ import { injectPageTitle } from '@core/navigation/page-title';
   selector: 'vel-page',
   imports: [
     LoadError,
+    HlmButtonImports,
     HlmSkeletonImports,
+    NgIcon,
+    PageEditorsSelection,
+    PageHistory,
     Editor,
     SlashCommandMenu,
     TableOfContents,
@@ -41,7 +52,9 @@ export class PageDetail {
   readonly pageId = input.required<string>();
   readonly teamId = input<string>();
   private readonly pageQueryService = inject(PageQuery);
+  private readonly pageMutationService = inject(PageMutation);
   private readonly autosave = inject(PageAutosave);
+  protected readonly permissions = injectPagePermissions();
   private readonly editor = viewChild(Editor);
   protected readonly body = viewChild<ElementRef<HTMLElement>>('body');
   private readonly titleInput =
@@ -51,6 +64,20 @@ export class PageDetail {
     ...this.pageQueryService.getPageById(this.workspaceId(), this.pageId()),
   }));
   readonly page = this.pageQuery.data;
+
+  protected readonly lockIcon = lucideLock;
+  protected readonly canEdit = computed(() => {
+    const page = this.page();
+
+    return page !== undefined && this.permissions.canEdit(page);
+  });
+  protected readonly editorsMutation = injectMutation(() => ({
+    ...this.pageMutationService.updateEditors(
+      this.workspaceId(),
+      this.pageId(),
+      this.teamId() ?? null,
+    ),
+  }));
 
   protected readonly draft = computed(() =>
     this.autosave.changes(this.pageId()),
@@ -147,9 +174,13 @@ export class PageDetail {
     return page?.updatedBy ?? page?.createdBy;
   }
 
+  discardDraft() {
+    this.autosave.discard(this.pageId());
+  }
+
   private edit(changes: UpdatePageRequest) {
     const page = this.page();
-    if (!page) return;
+    if (!page || !this.canEdit()) return;
 
     // The id comes from the page on screen, never from a route that may have
     // already moved on.

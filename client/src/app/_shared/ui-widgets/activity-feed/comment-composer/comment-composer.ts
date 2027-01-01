@@ -1,6 +1,5 @@
 import {
   Component,
-  ElementRef,
   afterNextRender,
   computed,
   inject,
@@ -9,18 +8,16 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import { injectMutation } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePaperclip } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
+import { ComposerCard } from '@_shared/ui-widgets/composer-card/composer-card';
 import { AttachmentUploader } from '@_shared/ui-widgets/attachment-uploader/attachment-uploader';
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { SlashCommandMenu } from '@_shared/ui-widgets/editor/slash-command-menu/slash-command-menu';
-import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { CommentMutation } from '@core/mutations';
-import { CurrentUserQuery } from '@core/queries';
 import { Comment, Thread } from '@_shared/types';
-import { isApplePlatform } from '@_shared/utils/platform';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 
 @Component({
@@ -28,20 +25,17 @@ import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
   imports: [
     LoadError,
     AttachmentUploader,
+    ComposerCard,
     Editor,
     HlmButtonImports,
     SlashCommandMenu,
     NgIcon,
-    UserAvatar,
   ],
   templateUrl: './comment-composer.html',
-  styleUrl: './comment-composer.css',
   viewProviders: [provideIcons({ lucidePaperclip })],
 })
 export class CommentComposer {
   private commentMutationService = inject(CommentMutation);
-  private currentUserQuery = inject(CurrentUserQuery);
-  private host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly workspaceId = input.required<string>();
   readonly thread = input.required<Thread>();
@@ -51,8 +45,6 @@ export class CommentComposer {
   readonly cancelled = output<void>();
 
   readonly draft = signal('');
-
-  readonly focused = signal(false);
 
   private readonly uploader = viewChild(AttachmentUploader);
   private readonly editor = viewChild(Editor);
@@ -71,10 +63,6 @@ export class CommentComposer {
       ? 'Write a reply...'
       : 'Post an update or leave a comment...',
   );
-
-  readonly sendHint = `${isApplePlatform() ? '⌘' : 'Ctrl'}⏎ to send`;
-
-  readonly meQuery = injectQuery(() => this.currentUserQuery.getMe());
 
   readonly createCommentMutation = injectMutation(() => ({
     ...this.commentMutationService.create(this.workspaceId(), this.thread()),
@@ -122,24 +110,6 @@ export class CommentComposer {
 
   protected attach(): void {
     this.uploader()?.openFilePicker();
-  }
-
-  protected onFocusIn(): void {
-    this.focused.set(true);
-  }
-
-  protected onFocusOut(event: FocusEvent): void {
-    const next = event.relatedTarget as Node | null;
-    if (next && this.host.nativeElement.contains(next)) return;
-
-    this.focused.set(false);
-  }
-
-  protected onKeydown(event: KeyboardEvent): void {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-      event.preventDefault();
-      this.post();
-    }
   }
 
   protected onDragOver(event: DragEvent): void {

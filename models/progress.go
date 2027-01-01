@@ -16,9 +16,9 @@ type Progress struct {
 }
 
 // ProgressBy counts the top-level issues the visibility takes in, and the done
-// ones, of each project or sprint. The column is the one of issues that says which:
-// project_id or sprint_id. One with no issues isn't in the result, and so is
-// all zeros.
+// ones, of each project, milestone or sprint. The column is the one of issues
+// that says which: project_id, milestone_id or sprint_id. One with no issues
+// isn't in the result, and so is all zeros.
 func ProgressBy(ctx context.Context, column string, ids []uuid.UUID, visibility Visibility) (map[uuid.UUID]Progress, error) {
 	progress := map[uuid.UUID]Progress{}
 	if len(ids) == 0 {

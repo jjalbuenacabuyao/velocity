@@ -35,7 +35,7 @@
   </div>
 } @else {
   <div
-    class="h-full min-h-0 p-4 pt-2 motion-safe:transition-opacity data-[refreshing]:opacity-60"
+    class="min-h-0 flex-1 p-4 pt-2 motion-safe:transition-opacity data-[refreshing]:opacity-60"
     [attr.data-refreshing]="isRefreshing() || null"
     [attr.aria-busy]="isRefreshing()"
   >
@@ -234,6 +234,12 @@
                   class="block min-w-0"
                   [issue]="row.issue"
                   [listFields]="settings().listFields"
+                  [selectable]="true"
+                  [selected]="selection.isSelected(row.issue)"
+                  [selecting]="selection.isSelecting()"
+                  (selectionToggled)="
+                    selection.toggle(row, virtualRows(), $event)
+                  "
                 />
               </div>
             }
@@ -259,6 +265,12 @@
       </cdk-virtual-scroll-viewport>
     }
   </div>
+  @if (selection.isSelecting()) {
+    <vel-issue-bulk-bar
+      [issues]="selection.issues()"
+      (cleared)="selection.clear()"
+    />
+  }
 }
 
 <vel-new-issue-dialog

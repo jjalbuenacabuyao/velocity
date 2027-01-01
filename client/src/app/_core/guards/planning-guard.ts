@@ -7,7 +7,7 @@ import { findRouteParam } from '@_shared/utils/find-route-param';
 
 /**
  * Keeps a team's reporters out of its sprint planning, where all but their own
- * issues would be missing.
+ * issues would be missing, and out of its reports, which count all of them.
  */
 export const planningGuard: CanActivateFn = async (route, state) => {
   const router = inject(Router);

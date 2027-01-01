@@ -7,6 +7,8 @@ import { StatusSettings } from './status-settings/status-settings';
 import { SprintStatusSettings } from './sprint-status-settings/sprint-status-settings';
 import { PrioritySettings } from './priority-settings/priority-settings';
 import { TagSettings } from './tag-settings/tag-settings';
+import { CustomFieldSettings } from './custom-field-settings/custom-field-settings';
+import { IssueTemplateSettings } from './issue-template-settings/issue-template-settings';
 import { DeleteWorkspaceAlertDialog } from './delete-workspace-alert-dialog/delete-workspace-alert-dialog';
 import { SettingGroup } from './setting-group/setting-group';
 import { SettingItem } from './setting-wrapper/setting-item';
@@ -21,6 +23,8 @@ import { injectPageTitle } from '@core/navigation/page-title';
     SprintStatusSettings,
     PrioritySettings,
     TagSettings,
+    CustomFieldSettings,
+    IssueTemplateSettings,
     DeleteWorkspaceAlertDialog,
     SettingGroup,
     SettingItem,

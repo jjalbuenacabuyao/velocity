@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon';
 import { ScrumTask } from '@_shared/types';
+import { formatDuration } from '@_shared/utils';
 
 export type TimeSpan = Pick<ScrumTask, 'startsAt' | 'endsAt' | 'isAllDay'>;
 
@@ -97,16 +98,6 @@ export function minutesUntil(times: TaskTimes, end: string): number | null {
 
 function minutesBetween(from: DateTime, to: DateTime): number {
   return Math.round(to.diff(from, 'minutes').minutes);
-}
-
-/** "1h 30m". */
-function formatDuration(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-
-  return (
-    [hours && `${hours}h`, rest && `${rest}m`].filter(Boolean).join(' ') || '0m'
-  );
 }
 
 /** "Wed, Dec 30, 9:00 AM – 10:30 AM (1h 30m)", or "Wed, Dec 30, all day". */

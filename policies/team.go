@@ -29,6 +29,19 @@ func ManageTeam(workspace *models.Workspace, team *models.Team) auth.Ability[mod
 	}
 }
 
+// ViewReports leaves out reporters: the numbers count all of the team's issues,
+// and they may only see their own.
+func ViewReports(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
+	return func(ctx context.Context, user *models.User) error {
+		workspaceRole, teamRole, err := teamAccess(ctx, workspace, team, user)
+		if err != nil {
+			return err
+		}
+
+		return auth.Allow(workspaceRole == models.RoleAdmin || teamRole != models.TeamRoleReporter)
+	}
+}
+
 func DeleteTeam(workspace *models.Workspace, team *models.Team) auth.Ability[models.User] {
 	return func(ctx context.Context, user *models.User) error {
 		workspaceRole, _, err := teamAccess(ctx, workspace, team, user)

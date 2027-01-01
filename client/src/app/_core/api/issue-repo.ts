@@ -6,6 +6,7 @@ import {
   Issue,
   IssueListPage,
   IssueSummaryResponse,
+  TimeSpent,
   UpdateIssueDependenciesRequest,
   UpdateIssueRequest,
   UpdateIssuesRequest,
@@ -150,6 +151,14 @@ export class IssueRepo {
     return lastValueFrom(
       this.http.get<Issue[]>(
         `/api/workspaces/${workspaceId}/issues/${issueId}/blocking`,
+      ),
+    );
+  }
+
+  getTimeSpent(workspaceId: string, issueId: string) {
+    return lastValueFrom(
+      this.http.get<TimeSpent>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/time-spent`,
       ),
     );
   }

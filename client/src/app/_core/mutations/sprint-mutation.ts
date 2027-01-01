@@ -9,6 +9,7 @@ import {
 } from '@_shared/types';
 import { ActivityQuery, SprintQuery } from '@core/queries';
 import { invalidateFavorites } from '@core/queries/favorite-query';
+import { invalidateReports } from '@core/queries/report-query';
 
 @Service()
 export class SprintMutation {
@@ -97,6 +98,9 @@ export class SprintMutation {
         });
         if (vars.title !== undefined) {
           invalidateFavorites(context.client, workspaceId);
+        }
+        if (vars.sprintStatusId !== undefined) {
+          invalidateReports(context.client);
         }
       },
     });

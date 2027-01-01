@@ -1,0 +1,107 @@
+<div class="grid gap-2">
+  @if (milestonesQuery.isPending()) {
+    <hlm-skeleton class="h-10 w-full" />
+  } @else if (milestonesQuery.data(); as milestones) {
+    @if (milestones.length > 0) {
+      <ul class="flex flex-col gap-0.5">
+        @for (milestone of milestones; track milestone.id) {
+          <li
+            class="group relative flex min-h-10 items-center gap-3 max-sm:flex-wrap max-sm:gap-y-0 rounded-lg bg-muted/40 px-3.5 py-1 hover:bg-muted"
+          >
+            <ng-icon
+              class="shrink-0 text-base text-muted-foreground max-sm:hidden!"
+              [svg]="icon"
+            />
+            @if (showsProgress()) {
+              <button
+                type="button"
+                class="min-w-0 flex-1 truncate rounded-sm text-left max-sm:basis-full text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                (click)="opened.emit(milestone.id)"
+              >
+                {{ milestone.name }}
+              </button>
+            } @else {
+              <span
+                class="min-w-0 flex-1 truncate text-sm font-medium max-sm:basis-full"
+                >{{ milestone.name }}</span
+              >
+            }
+
+            @if (showsProgress()) {
+              <span class="flex shrink-0 items-center gap-2">
+                <span
+                  hlmProgress
+                  class="w-20 group-hover:bg-foreground/10 max-sm:hidden"
+                  [attr.aria-label]="milestone.name + ' progress'"
+                  [value]="milestone.donePercentage"
+                >
+                  <span
+                    hlmProgressIndicator
+                    class="block"
+                  ></span>
+                </span>
+                <span
+                  class="text-xs tabular-nums sm:min-w-10 sm:text-right text-muted-foreground"
+                >
+                  {{ milestone.doneIssueCount }}/{{ milestone.issueCount }}
+                  <span class="sr-only">issues done</span>
+                </span>
+              </span>
+            }
+            <span
+              class="shrink-0 text-xs sm:w-20 sm:text-right text-muted-foreground data-[late=true]:text-destructive"
+              [attr.data-late]="isLate(milestone)"
+            >
+              {{ (milestone.dueDate | shortDate) ?? 'No date' }}
+              @if (isLate(milestone)) {
+                <span class="sr-only">, overdue</span>
+              }
+            </span>
+
+            @if (canEdit()) {
+              <span
+                class="relative flex items-center max-sm:ml-auto md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100 md:has-aria-expanded:opacity-100"
+              >
+                <vel-milestone-popover
+                  [workspaceId]="workspaceId()"
+                  [projectId]="projectId()"
+                  [milestone]="milestone"
+                />
+                <vel-confirm-delete
+                  heading="Delete milestone?"
+                  description="Its issues stay in the project, without a milestone. This can’t be undone."
+                  [label]="'Delete ' + milestone.name"
+                  [disabled]="deleteMutation.isPending()"
+                  (confirmed)="deleteMutation.mutate(milestone.id)"
+                />
+              </span>
+            }
+          </li>
+        }
+      </ul>
+    } @else {
+      <vel-empty-state
+        title="No milestones yet"
+        [description]="
+          canEdit()
+            ? 'Split the project into stages, each with its own issues and date.'
+            : 'Team leads and workspace admins can add milestones.'
+        "
+        [icon]="icon"
+      >
+        @if (canEdit()) {
+          <vel-milestone-popover
+            align="center"
+            variant="outline"
+            [workspaceId]="workspaceId()"
+            [projectId]="projectId()"
+          />
+        }
+      </vel-empty-state>
+    }
+  } @else {
+    <p class="text-sm text-muted-foreground">
+      Couldn’t load the milestones. Reload the page to try again.
+    </p>
+  }
+</div>

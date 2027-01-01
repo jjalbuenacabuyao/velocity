@@ -24,7 +24,7 @@
     }
   </div>
 } @else {
-  <div class="relative h-full w-full max-w-full">
+  <div class="relative min-h-0 w-full max-w-full flex-1">
     @if (hasLoadError()) {
       <!-- Over the lanes, not instead of them: the feeds live inside the lanes and
          must stay mounted so a retry can reach them. -->
@@ -194,6 +194,11 @@
                     <vel-issue-card
                       class="block min-w-0"
                       [issue]="row.issue"
+                      [selected]="selection.isSelected(row.issue)"
+                      [selecting]="selection.isSelecting()"
+                      (selectionToggled)="
+                        selection.toggle(row, virtualRows, $event)
+                      "
                     />
                   }
                   @case ('loading') {
@@ -230,6 +235,12 @@
       }
     </div>
   </div>
+  @if (selection.isSelecting()) {
+    <vel-issue-bulk-bar
+      [issues]="selection.issues()"
+      (cleared)="selection.clear()"
+    />
+  }
 }
 
 <vel-new-issue-dialog

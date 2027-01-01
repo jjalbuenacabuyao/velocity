@@ -25,7 +25,12 @@ type Project struct {
 	CreatedAt       time.Time  `json:"createdAt"`
 	UpdatedAt       time.Time  `json:"updatedAt"`
 
-	Team *Team `json:"team,omitzero" model:"belongs_to"`
+	// LatestUpdate is filled in by WithLatestUpdates.
+	LatestUpdate *LatestUpdate `json:"latestUpdate" db:"-"`
+
+	Team       *Team              `json:"team,omitzero" model:"belongs_to"`
+	Milestones []ProjectMilestone `json:"-" model:"has_many"`
+	Updates    []ProjectUpdate    `json:"-" model:"has_many"`
 }
 
 type ProjectProgress struct {
@@ -54,8 +59,8 @@ func (w *Workspace) WithTeams(ctx context.Context, user *User, role WorkspaceRol
 	return nil
 }
 
-// TakeFromOtherTeams takes the project off the issues of every team but its
-// own: an issue's project is its team's. Call it inside the move's transaction.
+// TakeFromOtherTeams takes the project, and with it its milestones, off the
+// issues of every team but its own: an issue's project is its team's. Call it inside the move's transaction.
 func (p *Project) TakeFromOtherTeams(ctx context.Context, actor *User) error {
 	issues, err := model.Query[Issue]().
 		WhereEq("project_id", p.ID).
@@ -81,7 +86,7 @@ func (p *Project) TakeFromIssues(ctx context.Context, actor *User) error {
 func takeProjectFrom(ctx context.Context, actor *User, issues []Issue) error {
 	change := Change{Field: ActivityProject, Message: "removed from project"}
 	for _, issue := range issues {
-		if err := model.Update(ctx, &issue, db.Values{"project_id": nil}); err != nil {
+		if err := model.Update(ctx, &issue, db.Values{"project_id": nil, "milestone_id": nil}); err != nil {
 			return err
 		}
 		if err := issue.Record(ctx, actor.ID, change); err != nil {

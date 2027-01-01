@@ -8,7 +8,9 @@
        (`IssueTableRowCells`) with explicit per-column pixel widths. Header and
        body share `totalColumnsWidth()`, so the container's one horizontal
        scrollbar moves both in lockstep. -->
-<div class="flex h-full flex-col overflow-x-auto overflow-y-hidden px-4">
+<div
+  class="flex min-h-0 flex-1 flex-col overflow-x-auto overflow-y-hidden px-4"
+>
   <!-- The table itself is exactly `totalColumnsWidth()` wide: the body rows
          are laid out at that width, so stretching the table to fill a wider
          container would shift its columns out of line with them. The line
@@ -19,6 +21,7 @@
       class="w-max table-fixed"
     >
       <colgroup>
+        <col [style.width.px]="checkboxColumnWidth" />
         @for (column of visibleColumns(); track column.id) {
           <col [style.width.px]="column.width" />
         }
@@ -29,6 +32,9 @@
         class="[&_tr]:border-b-0"
       >
         <tr hlmTableRow>
+          <th hlmTableHead>
+            <span class="sr-only">Selected</span>
+          </th>
           @for (column of visibleColumns(); track column.id) {
             <th
               hlmTableHead
@@ -265,6 +271,12 @@
                 velIssueTableRowCells
                 [issue]="row.issue"
                 [columns]="visibleColumns()"
+                [customField]="customField"
+                [selected]="selection.isSelected(row.issue)"
+                [selecting]="selection.isSelecting()"
+                (selectionToggled)="
+                  selection.toggle(row, virtualRows(), $event)
+                "
               ></div>
             }
             @case ('empty') {
@@ -290,6 +302,13 @@
     }
   }
 </div>
+
+@if (selection.isSelecting()) {
+  <vel-issue-bulk-bar
+    [issues]="selection.issues()"
+    (cleared)="selection.clear()"
+  />
+}
 
 <vel-new-issue-dialog
   #newIssueDialog

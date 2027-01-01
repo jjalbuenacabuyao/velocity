@@ -1,0 +1,127 @@
+<div class="grid grid-cols-1 gap-0.5 p-3">
+  <div class="px-2 pt-2 pb-1">
+    <span class="text-xs font-medium text-muted-foreground">Properties</span>
+  </div>
+
+  @if (project().latestUpdate; as latest) {
+    <div
+      class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+    >
+      <span class="w-20 shrink-0 text-xs text-muted-foreground">Health</span>
+      <vel-project-health
+        class="h-7 px-2.5"
+        [health]="latest.health"
+      />
+    </div>
+  }
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Priority</span>
+    @if (canEdit()) {
+      <vel-priority-level-selection
+        class="min-w-0 flex-1"
+        [plain]="true"
+        [priorityLevelId]="project().priorityLevelId"
+        (priorityLevelIdChanged)="changed.emit({ priorityLevelId: $event })"
+      />
+    } @else {
+      <span class="flex h-7 min-w-0 items-center gap-1.5 px-2.5 text-xs">
+        <ng-icon
+          class="shrink-0 text-sm"
+          [class]="priority().colorClass"
+          [svg]="priority().icon"
+        />
+        <span class="truncate">{{ priority().label }}</span>
+      </span>
+    }
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Start date</span>
+    @if (canEdit()) {
+      <vel-date-selection
+        class="min-w-0 flex-1"
+        label="Start date"
+        iconType="calendarPlus"
+        placeholder="Set start date"
+        [plain]="true"
+        [date]="project().startDate"
+        [maxDate]="project().dueDate"
+        (dateChanged)="changed.emit({ startDate: $event })"
+      />
+    } @else {
+      <span class="flex h-7 items-center px-2.5 text-xs">{{
+        (project().startDate | shortDate) ?? 'None'
+      }}</span>
+    }
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Due date</span>
+    @if (canEdit()) {
+      <vel-date-selection
+        class="min-w-0 flex-1"
+        label="Due date"
+        iconType="calendarX"
+        placeholder="Set due date"
+        [plain]="true"
+        [date]="project().dueDate"
+        [minDate]="project().startDate"
+        (dateChanged)="changed.emit({ dueDate: $event })"
+      />
+    } @else {
+      <span class="flex h-7 items-center px-2.5 text-xs">{{
+        (project().dueDate | shortDate) ?? 'None'
+      }}</span>
+    }
+  </div>
+
+  <div class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50">
+    <span class="w-20 shrink-0 text-xs text-muted-foreground">Team</span>
+    @if (project().team; as team) {
+      <a
+        class="flex h-7 min-w-0 flex-1 items-center gap-1.5 rounded-md px-2.5 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        [routerLink]="['/workspaces', workspaceId(), 'teams', team.id]"
+      >
+        <ng-icon
+          class="shrink-0 text-sm text-muted-foreground"
+          [svg]="teamIcon"
+        />
+        <span class="truncate">{{ team.name }}</span>
+      </a>
+    } @else {
+      <span class="flex h-7 items-center px-2.5 text-xs text-muted-foreground"
+        >A team you aren’t in</span
+      >
+    }
+  </div>
+</div>
+
+@if (progress(); as progress) {
+  <section class="grid gap-2 border-t p-3">
+    <header class="flex items-center justify-between gap-2 px-2 pt-1">
+      <span class="text-xs font-medium text-muted-foreground">Progress</span>
+      <span class="text-sm font-medium tabular-nums"
+        >{{ progress.donePercentage }}%</span
+      >
+    </header>
+    <div class="grid gap-2 px-2">
+      <div
+        hlmProgress
+        class="h-1.5"
+        aria-label="Project progress"
+        [value]="progress.donePercentage"
+      >
+        <div hlmProgressIndicator></div>
+      </div>
+      <p class="text-xs text-muted-foreground tabular-nums">
+        {{ progress.doneIssueCount }} / {{ progress.issueCount }} issues done
+      </p>
+      @if (ownIssuesOnly()) {
+        <p class="text-xs text-muted-foreground">
+          Only counts issues you reported.
+        </p>
+      }
+    </div>
+  </section>
+}

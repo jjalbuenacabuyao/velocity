@@ -1,10 +1,15 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
-import { Issue, UpdateIssueRequest } from '@_shared/types';
+import { CustomField, Issue, UpdateIssueRequest } from '@_shared/types';
 import { IssueMutation } from '@core/mutations';
-import { IssueColumnConfig } from '../team-issues-view-settings/issue-view-settings';
+import {
+  IssueColumnConfig,
+  IssueColumnId,
+} from '../team-issues-view-settings/issue-view-settings';
+import { CustomFieldInput } from '@_shared/ui-widgets/custom-field-input/custom-field-input';
+import { MilestoneSelection } from '@_shared/ui-widgets/milestone-selection/milestone-selection';
 import { StatusSelection } from '@_shared/ui-widgets/status-selection/status-selection';
 import { PriorityLevelSelection } from '@_shared/ui-widgets/priority-level-selection/priority-level-selection';
 import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assignee-selection';
@@ -13,6 +18,7 @@ import { SprintSelection } from '@_shared/ui-widgets/sprint-selection/sprint-sel
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { ProjectSelection } from '@_shared/ui-widgets/project-selection/project-selection';
 import { injectIssueOverdue } from '../inject-issue-overdue';
+import { IssueCheckbox } from '../issue-checkbox/issue-checkbox';
 
 type IssueUpdate<
   K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
@@ -25,6 +31,7 @@ type IssueUpdate<
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'div[velIssueTableRowCells]',
   imports: [
+    IssueCheckbox,
     RouterLink,
     StatusSelection,
     PriorityLevelSelection,
@@ -33,12 +40,15 @@ type IssueUpdate<
     SprintSelection,
     DateSelection,
     ProjectSelection,
+    MilestoneSelection,
+    CustomFieldInput,
   ],
   templateUrl: './issue-table-row-cells.html',
   host: {
     role: 'row',
     class:
-      'flex h-11 items-stretch overflow-hidden border-b transition-colors hover:bg-muted/50',
+      'group/issue flex h-11 items-stretch overflow-hidden border-b transition-colors hover:bg-muted/50 data-[selected=true]:bg-muted',
+    '[attr.data-selected]': 'selected()',
   },
 })
 export class IssueTableRowCells {
@@ -46,6 +56,13 @@ export class IssueTableRowCells {
 
   readonly issue = input.required<Issue>();
   readonly columns = input.required<IssueColumnConfig[]>();
+  /** The custom field a column shows, if it shows one. */
+  readonly customField = input<(id: IssueColumnId) => CustomField | undefined>(
+    () => undefined,
+  );
+  readonly selected = input(false);
+  readonly selecting = input(false);
+  readonly selectionToggled = output<boolean>();
   protected readonly overdue = injectIssueOverdue(() => this.issue());
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();
@@ -76,5 +93,9 @@ export class IssueTableRowCells {
     const updateRequest = { [key]: value } as Pick<UpdateIssueRequest, K>;
 
     this.issueMutation.mutate(updateRequest);
+  }
+
+  protected updateCustomField(fieldId: string, value: string | null) {
+    this.issueMutation.mutate({ customFields: { [fieldId]: value } });
   }
 }

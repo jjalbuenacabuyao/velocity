@@ -21,6 +21,7 @@ type Issue struct {
 	AssigneeID      *uuid.UUID `json:"assigneeId"`
 	ParentIssueID   *uuid.UUID `json:"parentIssueId"`
 	ProjectID       *uuid.UUID `json:"projectId"`
+	MilestoneID     *uuid.UUID `json:"milestoneId"`
 	SprintID        *uuid.UUID `json:"sprintId"`
 	CreatedByID     *uuid.UUID `json:"createdById"`
 	Title           string     `json:"title"`
@@ -55,6 +56,8 @@ type IssueDetails struct {
 	SubIssueIDs       []uuid.UUID     `json:"subIssueIds"`
 	BlockedByIssueIDs []uuid.UUID     `json:"blockedByIssueIds"`
 	BlockingIssueIDs  []uuid.UUID     `json:"blockingIssueIds"`
+	// CustomFields are the values it has, by field.
+	CustomFields map[uuid.UUID]string `json:"customFields"`
 }
 
 type issueLink struct {
@@ -117,6 +120,10 @@ func DescribeIssues(ctx context.Context, issues []Issue, visibility Visibility) 
 	if err != nil {
 		return nil, err
 	}
+	customFields, err := customFieldValues(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
 
 	for i, issue := range issues {
 		var parent *IssueReference
@@ -130,6 +137,10 @@ func DescribeIssues(ctx context.Context, issues []Issue, visibility Visibility) 
 			SubIssueIDs:       append([]uuid.UUID{}, subIssues[issue.ID]...),
 			BlockedByIssueIDs: append([]uuid.UUID{}, blockedBy[issue.ID]...),
 			BlockingIssueIDs:  append([]uuid.UUID{}, blocking[issue.ID]...),
+			CustomFields:      customFields[issue.ID],
+		}
+		if details[i].CustomFields == nil {
+			details[i].CustomFields = map[uuid.UUID]string{}
 		}
 	}
 

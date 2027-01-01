@@ -1,7 +1,6 @@
 package notifications
 
 import (
-	"slices"
 	"strconv"
 
 	"go.laravel.com/date"
@@ -41,7 +40,7 @@ func Index(r *web.Request) *web.Response {
 	}
 
 	limit, offset := page(r)
-	records, err := mine(&workspace, user, visibility).
+	records, err := workspace.NotificationsFor(user, visibility).
 		OrderByDesc("created_at").
 		OrderByDesc("id").
 		Limit(limit).
@@ -50,7 +49,7 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	unread, err := mine(&workspace, user, visibility).WhereNull("read_at").Count(r)
+	unread, err := workspace.NotificationsFor(user, visibility).WhereNull("read_at").Count(r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -111,43 +110,6 @@ func ReadAll(r *web.Request) *web.Response {
 	}
 
 	return web.NoContent()
-}
-
-// mine is the user's notifications about what they may still see: the same
-// rules as policies.ViewIssue, VisibleSprints and Visibility.Scope.
-func mine(workspace *models.Workspace, user *models.User, visibility models.Visibility) *model.Builder[models.Notification] {
-	query := model.Query[models.Notification]().
-		WhereEq("workspace_id", workspace.ID).
-		WhereEq("recipient_id", user.ID).
-		WhereRaw("sprint_id is null or sprint_id in (select id from sprints where "+models.SprintNotHidden+")",
-			user.ID, models.SprintDraft)
-	if visibility.All {
-		return query
-	}
-
-	seen := visibility.Scope(db.Table("issues").WhereEq("issues.workspace_id", workspace.ID)).Select("issues.id")
-	teams := slices.Concat(visibility.Teams, visibility.ReporterTeams)
-	sprints := db.Table("sprints").WhereIn("team_id", teams).Select("id")
-	reporting := db.Table("sprints").WhereIn("team_id", visibility.ReporterTeams).Select("id")
-	own := db.Table("issues").WhereEq("created_by_id", user.ID).Select("id")
-
-	return query.
-		WhereGroup(func(q *model.Builder[models.Notification]) *model.Builder[models.Notification] {
-			return q.WhereIn("issue_id", seen).OrWhereGroup(func(q *model.Builder[models.Notification]) *model.Builder[models.Notification] {
-				return q.WhereIn("sprint_id", sprints)
-			})
-		}).
-		// A sprint's notification that names an issue: a reporter reads of their
-		// own issues only.
-		WhereGroup(func(q *model.Builder[models.Notification]) *model.Builder[models.Notification] {
-			return q.WhereNull("related_issue_id").
-				OrWhereGroup(func(q *model.Builder[models.Notification]) *model.Builder[models.Notification] {
-					return q.WhereNotIn("sprint_id", reporting)
-				}).
-				OrWhereGroup(func(q *model.Builder[models.Notification]) *model.Builder[models.Notification] {
-					return q.WhereIn("related_issue_id", own)
-				})
-		})
 }
 
 func page(r *web.Request) (limit, offset int) {

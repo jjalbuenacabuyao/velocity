@@ -51,9 +51,11 @@ import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueColumnConfig,
   IssueColumnId,
-  ISSUE_COLUMN_META,
+  customColumnFieldId,
   IssueViewSettings,
 } from '../team-issues-view-settings/issue-view-settings';
+import { injectTableColumns } from '../team-issues-view-settings/inject-table-columns';
+import { IssueBulkBar } from '../issue-bulk-bar/issue-bulk-bar';
 import { IssueTableRowCells } from './issue-table-row-cells';
 import { IssueTableRowSkeleton } from './issue-table-row-skeleton/issue-table-row-skeleton';
 import { ColumnResize } from './column-resize';
@@ -77,6 +79,7 @@ import {
 } from '../issue-group/issue-group-virtualization';
 import { refetchFailed } from '../refetch-failed';
 import { injectGroupingLookups } from '../grouping-lookups';
+import { injectIssueSelection } from '../issue-selection';
 import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 import { TOUCH_DRAG_DELAY } from '@_shared/utils/touch-drag';
 
@@ -100,6 +103,8 @@ const EMPTY_ISSUE_CREATION_DEFAULTS: IssueCreationDefaults = {
 
 const VIRTUAL_LOAD_BUFFER = 15;
 
+const CHECKBOX_COLUMN_WIDTH = 36;
+
 @Component({
   selector: 'vel-issue-table',
   imports: [
@@ -107,6 +112,7 @@ const VIRTUAL_LOAD_BUFFER = 15;
     HlmButtonImports,
     HlmTableImports,
     HlmSkeletonImports,
+    IssueBulkBar,
     IssueTableRowCells,
     ColumnResize,
     GroupGlyph,
@@ -274,12 +280,24 @@ export class IssueTable {
     return subGrouping !== 'none' && subGrouping !== grouping;
   });
 
-  readonly columns = linkedSignal(() => this.settings().tableColumns);
-  readonly visibleColumns = computed(() =>
-    this.columns().filter((column) => column.visible),
+  private readonly tableColumns = injectTableColumns(
+    () => this.settings().tableColumns,
   );
+  readonly columns = linkedSignal(() => this.tableColumns.columns());
+  readonly visibleColumns = computed(() =>
+    this.columns().filter(
+      ({ id, visible }) =>
+        visible && (customColumnFieldId(id) === null || this.customField(id)),
+    ),
+  );
+  protected readonly customField = this.tableColumns.customField;
+  protected readonly columnLabel = this.tableColumns.label;
+  protected readonly columnMinWidth = this.tableColumns.minWidth;
   readonly totalColumnsWidth = computed(() =>
-    this.visibleColumns().reduce((sum, column) => sum + column.width, 0),
+    this.visibleColumns().reduce(
+      (sum, column) => sum + column.width,
+      CHECKBOX_COLUMN_WIDTH,
+    ),
   );
 
   private readonly feeds = viewChildren(IssueGroupFeed);
@@ -339,6 +357,11 @@ export class IssueTable {
     });
   });
 
+  protected readonly selection = injectIssueSelection(
+    this.virtualRows,
+    this.feedScope,
+  );
+
   readonly isWaitingForFeeds = computed(() => {
     if (this.hasSubGrouping()) return false;
     const expectedFeedCount =
@@ -365,6 +388,7 @@ export class IssueTable {
       (this.settings().grouping !== 'none' && this.summaryQuery.isPending()),
   );
 
+  protected readonly checkboxColumnWidth = CHECKBOX_COLUMN_WIDTH;
   protected readonly skeletonGroups = [0, 1, 2];
   protected readonly skeletonRows = [0, 1, 2];
   protected readonly skeletonFlatRows = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -503,14 +527,6 @@ export class IssueTable {
 
   trackVirtualRow(_index: number, row: VirtualIssueListRow) {
     return row.key;
-  }
-
-  columnLabel(id: IssueColumnId) {
-    return ISSUE_COLUMN_META.get(id)?.label ?? id;
-  }
-
-  columnMinWidth(id: IssueColumnId) {
-    return ISSUE_COLUMN_META.get(id)?.minWidth ?? 64;
   }
 
   isCollapsed(key: string) {

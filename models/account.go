@@ -89,7 +89,8 @@ func DeleteAccount(ctx context.Context, user *User) ([]Attachment, error) {
 	}
 
 	// The database removes their memberships, subscriptions, favorites, saved
-	// views, scrum tasks and scrum series.
+	// views, scrum tasks and scrum series. It also takes their name off the page
+	// versions they wrote, which stay in the history of those pages.
 	return files, model.Delete(ctx, user)
 }
 
@@ -101,10 +102,13 @@ func lockWorkspacesOf(ctx context.Context, userID uuid.UUID) ([]Workspace, error
 			select workspace_id from workspace_user where user_id = ?
 			union select workspace_id from issues where created_by_id = ?
 			union select workspace_id from projects where created_by_id = ?
+			union select projects.workspace_id from project_updates
+				join projects on projects.id = project_updates.project_id
+				where project_updates.created_by_id = ?
 			union select workspace_id from sprints where created_by_id = ?
 			union select workspace_id from pages where created_by_id = ?
 			union select workspace_id from automations where actor_id = ?
-		)`, userID, userID, userID, userID, userID, userID).
+		)`, userID, userID, userID, userID, userID, userID, userID).
 		OrderBy("id").
 		LockForUpdate().
 		Get(ctx)
@@ -177,7 +181,7 @@ func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
 		return nil, err
 	}
 
-	for _, table := range []string{"attachments", "activities", "comments", "issues", "projects"} {
+	for _, table := range []string{"attachments", "activities", "comments", "issues", "project_updates", "projects"} {
 		if _, err := db.Table(table).WhereEq("created_by_id", userID).Delete(ctx); err != nil {
 			return nil, err
 		}

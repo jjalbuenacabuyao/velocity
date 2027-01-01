@@ -1,0 +1,27 @@
+<div class="flex gap-2.5 px-3.5 py-3">
+  @if (meQuery.data(); as me) {
+    <div class="flex h-5.25 shrink-0 items-center">
+      <vel-user-avatar
+        size="md"
+        [user]="me"
+      />
+    </div>
+  }
+
+  <ng-content />
+</div>
+
+<ng-content select="[composerExtra]" />
+
+<div
+  class="flex items-center justify-between gap-2 border-t border-border/60 py-2 pr-2.5 pl-12"
+>
+  <ng-content select="[composerStart]" />
+
+  <div class="flex items-center gap-2.5">
+    @if (focused() || ready()) {
+      <span class="text-xs text-muted-foreground">{{ sendHint }}</span>
+    }
+    <ng-content select="[composerActions]" />
+  </div>
+</div>

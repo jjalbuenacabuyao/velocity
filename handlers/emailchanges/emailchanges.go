@@ -75,5 +75,5 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(user)
+	return web.JSON(user.Account())
 }

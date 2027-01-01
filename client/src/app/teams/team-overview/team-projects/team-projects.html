@@ -28,6 +28,12 @@
         <span class="min-w-0 flex-1 truncate text-sm font-medium">{{
           project.name
         }}</span>
+        @if (project.latestUpdate; as latest) {
+          <vel-project-health
+            class="shrink-0 max-sm:hidden"
+            [health]="latest.health"
+          />
+        }
         <div class="flex shrink-0 items-center gap-2">
           <div
             class="w-24 max-sm:hidden"

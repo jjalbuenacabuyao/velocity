@@ -20,3 +20,7 @@ export * from './view-mutation';
 export * from './automation-mutation';
 export * from './favorite-mutation';
 export * from './scrum-task-mutation';
+export * from './milestone-mutation';
+export * from './project-update-mutation';
+export * from './custom-field-mutation';
+export * from './issue-template-mutation';

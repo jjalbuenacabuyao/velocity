@@ -32,8 +32,11 @@ type StoreIssue struct {
 	AssigneeID      *uuid.UUID  `json:"assigneeId"`
 	PriorityLevelID *uuid.UUID  `json:"priorityLevelId"`
 	ProjectID       *uuid.UUID  `json:"projectId"`
+	MilestoneID     *uuid.UUID  `json:"milestoneId"`
 	SprintID        *uuid.UUID  `json:"sprintId"`
 	TagIDs          []uuid.UUID `json:"tagIds"`
+
+	CustomFields map[string]*string `json:"customFields"`
 }
 
 func (f *StoreIssue) Rules() validation.Rules {
@@ -42,6 +45,7 @@ func (f *StoreIssue) Rules() validation.Rules {
 		rule.Field(&f.StatusID, rule.Required),
 		rule.Field(&f.TeamID, rule.Required),
 		rule.Field(&f.TagIDs, rule.Max(100)),
+		rule.Field(&f.CustomFields, rule.Max(models.MaxCustomFields)),
 	)
 }
 
@@ -165,6 +169,13 @@ func Create(ctx context.Context, workspace *models.Workspace, user *models.User,
 		}
 		issue.ProjectID = &project.ID
 	}
+	if form.MilestoneID != nil {
+		milestone, err := milestoneIn(ctx, issue.ProjectID, *form.MilestoneID)
+		if err != nil {
+			return issue, err
+		}
+		issue.MilestoneID = &milestone.ID
+	}
 	if form.SprintID != nil {
 		sprint, err := sprintIn(ctx, &team, user, *form.SprintID)
 		if err != nil {
@@ -209,6 +220,12 @@ func Create(ctx context.Context, workspace *models.Workspace, user *models.User,
 		return issue, err
 	}
 	if _, err := model.Sync(ctx, &issue, "tags", tagIDs(tags)); err != nil {
+		return issue, err
+	}
+	if _, err := issue.SetCustomFields(ctx, workspace, form.CustomFields); err != nil {
+		return issue, err
+	}
+	if err := issue.Track(ctx); err != nil {
 		return issue, err
 	}
 

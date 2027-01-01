@@ -45,7 +45,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(user)
+	return web.JSON(user.Account())
 }
 
 func Destroy(r *web.Request) *web.Response {
@@ -57,7 +57,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(user)
+	return web.JSON(user.Account())
 }
 
 // Show sends a user's profile picture. Anyone signed in may see it, as it is

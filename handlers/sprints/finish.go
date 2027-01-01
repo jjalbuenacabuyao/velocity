@@ -3,6 +3,7 @@ package sprints
 import (
 	"context"
 	"net/http"
+	"time"
 	"uuid"
 
 	"go.laravel.com/db"
@@ -58,6 +59,8 @@ func Finish(r *web.Request) *web.Response {
 			return refuse(err, "This sprint is already finished")
 		}
 
+		// Before its unfinished issues move on, so that its report still has them.
+		finishedAt := time.Now().UTC()
 		if to, ok := form.MoveTo.Get(); ok {
 			if err := checkTarget(ctx, &team, user, sprint.ID, to); err != nil {
 				return err
@@ -68,7 +71,7 @@ func Finish(r *web.Request) *web.Response {
 		}
 
 		status := validation.Sometimes[uuid.UUID]{Value: form.SprintStatusID, Present: true}
-		if err := save(ctx, &workspace, &team, &sprint, user, UpdateSprint{SprintStatusID: status}); err != nil {
+		if err := save(ctx, &workspace, &team, &sprint, user, UpdateSprint{SprintStatusID: status}, finishedAt); err != nil {
 			return err
 		}
 		if done, err := sprint.IsIn(ctx, models.SprintDone); err != nil || !done {

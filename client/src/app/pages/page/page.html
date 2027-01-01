@@ -14,20 +14,28 @@
         This page doesn't exist, or you don't have access to it.
       </p>
     } @else if (page(); as page) {
-      <textarea
-        #titleInput
-        class="field-sizing-content w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-3xl font-semibold outline-none"
-        aria-label="Page title"
-        placeholder="Untitled"
-        rows="1"
-        [value]="draft().title ?? page.title"
-        (input)="joinTitleLines(titleInput)"
-        (blur)="leaveTitle(titleInput)"
-        (keydown)="onTitleKeydown($event, titleInput)"
-      ></textarea>
+      @if (canEdit()) {
+        <textarea
+          #titleInput
+          class="field-sizing-content w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-3xl font-semibold outline-none"
+          aria-label="Page title"
+          placeholder="Untitled"
+          rows="1"
+          [value]="draft().title ?? page.title"
+          (input)="joinTitleLines(titleInput)"
+          (blur)="leaveTitle(titleInput)"
+          (keydown)="onTitleKeydown($event, titleInput)"
+        ></textarea>
+      } @else {
+        <p class="text-3xl font-semibold wrap-break-word">
+          {{ draft().title ?? page.title }}
+        </p>
+      }
 
       @if (lastEditor(); as editor) {
-        <div class="text-muted-foreground flex items-center gap-2 text-xs mb-4">
+        <div
+          class="text-muted-foreground mb-4 flex flex-wrap items-center gap-2 text-xs"
+        >
           <vel-user-avatar [user]="editor" />
           <span> Edited by {{ editor.firstName }} {{ editor.lastName }} </span>
           <span>·</span>
@@ -60,6 +68,59 @@
             @case (null) {}
             @default never;
           }
+
+          <div class="flex items-center gap-1 sm:ms-auto">
+            @if (permissions.canManage(page)) {
+              <label
+                class="sr-only"
+                for="page-editors"
+                >Who can edit this page</label
+              >
+              <vel-page-editors-selection
+                plain
+                controlId="page-editors"
+                [editableBy]="page.editableBy"
+                [creator]="
+                  permissions.isCreator(page) ? 'you' : page.createdBy.firstName
+                "
+                (picked)="editorsMutation.mutate($event)"
+              />
+            } @else if (!canEdit()) {
+              <span class="flex items-center gap-1.5">
+                <ng-icon [svg]="lockIcon" />
+                Only {{ page.createdBy.firstName }} can edit
+              </span>
+            }
+            @if (canEdit()) {
+              <vel-page-history
+                [workspaceId]="workspaceId()"
+                [teamId]="teamId() ?? null"
+                [pageId]="page.id"
+              />
+            }
+          </div>
+        </div>
+      }
+
+      @if (!canEdit() && saveStatus() === 'failed') {
+        <div
+          role="alert"
+          class="mb-4 flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm"
+        >
+          <p class="min-w-48 flex-1">
+            Only {{ page.createdBy.firstName }} can edit this page now, so your
+            last changes weren’t saved. They’re still shown below, in case you
+            want to copy them.
+          </p>
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            (click)="discardDraft()"
+          >
+            Show the saved page
+          </button>
         </div>
       }
 
@@ -73,9 +134,13 @@
             <vel-editor
               #editorRef
               label="Page content"
-              placeholder="Start writing, or press / for commands"
+              [placeholder]="
+                canEdit()
+                  ? 'Start writing, or press / for commands'
+                  : 'Nothing written yet'
+              "
               [plain]="true"
-              [disabled]="pageQuery.isPlaceholderData()"
+              [disabled]="pageQuery.isPlaceholderData() || !canEdit()"
               [value]="draft().content ?? page.content"
               (htmlChange)="editContent($event)"
               (blurred)="saveContent(editorRef.value())"

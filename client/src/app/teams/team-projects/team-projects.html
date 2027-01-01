@@ -47,6 +47,12 @@
             hlmTableHead
             class="w-32"
           >
+            Health
+          </th>
+          <th
+            hlmTableHead
+            class="w-32"
+          >
             Due date
           </th>
           <th
@@ -76,6 +82,9 @@
                 <hlm-skeleton class="h-4 w-20" />
               </td>
               <td hlmTableCell>
+                <hlm-skeleton class="h-4 w-20" />
+              </td>
+              <td hlmTableCell>
                 <hlm-skeleton class="h-4 w-8" />
               </td>
             </tr>
@@ -84,7 +93,7 @@
           <tr hlmTableRow>
             <td
               hlmTableCell
-              colspan="4"
+              colspan="5"
               class="text-muted-foreground"
             >
               Couldn’t load the projects. Reload the page to try again.
@@ -92,7 +101,7 @@
           </tr>
         } @else if (projects()?.length && filteredProjects().length === 0) {
           <tr hlmTableRow>
-            <td colspan="4">
+            <td colspan="5">
               <vel-no-matches
                 things="projects"
                 [search]="search()"
@@ -102,7 +111,7 @@
           </tr>
         } @else if (filteredProjects().length === 0) {
           <tr hlmTableRow>
-            <td colspan="4">
+            <td colspan="5">
               <vel-empty-state
                 title="No projects yet"
                 description="Create a project to organize your team's work."
@@ -165,6 +174,20 @@
                 <span class="block truncate">
                   {{ (project.description | plainText) || '—' }}
                 </span>
+              </td>
+              <td
+                hlmTableCell
+                class="text-muted-foreground"
+                data-label="Health"
+              >
+                @if (project.latestUpdate; as latest) {
+                  <vel-project-health
+                    class="text-foreground"
+                    [health]="latest.health"
+                  />
+                } @else {
+                  —
+                }
               </td>
               <td
                 hlmTableCell

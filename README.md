@@ -18,18 +18,25 @@ It began as a Gin server on Supabase and now runs entirely on Laravel Go.
   members or reporters. Admins and a team's leads can invite people to it.
 - **Issues.** List, board, table, Gantt and calendar views, with search, filters,
   grouping and saved views, for a team, a project or just the issues given to
-  you. An issue has sub-issues, dependencies, comments, a history, file
+  you. Tick several in the list, board or table to change them together. An
+  issue has sub-issues, dependencies, comments, a history, file
   attachments and followers.
-- **Projects and sprints.** Projects with their issues and progress, and sprints
-  with saved views and sprint planning.
+- **Projects.** Projects with their issues, progress, milestones and status
+  updates, in a list or on a roadmap across the workspace.
+- **Sprints.** Sprints with saved views, sprint planning and a burndown.
+- **Reports.** Each team's velocity, completed work and cycle time over the last
+  4 to 52 weeks.
 - **Scrumsheets.** A day, week or month calendar where each person plans their
   tasks and records what they did, with the issues each task was for. Standups
-  and weekly meetings repeat.
-- **Pages.** Rich-text pages for the workspace and for each team.
+  and weekly meetings repeat. An issue shows the time people spent on it, added
+  up from their tasks.
+- **Pages.** Rich-text pages for the workspace and for each team, which everyone
+  or only the creator can edit, with a history of versions to restore.
 - **Configuration.** Each workspace has its own statuses, sprint statuses,
-  priority levels and tags.
+  priority levels, tags, custom fields on issues and issue templates.
 - **Notifications.** Followers hear about comments, changes and links on the
-  issues they follow. Type `@` in an issue or a sprint to mention someone.
+  issues they follow. Type `@` in an issue or a sprint to mention someone. What
+  goes unread is emailed, and people are reminded of what is due.
 - **Live updates.** Other people's changes to issues, comments, files and
   sprints, and new notifications, appear without a reload.
 
@@ -43,6 +50,17 @@ and the same rules decide who is told about a change live.
 A **scrumsheet** can only be changed by its owner. Admins can read everyone's,
 and a team's leads and members can read those of the people in their team.
 Reporters only see their own.
+
+An issue's **time spent** takes in its sub-issues and has the same total for
+everyone who can see the issue, but only names the people whose scrumsheets the
+reader may see.
+
+Everyone in a workspace sees its **projects**, with their milestones, updates and
+place on the roadmap. Progress on the roadmap is left out for those who can't see
+all of a project's issues.
+
+A team's **reports** and its sprints' burndowns count all of its issues, so its
+reporters can't open them.
 
 ## Built with
 
@@ -131,13 +149,14 @@ go build -o app .
 
 Run it from the directory that holds `public/` and `storage/`.
 
-Invitation, password reset and email change emails are sent by a queue worker,
-so run `./app queue:work` under your process manager next to the server,
-and `./app queue:restart` after each deploy so that it picks up the new binary,
-as the [deployment guide](https://laravel.com/go/docs/deployment#queue-workers-and-the-scheduler)
+Invitation, password reset, email change and notification emails are sent by a
+queue worker, so run `./app queue:work` under your process manager next to the
+server, and `./app queue:restart` after each deploy so that it picks up the new
+binary, as the [deployment guide](https://laravel.com/go/docs/deployment#queue-workers-and-the-scheduler)
 shows.
 
-Abandoned uploads are cleared out once a day by the scheduler, so have cron run
+The scheduler clears out abandoned uploads, runs the automations that are due,
+and starts notification emails and due date reminders, so have cron run
 `./app schedule:run` every minute, as the
 [scheduling docs](https://laravel.com/go/docs/scheduling) show.
 
@@ -231,6 +250,20 @@ so. So is anyone mentioned with `@` in a comment or a description, on an issue o
 a sprint, who follows it from then on. You aren't told about what you did
 yourself, or about issues you can no longer see. They are listed per workspace,
 newest first.
+
+A notification that is still unread after 10 minutes is emailed, together with
+whatever else is unread in that workspace by then, so a burst of changes is one
+email. Each is emailed once at most, and only if its recipient can still see the
+issue or sprint.
+
+From 8:00 in their own time zone, which the browser keeps up to date, people are
+reminded of the issues assigned to them that are due that day or the next and
+aren't done, cancelled or a duplicate. A reminder is a notification like the
+others, so it is emailed if it goes unread. Both can be turned off on the account
+page.
+
+The scheduler starts both, and a queue worker sends the emails, so both have to be
+running.
 
 ## Live updates
 

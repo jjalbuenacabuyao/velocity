@@ -1,4 +1,4 @@
-import { Component, computed, inject, input } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { injectMutation } from '@tanstack/angular-query';
 import { Issue, UpdateIssueRequest } from '@_shared/types';
@@ -10,6 +10,7 @@ import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
 import { IssueMutation } from '@core/mutations';
 import { params } from '@signality/core';
 import { injectIssueOverdue } from '../inject-issue-overdue';
+import { IssueCheckbox } from '../issue-checkbox/issue-checkbox';
 
 type IssueUpdate<
   K extends keyof UpdateIssueRequest = keyof UpdateIssueRequest,
@@ -23,6 +24,7 @@ type IssueUpdate<
   imports: [
     AssigneeSelection,
     DateSelection,
+    IssueCheckbox,
     PriorityLevelSelection,
     RouterLink,
     StatusSelection,
@@ -35,6 +37,9 @@ export class IssueCard {
   private readonly issueMutationService = inject(IssueMutation);
 
   readonly issue = input.required<Issue>();
+  readonly selected = input(false);
+  readonly selecting = input(false);
+  readonly selectionToggled = output<boolean>();
   protected readonly overdue = injectIssueOverdue(() => this.issue());
 
   private readonly routeParams = params<{

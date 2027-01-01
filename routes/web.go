@@ -17,12 +17,14 @@ import (
 	"app/handlers/chat"
 	"app/handlers/comments"
 	"app/handlers/currentuser"
+	"app/handlers/customfields"
 	"app/handlers/dependencies"
 	"app/handlers/emailchanges"
 	"app/handlers/favorites"
 	"app/handlers/invitations"
 	"app/handlers/issuelists"
 	"app/handlers/issues"
+	"app/handlers/issuetemplates"
 	"app/handlers/members"
 	"app/handlers/mentionables"
 	"app/handlers/myfeatures"
@@ -32,13 +34,18 @@ import (
 	"app/handlers/myworkspaces"
 	"app/handlers/notifications"
 	"app/handlers/pages"
+	"app/handlers/pageversions"
 	"app/handlers/passwordresetlinks"
 	"app/handlers/passwordresets"
 	"app/handlers/passwords"
 	"app/handlers/prioritylevels"
+	"app/handlers/projectmilestones"
 	"app/handlers/projects"
+	"app/handlers/projectupdates"
 	"app/handlers/registrations"
 	"app/handlers/relatedissues"
+	"app/handlers/reports"
+	"app/handlers/roadmaps"
 	"app/handlers/scrumseries"
 	"app/handlers/scrumsheets"
 	"app/handlers/scrumtasks"
@@ -58,6 +65,7 @@ import (
 	"app/handlers/teams"
 	"app/handlers/teamviews"
 	"app/handlers/thumbnails"
+	"app/handlers/timespent"
 	"app/handlers/uploads"
 	"app/handlers/workspaceinvitations"
 	"app/handlers/workspaces"
@@ -176,6 +184,20 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   tags.Destroy,
 		Parameter: "tag",
 	})
+	route.Resource("custom-fields", routing.Resource{
+		Index:     customfields.Index,
+		Store:     customfields.Store,
+		Update:    customfields.Update,
+		Destroy:   customfields.Destroy,
+		Parameter: "customField",
+	})
+	route.Resource("issue-templates", routing.Resource{
+		Index:     issuetemplates.Index,
+		Store:     issuetemplates.Store,
+		Update:    issuetemplates.Update,
+		Destroy:   issuetemplates.Destroy,
+		Parameter: "issueTemplate",
+	})
 	route.Get("/notifications", notifications.Index)
 	route.Patch("/notifications/read-all", notifications.ReadAll)
 	route.Patch("/notifications/{notification}/read", notifications.Read)
@@ -205,6 +227,10 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   pages.Destroy,
 		Parameter: "page",
 	})
+	route.Put("/pages/{page}/editors", pages.UpdateEditors)
+	route.Get("/pages/{page}/versions", pageversions.Index)
+	route.Get("/pages/{page}/versions/{version}", pageversions.Show)
+	route.Post("/pages/{page}/versions/{version}/restore", pageversions.Restore)
 	route.Resource("teams", routing.Resource{
 		Index:     teams.Index,
 		Store:     teams.Store,
@@ -222,9 +248,9 @@ func workspaceRoutes(route *routing.Router) {
 		Destroy:   projects.Destroy,
 		Parameter: "project",
 	})
-	route.Get("/projects/{project}/issues", projects.Issues)
-	route.Get("/projects/{project}/issues/list", issuelists.Project)
-	route.Get("/projects/{project}/issues/summary", issuelists.ProjectSummary)
+	projectRoutes(route.Prefix("/projects/{project}").Name("projects."))
+	route.Get("/milestones", projectmilestones.All)
+	route.Get("/roadmap", roadmaps.Show)
 	route.Resource("issues", routing.Resource{
 		Index:     issues.Index,
 		Store:     issues.Store,
@@ -261,11 +287,32 @@ func favoriteRoutes(route *routing.Router) {
 	}
 }
 
+func projectRoutes(route *routing.Router) {
+	route.Get("/issues", projects.Issues)
+	route.Get("/issues/list", issuelists.Project)
+	route.Get("/issues/summary", issuelists.ProjectSummary)
+	route.Resource("milestones", routing.Resource{
+		Index:     projectmilestones.Index,
+		Store:     projectmilestones.Store,
+		Update:    projectmilestones.Update,
+		Destroy:   projectmilestones.Destroy,
+		Parameter: "milestone",
+	})
+	route.Resource("updates", routing.Resource{
+		Index:     projectupdates.Index,
+		Store:     projectupdates.Store,
+		Update:    projectupdates.Update,
+		Destroy:   projectupdates.Destroy,
+		Parameter: "update",
+	})
+}
+
 func issueRoutes(route *routing.Router) {
 	route.Get("/sub-issues", relatedissues.SubIssues)
 	route.Get("/blocked-by", relatedissues.BlockedBy)
 	route.Get("/blocking", relatedissues.Blocking)
 	route.Patch("/dependencies", dependencies.Update)
+	route.Get("/time-spent", timespent.Show)
 	threadRoutes(route)
 }
 
@@ -273,6 +320,7 @@ func issueRoutes(route *routing.Router) {
 // is under its team.
 func sprintRoutes(route *routing.Router) {
 	route.Get("/issues", sprints.Issues)
+	route.Get("/report", reports.Sprint)
 	threadRoutes(route)
 }
 
@@ -331,6 +379,7 @@ func teamRoutes(route *routing.Router) {
 	route.Get("/issues/summary", issuelists.TeamSummary)
 	route.Get("/projects", teamprojects.Index)
 	route.Get("/projects/progress", teamprojects.Progress)
+	route.Get("/reports", reports.Team)
 	route.Get("/sprints/progress", sprints.Progress)
 	route.Resource("sprints", routing.Resource{
 		Index:     sprints.Index,

@@ -8,6 +8,7 @@ export type NewIssueDefaults = Pick<
   | 'priorityLevelId'
   | 'assigneeId'
   | 'projectId'
+  | 'milestoneId'
   | 'sprintId'
   | 'teamId'
   | 'startDate'

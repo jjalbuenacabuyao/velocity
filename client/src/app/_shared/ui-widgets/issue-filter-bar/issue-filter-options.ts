@@ -5,19 +5,29 @@ import {
   lucideCircleUser,
   lucideFolder,
   lucideIterationCw,
+  lucideMilestone,
 } from '@ng-icons/lucide';
 import {
   CurrentUserQuery,
+  CustomFieldQuery,
   injectTeamSprints,
+  MilestoneQuery,
   PriorityLevelQuery,
   ProjectQuery,
   StatusQuery,
   TagQuery,
   UserQuery,
 } from '@core/queries';
-import { IssueFilterField, NO_VALUE_FILTER_ID } from '@_shared/types';
+import {
+  CustomField,
+  IssueFilterField,
+  NO_VALUE_FILTER_ID,
+} from '@_shared/types';
 import {
   colorMapping,
+  compareOrder,
+  customFieldFilterValue,
+  customFieldTypeMeta,
   DATE_BUCKETS,
   priorityLevelIconMapping,
   quarterOptionsWindow,
@@ -37,6 +47,35 @@ export type IssueFilterOptions = {
   isPending: Signal<boolean>;
 };
 
+// Text, numbers and dates have too many values to pick from, so those only ask
+// whether an issue has one.
+function customFieldOptions(field: CustomField): IssueFilterOption[] {
+  const option = (value: string, label: string) => ({
+    id: customFieldFilterValue(field.id, value),
+    label,
+    icon: customFieldTypeMeta[field.type].icon,
+  });
+
+  switch (field.type) {
+    case 'select':
+      return [
+        ...field.options.map(({ id, name, color }) => ({
+          id: customFieldFilterValue(field.id, id),
+          label: `${field.name}: ${name}`,
+          colorClass: colorMapping[color] ?? colorMapping['gray'],
+        })),
+        option(NO_VALUE_FILTER_ID, `No ${field.name}`),
+      ];
+    case 'checkbox':
+      return [
+        option('true', `${field.name}: ticked`),
+        option(NO_VALUE_FILTER_ID, `${field.name}: not ticked`),
+      ];
+    default:
+      return [option(NO_VALUE_FILTER_ID, `No ${field.name}`)];
+  }
+}
+
 export function injectIssueFilterOptions(
   field: Signal<IssueFilterField>,
 ): IssueFilterOptions {
@@ -46,6 +85,8 @@ export function injectIssueFilterOptions(
   const tagQueryService = inject(TagQuery);
   const projectQueryService = inject(ProjectQuery);
   const currentUserQueryService = inject(CurrentUserQuery);
+  const milestoneQueryService = inject(MilestoneQuery);
+  const customFieldQueryService = inject(CustomFieldQuery);
 
   const routeParams = params<{ workspaceId: string; teamId: string }>();
   const workspaceId = computed(() => routeParams().workspaceId);
@@ -73,7 +114,15 @@ export function injectIssueFilterOptions(
   }));
   const projectQuery = injectQuery(() => ({
     ...projectQueryService.getWorkspaceProjects(workspaceId() ?? ''),
-    enabled: enabledFor('project'),
+    enabled: enabledFor('project') || enabledFor('milestone'),
+  }));
+  const milestoneQuery = injectQuery(() => ({
+    ...milestoneQueryService.getWorkspaceMilestones(workspaceId() ?? ''),
+    enabled: enabledFor('milestone'),
+  }));
+  const customFieldQuery = injectQuery(() => ({
+    ...customFieldQueryService.getCustomFields(workspaceId() ?? ''),
+    enabled: enabledFor('customField'),
   }));
   // My Issues isn't one team's page, so it offers the sprints of all of them.
   const teamsQuery = injectQuery(() => ({
@@ -135,6 +184,25 @@ export function injectIssueFilterOptions(
           })),
           { id: NO_VALUE_FILTER_ID, label: 'No project' },
         ];
+      case 'milestone':
+        return [
+          ...(projectQuery.data() ?? [])
+            .filter((project) => !teamId() || project.teamId === teamId())
+            .flatMap((project) =>
+              (milestoneQuery.data() ?? [])
+                .filter((milestone) => milestone.projectId === project.id)
+                .map((milestone) => ({
+                  id: milestone.id,
+                  label: `${milestone.name} · ${project.name}`,
+                  icon: lucideMilestone,
+                })),
+            ),
+          { id: NO_VALUE_FILTER_ID, label: 'No milestone' },
+        ];
+      case 'customField':
+        return [...(customFieldQuery.data() ?? [])]
+          .sort((a, b) => compareOrder(a.order, b.order))
+          .flatMap(customFieldOptions);
       case 'sprint':
         return [
           ...tellApartByTeam(
@@ -177,6 +245,10 @@ export function injectIssueFilterOptions(
         return tagQuery.isPending();
       case 'project':
         return projectQuery.isPending();
+      case 'milestone':
+        return projectQuery.isPending() || milestoneQuery.isPending();
+      case 'customField':
+        return customFieldQuery.isPending();
       case 'sprint':
         return (
           (!teamId() && teamsQuery.isPending()) ||

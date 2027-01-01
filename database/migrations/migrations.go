@@ -24,4 +24,10 @@ var All = []db.Migration{
 	{Name: "2026_12_31_000000_add_color_and_is_free_to_scrum_tasks", Run: addColorAndIsFreeToScrumTasks},
 	{Name: "2026_12_31_000001_add_is_all_day_to_scrum_tasks", Run: addIsAllDayToScrumTasks},
 	{Name: "2026_12_31_000002_create_scrum_series_tables", Run: createScrumSeriesTables},
+	{Name: "2027_01_01_000000_create_issue_states_table", Run: createIssueStatesTable},
+	{Name: "2027_01_01_000001_add_notification_emails", Run: addNotificationEmails},
+	{Name: "2027_01_02_000000_create_project_milestones_and_updates_tables", Run: createProjectMilestonesAndUpdatesTables},
+	{Name: "2027_01_02_000001_create_custom_fields_tables", Run: createCustomFieldsTables},
+	{Name: "2027_01_02_000002_create_issue_templates_tables", Run: createIssueTemplatesTables},
+	{Name: "2027_01_03_000000_create_page_versions_table", Run: createPageVersionsTable},
 }

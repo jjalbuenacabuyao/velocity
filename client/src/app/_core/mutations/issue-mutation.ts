@@ -30,12 +30,16 @@ import {
   encodeIssueQueryParams,
   IssueSortRefs,
   withGroupFilter,
+  withIssueChanges,
 } from '@_shared/utils';
 import { toast } from '@spartan-ng/brain/sonner';
 import { placeIssue } from './place-issue';
 
 // Long enough to notice that something typed was not saved.
 const UNSAVED_TOAST_DURATION = 15_000;
+
+// The server's limit.
+const MAX_ISSUES_PER_UPDATE = 500;
 
 @Service()
 export class IssueMutation {
@@ -136,7 +140,7 @@ export class IssueMutation {
           if (!issues) return issues;
 
           return issues.map((issue) =>
-            issue.id === issueId ? { ...issue, ...req } : issue,
+            issue.id === issueId ? withIssueChanges(issue, req) : issue,
           );
         });
 
@@ -255,8 +259,7 @@ export class IssueMutation {
 
         const updatedAt = new Date().toISOString();
         const moved = issues.map((issue, index) => ({
-          ...issue,
-          ...changes,
+          ...withIssueChanges(issue, changes),
           order: orders?.[index] ?? issue.order,
           updatedAt,
         }));
@@ -280,6 +283,67 @@ export class IssueMutation {
       },
       onSettled: () => {
         // Refetching while other moves wait would put their issues back.
+        const pending = this.queryClient.isMutating({
+          mutationKey: this.keys.move,
+        });
+        if (pending === 1) this.refetchIssues();
+      },
+    });
+  }
+
+  // Makes the same changes to several issues, which may be in different teams.
+  // It counts as a `move`, so that it waits its turn with those and no refetch
+  // puts the issues back before it's saved.
+  updateMany(workspaceId: string) {
+    return mutationOptions({
+      mutationKey: this.keys.move,
+      scope: { id: 'move-issues' },
+      mutationFn: async (vars: { issues: Issue[]; changes: IssueChanges }) => {
+        const idsByTeam = new Map<string, string[]>();
+        for (const { id, teamId } of vars.issues) {
+          idsByTeam.set(teamId, [...(idsByTeam.get(teamId) ?? []), id]);
+        }
+
+        for (const [teamId, ids] of idsByTeam) {
+          for (let at = 0; at < ids.length; at += MAX_ISSUES_PER_UPDATE) {
+            await this.issueRepo.updateIssues(workspaceId, teamId, {
+              issueIds: ids.slice(at, at + MAX_ISSUES_PER_UPDATE),
+              ...vars.changes,
+            });
+          }
+        }
+      },
+      onMutate: async ({ issues, changes }) => {
+        await this.queryClient.cancelQueries({
+          queryKey: ['issue'],
+          predicate: ({ queryKey }) => queryKey[3] === 'list',
+        });
+
+        for (const { id } of issues) this.patchInfiniteIssueCaches(id, changes);
+      },
+      onSuccess: (_data, { issues }) => {
+        for (const { id } of issues) {
+          this.queryClient.invalidateQueries({
+            queryKey: this.subscriptionQuery.keys.subscription({
+              type: 'issue',
+              id,
+            }),
+          });
+        }
+      },
+      onError: (error, { issues, changes }) => {
+        const fields = Object.keys(changes) as (keyof IssueChanges)[];
+        for (const issue of issues) {
+          this.patchInfiniteIssueCaches(issue.id, {
+            ...Object.fromEntries(fields.map((field) => [field, issue[field]])),
+            milestoneId: issue.milestoneId,
+          });
+        }
+        toast.error('Couldn’t change the issues', {
+          description: apiErrorMessage(error),
+        });
+      },
+      onSettled: () => {
         const pending = this.queryClient.isMutating({
           mutationKey: this.keys.move,
         });
@@ -404,7 +468,7 @@ export class IssueMutation {
 
         this.setTeamIssues(teamId, (issues) =>
           issues?.map((issue) =>
-            issue.id === vars.id ? { ...issue, ...vars.req } : issue,
+            issue.id === vars.id ? withIssueChanges(issue, vars.req) : issue,
           ),
         );
 
@@ -483,7 +547,9 @@ export class IssueMutation {
   }
 
   private updateAbortKey(issueId: string, req: UpdateIssueRequest) {
-    return `${issueId}:${Object.keys(req).sort().join(',')}`;
+    const fields = Object.keys({ ...req, ...req.customFields });
+
+    return `${issueId}:${fields.sort().join(',')}`;
   }
 
   // One for each field, so that saving it again takes back the offer to retry
@@ -517,7 +583,10 @@ export class IssueMutation {
     if (!previous) return;
 
     await this.queryClient.cancelQueries({ queryKey, exact: true });
-    this.queryClient.setQueryData<Issue>(queryKey, { ...previous, ...changes });
+    this.queryClient.setQueryData<Issue>(
+      queryKey,
+      withIssueChanges(previous, changes),
+    );
 
     return previous;
   }
@@ -556,10 +625,13 @@ export class IssueMutation {
     );
   }
 
-  private patchInfiniteIssueCaches(issueId: string, patch: Partial<Issue>) {
+  private patchInfiniteIssueCaches(
+    issueId: string,
+    changes: UpdateIssueRequest,
+  ) {
     this.updateFeedsHolding(issueId, (items) =>
       items.map((issue) =>
-        issue.id === issueId ? { ...issue, ...patch } : issue,
+        issue.id === issueId ? withIssueChanges(issue, changes) : issue,
       ),
     );
   }

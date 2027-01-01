@@ -11,6 +11,8 @@ export type TeamPermissions = {
   canManageSprints: Signal<boolean>;
   /** Not a reporter, who sees too few issues to plan with. */
   canPlanSprints: Signal<boolean>;
+  /** Not a reporter: they count issues that one can't see. */
+  canSeeReports: Signal<boolean>;
   /** A reporter sees, and has counted, only the issues they reported. */
   seesOwnIssuesOnly: Signal<boolean>;
   /** Edit an issue's properties (admin, lead/member, or the reporter's own). */
@@ -84,6 +86,7 @@ export function injectTeamPermissions(team?: () => string): TeamPermissions {
     canManageTeam,
     canManageSprints: canManageTeam,
     canPlanSprints: isBeyondReporter,
+    canSeeReports: isBeyondReporter,
     seesOwnIssuesOnly,
     canEditIssue,
     canEditDependencies: isBeyondReporter,

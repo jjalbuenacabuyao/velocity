@@ -1,4 +1,13 @@
-import { Component, computed, input, model, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  model,
+  signal,
+} from '@angular/core';
+import { params } from '@signality/core';
+import { injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideChevronLeft,
@@ -7,6 +16,7 @@ import {
 } from '@ng-icons/lucide';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmPopoverImports } from '@spartan-ng/helm/popover';
+import { CustomFieldQuery, MilestoneQuery } from '@core/queries';
 import {
   IssueFilter,
   IssueFilterField,
@@ -38,9 +48,35 @@ export class IssueFilterAddButton {
   protected readonly pendingField = signal<IssueFilterField | null>(null);
   protected readonly pendingValues = signal<string[]>([]);
 
+  private readonly milestoneQuery = inject(MilestoneQuery);
+  private readonly customFieldQuery = inject(CustomFieldQuery);
+  private readonly routeParams = params<{ workspaceId: string }>();
+  private readonly workspaceId = computed(() => this.routeParams().workspaceId);
+
+  private readonly milestonesQuery = injectQuery(() => ({
+    ...this.milestoneQuery.getWorkspaceMilestones(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  private readonly customFieldsQuery = injectQuery(() => ({
+    ...this.customFieldQuery.getCustomFields(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+
+  // Not every workspace has these, and without any there is nothing to pick.
+  private readonly unusedFields = computed(() => {
+    const unused = new Set<IssueFilterField>();
+    if (!this.milestonesQuery.data()?.length) unused.add('milestone');
+    if (!this.customFieldsQuery.data()?.length) unused.add('customField');
+
+    return unused;
+  });
+
   protected readonly availableFields = computed(() => {
     const usedFields = new Set(this.filters().map((filter) => filter.field));
-    return this.fields().filter((field) => !usedFields.has(field));
+
+    return this.fields().filter(
+      (field) => !usedFields.has(field) && !this.unusedFields().has(field),
+    );
   });
 
   protected updatePendingValues(values: string[]) {

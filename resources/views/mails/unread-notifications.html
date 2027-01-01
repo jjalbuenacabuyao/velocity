@@ -1,0 +1,25 @@
+{{template "mail::layout" .}}
+
+{{define "content"}}
+<h1>{{if eq .Count 1}}1 unread notification{{else}}{{.Count}} unread notifications{{end}}</h1>
+<p>From <strong>{{.WorkspaceName}}</strong>, oldest first.</p>
+
+{{range .Threads}}
+<p>
+    <a href="{{url .Path}}"><strong>{{.Title}}</strong></a>
+    {{range .Messages}}<br>{{.}}{{end}}
+</p>
+{{end}}
+
+{{if .Left}}<p>There are {{.Left}} more in the app, under the bell.</p>{{end}}
+{{end}}
+
+{{define "subcopy"}}
+{{template "mail::subcopy" (render "why" .)}}
+{{end}}
+
+{{define "why"}}
+We email you the notifications you haven't read within 10 minutes. You can turn
+these emails off in your account settings:
+<a href="{{url .SettingsPath}}">{{url .SettingsPath}}</a>
+{{end}}

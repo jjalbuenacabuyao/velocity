@@ -36,7 +36,20 @@ export type IssueSortOption = {
   value: IssueSortField;
 };
 
+export const CUSTOM_COLUMN_PREFIX = 'custom:';
+
+/** The column of a custom field, by the field's ID. */
+export type CustomColumnId = `${typeof CUSTOM_COLUMN_PREFIX}${string}`;
+
+/** The custom field a column shows, or null when it is a built-in one. */
+export function customColumnFieldId(id: unknown): string | null {
+  return typeof id === 'string' && id.startsWith(CUSTOM_COLUMN_PREFIX)
+    ? id.slice(CUSTOM_COLUMN_PREFIX.length)
+    : null;
+}
+
 export type IssueColumnId =
+  | CustomColumnId
   | 'key'
   | 'title'
   | 'status'
@@ -46,7 +59,8 @@ export type IssueColumnId =
   | 'dueDate'
   | 'startDate'
   | 'sprint'
-  | 'project';
+  | 'project'
+  | 'milestone';
 
 export type IssueColumnConfig = {
   id: IssueColumnId;
@@ -131,11 +145,31 @@ export const ISSUE_TABLE_COLUMNS: {
     defaultVisible: false,
     minWidth: 80,
   },
+  {
+    id: 'milestone',
+    label: 'Milestone',
+    defaultWidth: 170,
+    defaultVisible: false,
+    minWidth: 80,
+  },
 ];
 
 export const ISSUE_COLUMN_META = new Map(
   ISSUE_TABLE_COLUMNS.map((column) => [column.id, column]),
 );
+
+const CUSTOM_COLUMN_META = {
+  defaultWidth: 150,
+  defaultVisible: false,
+  minWidth: 80,
+};
+
+// Whether a custom field is still there is for whoever shows the column to ask.
+export function issueColumnMeta(id: unknown) {
+  return customColumnFieldId(id) === null
+    ? ISSUE_COLUMN_META.get(id as IssueColumnId)
+    : CUSTOM_COLUMN_META;
+}
 
 export const DEFAULT_ISSUE_TABLE_COLUMNS: IssueColumnConfig[] =
   ISSUE_TABLE_COLUMNS.map((column) => ({
@@ -236,9 +270,7 @@ export function normalizeIssueTableColumns(
 
   const byId = new Map(
     stored
-      .filter(
-        (column) => column && ISSUE_COLUMN_META.has(column.id as IssueColumnId),
-      )
+      .filter((column) => column && issueColumnMeta(column.id) !== undefined)
       .map((column) => [column.id as IssueColumnId, column]),
   );
 
@@ -246,15 +278,9 @@ export function normalizeIssueTableColumns(
 
   for (const column of stored) {
     const id = column?.id as IssueColumnId | undefined;
-    if (
-      !id ||
-      !ISSUE_COLUMN_META.has(id) ||
-      normalized.some((c) => c.id === id)
-    ) {
-      continue;
-    }
+    const meta = issueColumnMeta(id);
+    if (!id || !meta || normalized.some((c) => c.id === id)) continue;
 
-    const meta = ISSUE_COLUMN_META.get(id)!;
     normalized.push({
       id,
       visible:

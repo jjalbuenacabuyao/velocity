@@ -88,6 +88,16 @@
     <vel-setting-group>
       <h2
         ngProjectAs="group-title"
+        class="pl-4 text-lg font-medium"
+      >
+        Notifications
+      </h2>
+      <vel-account-notifications [user]="user" />
+    </vel-setting-group>
+
+    <vel-setting-group>
+      <h2
+        ngProjectAs="group-title"
         class="text-destructive pl-4 text-lg font-medium"
       >
         Danger zone

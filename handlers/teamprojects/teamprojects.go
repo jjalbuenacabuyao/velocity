@@ -60,9 +60,12 @@ func Progress(r *web.Request) *web.Response {
 func of(r *web.Request, team *models.Team) ([]models.Project, error) {
 	projects, err := model.Related[models.Project](team, "projects").
 		OrderBy("created_at").OrderBy("id").Get(r)
+	if err != nil {
+		return nil, err
+	}
 	for i := range projects {
 		projects[i].Team = team
 	}
 
-	return projects, err
+	return projects, models.WithLatestUpdates(r, projects)
 }

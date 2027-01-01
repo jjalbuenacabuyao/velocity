@@ -1,0 +1,201 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="flex max-h-[85dvh] flex-col sm:max-w-md"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>
+        {{ field() ? 'Edit custom field' : 'New custom field' }}
+      </h3>
+    </hlm-dialog-header>
+
+    <form
+      id="custom-field-form"
+      class="grid min-h-0 grow content-start gap-4 overflow-y-auto p-1"
+      [formRoot]="form"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="custom-field-name"
+          >Name</label
+        >
+        <input
+          hlmInput
+          id="custom-field-name"
+          placeholder="e.g. Severity"
+          [formField]="form.name"
+        />
+        @if (form.name().touched()) {
+          @for (error of form.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+
+      @if (field(); as field) {
+        <p class="text-sm text-muted-foreground">
+          Type: {{ typeMeta[field.type].label }}. It can’t change, as issues
+          already have values of it.
+        </p>
+      } @else {
+        <hlm-field>
+          <label
+            hlmFieldLabel
+            for="custom-field-type"
+            >Type</label
+          >
+          <hlm-select
+            [value]="model().type"
+            [itemToString]="typeToString"
+            (valueChange)="selectType($event)"
+          >
+            <hlm-select-trigger
+              buttonId="custom-field-type"
+              class="w-full"
+            >
+              <hlm-select-value />
+            </hlm-select-trigger>
+            <hlm-select-content *hlmSelectPortal>
+              <hlm-select-group>
+                @for (type of types; track type) {
+                  <hlm-select-item [value]="type">
+                    <ng-icon
+                      class="text-muted-foreground"
+                      [svg]="typeMeta[type].icon"
+                    />
+                    {{ typeMeta[type].label }}
+                  </hlm-select-item>
+                }
+              </hlm-select-group>
+            </hlm-select-content>
+          </hlm-select>
+        </hlm-field>
+      }
+
+      @if (model().type === 'select') {
+        <fieldset class="grid gap-2">
+          <legend class="mb-2 text-sm font-medium">Options</legend>
+          <ul
+            cdkDropList
+            class="grid gap-1.5"
+            (cdkDropListDropped)="reorderOptions($event)"
+          >
+            @for (option of form.options; track option) {
+              <li
+                cdkDrag
+                class="flex items-center gap-1.5 bg-background"
+              >
+                <button
+                  type="button"
+                  cdkDragHandle
+                  class="flex cursor-grab items-center text-muted-foreground"
+                  [attr.aria-label]="'Drag to reorder option ' + ($index + 1)"
+                >
+                  <ng-icon
+                    size="16"
+                    [svg]="gripIcon"
+                  />
+                </button>
+                <hlm-popover
+                  align="start"
+                  sideOffset="4"
+                >
+                  <button
+                    hlmBtn
+                    hlmPopoverTrigger
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                  >
+                    <span
+                      class="size-3.5 rounded-full"
+                      [class]="
+                        colorClass[option.color().value()] ?? colorClass['gray']
+                      "
+                    ></span>
+                    <span class="sr-only"
+                      >Color of option {{ $index + 1 }}</span
+                    >
+                  </button>
+                  <hlm-popover-content
+                    *hlmPopoverPortal
+                    class="w-64"
+                  >
+                    <vel-color-select [formField]="option.color" />
+                  </hlm-popover-content>
+                </hlm-popover>
+                <input
+                  hlmInput
+                  class="h-8 min-w-0 flex-1"
+                  placeholder="Option name"
+                  [aria-label]="'Name of option ' + ($index + 1)"
+                  [formField]="option.name"
+                />
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="text-muted-foreground"
+                  (click)="removeOption($index)"
+                >
+                  <ng-icon [svg]="removeIcon" />
+                  <span class="sr-only">Remove option {{ $index + 1 }}</span>
+                </button>
+              </li>
+              @if (option.name().touched()) {
+                @for (error of option.name().errors(); track error) {
+                  <li>
+                    <hlm-field-error>{{ error.message }}</hlm-field-error>
+                  </li>
+                }
+              }
+            }
+          </ul>
+          @if (form.options().touched()) {
+            @for (error of form.options().errors(); track error) {
+              <hlm-field-error>{{ error.message }}</hlm-field-error>
+            }
+          }
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="sm"
+            class="justify-self-start"
+            [disabled]="model().options.length >= maxOptions"
+            (click)="addOption()"
+          >
+            <ng-icon [svg]="addIcon" />
+            Add option
+          </button>
+          @if (removedOptions().length > 0) {
+            <p class="text-sm text-muted-foreground">
+              Saving takes {{ removedNames() }} off the issues that have it.
+            </p>
+          }
+        </fieldset>
+      }
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="custom-field-form"
+        [disabled]="isSaving()"
+      >
+        {{ field() ? 'Save' : 'Create field' }}
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

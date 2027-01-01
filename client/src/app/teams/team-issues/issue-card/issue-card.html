@@ -1,5 +1,6 @@
 <article
-  class="box-border grid gap-2 rounded-md border bg-background p-3 shadow-xs"
+  class="group/issue relative box-border grid gap-2 rounded-md border bg-background p-3 shadow-xs data-[selected=true]:border-foreground/40 data-[selected=true]:bg-muted"
+  [attr.data-selected]="selected()"
 >
   <div class="flex items-center justify-between gap-2">
     <a
@@ -8,6 +9,13 @@
     >
       {{ issue().issueKey }}
     </a>
+    <vel-issue-checkbox
+      class="ms-auto"
+      [issueKey]="issue().issueKey"
+      [selected]="selected()"
+      [selecting]="selecting()"
+      (toggled)="selectionToggled.emit($event)"
+    />
     <vel-assignee-selection
       [iconOnly]="true"
       [assigneeId]="issue().assigneeId"

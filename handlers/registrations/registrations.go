@@ -50,6 +50,9 @@ func Store(r *web.Request) *web.Response {
 		LastName:  form.LastName,
 		Email:     form.Email,
 		Password:  hashed,
+
+		EmailNotifications: true,
+		DueDateReminders:   true,
 	}
 
 	if form.Invitation == "" {

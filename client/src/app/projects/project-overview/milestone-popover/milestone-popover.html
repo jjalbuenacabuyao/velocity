@@ -1,0 +1,89 @@
+<hlm-popover
+  sideOffset="4"
+  [align]="align()"
+  [aria-label]="heading()"
+  [state]="popoverState()"
+  (stateChanged)="onStateChange($event)"
+>
+  @if (milestone(); as milestone) {
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      class="text-muted-foreground"
+    >
+      <ng-icon [svg]="editIcon" />
+      <span class="sr-only">Edit {{ milestone.name }}</span>
+    </button>
+  } @else {
+    <button
+      hlmBtn
+      hlmPopoverTrigger
+      type="button"
+      size="sm"
+      [variant]="variant()"
+    >
+      <ng-icon [svg]="addIcon" />
+      <span [class]="compact() ? 'max-sm:sr-only' : ''">New milestone</span>
+    </button>
+  }
+
+  <hlm-popover-content
+    *hlmPopoverPortal="let ctx"
+    class="w-80 max-w-[calc(100vw-2rem)]"
+  >
+    <form
+      class="grid gap-4"
+      [formRoot]="form"
+    >
+      <h3 class="text-sm font-medium">{{ heading() }}</h3>
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          [for]="nameId"
+          >Name</label
+        >
+        <input
+          hlmInput
+          placeholder="e.g. Public beta"
+          [id]="nameId"
+          [formField]="form.name"
+        />
+        @if (form.name().touched()) {
+          @for (error of form.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+      <vel-date-selection
+        label="Due date"
+        iconType="calendarX"
+        placeholder="Set due date"
+        align="start"
+        [formField]="form.dueDate"
+      />
+      <div class="flex justify-end gap-2">
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="sm"
+          (pointerdown)="$event.preventDefault(); ctx.close()"
+          (click)="ctx.close()"
+        >
+          Cancel
+        </button>
+        <button
+          hlmBtn
+          type="submit"
+          size="sm"
+          [disabled]="saveMutation.isPending()"
+        >
+          {{ milestone() ? 'Save' : 'Create' }}
+        </button>
+      </div>
+    </form>
+  </hlm-popover-content>
+</hlm-popover>

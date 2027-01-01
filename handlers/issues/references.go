@@ -95,6 +95,19 @@ func projectIn(ctx context.Context, team *models.Team, id uuid.UUID) (models.Pro
 	return project, err
 }
 
+func milestoneIn(ctx context.Context, projectID *uuid.UUID, id uuid.UUID) (models.ProjectMilestone, error) {
+	if projectID == nil {
+		return models.ProjectMilestone{}, invalid("milestone")
+	}
+
+	milestone, err := model.Query[models.ProjectMilestone]().WhereEq("project_id", *projectID).Find(ctx, id)
+	if db.IsNotFound(err) {
+		err = invalid("milestone")
+	}
+
+	return milestone, err
+}
+
 // sprintIn leaves out other people's drafts, which the user can't see.
 func sprintIn(ctx context.Context, team *models.Team, user *models.User, id uuid.UUID) (models.Sprint, error) {
 	sprint, err := models.VisibleSprints(model.Related[models.Sprint](team, "sprints"), user.ID).Find(ctx, id)

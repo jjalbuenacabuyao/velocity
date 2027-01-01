@@ -1,0 +1,98 @@
+<section class="grid gap-4">
+  <div class="flex items-center justify-between gap-3 px-4">
+    <div>
+      <h2 class="text-lg font-medium">Custom fields</h2>
+      <p class="text-sm text-muted-foreground">
+        Details every issue in the workspace can have, such as a severity or a
+        customer.
+      </p>
+    </div>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      (click)="dialog.open()"
+    >
+      <ng-icon [svg]="addIcon" />
+      New field
+    </button>
+  </div>
+
+  <ul
+    cdkDropList
+    class="rounded-md border"
+    (cdkDropListDropped)="reorder($event)"
+  >
+    @if (fieldsQuery.isPending()) {
+      @for (row of skeletonRows; track row) {
+        <li class="flex h-12 items-center px-4 not-last:border-b">
+          <hlm-skeleton class="h-4 w-40" />
+        </li>
+      }
+    } @else {
+      @for (field of fields(); track field.id) {
+        <li
+          cdkDrag
+          class="group flex h-12 items-center gap-2 bg-background pr-4 pl-1 not-last:border-b hover:bg-muted/50"
+        >
+          <button
+            type="button"
+            cdkDragHandle
+            class="flex cursor-grab items-center text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 pointer-coarse:opacity-100"
+            [attr.aria-label]="'Drag to reorder ' + field.name"
+          >
+            <ng-icon
+              size="16"
+              [svg]="gripIcon"
+            />
+          </button>
+          <ng-icon
+            class="shrink-0 text-muted-foreground"
+            [svg]="typeMeta[field.type].icon"
+          />
+          <span class="min-w-0 truncate">{{ field.name }}</span>
+          <span class="shrink-0 text-xs text-muted-foreground">
+            {{ typeMeta[field.type].label }}
+            @if (field.type === 'select') {
+              · {{ field.options.length }}
+              {{ field.options.length === 1 ? 'option' : 'options' }}
+            }
+          </span>
+          <span
+            class="ml-auto flex items-center md:opacity-0 md:transition-opacity md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+          >
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              class="text-muted-foreground"
+              (click)="dialog.open(field)"
+            >
+              <ng-icon [svg]="editIcon" />
+              <span class="sr-only">Edit {{ field.name }}</span>
+            </button>
+            <vel-confirm-delete
+              description="Every issue loses its value for this field. This can’t be undone."
+              [label]="'Delete ' + field.name"
+              [heading]="'Delete ' + field.name + '?'"
+              [disabled]="deleteMutation.isPending()"
+              (confirmed)="deleteMutation.mutate(field.id)"
+            />
+          </span>
+        </li>
+      } @empty {
+        <li class="px-4 py-6 text-center text-sm text-muted-foreground">
+          No custom fields yet. Each one shows on every issue, and you can
+          filter by it.
+        </li>
+      }
+    }
+  </ul>
+</section>
+
+<vel-custom-field-dialog
+  #dialog
+  [workspaceId]="workspaceId()"
+  [lastOrder]="lastOrder()"
+/>

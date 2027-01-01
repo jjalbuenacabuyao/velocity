@@ -28,6 +28,8 @@ const (
 	ActivityDependency
 	ActivityCapacity
 	ActivityIssues
+	ActivityMilestone
+	ActivityCustomField
 )
 
 type Activity struct {

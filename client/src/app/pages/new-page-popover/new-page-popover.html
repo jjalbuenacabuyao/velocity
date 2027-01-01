@@ -50,6 +50,23 @@
         }
       </hlm-field>
 
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="popover-page-editors"
+          >Editing</label
+        >
+        <vel-page-editors-selection
+          controlId="popover-page-editors"
+          [editableBy]="editableBy()"
+          (picked)="editableBy.set($event)"
+        />
+        <p hlmFieldDescription>
+          Everyone in the {{ teamId() ? 'team' : 'workspace' }} can read it
+          either way.
+        </p>
+      </hlm-field>
+
       <div class="flex justify-end gap-2">
         <button
           hlmBtn

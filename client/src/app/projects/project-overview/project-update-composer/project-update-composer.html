@@ -1,0 +1,40 @@
+<vel-composer-card
+  [ready]="canPost()"
+  (sent)="post()"
+>
+  @boundary {
+    <vel-editor
+      class="min-w-0 flex-1"
+      label="Update"
+      placeholder="Say how the project is going..."
+      [plain]="true"
+      [(value)]="draft"
+    >
+      <vel-slash-command-menu />
+    </vel-editor>
+  } @error {
+    <vel-load-error
+      message="The editor stopped working."
+      retryable
+      (retry)="$reset()"
+    />
+  }
+
+  <vel-project-health-selection
+    composerStart
+    class="-ml-2"
+    [health]="health()"
+    (healthChange)="picked.set($event)"
+  />
+
+  <button
+    composerActions
+    hlmBtn
+    type="button"
+    size="sm"
+    [disabled]="!canPost() || createMutation.isPending()"
+    (click)="post()"
+  >
+    Post
+  </button>
+</vel-composer-card>

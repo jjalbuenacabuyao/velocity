@@ -4,6 +4,8 @@ import { mutationOptions } from '@tanstack/angular-query';
 import { CreateProjectRequest, Project, UpdateProjectRequest } from '@_shared/types';
 import { ProjectQuery } from '@core/queries';
 import { invalidateFavorites } from '@core/queries/favorite-query';
+import { invalidateMilestones } from '@core/queries/milestone-query';
+import { invalidateRoadmap } from '@core/queries/roadmap-query';
 import { toast } from '@spartan-ng/brain/sonner';
 import { apiErrorMessage } from '@_shared/utils';
 
@@ -48,6 +50,7 @@ export class ProjectMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspaceProjectsQueryKey(workspaceId),
         });
+        invalidateRoadmap(context.client);
       },
     });
   }
@@ -105,6 +108,7 @@ export class ProjectMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspaceProjectsQueryKey(workspaceId),
         });
+        invalidateRoadmap(context.client);
         if (vars.name !== undefined) {
           invalidateFavorites(context.client, workspaceId);
         }
@@ -142,6 +146,7 @@ export class ProjectMutation {
         context.client.invalidateQueries({
           queryKey: this.getWorkspaceProjectsQueryKey(workspaceId),
         });
+        invalidateMilestones(context.client, workspaceId);
         context.client.invalidateQueries({ queryKey: ['issue'] });
         invalidateFavorites(context.client, workspaceId);
       },

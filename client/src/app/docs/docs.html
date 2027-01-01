@@ -233,6 +233,11 @@
         assignee, start and due dates, project, sprint and tags. The new issue
         opens once it’s created.
       </p>
+      <p>
+        If your workspace has <a href="/docs#issue-templates">templates</a>,
+        pick one at the top of the form to fill it in. A title you typed stays,
+        and a description you typed goes above the template’s.
+      </p>
       <vel-docs-figure
         name="new-issue"
         alt="The new issue form with a title and a description filled in"
@@ -245,8 +250,11 @@
         Open an issue to read and change it. Select the title or the description
         to edit it; changes save by themselves. The properties panel holds the
         status, priority, assignee, story points, dates, project, sprint and
-        tags. The arrow beside the sprint opens it. On a phone, open the panel
-        with <strong>Properties</strong>.
+        tags, along with the project’s
+        <a href="/docs#milestones">milestones</a> and your workspace’s
+        <a href="/docs#custom-fields">custom fields</a>, if there are any. The
+        arrow beside the sprint opens it. On a phone, open the panel with
+        <strong>Properties</strong>.
       </p>
       <p>
         A link to an issue opens it in a drawer, over the page you’re on. The
@@ -281,6 +289,30 @@
       <p>
         Under <strong>Dependencies</strong>, add the issues that block this one,
         or that it blocks. Reporters can’t change dependencies.
+      </p>
+
+      <h3 id="time-spent">
+        <a href="/docs#time-spent">Time spent</a>
+      </h3>
+      <p>
+        Link an issue to a task on your
+        <a
+          class="underline underline-offset-4"
+          href="/docs#scrumsheet"
+          >scrumsheet</a
+        >, and once the task is Done its time counts under
+        <strong>Time spent</strong> on the issue. A task with several issues
+        shares its time equally between them. All-day tasks don’t count, since
+        they don’t say how long they took.
+      </p>
+      <p>
+        An issue with sub-issues adds their time to its own, and that of the
+        sub-issues below them.
+      </p>
+      <p>
+        Everyone who can open the issue sees its total. You see the names of the
+        people whose scrumsheets you can read, and the rest are added up as
+        “Other people”.
       </p>
 
       <h3 id="comments">
@@ -357,6 +389,22 @@
         alt="Issues in a table with status, priority and assignee columns"
       />
 
+      <h3 id="change-several">
+        <a href="/docs#change-several">Change several issues at once</a>
+      </h3>
+      <p>
+        In the list, the board or the table, point at an issue and tick the box
+        that appears. Tick more, or hold Shift to tick every issue in between.
+        The bar at the bottom then changes the status, priority, assignee,
+        project or sprint of all of them. Issues from different teams can’t be
+        given a project or a sprint together, since each team has its own. Press
+        Esc to clear the ticks.
+      </p>
+      <p>
+        Only issues you can see in the view are changed. One that a filter hides
+        or that is in a collapsed group isn’t, even if you ticked it before.
+      </p>
+
       <h3 id="gantt">
         <a href="/docs#gantt">Timeline</a>
       </h3>
@@ -395,8 +443,8 @@
       <p>
         <strong>View options</strong>, the gear, sets how issues are grouped,
         with an optional second level, and how they are sorted. It also chooses
-        which fields the list shows and which columns the table has. The
-        calendar has no such options.
+        which fields the list shows and which columns the table has, including
+        your custom fields. The calendar has no such options.
       </p>
       <vel-docs-figure
         name="view-options"
@@ -407,9 +455,10 @@
         <a href="/docs#filters">Filter, search and save views</a>
       </h3>
       <p>
-        Filter by status, priority, assignee, tag, project, sprint, start date,
-        due date or quarter, either including or leaving out the values you
-        pick. Search matches issue titles and keys.
+        Filter by status, priority, assignee, tag, project, milestone, sprint,
+        start date, due date, quarter or a custom field that is a select or a
+        checkbox, either including or leaving out the values you pick. Search
+        matches issue titles and keys.
       </p>
       <p>
         The + after the saved views keeps your filters, grouping, sorting and
@@ -461,6 +510,23 @@
         alt="A sprint with its description, issues, activity and properties"
       />
 
+      <h3 id="burndown">
+        <a href="/docs#burndown">Follow the burndown</a>
+      </h3>
+      <p>
+        Once a sprint is active, its page shows how much was left at the end of
+        each day, beside the even pace that would finish it on its due date.
+        Above the chart are what you committed to when the sprint started, how
+        much its scope has changed since, and what’s done. Count in points or in
+        issues.
+      </p>
+      <p>
+        When the line goes up, work was added or its points were raised.
+        Sub-issues don’t count here, and neither do cancelled or duplicate
+        issues. The issues you move on when you finish a sprint still show in it
+        as not finished.
+      </p>
+
       <h3 id="sprint-planning">
         <a href="/docs#sprint-planning">Plan a sprint</a>
       </h3>
@@ -501,6 +567,37 @@
         still active when you start the next, you’re asked to finish it first.
       </p>
 
+      <h2 id="reports">
+        <a href="/docs#reports">Reports</a>
+      </h2>
+      <p>
+        <strong>Reports</strong>, under your team in the sidebar, looks back
+        over the last 4, 12, 26 or 52 weeks:
+      </p>
+      <ul>
+        <li>
+          <strong>Velocity</strong> compares what each finished sprint committed
+          to when it started with what was done when it finished. Use the
+          average to decide how much to plan next.
+        </li>
+        <li>
+          <strong>Completed each week</strong> counts the issues that were done,
+          in a sprint or not.
+        </li>
+        <li>
+          <strong>Cycle time</strong> is how long issues took from first being
+          in progress to being done, nights and weekends included. Below it are
+          the ones that took the longest.
+        </li>
+      </ul>
+      <p>
+        An issue that’s reopened stops counting until it’s done again, and one
+        that’s deleted drops out. Point at a chart to read its numbers, or
+        select
+        <strong>Show as a table</strong>. Reporters don’t have reports or
+        burndowns, since those count issues they can’t see.
+      </p>
+
       <h2 id="projects">
         <a href="/docs#projects">Projects</a>
       </h2>
@@ -514,14 +611,57 @@
         alt="The workspace’s projects with their descriptions and due dates"
       />
       <p>
-        A project’s page lists the issues in it that you can see, and its
-        progress counts only those: a reporter’s own issues, or none if you
-        aren’t in the project’s team.
+        A project’s page has tabs for its updates, milestones and issues, with
+        its properties and progress beside them. It lists the issues you can
+        see, and its progress counts only those: a reporter’s own issues, or
+        none if you aren’t in the project’s team.
       </p>
       <vel-docs-figure
         name="project"
         alt="A project with its progress, issues, priority, dates and team"
       />
+
+      <h3 id="milestones">
+        <a href="/docs#milestones">Milestones</a>
+      </h3>
+      <p>
+        Milestones split a project into stages, each with a name and, if you
+        like, a due date. The team’s leads and admins add them on the project’s
+        <strong>Milestones</strong> tab. Put an issue in one from its properties
+        panel, and select a milestone to list only its issues. A date turns red
+        once it has passed, unless all the milestone’s issues are done.
+      </p>
+      <p>
+        An issue that moves to another project leaves its milestone. Deleting a
+        milestone keeps its issues in the project.
+      </p>
+
+      <h3 id="project-updates">
+        <a href="/docs#project-updates">Updates</a>
+      </h3>
+      <p>
+        Leads and admins can say how a project is going on its
+        <strong>Updates</strong> tab: <strong>On track</strong>,
+        <strong>At risk</strong> or <strong>Off track</strong>, with a note if
+        it helps. Everyone in the workspace can read updates, and the latest one
+        shows wherever the project is listed. Nobody is notified of them.
+      </p>
+
+      <h3 id="roadmap">
+        <a href="/docs#roadmap">Roadmap</a>
+      </h3>
+      <p>
+        On <strong>Projects</strong>, switch to <strong>Roadmap</strong> to see
+        all projects on one timeline, by weeks, months or quarters. Each bar
+        runs from the project’s start to its due date and is filled as far as
+        its issues are done. Diamonds are milestones. Select a bar to open the
+        project.
+      </p>
+      <p>
+        If a project lacks one of its dates, its milestones’ dates stand in.
+        Projects with no dates at all are listed below the timeline. Progress is
+        left out for projects where you can’t see every issue.
+      </p>
 
       <h2 id="scrumsheet">
         <a href="/docs#scrumsheet">Scrumsheet</a>
@@ -538,7 +678,13 @@
       <p>
         Drag a task to move it, or drag its top or bottom edge to change when it
         starts or ends. Tick <strong>Done</strong> once it’s finished, and it
-        gets a check mark.
+        gets a check mark. Its time then counts as
+        <a
+          class="underline underline-offset-4"
+          href="/docs#time-spent"
+          >time spent</a
+        >
+        on its related issues.
       </p>
       <p>
         A standup or a weekly meeting only has to be added once. Under the date,
@@ -566,17 +712,34 @@
       </h2>
       <p>
         Pages hold what doesn’t fit in an issue: checklists, notes, decisions. A
-        page belongs either to the workspace, where every member can read and
-        edit it, or to one team, for its members and admins.
+        page belongs either to the workspace, where every member can read it, or
+        to one team, for its members and admins.
       </p>
       <p>
-        Pages save as you type. A page’s author and admins can delete it, and so
-        can the leads of a team’s page.
+        When you create a page, choose who can edit it: everyone who can read
+        it, or only you. A lock in the list marks a page that only its creator
+        can edit. The creator can change this later at the top of the page, and
+        so can admins and the leads of a team’s page. They can also delete it.
       </p>
       <vel-docs-figure
         name="page"
         alt="A page called Release checklist, with the formatting toolbar over selected text"
       />
+
+      <h3 id="page-history">
+        <a href="/docs#page-history">Page history</a>
+      </h3>
+      <p>
+        Pages save as you type, and keep what they said before. Select
+        <strong>History</strong> at the top of a page to read earlier versions,
+        and <strong>Restore this version</strong> to bring one back. The
+        versions after it stay in the history, so you can undo that too.
+      </p>
+      <p>
+        What one person writes within ten minutes is one version. If two people
+        edit a page at the same time, the last save wins, and the other person’s
+        text is in the history. Only those who can edit a page see its history.
+      </p>
 
       <h2 id="notifications">
         <a href="/docs#notifications">Notifications</a>
@@ -596,6 +759,13 @@
       <p>
         Notifications and other people’s changes arrive as they happen, so you
         don’t need to reload.
+      </p>
+      <p>
+        What you haven’t read within 10 minutes is sent to you in one email for
+        each workspace. At 8 in the morning, where you are, you’re also reminded
+        of the unfinished issues assigned to you that are due that day or the
+        next. You can turn either off in
+        <a href="/docs#account">your account</a>.
       </p>
 
       <h2 id="settings">
@@ -631,6 +801,31 @@
         name="labels"
         alt="The priority levels and tags of a workspace"
       />
+
+      <h3 id="custom-fields">
+        <a href="/docs#custom-fields">Custom fields</a>
+      </h3>
+      <p>
+        Add details of your own to every issue in the workspace, such as a
+        severity or a customer. A field is a text, a number, a date, a select
+        with options you name, or a checkbox. Its type can’t change later.
+        Deleting a field, or one of its options, takes it off every issue that
+        has it.
+      </p>
+
+      <h3 id="issue-templates">
+        <a href="/docs#issue-templates">Issue templates</a>
+      </h3>
+      <p>
+        A template fills in a new issue with a title, description, status,
+        priority, assignee and tags, so that a bug report, say, always asks for
+        the same things. Anyone can pick one when they create an issue. Changing
+        a template leaves the issues made from it as they are.
+      </p>
+
+      <h3 id="deleting">
+        <a href="/docs#deleting">Deleting</a>
+      </h3>
       <p>
         A status that issues or sprints still have can’t be deleted until you
         move them to another. At the bottom of the page, admins can delete the
@@ -657,6 +852,10 @@
         <li>
           <strong>Your password:</strong> this also signs you out on your other
           devices.
+        </li>
+        <li>
+          <strong>Your notifications:</strong> whether unread ones are emailed
+          to you, and whether you’re reminded of due dates.
         </li>
       </ul>
       <vel-docs-figure

@@ -42,6 +42,7 @@ import { DescriptionInput } from '@_shared/ui-widgets/description-input/descript
 import { TitleInput } from '@_shared/ui-widgets/title-input/title-input';
 import { NotFound } from '../../not-found/not-found';
 import { SprintStatusDialogs } from '../team-sprint-planning/sprint-status-dialogs/sprint-status-dialogs';
+import { SprintBurndown } from './sprint-burndown/sprint-burndown';
 import { SprintIssues } from './sprint-issues/sprint-issues';
 import { SprintProperties } from './sprint-properties/sprint-properties';
 
@@ -61,6 +62,7 @@ import { SprintProperties } from './sprint-properties/sprint-properties';
     TitleInput,
     NotFound,
     SprintStatusDialogs,
+    SprintBurndown,
     SprintIssues,
     SprintProperties,
   ],
@@ -103,18 +105,24 @@ export class SprintPage {
       this.workspaceId(),
     ),
   }));
-  protected readonly canPlan = computed(() => {
-    const stage = sprintStageOf(
+  private readonly stage = computed(() =>
+    sprintStageOf(
       this.sprintStatusesQuery.data() ?? [],
       this.sprint()?.sprintStatusId,
-    );
-
-    return (
+    ),
+  );
+  protected readonly canPlan = computed(
+    () =>
       this.permissions.canPlanSprints() &&
-      stage !== undefined &&
-      stage !== SprintStatusType.Done
-    );
-  });
+      this.stage() !== undefined &&
+      this.stage() !== SprintStatusType.Done,
+  );
+  protected readonly hasBurndown = computed(
+    () =>
+      this.permissions.canSeeReports() &&
+      (this.stage() === SprintStatusType.Active ||
+        this.stage() === SprintStatusType.Done),
+  );
   // A list still being fetched may yet turn out to hold the sprint.
   protected readonly isLoading = computed(
     () => this.sprintsQuery.isPending() || this.sprintsQuery.isFetching(),

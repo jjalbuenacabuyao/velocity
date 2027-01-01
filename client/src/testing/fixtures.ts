@@ -51,6 +51,7 @@ export function makeIssue(over: Partial<Issue> = {}): Issue {
     assigneeId: null,
     priorityLevelId: null,
     projectId: null,
+    milestoneId: null,
     sprintId: null,
     statusId: 'status-1',
     teamId: 'team-1',
@@ -62,6 +63,7 @@ export function makeIssue(over: Partial<Issue> = {}): Issue {
     subIssueIds: [],
     blockedByIssueIds: [],
     blockingIssueIds: [],
+    customFields: {},
     ...over,
   };
 }
@@ -112,6 +114,7 @@ export function makeProject(over: Partial<Project> = {}): Project {
     dueDate: null,
     priorityLevelId: null,
     teamId: 'team-1',
+    latestUpdate: null,
     ...over,
   };
 }
@@ -233,6 +236,7 @@ export function makePage(over: Partial<Page> = {}): Page {
     ...base('page'),
     title: 'A page',
     content: '<p>Body</p>',
+    editableBy: 'everyone',
     workspaceId: 'workspace-1',
     teamId: null,
     createdBy: makeUser({ id: 'user-creator' }),

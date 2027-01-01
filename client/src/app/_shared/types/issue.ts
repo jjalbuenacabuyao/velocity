@@ -1,4 +1,5 @@
 import { Base } from './base';
+import { CustomFieldValues } from './custom-field';
 
 export type Issue = Base & {
   title: string;
@@ -10,6 +11,7 @@ export type Issue = Base & {
   assigneeId: string | null;
   priorityLevelId: string | null;
   projectId: string | null;
+  milestoneId: string | null;
   sprintId: string | null;
   statusId: string;
   teamId: string;
@@ -17,6 +19,7 @@ export type Issue = Base & {
   storyPoints: number | null;
   donePercentage: number;
   tagIds: string[];
+  customFields: CustomFieldValues;
   parentIssueId: string | null;
   // Null as well when the user can't see the parent.
   parent?: IssueReference | null;
@@ -45,7 +48,11 @@ export type CreateIssueRequest = Omit<
   // The server puts a new issue after the workspace's others.
   | 'order'
 >;
-export type UpdateIssueRequest = Partial<CreateIssueRequest> & {
+export type UpdateIssueRequest = Partial<
+  Omit<CreateIssueRequest, 'customFields'>
+> & {
+  // Only the fields to change, with null to clear one.
+  customFields?: Record<string, string | null>;
   order?: string;
   storyPoints?: number | null;
   donePercentage?: number;

@@ -1,0 +1,55 @@
+<vel-setting-item>
+  <h3
+    id="email-notifications-label"
+    ngProjectAs="setting-title"
+  >
+    Email notifications
+  </h3>
+  <p
+    id="email-notifications-description"
+    ngProjectAs="setting-description"
+    class="text-muted-foreground text-sm"
+  >
+    Sends you the notifications you haven’t read within 10 minutes.
+  </p>
+  <div
+    ngProjectAs="setting-fields"
+    class="ml-3 flex shrink-0"
+  >
+    <hlm-switch
+      inputId="email-notifications"
+      aria-labelledby="email-notifications-label"
+      aria-describedby="email-notifications-description"
+      [checked]="user().emailNotifications"
+      (checkedChange)="save({ emailNotifications: $event })"
+    />
+  </div>
+</vel-setting-item>
+<vel-setting-item>
+  <h3
+    id="due-date-reminders-label"
+    ngProjectAs="setting-title"
+  >
+    Due date reminders
+  </h3>
+  <p
+    id="due-date-reminders-description"
+    ngProjectAs="setting-description"
+    class="text-muted-foreground text-sm"
+  >
+    Notifies you at 8 in the morning about issues assigned to you that are due
+    that day or the next.
+  </p>
+  <div
+    ngProjectAs="setting-fields"
+    class="ml-3 flex shrink-0"
+  >
+    <hlm-switch
+      inputId="due-date-reminders"
+      aria-labelledby="due-date-reminders-label"
+      aria-describedby="due-date-reminders-description"
+      [checked]="user().dueDateReminders"
+      (checkedChange)="save({ dueDateReminders: $event })"
+    />
+  </div>
+</vel-setting-item>

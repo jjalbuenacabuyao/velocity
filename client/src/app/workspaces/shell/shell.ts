@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   signal,
+  untracked,
   viewChild,
 } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
@@ -30,10 +31,11 @@ import {
   ProjectQuery,
   WorkspaceQuery,
 } from '@core/queries';
-import { injectQuery } from '@tanstack/angular-query';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { params } from '@signality/core';
+import { UserMutation } from '@core/mutations';
 import { NotificationRealtime } from '@core/realtime';
-import { findRouteParam } from '@_shared/utils';
+import { findRouteParam, localTimeZone } from '@_shared/utils';
 import { IssueOrigin } from '@core/navigation/issue-origin';
 import { IssueOverlay } from '@core/navigation/issue-overlay';
 import { filter, map, startWith } from 'rxjs';
@@ -59,6 +61,7 @@ import { filter, map, startWith } from 'rxjs';
 export class Shell {
   private workspaceQueryService = inject(WorkspaceQuery);
   private currentUserQuery = inject(CurrentUserQuery);
+  private userMutation = inject(UserMutation);
   private favoriteQueryService = inject(FavoriteQuery);
   private issueQueryService = inject(IssueQuery);
   private projectQueryService = inject(ProjectQuery);
@@ -216,6 +219,23 @@ export class Shell {
     if (!workspaceId) return;
 
     this.notificationRealtime.connect(workspaceId);
+  });
+
+  private readonly meQuery = injectQuery(() => ({
+    ...this.currentUserQuery.getMe(),
+    enabled: this.workspaceId() !== undefined,
+  }));
+  private readonly timeZoneMutation = injectMutation(() =>
+    this.userMutation.updateTimeZone(),
+  );
+
+  /** Reminders go out in the morning of wherever the user last was. */
+  private readonly syncTimeZone = effect(() => {
+    const me = this.meQuery.data();
+    const timeZone = localTimeZone();
+    if (!me || me.timeZone === timeZone) return;
+
+    untracked(() => this.timeZoneMutation.mutate(timeZone));
   });
 
   constructor() {

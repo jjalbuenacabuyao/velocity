@@ -28,7 +28,6 @@ import {
   DEFAULT_ISSUE_VIEW_SETTINGS,
   IssueColumnConfig,
   IssueColumnId,
-  ISSUE_COLUMN_META,
   ISSUE_LIST_FIELD_META,
   IssueGroupingOption,
   IssueGroupingOptionValue,
@@ -38,6 +37,7 @@ import {
   IssueSortOption,
   IssueViewSettings,
 } from './issue-view-settings';
+import { injectTableColumns } from './inject-table-columns';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 
 @Component({
@@ -70,7 +70,11 @@ export class TeamIssuesViewSettings {
 
   readonly teamGrouping = input(false, { transform: booleanAttribute });
 
-  readonly columns = computed(() => this.settings().tableColumns);
+  private readonly tableColumns = injectTableColumns(
+    () => this.settings().tableColumns,
+    () => this.settings().viewMode === 'table',
+  );
+  readonly columns = this.tableColumns.columns;
   readonly listFields = computed(() => this.settings().listFields);
 
   readonly options = computed<IssueGroupingOption[]>(() => [
@@ -152,21 +156,18 @@ export class TeamIssuesViewSettings {
     }));
   }
 
-  columnLabel(id: IssueColumnId) {
-    return ISSUE_COLUMN_META.get(id)?.label ?? id;
-  }
+  protected readonly columnLabel = this.tableColumns.label;
 
   toggleColumn(id: IssueColumnId) {
-    this.settings.update((settings) => ({
-      ...settings,
-      tableColumns: settings.tableColumns.map((column) =>
-        column.id === id ? { ...column, visible: !column.visible } : column,
-      ),
-    }));
+    const tableColumns = this.columns().map((column) =>
+      column.id === id ? { ...column, visible: !column.visible } : column,
+    );
+
+    this.settings.update((settings) => ({ ...settings, tableColumns }));
   }
 
   reorderColumns(event: CdkDragDrop<IssueColumnConfig[]>) {
-    const columns = [...this.settings().tableColumns];
+    const columns = [...this.columns()];
     moveItemInArray(columns, event.previousIndex, event.currentIndex);
 
     this.settings.update((settings) => ({

@@ -145,6 +145,17 @@ func Project(r *web.Request) (models.Workspace, models.Project, error) {
 	return workspace, project, err
 }
 
+// ManagedProject finds the project in the route and checks that the user may
+// change it.
+func ManagedProject(r *web.Request) (models.Workspace, models.Project, error) {
+	workspace, project, err := Project(r)
+	if err != nil {
+		return workspace, project, err
+	}
+
+	return workspace, project, auth.Authorize(r, policies.ManageProject(&workspace, &project))
+}
+
 func Page(r *web.Request, ability func(*models.Workspace, *models.Page) auth.Ability[models.User]) (models.Workspace, models.Page, error) {
 	var none models.Page
 

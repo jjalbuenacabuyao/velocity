@@ -1,0 +1,74 @@
+<hlm-field>
+  <label
+    hlmFieldLabel
+    class="sr-only"
+    [for]="controlId"
+    >Milestone</label
+  >
+  <hlm-combobox
+    autoFocus="first-tabbable"
+    [align]="align()"
+    [value]="selected()"
+    (valueChange)="value.set($event?.id ?? null)"
+  >
+    <hlm-combobox-trigger
+      [buttonId]="controlId"
+      [hideIcon]="true"
+      [class]="{
+        'h-7 justify-between font-normal': true,
+        'border-0 shadow-none': plain(),
+        'w-full min-w-0': block(),
+      }"
+      [hlmTooltip]="selected()?.name ?? 'Set milestone'"
+    >
+      <hlm-combobox-placeholder>
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="icon"
+        />
+        <span class="truncate text-xs">Add to milestone</span>
+      </hlm-combobox-placeholder>
+      <ng-template
+        let-value
+        hlmComboboxValueTemplate
+      >
+        <div class="flex min-w-0 items-center gap-1">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="icon"
+          />
+          <span class="truncate text-xs">{{ value.name }}</span>
+        </div>
+      </ng-template>
+    </hlm-combobox-trigger>
+    <hlm-combobox-content
+      *hlmComboboxPortal
+      class="w-56"
+    >
+      <hlm-combobox-input
+        showTrigger="false"
+        placeholder="Search"
+        showClear
+      />
+      <hlm-combobox-empty>No milestones found.</hlm-combobox-empty>
+      <div hlmComboboxList>
+        <hlm-combobox-item [value]="null">
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="noneIcon"
+          />
+          <span>No milestone</span>
+        </hlm-combobox-item>
+        @for (milestone of milestones(); track milestone.id) {
+          <hlm-combobox-item [value]="milestone">
+            <ng-icon
+              class="text-muted-foreground"
+              [svg]="icon"
+            />
+            <span>{{ milestone.name }}</span>
+          </hlm-combobox-item>
+        }
+      </div>
+    </hlm-combobox-content>
+  </hlm-combobox>
+</hlm-field>

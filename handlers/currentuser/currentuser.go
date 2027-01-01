@@ -20,19 +20,23 @@ import (
 )
 
 type UpdateUser struct {
-	FirstName string `json:"firstName"`
-	LastName  string `json:"lastName"`
+	FirstName          validation.Sometimes[string] `json:"firstName"`
+	LastName           validation.Sometimes[string] `json:"lastName"`
+	EmailNotifications validation.Sometimes[bool]   `json:"emailNotifications"`
+	DueDateReminders   validation.Sometimes[bool]   `json:"dueDateReminders"`
+	TimeZone           validation.Sometimes[string] `json:"timeZone"`
 }
 
 func (f *UpdateUser) Rules() validation.Rules {
 	return validation.For(f,
 		rule.Field(&f.FirstName, rule.Required, rule.Max(255)),
 		rule.Field(&f.LastName, rule.Required, rule.Max(255)),
+		rule.Field(&f.TimeZone, rule.Required, rule.Max(255), rule.Timezone),
 	)
 }
 
 func Show(r *web.Request) *web.Response {
-	return web.JSON(r.User[models.User]())
+	return web.JSON(r.User[models.User]().Account())
 }
 
 func Update(r *web.Request) *web.Response {
@@ -41,16 +45,31 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	user := r.User[models.User]()
-	err = model.Update(r, user, db.Values{
-		"first_name": form.FirstName,
-		"last_name":  form.LastName,
-	})
-	if err != nil {
-		return web.Fail(err)
+	values := db.Values{}
+	if name, sent := form.FirstName.Get(); sent {
+		values["first_name"] = name
+	}
+	if name, sent := form.LastName.Get(); sent {
+		values["last_name"] = name
+	}
+	if on, sent := form.EmailNotifications.Get(); sent {
+		values["email_notifications"] = on
+	}
+	if on, sent := form.DueDateReminders.Get(); sent {
+		values["due_date_reminders"] = on
+	}
+	if zone, sent := form.TimeZone.Get(); sent {
+		values["time_zone"] = zone
 	}
 
-	return web.JSON(user)
+	user := r.User[models.User]()
+	if len(values) > 0 {
+		if err := model.Update(r, user, values); err != nil {
+			return web.Fail(err)
+		}
+	}
+
+	return web.JSON(user.Account())
 }
 
 func Destroy(r *web.Request) *web.Response {

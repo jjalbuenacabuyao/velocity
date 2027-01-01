@@ -6,10 +6,6 @@ export const EVERY_WEEKDAY = [1, 2, 3, 4, 5];
 
 export const MOST_WEEKS = 12;
 
-export function localTimeZone(): string {
-  return DateTime.local().zoneName;
-}
-
 /** From 1, a Monday, to 7. */
 export function weekdayOf(day: string): number {
   return DateTime.fromISO(day).weekday;

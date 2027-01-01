@@ -46,6 +46,15 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* Each at least 3:1 to the page and to the other. */
+  --chart-strong: oklch(0.205 0 0);
+  --chart-soft: oklch(0.64 0 0);
+}
+
+@theme inline {
+  --color-chart-strong: var(--chart-strong);
+  --color-chart-soft: var(--chart-soft);
 }
 
 :root.dark {
@@ -77,6 +86,9 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  --chart-strong: oklch(0.922 0 0);
+  --chart-soft: oklch(0.53 0 0);
 }
 
 @layer base {
@@ -121,14 +133,14 @@
   padding-inline: 0;
 }
 
-/* Issue and sprint property fields: each single-value selection widget fills the
+/* Issue, sprint and project property fields: each single-value selection widget fills the
    remaining row width (left-aligned value, full-width click target) and
    drops the default outline-button chrome — the `dark:bg-input/30`
    background in particular reads as a noticeable box against the sidebar.
    Row-level hover (hover:bg-accent/50) provides the interaction feedback.
    `vel-tag-selection` is deliberately excluded: its chips variant renders
    multiple colored chip triggers that must keep their own width and color. */
-:is(vel-issue-properties, vel-sprint-properties)
+:is(vel-issue-properties, vel-sprint-properties, vel-project-properties)
   :is(
     vel-status-selection,
     vel-sprint-status-selection,
@@ -136,10 +148,13 @@
     vel-assignee-selection,
     vel-story-points-selection,
     vel-project-selection,
+    vel-sprint-selection,
+    vel-milestone-selection,
+    vel-custom-field-input,
     vel-date-selection
   )
   [data-slot='combobox-trigger'],
-:is(vel-issue-properties, vel-sprint-properties) hlm-date-picker button {
+:is(vel-issue-properties, vel-sprint-properties, vel-project-properties) hlm-date-picker button {
   width: 100% !important;
   min-width: 0;
   background-color: transparent !important;
@@ -153,7 +168,9 @@ vel-issue-table
     vel-priority-level-selection,
     vel-assignee-selection,
     vel-sprint-selection,
-    vel-project-selection
+    vel-project-selection,
+    vel-milestone-selection,
+    vel-custom-field-input
   )
   [data-slot='combobox-trigger'],
 vel-issue-table hlm-date-picker button {

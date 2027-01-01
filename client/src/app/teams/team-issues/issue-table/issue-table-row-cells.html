@@ -1,3 +1,14 @@
+<div
+  role="cell"
+  class="flex w-9 shrink-0 items-center justify-center"
+>
+  <vel-issue-checkbox
+    [issueKey]="issue().issueKey"
+    [selected]="selected()"
+    [selecting]="selecting()"
+    (toggled)="selectionToggled.emit($event)"
+  />
+</div>
 @for (column of columns(); track column.id) {
   <div
     role="cell"
@@ -95,7 +106,29 @@
           (projectIdChanged)="update({ key: 'projectId', value: $event })"
         />
       }
-      @default never;
+      @case ('milestone') {
+        @if (issue().projectId; as projectId) {
+          <vel-milestone-selection
+            [plain]="true"
+            [block]="true"
+            [projectId]="projectId"
+            [value]="issue().milestoneId"
+            (valueChange)="update({ key: 'milestoneId', value: $event })"
+          />
+        }
+      }
+      @default {
+        @if (customField()(column.id); as field) {
+          <!-- A press in the box is for its text, not for dragging the row. -->
+          <vel-custom-field-input
+            [plain]="true"
+            [field]="field"
+            [value]="issue().customFields[field.id] ?? null"
+            (mousedown)="$event.stopPropagation()"
+            (changed)="updateCustomField(field.id, $event)"
+          />
+        }
+      }
     }
   </div>
 }

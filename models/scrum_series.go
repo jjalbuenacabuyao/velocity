@@ -135,27 +135,18 @@ func (w *Workspace) ScrumSeriesDays(ctx context.Context, ownerID uuid.UUID, from
 	for i, one := range series {
 		ids[i] = one.ID
 	}
-	type skip struct {
-		SeriesID uuid.UUID
-		Date     time.Time
-	}
-	skips, err := db.Table("scrum_series_skips").
+	skipped, err := skippedDays(ctx, db.Table("scrum_series_skips").
 		WhereIn("series_id", ids).
 		Where("date", ">=", first).
-		Where("date", "<=", last).
-		Get[skip](ctx)
+		Where("date", "<=", last))
 	if err != nil {
 		return nil, err
-	}
-	skipped := map[skip]bool{}
-	for _, one := range skips {
-		skipped[skip{one.SeriesID, one.Date.UTC()}] = true
 	}
 
 	var days []ScrumTask
 	for i := range series {
 		for date := first; !date.After(last); date = date.AddDate(0, 0, 1) {
-			if !series[i].TakesIn(date) || skipped[skip{series[i].ID, date}] {
+			if !series[i].TakesIn(date) || skipped[seriesDay{series[i].ID, date}] {
 				continue
 			}
 			if day := series[i].Day(date); day.StartsAt.Before(to) && day.EndsAt.After(from) {
@@ -165,4 +156,42 @@ func (w *Workspace) ScrumSeriesDays(ctx context.Context, ownerID uuid.UUID, from
 	}
 
 	return days, nil
+}
+
+type seriesDay struct {
+	SeriesID uuid.UUID
+	Date     time.Time
+}
+
+func skippedDays(ctx context.Context, skips *db.Query) (map[seriesDay]bool, error) {
+	days, err := skips.Get[seriesDay](ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	skipped := make(map[seriesDay]bool, len(days))
+	for _, day := range days {
+		skipped[seriesDay{day.SeriesID, day.Date.UTC()}] = true
+	}
+
+	return skipped, nil
+}
+
+// daysOver counts the days that have passed, apart from those that are skipped.
+func (s *ScrumSeries) daysOver(skipped map[seriesDay]bool) int {
+	// Only the dates around today need their time of day, which takes the time
+	// zone to work out.
+	last := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 1)
+	for day := s.Day(last); !day.IsOver(s.Location()); day = s.Day(last) {
+		last = last.AddDate(0, 0, -1)
+	}
+
+	count := 0
+	for date := s.StartsOn.UTC(); !date.After(last); date = date.AddDate(0, 0, 1) {
+		if s.TakesIn(date) && !skipped[seriesDay{s.ID, date}] {
+			count++
+		}
+	}
+
+	return count
 }

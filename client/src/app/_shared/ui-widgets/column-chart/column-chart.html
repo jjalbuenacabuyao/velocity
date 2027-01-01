@@ -1,0 +1,29 @@
+<vel-chart-frame
+  [name]="name()"
+  [readingLabel]="columnLabel()"
+  [figures]="figures()"
+  [readings]="readings()"
+  [axisLabels]="axisLabels()"
+  [ticks]="ticks()"
+  [tickUnit]="tickUnit()"
+  [(active)]="active"
+>
+  <div class="absolute inset-0 flex">
+    @for (column of columns(); track column.id; let i = $index) {
+      <div
+        class="flex h-full min-w-0 flex-1 items-end justify-center gap-0.5 rounded-xs data-[active=true]:bg-foreground/5"
+        [attr.data-active]="active() === i"
+      >
+        @for (value of column.values; track $index; let s = $index) {
+          <div
+            class="max-w-6 rounded-t-sm forced-color-adjust-none data-[mark=soft]:bg-chart-soft data-[mark=strong]:bg-chart-strong"
+            [attr.data-mark]="series()[s].mark"
+            [class.min-h-0.5]="value"
+            [style.width.%]="76 / column.values.length"
+            [style.height.%]="(100 * (value ?? 0)) / highest()"
+          ></div>
+        }
+      </div>
+    }
+  </div>
+</vel-chart-frame>

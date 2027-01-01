@@ -1,22 +1,37 @@
-@if (isPending()) {
-  <div class="grid gap-6 p-8">
-    <hlm-skeleton class="h-8 w-64" />
-    <hlm-skeleton class="h-4 w-96" />
-    <hlm-skeleton class="h-24 w-full" />
-  </div>
-} @else if (project(); as project) {
-  <div class="flex flex-1 flex-col px-8 py-6">
-    <div
-      class="mx-auto flex w-full max-w-5xl flex-col gap-7 lg:flex-row lg:items-start"
-    >
-      <div class="flex min-w-0 flex-1 flex-col gap-7">
+<div class="h-full">
+  @if (isPending()) {
+    <div class="flex h-full">
+      <div class="min-w-0 grow basis-[70%] overflow-y-auto">
+        <div class="mx-auto max-w-[75ch] pt-10">
+          <div class="mx-4 grid gap-6">
+            <hlm-skeleton class="h-8 w-3/4" />
+            <div class="grid gap-2">
+              <hlm-skeleton class="h-4 w-full" />
+              <hlm-skeleton class="h-4 w-2/3" />
+            </div>
+            <hlm-skeleton class="h-8 w-64" />
+            <hlm-skeleton class="h-24 w-full" />
+          </div>
+        </div>
+      </div>
+      <div class="hidden w-px shrink-0 bg-border md:block"></div>
+      <div class="hidden max-w-95 min-w-75 flex-col gap-4 p-4 md:flex">
+        <hlm-skeleton class="mt-4 h-4 w-20" />
+        @for (row of skeletonPropertyRows; track row) {
+          <hlm-skeleton class="h-5 w-24" />
+        }
+      </div>
+    </div>
+  } @else if (project(); as project) {
+    <ng-template #main>
+      <div class="grid grid-cols-1 gap-6">
         <div class="flex flex-col gap-3">
           <div class="flex items-center gap-2.5">
             @if (canEdit()) {
               <vel-project-name-input
                 class="min-w-0 flex-1"
                 [name]="project.name"
-                (nameChanged)="saveName($event)"
+                (nameChanged)="updateProject({ name: $event })"
               />
             } @else {
               <p class="min-w-0 flex-1 truncate text-2xl font-bold">
@@ -27,242 +42,298 @@
           <vel-project-description-input
             [description]="project.description"
             [disabled]="!canEdit()"
-            (descriptionChanged)="saveDescription($event)"
+            (descriptionChanged)="updateProject({ description: $event })"
           />
         </div>
 
-        @if (!isOutsideTeam()) {
-          <section>
-            <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
-              Progress
-            </h2>
-
-            <div
-              class="flex flex-col gap-3.5 rounded-lg border bg-muted/40 p-5"
+        <hlm-tabs
+          class="gap-4"
+          [tab]="tab()"
+          (tabActivated)="openTab($event)"
+        >
+          <div class="flex items-center gap-2 border-b">
+            <hlm-tabs-list
+              variant="line"
+              class="min-w-0 flex-1 justify-start"
+              aria-label="About the project"
             >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="w-full flex items-baseline justify-between gap-2.5">
-                  <span class="text-base font-semibold"
-                    >{{ progress().pct }}% complete</span
-                  >
-                  <span class="text-xs text-muted-foreground">
-                    {{ progress().done }} / {{ progress().total }} issues done
-                  </span>
-                </div>
-              </div>
-
-              <div
-                hlmProgress
-                aria-label="Project progress"
-                [value]="progress().pct"
+              <button
+                type="button"
+                class="flex-none"
+                hlmTabsTrigger="updates"
               >
-                <div hlmProgressIndicator></div>
-              </div>
-              @if (seesOwnIssuesOnly()) {
-                <p class="text-xs text-muted-foreground">
-                  Only counts issues you reported.
-                </p>
-              }
-            </div>
-          </section>
-        }
-
-        <section>
-          <div class="mb-3 flex items-center justify-between gap-2">
-            <h2 class="text-sm font-semibold text-muted-foreground">Issues</h2>
-            @if (!isOutsideTeam()) {
-              <span class="text-xs text-muted-foreground">{{
-                issueCountLabel(progress().total)
-              }}</span>
+                Updates
+              </button>
+              <button
+                type="button"
+                class="flex-none"
+                hlmTabsTrigger="milestones"
+              >
+                Milestones
+                @if (milestones()?.length; as count) {
+                  <span
+                    class="text-xs text-muted-foreground tabular-nums max-[22.5rem]:hidden"
+                    >{{ count }}</span
+                  >
+                }
+              </button>
+              <button
+                type="button"
+                class="flex-none"
+                hlmTabsTrigger="issues"
+              >
+                Issues
+                @if (progress().issueCount; as count) {
+                  <span
+                    class="text-xs text-muted-foreground tabular-nums max-[22.5rem]:hidden"
+                    >{{ count }}</span
+                  >
+                }
+              </button>
+            </hlm-tabs-list>
+            @if (tab() === 'milestones' && canEdit() && milestones()?.length) {
+              <vel-milestone-popover
+                compact
+                class="text-muted-foreground"
+                [workspaceId]="workspaceId()"
+                [projectId]="project.id"
+              />
+            }
+            @if (
+              tab() === 'issues' &&
+              canCreateIssue() &&
+              statusGroups().length > 0
+            ) {
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                size="sm"
+                class="text-muted-foreground"
+                (click)="newIssueDialog.open()"
+              >
+                <ng-icon [svg]="plusIcon" />
+                <span class="max-sm:sr-only">New issue</span>
+              </button>
             }
           </div>
 
-          <div class="flex flex-col gap-5">
-            @for (group of statusGroups(); track group.status.id) {
-              <div class="flex flex-col gap-0.5">
-                <div class="mb-1 flex items-center gap-2">
-                  <ng-icon
-                    class="shrink-0 text-base"
-                    [class]="group.colorClass"
-                    [svg]="group.icon"
-                  />
-                  <span class="text-sm font-medium">{{
-                    group.status.name
-                  }}</span>
-                  <span class="text-xs text-muted-foreground">{{
-                    group.issues.length
-                  }}</span>
-                </div>
-
-                @for (issue of group.issues; track issue.id) {
-                  <a
-                    class="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-2.5 hover:bg-muted"
-                    [routerLink]="[
-                      '/workspaces',
-                      workspaceId(),
-                      'teams',
-                      issue.teamId,
-                      'issues',
-                      issue.id,
-                    ]"
-                  >
-                    <span
-                      class="shrink-0 text-xs tabular-nums text-muted-foreground"
-                      >{{ issue.issueKey }}</span
-                    >
-                    <span class="min-w-0 flex-1 truncate text-sm">{{
-                      issue.title
-                    }}</span>
-                    @if (issue.dueDate) {
-                      <span class="shrink-0 text-xs text-muted-foreground">{{
-                        issue.dueDate | shortDate
-                      }}</span>
-                    }
-                    @if (assignee(issue.assigneeId); as assignee) {
-                      <vel-user-avatar
-                        size="sm"
-                        [user]="assignee"
-                      />
-                    }
-                  </a>
-                }
-              </div>
-            } @empty {
-              <p
-                class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground"
-              >
-                @if (isOutsideTeam()) {
-                  Only people in this project’s team can see its issues and
-                  progress.
-                } @else if (seesOwnIssuesOnly()) {
-                  None of the issues you reported are in this project.
-                } @else {
-                  No issues yet.
-                }
-              </p>
-            }
+          <div hlmTabsContent="updates">
+            <vel-project-updates
+              [workspaceId]="workspaceId()"
+              [projectId]="project.id"
+              [health]="project.latestUpdate?.health"
+              [canPost]="canEdit()"
+            />
           </div>
-        </section>
-      </div>
 
-      <aside class="w-full shrink-0 lg:w-72">
-        <section class="mb-6">
-          <h2 class="mb-3 text-sm font-semibold text-muted-foreground">
-            Properties
-          </h2>
+          <div hlmTabsContent="milestones">
+            <vel-project-milestones
+              [workspaceId]="workspaceId()"
+              [projectId]="project.id"
+              [canEdit]="canEdit()"
+              [showsProgress]="!isOutsideTeam()"
+              (opened)="openMilestone($event)"
+            />
+          </div>
 
-          <div class="flex flex-col gap-0.5">
-            <div
-              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
-            >
-              <span class="w-20 shrink-0 text-xs text-muted-foreground"
-                >Priority</span
-              >
-              @if (canEdit()) {
-                <vel-priority-level-selection
-                  class="min-w-0 flex-1"
-                  [plain]="true"
-                  [block]="true"
-                  [priorityLevelId]="project.priorityLevelId"
-                  (priorityLevelIdChanged)="savePriorityLevel($event)"
+          <div hlmTabsContent="issues">
+            @if (milestone(); as milestone) {
+              <div class="mb-3 flex items-center gap-2">
+                <ng-icon
+                  class="shrink-0 text-base text-muted-foreground"
+                  [svg]="milestoneIcon"
                 />
-              } @else {
-                <span
-                  class="flex min-w-0 flex-1 items-center gap-1.5 text-sm"
+                <span class="min-w-0 truncate font-medium">{{
+                  milestone.name
+                }}</span>
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  class="ml-auto text-muted-foreground"
+                  (click)="milestoneId.set(null)"
                 >
-                  <ng-icon
-                    class="shrink-0 text-base"
-                    [class]="priorityColorClass(project.priorityLevelId)"
-                    [svg]="priorityIcon(project.priorityLevelId)"
-                  />
-                  {{ priorityLabel(project.priorityLevelId) }}
-                </span>
-              }
-            </div>
+                  Show all issues
+                </button>
+              </div>
+            }
 
-            <div
-              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
-            >
-              <span class="w-20 shrink-0 text-xs text-muted-foreground"
-                >Start date</span
-              >
-              @if (canEdit()) {
-                <vel-date-selection
-                  class="min-w-0 flex-1"
-                  label="Start date"
-                  iconType="calendarPlus"
-                  placeholder="Set start date"
-                  [plain]="true"
-                  [block]="true"
-                  [date]="project.startDate"
-                  [maxDate]="project.dueDate"
-                  (dateChanged)="saveStartDate($event)"
-                />
-              } @else {
-                <span class="min-w-0 flex-1 text-sm">
-                  {{ (project.startDate | shortDate) ?? 'No start date' }}
-                </span>
-              }
-            </div>
+            @if (issuesQuery.data() && statusesQuery.data()) {
+              <div class="flex flex-col gap-5">
+                @for (group of statusGroups(); track group.status.id) {
+                  <div class="flex flex-col gap-0.5">
+                    <div class="mb-1 flex items-center gap-2">
+                      <ng-icon
+                        class="shrink-0 text-base"
+                        [class]="group.colorClass"
+                        [svg]="group.icon"
+                      />
+                      <span class="text-sm font-medium">{{
+                        group.status.name
+                      }}</span>
+                      <span class="text-xs text-muted-foreground">{{
+                        group.issues.length
+                      }}</span>
+                    </div>
 
-            <div
-              class="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-accent/50"
+                    @for (issue of group.issues; track issue.id) {
+                      <a
+                        class="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-2.5 hover:bg-muted"
+                        [routerLink]="[
+                          '/workspaces',
+                          workspaceId(),
+                          'teams',
+                          issue.teamId,
+                          'issues',
+                          issue.id,
+                        ]"
+                      >
+                        <span
+                          class="shrink-0 text-xs tabular-nums text-muted-foreground"
+                          >{{ issue.issueKey }}</span
+                        >
+                        <span class="min-w-0 flex-1 truncate text-sm">{{
+                          issue.title
+                        }}</span>
+                        @if (issue.dueDate) {
+                          <span
+                            class="shrink-0 text-xs text-muted-foreground"
+                            >{{ issue.dueDate | shortDate }}</span
+                          >
+                        }
+                        @if (assignee(issue.assigneeId); as assignee) {
+                          <vel-user-avatar
+                            size="sm"
+                            [user]="assignee"
+                          />
+                        }
+                      </a>
+                    }
+                  </div>
+                } @empty {
+                  <vel-empty-state
+                    [title]="noIssues().title"
+                    [description]="noIssues().description"
+                    [icon]="noIssues().icon"
+                  >
+                    @if (canCreateIssue()) {
+                      <button
+                        hlmBtn
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        (click)="newIssueDialog.open()"
+                      >
+                        <ng-icon [svg]="plusIcon" />
+                        New issue
+                      </button>
+                    }
+                  </vel-empty-state>
+                }
+              </div>
+            } @else if (issuesQuery.isError() || statusesQuery.isError()) {
+              <vel-issue-list-error (retry)="retryIssues()" />
+            } @else {
+              <div class="grid gap-0.5">
+                @for (row of skeletonIssueRows; track row) {
+                  <hlm-skeleton class="h-10 w-full" />
+                }
+              </div>
+            }
+          </div>
+        </hlm-tabs>
+      </div>
+    </ng-template>
+
+    @if (isMobile()) {
+      <div class="flex h-full flex-col">
+        <div
+          class="flex shrink-0 items-center justify-between gap-2 border-b px-4 py-2"
+        >
+          <span class="text-sm text-muted-foreground">Project</span>
+          <hlm-sheet side="bottom">
+            <button
+              hlmBtn
+              type="button"
+              variant="outline"
+              size="sm"
+              hlmSheetTrigger
             >
-              <span class="w-20 shrink-0 text-xs text-muted-foreground"
-                >Due date</span
-              >
-              @if (canEdit()) {
-                <vel-date-selection
-                  class="min-w-0 flex-1"
-                  label="Due date"
-                  iconType="calendarX"
-                  placeholder="Set due date"
-                  [plain]="true"
-                  [block]="true"
-                  [date]="project.dueDate"
-                  [minDate]="project.startDate"
-                  (dateChanged)="saveDueDate($event)"
-                />
-              } @else {
-                <span class="min-w-0 flex-1 text-sm">
-                  {{ (project.dueDate | shortDate) ?? 'No due date' }}
-                </span>
-              }
+              <ng-icon [svg]="propertiesIcon" />
+              <span>Properties</span>
+            </button>
+            <hlm-sheet-content
+              *hlmSheetPortal
+              class="max-h-[85dvh] overflow-y-auto"
+            >
+              <hlm-sheet-header>
+                <h3 hlmSheetTitle>Properties</h3>
+              </hlm-sheet-header>
+              <vel-project-properties
+                [workspaceId]="workspaceId()"
+                [project]="project"
+                [canEdit]="canEdit()"
+                [progress]="isOutsideTeam() ? null : progress()"
+                [ownIssuesOnly]="seesOwnIssuesOnly()"
+                (changed)="updateProject($event)"
+              />
+            </hlm-sheet-content>
+          </hlm-sheet>
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto">
+          <div class="mx-auto max-w-[75ch] px-4 py-8">
+            <ng-container [ngTemplateOutlet]="main" />
+          </div>
+        </div>
+      </div>
+    } @else {
+      <hlm-resizable-group
+        #resizeGroup
+        [layout]="panelLayout()"
+        (layoutChange)="panelLayout.set($event)"
+      >
+        <hlm-resizable-panel>
+          <div class="h-full min-w-0 overflow-y-auto">
+            <div class="mx-auto max-w-[75ch] py-10">
+              <div class="mx-4">
+                <ng-container [ngTemplateOutlet]="main" />
+              </div>
             </div>
           </div>
-        </section>
+        </hlm-resizable-panel>
+        <hlm-resizable-handle withHandle />
+        <hlm-resizable-panel
+          class="max-w-95 min-w-75"
+          [minSize]="sidebarMinSize()"
+          [maxSize]="sidebarMaxSize()"
+        >
+          <div class="h-full overflow-y-auto">
+            <vel-project-properties
+              [workspaceId]="workspaceId()"
+              [project]="project"
+              [canEdit]="canEdit()"
+              [progress]="isOutsideTeam() ? null : progress()"
+              [ownIssuesOnly]="seesOwnIssuesOnly()"
+              (changed)="updateProject($event)"
+            />
+          </div>
+        </hlm-resizable-panel>
+      </hlm-resizable-group>
+    }
 
-        <div class="mb-3 flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-muted-foreground">Team</h2>
-        </div>
-
-        <div class="flex flex-col gap-0.5">
-          @if (team(); as team) {
-            <a
-              class="flex items-center gap-2.5 rounded-md px-1.5 py-2 hover:bg-muted"
-              [routerLink]="['/workspaces', workspaceId(), 'teams', team.id]"
-            >
-              <span
-                class="shrink-0 rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground/70"
-                >{{ team.teamCode }}</span
-              >
-              <span class="min-w-0 flex-1 truncate text-sm font-medium">{{
-                team.name
-              }}</span>
-            </a>
-          } @else if (isOutsideTeam()) {
-            <p class="text-sm text-muted-foreground">A team you aren’t in.</p>
-          } @else {
-            <p class="text-sm text-muted-foreground">No team assigned.</p>
-          }
-        </div>
-      </aside>
-    </div>
-  </div>
-} @else {
-  <vel-not-found
-    inline
-    heading="We couldn’t find that project"
-    description="The project may have been deleted, or the link may be broken. Check the URL, or head back to your projects."
-  />
-}
+    <vel-new-issue-dialog
+      #newIssueDialog
+      [defaultTeamId]="project.teamId"
+      [defaultProjectId]="project.id"
+      [defaultMilestoneId]="milestone()?.id ?? null"
+    />
+  } @else {
+    <vel-not-found
+      inline
+      heading="We couldn’t find that project"
+      description="The project may have been deleted, or the link may be broken. Check the URL, or head back to your projects."
+    />
+  }
+</div>

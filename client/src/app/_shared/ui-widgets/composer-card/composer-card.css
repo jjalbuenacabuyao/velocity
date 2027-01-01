@@ -1,4 +1,4 @@
-.comment-composer {
+:host {
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
@@ -6,7 +6,7 @@
 
 /* Mirrors `.editor:focus` in editor.css — the card owns the focus ring now
    that the embedded editor runs in plain mode and has none of its own. */
-.comment-composer--focused {
+:host(.focused) {
   border-color: var(--ring);
   box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 25%, transparent);
 }

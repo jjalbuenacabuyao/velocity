@@ -1,0 +1,121 @@
+<div
+  ngAccordionGroup
+  class="-mx-2"
+>
+  <h2
+    class="flex items-center justify-between rounded-md px-2 py-1 hover:bg-accent/50"
+  >
+    <div
+      #trigger="ngAccordionTrigger"
+      ngAccordionTrigger
+      class="group/burndown flex grow cursor-pointer items-center gap-1"
+      [panel]="burndownPanel"
+      [expanded]="true"
+    >
+      <span
+        class="font-medium text-muted-foreground group-hover/burndown:text-foreground"
+        >Burndown</span
+      >
+      <ng-icon
+        name="lucideChevronRight"
+        class="text-muted-foreground transition-all group-hover/burndown:text-foreground"
+        [class]="{ 'rotate-90': trigger.expanded() }"
+      />
+    </div>
+  </h2>
+
+  <div
+    #burndownPanel="ngAccordionPanel"
+    ngAccordionPanel
+  >
+    <ng-template ngAccordionContent>
+      <div class="grid gap-5 px-2 pt-2 pb-4">
+        @if (report(); as report) {
+          <div class="flex flex-wrap items-start justify-between gap-4">
+            <dl class="flex flex-wrap gap-x-8 gap-y-3">
+              @for (tile of tiles(); track tile.label) {
+                <div class="flex flex-col-reverse">
+                  <dt class="text-xs text-muted-foreground">
+                    {{ tile.label }}
+                  </dt>
+                  <dd class="text-xl font-semibold">{{ tile.value }}</dd>
+                </div>
+              }
+            </dl>
+            <vel-report-unit-toggle
+              [unit]="unit()"
+              (unitChosen)="chooseUnit($event)"
+            />
+          </div>
+
+          <vel-chart-frame
+            name="Burndown"
+            readingLabel="Day"
+            showsCrosshair
+            [figures]="figures()"
+            [readings]="readings()"
+            [axisLabels]="axisLabels()"
+            [ticks]="ticks()"
+          >
+            <svg
+              class="absolute inset-0 size-full overflow-visible"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              @if (evenPace(); as pace) {
+                <line
+                  class="stroke-muted-foreground"
+                  stroke-width="1.5"
+                  stroke-dasharray="6 4"
+                  vector-effect="non-scaling-stroke"
+                  x1="0"
+                  y2="100"
+                  [attr.y1]="pace.y"
+                  [attr.x2]="pace.x"
+                />
+              }
+              <polygon
+                class="fill-chart-strong/10"
+                [attr.points]="areaPoints()"
+              />
+              <polyline
+                class="fill-none stroke-chart-strong"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                vector-effect="non-scaling-stroke"
+                [attr.points]="linePoints()"
+              />
+            </svg>
+            @if (line().at(-1); as end) {
+              <span
+                class="absolute size-2.5 -translate-1/2 rounded-full bg-chart-strong ring-2 ring-background forced-color-adjust-none"
+                [style.left.%]="end.x"
+                [style.top.%]="end.y"
+              ></span>
+            }
+          </vel-chart-frame>
+
+          @if (unit() === 'points' && report.unestimated > 0) {
+            <p class="text-xs text-muted-foreground">
+              {{
+                report.unestimated === 1
+                  ? '1 issue has no story points, so it adds none here.'
+                  : report.unestimated +
+                    ' issues have no story points, so they add none here.'
+              }}
+            </p>
+          }
+        } @else if (hasLoadError()) {
+          <p class="text-sm text-muted-foreground">
+            Couldn’t load the burndown. Reload the page to try again.
+          </p>
+        } @else if (isPending()) {
+          <hlm-skeleton class="h-10 w-72" />
+          <hlm-skeleton class="h-44 w-full" />
+        }
+      </div>
+    </ng-template>
+  </div>
+</div>

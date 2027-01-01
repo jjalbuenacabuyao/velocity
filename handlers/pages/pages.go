@@ -19,13 +19,19 @@ import (
 
 const untitled = "Untitled"
 
+var editors = rule.In(models.PageEditorsEveryone, models.PageEditorsCreator)
+
 type StorePage struct {
-	Title   string `json:"title"`
-	Content string `json:"content"`
+	Title      string             `json:"title"`
+	Content    string             `json:"content"`
+	EditableBy models.PageEditors `json:"editableBy"`
 }
 
 func (f *StorePage) Rules() validation.Rules {
-	return validation.For(f, rule.Field(&f.Title, rule.Max(255)))
+	return validation.For(f,
+		rule.Field(&f.Title, rule.Max(255)),
+		rule.Field(&f.EditableBy, editors),
+	)
 }
 
 // UpdatePage changes only the fields the request sends. An empty string arrives
@@ -39,16 +45,25 @@ func (f *UpdatePage) Rules() validation.Rules {
 	return validation.For(f, rule.Field(&f.Title, rule.Max(255)))
 }
 
+type UpdatePageEditors struct {
+	EditableBy models.PageEditors `json:"editableBy"`
+}
+
+func (f *UpdatePageEditors) Rules() validation.Rules {
+	return validation.For(f, rule.Field(&f.EditableBy, rule.Required, editors))
+}
+
 type summary struct {
-	ID          uuid.UUID      `json:"id"`
-	TeamID      *uuid.UUID     `json:"teamId"`
-	CreatedByID *uuid.UUID     `json:"createdById"`
-	UpdatedByID *uuid.UUID     `json:"updatedById"`
-	Title       string         `json:"title"`
-	CreatedAt   time.Time      `json:"createdAt"`
-	UpdatedAt   time.Time      `json:"updatedAt"`
-	CreatedBy   models.Author  `json:"createdBy"`
-	UpdatedBy   *models.Author `json:"updatedBy,omitzero"`
+	ID          uuid.UUID          `json:"id"`
+	TeamID      *uuid.UUID         `json:"teamId"`
+	CreatedByID *uuid.UUID         `json:"createdById"`
+	UpdatedByID *uuid.UUID         `json:"updatedById"`
+	Title       string             `json:"title"`
+	EditableBy  models.PageEditors `json:"editableBy"`
+	CreatedAt   time.Time          `json:"createdAt"`
+	UpdatedAt   time.Time          `json:"updatedAt"`
+	CreatedBy   models.Author      `json:"createdBy"`
+	UpdatedBy   *models.Author     `json:"updatedBy,omitzero"`
 }
 
 type page struct {
@@ -72,7 +87,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return respond(r, record, web.JSON)
+	return Respond(r, record, web.JSON)
 }
 
 func Store(r *web.Request) *web.Response {
@@ -85,7 +100,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	_, record, err := access.Page(r, policies.ViewPage)
+	_, record, err := access.Page(r, policies.EditPage)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -105,9 +120,8 @@ func Update(r *web.Request) *web.Response {
 	if len(values) == 0 {
 		return web.Abortf(http.StatusBadRequest, "Nothing to change")
 	}
-	values["updated_by_id"] = r.User[models.User]().ID
 
-	if err := model.Update(r, &record, values); err != nil {
+	if err := record.Edit(r, r.User[models.User]().ID, values); err != nil {
 		if db.IsNotFound(err) {
 			return web.Abort(http.StatusNotFound)
 		}
@@ -115,11 +129,33 @@ func Update(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return respond(r, record, web.JSON)
+	return Respond(r, record, web.JSON)
+}
+
+// UpdateEditors changes who may edit the page. That isn't an edit, so the page
+// keeps the time and the author of its last one.
+func UpdateEditors(r *web.Request) *web.Response {
+	_, record, err := access.Page(r, policies.ManagePage)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	form, err := r.Validate[UpdatePageEditors]()
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	_, err = db.Table("pages").WhereEq("id", record.ID).Update(r, db.Values{"editable_by": form.EditableBy})
+	if err != nil {
+		return web.Fail(err)
+	}
+	record.EditableBy = form.EditableBy
+
+	return Respond(r, record, web.JSON)
 }
 
 func Destroy(r *web.Request) *web.Response {
-	_, record, err := access.Page(r, policies.DeletePage)
+	_, record, err := access.Page(r, policies.ManagePage)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -135,7 +171,7 @@ func Destroy(r *web.Request) *web.Response {
 // caller has checked that the user may see them.
 func List(r *web.Request, query *model.Builder[models.Page]) *web.Response {
 	records, err := query.
-		Select("id", "team_id", "created_by_id", "updated_by_id", "title", "created_at", "updated_at").
+		Select("id", "team_id", "created_by_id", "updated_by_id", "title", "editable_by", "created_at", "updated_at").
 		OrderByDesc("updated_at").
 		OrderByDesc("id").
 		Get[models.Page](r)
@@ -171,15 +207,17 @@ func Create(r *web.Request, workspace *models.Workspace, teamID *uuid.UUID) *web
 		CreatedByID: &user.ID,
 		Title:       cmp.Or(form.Title, untitled),
 		Content:     models.SanitizeRichText(form.Content),
+		EditableBy:  cmp.Or(form.EditableBy, models.PageEditorsEveryone),
 	}
-	if err := model.Create(r, &record); err != nil {
+	if err := record.Create(r); err != nil {
 		return web.Fail(err)
 	}
 
-	return respond(r, record, web.Created)
+	return Respond(r, record, web.Created)
 }
 
-func respond(r *web.Request, record models.Page, with func(any) *web.Response) *web.Response {
+// Respond answers with the whole page.
+func Respond(r *web.Request, record models.Page, with func(any) *web.Response) *web.Response {
 	authorOf, err := authors(r, record)
 	if err != nil {
 		return web.Fail(err)
@@ -208,6 +246,7 @@ func summarize(record models.Page, authorOf func(*uuid.UUID) models.Author) summ
 		CreatedByID: record.CreatedByID,
 		UpdatedByID: record.UpdatedByID,
 		Title:       record.Title,
+		EditableBy:  record.EditableBy,
 		CreatedAt:   record.CreatedAt,
 		UpdatedAt:   record.UpdatedAt,
 		CreatedBy:   authorOf(record.CreatedByID),

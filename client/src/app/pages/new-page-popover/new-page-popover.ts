@@ -14,6 +14,8 @@ import { injectMutation } from '@tanstack/angular-query';
 import { params } from '@signality/core';
 import { whitespace } from '@_shared/validators';
 import { PageMutation } from '@core/mutations';
+import { PageEditors } from '@_shared/types';
+import { PageEditorsSelection } from '../page-editors-selection/page-editors-selection';
 
 const EMPTY_PAGE: { title: string } = { title: '' };
 
@@ -26,6 +28,7 @@ const EMPTY_PAGE: { title: string } = { title: '' };
     HlmFieldImports,
     HlmPopoverImports,
     NgIcon,
+    PageEditorsSelection,
     FormField,
     FormRoot,
   ],
@@ -41,7 +44,7 @@ export class NewPagePopover {
     teamId?: string;
   }>();
   private readonly workspaceId = computed(() => this.routeParams().workspaceId);
-  private readonly teamId = computed(() => this.routeParams().teamId ?? null);
+  protected readonly teamId = computed(() => this.routeParams().teamId ?? null);
 
   readonly align = input<BrnPopoverAlign>('end');
   readonly variant = input<ButtonVariants['variant']>('default');
@@ -49,6 +52,7 @@ export class NewPagePopover {
   readonly popoverState = signal<BrnDialogState | null>(null);
 
   readonly pageModel = signal({ ...EMPTY_PAGE });
+  protected readonly editableBy = signal<PageEditors>('everyone');
 
   readonly pageForm = form(this.pageModel, (schemaPath) => {
     required(schemaPath.title, { message: 'Title is required' });
@@ -61,14 +65,18 @@ export class NewPagePopover {
 
   reset() {
     this.pageForm().reset({ ...EMPTY_PAGE });
+    this.editableBy.set('everyone');
   }
 
   submit(event: SubmitEvent) {
     event.preventDefault();
     if (this.pageForm().invalid()) return;
 
+    const title = this.pageModel().title.trim();
+    const editableBy = this.editableBy();
+
     this.mutation.mutate(
-      { title: this.pageModel().title.trim() },
+      editableBy === 'everyone' ? { title } : { title, editableBy },
       {
         onSuccess: (page) => {
           this.popoverState.set('closed');

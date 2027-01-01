@@ -8,6 +8,7 @@ import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
 import { SettingGroup } from '../workspace-settings/setting-group/setting-group';
 import { SettingItem } from '../workspace-settings/setting-wrapper/setting-item';
 import { AccountName } from './account-name/account-name';
+import { AccountNotifications } from './account-notifications/account-notifications';
 import { ChangeEmailDialog } from './change-email-dialog/change-email-dialog';
 import { ChangePasswordDialog } from './change-password-dialog/change-password-dialog';
 import { ChangeThumbnailDialog } from './change-thumbnail-dialog/change-thumbnail-dialog';
@@ -17,6 +18,7 @@ import { DeleteAccountAlertDialog } from './delete-account-alert-dialog/delete-a
   selector: 'vel-account',
   imports: [
     AccountName,
+    AccountNotifications,
     ChangeEmailDialog,
     ChangePasswordDialog,
     ChangeThumbnailDialog,

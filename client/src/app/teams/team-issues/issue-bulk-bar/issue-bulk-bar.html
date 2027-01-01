@@ -1,0 +1,85 @@
+<div
+  role="group"
+  aria-label="Change the selected issues"
+  class="flex max-w-full min-w-0 items-center gap-0.5 overflow-x-auto rounded-lg border bg-popover p-1 ps-3 text-popover-foreground shadow-md"
+>
+  <span
+    role="status"
+    class="me-2 shrink-0 text-sm font-medium tabular-nums"
+    >{{ issues().length }} selected</span
+  >
+  @for (field of fields(); track field.id) {
+    <hlm-combobox
+      class="shrink-0"
+      align="start"
+      [value]="field.shared"
+      [itemToString]="optionToString"
+      [isItemEqualToValue]="isSameOption"
+      (valueChange)="change(field.key, $event)"
+    >
+      <hlm-combobox-trigger
+        variant="ghost"
+        [class]="'h-7 gap-1.5 px-2 font-normal'"
+        [hideIcon]="true"
+        [ariaLabel]="'Set ' + field.label.toLowerCase()"
+        [hlmTooltip]="'Set ' + field.label.toLowerCase()"
+      >
+        <ng-icon
+          class="text-muted-foreground"
+          [svg]="field.icon"
+        />
+        <span class="text-xs max-sm:hidden">{{ field.label }}</span>
+      </hlm-combobox-trigger>
+      <hlm-combobox-content
+        *hlmComboboxPortal
+        class="w-56"
+      >
+        <hlm-combobox-input
+          showTrigger="false"
+          placeholder="Search"
+          showClear
+        />
+        <hlm-combobox-empty>Nothing found.</hlm-combobox-empty>
+        <div hlmComboboxList>
+          @for (option of field.options; track option.id) {
+            <hlm-combobox-item [value]="option">
+              @if (
+                field.isOneTeams ||
+                (field.id === 'assignee' && option.id === 'none')
+              ) {
+                <ng-icon
+                  class="text-muted-foreground"
+                  [svg]="field.icon"
+                />
+              } @else {
+                <vel-group-glyph
+                  [grouping]="field.id"
+                  [groupId]="option.id"
+                />
+              }
+              <span class="truncate">{{ option.label }}</span>
+            </hlm-combobox-item>
+          }
+        </div>
+        @if (field.isOneTeams && spansTeams()) {
+          <p class="border-t px-3 py-2 text-xs text-muted-foreground">
+            Each team has its own {{ field.pluralLabel }}. Select issues from
+            one team to choose one.
+          </p>
+        }
+      </hlm-combobox-content>
+    </hlm-combobox>
+  }
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-xs"
+    class="ms-1 shrink-0"
+    hlmTooltip="Clear selection"
+    (click)="cleared.emit()"
+  >
+    <ng-icon [svg]="clearIcon" />
+    <span class="sr-only">Clear selection</span>
+  </button>
+</div>

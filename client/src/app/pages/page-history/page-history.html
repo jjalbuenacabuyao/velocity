@@ -1,0 +1,156 @@
+<hlm-dialog
+  [state]="state()"
+  (stateChanged)="follow($event)"
+>
+  <button
+    hlmDialogTrigger
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="sm"
+    class="h-7 px-2 text-xs"
+  >
+    <ng-icon [svg]="historyIcon" />
+    History
+  </button>
+
+  <hlm-dialog-content
+    *hlmDialogPortal
+    class="flex h-[min(46rem,88svh)] flex-col gap-0 overflow-hidden p-0 sm:max-w-5xl"
+  >
+    <hlm-dialog-header class="border-b p-4 pe-14 text-start">
+      <h2 hlmDialogTitle>Page history</h2>
+      <p hlmDialogDescription>
+        See what this page said before, and restore it if you need to.
+      </p>
+    </hlm-dialog-header>
+
+    @if (versionsQuery.isError()) {
+      <vel-load-error
+        class="p-4"
+        message="Couldn’t load this page’s history."
+        retryable
+        (retry)="versionsQuery.refetch()"
+      />
+    } @else {
+      <div class="flex min-h-0 flex-1 flex-col md:flex-row">
+        <nav
+          aria-label="Versions"
+          class="relative max-h-44 shrink-0 overflow-y-auto border-b p-2 md:max-h-none md:w-64 md:border-e md:border-b-0"
+        >
+          @if (versionsQuery.isPending()) {
+            @for (row of skeletonRows; track row) {
+              <hlm-skeleton class="mb-2 h-12 w-full" />
+            }
+          }
+          @for (day of days(); track day.label) {
+            <h3
+              class="text-muted-foreground px-2 pt-2 pb-1 text-xs font-medium"
+            >
+              {{ day.label }}
+            </h3>
+            <ul class="grid gap-0.5">
+              @for (version of day.versions; track version.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="hover:bg-accent/50 aria-current:bg-accent focus-visible:ring-ring/50 grid w-full cursor-pointer gap-1 rounded-md px-2 py-1.5 text-start outline-none focus-visible:ring-3"
+                    [attr.aria-current]="
+                      version.id === selected()?.id ? 'true' : null
+                    "
+                    (click)="pick(version)"
+                  >
+                    <span class="flex items-center gap-2 text-sm font-medium">
+                      {{ timeOf(version.updatedAt) }}
+                      @if (version.id === current()?.id) {
+                        <span class="text-muted-foreground text-xs font-normal"
+                          >Current</span
+                        >
+                      }
+                    </span>
+                    <span
+                      class="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs"
+                    >
+                      <vel-user-avatar
+                        size="xs"
+                        [user]="version.createdBy"
+                      />
+                      <span class="truncate"
+                        >{{ version.createdBy.firstName }}
+                        {{ version.createdBy.lastName }}</span
+                      >
+                    </span>
+                    @if (version.restoredFrom; as at) {
+                      <span class="text-muted-foreground text-xs">
+                        Restored from {{ momentOf(at) }}
+                      </span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </nav>
+
+        <div class="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-4 md:p-6">
+          @if (versionQuery.data(); as version) {
+            <p class="mb-4 text-2xl font-semibold wrap-break-word">
+              {{ version.title }}
+            </p>
+            <!-- Keyed, as an editor keeps the text it is showing. -->
+            @for (id of [version.id]; track id) {
+              @boundary {
+                <vel-editor
+                  label="What the page said"
+                  placeholder="Nothing written"
+                  [disabled]="true"
+                  [plain]="true"
+                  [value]="version.content"
+                />
+              } @error {
+                <vel-load-error message="Couldn’t show this version." />
+              }
+            }
+          } @else if (versionQuery.isError()) {
+            <vel-load-error
+              message="Couldn’t load this version."
+              retryable
+              (retry)="versionQuery.refetch()"
+            />
+          } @else {
+            <hlm-skeleton class="mb-4 h-8 w-1/2" />
+            <hlm-skeleton class="h-40 w-full" />
+          }
+        </div>
+      </div>
+
+      @if (selected(); as version) {
+        <hlm-dialog-footer class="border-t p-4 sm:items-center">
+          @if (version.id === current()?.id) {
+            <p class="text-muted-foreground text-sm">
+              This is the page as it is now.
+            </p>
+          } @else {
+            @if (isSaving()) {
+              <p class="text-muted-foreground text-sm">
+                Waiting for your last changes to save…
+              </p>
+            }
+            <button
+              hlmBtn
+              type="button"
+              [disabled]="isSaving() || restoreMutation.isPending()"
+              (click)="restoreMutation.mutate(version.id)"
+            >
+              {{
+                restoreMutation.isPending()
+                  ? 'Restoring…'
+                  : 'Restore this version'
+              }}
+            </button>
+          }
+        </hlm-dialog-footer>
+      }
+    }
+  </hlm-dialog-content>
+</hlm-dialog>

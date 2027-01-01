@@ -48,6 +48,8 @@ export class StatusSelection implements FormValueControl<string> {
   readonly align = input<'start' | 'end'>('end');
   readonly block = input(false);
   readonly statusId = input<string | null>(null);
+  /** Lets it stay empty, where it would start with the first status. */
+  readonly optional = input(false);
 
   private statusQueryService = inject(StatusQuery);
 
@@ -83,7 +85,9 @@ export class StatusSelection implements FormValueControl<string> {
 
     const status = statusId
       ? (statuses.find((s) => s.id === statusId) ?? null)
-      : (statuses[0] ?? null);
+      : this.optional()
+        ? null
+        : (statuses[0] ?? null);
 
     if (!status || untracked(this.selectedStatus)?.id === status.id) return;
 
@@ -92,12 +96,15 @@ export class StatusSelection implements FormValueControl<string> {
   });
 
   selectStatus(status: Status | null | undefined) {
-    if (!status) return;
+    if (!status && !this.optional()) return;
 
-    this.selectedStatus.set(status);
-    this.value.set(status.id);
-    this.statusIdChanged.emit(status.id);
+    const statusId = status?.id ?? '';
+    this.selectedStatus.set(status ?? null);
+    this.value.set(statusId);
+    this.statusIdChanged.emit(statusId);
   }
+
+  protected readonly noStatusIcon = lucideCircleDashed;
 
   getIcon(statusType: StatusType) {
     return statusIconMapping[statusType] ?? lucideCircleDashed;

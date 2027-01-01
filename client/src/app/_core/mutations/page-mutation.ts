@@ -1,14 +1,18 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { PageRepo } from '@core/api/page-repo';
-import { mutationOptions } from '@tanstack/angular-query';
+import { mutationOptions, QueryClient } from '@tanstack/angular-query';
+import { toast } from '@spartan-ng/brain/sonner';
 import {
   CreatePageRequest,
   Page,
+  PageEditors,
   PageSummary,
   UpdatePageRequest,
 } from '@_shared/types';
 import { PageQuery } from '@core/queries';
 import { invalidateFavorites } from '@core/queries/favorite-query';
+import { apiErrorMessage } from '@_shared/utils/api-error';
 
 @Service()
 export class PageMutation {
@@ -18,6 +22,8 @@ export class PageMutation {
   readonly keys = {
     create: ['page', 'create'],
     update: (pageId: string) => ['page', 'update', pageId],
+    updateEditors: (pageId: string) => ['page', 'update-editors', pageId],
+    restore: (pageId: string) => ['page', 'restore', pageId],
     delete: (pageId: string) => ['page', 'delete', pageId],
   };
 
@@ -88,14 +94,80 @@ export class PageMutation {
           this.pageQuery.keys.page(workspaceId, pageId),
           onMutateResult?.prevPage,
         );
+
+        // Someone has since made the page its creator's alone to edit.
+        if (error instanceof HttpErrorResponse && error.status === 403) {
+          context.client.invalidateQueries({
+            queryKey: this.pageQuery.keys.page(workspaceId, pageId),
+          });
+        }
       },
       onSettled: (data, error, vars, onMutateResult, context) => {
         context.client.invalidateQueries({
           queryKey: this.listKey(workspaceId, teamId),
         });
+        context.client.invalidateQueries({
+          queryKey: this.pageQuery.keys.pageVersions(workspaceId, pageId),
+        });
         if (vars.title !== undefined) {
           invalidateFavorites(context.client, workspaceId);
         }
+      },
+    });
+  }
+
+  updateEditors(workspaceId: string, pageId: string, teamId: string | null) {
+    return mutationOptions({
+      mutationKey: this.keys.updateEditors(pageId),
+      mutationFn: (editableBy: PageEditors) =>
+        this.pageRepo.updatePageEditors(workspaceId, pageId, editableBy),
+      onMutate: (editableBy, context) => {
+        const pageKey = this.pageQuery.keys.page(workspaceId, pageId);
+        const previous = context.client.getQueryData<Page>(pageKey)?.editableBy;
+        this.setEditors(context.client, pageKey, editableBy);
+
+        return { previous };
+      },
+      onError: (error, editableBy, onMutateResult, context) => {
+        if (onMutateResult?.previous) {
+          this.setEditors(
+            context.client,
+            this.pageQuery.keys.page(workspaceId, pageId),
+            onMutateResult.previous,
+          );
+        }
+        toast.error(apiErrorMessage(error));
+      },
+      onSettled: (data, error, editableBy, onMutateResult, context) => {
+        context.client.invalidateQueries({
+          queryKey: this.listKey(workspaceId, teamId),
+        });
+      },
+    });
+  }
+
+  restore(workspaceId: string, pageId: string, teamId: string | null) {
+    return mutationOptions({
+      mutationKey: this.keys.restore(pageId),
+      mutationFn: (versionId: string) =>
+        this.pageRepo.restorePageVersion(workspaceId, pageId, versionId),
+      onSuccess: (data, versionId, onMutateResult, context) => {
+        context.client.setQueryData(
+          this.pageQuery.keys.page(workspaceId, pageId),
+          data,
+        );
+      },
+      onError: (error) => {
+        toast.error(apiErrorMessage(error));
+      },
+      onSettled: (data, error, versionId, onMutateResult, context) => {
+        context.client.invalidateQueries({
+          queryKey: this.listKey(workspaceId, teamId),
+        });
+        context.client.invalidateQueries({
+          queryKey: this.pageQuery.keys.pageVersions(workspaceId, pageId),
+        });
+        invalidateFavorites(context.client, workspaceId);
       },
     });
   }
@@ -118,6 +190,9 @@ export class PageMutation {
         context.client.removeQueries({
           queryKey: this.pageQuery.keys.page(workspaceId, pageId),
         });
+        context.client.removeQueries({
+          queryKey: this.pageQuery.keys.pageVersions(workspaceId, pageId),
+        });
       },
       onError: (error, vars, onMutateResult, context) => {
         context.client.setQueryData(
@@ -132,6 +207,14 @@ export class PageMutation {
         invalidateFavorites(context.client, workspaceId);
       },
     });
+  }
+
+  private setEditors(
+    client: QueryClient,
+    pageKey: readonly string[],
+    editableBy: PageEditors,
+  ) {
+    client.setQueryData<Page>(pageKey, (old) => old && { ...old, editableBy });
   }
 
   private listKey(workspaceId: string, teamId: string | null) {

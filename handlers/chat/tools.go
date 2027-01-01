@@ -231,16 +231,76 @@ func (t toolbox) issue(ctx context.Context, key string) (any, error) {
 		}
 	}
 
+	if issue.MilestoneID != nil {
+		milestone, err := model.Query[models.ProjectMilestone]().Find(ctx, *issue.MilestoneID)
+		if err != nil {
+			return nil, err
+		}
+		described[0]["milestone"] = angles.Replace(milestone.Name)
+	}
+	fields, err := t.customFields(ctx, issue)
+	if err != nil {
+		return nil, err
+	}
+	if len(fields) > 0 {
+		described[0]["customFields"] = fields
+	}
+
 	described[0]["description"] = plain(issue.Description)
 	described[0]["latestComments"] = comments
 
 	return described[0], nil
 }
 
+// customFields are the issue's own, by the names the workspace gave them.
+func (t toolbox) customFields(ctx context.Context, issue models.Issue) (object, error) {
+	details, err := issue.Describe(ctx, t.visibility)
+	if err != nil || len(details.CustomFields) == 0 {
+		return nil, err
+	}
+	fields, err := t.workspace.FieldsWithOptions(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	named := object{}
+	for _, field := range fields {
+		value, ok := details.CustomFields[field.ID]
+		if !ok {
+			continue
+		}
+		for _, option := range field.Options {
+			if option.ID.String() == value {
+				value = option.Name
+			}
+		}
+		named[angles.Replace(field.Name)] = angles.Replace(value)
+	}
+
+	return named, nil
+}
+
 func (t toolbox) projects(ctx context.Context) (any, error) {
 	projects, err := model.Related[models.Project](&t.workspace, "projects").OrderBy("created_at").Limit(100).Get(ctx)
 	if err != nil {
 		return nil, err
+	}
+	if err := models.WithLatestUpdates(ctx, projects); err != nil {
+		return nil, err
+	}
+	ids := make([]uuid.UUID, len(projects))
+	for i, project := range projects {
+		ids[i] = project.ID
+	}
+	records, err := models.MilestonesOf(ctx, ids)
+	if err != nil {
+		return nil, err
+	}
+	milestones := map[uuid.UUID][]object{}
+	for _, record := range records {
+		milestones[record.ProjectID] = append(milestones[record.ProjectID], object{
+			"name": angles.Replace(record.Name), "dueDate": day(record.DueDate),
+		})
 	}
 
 	described := make([]object, len(projects))
@@ -250,6 +310,13 @@ func (t toolbox) projects(ctx context.Context) (any, error) {
 			"description": plain(project.Description),
 			"startDate":   day(project.StartDate),
 			"dueDate":     day(project.DueDate),
+		}
+		if latest := project.LatestUpdate; latest != nil {
+			described[i]["health"] = latest.Health
+			described[i]["healthAsOf"] = day(&latest.CreatedAt)
+		}
+		if named := milestones[project.ID]; len(named) > 0 {
+			described[i]["milestones"] = named
 		}
 	}
 

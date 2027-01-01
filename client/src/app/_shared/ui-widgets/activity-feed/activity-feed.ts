@@ -46,7 +46,7 @@ type ActiveCommentAction = {
     CommentItem,
   ],
   templateUrl: './activity-feed.html',
-  styleUrl: './activity-feed.css',
+  styleUrl: '../../styles/timeline.css',
   viewProviders: [
     provideIcons({
       lucideArrowDownWideNarrow,

@@ -47,7 +47,7 @@ import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection
 import { Editor } from '@_shared/ui-widgets/editor/editor';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
 import { TimeSelection } from '@_shared/ui-widgets/time-selection/time-selection';
-import { BreakpointService, colorMapping } from '@_shared/utils';
+import { BreakpointService, colorMapping, localTimeZone } from '@_shared/utils';
 import { showFormErrors } from '@_shared/utils/show-form-errors';
 import { whitespace } from '@_shared/validators';
 import { LinkIssuePopover } from '../../teams/issue/issue-relations/link-issue-popover/link-issue-popover';
@@ -57,13 +57,7 @@ import { RepeatSelection } from '../repeat-selection/repeat-selection';
 import { ScrumTaskDetails } from '../scrum-task-details/scrum-task-details';
 import { TaskIssueLink } from '../task-issue-link/task-issue-link';
 import { DEFAULT_TASK_COLOR } from '../task-colors';
-import {
-  firstDay,
-  localTimeZone,
-  movesAlone,
-  sameRepeat,
-  weekdayOf,
-} from '../task-repeat';
+import { firstDay, movesAlone, sameRepeat, weekdayOf } from '../task-repeat';
 import {
   defaultTimes,
   endOf,

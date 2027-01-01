@@ -125,7 +125,15 @@ export class IssueRealtime {
   // Every issue's: the event doesn't say which lists showed the issue, or
   // which it has just left.
   private invalidateRelatedIssues() {
-    for (const kind of ['sub-issues', 'blocked-by', 'blocking']) {
+    for (const kind of [
+      'sub-issues',
+      'blocked-by',
+      'blocking',
+      'time-spent',
+      'report',
+      'milestones',
+      'roadmap',
+    ]) {
       this.queryClient.invalidateQueries({ queryKey: ['issue', kind] });
     }
   }

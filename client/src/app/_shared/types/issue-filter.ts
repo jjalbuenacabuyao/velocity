@@ -4,10 +4,12 @@ export const ISSUE_FILTER_FIELDS = [
   'assignee',
   'tag',
   'project',
+  'milestone',
   'sprint',
   'startDate',
   'dueDate',
   'quarter',
+  'customField',
 ] as const;
 
 export type IssueFilterField = (typeof ISSUE_FILTER_FIELDS)[number];

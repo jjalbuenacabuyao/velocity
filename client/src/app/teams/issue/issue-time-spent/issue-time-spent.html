@@ -1,0 +1,63 @@
+<section class="grid gap-2 border-t p-3">
+  <header class="flex items-center justify-between gap-2 px-2 pt-1">
+    <span class="text-xs font-medium text-muted-foreground">Time spent</span>
+    @if (timeSpent(); as timeSpent) {
+      @if (timeSpent.minutes > 0) {
+        <span class="text-sm font-medium tabular-nums">{{
+          formatDuration(timeSpent.minutes)
+        }}</span>
+      }
+    }
+  </header>
+
+  @if (timeSpent(); as timeSpent) {
+    @if (timeSpent.minutes > 0) {
+      <ul class="grid gap-0.5">
+        @for (person of timeSpent.people; track person.id) {
+          <li class="flex min-w-0 items-center gap-2 px-2 py-1 text-sm">
+            <vel-user-avatar [user]="person" />
+            <span class="min-w-0 flex-1 truncate"
+              >{{ person.firstName }} {{ person.lastName }}</span
+            >
+            <span class="shrink-0 text-muted-foreground tabular-nums">{{
+              formatDuration(person.minutes)
+            }}</span>
+          </li>
+        }
+        @if (timeSpent.otherMinutes > 0) {
+          <li
+            class="flex items-center gap-2 px-2 py-1 text-sm text-muted-foreground"
+          >
+            <span class="flex-1">Other people</span>
+            <span class="shrink-0 tabular-nums">{{
+              formatDuration(timeSpent.otherMinutes)
+            }}</span>
+          </li>
+        }
+      </ul>
+      @if (hasSubIssues()) {
+        <p class="px-2 text-xs text-muted-foreground">
+          Includes time spent on sub-issues.
+        </p>
+      }
+    } @else {
+      <p class="px-2 text-xs text-muted-foreground">
+        No time yet. Link this issue{{
+          hasSubIssues() ? ' or a sub-issue' : ''
+        }}
+        to a task on your
+        <a
+          class="underline underline-offset-4 hover:text-foreground"
+          [routerLink]="['/workspaces', issue().workspaceId, 'scrumsheet']"
+          >scrumsheet</a
+        >, and it counts here once it’s done.
+      </p>
+    }
+  } @else if (hasLoadError()) {
+    <p class="px-2 text-xs text-muted-foreground">
+      Couldn’t load the time spent.
+    </p>
+  } @else {
+    <hlm-skeleton class="mx-2 h-7 rounded-md" />
+  }
+</section>

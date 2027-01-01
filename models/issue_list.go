@@ -101,7 +101,8 @@ type IssueFilter struct {
 
 var IssueFilterFields = []string{
 	"status", "priority", "assignee", "tag", "team",
-	"project", "sprint", "startDate", "dueDate", "quarter",
+	"project", "milestone", "sprint", "startDate", "dueDate", "quarter",
+	"customField",
 }
 
 type IssueSearch struct {
@@ -191,8 +192,12 @@ func (f IssueFilter) predicate(viewer uuid.UUID, today string) (string, []any) {
 		return "coalesce(issues.assignee_id::text, 'none') in (?)", in
 	case "project":
 		return "coalesce(issues.project_id::text, 'none') in (?)", in
+	case "milestone":
+		return "coalesce(issues.milestone_id::text, 'none') in (?)", in
 	case "sprint":
 		return sprintPredicate(f.Values, viewer)
+	case "customField":
+		return customFieldPredicate(f.Values)
 	case "tag":
 		return tagPredicate(f.Values)
 	case "startDate":
@@ -247,6 +252,40 @@ func tagPredicate(values []string) (string, []any) {
 	}
 
 	return strings.Join(clauses, " or "), args
+}
+
+// customFieldPredicate takes values written field:value, where the value is
+// "none" for an issue that has none. An issue has to match each of the fields,
+// by any one of the field's values.
+func customFieldPredicate(values []string) (string, []any) {
+	var fields []string
+	wanted := map[string][]string{}
+	for _, value := range values {
+		field, value, ok := strings.Cut(value, ":")
+		if !ok {
+			continue
+		}
+		if _, seen := wanted[field]; !seen {
+			fields = append(fields, field)
+		}
+		wanted[field] = append(wanted[field], value)
+	}
+
+	const given = "exists (select 1 from custom_field_values given" +
+		" where given.issue_id = issues.id and given.custom_field_id::text = ?"
+	var clauses []string
+	var args []any
+	for _, field := range fields {
+		clause := given + " and coalesce(given.option_id::text, given.value) in (?))"
+		args = append(args, field, db.In(wanted[field]))
+		if slices.Contains(wanted[field], "none") {
+			clause += " or not " + given + ")"
+			args = append(args, field)
+		}
+		clauses = append(clauses, "("+clause+")")
+	}
+
+	return strings.Join(clauses, " and "), args
 }
 
 // calendar is the SQL for today and for the last day of its week, which starts

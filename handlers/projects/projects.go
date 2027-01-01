@@ -62,7 +62,7 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	if err := withTeams(r, &workspace, projects); err != nil {
+	if err := complete(r, &workspace, projects); err != nil {
 		return web.Fail(err)
 	}
 
@@ -318,19 +318,24 @@ func invalid(what string) error {
 	return web.Errorf(http.StatusBadRequest, "Invalid %s", what)
 }
 
-func withTeams(r *web.Request, workspace *models.Workspace, projects []models.Project) error {
+// complete gives the projects what isn't in their own rows.
+func complete(r *web.Request, workspace *models.Workspace, projects []models.Project) error {
 	user := r.User[models.User]()
 	role, err := workspace.RoleOf(r, user.ID)
 	if err != nil {
 		return err
 	}
 
-	return workspace.WithTeams(r, user, role, projects)
+	if err := workspace.WithTeams(r, user, role, projects); err != nil {
+		return err
+	}
+
+	return models.WithLatestUpdates(r, projects)
 }
 
 func describe(r *web.Request, workspace *models.Workspace, project models.Project, respond func(any) *web.Response) *web.Response {
 	projects := []models.Project{project}
-	if err := withTeams(r, workspace, projects); err != nil {
+	if err := complete(r, workspace, projects); err != nil {
 		return web.Fail(err)
 	}
 

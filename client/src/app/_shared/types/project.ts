@@ -1,4 +1,5 @@
 import { Base } from './base';
+import { LatestUpdate } from './project-update';
 import { Team } from './team';
 
 export type Project = Base & {
@@ -10,6 +11,7 @@ export type Project = Base & {
   priorityLevelId: string | null;
   teamId: string;
   team?: Team;
+  latestUpdate: LatestUpdate | null;
 };
 
 export type TeamProject = Project & {

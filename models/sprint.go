@@ -24,8 +24,12 @@ type Sprint struct {
 	StartDate      *time.Time `json:"startDate"`
 	EndDate        *time.Time `json:"endDate"`
 	Capacity       *int       `json:"capacity"`
-	CreatedAt      time.Time  `json:"createdAt"`
-	UpdatedAt      time.Time  `json:"updatedAt"`
+	// StartedAt and FinishedAt are when it really was, for the reports. Nobody
+	// has to keep to the dates.
+	StartedAt  *time.Time `json:"-"`
+	FinishedAt *time.Time `json:"-"`
+	CreatedAt  time.Time  `json:"createdAt"`
+	UpdatedAt  time.Time  `json:"updatedAt"`
 }
 
 type SprintProgress struct {
@@ -102,6 +106,26 @@ func (i *Issue) MovedSprint(ctx context.Context, actor *User, from, to *uuid.UUI
 	}
 
 	return nil
+}
+
+// Reached saves when the sprint started and finished, now that it is in the stage.
+// One that skips being active has done both at once.
+func (s *Sprint) Reached(ctx context.Context, stage SprintStatusType, at time.Time) error {
+	started := s.StartedAt
+	var finished *time.Time
+	switch stage {
+	case SprintActive, SprintDone:
+		if started == nil {
+			started = &at
+		}
+		if stage == SprintDone {
+			finished = &at
+		}
+	default:
+		started = nil
+	}
+
+	return model.Update(ctx, s, db.Values{"started_at": started, "finished_at": finished})
 }
 
 // Delete takes the sprint's issues out of it, so that their history says so,

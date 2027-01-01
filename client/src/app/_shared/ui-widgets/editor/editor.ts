@@ -451,7 +451,7 @@ export class Editor
    */
   protected onEditorMouseOver(event: MouseEvent): void {
     this.codeCopy.hover(event.target);
-    this.tables.hover(event.target);
+    if (!this.disabled()) this.tables.hover(event.target);
     this.syncOverlays();
   }
 
@@ -480,7 +480,7 @@ export class Editor
   }
 
   protected onEditorMouseDown(event: MouseEvent): void {
-    if (toggleTaskAt(event)) {
+    if (!this.disabled() && toggleTaskAt(event)) {
       this.emitHtml();
     }
   }
@@ -925,7 +925,12 @@ export class Editor
 
   private updateSelectionMenu(): void {
     const selection = window.getSelection();
-    if (!selection || selection.rangeCount === 0 || selection.isCollapsed) {
+    if (
+      this.disabled() ||
+      !selection ||
+      selection.rangeCount === 0 ||
+      selection.isCollapsed
+    ) {
       this.hideSelectionMenu();
       return;
     }

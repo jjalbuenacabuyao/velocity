@@ -14,6 +14,7 @@
     [attr.aria-invalid]="showInvalid()"
     [attr.aria-placeholder]="placeholder()"
     [attr.contenteditable]="disabled() ? 'false' : 'true'"
+    [attr.aria-readonly]="disabled() || null"
     [attr.data-placeholder]="placeholder()"
     [attr.data-empty]="contentEmpty() ? '' : null"
     (input)="onEditorInput($event)"

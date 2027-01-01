@@ -1,50 +1,36 @@
-<div
-  class="comment-composer overflow-hidden rounded-lg border border-border bg-card"
-  tabindex="-1"
-  [class.comment-composer--focused]="focused()"
-  (focusin)="onFocusIn()"
-  (focusout)="onFocusOut($event)"
-  (keydown)="onKeydown($event)"
+<vel-composer-card
+  [ready]="canPost()"
+  (sent)="post()"
   (dragover)="onDragOver($event)"
   (dragleave)="onDragLeave()"
   (drop)="onDrop($event)"
 >
-  <div class="flex gap-2.5 px-3.5 py-3">
-    @if (meQuery.data(); as me) {
-      <div class="flex h-5.25 shrink-0 items-center">
-        <vel-user-avatar
-          size="md"
-          [user]="me"
-        />
-      </div>
-    }
-
-    @boundary {
-      <vel-editor
-        class="min-w-0 flex-1"
-        label="Comment"
-        [plain]="true"
-        [placeholder]="placeholder()"
-        [(value)]="draft"
-      >
-        <vel-slash-command-menu
-          [mentionScope]="{
-            workspaceId: workspaceId(),
-            type: thread().type,
-            id: thread().id,
-          }"
-        />
-      </vel-editor>
-    } @error {
-      <vel-load-error
-        message="The editor stopped working."
-        retryable
-        (retry)="$reset()"
+  @boundary {
+    <vel-editor
+      class="min-w-0 flex-1"
+      label="Comment"
+      [plain]="true"
+      [placeholder]="placeholder()"
+      [(value)]="draft"
+    >
+      <vel-slash-command-menu
+        [mentionScope]="{
+          workspaceId: workspaceId(),
+          type: thread().type,
+          id: thread().id,
+        }"
       />
-    }
-  </div>
+    </vel-editor>
+  } @error {
+    <vel-load-error
+      message="The editor stopped working."
+      retryable
+      (retry)="$reset()"
+    />
+  }
 
   <div
+    composerExtra
     class="pr-3.5 pl-12"
     [class.pb-2.5]="hasItems()"
   >
@@ -57,48 +43,42 @@
     />
   </div>
 
-  <div
-    class="flex items-center justify-between gap-2 border-t border-border/60 py-2 pr-2.5 pl-12"
+  <button
+    composerStart
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="text-muted-foreground -ml-2"
+    [disabled]="createCommentMutation.isPending()"
+    (click)="attach()"
   >
-    <button
-      hlmBtn
-      type="button"
-      variant="ghost"
-      size="icon-sm"
-      class="text-muted-foreground -ml-2"
-      [disabled]="createCommentMutation.isPending()"
-      (click)="attach()"
-    >
-      <ng-icon name="lucidePaperclip" />
-      <span class="sr-only">Attach files</span>
-    </button>
+    <ng-icon name="lucidePaperclip" />
+    <span class="sr-only">Attach files</span>
+  </button>
 
-    <div class="flex items-center gap-2.5">
-      @if (focused() || canPost()) {
-        <span class="text-xs text-muted-foreground">{{ sendHint }}</span>
-      }
-      @if (parentCommentId()) {
-        <button
-          hlmBtn
-          type="button"
-          variant="ghost"
-          size="sm"
-          (click)="cancel()"
-        >
-          Cancel
-        </button>
-      }
+  <ng-container composerActions>
+    @if (parentCommentId()) {
       <button
         hlmBtn
         type="button"
+        variant="ghost"
         size="sm"
-        [disabled]="
-          !canPost() || uploading() || createCommentMutation.isPending()
-        "
-        (click)="post()"
+        (click)="cancel()"
       >
-        {{ parentCommentId() ? 'Reply' : 'Post' }}
+        Cancel
       </button>
-    </div>
-  </div>
-</div>
+    }
+    <button
+      hlmBtn
+      type="button"
+      size="sm"
+      [disabled]="
+        !canPost() || uploading() || createCommentMutation.isPending()
+      "
+      (click)="post()"
+    >
+      {{ parentCommentId() ? 'Reply' : 'Post' }}
+    </button>
+  </ng-container>
+</vel-composer-card>

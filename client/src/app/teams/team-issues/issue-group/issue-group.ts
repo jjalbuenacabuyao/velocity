@@ -52,6 +52,7 @@ import {
 } from '@_shared/utils';
 import { IssueGroupSummary } from '@_shared/ui-widgets/issue-group-summary/issue-group-summary';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
+import { IssueBulkBar } from '../issue-bulk-bar/issue-bulk-bar';
 import { IssueRow } from '../issue-row/issue-row';
 import { IssueRowSkeleton } from '../issue-row-skeleton/issue-row-skeleton';
 import {
@@ -71,6 +72,7 @@ import {
 } from './issue-group-virtualization';
 import { refetchFailed } from '../refetch-failed';
 import { injectGroupingLookups } from '../grouping-lookups';
+import { injectIssueSelection } from '../issue-selection';
 import { injectRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 import { TOUCH_DRAG_DELAY } from '@_shared/utils/touch-drag';
 
@@ -100,6 +102,7 @@ const VIRTUAL_LOAD_BUFFER = 15;
     NgIcon,
     HlmButtonImports,
     HlmSkeletonImports,
+    IssueBulkBar,
     IssueRow,
     IssueRowSkeleton,
     NewIssueDialog,
@@ -117,6 +120,7 @@ const VIRTUAL_LOAD_BUFFER = 15;
   templateUrl: './issue-group.html',
   styleUrl: './issue-group.css',
   viewProviders: [provideIcons({ lucideChevronRight, lucidePlus })],
+  host: { class: 'flex flex-col' },
 })
 export class IssueGroup {
   protected readonly dragStartDelay = TOUCH_DRAG_DELAY;
@@ -340,6 +344,11 @@ export class IssueGroup {
       collapsed: this.collapsed(),
     });
   });
+
+  protected readonly selection = injectIssueSelection(
+    this.virtualRows,
+    this.feedScope,
+  );
 
   readonly isWaitingForFeeds = computed(() => {
     if (this.hasSubGrouping()) return false;

@@ -37,10 +37,14 @@ type UpdateIssue struct {
 	AssigneeID      validation.Sometimes[*uuid.UUID]  `json:"assigneeId"`
 	PriorityLevelID validation.Sometimes[*uuid.UUID]  `json:"priorityLevelId"`
 	ProjectID       validation.Sometimes[*uuid.UUID]  `json:"projectId"`
+	MilestoneID     validation.Sometimes[*uuid.UUID]  `json:"milestoneId"`
 	SprintID        validation.Sometimes[*uuid.UUID]  `json:"sprintId"`
 	StoryPoints     validation.Sometimes[*int]        `json:"storyPoints"`
 	DonePercentage  validation.Sometimes[*int]        `json:"donePercentage"`
 	TagIDs          validation.Sometimes[[]uuid.UUID] `json:"tagIds"`
+
+	// CustomFields holds only the fields to change.
+	CustomFields validation.Sometimes[map[string]*string] `json:"customFields"`
 }
 
 func (f *UpdateIssue) Rules() validation.Rules {
@@ -48,6 +52,7 @@ func (f *UpdateIssue) Rules() validation.Rules {
 		rule.Field(&f.Title, rule.Required, rule.Max(255)),
 		rule.Field(&f.Order, rule.Required, rule.Max(255)),
 		rule.Field(&f.TagIDs, rule.Max(100)),
+		rule.Field(&f.CustomFields, rule.Max(models.MaxCustomFields)),
 	)
 }
 
@@ -217,6 +222,26 @@ func Apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 			change(models.ActivityProject, "moved to project %q", project.Name)
 		}
 		values["project_id"] = projectID
+	} else {
+		projectID = issue.ProjectID
+	}
+
+	// A milestone is its project's, so it stays behind in the same way.
+	milestoneID, milestoneSent := form.MilestoneID.Get()
+	if _, left := values["project_id"]; left && (!milestoneSent || same(milestoneID, issue.MilestoneID)) {
+		milestoneID, milestoneSent = nil, true
+	}
+	if milestoneSent && !same(milestoneID, issue.MilestoneID) {
+		if milestoneID == nil {
+			change(models.ActivityMilestone, "removed from milestone")
+		} else {
+			milestone, err := milestoneIn(ctx, projectID, *milestoneID)
+			if err != nil {
+				return err
+			}
+			change(models.ActivityMilestone, "added to milestone %q", milestone.Name)
+		}
+		values["milestone_id"] = milestoneID
 	}
 
 	// A copy, as saving writes over the issue's own.
@@ -304,10 +329,29 @@ func Apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		}
 	}
 
+	if sent, ok := form.CustomFields.Get(); ok {
+		set, err := issue.SetCustomFields(ctx, workspace, sent)
+		if err != nil {
+			return err
+		}
+		if len(set) > 0 {
+			changes = append(changes, set...)
+			values["updated_at"] = time.Now().UTC()
+		}
+	}
+
 	before := issue.Description
 	if len(values) > 0 {
 		if err := model.Update(ctx, issue, values); err != nil {
 			return err
+		}
+	}
+	for _, tracked := range []string{"status_id", "story_points", "sprint_id"} {
+		if _, saved := values[tracked]; saved {
+			if err := issue.Track(ctx); err != nil {
+				return err
+			}
+			break
 		}
 	}
 	if err := issue.Record(ctx, user.ID, changes...); err != nil {

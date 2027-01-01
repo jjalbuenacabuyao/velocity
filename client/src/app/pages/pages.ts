@@ -7,10 +7,10 @@ import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { provideIcons } from '@ng-icons/core';
-import { lucideFileText, lucideSearch } from '@ng-icons/lucide';
+import { lucideFileText, lucideLock, lucideSearch } from '@ng-icons/lucide';
 import { DateTime } from 'luxon';
-import { CurrentUserQuery, PageQuery, TeamQuery } from '@core/queries';
-import { injectTeamPermissions } from '@core/permissions/team-permission';
+import { PageQuery, TeamQuery } from '@core/queries';
+import { injectPagePermissions } from '@core/permissions/page-permission';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { NoMatches } from '@_shared/ui-widgets/no-matches/no-matches';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
@@ -42,13 +42,10 @@ export class Pages {
   readonly teamId = input<string>();
   private readonly pageQueryService = inject(PageQuery);
   private readonly teamQueryService = inject(TeamQuery);
-  private readonly currentUserQueryService = inject(CurrentUserQuery);
-  private readonly permissions = injectTeamPermissions();
-  private readonly meQuery = injectQuery(() => ({
-    ...this.currentUserQueryService.getMe(),
-  }));
+  private readonly permissions = injectPagePermissions();
 
   protected readonly fileIcon = lucideFileText;
+  protected readonly lockIcon = lucideLock;
   protected readonly skeletonRows = [0, 1, 2, 3, 4, 5];
 
   readonly pagesQuery = injectQuery(() => {
@@ -98,14 +95,12 @@ export class Pages {
     return DateTime.fromISO(updatedAt).toRelative();
   }
 
-  /** Mirrors the server rule: author, team lead, or workspace admin. */
   canDelete(page: PageSummary) {
-    if (this.permissions.isAdmin()) return true;
-    if (page.createdById === this.meQuery.data()?.id) return true;
+    return this.permissions.canManage(page);
+  }
 
-    return (
-      this.teamId() !== undefined && this.permissions.teamRole() === 'lead'
-    );
+  onlyEditor(page: PageSummary) {
+    return this.permissions.isCreator(page) ? 'you' : page.createdBy.firstName;
   }
 
   pageRoute(pageId: string) {

@@ -21,8 +21,31 @@ type User struct {
 	CreatedAt     time.Time `json:"createdAt"`
 	UpdatedAt     time.Time `json:"updatedAt"`
 
+	// What only the user is shown, in Account: a user is listed to others too.
+	EmailNotifications bool    `json:"-"`
+	DueDateReminders   bool    `json:"-"`
+	TimeZone           *string `json:"-"`
+
 	Workspaces []Workspace `json:"-" model:"belongs_to_many,table=workspace_user"`
 	Teams      []Team      `json:"-" model:"belongs_to_many,table=team_user"`
+}
+
+// Account is the user as they see themselves, with the settings that nobody
+// else is shown.
+type Account struct {
+	*User
+	EmailNotifications bool    `json:"emailNotifications"`
+	DueDateReminders   bool    `json:"dueDateReminders"`
+	TimeZone           *string `json:"timeZone"`
+}
+
+func (u *User) Account() Account {
+	return Account{
+		User:               u,
+		EmailNotifications: u.EmailNotifications,
+		DueDateReminders:   u.DueDateReminders,
+		TimeZone:           u.TimeZone,
+	}
 }
 
 func (u User) AuthIdentifier() string {

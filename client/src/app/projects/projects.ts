@@ -11,6 +11,8 @@ import { lucideFolder, lucideMinus, lucideSearch } from '@ng-icons/lucide';
 import { PlainTextPipe, ShortDatePipe } from '@_shared/pipes';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { NoMatches } from '@_shared/ui-widgets/no-matches/no-matches';
+import { ProjectHealthBadge } from '@_shared/ui-widgets/project-health/project-health';
+import { ProjectsViewSwitch } from './projects-view-switch/projects-view-switch';
 import { NewProjectPopover } from './new-project-popover/new-project-popover';
 import { EditProjectDialog } from './edit-project-dialog/edit-project-dialog';
 import { DeleteProjectAlertDialog } from './delete-project-alert-dialog/delete-project-alert-dialog';
@@ -33,6 +35,8 @@ import { injectManagedTeams } from '@core/permissions/managed-teams';
     NewProjectPopover,
     EditProjectDialog,
     DeleteProjectAlertDialog,
+    ProjectHealthBadge,
+    ProjectsViewSwitch,
   ],
   templateUrl: './projects.html',
   styleUrl: './projects.css',

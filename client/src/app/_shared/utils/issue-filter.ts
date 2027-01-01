@@ -5,6 +5,8 @@ import {
   lucideCircleUser,
   lucideSignalHigh,
   lucideTag,
+  lucideMilestone,
+  lucideSlidersHorizontal,
   lucideCalendarArrowUp,
   lucideCalendarClock,
   lucideCalendarRange,
@@ -56,6 +58,11 @@ export const issueFilterFieldMeta: Record<
     pluralLabel: 'projects',
     icon: lucideFolder,
   },
+  milestone: {
+    label: 'Milestone',
+    pluralLabel: 'milestones',
+    icon: lucideMilestone,
+  },
   sprint: {
     label: 'Sprint',
     pluralLabel: 'sprints',
@@ -75,6 +82,11 @@ export const issueFilterFieldMeta: Record<
     label: 'Quarter',
     pluralLabel: 'quarters',
     icon: lucideCalendarRange,
+  },
+  customField: {
+    label: 'Custom field',
+    pluralLabel: 'values',
+    icon: lucideSlidersHorizontal,
   },
 };
 
@@ -245,6 +257,8 @@ export function filterIssues(issues: Issue[], filters: IssueFilter[]): Issue[] {
           return values.has(issue.assigneeId ?? NO_VALUE_FILTER_ID);
         case 'project':
           return values.has(issue.projectId ?? NO_VALUE_FILTER_ID);
+        case 'milestone':
+          return values.has(issue.milestoneId ?? NO_VALUE_FILTER_ID);
         case 'sprint':
           return values.has(issue.sprintId ?? NO_VALUE_FILTER_ID);
         case 'tag':
@@ -263,6 +277,8 @@ export function filterIssues(issues: Issue[], filters: IssueFilter[]): Issue[] {
           return filter.values.some((value) =>
             matchesQuarterValue(issue.dueDate, value),
           );
+        case 'customField':
+          return matchesCustomFields(issue, filter.values);
       }
     };
 
@@ -273,5 +289,27 @@ export function filterIssues(issues: Issue[], filters: IssueFilter[]): Issue[] {
 
   return issues.filter((issue) =>
     predicates.every((predicate) => predicate(issue)),
+  );
+}
+
+/** The value of a custom field as a filter has it. */
+export function customFieldFilterValue(fieldId: string, value: string): string {
+  return `${fieldId}:${value}`;
+}
+
+// Any of the values picked for a field will do, but every field must have one.
+function matchesCustomFields(issue: Issue, tokens: string[]): boolean {
+  const valuesByField = new Map<string, string[]>();
+  for (const token of tokens) {
+    const at = token.indexOf(':');
+    const fieldId = token.slice(0, at);
+    valuesByField.set(fieldId, [
+      ...(valuesByField.get(fieldId) ?? []),
+      token.slice(at + 1),
+    ]);
+  }
+
+  return [...valuesByField].every(([fieldId, values]) =>
+    values.includes(issue.customFields[fieldId] ?? NO_VALUE_FILTER_ID),
   );
 }

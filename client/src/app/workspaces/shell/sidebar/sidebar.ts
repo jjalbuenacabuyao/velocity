@@ -13,6 +13,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideBox,
+  lucideChartColumn,
   lucideCalendarClock,
   lucideChevronRight,
   lucideChevronsUpDown,
@@ -372,7 +373,7 @@ export class Sidebar {
   protected readonly homeIcon = lucideHouse;
   protected readonly exactPath = EXACT_PATH;
 
-  protected readonly teamLinks = [
+  private readonly teamLinks = [
     {
       label: 'Issues',
       path: 'issues',
@@ -394,11 +395,33 @@ export class Sidebar {
       icon: lucideFileText,
     },
     {
+      label: 'Reports',
+      path: 'reports',
+      icon: lucideChartColumn,
+    },
+    {
       label: 'Members',
       path: 'members',
       icon: lucideUsers,
     },
   ];
+
+  private readonly teamRolesQuery = injectQuery(() => ({
+    ...this.currentUserQuery.getMyTeamRoles(this.workspaceId() ?? ''),
+    enabled: this.workspaceId() !== undefined,
+  }));
+
+  // A team's reporters can't open its reports.
+  protected linksOf(teamId: string) {
+    const isReporter =
+      !this.isAdmin() &&
+      this.teamRolesQuery.data()?.find((team) => team.teamId === teamId)
+        ?.role === 'reporter';
+
+    return isReporter
+      ? this.teamLinks.filter(({ path }) => path !== 'reports')
+      : this.teamLinks;
+  }
 
   protected openAccount() {
     void this.router.navigate(['/workspaces', this.workspace().id, 'account']);

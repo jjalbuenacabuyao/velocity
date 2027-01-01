@@ -1,0 +1,83 @@
+<section class="grid gap-4">
+  <div class="flex items-center justify-between gap-3 px-4">
+    <div>
+      <h2 class="text-lg font-medium">Issue templates</h2>
+      <p class="text-sm text-muted-foreground">
+        Starting points that anyone can pick when they create an issue.
+      </p>
+    </div>
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      (click)="dialog.open()"
+    >
+      <ng-icon [svg]="addIcon" />
+      New template
+    </button>
+  </div>
+
+  <ul class="rounded-md border">
+    @if (templatesQuery.isPending()) {
+      @for (row of skeletonRows; track row) {
+        <li class="flex h-12 items-center px-4 not-last:border-b">
+          <hlm-skeleton class="h-4 w-40" />
+        </li>
+      }
+    } @else {
+      @for (template of templatesQuery.data(); track template.id) {
+        <li
+          class="group flex h-12 items-center gap-2 px-4 not-last:border-b hover:bg-muted/50"
+        >
+          <ng-icon
+            class="shrink-0 text-muted-foreground"
+            [svg]="icon"
+          />
+          <span class="min-w-0 flex-1 truncate">{{ template.name }}</span>
+          <span
+            class="flex items-center md:opacity-0 md:transition-opacity md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+          >
+            <button
+              hlmBtn
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              class="text-muted-foreground"
+              (click)="dialog.open(template)"
+            >
+              <ng-icon [svg]="editIcon" />
+              <span class="sr-only">Edit {{ template.name }}</span>
+            </button>
+            <vel-confirm-delete
+              description="Issues made from it stay as they are. This can’t be undone."
+              [label]="'Delete ' + template.name"
+              [heading]="'Delete ' + template.name + '?'"
+              [disabled]="deleteMutation.isPending()"
+              (confirmed)="deleteMutation.mutate(template.id)"
+            />
+          </span>
+        </li>
+      } @empty {
+        <li
+          class="grid justify-items-center gap-3 px-4 py-6 text-center text-sm text-muted-foreground"
+        >
+          No templates yet. A bug report is a good one to start with.
+          <button
+            hlmBtn
+            type="button"
+            variant="outline"
+            size="sm"
+            (click)="dialog.openStarter()"
+          >
+            Start with a bug report
+          </button>
+        </li>
+      }
+    }
+  </ul>
+</section>
+
+<vel-issue-template-dialog
+  #dialog
+  [workspaceId]="workspaceId()"
+/>

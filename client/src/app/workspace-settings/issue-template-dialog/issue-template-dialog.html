@@ -1,0 +1,132 @@
+<hlm-dialog>
+  <hlm-dialog-content
+    *hlmDialogPortal="let ctx"
+    class="flex max-h-[85dvh] flex-col sm:min-w-2xl"
+  >
+    <hlm-dialog-header>
+      <h3 hlmDialogTitle>{{ heading() }}</h3>
+      <p hlmDialogDescription>
+        Picking it fills in a new issue with whatever you set here.
+      </p>
+    </hlm-dialog-header>
+
+    <form
+      id="issue-template-form"
+      class="grid min-h-0 grow content-start gap-4 overflow-y-auto p-1"
+      [formRoot]="form"
+    >
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="template-name"
+          >Template name</label
+        >
+        <input
+          hlmInput
+          id="template-name"
+          placeholder="e.g. Bug report"
+          [formField]="form.name"
+        />
+        @if (form.name().touched()) {
+          @for (error of form.name().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+
+      <hlm-field>
+        <label
+          hlmFieldLabel
+          for="template-title"
+          >Issue title</label
+        >
+        <input
+          hlmInput
+          id="template-title"
+          placeholder="e.g. Bug:"
+          [formField]="form.title"
+        />
+        @if (form.title().touched()) {
+          @for (error of form.title().errors(); track error) {
+            <hlm-field-error>{{ error.message }}</hlm-field-error>
+          }
+        }
+      </hlm-field>
+
+      <div
+        hlmField
+        role="group"
+        aria-labelledby="template-description-label"
+      >
+        <span
+          hlmFieldLabel
+          id="template-description-label"
+          >Description</span
+        >
+        @boundary {
+          @defer (on immediate) {
+            <vel-editor
+              label="Description"
+              placeholder="What should people fill in?"
+              [formField]="form.description"
+            >
+              <vel-slash-command-menu />
+            </vel-editor>
+          } @placeholder {
+            <hlm-skeleton class="h-[4lh] w-full text-sm leading-relaxed" />
+          } @error {
+            <vel-load-error
+              message="Couldn’t load the editor. Reload the page to try again."
+            />
+          }
+        } @error {
+          <vel-load-error
+            message="The editor stopped working."
+            retryable
+            (retry)="$reset()"
+          />
+        }
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <vel-status-selection
+          align="start"
+          [optional]="true"
+          [statusId]="starting().statusId"
+          [formField]="form.statusId"
+        />
+        <vel-priority-level-selection
+          [priorityLevelId]="starting().priorityLevelId"
+          [formField]="form.priorityLevelId"
+        />
+        <vel-assignee-selection
+          [assigneeId]="starting().assigneeId"
+          [formField]="form.assigneeId"
+        />
+        <vel-tag-selection
+          [tagIds]="starting().tagIds"
+          [formField]="form.tagIds"
+        />
+      </div>
+    </form>
+
+    <hlm-dialog-footer>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmBtn
+        type="submit"
+        form="issue-template-form"
+        [disabled]="saveMutation.isPending()"
+      >
+        {{ template() ? 'Save' : 'Create template' }}
+      </button>
+    </hlm-dialog-footer>
+  </hlm-dialog-content>
+</hlm-dialog>

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QueryClient } from '@tanstack/angular-query';
 import { PageRepo } from '@core/api/page-repo';
-import { PageQuery } from '@core/queries';
+import { CurrentUserQuery, PageQuery } from '@core/queries';
 import { Page } from '@_shared/types';
 import { query } from '@testing/dom';
 import { makePage, makeUser } from '@testing/fixtures';
@@ -43,6 +43,7 @@ describe('PageDetail', () => {
     });
 
     client.setQueryData(TestBed.inject(PageQuery).keys.page('w1', 'p1'), page);
+    client.setQueryData(TestBed.inject(CurrentUserQuery).keys.me, makeUser());
 
     fixture = TestBed.createComponent(PageDetail);
     component = fixture.componentInstance;

@@ -9,6 +9,7 @@ import { colorTextMapping, priorityLevelIconMapping } from '@_shared/utils';
 import { NewProjectPopover } from '../../../projects/new-project-popover/new-project-popover';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
 import { ShortDatePipe } from '@_shared/pipes';
+import { ProjectHealthBadge } from '@_shared/ui-widgets/project-health/project-health';
 
 @Component({
   selector: 'vel-team-projects',
@@ -18,6 +19,7 @@ import { ShortDatePipe } from '@_shared/pipes';
     NgIcon,
     HlmProgressImports,
     NewProjectPopover,
+    ProjectHealthBadge,
   ],
   templateUrl: './team-projects.html',
 })

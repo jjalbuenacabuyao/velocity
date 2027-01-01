@@ -213,6 +213,9 @@ func Create(ctx context.Context, workspace *models.Workspace, team *models.Team,
 		return sprint, err
 	}
 	if status.ID != (uuid.UUID{}) {
+		if err := sprint.Reached(ctx, status.SprintStatusType, time.Now().UTC()); err != nil {
+			return sprint, err
+		}
 		if err := sprint.EnteredStage(ctx, user, status.SprintStatusType); err != nil {
 			return sprint, err
 		}
@@ -244,7 +247,7 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return save(ctx, &workspace, &team, &sprint, user, form)
+		return save(ctx, &workspace, &team, &sprint, user, form, time.Now().UTC())
 	})
 	if db.IsNotFound(err) {
 		return web.Abort(http.StatusNotFound)
@@ -256,9 +259,10 @@ func Update(r *web.Request) *web.Response {
 	return web.JSON(sprint)
 }
 
-// save makes the changes the form sends, records and tells of them. Call it
-// inside a transaction, with the workspace locked.
-func save(ctx context.Context, workspace *models.Workspace, team *models.Team, sprint *models.Sprint, user *models.User, form UpdateSprint) error {
+// save makes the changes the form sends, records and tells of them. The time is
+// when they were made, for the reports. Call it inside a transaction, with the
+// workspace locked.
+func save(ctx context.Context, workspace *models.Workspace, team *models.Team, sprint *models.Sprint, user *models.User, form UpdateSprint, at time.Time) error {
 	wasPrivate, err := sprint.IsDraft(ctx)
 	if err != nil {
 		return err
@@ -299,6 +303,9 @@ func save(ctx context.Context, workspace *models.Workspace, team *models.Team, s
 			return err
 		}
 		if entered {
+			if err := sprint.Reached(ctx, stage, at); err != nil {
+				return err
+			}
 			if err := sprint.EnteredStage(ctx, user, stage); err != nil {
 				return err
 			}

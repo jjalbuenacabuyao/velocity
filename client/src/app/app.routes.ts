@@ -117,6 +117,12 @@ export const routes: Routes = [
               import('./projects/projects').then((m) => m.Projects),
           },
           {
+            path: 'roadmap',
+            data: { breadcrumb: 'Roadmap' },
+            loadComponent: () =>
+              import('./projects/roadmap/roadmap').then((m) => m.Roadmap),
+          },
+          {
             path: ':projectId',
             loadComponent: () =>
               import('./projects/project-overview/project-overview').then(
@@ -247,6 +253,15 @@ export const routes: Routes = [
                       ),
                   },
                 ],
+              },
+              {
+                path: 'reports',
+                data: { breadcrumb: 'Reports' },
+                canActivate: [planningGuard],
+                loadComponent: () =>
+                  import('./teams/team-reports/team-reports').then(
+                    (m) => m.TeamReports,
+                  ),
               },
               // Where an issue opened over the planning page used to be.
               {

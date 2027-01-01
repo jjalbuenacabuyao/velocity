@@ -1,0 +1,189 @@
+<div class="mx-auto grid w-full max-w-5xl gap-4 px-4 py-4 sm:px-8 sm:py-6">
+  <div class="relative flex flex-wrap items-center gap-2">
+    <label
+      for="report-weeks"
+      class="sr-only"
+      >Weeks to cover</label
+    >
+    <hlm-select
+      [value]="weeks()"
+      [itemToString]="spanLabel"
+      (valueChange)="selectSpan($event)"
+    >
+      <hlm-select-trigger
+        class="h-8! w-40"
+        buttonId="report-weeks"
+      >
+        <hlm-select-value />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        <hlm-select-group>
+          @for (span of spans; track span) {
+            <hlm-select-item [value]="span">{{
+              spanLabel(span)
+            }}</hlm-select-item>
+          }
+        </hlm-select-group>
+      </hlm-select-content>
+    </hlm-select>
+    <vel-report-unit-toggle
+      [unit]="unit()"
+      (unitChosen)="chooseUnit($event)"
+    />
+  </div>
+
+  @if (report(); as report) {
+    <div
+      class="grid gap-4 transition-opacity data-[stale=true]:opacity-60 lg:grid-cols-2"
+      [attr.data-stale]="isChangingSpan()"
+    >
+      <section
+        class="relative min-w-0 rounded-lg border p-5 lg:col-span-2"
+        aria-labelledby="velocity-heading"
+      >
+        <h2
+          id="velocity-heading"
+          class="text-sm font-medium text-muted-foreground"
+        >
+          Velocity
+        </h2>
+        @if (averageVelocity(); as average) {
+          <p class="mt-1 mb-5">
+            <span class="text-xl font-semibold">{{ average.completed }}</span>
+            <span class="text-muted-foreground">
+              a sprint on average, of {{ average.committed }} committed</span
+            >
+          </p>
+          <vel-column-chart
+            name="Velocity"
+            columnLabel="Sprint"
+            [series]="velocitySeries"
+            [details]="['Finished']"
+            [columns]="velocity()"
+          />
+        } @else {
+          <p class="mt-2 text-sm text-muted-foreground">
+            No sprint was finished in these weeks. Once one is, you can compare
+            what you committed to with what you completed.
+          </p>
+        }
+      </section>
+
+      <section
+        class="relative min-w-0 rounded-lg border p-5"
+        aria-labelledby="completed-heading"
+      >
+        <h2
+          id="completed-heading"
+          class="text-sm font-medium text-muted-foreground"
+        >
+          Completed each week
+        </h2>
+        @if (completedTotal().issues > 0) {
+          <p class="mt-1 mb-5">
+            <span class="text-xl font-semibold">{{
+              count(completedTotal()[unit()])
+            }}</span>
+            <span class="text-muted-foreground"> in {{ weeks() }} weeks</span>
+          </p>
+          <vel-column-chart
+            name="Completed each week"
+            columnLabel="Week"
+            [series]="completedSeries()"
+            [details]="completedDetails()"
+            [columns]="completed()"
+          />
+        } @else {
+          <p class="mt-2 text-sm text-muted-foreground">
+            No issue was done in these weeks.
+          </p>
+        }
+      </section>
+
+      <section
+        class="relative min-w-0 rounded-lg border p-5"
+        aria-labelledby="cycle-heading"
+      >
+        <h2
+          id="cycle-heading"
+          class="text-sm font-medium text-muted-foreground"
+        >
+          Cycle time
+        </h2>
+        @if (report.cycleTime; as cycleTime) {
+          <p class="mt-1 mb-5">
+            <span class="text-xl font-semibold">{{
+              formatElapsed(cycleTime.medianHours)
+            }}</span>
+            <span class="text-muted-foreground">
+              median, 85% within
+              {{ formatElapsed(cycleTime.mostHours) }}</span
+            >
+          </p>
+          <vel-column-chart
+            name="Cycle time"
+            columnLabel="Week"
+            [series]="cycleSeries"
+            [columns]="cycles()"
+            [tickUnit]="cyclesInHours() ? 'h' : 'd'"
+          />
+        } @else {
+          <p class="mt-2 text-sm text-muted-foreground">
+            How long issues take from in progress to done. None went through
+            both in these weeks.
+          </p>
+        }
+      </section>
+
+      @if (report.cycleTime; as cycleTime) {
+        <section
+          class="relative min-w-0 rounded-lg border p-5 lg:col-span-2"
+          aria-labelledby="slowest-heading"
+        >
+          <h2
+            id="slowest-heading"
+            class="mb-2 text-sm font-medium text-muted-foreground"
+          >
+            Took the longest
+          </h2>
+          <ol class="-mx-2">
+            @for (issue of cycleTime.slowest; track issue.id) {
+              <li>
+                <a
+                  class="flex items-center gap-3 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+                  [routerLink]="[
+                    '/workspaces',
+                    workspaceId(),
+                    'teams',
+                    teamId(),
+                    'issues',
+                    issue.id,
+                  ]"
+                >
+                  <span
+                    class="shrink-0 text-xs text-muted-foreground tabular-nums"
+                    >{{ issue.issueKey }}</span
+                  >
+                  <span class="min-w-0 flex-1 truncate">{{ issue.title }}</span>
+                  <span class="shrink-0 tabular-nums">{{
+                    formatElapsed(issue.hours)
+                  }}</span>
+                </a>
+              </li>
+            }
+          </ol>
+        </section>
+      }
+    </div>
+  } @else if (hasLoadError()) {
+    <p class="text-sm text-muted-foreground">
+      Couldn’t load the reports. Reload the page to try again.
+    </p>
+  } @else {
+    <div class="grid gap-4 lg:grid-cols-2">
+      <hlm-skeleton class="h-80 w-full lg:col-span-2" />
+      <hlm-skeleton class="h-80 w-full" />
+      <hlm-skeleton class="h-80 w-full" />
+    </div>
+  }
+</div>

@@ -4,7 +4,10 @@ import { lastValueFrom } from 'rxjs';
 import {
   CreatePageRequest,
   Page,
+  PageEditors,
   PageSummary,
+  PageVersion,
+  PageVersionSummary,
   UpdatePageRequest,
 } from '@_shared/types';
 
@@ -57,6 +60,44 @@ export class PageRepo {
       this.http.patch<Page>(
         `/api/workspaces/${workspaceId}/pages/${pageId}`,
         req,
+      ),
+    );
+  }
+
+  updatePageEditors(
+    workspaceId: string,
+    pageId: string,
+    editableBy: PageEditors,
+  ) {
+    return lastValueFrom(
+      this.http.put<Page>(
+        `/api/workspaces/${workspaceId}/pages/${pageId}/editors`,
+        { editableBy },
+      ),
+    );
+  }
+
+  getPageVersions(workspaceId: string, pageId: string) {
+    return lastValueFrom(
+      this.http.get<PageVersionSummary[]>(
+        `/api/workspaces/${workspaceId}/pages/${pageId}/versions`,
+      ),
+    );
+  }
+
+  getPageVersion(workspaceId: string, pageId: string, versionId: string) {
+    return lastValueFrom(
+      this.http.get<PageVersion>(
+        `/api/workspaces/${workspaceId}/pages/${pageId}/versions/${versionId}`,
+      ),
+    );
+  }
+
+  restorePageVersion(workspaceId: string, pageId: string, versionId: string) {
+    return lastValueFrom(
+      this.http.post<Page>(
+        `/api/workspaces/${workspaceId}/pages/${pageId}/versions/${versionId}/restore`,
+        {},
       ),
     );
   }

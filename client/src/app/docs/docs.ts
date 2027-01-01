@@ -16,6 +16,7 @@ const TEAM_ROLES = [
   ['Edit and delete issues', 'All', 'All', 'Their own'],
   ['Link blocking issues', 'Yes', 'Yes', 'No'],
   ['Plan sprints', 'Yes', 'Yes', 'No'],
+  ['See reports and burndowns', 'Yes', 'Yes', 'No'],
   ['Manage sprints and projects', 'Yes', 'No', 'No'],
   ['Invite and manage members', 'Yes', 'No', 'No'],
 ].map(([task, lead, member, reporter]) => ({ task, lead, member, reporter }));

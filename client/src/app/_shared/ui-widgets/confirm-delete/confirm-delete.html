@@ -1,0 +1,37 @@
+<hlm-alert-dialog>
+  <button
+    hlmBtn
+    hlmAlertDialogTrigger
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    class="text-muted-foreground"
+    [disabled]="disabled()"
+  >
+    <ng-icon [svg]="icon" />
+    <span class="sr-only">{{ label() }}</span>
+  </button>
+
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx">
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>{{ heading() }}</h2>
+      <p hlmAlertDialogDescription>{{ description() }}</p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button
+        hlmAlertDialogCancel
+        type="button"
+        (click)="ctx.close()"
+      >
+        Cancel
+      </button>
+      <button
+        hlmAlertDialogAction
+        type="button"
+        (click)="confirmed.emit(); ctx.close()"
+      >
+        Delete
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

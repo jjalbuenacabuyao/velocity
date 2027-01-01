@@ -4,7 +4,9 @@ import { CurrentUserQuery } from '@core/queries';
 import {
   ChangeEmailRequest,
   ChangePasswordRequest,
+  CurrentUser,
   UpdateNameRequest,
+  UpdateNotificationSettingsRequest,
 } from '@_shared/types';
 import { mutationOptions } from '@tanstack/angular-query';
 
@@ -32,6 +34,61 @@ export class UserMutation {
         context.client.setQueryData(this.currentUserQuery.keys.me, user);
         // Issues, comments, member lists and more carry the old name.
         void context.client.invalidateQueries();
+      },
+    });
+  }
+
+  updateNotificationSettings() {
+    const key = this.currentUserQuery.keys.me;
+
+    return mutationOptions({
+      mutationKey: ['user', 'updateNotificationSettings'],
+      scope: { id: 'user-notification-settings' },
+      mutationFn: (req: UpdateNotificationSettingsRequest) =>
+        this.currentUserRepo.updateNotificationSettings(req),
+      onMutate: async (req, context) => {
+        await context.client.cancelQueries({ queryKey: key, exact: true });
+        const previous = context.client.getQueryData<CurrentUser>(key);
+        context.client.setQueryData<CurrentUser>(
+          key,
+          (me) => me && { ...me, ...req },
+        );
+
+        return { previous };
+      },
+      // Puts back only what this one changed: another switch may have been
+      // flipped since.
+      onError: (_error, req, result, context) => {
+        const previous = result?.previous;
+        if (!previous) return;
+
+        context.client.setQueryData<CurrentUser>(
+          key,
+          (me) =>
+            me && {
+              ...me,
+              ...('emailNotifications' in req && {
+                emailNotifications: previous.emailNotifications,
+              }),
+              ...('dueDateReminders' in req && {
+                dueDateReminders: previous.dueDateReminders,
+              }),
+            },
+        );
+      },
+    });
+  }
+
+  updateTimeZone() {
+    return mutationOptions({
+      mutationKey: ['user', 'updateTimeZone'],
+      mutationFn: (timeZone: string) =>
+        this.currentUserRepo.updateTimeZone(timeZone),
+      onSuccess: (_user, timeZone, _result, context) => {
+        context.client.setQueryData<CurrentUser>(
+          this.currentUserQuery.keys.me,
+          (me) => me && { ...me, timeZone },
+        );
       },
     });
   }

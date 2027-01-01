@@ -15,6 +15,14 @@
       >
         New issue
       </h3>
+      @if (templates()?.length) {
+        <vel-template-selection
+          class="mr-6 ml-auto"
+          [templates]="templates()!"
+          [selected]="applied()?.template ?? null"
+          (picked)="applyTemplate($event)"
+        />
+      }
     </hlm-dialog-header>
     <form
       id="new-issue-form"
@@ -76,57 +84,85 @@
             >Highlight the text to toggle formatting</hlm-field-description
           >
         </hlm-field>
-        <div class="flex gap-2 items-center flex-wrap">
-          <vel-status-selection
-            [statusId]="startingIssue().statusId"
-            [formField]="newIssueForm.statusId"
-          />
-          <vel-priority-level-selection
-            [priorityLevelId]="startingIssue().priorityLevelId"
-            [formField]="newIssueForm.priorityLevelId"
-          />
-          <vel-assignee-selection
-            [assigneeId]="startingIssue().assigneeId"
-            [formField]="newIssueForm.assigneeId"
-          />
-          @defer (on immediate) {
-            <vel-date-selection
-              label="Start date"
-              iconType="calendarPlus"
-              hlmTooltip="Set start date"
-              [maxDate]="newIssueModel().dueDate"
-              [formField]="newIssueForm.startDate"
+        <!-- The pickers start over, with what the template put in the form. -->
+        @for (round of [timesRefilled()]; track round) {
+          <div class="flex gap-2 items-center flex-wrap">
+            <vel-status-selection
+              [statusId]="startingIssue().statusId"
+              [formField]="newIssueForm.statusId"
             />
-            <vel-date-selection
-              label="Due date"
-              iconType="calendarX"
-              hlmTooltip="Set due date"
-              [minDate]="newIssueModel().startDate"
-              [formField]="newIssueForm.dueDate"
+            <vel-priority-level-selection
+              [priorityLevelId]="startingIssue().priorityLevelId"
+              [formField]="newIssueForm.priorityLevelId"
             />
-          } @placeholder {
-            <hlm-skeleton class="h-7 w-9" />
-            <hlm-skeleton class="h-7 w-9" />
-          } @error {
-            <vel-load-error
-              message="Couldn’t load the date pickers. Reload the page to try again."
+            <vel-assignee-selection
+              [assigneeId]="startingIssue().assigneeId"
+              [formField]="newIssueForm.assigneeId"
             />
-          }
-          <vel-project-selection
-            [projectId]="startingIssue().projectId"
-            [teamId]="newIssueModel().teamId"
-            [formField]="newIssueForm.projectId"
-          />
-          <vel-sprint-selection
-            [sprintId]="startingIssue().sprintId"
-            [teamId]="newIssueModel().teamId"
-            [formField]="newIssueForm.sprintId"
-          />
-          <vel-tag-selection
-            [tagIds]="startingIssue().tagIds"
-            [formField]="newIssueForm.tagIds"
-          />
-        </div>
+            @defer (on immediate) {
+              <vel-date-selection
+                label="Start date"
+                iconType="calendarPlus"
+                hlmTooltip="Set start date"
+                [maxDate]="newIssueModel().dueDate"
+                [formField]="newIssueForm.startDate"
+              />
+              <vel-date-selection
+                label="Due date"
+                iconType="calendarX"
+                hlmTooltip="Set due date"
+                [minDate]="newIssueModel().startDate"
+                [formField]="newIssueForm.dueDate"
+              />
+            } @placeholder {
+              <hlm-skeleton class="h-7 w-9" />
+              <hlm-skeleton class="h-7 w-9" />
+            } @error {
+              <vel-load-error
+                message="Couldn’t load the date pickers. Reload the page to try again."
+              />
+            }
+            <vel-project-selection
+              [projectId]="startingIssue().projectId"
+              [teamId]="newIssueModel().teamId"
+              [formField]="newIssueForm.projectId"
+            />
+            @if (milestones()?.length) {
+              <vel-milestone-selection
+                [projectId]="newIssueModel().projectId"
+                [formField]="newIssueForm.milestoneId"
+              />
+            }
+            <vel-sprint-selection
+              [sprintId]="startingIssue().sprintId"
+              [teamId]="newIssueModel().teamId"
+              [formField]="newIssueForm.sprintId"
+            />
+            <vel-tag-selection
+              [tagIds]="startingIssue().tagIds"
+              [formField]="newIssueForm.tagIds"
+            />
+          </div>
+        }
+        @if (customFields().length > 0) {
+          <div class="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+            @for (field of customFields(); track field.id) {
+              <div class="flex min-w-0 items-center gap-2">
+                <span
+                  aria-hidden="true"
+                  class="line-clamp-2 w-24 shrink-0 text-xs wrap-anywhere text-muted-foreground"
+                  >{{ field.name }}</span
+                >
+                <vel-custom-field-input
+                  class="min-w-0 flex-1"
+                  [field]="field"
+                  [value]="newIssueModel().customFields[field.id] ?? null"
+                  (changed)="setCustomField(field.id, $event)"
+                />
+              </div>
+            }
+          </div>
+        }
         @if (newIssueForm.teamId().touched()) {
           @for (error of newIssueForm.teamId().errors(); track error) {
             <hlm-field-error>{{ error.message }}</hlm-field-error>

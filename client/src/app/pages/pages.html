@@ -126,12 +126,24 @@
                 hlmTableCell
                 class="font-medium"
               >
-                <div class="min-w-0">
+                <div class="relative flex min-w-0 items-center gap-1.5">
                   <a
                     class="truncate"
                     [routerLink]="pageRoute(page.id)"
                     >{{ page.title }}</a
                   >
+                  @if (page.editableBy === 'creator') {
+                    <span
+                      class="text-muted-foreground flex shrink-0 text-sm"
+                      role="img"
+                      [attr.aria-label]="
+                        'Only ' + onlyEditor(page) + ' can edit'
+                      "
+                      [attr.title]="'Only ' + onlyEditor(page) + ' can edit'"
+                    >
+                      <ng-icon [svg]="lockIcon" />
+                    </span>
+                  }
                 </div>
               </td>
               <td

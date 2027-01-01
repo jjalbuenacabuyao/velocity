@@ -26,15 +26,28 @@ import { AssigneeSelection } from '@_shared/ui-widgets/assignee-selection/assign
 import { DateSelection } from '@_shared/ui-widgets/date-selection/date-selection';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { ProjectSelection } from '@_shared/ui-widgets/project-selection/project-selection';
+import { CustomFieldInput } from '@_shared/ui-widgets/custom-field-input/custom-field-input';
+import { MilestoneSelection } from '@_shared/ui-widgets/milestone-selection/milestone-selection';
 import { SprintSelection } from '@_shared/ui-widgets/sprint-selection/sprint-selection';
 import { TagSelection } from '@_shared/ui-widgets/tag-selection/tag-selection';
 import { TeamSelection } from '@_shared/ui-widgets/team-selection/team-selection';
 import { lucideChevronRight } from '@ng-icons/lucide';
 import { NgIcon } from '@ng-icons/core';
 import { IssueMutation } from '@core/mutations';
-import { injectMutation } from '@tanstack/angular-query';
-import { CreateIssueRequest, Issue, MentionScope } from '@_shared/types';
-import { IssueQuery } from '@core/queries';
+import { injectMutation, injectQuery } from '@tanstack/angular-query';
+import {
+  CreateIssueRequest,
+  Issue,
+  IssueTemplate,
+  MentionScope,
+} from '@_shared/types';
+import { compareOrder } from '@_shared/utils';
+import {
+  CustomFieldQuery,
+  injectProjectMilestones,
+  IssueQuery,
+  IssueTemplateQuery,
+} from '@core/queries';
 import { params } from '@signality/core';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
 import { LoadError } from '@_shared/ui-widgets/load-error/load-error';
@@ -43,6 +56,12 @@ import {
   NewIssueDraft,
   UnfinishedIssue,
 } from './new-issue-draft';
+import {
+  AppliedTemplate,
+  withoutTemplate,
+  withTemplate,
+} from './issue-template-fill';
+import { TemplateSelection } from './template-selection/template-selection';
 import { showFormErrors } from '@_shared/utils/show-form-errors';
 
 @Component({
@@ -69,6 +88,9 @@ import { showFormErrors } from '@_shared/utils/show-form-errors';
     SprintSelection,
     TagSelection,
     TeamSelection,
+    MilestoneSelection,
+    CustomFieldInput,
+    TemplateSelection,
     NgIcon,
   ],
   templateUrl: './new-issue-dialog.html',
@@ -80,10 +102,13 @@ export class NewIssueDialog {
   readonly defaultAssigneeId = input<string | null>(null);
   readonly defaultSprintId = input<string | null>(null);
   readonly defaultProjectId = input<string | null>(null);
+  readonly defaultMilestoneId = input<string | null>(null);
   readonly defaultTeamId = input<string | null>(null);
 
   private issueMutation = inject(IssueMutation);
   private issueQuery = inject(IssueQuery);
+  private readonly issueTemplateQuery = inject(IssueTemplateQuery);
+  private readonly customFieldQuery = inject(CustomFieldQuery);
 
   private routeParams = params<{ workspaceId: string; teamId: string }>();
 
@@ -98,13 +123,35 @@ export class NewIssueDialog {
   private readonly restored = signal<UnfinishedIssue | null>(null);
   private readonly askedStartDate = signal<string | null>(null);
   // Its workspace while it is open. The route may be another's once it closes.
-  private openIn: string | null = null;
+  private readonly openIn = signal<string | null>(null);
+
+  protected readonly applied = signal<AppliedTemplate | null>(null);
+  // The issue as a template left it, which the pickers then start from again.
+  private readonly refilled = signal<CreateIssueRequest | null>(null);
+  protected readonly timesRefilled = signal(0);
+
+  private readonly templatesQuery = injectQuery(() => ({
+    ...this.issueTemplateQuery.getIssueTemplates(this.workspaceId() ?? ''),
+    enabled: this.openIn() !== null,
+  }));
+  protected readonly templates = this.templatesQuery.data;
+
+  private readonly customFieldsQuery = injectQuery(() => ({
+    ...this.customFieldQuery.getCustomFields(this.workspaceId() ?? ''),
+    enabled: this.openIn() !== null,
+  }));
+  protected readonly customFields = computed(() =>
+    [...(this.customFieldsQuery.data() ?? [])].sort((a, b) =>
+      compareOrder(a.order, b.order),
+    ),
+  );
 
   private readonly defaults = computed<NewIssueDefaults>(() => ({
     statusId: this.defaultStatusId() ?? '',
     priorityLevelId: this.defaultPriorityLevelId(),
     assigneeId: this.defaultAssigneeId(),
     projectId: this.defaultProjectId(),
+    milestoneId: this.defaultMilestoneId(),
     sprintId: this.defaultSprintId(),
     teamId: this.defaultTeamId() ?? this.teamId() ?? '',
     startDate: this.askedStartDate(),
@@ -112,6 +159,9 @@ export class NewIssueDialog {
 
   // The pickers show what they are given rather than what the form holds.
   protected readonly startingIssue = computed<CreateIssueRequest>(() => {
+    const refilled = this.refilled();
+    if (refilled) return refilled;
+
     const defaults = this.defaults();
     const restored = this.restored();
     if (!restored) {
@@ -120,6 +170,7 @@ export class NewIssueDialog {
         description: '',
         dueDate: null,
         tagIds: [],
+        customFields: {},
         parentIssueId: null,
         ...defaults,
       };
@@ -143,12 +194,17 @@ export class NewIssueDialog {
     return {
       ...issue,
       projectId: defaults.projectId,
+      milestoneId: defaults.milestoneId,
       sprintId: defaults.sprintId,
     };
   });
 
   readonly newIssueModel = signal<CreateIssueRequest>(
     untracked(this.startingIssue),
+  );
+
+  protected readonly milestones = injectProjectMilestones(
+    () => this.newIssueModel().projectId,
   );
 
   protected readonly mentionScope = computed<MentionScope | undefined>(() => {
@@ -195,15 +251,42 @@ export class NewIssueDialog {
 
   open(startDate: string | null = null) {
     this.askedStartDate.set(startDate);
+    this.applied.set(null);
+    this.refilled.set(null);
     this.restored.set(this.draft.in(this.workspaceId()));
     this.newIssueModel.set(this.startingIssue());
     this.newIssueForm().reset();
-    this.openIn = this.workspaceId() ?? null;
+    this.openIn.set(this.workspaceId() ?? null);
     this.dialog().open();
   }
 
   protected onStateChanged(state: BrnDialogState) {
     if (state === 'closed') this.keepDraft();
+  }
+
+  protected applyTemplate(template: IssueTemplate | null) {
+    const applied = this.applied();
+    const issue = applied
+      ? withoutTemplate(this.newIssueModel(), applied)
+      : this.newIssueModel();
+    const filled = template
+      ? withTemplate(issue, template)
+      : { issue, applied: null };
+
+    this.applied.set(filled.applied);
+    this.refilled.set(filled.issue);
+    this.newIssueModel.set(filled.issue);
+    this.timesRefilled.update((times) => times + 1);
+  }
+
+  protected setCustomField(fieldId: string, value: string | null) {
+    this.newIssueModel.update((issue) => {
+      const customFields = { ...issue.customFields };
+      if (value === null) delete customFields[fieldId];
+      else customFields[fieldId] = value;
+
+      return { ...issue, customFields };
+    });
   }
 
   /** Closes it for good, unlike a click outside, which may be a slip. */
@@ -213,12 +296,14 @@ export class NewIssueDialog {
   }
 
   private keepDraft() {
-    const workspaceId = this.openIn;
+    const workspaceId = this.openIn();
     if (!workspaceId) return;
 
-    this.openIn = null;
+    this.openIn.set(null);
     const issue = this.newIssueModel();
-    if (!issue.title.trim() && !issue.description.trim()) {
+    const applied = this.applied();
+    const typed = applied ? withoutTemplate(issue, applied) : issue;
+    if (!typed.title.trim() && !typed.description.trim()) {
       this.draft.clear();
       return;
     }
@@ -240,11 +325,19 @@ export class NewIssueDialog {
   private submit() {
     if (this.newIssueForm().invalid() || this.mutation.isPending()) return;
 
-    this.mutation.mutate(this.newIssueForm().value(), {
-      onSuccess: (issue) => {
-        this.discard();
-        this.openIssue(issue);
+    const issue = this.newIssueForm().value();
+    // The project may have changed since the milestone was picked.
+    const milestoneId =
+      this.milestones()?.find(({ id }) => id === issue.milestoneId)?.id ?? null;
+
+    this.mutation.mutate(
+      { ...issue, milestoneId },
+      {
+        onSuccess: (issue) => {
+          this.discard();
+          this.openIssue(issue);
+        },
       },
-    });
+    );
   }
 }

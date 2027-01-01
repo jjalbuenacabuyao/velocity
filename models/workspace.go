@@ -22,6 +22,8 @@ type Workspace struct {
 	SprintStatuses []SprintStatus  `json:"-" model:"has_many"`
 	PriorityLevels []PriorityLevel `json:"-" model:"has_many"`
 	Tags           []Tag           `json:"-" model:"has_many"`
+	CustomFields   []CustomField   `json:"-" model:"has_many"`
+	IssueTemplates []IssueTemplate `json:"-" model:"has_many"`
 	Teams          []Team          `json:"-" model:"has_many"`
 	Issues         []Issue         `json:"-" model:"has_many"`
 	Projects       []Project       `json:"-" model:"has_many"`

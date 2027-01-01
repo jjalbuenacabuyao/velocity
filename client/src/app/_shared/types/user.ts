@@ -9,6 +9,13 @@ export type User = {
   thumbnail: string | null;
 };
 
+/** The signed-in user, with the settings that only they are shown. */
+export type CurrentUser = User & {
+  emailNotifications: boolean;
+  dueDateReminders: boolean;
+  timeZone: string | null;
+};
+
 export type RegisterRequest = {
   firstName: string;
   lastName: string;
@@ -26,6 +33,10 @@ export type ResetPasswordRequest = {
 };
 
 export type UpdateNameRequest = Pick<User, 'firstName' | 'lastName'>;
+
+export type UpdateNotificationSettingsRequest = Partial<
+  Pick<CurrentUser, 'emailNotifications' | 'dueDateReminders'>
+>;
 
 export type ChangePasswordRequest = {
   current_password: string;

@@ -54,6 +54,7 @@ import {
   withGroupFilter,
 } from '@_shared/utils';
 import { NewIssueDialog } from '../../../workspaces/new-issue-dialog/new-issue-dialog';
+import { IssueBulkBar } from '../issue-bulk-bar/issue-bulk-bar';
 import { IssueCard } from '../issue-card/issue-card';
 import { IssueCardSkeleton } from '../issue-card-skeleton/issue-card-skeleton';
 import {
@@ -79,6 +80,7 @@ import {
 } from './board-virtualization';
 import { refetchFailed } from '../refetch-failed';
 import { injectGroupingLookups } from '../grouping-lookups';
+import { injectIssueSelection } from '../issue-selection';
 import { followRenderedRange } from '@_shared/ui-widgets/virtual-scroll-load-more/virtual-scroll-load-more';
 import { TOUCH_DRAG_DELAY } from '@_shared/utils/touch-drag';
 
@@ -119,6 +121,7 @@ const EMPTY_LANE_SUB_SUMMARY: BoardSubSummary = {
     NgIcon,
     HlmButtonImports,
     HlmSkeletonImports,
+    IssueBulkBar,
     IssueCard,
     IssueCardSkeleton,
     NewIssueDialog,
@@ -395,6 +398,11 @@ export class Board {
     }
     return map;
   });
+
+  protected readonly selection = injectIssueSelection(
+    computed(() => [...this.laneRows().values()].flat()),
+    this.feedScope,
+  );
 
   virtualRowsFor(lane: GroupOption): BoardVirtualRow[] {
     return this.laneRows().get(lane.id) ?? [];

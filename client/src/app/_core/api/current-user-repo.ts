@@ -4,12 +4,13 @@ import { lastValueFrom } from 'rxjs';
 import {
   ChangeEmailRequest,
   ChangePasswordRequest,
+  CurrentUser,
   EmailChange,
   Features,
   MyTeamRole,
   Team,
   UpdateNameRequest,
-  User,
+  UpdateNotificationSettingsRequest,
   Workspace,
 } from '@_shared/types';
 
@@ -18,11 +19,19 @@ export class CurrentUserRepo {
   private readonly http = inject(HttpClient);
 
   getMe() {
-    return lastValueFrom(this.http.get<User>('/api/me'));
+    return lastValueFrom(this.http.get<CurrentUser>('/api/me'));
   }
 
   updateName(req: UpdateNameRequest) {
-    return lastValueFrom(this.http.patch<User>('/api/me', req));
+    return lastValueFrom(this.http.patch<CurrentUser>('/api/me', req));
+  }
+
+  updateNotificationSettings(req: UpdateNotificationSettingsRequest) {
+    return lastValueFrom(this.http.patch<CurrentUser>('/api/me', req));
+  }
+
+  updateTimeZone(timeZone: string) {
+    return lastValueFrom(this.http.patch<CurrentUser>('/api/me', { timeZone }));
   }
 
   changePassword(req: ChangePasswordRequest) {
@@ -33,11 +42,13 @@ export class CurrentUserRepo {
     const form = new FormData();
     form.set('thumbnail', picture, 'thumbnail.jpg');
 
-    return lastValueFrom(this.http.post<User>('/api/me/thumbnail', form));
+    return lastValueFrom(
+      this.http.post<CurrentUser>('/api/me/thumbnail', form),
+    );
   }
 
   removeThumbnail() {
-    return lastValueFrom(this.http.delete<User>('/api/me/thumbnail'));
+    return lastValueFrom(this.http.delete<CurrentUser>('/api/me/thumbnail'));
   }
 
   requestEmailChange(req: ChangeEmailRequest) {
@@ -54,7 +65,7 @@ export class CurrentUserRepo {
 
   confirmEmailChange(token: string) {
     return lastValueFrom(
-      this.http.put<User>(
+      this.http.put<CurrentUser>(
         `/api/me/email-changes/${encodeURIComponent(token)}`,
         null,
       ),

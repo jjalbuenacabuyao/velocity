@@ -23,6 +23,9 @@
           [thread]="thread()"
           [editable]="canManage()"
         />
+        @if (hasBurndown()) {
+          <vel-sprint-burndown [sprint]="sprint" />
+        }
         <vel-sprint-issues
           [sprintId]="sprint.id"
           [ownIssuesOnly]="seesOwnIssuesOnly()"

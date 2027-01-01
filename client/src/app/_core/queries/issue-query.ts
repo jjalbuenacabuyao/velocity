@@ -1,9 +1,6 @@
 import { inject, Service } from '@angular/core';
 import { IssueRepo } from '@core/api/issue-repo';
-import {
-  infiniteQueryOptions,
-  queryOptions,
-} from '@tanstack/angular-query';
+import { infiniteQueryOptions, queryOptions } from '@tanstack/angular-query';
 import { DateTime } from 'luxon';
 import { retryExceptClientErrors, STALE_TIME } from '@core/config';
 import { IssueQueryFilter, IssueQueryFilterField } from '@_shared/types';
@@ -117,6 +114,8 @@ export class IssueQuery {
     subIssues: (issueId: string) => ['issue', 'sub-issues', issueId],
     blockedBy: (issueId: string) => ['issue', 'blocked-by', issueId],
     blocking: (issueId: string) => ['issue', 'blocking', issueId],
+    timesSpent: ['issue', 'time-spent'],
+    timeSpent: (issueId: string) => [...this.keys.timesSpent, issueId],
     searchIssues: (workspaceId: string, term: string) => [
       'issue',
       'search',
@@ -223,6 +222,15 @@ export class IssueQuery {
     return queryOptions({
       queryKey: this.keys.blocking(issueId),
       queryFn: () => this.issueRepo.getBlockingIssues(workspaceId, issueId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getTimeSpent(workspaceId: string, issueId: string) {
+    return queryOptions({
+      queryKey: this.keys.timeSpent(issueId),
+      queryFn: () => this.issueRepo.getTimeSpent(workspaceId, issueId),
+      retry: retryExceptClientErrors,
       staleTime: STALE_TIME,
     });
   }
