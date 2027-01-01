@@ -1,10 +1,49 @@
-<div class="grid gap-6 p-4">
-  <header class="flex flex-wrap items-center justify-between gap-4">
-    <p class="text-muted-foreground max-w-2xl text-sm">
-      Let the busywork run itself. Each automation waits for a trigger in its
-      team — a new issue, a change, a comment, a sprint starting or ending, or a
-      schedule — and then takes its steps.
-    </p>
+<div class="grid gap-4 p-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+      <hlm-input-group class="min-w-0 flex-1 sm:w-64 sm:flex-none">
+        <hlm-input-group-addon>
+          <ng-icon
+            hlm
+            size="sm"
+            name="lucideSearch"
+          />
+        </hlm-input-group-addon>
+        <input
+          hlmInputGroupInput
+          type="text"
+          aria-label="Search automations"
+          placeholder="Search automations"
+          [value]="search()"
+          (input)="search.set($any($event.target).value)"
+        />
+      </hlm-input-group>
+      @if (teamsWithAutomations().length > 1) {
+        <hlm-select
+          [value]="teamFilter()"
+          [itemToString]="teamFilterLabel"
+          (valueChange)="teamFilter.set($event ?? 'all')"
+        >
+          <hlm-select-trigger
+            class="h-8! w-40"
+            buttonId="automation-team-filter"
+            aria-label="Team"
+          >
+            <hlm-select-value class="text-sm" />
+          </hlm-select-trigger>
+          <hlm-select-content *hlmSelectPortal>
+            <hlm-select-group>
+              <hlm-select-item value="all">All teams</hlm-select-item>
+              @for (team of teamsWithAutomations(); track team.id) {
+                <hlm-select-item [value]="team.id">{{
+                  team.name
+                }}</hlm-select-item>
+              }
+            </hlm-select-group>
+          </hlm-select-content>
+        </hlm-select>
+      }
+    </div>
     @if (canCreate()) {
       <button
         hlmBtn
@@ -16,7 +55,7 @@
         Create automation
       </button>
     }
-  </header>
+  </div>
 
   @if (canCreate() && hasNone()) {
     <section
@@ -33,313 +72,255 @@
     </section>
   }
 
-  <section
-    class="grid gap-3"
-    aria-labelledby="automations-heading"
-  >
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h2
-        id="automations-heading"
-        class="text-sm font-semibold"
-      >
-        Your team’s automations
-      </h2>
-      <div class="flex flex-wrap items-center gap-2">
-        <hlm-input-group class="w-56">
-          <hlm-input-group-addon>
-            <ng-icon
-              hlm
-              size="sm"
-              name="lucideSearch"
-            />
-          </hlm-input-group-addon>
-          <input
-            hlmInputGroupInput
-            type="text"
-            aria-label="Search automations"
-            placeholder="Search automations"
-            [value]="search()"
-            (input)="search.set($any($event.target).value)"
-          />
-        </hlm-input-group>
-        @if (teamsWithAutomations().length > 1) {
-          <hlm-select
-            [value]="teamFilter()"
-            [itemToString]="teamFilterLabel"
-            (valueChange)="teamFilter.set($event ?? 'all')"
+  <div hlmTableContainer>
+    <table
+      hlmTable
+      class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1 max-md:[&_td[data-label]]:before:block max-md:[&_td[data-label]]:before:text-xs max-md:[&_td[data-label]]:before:text-muted-foreground max-md:[&_td[data-label]]:before:content-[attr(data-label)]"
+    >
+      <caption class="sr-only">
+        Automations
+      </caption>
+      <thead hlmTableHeader>
+        <tr hlmTableRow>
+          <th hlmTableHead>Name</th>
+          <th
+            hlmTableHead
+            class="w-32"
           >
-            <hlm-select-trigger
-              class="h-8! w-40"
-              buttonId="automation-team-filter"
-              aria-label="Team"
+            Team
+          </th>
+          <th
+            hlmTableHead
+            class="w-52"
+          >
+            Last run
+          </th>
+          <th
+            hlmTableHead
+            class="w-44"
+          >
+            Runs as
+          </th>
+          <th
+            hlmTableHead
+            class="w-32"
+          >
+            Modified
+          </th>
+          <th
+            hlmTableHead
+            class="w-28"
+          >
+            Status
+          </th>
+          <th
+            hlmTableHead
+            class="w-12"
+          ></th>
+        </tr>
+      </thead>
+      <tbody hlmTableBody>
+        @if (automationsQuery.isPending()) {
+          @for (i of skeletonRows; track i) {
+            <tr
+              hlmTableRow
+              class="h-14"
             >
-              <hlm-select-value class="text-sm" />
-            </hlm-select-trigger>
-            <hlm-select-content *hlmSelectPortal>
-              <hlm-select-group>
-                <hlm-select-item value="all">All teams</hlm-select-item>
-                @for (team of teamsWithAutomations(); track team.id) {
-                  <hlm-select-item [value]="team.id">{{
-                    team.name
-                  }}</hlm-select-item>
-                }
-              </hlm-select-group>
-            </hlm-select-content>
-          </hlm-select>
-        }
-      </div>
-    </div>
-
-    <div hlmTableContainer>
-      <table
-        hlmTable
-        class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1 max-md:[&_td[data-label]]:before:block max-md:[&_td[data-label]]:before:text-xs max-md:[&_td[data-label]]:before:text-muted-foreground max-md:[&_td[data-label]]:before:content-[attr(data-label)]"
-      >
-        <caption class="sr-only">
-          Automations
-        </caption>
-        <thead hlmTableHeader>
-          <tr hlmTableRow>
-            <th hlmTableHead>Name</th>
-            <th
-              hlmTableHead
-              class="w-32"
-            >
-              Team
-            </th>
-            <th
-              hlmTableHead
-              class="w-52"
-            >
-              Last run
-            </th>
-            <th
-              hlmTableHead
-              class="w-44"
-            >
-              Runs as
-            </th>
-            <th
-              hlmTableHead
-              class="w-32"
-            >
-              Modified
-            </th>
-            <th
-              hlmTableHead
-              class="w-28"
-            >
-              Status
-            </th>
-            <th
-              hlmTableHead
-              class="w-12"
-            ></th>
-          </tr>
-        </thead>
-        <tbody hlmTableBody>
-          @if (automationsQuery.isPending()) {
-            @for (i of skeletonRows; track i) {
-              <tr
-                hlmTableRow
-                class="h-14"
-              >
-                <td hlmTableCell>
-                  <div class="flex items-center gap-3">
-                    <hlm-skeleton class="size-8 rounded-md" />
-                    <div class="grid gap-1.5">
-                      <hlm-skeleton class="h-4 w-48" />
-                      <hlm-skeleton class="h-3 w-32" />
-                    </div>
+              <td hlmTableCell>
+                <div class="flex items-center gap-3">
+                  <hlm-skeleton class="size-8 rounded-md" />
+                  <div class="grid gap-1.5">
+                    <hlm-skeleton class="h-4 w-48" />
+                    <hlm-skeleton class="h-3 w-32" />
                   </div>
-                </td>
-                <td hlmTableCell><hlm-skeleton class="h-4 w-20" /></td>
-                <td hlmTableCell>
-                  <hlm-skeleton class="h-5 w-24 rounded-full" />
-                </td>
-                <td hlmTableCell><hlm-skeleton class="h-4 w-28" /></td>
-                <td hlmTableCell><hlm-skeleton class="h-4 w-20" /></td>
-                <td hlmTableCell><hlm-skeleton class="h-4 w-12" /></td>
-                <td hlmTableCell></td>
-              </tr>
-            }
-          } @else if (automationsQuery.isError()) {
-            <tr hlmTableRow>
+                </div>
+              </td>
+              <td hlmTableCell><hlm-skeleton class="h-4 w-20" /></td>
+              <td hlmTableCell>
+                <hlm-skeleton class="h-5 w-24 rounded-full" />
+              </td>
+              <td hlmTableCell><hlm-skeleton class="h-4 w-28" /></td>
+              <td hlmTableCell><hlm-skeleton class="h-4 w-20" /></td>
+              <td hlmTableCell><hlm-skeleton class="h-4 w-12" /></td>
+              <td hlmTableCell></td>
+            </tr>
+          }
+        } @else if (automationsQuery.isError()) {
+          <tr hlmTableRow>
+            <td
+              hlmTableCell
+              colspan="7"
+              class="text-muted-foreground"
+            >
+              Couldn’t load the automations. Reload the page to try again.
+            </td>
+          </tr>
+        } @else {
+          @for (automation of automations(); track automation.id) {
+            @let option = triggerOption(automation.trigger.type);
+            <tr
+              hlmTableRow
+              class="group h-14 cursor-pointer"
+              (click)="open(automation)"
+            >
+              <td hlmTableCell>
+                <div class="flex min-w-0 items-center gap-3">
+                  <span
+                    class="flex size-8 shrink-0 items-center justify-center rounded-md"
+                    [class]="toneClasses[option.tone].tile"
+                  >
+                    <ng-icon
+                      size="16"
+                      [svg]="option.icon"
+                    />
+                  </span>
+                  <div class="grid min-w-0">
+                    <a
+                      class="truncate font-medium underline-offset-4 hover:underline"
+                      [routerLink]="[
+                        '/workspaces',
+                        workspaceId(),
+                        'automations',
+                        automation.id,
+                      ]"
+                      (click)="$event.stopPropagation()"
+                      >{{ automation.name }}</a
+                    >
+                    <span class="text-muted-foreground truncate text-xs"
+                      >{{ triggerSummary(automation) }} ·
+                      {{ countSteps(automation.steps) }}
+                      {{
+                        countSteps(automation.steps) === 1 ? 'step' : 'steps'
+                      }}</span
+                    >
+                  </div>
+                </div>
+              </td>
               <td
                 hlmTableCell
-                colspan="7"
+                data-label="Team"
+                class="text-muted-foreground truncate"
+              >
+                {{ lookups.teamName(automation.teamId) }}
+              </td>
+              <td
+                hlmTableCell
+                data-label="Last run"
+              >
+                @if (automation.lastRun; as run) {
+                  <div class="flex items-center gap-2">
+                    <vel-run-status-badge [status]="run.status" />
+                    <span class="text-muted-foreground truncate text-xs">{{
+                      relative(run.startedAt)
+                    }}</span>
+                  </div>
+                } @else {
+                  <span class="text-muted-foreground text-xs">Never run</span>
+                }
+              </td>
+              <td
+                hlmTableCell
+                data-label="Runs as"
+              >
+                @if (automation.actor; as actor) {
+                  <div class="flex min-w-0 items-center gap-2">
+                    <vel-user-avatar [user]="actor" />
+                    <span class="text-muted-foreground truncate"
+                      >{{ actor.firstName }} {{ actor.lastName }}</span
+                    >
+                  </div>
+                } @else {
+                  <span class="text-muted-foreground text-xs">Nobody</span>
+                }
+              </td>
+              <td
+                hlmTableCell
+                data-label="Modified"
                 class="text-muted-foreground"
               >
-                Couldn’t load the automations. Reload the page to try again.
+                {{ relative(automation.updatedAt) }}
+              </td>
+              <td
+                hlmTableCell
+                (click)="$event.stopPropagation()"
+              >
+                <div class="flex items-center gap-2">
+                  <hlm-switch
+                    [inputId]="'enabled-' + automation.id"
+                    [checked]="automation.enabled"
+                    [disabled]="!automation.canEdit"
+                    (checkedChange)="setEnabled(automation, $event)"
+                  />
+                  <label
+                    class="text-xs"
+                    [class.text-muted-foreground]="!automation.enabled"
+                    [for]="'enabled-' + automation.id"
+                    >{{ automation.enabled ? 'On' : 'Off' }}</label
+                  >
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                (click)="$event.stopPropagation()"
+              >
+                @if (automation.canEdit) {
+                  <button
+                    hlmBtn
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    class="md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:aria-expanded:opacity-100"
+                    [attr.aria-label]="automation.name + ' menu'"
+                    [hlmDropdownMenuTrigger]="rowMenu"
+                  >
+                    <ng-icon name="lucideEllipsis" />
+                  </button>
+                  <ng-template #rowMenu>
+                    <hlm-dropdown-menu class="min-w-36">
+                      <hlm-dropdown-menu-group>
+                        <button
+                          hlmDropdownMenuItem
+                          variant="destructive"
+                          type="button"
+                          (triggered)="deleteDialog.open()"
+                        >
+                          <ng-icon name="lucideTrash2" />
+                          Delete
+                        </button>
+                      </hlm-dropdown-menu-group>
+                    </hlm-dropdown-menu>
+                  </ng-template>
+                  <vel-delete-automation-alert-dialog
+                    #deleteDialog
+                    [automationId]="automation.id"
+                    [name]="automation.name"
+                  />
+                }
               </td>
             </tr>
-          } @else {
-            @for (automation of automations(); track automation.id) {
-              @let option = triggerOption(automation.trigger.type);
-              <tr
-                hlmTableRow
-                class="group h-14 cursor-pointer"
-                (click)="open(automation)"
-              >
-                <td hlmTableCell>
-                  <div class="flex min-w-0 items-center gap-3">
-                    <span
-                      class="flex size-8 shrink-0 items-center justify-center rounded-md"
-                      [class]="toneClasses[option.tone].tile"
-                    >
-                      <ng-icon
-                        size="16"
-                        [svg]="option.icon"
-                      />
-                    </span>
-                    <div class="grid min-w-0">
-                      <a
-                        class="truncate font-medium underline-offset-4 hover:underline"
-                        [routerLink]="[
-                          '/workspaces',
-                          workspaceId(),
-                          'automations',
-                          automation.id,
-                        ]"
-                        (click)="$event.stopPropagation()"
-                        >{{ automation.name }}</a
-                      >
-                      <span class="text-muted-foreground truncate text-xs"
-                        >{{ triggerSummary(automation) }} ·
-                        {{ countSteps(automation.steps) }}
-                        {{
-                          countSteps(automation.steps) === 1 ? 'step' : 'steps'
-                        }}</span
-                      >
-                    </div>
-                  </div>
-                </td>
-                <td
-                  hlmTableCell
-                  data-label="Team"
-                  class="text-muted-foreground truncate"
-                >
-                  {{ lookups.teamName(automation.teamId) }}
-                </td>
-                <td
-                  hlmTableCell
-                  data-label="Last run"
-                >
-                  @if (automation.lastRun; as run) {
-                    <div class="flex items-center gap-2">
-                      <vel-run-status-badge [status]="run.status" />
-                      <span class="text-muted-foreground truncate text-xs">{{
-                        relative(run.startedAt)
-                      }}</span>
-                    </div>
-                  } @else {
-                    <span class="text-muted-foreground text-xs">Never run</span>
-                  }
-                </td>
-                <td
-                  hlmTableCell
-                  data-label="Runs as"
-                >
-                  @if (automation.actor; as actor) {
-                    <div class="flex min-w-0 items-center gap-2">
-                      <vel-user-avatar [user]="actor" />
-                      <span class="text-muted-foreground truncate"
-                        >{{ actor.firstName }} {{ actor.lastName }}</span
-                      >
-                    </div>
-                  } @else {
-                    <span class="text-muted-foreground text-xs">Nobody</span>
-                  }
-                </td>
-                <td
-                  hlmTableCell
-                  data-label="Modified"
-                  class="text-muted-foreground"
-                >
-                  {{ relative(automation.updatedAt) }}
-                </td>
-                <td
-                  hlmTableCell
-                  (click)="$event.stopPropagation()"
-                >
-                  <div class="flex items-center gap-2">
-                    <hlm-switch
-                      [inputId]="'enabled-' + automation.id"
-                      [checked]="automation.enabled"
-                      [disabled]="!automation.canEdit"
-                      (checkedChange)="setEnabled(automation, $event)"
-                    />
-                    <label
-                      class="text-xs"
-                      [class.text-muted-foreground]="!automation.enabled"
-                      [for]="'enabled-' + automation.id"
-                      >{{ automation.enabled ? 'On' : 'Off' }}</label
-                    >
-                  </div>
-                </td>
-                <td
-                  hlmTableCell
-                  (click)="$event.stopPropagation()"
-                >
-                  @if (automation.canEdit) {
-                    <button
-                      hlmBtn
-                      type="button"
-                      variant="ghost"
-                      size="icon-sm"
-                      class="md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100 md:aria-expanded:opacity-100"
-                      [attr.aria-label]="automation.name + ' menu'"
-                      [hlmDropdownMenuTrigger]="rowMenu"
-                    >
-                      <ng-icon name="lucideEllipsis" />
-                    </button>
-                    <ng-template #rowMenu>
-                      <hlm-dropdown-menu class="min-w-36">
-                        <hlm-dropdown-menu-group>
-                          <button
-                            hlmDropdownMenuItem
-                            variant="destructive"
-                            type="button"
-                            (triggered)="deleteDialog.open()"
-                          >
-                            <ng-icon name="lucideTrash2" />
-                            Delete
-                          </button>
-                        </hlm-dropdown-menu-group>
-                      </hlm-dropdown-menu>
-                    </ng-template>
-                    <vel-delete-automation-alert-dialog
-                      #deleteDialog
-                      [automationId]="automation.id"
-                      [name]="automation.name"
-                    />
-                  }
-                </td>
-              </tr>
-            } @empty {
-              <tr hlmTableRow>
-                <td colspan="7">
-                  <vel-empty-state
-                    [title]="
-                      hasNone() ? 'No automations yet' : 'No automations match'
-                    "
-                    [description]="
-                      !hasNone()
-                        ? 'Try a different search or team.'
-                        : canCreate()
-                          ? 'Start from a template above, or build one from scratch.'
-                          : 'A team lead or a workspace admin can set them up for the team.'
-                    "
-                    [icon]="workflowIcon"
-                  />
-                </td>
-              </tr>
-            }
+          } @empty {
+            <tr hlmTableRow>
+              <td colspan="7">
+                <vel-empty-state
+                  [title]="
+                    hasNone() ? 'No automations yet' : 'No automations match'
+                  "
+                  [description]="
+                    !hasNone()
+                      ? 'Try a different search or team.'
+                      : canCreate()
+                        ? 'Start from a template above, or build one from scratch.'
+                        : 'A team lead or a workspace admin can set them up for the team.'
+                  "
+                  [icon]="workflowIcon"
+                />
+              </td>
+            </tr>
           }
-        </tbody>
-      </table>
-    </div>
-  </section>
+        }
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <vel-new-automation-dialog

@@ -17,6 +17,7 @@ import (
 
 	"app/events"
 	"app/handlers/access"
+	"app/handlers/issues"
 	"app/models"
 	"app/policies"
 )
@@ -24,6 +25,8 @@ import (
 type UpdateDependencies struct {
 	BlockedByIssueIDs validation.Sometimes[[]uuid.UUID] `json:"blockedByIssueIds"`
 	BlockingIssueIDs  validation.Sometimes[[]uuid.UUID] `json:"blockingIssueIds"`
+	// DuplicateOfID also gives the issue a Duplicate status if it has another.
+	DuplicateOfID validation.Sometimes[*uuid.UUID] `json:"duplicateOfId"`
 }
 
 func (f *UpdateDependencies) Rules() validation.Rules {
@@ -59,6 +62,12 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
+		if original, sent := form.DuplicateOfID.Get(); sent {
+			if err := duplicate(ctx, &workspace, &issue, user, original); err != nil {
+				return err
+			}
+		}
+
 		return apply(ctx, &workspace, &issue, user, form)
 	})
 	if db.IsNotFound(err) {
@@ -78,6 +87,78 @@ func Update(r *web.Request) *web.Response {
 	}
 
 	return web.JSON(described)
+}
+
+// duplicate links the issue to its original, or takes the link away. Its status
+// then stays what it is.
+func duplicate(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User, originalID *uuid.UUID) error {
+	if originalID == nil && issue.DuplicateOfID == nil ||
+		originalID != nil && issue.DuplicateOfID != nil && *originalID == *issue.DuplicateOfID {
+		return nil
+	}
+
+	var related []uuid.UUID
+	if issue.DuplicateOfID != nil {
+		related = append(related, *issue.DuplicateOfID)
+	}
+	change := models.Change{Field: models.ActivityDependency, Message: "removed the link to the original"}
+
+	if originalID != nil {
+		original, err := model.Related[models.Issue](workspace, "issues").Find(ctx, *originalID)
+		if db.IsNotFound(err) {
+			return web.Errorf(http.StatusBadRequest, "Invalid issue link")
+		}
+		if err != nil {
+			return err
+		}
+		if err := auth.Authorize(ctx, policies.ViewIssue(workspace, &original)); err != nil {
+			return web.Errorf(http.StatusBadRequest, "Invalid issue link")
+		}
+		circular, err := issue.IsOriginalOf(ctx, original.ID)
+		if err != nil {
+			return err
+		}
+		if circular {
+			return web.Errorf(http.StatusBadRequest, "%s is itself a duplicate of this issue", original.IssueKey)
+		}
+		if err := markDuplicate(ctx, workspace, issue, user); err != nil {
+			return err
+		}
+		related = append(related, original.ID)
+		change.Message = "marked as a duplicate of " + original.IssueKey
+	}
+
+	if err := model.Update(ctx, issue, db.Values{"duplicate_of_id": originalID}); err != nil {
+		return err
+	}
+	if err := issue.Record(ctx, user.ID, change); err != nil {
+		return err
+	}
+	if err := issue.NotifyFollowers(ctx, user, models.NotificationActivity, change); err != nil {
+		return err
+	}
+
+	return event.Dispatch(broadcast.ToOthers(ctx), events.IssueChanged{WorkspaceID: workspace.ID, IssueID: issue.ID, RelatedIssueIDs: related})
+}
+
+func markDuplicate(ctx context.Context, workspace *models.Workspace, issue *models.Issue, user *models.User) error {
+	statuses, err := model.Related[models.Status](workspace, "statuses").
+		WhereEq("status_type", models.StatusDuplicate).
+		OrderBy("sort_order").
+		Get(ctx)
+	if err != nil {
+		return err
+	}
+	if len(statuses) == 0 {
+		return web.Errorf(http.StatusBadRequest, "The workspace has no status of the Duplicate kind")
+	}
+	if slices.ContainsFunc(statuses, func(status models.Status) bool { return status.ID == issue.StatusID }) {
+		return nil
+	}
+
+	return issues.Apply(ctx, workspace, issue, user, issues.UpdateIssue{
+		StatusID: validation.Sometimes[uuid.UUID]{Value: statuses[0].ID, Present: true},
+	})
 }
 
 type direction struct {

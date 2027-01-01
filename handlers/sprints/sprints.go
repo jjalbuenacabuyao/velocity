@@ -322,19 +322,21 @@ func Destroy(r *web.Request) *web.Response {
 	}
 
 	user := r.User[models.User]()
-	var files []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
-		files, err = sprint.Delete(broadcast.ToOthers(ctx), user)
+		if err := sprint.Trash(ctx, user); err != nil {
+			return err
+		}
+		// The trash has its files now.
+		_, err := sprint.Delete(broadcast.ToOthers(ctx), user)
 
 		return err
 	})
 	if err != nil {
 		return web.Fail(err)
 	}
-	models.DeleteAttachmentFiles(r, files)
 
 	return web.NoContent()
 }

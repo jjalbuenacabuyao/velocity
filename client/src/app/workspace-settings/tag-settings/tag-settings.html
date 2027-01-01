@@ -3,7 +3,7 @@
     <h2 class="font-medium text-lg">Tags</h2>
     <vel-new-tag-popover />
   </div>
-  <ul class="border rounded-md">
+  <ul class="border rounded-md overflow-hidden">
     @if (tagQuery.isPending()) {
       @for (i of skeletonRows; track i) {
         <li class="h-12 px-4 flex items-center gap-2 not-last:border-b">

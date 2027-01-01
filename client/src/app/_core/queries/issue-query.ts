@@ -114,6 +114,8 @@ export class IssueQuery {
     subIssues: (issueId: string) => ['issue', 'sub-issues', issueId],
     blockedBy: (issueId: string) => ['issue', 'blocked-by', issueId],
     blocking: (issueId: string) => ['issue', 'blocking', issueId],
+    duplicateOf: (issueId: string) => ['issue', 'duplicate-of', issueId],
+    duplicates: (issueId: string) => ['issue', 'duplicates', issueId],
     timesSpent: ['issue', 'time-spent'],
     timeSpent: (issueId: string) => [...this.keys.timesSpent, issueId],
     searchIssues: (workspaceId: string, term: string) => [
@@ -222,6 +224,22 @@ export class IssueQuery {
     return queryOptions({
       queryKey: this.keys.blocking(issueId),
       queryFn: () => this.issueRepo.getBlockingIssues(workspaceId, issueId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getDuplicateOf(workspaceId: string, issueId: string) {
+    return queryOptions({
+      queryKey: this.keys.duplicateOf(issueId),
+      queryFn: () => this.issueRepo.getDuplicateOf(workspaceId, issueId),
+      staleTime: STALE_TIME,
+    });
+  }
+
+  getDuplicates(workspaceId: string, issueId: string) {
+    return queryOptions({
+      queryKey: this.keys.duplicates(issueId),
+      queryFn: () => this.issueRepo.getDuplicates(workspaceId, issueId),
       staleTime: STALE_TIME,
     });
   }

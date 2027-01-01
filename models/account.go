@@ -108,7 +108,8 @@ func lockWorkspacesOf(ctx context.Context, userID uuid.UUID) ([]Workspace, error
 			union select workspace_id from sprints where created_by_id = ?
 			union select workspace_id from pages where created_by_id = ?
 			union select workspace_id from automations where actor_id = ?
-		)`, userID, userID, userID, userID, userID, userID, userID).
+			union select workspace_id from trashed_items where created_by_id = ?
+		)`, userID, userID, userID, userID, userID, userID, userID, userID).
 		OrderBy("id").
 		LockForUpdate().
 		Get(ctx)
@@ -129,6 +130,17 @@ func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
 				where comments.created_by_id = ? or parents.created_by_id = ?
 			)`, userID, userID, userID, SprintDraft, userID, userID).
 		Get(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// What they made goes from the trash too, except for pages, which stay.
+	trashed, err := TrashedFiles(ctx, "created_by_id = ? and type <> ?", userID, TrashedPage)
+	if err != nil {
+		return nil, err
+	}
+	files = append(files, trashed...)
+	_, err = db.Table("trashed_items").WhereEq("created_by_id", userID).Where("type", "!=", TrashedPage).Delete(ctx)
 	if err != nil {
 		return nil, err
 	}

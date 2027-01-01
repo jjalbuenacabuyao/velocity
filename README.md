@@ -297,6 +297,13 @@ Laravel Cloud.
 Changes that aren't in the events above, such as renaming a team or removing a
 member, appear when someone returns to the tab or reloads.
 
+## Trash
+
+Deleting an issue, project, sprint or page moves its rows, and all that hang off
+them, into `trashed_items`. Whoever could delete it can restore it for 30 days.
+After that the scheduled `trash:empty` command deletes it and its files for good,
+so the scheduler has to be running. Everything else is deleted right away.
+
 ## Deleting an account
 
 It can't be undone, and it takes these with it:

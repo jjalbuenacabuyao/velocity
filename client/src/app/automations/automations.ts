@@ -13,6 +13,7 @@ import { DateTime } from 'luxon';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
+import { HlmIconImports } from '@spartan-ng/helm/icon';
 import { HlmInputGroupImports } from '@spartan-ng/helm/input-group';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmSkeletonImports } from '@spartan-ng/helm/skeleton';
@@ -47,6 +48,7 @@ import { DeleteAutomationAlertDialog } from './delete-automation-alert-dialog/de
     NgIcon,
     HlmButtonImports,
     HlmDropdownMenuImports,
+    HlmIconImports,
     HlmInputGroupImports,
     HlmSelectImports,
     HlmSkeletonImports,

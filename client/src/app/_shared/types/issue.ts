@@ -26,6 +26,8 @@ export type Issue = Base & {
   subIssueIds: string[];
   blockedByIssueIds: string[];
   blockingIssueIds: string[];
+  // The original, for an issue that is a duplicate.
+  duplicateOfId: string | null;
 };
 
 export type IssueReference = Pick<Issue, 'id' | 'issueKey' | 'title'>;
@@ -43,6 +45,7 @@ export type CreateIssueRequest = Omit<
   | 'subIssueIds'
   | 'blockedByIssueIds'
   | 'blockingIssueIds'
+  | 'duplicateOfId'
   | 'storyPoints'
   | 'donePercentage'
   // The server puts a new issue after the workspace's others.
@@ -75,6 +78,8 @@ export type UpdateIssuesRequest = IssueChanges & {
 export type UpdateIssueDependenciesRequest = {
   blockedByIssueIds?: string[];
   blockingIssueIds?: string[];
+  // Also gives the issue a Duplicate status.
+  duplicateOfId?: string | null;
 };
 
 export type IssueListPage = {

@@ -25,7 +25,8 @@ type IssueDeleted struct {
 	TeamID        uuid.UUID
 	CreatedByID   *uuid.UUID
 	ParentIssueID *uuid.UUID
-	SubIssueIDs   []uuid.UUID
+	// LeftIssueIDs had it as their parent or their original.
+	LeftIssueIDs []uuid.UUID
 }
 
 type IssueFeedChanged struct {

@@ -1,0 +1,131 @@
+<div class="grid gap-4 p-4">
+  @if (query.isPending()) {
+    <div class="grid gap-2">
+      @for (i of skeletonRows; track i) {
+        <hlm-skeleton class="h-12" />
+      }
+    </div>
+  } @else if (query.isError() && !query.data()) {
+    <vel-load-error
+      message="Couldn’t load the trash."
+      retryable
+      (retry)="query.refetch()"
+    />
+  } @else if (items().length === 0) {
+    <vel-empty-state
+      title="The trash is empty"
+      description="What you delete shows up here, and you can restore it for 30 days."
+      [icon]="trashIcon"
+    />
+  } @else {
+    <div hlmTableContainer>
+      <table
+        hlmTable
+        class="table-fixed max-md:block max-md:[&_thead]:hidden max-md:[&_tbody]:block max-md:[&_tr]:mb-3 max-md:[&_tr]:block max-md:[&_tr]:h-auto max-md:[&_tr]:rounded-lg max-md:[&_tr]:border max-md:[&_tr]:p-3 max-md:[&_td]:block max-md:[&_td]:whitespace-normal max-md:[&_td]:px-0 max-md:[&_td]:py-1 max-md:[&_td[data-label]]:before:block max-md:[&_td[data-label]]:before:text-xs max-md:[&_td[data-label]]:before:text-muted-foreground max-md:[&_td[data-label]]:before:content-[attr(data-label)]"
+      >
+        <caption class="sr-only">
+          Trash
+        </caption>
+        <thead hlmTableHeader>
+          <tr hlmTableRow>
+            <th hlmTableHead>Name</th>
+            <th
+              hlmTableHead
+              class="w-28"
+            >
+              Type
+            </th>
+            <th
+              hlmTableHead
+              class="w-56"
+            >
+              Deleted
+            </th>
+            <th
+              hlmTableHead
+              class="w-28"
+            >
+              Time left
+            </th>
+            <th
+              hlmTableHead
+              class="w-40"
+            >
+              <span class="sr-only">Actions</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody hlmTableBody>
+          @for (item of items(); track item.id) {
+            <tr
+              hlmTableRow
+              class="h-12"
+            >
+              <td
+                hlmTableCell
+                class="font-medium"
+              >
+                <div class="flex min-w-0 items-center gap-2">
+                  <ng-icon
+                    class="shrink-0 text-muted-foreground"
+                    [svg]="kinds[item.type].icon"
+                  />
+                  @if (item.issueKey) {
+                    <span
+                      class="shrink-0 font-normal text-muted-foreground tabular-nums"
+                      >{{ item.issueKey }}</span
+                    >
+                  }
+                  <span class="truncate">{{ nameOf(item) }}</span>
+                </div>
+              </td>
+              <td
+                hlmTableCell
+                data-label="Type"
+              >
+                {{ kinds[item.type].label }}
+              </td>
+              <td
+                hlmTableCell
+                data-label="Deleted"
+                class="truncate"
+              >
+                {{ item.deletedAt | shortDate }} by
+                {{ item.deletedBy.firstName }} {{ item.deletedBy.lastName }}
+              </td>
+              <td
+                hlmTableCell
+                data-label="Time left"
+              >
+                {{ timeLeft(item) }}
+              </td>
+              <td hlmTableCell>
+                <div class="flex items-center gap-1 md:justify-end">
+                  <button
+                    hlmBtn
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    [attr.aria-label]="'Restore ' + nameOf(item)"
+                    [disabled]="isBusy()"
+                    (click)="restoreMutation.mutate(item.id)"
+                  >
+                    <ng-icon [svg]="restoreIcon" />
+                    Restore
+                  </button>
+                  <vel-confirm-delete
+                    description="It can’t be restored after this."
+                    heading="Delete for good?"
+                    [label]="'Delete ' + nameOf(item) + ' for good'"
+                    [disabled]="isBusy()"
+                    (confirmed)="deleteMutation.mutate(item.id)"
+                  />
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

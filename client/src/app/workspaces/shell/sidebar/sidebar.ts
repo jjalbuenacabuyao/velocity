@@ -24,6 +24,7 @@ import {
   lucidePlus,
   lucideSearch,
   lucideSettings,
+  lucideTrash2,
   lucideUsers,
   lucideUsersRound,
   lucideWorkflow,
@@ -356,6 +357,12 @@ export class Sidebar {
       label: 'Members',
       icon: lucideUsers,
       routerLink: ['members'],
+      exact: false,
+    },
+    {
+      label: 'Trash',
+      icon: lucideTrash2,
+      routerLink: ['trash'],
       exact: false,
     },
     ...(this.isAdmin()

@@ -40,6 +40,27 @@ func Blocking(r *web.Request) *web.Response {
 	return visible(r, &workspace, db.Table("issues").WhereIn("issues.id", blocked))
 }
 
+// DuplicateOf lists the issue's original, or nothing.
+func DuplicateOf(r *web.Request) *web.Response {
+	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	original := db.Table("issues as duplicates").Select("duplicates.duplicate_of_id").WhereEq("duplicates.id", issue.ID)
+
+	return visible(r, &workspace, db.Table("issues").WhereIn("issues.id", original))
+}
+
+func Duplicates(r *web.Request) *web.Response {
+	workspace, issue, err := access.Issue(r, policies.ViewIssue)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return visible(r, &workspace, db.Table("issues").WhereEq("issues.duplicate_of_id", issue.ID))
+}
+
 // visible answers with the issues of the query that the user may see: being
 // allowed to see one issue says nothing about the ones linked to it.
 func visible(r *web.Request, workspace *models.Workspace, query *db.Query) *web.Response {

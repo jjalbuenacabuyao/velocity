@@ -6,11 +6,13 @@ import { ProjectQuery } from '@core/queries';
 import { invalidateFavorites } from '@core/queries/favorite-query';
 import { invalidateMilestones } from '@core/queries/milestone-query';
 import { invalidateRoadmap } from '@core/queries/roadmap-query';
+import { TrashMutation } from './trash-mutation';
 import { toast } from '@spartan-ng/brain/sonner';
 import { apiErrorMessage } from '@_shared/utils';
 
 @Service()
 export class ProjectMutation {
+  private readonly trash = inject(TrashMutation);
   private projectRepo = inject(ProjectRepo);
   private projectQuery = inject(ProjectQuery);
 
@@ -124,6 +126,7 @@ export class ProjectMutation {
     return mutationOptions({
       mutationKey: this.keys.delete(projectId),
       mutationFn: () => this.projectRepo.deleteProject(workspaceId, projectId),
+      onSuccess: () => this.trash.announce(workspaceId, 'project', projectId),
       onMutate: (vars, context) => {
         const workspaceProjectsKey = this.getWorkspaceProjectsQueryKey(workspaceId);
         const prev = context.client.getQueryData(workspaceProjectsKey);

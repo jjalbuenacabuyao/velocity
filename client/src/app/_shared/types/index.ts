@@ -38,3 +38,4 @@ export * from './search-result';
 export * from './scrum-task';
 export * from './time-spent';
 export * from './report';
+export * from './trash';

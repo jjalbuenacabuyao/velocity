@@ -203,8 +203,8 @@ func PublishIssueChanged(ctx context.Context, e events.IssueChanged) error {
 	})
 }
 
-// PublishIssueDeleted also tells of the issues that had it as their parent and
-// are top-level now, and of the issues above it.
+// PublishIssueDeleted also tells of the issues that had it as their parent or
+// their original, and of the issues above it.
 func PublishIssueDeleted(ctx context.Context, e events.IssueDeleted) error {
 	return told(ctx, e.WorkspaceID, func(rm room) error {
 		users, err := models.IssueViewers(ctx, e.WorkspaceID, e.TeamID, e.CreatedByID, rm.users)
@@ -217,8 +217,8 @@ func PublishIssueDeleted(ctx context.Context, e events.IssueDeleted) error {
 		}
 
 		var left []models.Issue
-		if len(e.SubIssueIDs) > 0 {
-			left, err = model.Query[models.Issue]().WhereIn("id", e.SubIssueIDs).Get(ctx)
+		if len(e.LeftIssueIDs) > 0 {
+			left, err = model.Query[models.Issue]().WhereIn("id", e.LeftIssueIDs).Get(ctx)
 			if err != nil {
 				return err
 			}

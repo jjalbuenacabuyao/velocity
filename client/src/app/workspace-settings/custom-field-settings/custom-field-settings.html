@@ -20,7 +20,7 @@
 
   <ul
     cdkDropList
-    class="rounded-md border"
+    class="overflow-hidden rounded-md border"
     (cdkDropListDropped)="reorder($event)"
   >
     @if (fieldsQuery.isPending()) {

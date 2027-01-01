@@ -63,6 +63,7 @@ export function makeIssue(over: Partial<Issue> = {}): Issue {
     subIssueIds: [],
     blockedByIssueIds: [],
     blockingIssueIds: [],
+    duplicateOfId: null,
     customFields: {},
     ...over,
   };

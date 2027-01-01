@@ -47,7 +47,10 @@ export class LinkIssuePopover {
   readonly excludeIds = input<string[]>([]);
   readonly label = input<string>('Link an issue');
   readonly showLabel = input(false);
-  readonly relationOptions = input<{ id: string; label: string }[]>([]);
+  // An option's own excludeIds stand in for the others.
+  readonly relationOptions = input<
+    { id: string; label: string; excludeIds?: string[] }[]
+  >([]);
 
   readonly picked = output<{ issue: Issue; relationId: string | null }>();
 
@@ -84,7 +87,10 @@ export class LinkIssuePopover {
   }));
 
   readonly results = computed(() => {
-    const exclude = new Set(this.excludeIds());
+    const relation = this.relationOptions().find(
+      ({ id }) => id === this.selectedRelation(),
+    );
+    const exclude = new Set(relation?.excludeIds ?? this.excludeIds());
     return (this.searchQuery.data() ?? []).filter(
       (issue) => !exclude.has(issue.id),
     );

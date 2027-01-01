@@ -176,6 +176,11 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'trash',
+        data: { breadcrumb: 'Trash' },
+        loadComponent: () => import('./trash/trash').then((m) => m.Trash),
+      },
+      {
         path: 'settings',
         data: { breadcrumb: 'Settings' },
         canActivate: [adminGuard],

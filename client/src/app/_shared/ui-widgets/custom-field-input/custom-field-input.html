@@ -101,7 +101,7 @@
       class="h-7 px-2.5 text-xs!"
       [class]="
         plain()
-          ? 'border-transparent bg-transparent! shadow-none hover:border-border'
+          ? '[appearance:textfield] border-transparent bg-transparent! shadow-none [&::-webkit-inner-spin-button]:appearance-none'
           : ''
       "
       [aria-label]="field().name"

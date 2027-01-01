@@ -129,6 +129,8 @@ export class IssueRealtime {
       'sub-issues',
       'blocked-by',
       'blocking',
+      'duplicate-of',
+      'duplicates',
       'time-spent',
       'report',
       'milestones',

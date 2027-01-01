@@ -66,6 +66,7 @@ import (
 	"app/handlers/teamviews"
 	"app/handlers/thumbnails"
 	"app/handlers/timespent"
+	"app/handlers/trash"
 	"app/handlers/uploads"
 	"app/handlers/workspaceinvitations"
 	"app/handlers/workspaces"
@@ -228,6 +229,9 @@ func workspaceRoutes(route *routing.Router) {
 		Parameter: "page",
 	})
 	route.Put("/pages/{page}/editors", pages.UpdateEditors)
+	route.Get("/trash", trash.Index)
+	route.Post("/trash/{item}/restore", trash.Restore)
+	route.Delete("/trash/{item}", trash.Destroy)
 	route.Get("/pages/{page}/versions", pageversions.Index)
 	route.Get("/pages/{page}/versions/{version}", pageversions.Show)
 	route.Post("/pages/{page}/versions/{version}/restore", pageversions.Restore)
@@ -311,6 +315,8 @@ func issueRoutes(route *routing.Router) {
 	route.Get("/sub-issues", relatedissues.SubIssues)
 	route.Get("/blocked-by", relatedissues.BlockedBy)
 	route.Get("/blocking", relatedissues.Blocking)
+	route.Get("/duplicate-of", relatedissues.DuplicateOf)
+	route.Get("/duplicates", relatedissues.Duplicates)
 	route.Patch("/dependencies", dependencies.Update)
 	route.Get("/time-spent", timespent.Show)
 	threadRoutes(route)

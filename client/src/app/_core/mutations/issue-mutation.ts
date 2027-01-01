@@ -32,6 +32,7 @@ import {
   withGroupFilter,
   withIssueChanges,
 } from '@_shared/utils';
+import { TrashMutation } from './trash-mutation';
 import { toast } from '@spartan-ng/brain/sonner';
 import { placeIssue } from './place-issue';
 
@@ -43,6 +44,7 @@ const MAX_ISSUES_PER_UPDATE = 500;
 
 @Service()
 export class IssueMutation {
+  private readonly trash = inject(TrashMutation);
   private issueRepo = inject(IssueRepo);
   private issueQuery = inject(IssueQuery);
   private subscriptionQuery = inject(SubscriptionQuery);
@@ -440,6 +442,7 @@ export class IssueMutation {
       },
       onSuccess: (_data, issueId) => {
         invalidateFavorites(this.queryClient, workspaceId);
+        this.trash.announce(workspaceId, 'issue', issueId);
         this.refetchIssues(issueId);
       },
       onError: (error, _issueId, previousIssues) => {

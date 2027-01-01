@@ -175,6 +175,12 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 
+		trashed, err := models.TrashedFiles(ctx, "team_id = ?", team.ID)
+		if err != nil {
+			return err
+		}
+		files = append(files, trashed...)
+
 		// The team's issues go with it, and some may be sub-issues of issues
 		// that stay, whose progress then changes.
 		parents, err := db.Table("issues").

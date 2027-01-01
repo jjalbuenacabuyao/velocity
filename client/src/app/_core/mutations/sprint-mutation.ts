@@ -1,3 +1,4 @@
+import { TrashMutation } from './trash-mutation';
 import { inject, Service } from '@angular/core';
 import { SprintRepo } from '@core/api/sprint-repo';
 import { mutationOptions } from '@tanstack/angular-query';
@@ -13,6 +14,7 @@ import { invalidateReports } from '@core/queries/report-query';
 
 @Service()
 export class SprintMutation {
+  private readonly trash = inject(TrashMutation);
   private sprintRepo = inject(SprintRepo);
   private sprintQuery = inject(SprintQuery);
   private activityQuery = inject(ActivityQuery);
@@ -111,6 +113,7 @@ export class SprintMutation {
       mutationKey: this.keys.delete(sprintId),
       mutationFn: () =>
         this.sprintRepo.deleteSprint(workspaceId, teamId, sprintId),
+      onSuccess: () => this.trash.announce(workspaceId, 'sprint', sprintId),
       onMutate: (vars, context) => {
         const teamSprintsKey = this.getTeamSprintsQueryKey(workspaceId, teamId);
         const prev = context.client.getQueryData(teamSprintsKey);

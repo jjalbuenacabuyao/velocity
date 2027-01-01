@@ -4,6 +4,7 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCircleDashed,
+  lucideCopy,
   lucideOctagonMinus,
   lucideOctagonX,
   lucideX,
@@ -14,7 +15,11 @@ import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { IssueMutation } from '@core/mutations';
 import { IssueQuery, StatusQuery } from '@core/queries';
 import { injectTeamPermissions } from '@core/permissions/team-permission';
-import { Issue, UpdateIssueDependenciesRequest } from '@_shared/types';
+import {
+  Issue,
+  StatusType,
+  UpdateIssueDependenciesRequest,
+} from '@_shared/types';
 import { colorTextMapping, statusIconMapping } from '@_shared/utils';
 import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
 
@@ -30,7 +35,12 @@ import { LinkIssuePopover } from './link-issue-popover/link-issue-popover';
   ],
   templateUrl: './issue-relations.html',
   viewProviders: [
-    provideIcons({ lucideOctagonX, lucideOctagonMinus, lucideX }),
+    provideIcons({
+      lucideCopy,
+      lucideOctagonX,
+      lucideOctagonMinus,
+      lucideX,
+    }),
   ],
 })
 export class IssueRelations {
@@ -48,10 +58,21 @@ export class IssueRelations {
   private readonly workspaceId = computed(() => this.issue().workspaceId);
   private readonly issueId = computed(() => this.issue().id);
 
-  protected readonly relationOptions = [
+  // What blocks an issue may be its original too.
+  protected readonly originalExcludeIds = computed(() => {
+    const { id, duplicateOfId } = this.issue();
+    return duplicateOfId ? [id, duplicateOfId] : [id];
+  });
+
+  protected readonly relationOptions = computed(() => [
     { id: 'blockedBy', label: 'Blocked by' },
     { id: 'blocking', label: 'Blocking' },
-  ];
+    {
+      id: 'duplicateOf',
+      label: 'Duplicate of',
+      excludeIds: this.originalExcludeIds(),
+    },
+  ]);
 
   private statusQuery = injectQuery(() => ({
     ...this.statusQueryService.getWorkspaceStatuses(this.workspaceId()),
@@ -98,12 +119,84 @@ export class IssueRelations {
   }));
   readonly blockingIssues = computed(() => this.blockingQuery.data() ?? []);
 
+  private readonly duplicateOfQuery = injectQuery(() => ({
+    ...this.issueQueryService.getDuplicateOf(
+      this.workspaceId(),
+      this.issueId(),
+    ),
+  }));
+
+  private readonly duplicatesQuery = injectQuery(() => ({
+    ...this.issueQueryService.getDuplicates(this.workspaceId(), this.issueId()),
+  }));
+
+  protected readonly needsOriginal = computed(
+    () =>
+      !this.issue().duplicateOfId &&
+      this.statusMap().get(this.issue().statusId)?.statusType ===
+        StatusType.Duplicate,
+  );
+
+  // The server lists it only for those who may see it.
+  protected readonly hasHiddenOriginal = computed(
+    () =>
+      !!this.issue().duplicateOfId &&
+      this.duplicateOfQuery.isSuccess() &&
+      !this.duplicateOfQuery.isFetching() &&
+      this.duplicateOfQuery.data().length === 0,
+  );
+
+  protected readonly sections = computed(() => [
+    {
+      id: 'duplicateOf',
+      label: 'Duplicate of',
+      icon: 'lucideCopy',
+      iconClass: 'text-muted-foreground',
+      isPending: false,
+      issues: this.duplicateOfQuery.data() ?? [],
+      removeLabel: 'Remove the link to the original',
+      remove: () => this.updateDependencies({ duplicateOfId: null }),
+    },
+    {
+      id: 'blockedBy',
+      label: 'Blocked by',
+      icon: 'lucideOctagonX',
+      iconClass: 'text-amber-500',
+      isPending: this.blockedByQuery.isPending(),
+      issues: this.blockedByIssues(),
+      removeLabel: 'Remove blocker',
+      remove: (issueId: string) => this.removeBlockedBy(issueId),
+    },
+    {
+      id: 'blocking',
+      label: 'Blocking',
+      icon: 'lucideOctagonMinus',
+      iconClass: 'text-muted-foreground',
+      isPending: this.blockingQuery.isPending(),
+      issues: this.blockingIssues(),
+      removeLabel: 'Remove',
+      remove: (issueId: string) => this.removeBlocking(issueId),
+    },
+    {
+      id: 'duplicates',
+      label: 'Duplicates',
+      icon: 'lucideCopy',
+      iconClass: 'text-muted-foreground',
+      isPending: false,
+      issues: this.duplicatesQuery.data() ?? [],
+      // The link is the duplicate's to remove.
+      removeLabel: null,
+      remove: null,
+    },
+  ]);
+
   readonly hasNoRelations = computed(
     () =>
-      !this.blockedByQuery.isPending() &&
-      !this.blockingQuery.isPending() &&
-      this.blockedByIssues().length === 0 &&
-      this.blockingIssues().length === 0,
+      !this.needsOriginal() &&
+      !this.hasHiddenOriginal() &&
+      this.sections().every(
+        ({ isPending, issues }) => !isPending && issues.length === 0,
+      ),
   );
 
   readonly excludeIds = computed(() => [
@@ -121,11 +214,17 @@ export class IssueRelations {
     issue: Issue;
     relationId: string | null;
   }) {
-    if (relationId === 'blocking') {
+    if (relationId === 'duplicateOf') {
+      this.linkOriginal(issue);
+    } else if (relationId === 'blocking') {
       this.addBlocking(issue);
     } else {
       this.addBlockedBy(issue);
     }
+  }
+
+  protected linkOriginal(original: Issue) {
+    this.updateDependencies({ duplicateOfId: original.id });
   }
 
   addBlockedBy(picked: Issue) {

@@ -23,17 +23,20 @@ type Issue struct {
 	ProjectID       *uuid.UUID `json:"projectId"`
 	MilestoneID     *uuid.UUID `json:"milestoneId"`
 	SprintID        *uuid.UUID `json:"sprintId"`
-	CreatedByID     *uuid.UUID `json:"createdById"`
-	Title           string     `json:"title"`
-	Description     string     `json:"description"`
-	IssueKey        string     `json:"issueKey"`
-	StartDate       *time.Time `json:"startDate"`
-	DueDate         *time.Time `json:"dueDate"`
-	StoryPoints     *int       `json:"storyPoints"`
-	DonePercentage  int        `json:"donePercentage"`
-	Order           string     `json:"order" db:"sort_order"`
-	CreatedAt       time.Time  `json:"createdAt"`
-	UpdatedAt       time.Time  `json:"updatedAt"`
+	// DuplicateOfID is the original, for an issue whose status says it is a
+	// duplicate.
+	DuplicateOfID  *uuid.UUID `json:"duplicateOfId"`
+	CreatedByID    *uuid.UUID `json:"createdById"`
+	Title          string     `json:"title"`
+	Description    string     `json:"description"`
+	IssueKey       string     `json:"issueKey"`
+	StartDate      *time.Time `json:"startDate"`
+	DueDate        *time.Time `json:"dueDate"`
+	StoryPoints    *int       `json:"storyPoints"`
+	DonePercentage int        `json:"donePercentage"`
+	Order          string     `json:"order" db:"sort_order"`
+	CreatedAt      time.Time  `json:"createdAt"`
+	UpdatedAt      time.Time  `json:"updatedAt"`
 
 	Tags []Tag `json:"-" model:"belongs_to_many,table=issue_tag"`
 	// A row (issue_id, blocked_by_issue_id) of issue_blocker means that
@@ -205,6 +208,24 @@ func (d IssueDetails) Only(seen func(uuid.UUID) bool) IssueDetails {
 	}
 
 	return d
+}
+
+// leadsToIssue is true of an issue when following the originals from the one
+// given reaches it, or when it is that one. It takes the ID to start from.
+const leadsToIssue = `exists (
+	with recursive originals as (
+		select start.id, start.duplicate_of_id from issues start where start.id = ?
+		union
+		select next.id, next.duplicate_of_id from issues next
+		join originals on originals.duplicate_of_id = next.id
+	)
+	select 1 from originals where originals.id = issues.id
+)`
+
+// IsOriginalOf says whether the other issue is a duplicate of this one, also by
+// way of others, or is this one.
+func (i *Issue) IsOriginalOf(ctx context.Context, otherID uuid.UUID) (bool, error) {
+	return db.Table("issues").WhereEq("issues.id", i.ID).WhereRaw(leadsToIssue, otherID).Exists(ctx)
 }
 
 // NextIssueKey claims the workspace's next key for a team code, like "ENG-3".

@@ -30,4 +30,5 @@ var All = []db.Migration{
 	{Name: "2027_01_02_000001_create_custom_fields_tables", Run: createCustomFieldsTables},
 	{Name: "2027_01_02_000002_create_issue_templates_tables", Run: createIssueTemplatesTables},
 	{Name: "2027_01_03_000000_create_page_versions_table", Run: createPageVersionsTable},
+	{Name: "2027_01_04_000000_create_trashed_items_table", Run: createTrashedItemsTable},
 }

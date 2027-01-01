@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { PageRepo } from '@core/api/page-repo';
 import { mutationOptions, QueryClient } from '@tanstack/angular-query';
+import { TrashMutation } from './trash-mutation';
 import { toast } from '@spartan-ng/brain/sonner';
 import {
   CreatePageRequest,
@@ -16,6 +17,7 @@ import { apiErrorMessage } from '@_shared/utils/api-error';
 
 @Service()
 export class PageMutation {
+  private readonly trash = inject(TrashMutation);
   private pageRepo = inject(PageRepo);
   private pageQuery = inject(PageQuery);
 
@@ -187,6 +189,7 @@ export class PageMutation {
         return { prevList };
       },
       onSuccess: (data, vars, onMutateResult, context) => {
+        this.trash.announce(workspaceId, 'page', pageId);
         context.client.removeQueries({
           queryKey: this.pageQuery.keys.page(workspaceId, pageId),
         });

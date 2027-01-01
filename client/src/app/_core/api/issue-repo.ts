@@ -155,6 +155,22 @@ export class IssueRepo {
     );
   }
 
+  getDuplicateOf(workspaceId: string, issueId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/duplicate-of`,
+      ),
+    );
+  }
+
+  getDuplicates(workspaceId: string, issueId: string) {
+    return lastValueFrom(
+      this.http.get<Issue[]>(
+        `/api/workspaces/${workspaceId}/issues/${issueId}/duplicates`,
+      ),
+    );
+  }
+
   getTimeSpent(workspaceId: string, issueId: string) {
     return lastValueFrom(
       this.http.get<TimeSpent>(

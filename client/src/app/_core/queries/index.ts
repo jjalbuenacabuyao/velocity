@@ -31,3 +31,4 @@ export * from './project-update-query';
 export * from './roadmap-query';
 export * from './custom-field-query';
 export * from './issue-template-query';
+export * from './trash-query';

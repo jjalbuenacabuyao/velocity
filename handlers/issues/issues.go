@@ -287,7 +287,6 @@ func Destroy(r *web.Request) *web.Response {
 	}
 
 	user := r.User[models.User]()
-	var files []models.Attachment
 	err = db.Transaction(r, func(ctx context.Context) error {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
@@ -297,12 +296,15 @@ func Destroy(r *web.Request) *web.Response {
 		if err != nil {
 			return err
 		}
-		files, err = model.Query[models.Attachment]().WhereEq("issue_id", issue.ID).Get(ctx)
-		if err != nil {
+		if err := issue.Trash(ctx, user); err != nil {
 			return err
 		}
-		// They are top-level once it is gone, which the browsers are told.
-		subIssueIDs, err := db.Table("issues").WhereEq("parent_issue_id", issue.ID).Pluck[uuid.UUID](ctx, "id")
+		// They have no parent or no original once it is gone, which the browsers
+		// are told.
+		leftIDs, err := db.Table("issues").
+			WhereEq("parent_issue_id", issue.ID).
+			OrWhere("duplicate_of_id", "=", issue.ID).
+			Pluck[uuid.UUID](ctx, "id")
 		if err != nil {
 			return err
 		}
@@ -323,7 +325,7 @@ func Destroy(r *web.Request) *web.Response {
 			TeamID:        issue.TeamID,
 			CreatedByID:   issue.CreatedByID,
 			ParentIssueID: issue.ParentIssueID,
-			SubIssueIDs:   subIssueIDs,
+			LeftIssueIDs:  leftIDs,
 		})
 	})
 	if db.IsNotFound(err) {
@@ -332,7 +334,6 @@ func Destroy(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	models.DeleteAttachmentFiles(r, files)
 
 	return web.NoContent()
 }

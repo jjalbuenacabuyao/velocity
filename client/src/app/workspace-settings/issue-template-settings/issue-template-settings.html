@@ -17,7 +17,7 @@
     </button>
   </div>
 
-  <ul class="rounded-md border">
+  <ul class="overflow-hidden rounded-md border">
     @if (templatesQuery.isPending()) {
       @for (row of skeletonRows; track row) {
         <li class="flex h-12 items-center px-4 not-last:border-b">

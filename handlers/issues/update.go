@@ -171,6 +171,10 @@ func Apply(ctx context.Context, workspace *models.Workspace, issue *models.Issue
 		if status.ID != issue.StatusID {
 			change(models.ActivityStatus, "changed status to %s", status.Name)
 		}
+		if issue.DuplicateOfID != nil && status.StatusType != models.StatusDuplicate {
+			values["duplicate_of_id"] = nil
+			change(models.ActivityDependency, "removed the link to the original")
+		}
 	}
 
 	var newAssignee *uuid.UUID

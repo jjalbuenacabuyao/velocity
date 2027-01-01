@@ -185,6 +185,9 @@ func Destroy(r *web.Request) *web.Response {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
+		if err := project.Trash(ctx, user); err != nil {
+			return err
+		}
 		if err := project.TakeFromIssues(ctx, user); err != nil {
 			return err
 		}

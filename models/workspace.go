@@ -75,7 +75,12 @@ func (w *Workspace) Purge(ctx context.Context) ([]Attachment, error) {
 		return nil, err
 	}
 
-	return files, model.Delete(ctx, w)
+	trashed, err := TrashedFiles(ctx, "workspace_id = ?", w.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	return append(files, trashed...), model.Delete(ctx, w)
 }
 
 func (w *Workspace) RoleOf(ctx context.Context, userID uuid.UUID) (WorkspaceRole, error) {

@@ -24,3 +24,4 @@ export * from './milestone-mutation';
 export * from './project-update-mutation';
 export * from './custom-field-mutation';
 export * from './issue-template-mutation';
+export * from './trash-mutation';

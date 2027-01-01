@@ -2,6 +2,7 @@ package pages
 
 import (
 	"cmp"
+	"context"
 	"net/http"
 	"time"
 	"uuid"
@@ -155,12 +156,22 @@ func UpdateEditors(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	_, record, err := access.Page(r, policies.ManagePage)
+	workspace, record, err := access.Page(r, policies.ManagePage)
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	if err := model.Delete(r, &record); err != nil {
+	err = db.Transaction(r, func(ctx context.Context) error {
+		if err := workspace.Lock(ctx); err != nil {
+			return err
+		}
+		if err := record.Trash(ctx, r.User[models.User]()); err != nil {
+			return err
+		}
+
+		return model.Delete(ctx, &record)
+	})
+	if err != nil {
 		return web.Fail(err)
 	}
 
