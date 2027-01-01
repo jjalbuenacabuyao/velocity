@@ -176,8 +176,8 @@ func Page(r *web.Request, ability func(*models.Workspace, *models.Page) auth.Abi
 }
 
 // Automation finds an automation of the workspace, and checks what the user may
-// do in its team.
-func Automation(r *web.Request, ability func(*models.Workspace, *models.Team) auth.Ability[models.User]) (models.Workspace, models.Automation, error) {
+// do with it.
+func Automation(r *web.Request, ability func(*models.Workspace, *models.Automation) auth.Ability[models.User]) (models.Workspace, models.Automation, error) {
 	var none models.Automation
 
 	workspace, err := Workspace(r, policies.ViewWorkspace)
@@ -192,12 +192,8 @@ func Automation(r *web.Request, ability func(*models.Workspace, *models.Team) au
 	if err != nil {
 		return workspace, none, err
 	}
-	team, err := model.Related[models.Team](&workspace, "teams").Find(r, automation.TeamID)
-	if err != nil {
-		return workspace, none, err
-	}
 
-	return workspace, automation, auth.Authorize(r, ability(&workspace, &team))
+	return workspace, automation, auth.Authorize(r, ability(&workspace, &automation))
 }
 
 // Scrumsheet finds the member whose scrumsheet is in the route, and checks that

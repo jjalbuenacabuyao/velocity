@@ -1,5 +1,5 @@
 <ul class="grid gap-3 @md:grid-cols-2 @2xl:grid-cols-3 @4xl:grid-cols-4">
-  @for (template of templates; track template.id) {
+  @for (template of templates(); track template.id) {
     @let option = triggerOption(template.trigger);
     <li>
       <button

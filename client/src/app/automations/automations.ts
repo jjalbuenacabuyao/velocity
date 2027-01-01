@@ -4,6 +4,7 @@ import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideEllipsis,
+  lucideLock,
   lucidePlus,
   lucideSearch,
   lucideTrash2,
@@ -22,7 +23,6 @@ import { HlmTableImports } from '@spartan-ng/helm/table';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { AutomationMutation } from '@core/mutations';
 import { AutomationQuery } from '@core/queries';
-import { injectManagedTeams } from '@core/permissions/managed-teams';
 import { injectPageTitle } from '@core/navigation/page-title';
 import { EmptyState } from '@_shared/ui-widgets/empty-state/empty-state';
 import { UserAvatar } from '@_shared/ui-widgets/user-avatar/user-avatar';
@@ -40,7 +40,7 @@ import { AutomationTemplates } from './automation-templates/automation-templates
 import { NewAutomationDialog } from './new-automation-dialog/new-automation-dialog';
 import { DeleteAutomationAlertDialog } from './delete-automation-alert-dialog/delete-automation-alert-dialog';
 
-/** Every automation of the teams the user is in. */
+/** Every automation of the teams the user is in, and their own personal ones. */
 @Component({
   selector: 'vel-automations',
   imports: [
@@ -67,6 +67,7 @@ import { DeleteAutomationAlertDialog } from './delete-automation-alert-dialog/de
   providers: [
     provideIcons({
       lucideEllipsis,
+      lucideLock,
       lucidePlus,
       lucideSearch,
       lucideTrash2,
@@ -80,7 +81,6 @@ export class Automations {
   private readonly automationQuery = inject(AutomationQuery);
   private readonly automationMutation = inject(AutomationMutation);
   protected readonly lookups = injectWorkspaceRefs();
-  private readonly managed = injectManagedTeams();
 
   protected readonly workflowIcon = lucideWorkflow;
   protected readonly skeletonRows = [0, 1, 2, 3];
@@ -96,8 +96,9 @@ export class Automations {
     () => this.automationsQuery.data()?.length === 0,
   );
 
+  /** Anyone in a team may have personal ones in it. */
   protected readonly canCreate = computed(
-    () => (this.managed.teams()?.length ?? 0) > 0,
+    () => this.lookups.teams().length > 0,
   );
 
   protected readonly search = signal('');

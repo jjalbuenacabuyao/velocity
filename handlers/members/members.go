@@ -65,7 +65,12 @@ func Update(r *web.Request) *web.Response {
 			return err
 		}
 
-		return model.UpdateJoinRow(ctx, &workspace, member.ID, db.Values{"role": form.Role}, "members")
+		err = model.UpdateJoinRow(ctx, &workspace, member.ID, db.Values{"role": form.Role}, "members")
+		if err != nil {
+			return err
+		}
+
+		return workspace.StopAutomationsOf(ctx, member.ID)
 	})
 	if err != nil {
 		return web.Fail(err)
@@ -92,6 +97,9 @@ func Destroy(r *web.Request) *web.Response {
 			return err
 		}
 		if err := leaveTeams(ctx, &workspace, &member.User); err != nil {
+			return err
+		}
+		if err := workspace.StopAutomationsOf(ctx, member.ID); err != nil {
 			return err
 		}
 		// A pending team invitation would let them back into the workspace.

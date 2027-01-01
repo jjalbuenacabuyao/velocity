@@ -2,6 +2,10 @@
   <div class="flex items-center justify-between">
     <h2 class="text-sm font-semibold text-muted-foreground">Activity</h2>
     <div class="flex items-center gap-1">
+      <vel-activity-filter
+        [threadType]="thread().type"
+        [(selected)]="filter"
+      />
       <button
         hlmBtn
         type="button"
@@ -46,6 +50,7 @@
     class="-ml-2"
     [workspaceId]="workspaceId()!"
     [thread]="thread()"
+    (posted)="showComments()"
   />
 
   @if (isPending()) {
@@ -59,15 +64,16 @@
     </ul>
   }
 
-  @if (mergedEntries() && !isPending()) {
-    @if (mergedEntries()!.length === 0) {
-      <p class="text-muted-foreground">No activity yet</p>
+  @if (shownEntries() && !isPending()) {
+    @if (shownEntries()!.length === 0) {
+      <p class="text-muted-foreground">
+        {{
+          filter().size > 0 ? 'Nothing matches the filter' : 'No activity yet'
+        }}
+      </p>
     } @else {
       <ul>
-        @for (
-          entry of mergedEntries();
-          track entry.kind + '-' + entry.item.id
-        ) {
+        @for (entry of shownEntries(); track entry.kind + '-' + entry.item.id) {
           @switch (entry.kind) {
             @case ('activity') {
               <li

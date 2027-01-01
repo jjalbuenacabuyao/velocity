@@ -26,6 +26,7 @@ export class RunView {
 
   readonly run = input.required<AutomationRun>();
   readonly teamId = input.required<string>();
+  readonly personal = input(false);
 
   protected readonly top = TOP;
 
@@ -35,6 +36,7 @@ export class RunView {
     this.draft.load({
       name: '',
       teamId: this.teamId(),
+      personal: this.personal(),
       enabled: true,
       trigger: run.trigger,
       steps: run.steps,

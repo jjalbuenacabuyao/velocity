@@ -184,6 +184,12 @@ func deleteWorkOf(ctx context.Context, userID uuid.UUID) ([]Attachment, error) {
 		return nil, err
 	}
 
+	// A personal automation is theirs alone, so nobody else would ever see it.
+	_, err = db.Table("automations").WhereEq("actor_id", userID).WhereEq("personal", true).Delete(ctx)
+	if err != nil {
+		return nil, err
+	}
+
 	// An automation acts as whoever saved it last, so with nobody to act as it
 	// stops until someone saves it again.
 	_, err = db.Table("automations").

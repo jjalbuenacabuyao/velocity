@@ -175,17 +175,27 @@
                     />
                   </span>
                   <div class="grid min-w-0">
-                    <a
-                      class="truncate font-medium underline-offset-4 hover:underline"
-                      [routerLink]="[
-                        '/workspaces',
-                        workspaceId(),
-                        'automations',
-                        automation.id,
-                      ]"
-                      (click)="$event.stopPropagation()"
-                      >{{ automation.name }}</a
-                    >
+                    <div class="flex min-w-0 items-center gap-2">
+                      <a
+                        class="truncate font-medium underline-offset-4 hover:underline"
+                        [routerLink]="[
+                          '/workspaces',
+                          workspaceId(),
+                          'automations',
+                          automation.id,
+                        ]"
+                        (click)="$event.stopPropagation()"
+                        >{{ automation.name }}</a
+                      >
+                      @if (automation.personal) {
+                        <span
+                          class="bg-muted text-muted-foreground inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium"
+                        >
+                          <ng-icon name="lucideLock" />
+                          Only me
+                        </span>
+                      }
+                    </div>
                     <span class="text-muted-foreground truncate text-xs"
                       >{{ triggerSummary(automation) }} ·
                       {{ countSteps(automation.steps) }}
@@ -310,7 +320,7 @@
                       ? 'Try a different search or team.'
                       : canCreate()
                         ? 'Start from a template above, or build one from scratch.'
-                        : 'A team lead or a workspace admin can set them up for the team.'
+                        : 'Once you’re in a team, you can make them for yourself.'
                   "
                   [icon]="workflowIcon"
                 />

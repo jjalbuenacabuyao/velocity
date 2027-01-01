@@ -32,6 +32,7 @@ export class TriggerCard {
     triggerSummary(
       this.draft.trigger(),
       this.lookups.teamName(this.draft.teamId()),
+      this.draft.personal(),
     ),
   );
 }

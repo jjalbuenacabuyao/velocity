@@ -6,6 +6,7 @@ import { HlmDropdownMenuImports } from '@spartan-ng/helm/dropdown-menu';
 import { HlmTooltipImports } from '@spartan-ng/helm/tooltip';
 import { StepKind } from '@_shared/types';
 import {
+  mayUseStep,
   runsOn,
   stepFits,
   StepOption,
@@ -39,7 +40,11 @@ export class AddStepMenu {
 
   protected readonly groups = computed(() => {
     const on = runsOn(this.draft.trigger().type);
-    const options = stepOptions.filter((option) => stepFits(option, on));
+    const options = stepOptions.filter(
+      (option) =>
+        stepFits(option, on) &&
+        mayUseStep(option.kind, this.draft.managesTeam()),
+    );
     const groups = new Map<string, StepOption[]>();
     for (const option of options) {
       groups.set(option.group, [...(groups.get(option.group) ?? []), option]);

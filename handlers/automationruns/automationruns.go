@@ -44,7 +44,7 @@ type view struct {
 }
 
 func Index(r *web.Request) *web.Response {
-	workspace, record, err := access.Automation(r, policies.ViewTeam)
+	workspace, record, err := access.Automation(r, policies.ViewAutomation)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -69,7 +69,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Store(r *web.Request) *web.Response {
-	workspace, record, err := access.Automation(r, policies.ManageTeam)
+	workspace, record, err := access.Automation(r, policies.ManageAutomation)
 	if err != nil {
 		return web.Fail(err)
 	}

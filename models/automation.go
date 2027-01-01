@@ -8,6 +8,7 @@ import (
 
 	"go.laravel.com/db"
 	"go.laravel.com/event"
+	"go.laravel.com/model"
 
 	"app/events"
 )
@@ -143,7 +144,10 @@ type Automation struct {
 	WorkspaceID uuid.UUID `json:"workspaceId"`
 	TeamID      uuid.UUID `json:"teamId"`
 	// ActorID is who the automation acts as: whoever saved it last.
-	ActorID     *uuid.UUID       `json:"actorId"`
+	ActorID *uuid.UUID `json:"actorId"`
+	// Personal makes it the actor's alone. Only they may see or save it, so they
+	// stay who it acts as.
+	Personal    bool             `json:"personal"`
 	Name        string           `json:"name"`
 	Enabled     bool             `json:"enabled"`
 	TriggerType TriggerType      `json:"-"`
@@ -152,6 +156,57 @@ type Automation struct {
 	NextRunAt   *time.Time       `json:"nextRunAt"`
 	CreatedAt   time.Time        `json:"createdAt"`
 	UpdatedAt   time.Time        `json:"updatedAt"`
+}
+
+// IsVisibleTo says of one automation what AutomationsFor says of many.
+func (a *Automation) IsVisibleTo(user *User) bool {
+	return !a.Personal || a.ActorID != nil && *a.ActorID == user.ID
+}
+
+// AutomationsFor leaves out the personal automations of everyone but the users.
+func AutomationsFor(userIDs ...uuid.UUID) func(*model.Builder[Automation]) *model.Builder[Automation] {
+	return func(query *model.Builder[Automation]) *model.Builder[Automation] {
+		return query.WhereGroup(func(q *model.Builder[Automation]) *model.Builder[Automation] {
+			return q.WhereEq("personal", false).OrWhereGroup(func(q *model.Builder[Automation]) *model.Builder[Automation] {
+				return q.WhereIn("actor_id", userIDs)
+			})
+		})
+	}
+}
+
+// WaitingAutomations are the team's that something the actor did sets off. A
+// personal one only hears of what its owner did, and of the issues assigned to
+// them, so that nobody's issues change for a reason they can't find.
+func WaitingAutomations(teamID uuid.UUID, trigger TriggerType, actorID uuid.UUID, assigneeID *uuid.UUID) *model.Builder[Automation] {
+	owners := []uuid.UUID{actorID}
+	if assigneeID != nil {
+		owners = append(owners, *assigneeID)
+	}
+
+	return model.Query[Automation]().
+		WhereEq("team_id", teamID).
+		WhereEq("trigger_type", trigger).
+		WhereEq("enabled", true).
+		Scope(AutomationsFor(owners...))
+}
+
+// StopAutomationsOf turns off the user's personal automations in the teams they
+// can't see any more, where they couldn't do it themselves. Call it after what
+// took the teams from them, with the workspace locked.
+func (w *Workspace) StopAutomationsOf(ctx context.Context, userID uuid.UUID) error {
+	role, err := w.RoleOf(ctx, userID)
+	if err != nil || role == RoleAdmin {
+		return err
+	}
+
+	_, err = db.Table("automations").
+		WhereEq("workspace_id", w.ID).
+		WhereEq("actor_id", userID).
+		WhereEq("personal", true).
+		WhereNotIn("team_id", db.Table("team_user").WhereEq("user_id", userID).Select("team_id")).
+		Update(ctx, db.Values{"enabled": false, "next_run_at": nil})
+
+	return err
 }
 
 type RunSource string
@@ -256,13 +311,18 @@ func RunningAutomation(ctx context.Context) (*Automation, bool) {
 	return automation, ok
 }
 
-// automated says which automation did it, when one did.
+// automated says which automation did it, when one did. The name of a personal
+// one is its owner's alone to read.
 func automated(ctx context.Context, message string) string {
-	if automation, ok := RunningAutomation(ctx); ok {
-		return fmt.Sprintf("%s (automation %q)", message, automation.Name)
+	automation, ok := RunningAutomation(ctx)
+	switch {
+	case !ok:
+		return message
+	case automation.Personal:
+		return message + " (personal automation)"
 	}
 
-	return message
+	return fmt.Sprintf("%s (automation %q)", message, automation.Name)
 }
 
 // activityFields names the changes an update trigger may wait for.
@@ -307,11 +367,7 @@ func (i *Issue) Triggered(ctx context.Context, actor *User, trigger TriggerType,
 		return nil
 	}
 
-	waiting, err := db.Table("automations").
-		WhereEq("team_id", i.TeamID).
-		WhereEq("trigger_type", trigger).
-		WhereEq("enabled", true).
-		Exists(ctx)
+	waiting, err := WaitingAutomations(i.TeamID, trigger, actor.ID, i.AssigneeID).Exists(ctx)
 	if err != nil || !waiting {
 		return err
 	}
@@ -338,11 +394,7 @@ func (s *Sprint) EnteredStage(ctx context.Context, actor *User, stage SprintStat
 		return nil
 	}
 
-	waiting, err := db.Table("automations").
-		WhereEq("team_id", s.TeamID).
-		WhereEq("trigger_type", trigger).
-		WhereEq("enabled", true).
-		Exists(ctx)
+	waiting, err := WaitingAutomations(s.TeamID, trigger, actor.ID, nil).Exists(ctx)
 	if err != nil || !waiting {
 		return err
 	}

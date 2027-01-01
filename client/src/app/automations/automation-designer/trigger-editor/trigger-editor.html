@@ -1,7 +1,17 @@
 <div class="grid gap-4">
+  @if (personal() && runsOn() !== 'nothing') {
+    <p class="text-muted-foreground text-xs">
+      @if (runsOn() === 'issue') {
+        This one is only for you: it runs when you do this yourself, or when it
+        happens to an issue assigned to you.
+      } @else {
+        This one is only for you: it runs when you move the sprint on yourself.
+      }
+    </p>
+  }
   <fieldset class="grid gap-3">
     <legend class="mb-1.5 text-xs font-medium">Starts when</legend>
-    @for (group of triggerGroups; track group.group) {
+    @for (group of triggerGroups(); track group.group) {
       <div
         class="grid gap-1.5"
         role="group"

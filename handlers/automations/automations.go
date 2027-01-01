@@ -22,11 +22,12 @@ import (
 )
 
 type StoreAutomation struct {
-	Name    string         `json:"name"`
-	TeamID  uuid.UUID      `json:"teamId"`
-	Enabled bool           `json:"enabled"`
-	Trigger models.Trigger `json:"trigger"`
-	Steps   []models.Step  `json:"steps"`
+	Name     string         `json:"name"`
+	TeamID   uuid.UUID      `json:"teamId"`
+	Personal bool           `json:"personal"`
+	Enabled  bool           `json:"enabled"`
+	Trigger  models.Trigger `json:"trigger"`
+	Steps    []models.Step  `json:"steps"`
 }
 
 func (f *StoreAutomation) Rules() validation.Rules {
@@ -38,11 +39,12 @@ func (f *StoreAutomation) Rules() validation.Rules {
 
 // UpdateAutomation changes only what the request sends.
 type UpdateAutomation struct {
-	Name    validation.Sometimes[string]         `json:"name"`
-	TeamID  validation.Sometimes[uuid.UUID]      `json:"teamId"`
-	Enabled validation.Sometimes[bool]           `json:"enabled"`
-	Trigger validation.Sometimes[models.Trigger] `json:"trigger"`
-	Steps   validation.Sometimes[[]models.Step]  `json:"steps"`
+	Name     validation.Sometimes[string]         `json:"name"`
+	TeamID   validation.Sometimes[uuid.UUID]      `json:"teamId"`
+	Personal validation.Sometimes[bool]           `json:"personal"`
+	Enabled  validation.Sometimes[bool]           `json:"enabled"`
+	Trigger  validation.Sometimes[models.Trigger] `json:"trigger"`
+	Steps    validation.Sometimes[[]models.Step]  `json:"steps"`
 }
 
 func (f *UpdateAutomation) Rules() validation.Rules {
@@ -87,6 +89,7 @@ func Index(r *web.Request) *web.Response {
 
 	records, err := model.Related[models.Automation](&workspace, "automations").
 		WhereIn("team_id", teamIDs).
+		Scope(models.AutomationsFor(user.ID)).
 		OrderByDesc("updated_at").
 		OrderBy("id").
 		Get(r)
@@ -102,8 +105,8 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	canEdit := func(teamID uuid.UUID) bool {
-		return role == models.RoleAdmin || slices.Contains(led, teamID)
+	canEdit := func(record models.Automation) bool {
+		return record.Personal || role == models.RoleAdmin || slices.Contains(led, record.TeamID)
 	}
 
 	views, err := describe(r, records, canEdit)
@@ -115,7 +118,7 @@ func Index(r *web.Request) *web.Response {
 }
 
 func Show(r *web.Request) *web.Response {
-	_, record, err := access.Automation(r, policies.ViewTeam)
+	_, record, err := access.Automation(r, policies.ViewAutomation)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -140,7 +143,7 @@ func Store(r *web.Request) *web.Response {
 		if err := workspace.Lock(ctx); err != nil {
 			return err
 		}
-		if err := manage(ctx, &workspace, form.TeamID); err != nil {
+		if err := mayAdd(ctx, &workspace, form.TeamID, form.Personal); err != nil {
 			return err
 		}
 
@@ -153,6 +156,7 @@ func Store(r *web.Request) *web.Response {
 			WorkspaceID: workspace.ID,
 			TeamID:      form.TeamID,
 			ActorID:     &user.ID,
+			Personal:    form.Personal,
 			Name:        strings.TrimSpace(form.Name),
 			Enabled:     form.Enabled,
 			TriggerType: trigger.Type,
@@ -171,7 +175,7 @@ func Store(r *web.Request) *web.Response {
 }
 
 func Update(r *web.Request) *web.Response {
-	workspace, record, err := access.Automation(r, policies.ManageTeam)
+	workspace, record, err := access.Automation(r, policies.ManageAutomation)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -191,7 +195,7 @@ func Update(r *web.Request) *web.Response {
 		if err != nil {
 			return err
 		}
-		if err := manage(ctx, &workspace, record.TeamID); err != nil {
+		if err := auth.Authorize(ctx, policies.ManageAutomation(&workspace, &record)); err != nil {
 			return err
 		}
 
@@ -200,14 +204,21 @@ func Update(r *web.Request) *web.Response {
 		if name, ok := form.Name.Get(); ok {
 			values["name"] = strings.TrimSpace(name)
 		}
-		// Moving it takes it from one team to another, so the user must run both.
-		teamID := record.TeamID
-		if value, ok := form.TeamID.Get(); ok && value != record.TeamID {
-			if err := manage(ctx, &workspace, value); err != nil {
+		teamID, personal := record.TeamID, record.Personal
+		if value, ok := form.TeamID.Get(); ok {
+			teamID = value
+			values["team_id"] = value
+		}
+		if value, ok := form.Personal.Get(); ok {
+			personal = value
+			values["personal"] = value
+		}
+		// Moving it, or sharing it, adds it to a team that may not be the user's
+		// to run.
+		if teamID != record.TeamID || personal != record.Personal {
+			if err := mayAdd(ctx, &workspace, teamID, personal); err != nil {
 				return err
 			}
-			teamID = value
-			values["team_id"] = teamID
 		}
 
 		enabled := record.Enabled
@@ -244,7 +255,7 @@ func Update(r *web.Request) *web.Response {
 }
 
 func Destroy(r *web.Request) *web.Response {
-	workspace, record, err := access.Automation(r, policies.ManageTeam)
+	workspace, record, err := access.Automation(r, policies.ManageAutomation)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -257,7 +268,7 @@ func Destroy(r *web.Request) *web.Response {
 		if err != nil {
 			return err
 		}
-		if err := manage(ctx, &workspace, record.TeamID); err != nil {
+		if err := auth.Authorize(ctx, policies.ManageAutomation(&workspace, &record)); err != nil {
 			return err
 		}
 
@@ -273,9 +284,9 @@ func Destroy(r *web.Request) *web.Response {
 	return web.NoContent()
 }
 
-// manage checks that the user may run the team's automations, which its leads
-// and the workspace's admins may.
-func manage(ctx context.Context, workspace *models.Workspace, teamID uuid.UUID) error {
+// mayAdd checks that the user may give the team an automation, or have a
+// personal one in it.
+func mayAdd(ctx context.Context, workspace *models.Workspace, teamID uuid.UUID, personal bool) error {
 	team, err := model.Related[models.Team](workspace, "teams").Find(ctx, teamID)
 	if db.IsNotFound(err) {
 		return web.Errorf(http.StatusBadRequest, "Invalid team")
@@ -284,7 +295,7 @@ func manage(ctx context.Context, workspace *models.Workspace, teamID uuid.UUID) 
 		return err
 	}
 
-	return auth.Authorize(ctx, policies.ManageTeam(workspace, &team))
+	return auth.Authorize(ctx, policies.AddAutomation(workspace, &team, personal))
 }
 
 // normalize keeps only what the trigger's type uses.
@@ -314,13 +325,12 @@ func nextRun(enabled bool, trigger models.Trigger) *time.Time {
 
 func respond(r *web.Request, record models.Automation, with func(any) *web.Response) *web.Response {
 	workspace := models.Workspace{ID: record.WorkspaceID}
-	team := models.Team{ID: record.TeamID}
-	editable, err := auth.Can(r, policies.ManageTeam(&workspace, &team))
+	editable, err := auth.Can(r, policies.ManageAutomation(&workspace, &record))
 	if err != nil {
 		return web.Fail(err)
 	}
 
-	views, err := describe(r, []models.Automation{record}, func(uuid.UUID) bool { return editable })
+	views, err := describe(r, []models.Automation{record}, func(models.Automation) bool { return editable })
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -328,7 +338,7 @@ func respond(r *web.Request, record models.Automation, with func(any) *web.Respo
 	return with(views[0])
 }
 
-func describe(ctx context.Context, records []models.Automation, canEdit func(uuid.UUID) bool) ([]view, error) {
+func describe(ctx context.Context, records []models.Automation, canEdit func(models.Automation) bool) ([]view, error) {
 	views := make([]view, len(records))
 	if len(records) == 0 {
 		return views, nil
@@ -358,7 +368,7 @@ func describe(ctx context.Context, records []models.Automation, canEdit func(uui
 	}
 
 	for i, record := range records {
-		views[i] = view{Automation: record, CanEdit: canEdit(record.TeamID), LastRun: last[record.ID]}
+		views[i] = view{Automation: record, CanEdit: canEdit(record), LastRun: last[record.ID]}
 		if record.ActorID != nil {
 			actor := authorOf(record.ActorID)
 			views[i].Actor = &actor

@@ -25,6 +25,7 @@ export const TOP: StepPlace = { parentId: null, branch: null };
 export type Snapshot = {
   name: string;
   teamId: string | null;
+  personal: boolean;
   enabled: boolean;
   trigger: AutomationTrigger;
   steps: AutomationStep[];
@@ -38,6 +39,7 @@ export type Snapshot = {
 export class FlowDraft {
   readonly name = signal('');
   readonly teamId = signal<string | null>(null);
+  readonly personal = signal(false);
   readonly enabled = signal(true);
   readonly trigger = signal<AutomationTrigger>(newTrigger('issue.created'));
   readonly steps = signal<AutomationStep[]>([]);
@@ -49,6 +51,12 @@ export class FlowDraft {
   readonly mode = signal<'edit' | 'view' | 'run'>('edit');
   readonly readonly = computed(() => this.mode() !== 'edit');
   readonly results = signal<Map<string, StepResult>>(new Map());
+
+  /**
+   * Whether the user runs the team. Anyone may have a personal automation, but
+   * only those who do can move the team's sprints on or create one.
+   */
+  readonly managesTeam = signal(true);
 
   readonly refs = signal<WorkspaceRefs>({
     statuses: [],
@@ -69,6 +77,7 @@ export class FlowDraft {
   readonly snapshot = computed<Snapshot>(() => ({
     name: this.name(),
     teamId: this.teamId(),
+    personal: this.personal(),
     enabled: this.enabled(),
     trigger: this.trigger(),
     steps: this.steps(),
@@ -79,7 +88,13 @@ export class FlowDraft {
   );
 
   readonly problems = computed(() =>
-    checkFlow(this.name(), this.teamId(), this.trigger(), this.steps()),
+    checkFlow(
+      this.name(),
+      this.teamId(),
+      this.trigger(),
+      this.steps(),
+      this.managesTeam(),
+    ),
   );
 
   readonly problemStepIds = computed(
@@ -89,6 +104,7 @@ export class FlowDraft {
   load(snapshot: Snapshot) {
     this.name.set(snapshot.name);
     this.teamId.set(snapshot.teamId);
+    this.personal.set(snapshot.personal);
     this.enabled.set(snapshot.enabled);
     this.trigger.set(snapshot.trigger);
     this.steps.set(snapshot.steps);

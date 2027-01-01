@@ -1,4 +1,11 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { params } from '@signality/core';
 import { injectMutation, injectQuery } from '@tanstack/angular-query';
 import { DateTime } from 'luxon';
@@ -22,6 +29,10 @@ import { SubscriptionMutation } from '@core/mutations';
 import { activityFieldIconMapping } from '@_shared/utils';
 import { Activity, Comment, Thread } from '@_shared/types';
 import { injectFeedRealtime } from '@core/realtime';
+import {
+  ActivityFilter,
+  ActivityTopic,
+} from './activity-filter/activity-filter';
 import { CommentComposer } from './comment-composer/comment-composer';
 import { CommentItem } from './comment-item/comment-item';
 
@@ -35,6 +46,10 @@ type ActiveCommentAction = {
   commentId: string;
 } | null;
 
+function topicOf(entry: FeedEntry): ActivityTopic {
+  return entry.kind === 'comment' ? 'comment' : entry.item.activityField;
+}
+
 @Component({
   selector: 'vel-activity-feed',
   imports: [
@@ -42,6 +57,7 @@ type ActiveCommentAction = {
     HlmButtonImports,
     HlmTooltipImports,
     HlmSkeletonImports,
+    ActivityFilter,
     CommentComposer,
     CommentItem,
   ],
@@ -162,6 +178,36 @@ export class ActivityFeed {
 
   readonly activeAction = signal<ActiveCommentAction>(null);
   readonly actionsLocked = computed(() => this.activeAction() !== null);
+
+  protected readonly filter = linkedSignal<string, ReadonlySet<ActivityTopic>>({
+    source: () => this.thread().id,
+    computation: () => new Set(),
+  });
+
+  // A comment being edited or replied to always stays, with what is typed.
+  protected readonly shownEntries = computed(() => {
+    const filter = this.filter();
+    const entries = this.mergedEntries();
+    if (filter.size === 0) return entries;
+
+    const activeId = this.activeAction()?.commentId;
+
+    return entries?.filter(
+      (entry) =>
+        filter.has(topicOf(entry)) ||
+        (entry.kind === 'comment' &&
+          [entry.item, ...entry.item.replies].some(
+            ({ id }) => id === activeId,
+          )),
+    );
+  });
+
+  /** So that a comment doesn't disappear as it is posted. */
+  protected showComments() {
+    this.filter.update((filter) =>
+      filter.size === 0 ? filter : new Set([...filter, 'comment']),
+    );
+  }
 
   toggleSortDirection() {
     this.sortDirection.update((direction) =>

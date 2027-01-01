@@ -100,6 +100,9 @@ func Destroy(r *web.Request) *web.Response {
 		if _, err := model.DetachFrom(ctx, &team, "members", member.ID); err != nil {
 			return err
 		}
+		if err := workspace.StopAutomationsOf(ctx, member.ID); err != nil {
+			return err
+		}
 		files, err = workspace.DeleteDraftsOf(ctx, user, member.ID, &team.ID)
 
 		return err

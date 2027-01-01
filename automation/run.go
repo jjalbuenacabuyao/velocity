@@ -1,4 +1,5 @@
-// Package automation carries out a team's automations: it decides which ones
+// Package automation carries out a team's automations, and the personal ones of
+// the people in it: it decides which ones
 // something done to an issue or a sprint sets off, takes their steps as the
 // person each acts as, and keeps a record of every run.
 package automation
@@ -52,10 +53,7 @@ func RunTriggered(ctx context.Context, e Triggered) error {
 		return err
 	}
 
-	automations, err := model.Query[models.Automation]().
-		WhereEq("team_id", issue.TeamID).
-		WhereEq("trigger_type", e.Trigger).
-		WhereEq("enabled", true).
+	automations, err := models.WaitingAutomations(issue.TeamID, e.Trigger, e.ActorID, issue.AssigneeID).
 		OrderBy("created_at").
 		OrderBy("id").
 		Get(ctx)
@@ -100,10 +98,7 @@ func RunSprintTriggered(ctx context.Context, e SprintTriggered) error {
 		return err
 	}
 
-	automations, err := model.Query[models.Automation]().
-		WhereEq("team_id", sprint.TeamID).
-		WhereEq("trigger_type", e.Trigger).
-		WhereEq("enabled", true).
+	automations, err := models.WaitingAutomations(sprint.TeamID, e.Trigger, e.ActorID, nil).
 		OrderBy("created_at").
 		OrderBy("id").
 		Get(ctx)

@@ -1,0 +1,61 @@
+<button
+  #trigger
+  hlmBtn
+  type="button"
+  align="end"
+  [variant]="summary() ? 'secondary' : 'ghost'"
+  [size]="summary() ? 'sm' : 'icon-sm'"
+  [hlmTooltip]="triggerLabel()"
+  [attr.aria-label]="triggerLabel()"
+  [hlmDropdownMenuTrigger]="menu"
+>
+  <ng-icon
+    class="text-muted-foreground"
+    [svg]="filterIcon"
+  />
+  @if (summary()) {
+    <span class="text-xs">{{ summary() }}</span>
+  }
+</button>
+@if (selected().size > 0) {
+  <button
+    hlmBtn
+    type="button"
+    variant="ghost"
+    size="icon-sm"
+    hlmTooltip="Clear filter"
+    aria-label="Clear filter"
+    (click)="clear(); trigger.focus()"
+  >
+    <ng-icon
+      class="text-muted-foreground"
+      [svg]="clearIcon"
+    />
+  </button>
+}
+
+<ng-template #menu>
+  <hlm-dropdown-menu class="max-h-[calc(100dvh-1rem)] w-48">
+    <hlm-dropdown-menu-label class="text-xs text-muted-foreground"
+      >Filter</hlm-dropdown-menu-label
+    >
+    <hlm-dropdown-menu-group>
+      @for (option of options(); track option.topic) {
+        <button
+          hlmDropdownMenuCheckbox
+          type="button"
+          class="gap-2"
+          [checked]="selected().has(option.topic)"
+          (triggered)="toggle(option.topic)"
+        >
+          <ng-icon
+            class="text-muted-foreground"
+            [svg]="option.icon"
+          />
+          {{ option.label }}
+          <hlm-dropdown-menu-checkbox-indicator />
+        </button>
+      }
+    </hlm-dropdown-menu-group>
+  </hlm-dropdown-menu>
+</ng-template>

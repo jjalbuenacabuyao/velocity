@@ -266,6 +266,65 @@
             }
           </div>
 
+          <div class="flex items-center gap-2">
+            <label
+              class="text-muted-foreground text-xs"
+              for="automation-audience"
+              >For</label
+            >
+            @if (draft.readonly()) {
+              <span id="automation-audience">{{
+                audienceLabel(audience())
+              }}</span>
+            } @else {
+              <hlm-select
+                [value]="audience()"
+                [itemToString]="audienceLabel"
+                (valueChange)="draft.personal.set($event === 'me')"
+              >
+                <hlm-select-trigger
+                  class="h-7!"
+                  buttonId="automation-audience"
+                >
+                  <ng-template
+                    let-value
+                    hlmSelectValueTemplate
+                  >
+                    <span class="flex items-center gap-1.5 text-sm">
+                      <ng-icon [name]="audienceIcon(value)" />
+                      {{ audienceLabel(value) }}
+                    </span>
+                  </ng-template>
+                </hlm-select-trigger>
+                <hlm-select-content
+                  *hlmSelectPortal
+                  class="w-72"
+                >
+                  <hlm-select-group>
+                    @for (choice of audienceChoices(); track choice.value) {
+                      <hlm-select-item
+                        class="items-start"
+                        [value]="choice.value"
+                        [disabled]="choice.disabled"
+                      >
+                        <ng-icon
+                          class="mt-0.5"
+                          [name]="audienceIcon(choice.value)"
+                        />
+                        <div class="grid gap-0.5">
+                          <div>{{ audienceLabel(choice.value) }}</div>
+                          <div class="text-muted-foreground text-xs">
+                            {{ choice.description }}
+                          </div>
+                        </div>
+                      </hlm-select-item>
+                    }
+                  </hlm-select-group>
+                </hlm-select-content>
+              </hlm-select>
+            }
+          </div>
+
           <div
             class="flex items-center gap-2"
             hlmTooltip="An automation acts as whoever changed it last, with what they may do."

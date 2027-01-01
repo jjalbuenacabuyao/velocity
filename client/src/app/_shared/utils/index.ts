@@ -1,4 +1,5 @@
 export * from './activity-field-icon-mapping';
+export * from './activity-field-label-mapping';
 export * from './issue-filter';
 export * from './issue-date-filter';
 export * from './issue-grouping';

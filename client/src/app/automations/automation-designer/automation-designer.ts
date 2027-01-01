@@ -25,9 +25,11 @@ import {
   lucideCloud,
   lucideEllipsis,
   lucideFlaskConical,
+  lucideLock,
   lucideShieldCheck,
   lucideTrash2,
   lucideTriangleAlert,
+  lucideUsers,
 } from '@ng-icons/lucide';
 import { queryParams } from '@signality/core';
 import { toast } from '@spartan-ng/brain/sonner';
@@ -65,6 +67,7 @@ import { TestRunDialog } from './test-run-dialog/test-run-dialog';
 import { TriggerCard } from './trigger-card/trigger-card';
 
 type Tab = 'designer' | 'runs';
+type Audience = 'team' | 'me';
 
 /** How long the flow rests before it saves itself. */
 const AUTOSAVE_DELAY = 600;
@@ -105,9 +108,11 @@ const AUTOSAVE_DELAY = 600;
       lucideCloud,
       lucideEllipsis,
       lucideFlaskConical,
+      lucideLock,
       lucideShieldCheck,
       lucideTrash2,
       lucideTriangleAlert,
+      lucideUsers,
     }),
   ],
 })
@@ -161,12 +166,16 @@ export class AutomationDesigner {
 
   protected readonly canEdit = computed(() =>
     this.isNew()
-      ? (this.managed.teams()?.length ?? 0) > 0
+      ? this.lookups.teams().length > 0
       : !!this.automation()?.canEdit,
   );
 
-  /** A team can be moved to only if the user runs it too. */
+  /**
+   * A team can be moved to only if the user runs it too. A personal automation
+   * may be in any team they are in.
+   */
   protected readonly teamChoices = computed(() => {
+    if (this.draft.personal()) return this.lookups.teams();
     const managed = this.managed.teams() ?? [];
     const current = this.draft.teamId();
     if (!current || managed.some((team) => team.id === current)) return managed;
@@ -177,6 +186,39 @@ export class AutomationDesigner {
 
   protected readonly teamLabel = (id: string) =>
     this.lookups.teamName(id) ?? '';
+
+  private readonly managesTeam = computed(() => {
+    const teamId = this.draft.teamId();
+
+    return (
+      !teamId ||
+      this.managed.teams() === undefined ||
+      this.managed.canManage(teamId)
+    );
+  });
+
+  protected readonly audience = computed<Audience>(() =>
+    this.draft.personal() ? 'me' : 'team',
+  );
+  protected readonly audienceLabel = (audience: Audience) =>
+    audience === 'me' ? 'Only me' : 'Everyone in the team';
+  protected readonly audienceIcon = (audience: Audience) =>
+    audience === 'me' ? 'lucideLock' : 'lucideUsers';
+  protected readonly audienceChoices = computed(() => [
+    {
+      value: 'team' as const,
+      description: this.managesTeam()
+        ? 'The team sees it, and anyone’s changes set it off.'
+        : 'For the team’s leads and workspace admins to set up.',
+      disabled: !this.managesTeam(),
+    },
+    {
+      value: 'me' as const,
+      description:
+        'Nobody else sees it. What you do, and your own issues, set it off.',
+      disabled: false,
+    },
+  ]);
   protected readonly triggerOption = computed(() =>
     triggerOption(this.draft.trigger().type),
   );
@@ -216,6 +258,10 @@ export class AutomationDesigner {
     this.draft.refs.set(this.lookups.refs());
   });
 
+  private readonly syncManagesTeam = effect(() => {
+    this.draft.managesTeam.set(this.managesTeam());
+  });
+
   private readonly syncMode = effect(() => {
     this.draft.mode.set(this.canEdit() ? 'edit' : 'view');
   });
@@ -245,9 +291,11 @@ export class AutomationDesigner {
     const params = this.urlParams();
     const template = templateById(params.template);
     const built = template?.build(this.lookups.refs());
+    const joined = this.lookups.teams();
     const teamId =
-      teams.find((team) => team.id === params.teamId)?.id ??
+      joined.find((team) => team.id === params.teamId)?.id ??
       teams[0]?.id ??
+      joined[0]?.id ??
       null;
 
     untracked(() => {
@@ -256,6 +304,8 @@ export class AutomationDesigner {
           template?.name ??
           untitledName(taken.map((automation) => automation.name)),
         teamId,
+        // All that someone who doesn't run the team may make.
+        personal: teamId !== null && !this.managed.canManage(teamId),
         // It saves while it is being built, so it runs only once turned on.
         enabled: false,
         trigger: built?.trigger ?? newTrigger('issue.created'),
@@ -335,6 +385,7 @@ export class AutomationDesigner {
     return {
       name: snapshot.name.trim(),
       teamId: snapshot.teamId!,
+      personal: snapshot.personal,
       enabled: snapshot.enabled,
       trigger: snapshot.trigger,
       steps: snapshot.steps,

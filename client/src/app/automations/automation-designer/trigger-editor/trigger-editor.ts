@@ -9,7 +9,9 @@ import { ScheduleFrequency, TriggerField, TriggerType } from '@_shared/types';
 import { nextControlId } from '@_shared/utils/control-id';
 import {
   frequencyOptions,
+  mayUseTrigger,
   newTrigger,
+  runsOn,
   triggerFieldOptions,
   triggerGroups,
 } from '../../automation-catalog';
@@ -29,12 +31,26 @@ export class TriggerEditor {
   private readonly draft = inject(FlowDraft);
   private readonly lookups = injectWorkspaceRefs();
 
-  protected readonly triggerGroups = triggerGroups;
+  /** The one chosen stays, even if the team it is in now has no use for it. */
+  protected readonly triggerGroups = computed(() =>
+    triggerGroups
+      .map(({ group, options }) => ({
+        group,
+        options: options.filter(
+          ({ type }) =>
+            type === this.trigger().type ||
+            mayUseTrigger(type, this.draft.managesTeam()),
+        ),
+      }))
+      .filter(({ options }) => options.length > 0),
+  );
   protected readonly name = nextControlId('trigger-type');
   protected readonly fieldOptions = triggerFieldOptions;
   protected readonly frequencyOptions = frequencyOptions;
 
   protected readonly trigger = this.draft.trigger;
+  protected readonly personal = this.draft.personal;
+  protected readonly runsOn = computed(() => runsOn(this.trigger().type));
 
   protected readonly frequencyLabel = (value: ScheduleFrequency) =>
     frequencyOptions.find((option) => option.value === value)?.label ?? '';

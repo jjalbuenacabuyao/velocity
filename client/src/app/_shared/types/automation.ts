@@ -1,6 +1,7 @@
 /**
  * An automation of a team: a trigger, then steps — actions, and conditions
- * that branch into more of them. It acts as `actor`, whoever saved it last.
+ * that branch into more of them. It acts as `actor`, whoever saved it last. A
+ * `personal` one is the actor's alone: nobody else is sent it.
  */
 export type TriggerType =
   | 'issue.created'
@@ -129,6 +130,7 @@ export type Automation = {
   teamId: string;
   actorId: string | null;
   actor: AutomationActor | null;
+  personal: boolean;
   name: string;
   enabled: boolean;
   trigger: AutomationTrigger;
@@ -142,7 +144,7 @@ export type Automation = {
 
 export type CreateAutomationRequest = Pick<
   Automation,
-  'name' | 'teamId' | 'enabled' | 'trigger' | 'steps'
+  'name' | 'teamId' | 'personal' | 'enabled' | 'trigger' | 'steps'
 >;
 
 export type UpdateAutomationRequest = Partial<CreateAutomationRequest>;

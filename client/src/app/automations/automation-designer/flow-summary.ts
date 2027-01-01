@@ -4,6 +4,7 @@ import {
   frequencyOptions,
   operatorLabels,
   ruleField,
+  runsOn,
   takesValue,
   triggerFieldOptions,
 } from '../automation-catalog';
@@ -13,8 +14,22 @@ import { WorkspaceRefLookups } from '../workspace-refs';
 export function triggerSummary(
   trigger: AutomationTrigger,
   teamName: string | null,
+  personal = false,
 ): string {
-  const team = teamName ?? 'the team';
+  const summary = summaryOf(trigger, teamName ?? 'the team');
+  if (!personal) return summary;
+
+  switch (runsOn(trigger.type)) {
+    case 'issue':
+      return `${summary}, by you or assigned to you`;
+    case 'sprint':
+      return `${summary}, by you`;
+    default:
+      return summary;
+  }
+}
+
+function summaryOf(trigger: AutomationTrigger, team: string): string {
   switch (trigger.type) {
     case 'issue.created':
       return `A new issue in ${team}`;

@@ -316,6 +316,19 @@ export function stepFits(option: StepOption, on: RunsOn) {
   return !option.on || option.on.includes(on);
 }
 
+/** Creating a sprint is for those who run the team, as the server checks. */
+export function mayUseStep(kind: StepKind, managesTeam: boolean) {
+  return managesTeam || kind !== 'createSprint';
+}
+
+/**
+ * A personal automation hears of a sprint only when its owner moves it on, and
+ * only those who run the team do.
+ */
+export function mayUseTrigger(type: TriggerType, managesTeam: boolean) {
+  return managesTeam || runsOn(type) !== 'sprint';
+}
+
 /** Why a step can't run on what the trigger gives it. */
 export function misfitMessage(on: RunsOn) {
   switch (on) {
@@ -706,6 +719,7 @@ export function checkFlow(
   teamId: string | null,
   trigger: AutomationTrigger,
   steps: AutomationStep[],
+  managesTeam = true,
 ): FlowProblem[] {
   const problems: FlowProblem[] = [];
   const scheduled = trigger.type === 'schedule';
@@ -718,6 +732,13 @@ export function checkFlow(
   }
   if (!teamId) {
     problems.push({ stepId: null, message: 'Choose the team it works in.' });
+  }
+  if (!mayUseTrigger(trigger.type, managesTeam)) {
+    problems.push({
+      stepId: 'trigger',
+      message:
+        'Only a team lead or an admin moves sprints on, so this would never run for you.',
+    });
   }
   if (scheduled) {
     if (!trigger.startAt) {
@@ -760,6 +781,9 @@ export function checkFlow(
         });
 
       if (!stepFits(option, on)) problem(misfitMessage(on));
+      if (!mayUseStep(step.kind, managesTeam)) {
+        problem('only a team lead or an admin can create sprints.');
+      }
       const checkSprintTo = (targets: SprintTarget[]) => {
         if (!step.sprintTo || !targets.includes(step.sprintTo)) {
           problem('choose which sprint it uses.');
