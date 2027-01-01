@@ -133,7 +133,7 @@ export class IssueMutation {
         }
       },
       onMutate: async (req: UpdateIssueRequest) => {
-        this.patchInfiniteIssueCaches(issueId, req);
+        this.patchIssueLists(issueId, req);
 
         const previousIssue = await this.patchOpenIssue(issueId, req);
         const previousIssues = await this.getPreviousTeamIssues(teamId);
@@ -318,10 +318,11 @@ export class IssueMutation {
       onMutate: async ({ issues, changes }) => {
         await this.queryClient.cancelQueries({
           queryKey: ['issue'],
-          predicate: ({ queryKey }) => queryKey[3] === 'list',
+          predicate: ({ queryKey }) =>
+            queryKey[3] === 'list' || queryKey[1] === 'sub-issues',
         });
 
-        for (const { id } of issues) this.patchInfiniteIssueCaches(id, changes);
+        for (const { id } of issues) this.patchIssueLists(id, changes);
       },
       onSuccess: (_data, { issues }) => {
         for (const { id } of issues) {
@@ -336,7 +337,7 @@ export class IssueMutation {
       onError: (error, { issues, changes }) => {
         const fields = Object.keys(changes) as (keyof IssueChanges)[];
         for (const issue of issues) {
-          this.patchInfiniteIssueCaches(issue.id, {
+          this.patchIssueLists(issue.id, {
             ...Object.fromEntries(fields.map((field) => [field, issue[field]])),
             milestoneId: issue.milestoneId,
           });
@@ -427,7 +428,7 @@ export class IssueMutation {
       mutationFn: (issueId: string) =>
         this.issueRepo.deleteIssue(workspaceId, issueId),
       onMutate: async (issueId: string) => {
-        this.updateFeedsHolding(issueId, (items) =>
+        this.updateListsHolding(issueId, (items) =>
           items.filter((issue) => issue.id !== issueId),
         );
 
@@ -464,7 +465,7 @@ export class IssueMutation {
       mutationFn: (vars: { id: string; req: UpdateIssueRequest }) =>
         this.issueRepo.updateIssue(workspaceId, vars.id, vars.req),
       onMutate: async (vars: { id: string; req: UpdateIssueRequest }) => {
-        this.patchInfiniteIssueCaches(vars.id, vars.req);
+        this.patchIssueLists(vars.id, vars.req);
 
         const previousIssues = await this.getPreviousTeamIssues(teamId);
         if (!previousIssues) return;
@@ -521,10 +522,10 @@ export class IssueMutation {
               ),
             },
         );
-        this.patchInfiniteIssueCaches(issue.id, { dueDate });
+        this.patchIssueLists(issue.id, { dueDate });
       },
       onError: (error, { issue }) => {
-        this.patchInfiniteIssueCaches(issue.id, { dueDate: null });
+        this.patchIssueLists(issue.id, { dueDate: null });
         toast.error('Couldn’t set the due date', {
           description: apiErrorMessage(error),
         });
@@ -628,18 +629,15 @@ export class IssueMutation {
     );
   }
 
-  private patchInfiniteIssueCaches(
-    issueId: string,
-    changes: UpdateIssueRequest,
-  ) {
-    this.updateFeedsHolding(issueId, (items) =>
+  private patchIssueLists(issueId: string, changes: UpdateIssueRequest) {
+    this.updateListsHolding(issueId, (items) =>
       items.map((issue) =>
         issue.id === issueId ? withIssueChanges(issue, changes) : issue,
       ),
     );
   }
 
-  private updateFeedsHolding(
+  private updateListsHolding(
     issueId: string,
     update: (items: Issue[]) => Issue[],
   ) {
@@ -648,6 +646,14 @@ export class IssueMutation {
       .findAll({ queryKey: ['issue'] });
 
     for (const query of queries) {
+      if (query.queryKey[1] === 'sub-issues') {
+        const issues = query.state.data as Issue[] | undefined;
+        if (issues?.some((issue) => issue.id === issueId)) {
+          this.queryClient.setQueryData(query.queryKey, update(issues));
+        }
+        continue;
+      }
+
       const data = query.state.data as InfiniteData<IssueListPage> | undefined;
       if (!data?.pages) continue;
       if (
@@ -678,6 +684,7 @@ export class IssueMutation {
       predicate: (query) => {
         const [root, scope, id, kind] = query.queryKey;
         if (root !== 'issue') return false;
+        if (scope === 'sub-issues') return true;
         if (kind !== 'list' && kind !== 'summary') return false;
         if (scope === 'project') return true;
         if (scope === 'team') return !teamId || id === teamId;

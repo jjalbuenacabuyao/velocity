@@ -30,6 +30,8 @@ const GROUPS: { type: SearchResult['type']; label: string }[] = [
   selector: 'vel-workspace-search',
   imports: [HlmCommandImports, LoadError, NgIcon],
   templateUrl: './workspace-search.html',
+  // Or a long title would widen it past the dialog.
+  host: { class: 'block min-w-0' },
 })
 export class WorkspaceSearch {
   private readonly searchQuery = inject(SearchQuery);

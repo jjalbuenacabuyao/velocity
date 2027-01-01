@@ -1,0 +1,32 @@
+<!-- Clipped, or the assignee's hidden label makes a narrow page scroll sideways. -->
+<div
+  class="group/issue relative flex min-w-0 items-center overflow-x-clip gap-1.5 rounded-md px-2 py-0.5 hover:bg-foreground/5 data-[selected=true]:bg-foreground/5"
+  [attr.data-selected]="selected()"
+>
+  <vel-issue-checkbox
+    [issueKey]="issue().issueKey"
+    [selected]="selected()"
+    [selecting]="selecting()"
+    (toggled)="selectionToggled.emit($event)"
+  />
+  <vel-status-selection
+    class="shrink-0"
+    align="start"
+    [iconOnly]="true"
+    [statusId]="issue().statusId"
+    (statusIdChanged)="setStatus($event)"
+  />
+  <a
+    class="flex min-w-0 flex-1 gap-2 py-1"
+    [routerLink]="issueRoute()"
+  >
+    <span class="shrink-0 text-muted-foreground">{{ issue().issueKey }}</span>
+    <span class="truncate">{{ issue().title }}</span>
+  </a>
+  <vel-assignee-selection
+    class="shrink-0"
+    [iconOnly]="true"
+    [assigneeId]="issue().assigneeId"
+    (memberIdChanged)="setAssignee($event)"
+  />
+</div>

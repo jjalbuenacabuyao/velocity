@@ -2,27 +2,29 @@ import { computed, inject, linkedSignal, Signal } from '@angular/core';
 import { injectIsFetching, injectIsMutating } from '@tanstack/angular-query';
 import { IssueMutation } from '@core/mutations';
 import { Issue } from '@_shared/types';
-import { IssueListScope } from '@_shared/ui-widgets/issue-group-feed/issue-group-feed';
 import { BoardVirtualRow } from './board/board-virtualization';
 import { VirtualIssueListRow } from './issue-group/issue-group-virtualization';
 
-type Row = VirtualIssueListRow | BoardVirtualRow;
+type Row =
+  | VirtualIssueListRow
+  | BoardVirtualRow
+  | { kind: 'issue'; key: string; issue: Issue };
 
 /**
  * The issues ticked in a view, to change together. Only those in the rows it
  * shows count, so a change never reaches one that is filtered out or in a
- * collapsed group.
+ * collapsed group. A new `scope` starts with none ticked.
  */
 export function injectIssueSelection(
   rows: Signal<readonly Row[]>,
-  feedScope: Signal<IssueListScope | undefined>,
+  scope: Signal<unknown>,
 ) {
   const { keys } = inject(IssueMutation);
   const moving = injectIsMutating(() => ({ mutationKey: keys.move }));
   const fetching = injectIsFetching(() => ({ queryKey: ['issue'] }));
 
-  const ids = linkedSignal<IssueListScope | undefined, ReadonlySet<string>>({
-    source: feedScope,
+  const ids = linkedSignal<unknown, ReadonlySet<string>>({
+    source: scope,
     computation: () => new Set(),
   });
   let lastToggledKey: string | null = null;

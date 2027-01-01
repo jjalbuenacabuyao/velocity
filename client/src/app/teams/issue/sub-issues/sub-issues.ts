@@ -11,6 +11,8 @@ import { Issue } from '@_shared/types';
   imports: [NewSubIssuePopover, SubIssueAccordion, HlmSkeletonImports],
   templateUrl: './sub-issues.html',
   styleUrl: './sub-issues.css',
+  // Or a long title would widen the whole issue.
+  host: { class: 'block min-w-0' },
 })
 export class SubIssues {
   private issueQuery = inject(IssueQuery);

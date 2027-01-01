@@ -1,9 +1,10 @@
 @if (subIssueQuery.isPending()) {
   <div class="grid gap-1">
     @for (i of skeletonRows; track i) {
-      <div class="flex items-center gap-2 py-1 px-2">
-        <hlm-skeleton class="size-4 rounded-sm shrink-0" />
+      <div class="flex items-center gap-2 py-1">
+        <hlm-skeleton class="size-4 rounded-full shrink-0" />
         <hlm-skeleton class="h-4 w-48" />
+        <hlm-skeleton class="ms-auto size-5 rounded-full shrink-0" />
       </div>
     }
   </div>

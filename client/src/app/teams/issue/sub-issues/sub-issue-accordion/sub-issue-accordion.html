@@ -6,11 +6,10 @@
     class="flex justify-between items-center hover:bg-gray-100 dark:hover:bg-neutral-800 py-1 px-2 rounded-md cursor-pointer"
   >
     <div
-      #trigger="ngAccordionTrigger"
       ngAccordionTrigger
       class="group/subIssue grow flex items-center gap-1"
       [panel]="subIssuesPanel"
-      [expanded]="true"
+      [(expanded)]="expanded"
     >
       <span
         class="font-medium text-muted-foreground group-hover/subIssue:text-foreground"
@@ -20,7 +19,7 @@
         name="lucideChevronRight"
         class="text-muted-foreground group-hover/subIssue:text-foreground transition-all"
         [class]="{
-          'rotate-90': trigger.expanded(),
+          'rotate-90': expanded(),
         }"
       />
     </div>
@@ -37,27 +36,25 @@
   >
     <ng-template ngAccordionContent>
       <ul class="w-full">
-        @for (subIssue of subIssues(); track subIssue.id) {
-          <li class="w-full">
-            <a
-              class="block w-full py-1 px-2 hover:bg-neutral-100 dark:hover:bg-neutral-800 rounded"
-              [routerLink]="[
-                '/workspaces',
-                subIssue.workspaceId,
-                'teams',
-                subIssue.teamId,
-                'issues',
-                subIssue.id,
-              ]"
-            >
-              <span class="text-muted-foreground mr-2">{{
-                subIssue.issueKey
-              }}</span>
-              {{ subIssue.title }}
-            </a>
+        @for (row of rows(); track row.key) {
+          <li>
+            <vel-sub-issue-row
+              [issue]="row.issue"
+              [selected]="selection.isSelected(row.issue)"
+              [selecting]="selection.isSelecting()"
+              (selectionToggled)="selection.toggle(row, rows(), $event)"
+            />
           </li>
         }
       </ul>
     </ng-template>
   </div>
+
+  @if (selection.isSelecting()) {
+    <vel-issue-bulk-bar
+      class="sticky bottom-0 z-10"
+      [issues]="selection.issues()"
+      (cleared)="selection.clear()"
+    />
+  }
 </div>
